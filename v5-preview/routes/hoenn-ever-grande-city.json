@@ -2095,30 +2095,721 @@
       "team": [
         {
           "species": "Flygon",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Dragon Claw",
+            "Earth Power",
+            "Fire Blast",
+            "Thunder Punch"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Salamence",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Draco Meteor",
+            "Dragon Claw",
+            "Brick Break",
+            "Dragon Dance"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "White Herb"
         },
         {
           "species": "Flygon",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Dragon Rush",
+            "Earthquake",
+            "U-turn",
+            "Fire Punch"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Wide Lens"
         },
         {
           "species": "Kingdra",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Draco Meteor",
+            "Waterfall",
+            "Outrage",
+            "Rain Dance"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Altaria",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Dragon Pulse",
+            "Sky Attack",
+            "Flamethrower",
+            "Roost"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Power Herb"
         }
       ],
       "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rematchListed": true,
+      "teamStatus": "Original first-battle species and levels retained; moves, abilities and held items added from source. Eight level-100 rematch references; gameplay verification pending. Two Empoleon abilities ambiguous (Torrent/Defiant), left unknown.",
       "rewardStatus": "Not verified",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Drake"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Drake",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Aggron",
+              "moves": [
+                "Head Smash",
+                "Heavy Slam",
+                "Aqua Tail",
+                "Fire Punch"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band",
+              "level": 100
+            },
+            {
+              "species": "Kingdra",
+              "moves": [
+                "Surf",
+                "Dragon Pulse",
+                "Hurricane",
+                "Rain Dance"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Leftovers",
+              "level": 100
+            },
+            {
+              "species": "Feraligatr",
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Eelektross",
+              "moves": [
+                "Volt Switch",
+                "Giga Drain",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Gallade",
+              "moves": [
+                "Close Combat",
+                "Ice Punch",
+                "Shadow Sneak",
+                "Stone Edge"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Hydro Pump",
+                "Hurricane"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Regirock",
+              "moves": [
+                "Ice Punch",
+                "Drain Punch",
+                "Stealth Rock",
+                "Stone Edge"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Nidoking",
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Eelektross",
+              "moves": [
+                "Drain Punch",
+                "Fire Punch",
+                "Wild Charge",
+                "U-turn"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Lapras",
+              "moves": [
+                "Drill Run",
+                "Return",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Metagross",
+              "moves": [
+                "Ice Punch",
+                "Zen Headbutt",
+                "Meteor Mash",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Choice Scarf",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Draco Meteor",
+                "Hydro Pump",
+                "Hurricane",
+                "Flamethrower"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Torkoal",
+              "moves": [
+                "Solar Beam",
+                "Stealth Rock",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock",
+              "level": 100
+            },
+            {
+              "species": "Tropius",
+              "moves": [
+                "Solar Beam",
+                "Air Slash",
+                "Hidden Power",
+                "Growth"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Empoleon",
+              "moves": [
+                "Scald",
+                "Hidden Power",
+                "Grass Knot",
+                "Ice Beam"
+              ],
+              "ability": null,
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Gallade",
+              "moves": [
+                "Close Combat",
+                "Zen Headbutt",
+                "Ice Punch",
+                "Stone Edge"
+              ],
+              "ability": "Justified",
+              "heldItem": "Choice Scarf",
+              "level": 100
+            },
+            {
+              "species": "Metagross",
+              "moves": [
+                "Ice Punch",
+                "Pursuit",
+                "Meteor Mash",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Flamethrower",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Krookodile",
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf",
+              "level": 100
+            },
+            {
+              "species": "Empoleon",
+              "moves": [
+                "Hydro Pump",
+                "Agility",
+                "Grass Knot",
+                "Ice Beam"
+              ],
+              "ability": null,
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Seviper",
+              "moves": [
+                "Sucker Punch",
+                "Giga Drain",
+                "Flamethrower",
+                "Sludge Bomb"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Floatzel",
+              "moves": [
+                "Hidden Power",
+                "Low Kick",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Gallade",
+              "moves": [
+                "Close Combat",
+                "Shadow Sneak",
+                "Stone Edge",
+                "Swords Dance"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Dragon Claw",
+                "Iron Defense",
+                "Fire Blast",
+                "Roost"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Sceptile",
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Feraligatr",
+              "moves": [
+                "Ice Punch",
+                "Aqua Jet",
+                "Swords Dance",
+                "Waterfall"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Floatzel",
+              "moves": [
+                "Low Kick",
+                "Hydro Pump",
+                "Crunch",
+                "Ice Beam"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Ampharos",
+              "moves": [
+                "Power Gem",
+                "Volt Switch",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Metagross",
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Meteor Mash",
+                "Cosmic Power"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Chesto Berry",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Dragon Claw",
+                "Fire Blast",
+                "Roost",
+                "Dragon Dance"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Flygon",
+              "moves": [
+                "Dragon Claw",
+                "Stone Edge",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash",
+              "level": 100
+            },
+            {
+              "species": "Seviper",
+              "moves": [
+                "Sucker Punch",
+                "Giga Drain",
+                "Flamethrower",
+                "Sludge Bomb"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Lucario",
+              "moves": [
+                "Nasty Plot",
+                "Dark Pulse",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash",
+              "level": 100
+            },
+            {
+              "species": "Lapras",
+              "moves": [
+                "Surf",
+                "Thunderbolt",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs",
+              "level": 100
+            },
+            {
+              "species": "Metagross",
+              "moves": [
+                "Zen Headbutt",
+                "Meteor Mash",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Aqua Tail",
+                "Fire Blast",
+                "Earthquake",
+                "Dragon Claw"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Haxorus",
+              "moves": [
+                "Dragon Claw",
+                "Close Combat",
+                "Rock Slide",
+                "Dragon Dance"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash",
+              "level": 100
+            },
+            {
+              "species": "Ampharos",
+              "moves": [
+                "Toxic",
+                "Volt Switch",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Static",
+              "heldItem": "Light Clay",
+              "level": 100
+            },
+            {
+              "species": "Lucario",
+              "moves": [
+                "Final Gambit",
+                "Stone Edge",
+                "High Jump Kick",
+                "Ice Punch"
+              ],
+              "ability": "Justified",
+              "heldItem": "Choice Scarf",
+              "level": 100
+            },
+            {
+              "species": "Gallade",
+              "moves": [
+                "Drain Punch",
+                "Bulk Up",
+                "Ice Punch",
+                "Shadow Sneak"
+              ],
+              "ability": "Justified",
+              "heldItem": "Leftovers",
+              "level": 100
+            },
+            {
+              "species": "Lapras",
+              "moves": [
+                "Surf",
+                "Thunderbolt",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Altaria",
+              "moves": [
+                "Cotton Guard",
+                "Roost",
+                "Dragon Pulse",
+                "Flamethrower"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Leftovers",
+              "level": 100
+            },
+            {
+              "species": "Ampharos",
+              "moves": [
+                "Power Gem",
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Lucario",
+              "moves": [
+                "Close Combat",
+                "Swords Dance",
+                "Crunch",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb",
+              "level": 100
+            },
+            {
+              "species": "Lapras",
+              "moves": [
+                "Surf",
+                "Rain Dance",
+                "Thunder",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers",
+              "level": 100
+            },
+            {
+              "species": "Metagross",
+              "moves": [
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Expert Belt",
+              "level": 100
+            },
+            {
+              "species": "Salamence",
+              "moves": [
+                "Earthquake",
+                "Dragon Claw",
+                "Aqua Tail",
+                "Fire Blast"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Focus Sash",
+              "level": 100
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Drake&oldid=67098",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ],
+      "note": "First-battle source revision 67098 lists two Full Restores; rematch trainer items unknown."
     },
     {
       "id": "npc:hoenn:ever-grande-city:champion-wallace",
@@ -2814,6 +3505,6 @@
   ],
   "coverage": {
     "items": "No item table in complete source",
-    "trainers": "Five source-listed League storyline rosters; levels and species from existing league planner; other battle details remain unverified"
+    "trainers": "Five source-listed Hoenn league first-battle rosters and eight level-100 rematch reference teams per opponent (community wiki, CC BY 4.0). Drake first-battle moves, abilities and items added. Gameplay verification remains pending."
   }
 }
