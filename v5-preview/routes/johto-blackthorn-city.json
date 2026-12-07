@@ -99,5 +99,56 @@
   "coverage": {
     "items": "Rendered city item table reviewed; gift conditions unverified",
     "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:blackthorn-city:effort-house",
+      "name": "House reward (giver unspecified)",
+      "location": "Northeast house; show Pokémon with 510 EVs",
+      "kind": "Gift / reward reference",
+      "role": "Effort Ribbon: Northeast house; show Pokémon with 510 EVs",
+      "itemIds": [
+        "effort-ribbon"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:blackthorn-city:dragonair-trader",
+      "name": "Trade NPC",
+      "location": "Trade a female Dragonair for Dodrio in northeast house",
+      "kind": "Trade reference",
+      "role": "Smoke Ball: Trade a female Dragonair for Dodrio in northeast house Smoke Ball is held by the traded Pokémon per source; not an unconditional gift.",
+      "itemIds": [
+        "smoke-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:blackthorn-city:weekday-npc",
+      "name": "Saturday weekday NPC",
+      "location": "Saturday weekday NPC after seven gifts / Saturday weekday NPC",
+      "kind": "Gift / reward reference",
+      "role": "Snooze Ribbon: Saturday weekday NPC after seven gifts; Soft Sand: Saturday weekday NPC",
+      "itemIds": [
+        "snooze-ribbon",
+        "soft-sand"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:blackthorn-city:draco-tutor",
+      "name": "Tutor house",
+      "location": "Tutor house west of Mart",
+      "kind": "Tutor reference",
+      "role": "TM - Draco Meteor: Tutor house west of Mart Actual availability and fees require confirmation.",
+      "itemIds": [
+        "draco-meteor"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Blackthorn_City&oldid=66137",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -93,5 +93,43 @@
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",
     "trainers": "Partial: city page has no battle table; gym interior pending"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:sootopolis-city:black-belt",
+      "name": "Black Belt",
+      "location": "Black Belt in far northwest house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Brick Break: Black Belt in far northwest house",
+      "itemIds": [
+        "brick-break"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sootopolis_City&oldid=65896",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:sootopolis-city:center-girl",
+      "name": "Pokémon Center girl",
+      "location": "Girl in northwest part of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "TM - Double-Edge: Girl in northwest part of Pokémon Center",
+      "itemIds": [
+        "double-edge"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sootopolis_City&oldid=65896",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:sootopolis-city:ledge-house-girl",
+      "name": "Girl in house on ledge",
+      "location": "Girl in house on ledge east of Center",
+      "kind": "Gift / reward reference",
+      "role": "Wailmer Doll: Girl in house on ledge east of Center",
+      "itemIds": [
+        "wailmer-doll"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sootopolis_City&oldid=65896",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

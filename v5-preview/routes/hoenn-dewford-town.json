@@ -126,5 +126,31 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:dewford-town:fisherman",
+      "name": "Fisherman",
+      "location": "Fisherman east of gym",
+      "kind": "Gift / reward reference",
+      "role": "Old Rod: Fisherman east of gym",
+      "itemIds": [
+        "old-rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:dewford-town:collector",
+      "name": "Collector",
+      "location": "Collector in Dewford Hall after defeating Norman",
+      "kind": "Gift / reward reference",
+      "role": "TM - Sludge Bomb: Collector in Dewford Hall after defeating Norman",
+      "itemIds": [
+        "sludge-bomb"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

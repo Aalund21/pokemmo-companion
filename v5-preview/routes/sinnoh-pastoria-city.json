@@ -408,5 +408,33 @@
   "coverage": {
     "items": "Rendered table reviewed; other services not exhaustive",
     "trainers": "City table and rival battle reviewed; gym is a separate interior"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:pastoria-city:combee-house",
+      "name": "House reward (giver unspecified)",
+      "location": "House north of Mart; show both Combee sexes",
+      "kind": "Gift / reward reference",
+      "role": "Macho Brace: House north of Mart; show both Combee sexes",
+      "itemIds": [
+        "macho-brace"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pastoria_City&oldid=66627",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:pastoria-city:parasol-lady",
+      "name": "Parasol Lady",
+      "location": "Parasol Lady near Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Turtwig Mask: Parasol Lady near Pokémon Center; Chimchar Mask: Parasol Lady near Pokémon Center; Piplup Mask: Parasol Lady near Pokémon Center Alternatives in existing choice group; not separate mandatory pickups.",
+      "itemIds": [
+        "turtwig-mask",
+        "chimchar-mask",
+        "piplup-mask"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pastoria_City&oldid=66627",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

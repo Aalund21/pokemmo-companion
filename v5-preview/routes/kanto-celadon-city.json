@@ -213,5 +213,69 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:celadon-city:condo-woman",
+      "name": "Old woman",
+      "location": "Old woman in Celadon Condominiums",
+      "kind": "Gift / reward reference",
+      "role": "Tea: Old woman in Celadon Condominiums",
+      "itemIds": [
+        "tea"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:celadon-city:rooftop-eevee",
+      "name": "Rooftop room gift (giver unspecified)",
+      "location": "Rooftop room reached by rear entrance",
+      "kind": "Gift / reward reference",
+      "role": "Eevee: Rooftop room reached by rear entrance",
+      "itemIds": [
+        "eevee"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:celadon-city:restaurant-man",
+      "name": "Man in restaurant",
+      "location": "Man in restaurant",
+      "kind": "Gift / reward reference",
+      "role": "Coin Case: Man in restaurant",
+      "itemIds": [
+        "coin-case"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:celadon-city:store-counter",
+      "name": "Department store gift (giver unspecified)",
+      "location": "Department Store third floor",
+      "kind": "Gift / reward reference",
+      "role": "TM - Counter: Department Store third floor",
+      "itemIds": [
+        "counter"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:celadon-city:rooftop-girl",
+      "name": "Rooftop girl",
+      "location": "Rooftop girl; give Fresh Water / Rooftop girl; give Lemonade / Rooftop girl; give Soda Pop",
+      "kind": "Exchange reference",
+      "role": "TM - Light Screen: Rooftop girl; give Fresh Water; TM - Reflect: Rooftop girl; give Lemonade; TM - Safeguard: Rooftop girl; give Soda Pop",
+      "itemIds": [
+        "light-screen",
+        "reflect",
+        "safeguard"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

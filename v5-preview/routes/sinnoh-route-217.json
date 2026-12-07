@@ -353,5 +353,31 @@
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
     "trainers": "Source initial cards reviewed; ordinary species and rematch teams unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-217:hiker",
+      "name": "Hiker",
+      "location": "Hiker in house closest to HM",
+      "kind": "Gift / reward reference",
+      "role": "Icicle Plate: Hiker in house closest to HM",
+      "itemIds": [
+        "icicle-plate"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:route-217:woman",
+      "name": "Woman in northernmost house",
+      "location": "Woman in northernmost house",
+      "kind": "Gift / reward reference",
+      "role": "Spell Tag: Woman in northernmost house",
+      "itemIds": [
+        "spell-tag"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_217&oldid=65783",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

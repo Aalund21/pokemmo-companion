@@ -138,5 +138,33 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:marvelous-bridge:shadow-triad",
+      "name": "Shadow Triad",
+      "location": "Shadow Triad on first crossing",
+      "kind": "Gift / reward reference",
+      "role": "Adamant Orb: Shadow Triad on first crossing; Lustrous Orb: Shadow Triad on first crossing; Griseous Orb: Shadow Triad on first crossing",
+      "itemIds": [
+        "adamant-orb",
+        "lustrous-orb",
+        "griseous-orb"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marvelous_Bridge&oldid=66618",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:marvelous-bridge:patrat-shuffle",
+      "name": "Patrat shuffle",
+      "location": "Win Patrat shuffle after speaking to troupe in Village Bridge",
+      "kind": "Activity reward",
+      "role": "Big Mushroom: Win Patrat shuffle after speaking to troupe in Village Bridge",
+      "itemIds": [
+        "big-mushroom"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Marvelous_Bridge&oldid=66618",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

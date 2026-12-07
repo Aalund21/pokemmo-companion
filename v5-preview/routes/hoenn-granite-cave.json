@@ -113,5 +113,31 @@
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",
     "trainers": "No trainer section in reviewed revision; not proof of zero battles"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:granite-cave:hiker",
+      "name": "Hiker",
+      "location": "Hiker near entrance",
+      "kind": "Gift / reward reference",
+      "role": "HM - Flash: Hiker near entrance",
+      "itemIds": [
+        "flash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Granite_Cave&oldid=66152",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:granite-cave:steven",
+      "name": "Steven",
+      "location": "Deliver letter to Steven",
+      "kind": "Gift / reward reference",
+      "role": "TM - Steel Wing: Deliver letter to Steven",
+      "itemIds": [
+        "steel-wing"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Granite_Cave&oldid=66152",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

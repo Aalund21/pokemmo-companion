@@ -174,5 +174,31 @@
   "coverage": {
     "items": "Six source table rows reviewed; daily rewards require verification",
     "trainers": "Three source trainer cards reviewed; species unknown"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:village-bridge:restaurant",
+      "name": "Restaurant minigame",
+      "location": "Restaurant minigame after defeating Baker Chris",
+      "kind": "Activity reward",
+      "role": "Lum Berry: Restaurant minigame after defeating Baker Chris",
+      "itemIds": [
+        "lum-berry"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Village_Bridge",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:village-bridge:fisherman",
+      "name": "Fisherman",
+      "location": "Fisherman requests a fish species caught that day",
+      "kind": "Conditional reward",
+      "role": "Dive Ball: Fisherman requests a fish species caught that day",
+      "itemIds": [
+        "dive-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Village_Bridge",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

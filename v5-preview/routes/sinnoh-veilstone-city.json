@@ -164,5 +164,31 @@
   "coverage": {
     "items": "Eight outdoor table rows reviewed; interior items separate",
     "trainers": "Two separate story grunts; gym and HQ battles separate"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:veilstone-city:roughneck",
+      "name": "Roughneck",
+      "location": "Roughneck in southwest city",
+      "kind": "Gift / reward reference",
+      "role": "TM - Embargo: Roughneck in southwest city",
+      "itemIds": [
+        "embargo"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:veilstone-city:clown",
+      "name": "Clown",
+      "location": "Clown in house west of Game Corner",
+      "kind": "Gift / reward reference",
+      "role": "Coin Case: Clown in house west of Game Corner",
+      "itemIds": [
+        "coin-case"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
