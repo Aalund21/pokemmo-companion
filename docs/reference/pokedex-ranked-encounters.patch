@@ -1,0 +1,247 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index eb159d5..7d4e48c 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -43,6 +43,8 @@ img,svg,canvas{max-inline-size:100%}
+ [data-dex-appearance] .dex-art-variants{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0}
+ [data-dex-appearance] .dex-art-variants button{width:auto;min-width:0;min-height:30px;padding:4px 7px;font-size:.75rem;line-height:1.2}
+ [data-dex-standard-catch],[data-dex-shiny-catch],[data-dex-encounter-locations]{margin:12px 0}
++[data-dex-learnset]>summary,[data-dex-encounter-locations]>summary{min-height:36px;align-content:center}
++.dex-ranked-area{margin:9px 0 12px}.dex-ranked-area h4{margin:0}
+ [data-dex-standard-catch]>p,[data-dex-shiny-catch]>p{margin:5px 0;line-height:1.4}
+ </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div class="eyebrow">Unofficial • isolated development preview • V5</div><div class="spread"><h1>MMO Companion</h1><span class="tag" id="saved">Local save</span></div><div class="flex" style="margin-top:12px"><select id="profile" aria-label="Character profile" style="flex:1"></select><button id="newProfile">+ Trainer</button></div><div id="vsub" class="vsub" role="navigation" aria-label="Section navigation"></div><section id="content"></section></main><nav id="nav" aria-label="Main navigation"></nav><script src="v5-core.js"></script><script>
+ 'use strict';
+diff --git a/v5-preview/tests/dex-ranked-encounters.test.cjs b/v5-preview/tests/dex-ranked-encounters.test.cjs
+new file mode 100644
+index 0000000..5f81803
+--- /dev/null
++++ b/v5-preview/tests/dex-ranked-encounters.test.cjs
+@@ -0,0 +1,20 @@
++const test=require('node:test'),a=require('node:assert/strict'),D=require('../v5-starter-dex.js');
++const row=(region,area,days)=>({region_name:region,location_name:area,...days});
++test('rank each region and area by its best explicit window; keep its distinct methods and floors',()=>{
++ const rows=[
++  row('Kanto','Route 4',{location_name_full:'Route 4 (water)',rarity_night:'15%',type:'Surf',season:'Winter'}),
++  row('Johto','Route 4',{rarity_morning:'25%',type:'Grass'}),
++  row('Kanto','Route 4',{location_name_full:'Route 4 (north)',rarity_day:'30.5%',type:'Grass',season:'Summer'}),
++  row('Hoenn','Route 104',{rarity_morning:'0%'}),
++  row('Unova','Route 1',{rarity_morning:99,rarity_day:'80',rarity_night:'Common'}),
++  row('Sinnoh','Route 201',{rarity_day:'130%'}),
++  {region_name:'Johto',location_name_full:'Cave B1F',rarity_morning:'20%'}
++ ];
++ const all=D.rankEncounterAreas(rows);
++ a.deepEqual(all.map(x=>[x.region,x.area,x.best?.percent??null]),[['Kanto','Route 4',30.5],['Johto','Route 4',25],['Johto','Cave B1F',20],['Hoenn','Route 104',0],['Unova','Route 1',null],['Sinnoh','Route 201',null]]);
++ a.deepEqual(all[0].best,{percent:30.5,time:'day',method:'Grass',season:'Summer'});
++ a.deepEqual(all[0].rows.map(x=>x.row.location_name_full),['Route 4 (north)','Route 4 (water)']);
++ a.deepEqual(D.rankEncounterAreas(rows,'johto').map(x=>x.best.percent),[25,20]);
++ a.deepEqual(D.rankEncounterAreas(rows,'unknown'),[]);
++ a.equal(rows[0].type,'Surf');
++});
+diff --git a/v5-preview/tests/task-navigation-browser.cjs b/v5-preview/tests/task-navigation-browser.cjs
+index b484578..7fca7d3 100644
+--- a/v5-preview/tests/task-navigation-browser.cjs
++++ b/v5-preview/tests/task-navigation-browser.cjs
+@@ -30,6 +30,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
+    assert.equal(await nav.locator('[data-value="Adventure|Walking & Fly"]').getAttribute('aria-current'),'page');
+    await pick('Adventure|Pokédex');
+    await content.locator('[data-dex-reference="25"]').click();
++   await content.getByText('Where to find it',{exact:true}).click();
+    await content.getByRole('button',{name:'Where to catch & shiny hunt',exact:true}).click();
+    assert.equal(await page.evaluate(()=>sub),'Hunting');
+    assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Pikachu');
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 91ad041..829a09b 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -1,7 +1,7 @@
+ /* Synthetic browser fixture; no remote image fetched or private exports. */
+ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
+-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'}],tiers:[]};
++const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
+ (async()=>{
+  let browser;
+  try {
+@@ -61,8 +61,8 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    assert.match(await pane.innerText(),/Shiny tier 0/);
+    assert.match(await pane.innerText(),/1 in 30,000/);
+    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
+-   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+-   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','encounter-locations','combat']);
++   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
++   assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
+    const id=pane.locator('[data-dex-species-identity]');
+    assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
+    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
+@@ -124,8 +124,26 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
+    await bull.click();
+    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
+    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
+-   const spot=pane.locator('[data-dex-encounter-row]');
+-   assert.match(await spot.innerText(),/Kanto · Route 4.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
++   const areaPanel=pane.locator('[data-dex-encounter-locations]'),movesPanel=pane.locator('[data-dex-learnset]');
++   assert.equal(await areaPanel.getAttribute('open'),null);
++   assert.equal(await movesPanel.getAttribute('open'),null);
++   await areaPanel.locator(':scope > summary').click();
++   const areas=areaPanel.locator('[data-dex-ranked-area] h4');
++   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
++   const route4=areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Kanto · Route 4'});
++   assert.equal(await route4.locator('[data-dex-encounter-row]').count(),2);
++   assert.match(await route4.innerText(),/Best listed: 15% · night · Winter · Surf.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
++   assert.match(await areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Route 6'}).innerText(),/No verified percentage listed/);
++   const region=areaPanel.getByLabel('Encounter region'),original=await region.elementHandle();
++   await region.selectOption('Kanto');
++   assert.deepEqual(await areas.allTextContents(),['Kanto · Route 4','Kanto · Route 6']);
++   assert.equal(await original.evaluate(x=>x.isConnected),true);
++   assert.notEqual(await areaPanel.getAttribute('open'),null);
++   await region.selectOption('Hoenn');
++   assert.match(await areaPanel.innerText(),/No encounter locations loaded for Hoenn/);
++   await region.selectOption('');
++   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
++   await areaPanel.locator(':scope > summary').click();
+    const combat=pane.locator('[data-dex-combat-summary]');
+    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
+    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 48c5ea8..03be2db 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -185,8 +185,10 @@ function importedSpeciesProfile(p){
+  const held=Array.isArray(p.held_items)?p.held_items:[];
+  return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Gender:</b> '+esc(gender||'Unknown')+' · <b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+'</p><p><b>Egg groups:</b> '+esc(groups.join(' / ')||'Not listed')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
+ }
+-function importedLearnset(p){
+- if(!p||typeof V5DexDetail==='undefined')return '';
++function importedLearnset(p,id){
++ const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
++ const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
++ if(!p||typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
+  const entries=Array.isArray(p.moves)?p.moves:[],catalog=new Map((v5Data('moves')||[]).map(m=>[m.id,m]));
+  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
+  const groups=new Map();
+@@ -195,7 +197,7 @@ function importedLearnset(p){
+   const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
+   return '<details><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary>'+list.map(m=>'<div class="vrow"><div><b>'+esc(m.name)+'</b><small>'+esc((m.level===null?'':'Lv '+m.level+' · ')+(m.known?[m.type,'Power '+(m.power??'?'),'Accuracy '+(m.accuracy??'?'),'PP '+(m.pp??'?')].filter(Boolean).join(' · '):'Move metadata not imported'))+'</small></div></div>').join('')+'</details>';
+  }).join('');
+- return '<details data-dex-learnset><summary>Moves &amp; learn methods ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
++ return start+' ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ }
+ function encounterRequirements(l){
+  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
+@@ -208,6 +210,27 @@ function encounterRequirements(l){
+   (setup.requirements.length?'<small><b>Requires:</b> '+esc(setup.requirements.join(', '))+'</small>':'')+
+   (review.length?'<small>'+esc(review.join(' · '))+'</small>':'');
+ }
++function rankedEncounterRows(x,region){
++ const ranked=D.rankEncounterAreas(x.locations,region),hints=x.hints.filter(l=>!region||l.region===region);
++ const groups=ranked.map(g=>{
++  const rate=g.best?'Best listed: '+g.best.percent+'%'+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
++  const rows=g.rows.map(({row:l})=>{
++   const specific=l.location_name_full&&l.location_name_full!==g.area?'<small><b>'+esc(l.location_name_full)+'</b></small>':'';
++   return '<div class="vrow" data-dex-encounter-row><div>'+specific+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>';
++  }).join('');
++  return '<section class="dex-ranked-area" data-dex-ranked-area><h4>'+esc((g.region||'Unknown region')+' · '+g.area)+'</h4><small>'+esc(rate)+'</small>'+rows+'</section>';
++ }).join('');
++ const leads=hints.length?'<h4>Additional lure references · rate not listed</h4>'+hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'';
++ return groups+leads||'<p role="status">'+(region?'No encounter locations loaded for '+esc(region)+'.':'No encounter locations loaded.')+' That doesn’t mean the Pokémon is unobtainable.</p>';
++}
++function encounterAreaPanel(x,hunt,other){
++ const region=regions.includes(prefs().cardEncounterRegion)?prefs().cardEncounterRegion:'';
++ const key='dex-encounters-'+x.id;
++ return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+
++  '<label class="vfield">Encounter region<select data-dex-encounter-region aria-label="Encounter region"><option value="">All regions</option>'+regions.map(n=>'<option'+(n===region?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+
++  '<small>Sorted by the highest listed encounter rate for each area. Check the method and conditions; areas without a percentage are listed last.</small>'+
++  '<div data-dex-ranked-results>'+rankedEncounterRows(x,region)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
++}
+ function detail(x,completionRow){
+  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
+  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
+@@ -225,12 +248,9 @@ function detail(x,completionRow){
+  const shiny='<section data-dex-shiny-catch><h3>Shiny catching</h3><p><b>Shiny catch chance:</b> No separate rate verified. The calculator above estimates ordinary wild catches only, not special encounter rules.</p>'+
+   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
+  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
+- const importedLocations=loc.filter(l=>l.location_name_full||l.location_name).map(l=>'<div class="vrow" data-dex-encounter-row><div><b>'+esc((l.region_name||'Unknown region')+' · '+(l.location_name_full||l.location_name))+'</b>'+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>').join('');
+- const hints=(x.hints.length?'<h3>Additional sourced lure references</h3>'+x.hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'');
+  const trade=tradeAcquisitionPanel(x),other=otherAcquisitionPanel(x);
+- const encounter='<section data-dex-encounter-locations><h3>Where to find it</h3>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+
+-  importedLocations+hints+(!importedLocations&&!x.hints.length?'<p>No encounter locations loaded. That doesn’t mean the Pokémon is unobtainable.</p>':'<p class="muted">Check current conditions and access before traveling.</p>')+trade+other+
+-  (!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'')+'</section>';
++ const encounter=encounterAreaPanel(x,hunt,trade+other);
++ const setup=!p?'<p class="muted">Full PokeMMO stats, abilities, moves and evolution details aren’t loaded for this Pokémon.</p><div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'';
+  const dataDetails=(p?
+   '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
+   :'');
+@@ -238,9 +258,18 @@ function detail(x,completionRow){
+   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
+  const advanced=dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+  const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI default-form types and stats')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(art?'<li>Artwork © The Pokémon Company · PokéAPI</li>':'')+'</ul></details>';
+- const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedLearnset(p)+importedSpeciesProfile(p)+'</div>';
+- return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+encounter+combat+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
++ const combat='<div data-dex-combat>'+speciesStatSummary(p,summary)+importedCombatSummary(p)+speciesMatchups(types,hasImportedTypes)+importedSpeciesProfile(p)+'</div>';
++ return card(esc(x.name)+' · #'+x.id,'<div data-starter-species-summary>'+identity+appearance+catching+shiny+importedLearnset(p,x.id)+encounter+combat+setup+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ }
++document.addEventListener('change',e=>{
++ const field=e.target.closest('[data-dex-encounter-region]');if(!field||sub!=='Find Pokémon')return;
++ const x=index().get(prefs().selected),result=field.closest('[data-dex-encounter-locations]')?.querySelector('[data-dex-ranked-results]');
++ if(!x||!result)return;
++ const region=regions.includes(field.value)?field.value:'';
++ prefs().cardEncounterRegion=region;
++ result.innerHTML=rankedEncounterRows(x,region);
++ save();
++});
+ function regionalItineraryData(I,completion,region){
+  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
+  const u=prefs(),origin=globalThis.V5FlyNavigation?.reviewContext?.(),targets=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);
+diff --git a/v5-preview/v5-starter-dex.js b/v5-preview/v5-starter-dex.js
+index 25fc141..2131c3c 100644
+--- a/v5-preview/v5-starter-dex.js
++++ b/v5-preview/v5-starter-dex.js
+@@ -116,6 +116,29 @@ function encounterConditionRecord(l,hint=false){
+   conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
+   hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
+ }
++// An unadorned export value can be an enum. Rank only percentages explicitly marked as such.
++const listedEncounterPercent=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)<=100?parseFloat(v):null;
++function rankEncounterAreas(locations,region=''){
++ const areas=new Map(),clean=v=>typeof v==='string'?v.trim():'',key=v=>v.toLowerCase();
++ for(const row of Array.isArray(locations)?locations:[]){
++  if(!row||typeof row!=='object')continue;
++  const name=clean(row.location_name)||clean(row.location_name_full),where=clean(row.region_name);
++  if(!name||(region&&key(where)!==key(clean(region))))continue;
++  const id=JSON.stringify([key(where),key(name)]),record=encounterConditionRecord(row);
++  const rates=Object.entries(record.rarity).flatMap(([time,value])=>{
++   const percent=listedEncounterPercent(value);
++   return percent===null?[]:[{percent,time}];
++  });
++  const best=rates.reduce((a,b)=>a===null||b.percent>a.percent?b:a,null);
++  const area=areas.get(id)||{region:where,area:name,rows:[],best:null};
++  const lead=best?{...best,season:record.season,method:record.method}:null;
++  if(lead&&(area.best===null||lead.percent>area.best.percent))area.best=lead;
++  area.rows.push({row,best:lead});
++  areas.set(id,area);
++ }
++ const byRate=(a,b)=>(b.best?.percent??-1)-(a.best?.percent??-1);
++ return [...areas.values()].map(a=>({...a,rows:a.rows.sort(byRate)})).sort((a,b)=>byRate(a,b)||a.area.localeCompare(b.area)||a.region.localeCompare(b.region));
++}
+ function encounterWindow(record,context={}){
+  const reasons=[],mismatch=[],review=[],season=String(context.season??'').trim().toLowerCase(),time=String(context.time??'').trim().toLowerCase(),validSeasons=['spring','summer','autumn','winter'],times=['morning','day','night'];
+  const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
+@@ -126,8 +149,8 @@ function encounterWindow(record,context={}){
+  else if(s&&!['all','any','none','all seasons'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
+  // Rarity encodings are export-specific. Only explicit percentage strings are interpreted;
+  // raw numeric/enum values are preserved and never treated as guaranteed spawn or absence.
+- const rarity=record.rarity||{},pct=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)>=0&&parseFloat(v)<=100?parseFloat(v):null;
+- if(times.includes(time)){const v=rarity[time],n=pct(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
++ const rarity=record.rarity||{};
++ if(times.includes(time)){const v=rarity[time],n=listedEncounterPercent(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
+  else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Select planned in-game time to review rarity');
+  const method=String(record.method??'').trim();
+  if(!method)review.push('Encounter method unspecified');
+@@ -306,5 +329,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
+  return result;
+ }
+ function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
+-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
++return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+ });
+\ No newline at end of file
