@@ -38,7 +38,7 @@ function panel(){
     main=card('Active hunt','<h3>'+esc(hunt.species+' · '+hunt.area)+'</h3><p class="muted">'
       +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
-      +'<div class="flex vactions" aria-label="Quick count, no shiny outcome">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
+      +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
       +'<p class="muted">Quick count adds encounters with no shiny outcome. Use the form below to record a shiny outcome.</p>'
       +formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
         +select('outcome','Shiny outcome',options,'none')),'Log encounters')
