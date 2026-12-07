@@ -81,7 +81,7 @@ function encounterTags(row){
 }
 
 function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemStatus='all',condition='all',season='',horde='all',itemFloor='',itemAccess='all',readiness=null}={}){
- const match=r=>(!method||r.method===method)&&(!season||r.season===season)&&(horde==='all'||r.hordes?.includes(Number(horde)))&&(condition==='all'||encounterTags(r).includes(condition));
+ const match=r=>(!method||r.method===method)&&(!season||r.season===season)&&(horde==='all'||(horde==='any'?r.hordes?.length>0:r.hordes?.includes(Number(horde))))&&(condition==='all'||encounterTags(r).includes(condition));
  const norm=v=>String(v??'').toLowerCase().trim(),ready=new Map((readiness?.rows||[]).map(x=>[x.item.id,x.status]));
  return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&p.rows.some(match)).map(p=>({...p,rows:p.rows.filter(match)})),items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }

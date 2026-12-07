@@ -114,15 +114,50 @@ async function trainerWorkflow(page){
  await focus('collect').click();
  assert.equal(await page.locator('[data-area-collect]').count(),1);
  assert.equal(await page.locator('[data-quick-npc-select]').count(),0);
+ // The area horde filter is visible without opening advanced filters.
+ const horde=page.getByLabel('Horde filter',{exact:true});
+ const encounters=page.locator('[data-vdetails="v5-area-collect-pokemon"]');
+ await page.evaluate(()=>{
+  v5Owner=state.current;
+  v5Loaded.species={data:[['Synthetic triple','is_horde_3x'],['Synthetic quintuple','is_horde_5x'],['Synthetic single',null]].map(([name,flag],id)=>({
+   id:1000+id,name,obtainable:true,locations:[{region_name:'Johto',location_name:'Route 30',type:'Grass',...(flag?{[flag]:true}:{})}]
+  }))};
+  rerender();
+ });
+ assert.equal(await horde.inputValue(),'all');
+ assert.equal(await horde.isVisible(),true);
+ await horde.selectOption('any');
+ assert.equal(await encounters.evaluate(d=>d.open),true);
+ assert.match(await encounters.innerText(),/Synthetic triple/);
+ assert.match(await encounters.innerText(),/Synthetic quintuple/);
+ assert.doesNotMatch(await encounters.innerText(),/Synthetic single/);
+ await horde.selectOption('3');
+ assert.match(await encounters.innerText(),/Synthetic triple/);
+ assert.doesNotMatch(await encounters.innerText(),/Synthetic quintuple/);
+ await horde.selectOption('5');
+ assert.match(await encounters.innerText(),/Synthetic quintuple/);
+ await horde.selectOption('all');
+ assert.match(await encounters.innerText(),/Synthetic single/);
+ await horde.selectOption('5');
+ // Applying other filters preserves the selected size; the empty state is in the results.
+ await page.locator('[data-vdetails="v5-area-collect-filters"] summary').click();
+ await page.locator('[data-area-collect] [name="query"]').fill('Synthetic single');
+ await page.locator('[data-area-collect] button').click();
+ assert.equal(await horde.inputValue(),'5');
+ assert.match(await encounters.innerText(),/No 5× hordes match the current filters/);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),progressBefore);
  await page.evaluate(()=>{remember();save()});
  await page.reload({waitUntil:'load'});
  await page.evaluate(()=>go('Adventure','Route library'));
  assert.equal(await focus('collect').getAttribute('aria-pressed'),'true');
+ assert.equal(await horde.inputValue(),'5');
  await focus('travel').click();
  assert.equal(await page.locator('[data-route-library]').count(),0);
  const link=page.locator('[data-library-route]:visible').first();
  await link.waitFor();const target=await link.getAttribute('data-library-route');await link.click();
  assert.equal(await page.locator('[data-quick-npc-area] select').inputValue(),target);
+ await focus('collect').click();
+ assert.equal(await horde.inputValue(),'all');
  await page.locator('[data-quick-npc-area] select').selectOption('johto:route-30');
  await page.locator('[data-quick-npc-area] button').click();
  assert.equal(await page.locator('[data-quick-npc-area] select').inputValue(),'johto:route-30');
