@@ -148,6 +148,67 @@
       "rematchListed": false,
       "teamStatus": "Source-listed; confirm in game",
       "rewardStatus": "Source-listed payout"
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-leader-wattson",
+      "name": "Gym Leader Wattson",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Electrike",
+          "level": 21,
+          "moves": [
+            "Snarl",
+            "Thunder Wave",
+            "Shock Wave",
+            "Quick Attack"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Magneton",
+          "level": 21,
+          "moves": [
+            "Swift",
+            "Shock Wave",
+            "Magnet Bomb",
+            "Magnet Rise"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Manectric",
+          "level": 24,
+          "moves": [
+            "Fire Fang",
+            "Volt Switch",
+            "Shock Wave",
+            "Snarl"
+          ],
+          "ability": "Static",
+          "heldItem": "Shuca Berry"
+        },
+        {
+          "species": "Voltorb",
+          "level": 21,
+          "moves": [
+            "Swift",
+            "Thunder Wave",
+            "Shock Wave",
+            "Selfdestruct"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 2304,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Wattson"
     }
   ],
   "navigationNotes": [
@@ -157,7 +218,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

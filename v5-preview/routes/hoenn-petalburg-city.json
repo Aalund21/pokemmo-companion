@@ -78,14 +78,88 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:petalburg-city:gym-leader-norman",
+      "name": "Gym Leader Norman",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Vigoroth",
+          "level": 28,
+          "moves": [
+            "Facade",
+            "Fire Punch",
+            "Shadow Claw",
+            "Low Sweep"
+          ],
+          "ability": "Vital Spirit",
+          "heldItem": "Silk Scarf"
+        },
+        {
+          "species": "Linoone",
+          "level": 29,
+          "moves": [
+            "Facade",
+            "Fling",
+            "Shadow Claw",
+            "Rock Smash"
+          ],
+          "ability": "Gluttony",
+          "heldItem": "Toxic Orb"
+        },
+        {
+          "species": "Zangoose",
+          "level": 28,
+          "moves": [
+            "Facade",
+            "Brick Break",
+            "Thunder Punch",
+            "Night Slash"
+          ],
+          "ability": "Immunity",
+          "heldItem": "Chople Berry"
+        },
+        {
+          "species": "Spinda",
+          "level": 29,
+          "moves": [
+            "Facade",
+            "Teeter Dance",
+            "Fake Out",
+            "Sucker Punch"
+          ],
+          "ability": "Own Tempo",
+          "heldItem": null
+        },
+        {
+          "species": "Slaking",
+          "level": 31,
+          "moves": [
+            "Facade",
+            "Night Slash",
+            "Ice Punch",
+            "Brick Break"
+          ],
+          "ability": "Truant",
+          "heldItem": "Eject Button"
+        }
+      ],
+      "listedReward": 2976,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:4",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Norman"
+    }
+  ],
   "navigationNotes": [
     "Complete Wally's catching tutorial before continuing west.",
     "Norman's gym requires four badges; three consecutive trainer rooms precede the leader."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; species unresolved where not visible",
+    "trainers": "Source-listed battles; species unresolved where not visible; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

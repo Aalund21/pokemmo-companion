@@ -90,7 +90,81 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:blackthorn-city:gym-leader-clair",
+      "name": "Gym Leader Clair",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Kingdra",
+          "level": 44,
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Rain Dance",
+            "Dragon Pulse"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Wise Glasses"
+        },
+        {
+          "species": "Gyarados",
+          "level": 42,
+          "moves": [
+            "Waterfall",
+            "Power Whip",
+            "Dragon Dance",
+            "Outrage"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Lum Berry"
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 42,
+          "moves": [
+            "Rock Slide",
+            "Double-Edge",
+            "Sky Drop",
+            "Dragon Claw"
+          ],
+          "ability": "Rock Head",
+          "heldItem": "Muscle Band"
+        },
+        {
+          "species": "Dragonair",
+          "level": 42,
+          "moves": [
+            "Extreme Speed",
+            "Hydro Pump",
+            "Flamethrower",
+            "Dragon Pulse"
+          ],
+          "ability": "Shed Skin",
+          "heldItem": "Dragon Fang"
+        },
+        {
+          "species": "Dragonair",
+          "level": 42,
+          "moves": [
+            "Aqua Tail",
+            "Thunder",
+            "Rain Dance",
+            "Dragon Pulse"
+          ],
+          "ability": "Shed Skin",
+          "heldItem": "Damp Rock"
+        }
+      ],
+      "listedReward": 4224,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:7",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Clair"
+    }
+  ],
   "navigationNotes": [
     "Gym opens after Rocket storyline according to source; badge reportedly requires Dragon's Den after Clair.",
     "Route 45 descent reported one-way; reverse access not assumed.",
@@ -98,7 +172,7 @@
   ],
   "coverage": {
     "items": "Rendered city item table reviewed; gift conditions unverified",
-    "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed"
+    "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

@@ -60,13 +60,88 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:mahogany-town:gym-leader-pryce",
+      "name": "Gym Leader Pryce",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Cloyster",
+          "level": 35,
+          "moves": [
+            "Rock Blast",
+            "Icicle Spear",
+            "Razor Shell",
+            "Snowscape"
+          ],
+          "ability": "Skill Link",
+          "heldItem": "Chople Berry"
+        },
+        {
+          "species": "Dewgong",
+          "level": 36,
+          "moves": [
+            "Brine",
+            "Blizzard",
+            "Fake Out",
+            "Snowscape"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 38,
+          "moves": [
+            "Ice Shard",
+            "Icicle Crash",
+            "Bulldoze",
+            "Snowscape"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Occa Berry"
+        },
+        {
+          "species": "Lapras",
+          "level": 36,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Thunderbolt",
+            "Snowscape"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Rindo Berry"
+        },
+        {
+          "species": "Glaceon",
+          "level": 35,
+          "moves": [
+            "Water Pulse",
+            "Snowscape",
+            "Blizzard",
+            "Shadow Ball"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Babiri Berry"
+        }
+      ],
+      "listedReward": 3648,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:6",
+      "teamStatus": "Community first-battle listing after visiting Cianwood City only; other progression contexts and current gameplay unverified.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pryce",
+      "note": "Source specifies after visiting Cianwood City; do not assume the roster applies before that visit."
+    }
+  ],
   "navigationNotes": [
     "East exit gated until Rocket Radio Tower event. Souvenir shop changes after HQ clearance; gym ice puzzle requires initial-state footage."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review",
+    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

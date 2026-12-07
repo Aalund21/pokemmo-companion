@@ -176,13 +176,63 @@
       "note": "Community reference lead; current availability and precise tile unverified. Meet Bill in Ecruteak City first according to community sources."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:goldenrod-city:gym-leader-whitney",
+      "name": "Gym Leader Whitney",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Clefairy",
+          "level": 23,
+          "moves": [
+            "Water Pulse",
+            "Magical Leaf",
+            "Incinerate",
+            "Attract"
+          ],
+          "ability": "Cute Charm",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Teddiursa",
+          "level": 23,
+          "moves": [
+            "Covet",
+            "Bulldoze",
+            "Feint Attack",
+            "Attract"
+          ],
+          "ability": "Quick Feet",
+          "heldItem": null
+        },
+        {
+          "species": "Miltank",
+          "level": 25,
+          "moves": [
+            "Stomp",
+            "Rollout",
+            "Rock Smash",
+            "Attract"
+          ],
+          "ability": "Scrappy",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Whitney"
+    }
+  ],
   "navigationNotes": [
     "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift indexed; reported prerequisite is meeting Bill in Ecruteak City."
   ],
   "coverage": {
     "items": "Existing pickups plus source-linked Eevee gift; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
+    "trainers": "Partial source review; additional trainers unknown; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "additionalSources": [
     {

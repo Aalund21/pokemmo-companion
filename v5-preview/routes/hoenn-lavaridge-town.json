@@ -82,13 +82,75 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-leader-flannery",
+      "name": "Gym Leader Flannery",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Camerupt",
+          "level": 27,
+          "moves": [
+            "Earth Power",
+            "Overheat",
+            "Rock Slide",
+            "Body Slam"
+          ],
+          "ability": "Solid Rock",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Torkoal",
+          "level": 29,
+          "moves": [
+            "Overheat",
+            "Body Slam",
+            "Flame Wheel",
+            "Curse"
+          ],
+          "ability": "Drought",
+          "heldItem": "White Herb"
+        },
+        {
+          "species": "Numel",
+          "level": 26,
+          "moves": [
+            "Magnitude",
+            "Overheat",
+            "Amnesia",
+            "Will-O-Wisp"
+          ],
+          "ability": "Simple",
+          "heldItem": null
+        },
+        {
+          "species": "Slugma",
+          "level": 26,
+          "moves": [
+            "Overheat",
+            "Ancient Power",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Charcoal"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Flannery"
+    }
+  ],
   "navigationNotes": [
     "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies."
   ],
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",
-    "trainers": "Gym leader in prose, no battle cards"
+    "trainers": "Gym leader in prose, no battle cards; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

@@ -207,6 +207,55 @@
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Dance Theater",
       "note": "Late-story sequence; verify prerequisites."
+    },
+    {
+      "id": "npc:johto:ecruteak-city:gym-leader-morty",
+      "name": "Gym Leader Morty",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Misdreavus",
+          "level": 27,
+          "moves": [
+            "Psybeam",
+            "Perish Song",
+            "Mean Look",
+            "Shadow Ball"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Haunter",
+          "level": 27,
+          "moves": [
+            "Poison Gas",
+            "Venoshock",
+            "Energy Ball",
+            "Shadow Ball"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Gengar",
+          "level": 29,
+          "moves": [
+            "Acid Spray",
+            "Dream Eater",
+            "Hypnosis",
+            "Shadow Ball"
+          ],
+          "ability": "Cursed Body",
+          "heldItem": "Wide Lens"
+        }
+      ],
+      "listedReward": 2784,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:3",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Morty"
     }
   ],
   "navigationNotes": [
@@ -214,7 +263,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed"
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

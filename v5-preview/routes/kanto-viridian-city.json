@@ -80,14 +80,87 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:viridian-city:gym-leader-giovanni",
+      "name": "Gym Leader Giovanni",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Dugtrio",
+          "level": 48,
+          "moves": [
+            "Earthquake",
+            "Reversal",
+            "Stone Edge"
+          ],
+          "ability": "Arena Trap",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Nidoqueen",
+          "level": 48,
+          "moves": [
+            "Earthquake",
+            "Ice Beam",
+            "Sludge Bomb",
+            "Stealth Rock"
+          ],
+          "ability": null,
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Rhydon",
+          "level": 49,
+          "moves": [
+            "Earthquake",
+            "Rock Blast",
+            "Double-Edge"
+          ],
+          "ability": null,
+          "heldItem": null
+        },
+        {
+          "species": "Nidoking",
+          "level": 49,
+          "moves": [
+            "Double Kick",
+            "Thunderbolt",
+            "Earthquake",
+            "Flamethrower"
+          ],
+          "ability": null,
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Rhyperior",
+          "level": 52,
+          "moves": [
+            "Rock Wrecker",
+            "Earthquake",
+            "Hammer Arm",
+            "Megahorn"
+          ],
+          "ability": null,
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 4992,
+      "rematchListed": null,
+      "gymActivityId": "gym:Kanto:7",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/giovanni",
+      "note": "Viridian Gym only; Rocket Hideout and Silph Co. are separate battles. Unlisted moves, abilities and items are unknown, not necessarily absent."
+    }
+  ],
   "navigationNotes": [
     "Gym opens after the other seven Kanto badges. Its transport tiles require separate mapping.",
     "Dream Eater access is listed as Cut OR Surf; neither is required for general city entry."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
+    "trainers": "Selected source-listed battles only; absence is not proof of no trainers; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
   },
