@@ -11,3 +11,11 @@ test('local device clock uses AM/PM, named zone, and the zone’s daylight savin
  assert.match(C.formatLocalTime(winter,'Asia/Kolkata'),/^7:45 PM /);
  assert.equal(C.formatLocalTime(winter),new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',hour12:true}).format(winter));
 });
+test('next season respects the UTC boundary and the dated event override',()=>{
+ const next=s=>C.nextSeasonAt(Date.parse(s));
+ assert.deepEqual(next('2026-12-07T14:15:00Z'),{season:'Spring',source:'monthly estimate',at:Date.UTC(2027,0,1)});
+ assert.deepEqual(next('2026-07-31T23:59:59Z'),{season:'Summer',source:'Shiny Wars 2026',at:Date.UTC(2026,7,1)});
+ assert.deepEqual(next('2026-08-20T15:00:00Z'),{season:'Spring',source:'Shiny Wars 2026',at:Date.UTC(2026,7,22)});
+ assert.deepEqual(next('2026-08-28T23:59:59Z'),{season:'Winter',source:'monthly estimate',at:Date.UTC(2026,7,29)});
+ assert.deepEqual(next('2027-08-01T00:00:00Z'),{season:'Spring',source:'monthly estimate',at:Date.UTC(2027,8,1)});
+});
