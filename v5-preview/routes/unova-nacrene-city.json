@@ -203,9 +203,571 @@
       "listedReward": 1728,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:1",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Lenora"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lenora",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Return",
+                "Crunch",
+                "Wild Charge",
+                "Helping Hand"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Stantler",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Jump Kick",
+                "Double-Edge",
+                "Sucker Punch",
+                "Megahorn"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Cinccino",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Blast",
+                "Bullet Seed",
+                "Tail Slap",
+                "Aqua Tail"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Tauros",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Giga Impact",
+                "Outrage",
+                "Rock Slide",
+                "Wild Charge"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hyper Voice",
+                "Counter",
+                "Softboiled",
+                "Helping Hand"
+              ],
+              "ability": "Healer",
+              "heldItem": null
+            },
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Seed Bomb",
+                "Fire Punch",
+                "Retaliate",
+                "Helping Hand"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lenora&oldid=65441",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Blissey held item is not listed.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Dragon Claw",
+                "Superpower",
+                "Extreme Speed",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Lickilicky",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Return",
+                "Power Whip",
+                "Earthquake",
+                "Helping Hand"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Grass Gem"
+            },
+            {
+              "species": "Kangaskhan",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Fake Out",
+                "Low Kick",
+                "Return",
+                "Helping Hand"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Dunsparce",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Headbutt",
+                "Coil",
+                "Roost",
+                "Glare"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "X-Scissor",
+                "Rock Slide",
+                "Low Kick",
+                "Stealth Rock"
+              ],
+              "ability": "Battle Armor",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Super Fang",
+                "Facade",
+                "Fling",
+                "Helping Hand"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Flame Orb"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lenora&oldid=65441",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Braviary",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Brave Bird",
+                "Rock Slide",
+                "Superpower",
+                "Tailwind"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Chansey",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Seismic Toss",
+                "Softboiled",
+                "Stealth Rock",
+                "Helping Hand"
+              ],
+              "ability": "Healer",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Marowak",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Bonemerang",
+                "Rock Slide",
+                "Fire Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Thick Club"
+            },
+            {
+              "species": "Sawsbuck",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Horn Leech",
+                "Return",
+                "Jump Kick",
+                "Megahorn"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Lickilicky",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Return",
+                "Power Whip",
+                "Fire Blast",
+                "Helping Hand"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hyper Beam",
+                "Flamethrower",
+                "Thunderbolt",
+                "Helping Hand"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lenora&oldid=65441",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Chansey",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Seismic Toss",
+                "Stealth Rock",
+                "Softboiled",
+                "Helping Hand"
+              ],
+              "ability": "Healer",
+              "heldItem": "Eviolite"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hyper Voice",
+                "Fire Blast",
+                "Blizzard",
+                "Psychic"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Aqua Jet",
+                "Aqua Tail",
+                "Rock Slide",
+                "Ice Beam"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Stoutland",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Return",
+                "Wild Charge",
+                "Ice Fang",
+                "Helping Hand"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Dragon Claw",
+                "Extreme Speed",
+                "Fire Punch",
+                "Draco Meteor"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Dragon Gem"
+            },
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hyper Beam",
+                "Flamethrower",
+                "Shadow Ball",
+                "Helping Hand"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lenora&oldid=65441",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Watchog",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Super Fang",
+                "Helping Hand",
+                "Thunder Wave"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Snorlax",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Return",
+                "Superpower",
+                "Crunch",
+                "Fire Punch"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Audino",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Heal Pulse",
+                "Helping Hand",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Healer",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Archeops",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Brave Bird",
+                "Superpower",
+                "Rock Slide",
+                "U-turn"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Braviary",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Rock Slide",
+                "Acrobatics",
+                "Heat Wave",
+                "Aqua Tail"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Clefable",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Hyper Voice",
+                "Softboiled",
+                "Follow Me",
+                "Helping Hand"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 8736,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lenora&oldid=65441",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [

@@ -242,10 +242,563 @@
       "listedReward": 2592,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:3",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://www.pikammo.fr/Pokemmo/en/npcs/elesa",
-      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Galvantula",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Bug Buzz",
+                "Hidden Power",
+                "Thunderbolt",
+                "Electroweb"
+              ],
+              "ability": "Compound Eyes",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Manectric",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Snarl",
+                "Thunderbolt",
+                "Flamethrower",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Fire Blast",
+                "Energy Ball",
+                "Psyshock",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Luxray",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Wild Charge",
+                "Superpower",
+                "Fire Fang",
+                "Ice Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Delcatty",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Sucker Punch",
+                "Icy Wind",
+                "Helping Hand",
+                "Thunder Wave"
+              ],
+              "ability": "Normalize",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Thunderbolt",
+                "Volt Switch",
+                "Me First",
+                "Overheat"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Elesa&oldid=65447",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunderbolt",
+                "Dragon Pulse",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Milotic",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Icy Wind",
+                "Scald",
+                "Ice Beam",
+                "Recover"
+              ],
+              "ability": "Cute Charm",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Eelektross",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Acid Spray",
+                "Thunderbolt",
+                "Flamethrower",
+                "Giga Drain"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Cinccino",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Tail Slap",
+                "Rock Blast",
+                "Bullet Seed",
+                "U-turn"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Volt Switch",
+                "Acrobatics",
+                "Tailwind"
+              ],
+              "ability": "Static",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Wild Charge",
+                "Low Kick",
+                "Overheat",
+                "Hidden Power"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Elesa&oldid=65447",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source lists Bug Buzz on several unexpected species; those move slots are withheld pending gameplay verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Air Slash",
+                "Volt Switch",
+                "Tailwind"
+              ],
+              "ability": "Static",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Luxray",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Superpower",
+                "Wild Charge",
+                "Ice Fang",
+                "Snarl"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Raichu",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Grass Knot",
+                "Thunderbolt",
+                "Focus Blast"
+              ],
+              "ability": "Static",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Cinccino",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Tail Slap",
+                "Rock Blast",
+                "Bullet Seed",
+                "U-turn"
+              ],
+              "ability": "Skill Link",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Ampharos",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Static",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Wild Charge",
+                "Bounce",
+                "Low Kick",
+                "Overheat"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Air Balloon"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Elesa&oldid=65447",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source lists Bug Buzz on several unexpected species; those move slots are withheld pending gameplay verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Luxray",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Wild Charge",
+                "Superpower",
+                "Crunch",
+                "Snarl"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Close Combat",
+                "Flare Blitz",
+                "Extreme Speed",
+                "Snarl"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Stunfisk",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Earth Power",
+                "Muddy Water",
+                "Thunderbolt",
+                "Foul Play"
+              ],
+              "ability": "Static",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Klinklang",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Gear Grind",
+                "Wild Charge",
+                "Return",
+                "Shift Gear"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Acrobatics",
+                "Volt Switch",
+                "Helping Hand"
+              ],
+              "ability": "Static",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Overheat",
+                "Volt Switch",
+                "Low Kick",
+                "Wild Charge"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Electric Gem"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Elesa&oldid=65447",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source lists Bug Buzz on several unexpected species; those move slots are withheld pending gameplay verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Stunfisk",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Thunderbolt",
+                "Earth Power",
+                "Muddy Water"
+              ],
+              "ability": "Static",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Arcanine",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Snarl",
+                "Flamethrower",
+                "Extreme Speed",
+                "Morning Sun"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Emolga",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Volt Switch",
+                "Air Slash",
+                "Helping Hand"
+              ],
+              "ability": "Static",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Pachirisu",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Volt Switch",
+                "Super Fang",
+                "Light Screen"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Eelektross",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Acid Spray",
+                "Hidden Power",
+                "Thunderbolt",
+                "Flamethrower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Zebstrika",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Wild Charge",
+                "Overheat",
+                "Bounce",
+                "Low Kick"
+              ],
+              "ability": "Sap Sipper",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Elesa&oldid=65447",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist. Source lists Bug Buzz on several unexpected species; those move slots are withheld pending gameplay verification.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
