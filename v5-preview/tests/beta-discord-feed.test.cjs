@@ -142,7 +142,7 @@ test('configuration names every invalid or duplicated variable without leaking i
 test('runtime diagnostics emit only changes in sanitized aggregate counts or status',async()=>{
  let t=now,events=[],response=401;const reader=createReader({token:'secret-test',pairs:[pair]},{now:()=>t,interval:10,onStatus:s=>events.push(s),fetcher:async()=>response===200?new Response(JSON.stringify([message])):new Response('',{status:response})});
  await reader();t+=11;await reader();a.equal(events.length,1);a.equal(events[0].code,'bot-credential-rejected');
- response=200;t+=11;await reader();a.deepEqual({...events[1],rejections:undefined},{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:1,rejections:undefined});a.ok(Object.values(events[1].rejections).every(count=>count===0));
+ response=200;t+=11;await reader();a.deepEqual({...events[1],rejections:undefined,payloadShape:undefined},{kind:'swarm',code:'reports-received',received:1,accepted:1,trusted:1,rejections:undefined,payloadShape:undefined});a.ok(Object.values(events[1].rejections).every(count=>count===0));
  response=403;t+=11;await reader();a.equal(events[2].code,'channel-permission-denied');a.equal(events[2].received,null);
  a.ok(!JSON.stringify(events).includes('secret-test'));a.ok(!JSON.stringify(events).includes(webhook));a.ok(!JSON.stringify(events).includes(channel));a.ok(!JSON.stringify(events).includes('Pineco'));
 });
@@ -168,7 +168,7 @@ test('aggregate stages classify each rejected synthetic message once, without ex
  ];
  let diagnostic;
  const result=await createReader({token:secret,pairs:[alpha]},{now:()=>now,onStatus:event=>{diagnostic=event},fetcher:async()=>new Response(JSON.stringify(rows))})();
- a.deepEqual(diagnostic,{kind:'alpha',code:'reports-received',received:14,accepted:1,trusted:11,rejections:{
+ a.deepEqual({...diagnostic,payloadShape:undefined},{payloadShape:undefined,kind:'alpha',code:'reports-received',received:14,accepted:1,trusted:11,rejections:{
   trust:3,noEmbed:1,multipleEmbeds:1,invalidEmbed:1,invalidTitle:1,testMarker:1,invalidTimestamp:1,kindTitle:1,
   rotationSections:0,unsupportedFormat:0,missingRegion:1,unrecognizedRegion:1,missingLocation:1
  }});
@@ -201,4 +201,20 @@ test('all trusted messages without embeds have a distinct diagnostic status with
  a.equal(result.status.swarm.accepted,0);
  a.equal(result.status.swarm.received,2);
  a.equal(result.status.swarm.trusted,undefined);
+});
+
+test('trusted payload shape distinguishes text, attachments, components and empty messages without logging values',async()=>{
+ const sensitive='synthetic-private-value';
+ const rows=[
+  {...message,embeds:[],content:sensitive},
+  {...message,embeds:[],attachments:[{url:'https://example.invalid/'+sensitive}]},
+  {...message,embeds:[],components:[{type:17,components:[{type:10,content:sensitive}]}],flags:32768},
+  {...message,embeds:[]},
+  message,
+  {...message,webhook_id:'123456789012345699',embeds:[],content:sensitive}
+ ];
+ let event;const result=await createReader({token:sensitive,pairs:[pair]},{now:()=>now,onStatus:v=>event=v,fetcher:async()=>new Response(JSON.stringify(rows))})();
+ a.deepEqual(event.payloadShape,{content:1,embeds:1,attachments:1,components:1,componentsV2:1,empty:1});
+ a.equal(event.trusted,5);a.equal(result.reports.length,1);a.equal(result.status.swarm.payloadShape,undefined);
+ a.ok(!JSON.stringify(event).includes(sensitive));a.ok(!JSON.stringify(event).includes('https://'));a.ok(!JSON.stringify(event).includes(channel));
 });

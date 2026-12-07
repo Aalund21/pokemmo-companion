@@ -93,13 +93,27 @@ function parseReport(message,pair,now,reject){
  const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
  return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
 }
+// Count shapes of trusted messages only; never retain or log message values.
+function payloadShape(messages){
+ const counts={content:0,embeds:0,attachments:0,components:0,componentsV2:0,empty:0};
+ for(const m of messages){
+  const content=typeof m.content==='string'&&m.content.trim().length>0;
+  const embeds=Array.isArray(m.embeds)&&m.embeds.length>0;
+  const attachments=Array.isArray(m.attachments)&&m.attachments.length>0;
+  const components=Array.isArray(m.components)&&m.components.length>0;
+  if(content)counts.content++;if(embeds)counts.embeds++;if(attachments)counts.attachments++;if(components)counts.components++;
+  if(Number.isSafeInteger(m.flags)&&(m.flags&32768)!==0)counts.componentsV2++;
+  if(!content&&!embeds&&!attachments&&!components)counts.empty++;
+ }
+ return counts;
+}
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
  let pending=null,lastAttempt=-Infinity,rows=[],status={};
  // Server log only: fixed stage names and aggregate counts, never message values.
  const lastDiagnostic={};
  function setStatus(kind,next){
   status[kind]=next;
-  const event={kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null,rejections:next.rejections??null};
+  const event={kind,code:next.code,received:next.received??null,accepted:next.accepted??null,trusted:next.trusted??null,rejections:next.rejections??null,payloadShape:next.payloadShape??null};
   const signature=JSON.stringify(event);
   if(lastDiagnostic[kind]===signature)return;
   lastDiagnostic[kind]=signature;
@@ -118,7 +132,7 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     const rejections={trust:0,noEmbed:0,multipleEmbeds:0,invalidEmbed:0,invalidTitle:0,testMarker:0,invalidTimestamp:0,kindTitle:0,rotationSections:0,unsupportedFormat:0,missingRegion:0,unrecognizedRegion:0,missingLocation:0};
     const fresh=messages.map(m=>parseReport(m,pair,now(),stage=>{rejections[stage]++})).filter(Boolean).map(r=>cfg.shareMessageLinks===true&&id(cfg.guild)&&id(pair.channel)?{...r,messageUrl:'https://discord.com/channels/'+cfg.guild+'/'+pair.channel+'/'+r.id}:r);
     // Replace channel snapshot, so deleted/corrected messages don't remain falsely current.
-    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,...(phenoDiagnostics||{})});
+    rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,payloadShape:payloadShape(trusted),...(phenoDiagnostics||{})});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
  }
