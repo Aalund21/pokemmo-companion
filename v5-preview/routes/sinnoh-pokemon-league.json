@@ -1775,29 +1775,184 @@
       "team": [
         {
           "species": "Infernape",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Close Combat",
+            "Flare Blitz",
+            "Thunder Punch",
+            "Fake Out"
+          ],
+          "ability": "Blaze",
+          "heldItem": "White Herb"
         },
         {
           "species": "Houndoom",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Foul Play",
+            "Flamethrower",
+            "Destiny Bond",
+            "Thunder Fang"
+          ],
+          "ability": "Early Bird",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Magmortar",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Flamethrower",
+            "Thunderbolt",
+            "Psychic",
+            "Focus Blast"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Air Balloon"
         },
         {
           "species": "Rapidash",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Flare Blitz",
+            "Wild Charge",
+            "Drill Run",
+            "Will-O-Wisp"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Flareon",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Quick Attack",
+            "Dig"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Power Herb"
         }
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "First-battle species/levels transcribed; move and held-item details pending",
-      "rewardStatus": "Source-listed initial payout"
+      "teamStatus": "Initial species and levels retained; moves, abilities and held items match PikaMMO community reference. Two partial level-100 rematch rosters; missing fields and further configurations remain unknown. Gameplay verification pending.",
+      "rewardStatus": "Source-listed initial payout",
+      "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+      "rematchStages": [
+        {
+          "stage": "Partial reference — Rematch",
+          "team": [
+            {
+              "species": "Charizard",
+              "level": 100,
+              "moves": [
+                "Hidden Power"
+              ]
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Earthquake",
+                "Rock Blast"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Energy Ball"
+              ],
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Entei",
+              "level": 100,
+              "moves": [
+                "Sacred Fire"
+              ],
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Blastoise",
+              "level": 100,
+              "moves": [
+                "Water Spout"
+              ]
+            },
+            {
+              "species": "Donphan",
+              "level": 100,
+              "moves": [
+                "Earthquake",
+                "Ice Shard"
+              ],
+              "ability": "Sturdy"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+          "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
+          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+        },
+        {
+          "stage": "Partial reference — Team 2",
+          "team": [
+            {
+              "species": "Magmortar",
+              "level": 100
+            },
+            {
+              "species": "Cacturne",
+              "level": 100,
+              "moves": [
+                "Seed Bomb"
+              ],
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Gyro Ball"
+              ]
+            },
+            {
+              "species": "Rotom",
+              "level": 100,
+              "moves": [
+                "Volt Switch",
+                "Hidden Power"
+              ],
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Infernape",
+              "level": 100,
+              "moves": [
+                "Close Combat"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Drifblim",
+              "level": 100,
+              "moves": [
+                "Acrobatics"
+              ],
+              "heldItem": "Flying Gem"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
+          "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
+          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+        }
+      ]
     },
     {
       "id": "npc:sinnoh:pokemon-league:elite-four-lucian",
