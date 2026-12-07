@@ -154,6 +154,18 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
       "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
       "battleStage": "story"
+    },
+    {
+      "id": "interaction:johto:violet-city:conditional-trade-persim",
+      "name": "Onix trade-held item",
+      "location": "Held by Onix received for Bellsprout",
+      "kind": "Trade-held item reference",
+      "role": "Persim Berry: Held by Onix received for Bellsprout",
+      "itemIds": [
+        "trade-persim"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
+      "verification": "Source-listed held item; current trade terms, acquisition and exact giver unverified. Not an independent pickup."
     }
   ]
 }

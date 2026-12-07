@@ -11,6 +11,6 @@ test('NPC gift reconciliation reuses original interaction and objective identiti
   }
  }
  const city=routes.find(x=>x.id==='unova:castelia-city');a.equal(city.items.filter(x=>x.choiceGroup==='thumb-stone').length,3);a.equal(city.npcs.find(n=>n.id.endsWith(':studio-npc')).itemIds.length,5);for(const i of city.items.filter(x=>x.id.startsWith('studio-')))a.match(i.note,/Shared daily choice/);
- const mauville=routes.find(x=>x.id==='hoenn:mauville-city');a.match(mauville.npcs.find(n=>n.id.endsWith(':rydel-cycles')).role,/Verify bike exchange\/selection mechanics/);a.ok(!mauville.npcs.some(n=>n.itemIds.includes('shock-wave')));
+ const mauville=routes.find(x=>x.id==='hoenn:mauville-city');a.match(mauville.npcs.find(n=>n.id.endsWith(':rydel-cycles')).role,/Verify bike exchange\/selection mechanics/);a.equal(mauville.npcs.filter(n=>n.itemIds.includes('shock-wave')&&n.kind==='Gym reward reference').length,1);a.ok(!mauville.npcs.some(n=>n.itemIds.includes('shock-wave')&&n.kind!=='Gym reward reference'));
  const drift=routes.find(x=>x.id==='unova:driftveil-city');a.ok(!drift.npcs.some(n=>n.itemIds.includes('sitrus')));
 });

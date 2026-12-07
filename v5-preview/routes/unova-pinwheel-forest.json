@@ -692,6 +692,18 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:pinwheel-forest:conditional-skull",
+      "name": "Dragon Skull story event",
+      "location": "Last grunt; immediately returned to Lenora",
+      "kind": "Story event reward reference",
+      "role": "Dragon Skull: Last grunt; immediately returned to Lenora",
+      "itemIds": [
+        "skull"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Source-listed story event; exact opponent identity and acquisition timing not independently verified."
     }
   ],
   "battleRewardReferences": [

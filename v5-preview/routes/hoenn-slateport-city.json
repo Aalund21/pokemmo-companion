@@ -233,6 +233,23 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:slateport-city:conditional-full-heal",
+      "name": "Battle Tent reward",
+      "location": "Battle Tent; three consecutive wins",
+      "kind": "Multi-battle reward reference",
+      "role": "Full Heal: Battle Tent; three consecutive wins",
+      "itemIds": [
+        "full-heal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Slateport_City",
+      "verification": "Source-listed group reward. Trainer references, where listed, are candidates; individual marked victories do not establish reward eligibility or a consecutive streak.",
+      "battleCondition": {
+        "count": 3,
+        "consecutive": true,
+        "trainerIds": []
+      }
     }
   ]
 }

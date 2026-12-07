@@ -509,5 +509,30 @@
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
     "trainers": "Source-listed battles; exact tiles and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-24:conditional-nugget",
+      "name": "Nugget Bridge reward",
+      "location": "Bridge reward after five battles",
+      "kind": "Multi-battle reward reference",
+      "role": "Nugget: Bridge reward after five battles",
+      "itemIds": [
+        "nugget"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_24",
+      "verification": "Source-listed group reward. Trainer references, where listed, are candidates; individual marked victories do not establish reward eligibility or a consecutive streak.",
+      "battleCondition": {
+        "count": 5,
+        "consecutive": false,
+        "trainerIds": [
+          "npc:kanto:route-24:bug-catcher-cale",
+          "npc:kanto:route-24:lass-ali",
+          "npc:kanto:route-24:youngster-timmy",
+          "npc:kanto:route-24:lass-reli",
+          "npc:kanto:route-24:camper-ethan"
+        ]
+      }
+    }
+  ]
 }

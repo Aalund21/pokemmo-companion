@@ -374,5 +374,19 @@
   },
   "navigationNotes": [
     "Devon Goods delivery is a source-listed story gate; lower road and optional Cycling Road require separate verification."
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-110:conditional-itemfinder",
+      "name": "Rival battle event",
+      "location": "Rival battle event",
+      "kind": "Story event reward reference",
+      "role": "Itemfinder: Rival battle event",
+      "itemIds": [
+        "itemfinder"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?oldid=69696&title=Hoenn_Route_110",
+      "verification": "Source-listed story event; exact opponent identity and acquisition timing not independently verified."
+    }
   ]
 }

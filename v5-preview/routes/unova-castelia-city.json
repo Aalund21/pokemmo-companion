@@ -874,6 +874,27 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:castelia-city:conditional-amulet",
+      "name": "Three dancer battles",
+      "location": "Complete three dancer battles",
+      "kind": "Multi-battle reward reference",
+      "role": "Amulet Coin: Complete three dancer battles",
+      "itemIds": [
+        "amulet"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Castelia_City",
+      "verification": "Source-listed group reward. Trainer references, where listed, are candidates; individual marked victories do not establish reward eligibility or a consecutive streak.",
+      "battleCondition": {
+        "count": 3,
+        "consecutive": false,
+        "trainerIds": [
+          "npc:unova:castelia-city:dancer-mickey",
+          "npc:unova:castelia-city:dancer-edmond",
+          "npc:unova:castelia-city:dancer-raymond"
+        ]
+      }
     }
   ],
   "battleRewardReferences": [

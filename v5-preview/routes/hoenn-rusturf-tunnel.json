@@ -143,5 +143,16 @@
       "source": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:hoenn:rusturf-tunnel:team-aqua-grunt",
+      "stage": "story",
+      "itemIds": [
+        "goods"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+      "verification": "Source-listed association; recovery and subsequent delivery not independently verified."
+    }
   ]
 }

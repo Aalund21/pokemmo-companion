@@ -12,5 +12,5 @@ test('regional conditional gift NPC links preserve item identities and uncertain
  }
  const route36=routes.find(x=>x.id==='johto:route-36');a.match(route36.npcs.find(n=>n.id.endsWith(':floria')).role,/Reported Floria/);a.ok(!route36.npcs.some(n=>n.itemIds.includes('fire')));
  const route206=routes.find(x=>x.id==='sinnoh:route-206');a.ok(!route206.npcs.some(n=>n.itemIds.includes('exp')));a.match(route206.items.find(x=>x.id==='exp').note,/overlap/);
- const pin=routes.find(x=>x.id==='unova:pinwheel-forest');a.ok(!pin.npcs.some(n=>n.itemIds.some(k=>['hard','pecha-irene','pecha-miguel','skull'].includes(k))));
+ const pin=routes.find(x=>x.id==='unova:pinwheel-forest');a.ok(!pin.npcs.some(n=>n.itemIds.some(k=>['hard','pecha-irene','pecha-miguel'].includes(k))));a.equal(pin.npcs.filter(n=>n.kind==='Story event reward reference'&&n.itemIds.includes('skull')).length,1);
 });

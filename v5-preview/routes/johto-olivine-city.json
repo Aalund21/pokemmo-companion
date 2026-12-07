@@ -147,6 +147,18 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Olivine_City&oldid=64723",
       "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
       "battleStage": "story"
+    },
+    {
+      "id": "interaction:johto:olivine-city:conditional-cheri",
+      "name": "Voltorb trade-held item",
+      "location": "Held by NPC trade Voltorb; Krabby exchange",
+      "kind": "Trade-held item reference",
+      "role": "Cheri Berry: Held by NPC trade Voltorb; Krabby exchange",
+      "itemIds": [
+        "cheri"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Olivine_City&oldid=64723",
+      "verification": "Source-listed held item; current trade terms, acquisition and exact giver unverified. Not an independent pickup."
     }
   ]
 }

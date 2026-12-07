@@ -12,7 +12,7 @@ test('remaining town and route gift references preserve source, choices and unce
    for(const k of n.itemIds){const item=r.items.find(x=>x.id===k);a.equal(item.kind,'gift');a.equal(r.npcs.filter(p=>p.itemIds?.includes(k)).length,1);a.ok(n.role.includes(item.name));a.ok(n.location.includes(item.location));a.equal(n.source,item.source||r.source.revision||r.source.url);}
   }
  }
- const nacrene=routes.find(x=>x.id==='unova:nacrene-city');a.equal(nacrene.items.filter(x=>x.choiceGroup==='starter-type-gift').length,3);a.match(nacrene.npcs.find(x=>x.id.endsWith(':western-house')).role,/Alternatives/);a.match(nacrene.npcs.find(x=>x.id.endsWith(':cafe-waitress')).role,/verify reset/);a.ok(!nacrene.npcs.some(x=>x.itemIds?.includes('cheri')));
+ const nacrene=routes.find(x=>x.id==='unova:nacrene-city');a.equal(nacrene.items.filter(x=>x.choiceGroup==='starter-type-gift').length,3);a.match(nacrene.npcs.find(x=>x.id.endsWith(':western-house')).role,/Alternatives/);a.match(nacrene.npcs.find(x=>x.id.endsWith(':cafe-waitress')).role,/verify reset/);a.equal(nacrene.npcs.filter(x=>x.kind==='Trade-held item reference'&&x.itemIds?.includes('cheri')).length,1);a.ok(!nacrene.npcs.some(x=>x.kind!=='Trade-held item reference'&&x.itemIds?.includes('cheri')));
  const gate=routes.find(x=>x.id==='sinnoh:oreburgh-gate');a.match(gate.npcs.find(x=>x.id.endsWith(':hiker')).location,/Floor\/access unresolved/);a.equal(gate.items.find(x=>x.id==='rock-smash').requirementsUnknown,true);
  const well=routes.find(x=>x.id==='johto:slowpoke-well');a.equal(JSON.stringify(well.items.find(x=>x.id==='kings').requires),JSON.stringify(['Surf','Strength']));
 });

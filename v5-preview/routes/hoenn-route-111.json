@@ -809,6 +809,28 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
       "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:route-111:conditional-macho-brace",
+      "name": "Winstrate family reward",
+      "location": "Victoria after four consecutive family battles",
+      "kind": "Multi-battle reward reference",
+      "role": "Macho Brace: Victoria after four consecutive family battles",
+      "itemIds": [
+        "macho-brace"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_111",
+      "verification": "Source-listed group reward. Trainer references, where listed, are candidates; individual marked victories do not establish reward eligibility or a consecutive streak.",
+      "battleCondition": {
+        "count": 4,
+        "consecutive": true,
+        "trainerIds": [
+          "npc:hoenn:route-111:winstrate-victor",
+          "npc:hoenn:route-111:winstrate-victoria",
+          "npc:hoenn:route-111:winstrate-vivi",
+          "npc:hoenn:route-111:winstrate-vicky"
+        ]
+      }
     }
   ]
 }

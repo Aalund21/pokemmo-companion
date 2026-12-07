@@ -242,6 +242,18 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:conditional-cheri",
+      "name": "Petilil trade-held item",
+      "location": "Held by traded Petilil",
+      "kind": "Trade-held item reference",
+      "role": "Cheri Berry: Held by traded Petilil",
+      "itemIds": [
+        "cheri"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Source-listed held item; current trade terms, acquisition and exact giver unverified. Not an independent pickup."
     }
   ]
 }
