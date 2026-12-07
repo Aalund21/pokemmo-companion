@@ -197,9 +197,571 @@
       "listedReward": 3168,
       "rematchListed": true,
       "gymActivityId": "gym:Kanto:3",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch references listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Erika"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Erika",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hidden Power",
+                "Flamethrower",
+                "Psyshock",
+                "Solar Beam"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Victreebel",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hidden Power",
+                "Solar Beam",
+                "Weather Ball",
+                "Sludge Bomb"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Cherrim",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Heal Pulse",
+                "Helping Hand",
+                "Morning Sun"
+              ],
+              "ability": "Flower Gift",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Blissey",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Ice Beam",
+                "Fire Blast",
+                "Light Screen",
+                "Softboiled"
+              ],
+              "ability": "Healer",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Stone Edge",
+                "Solar Beam",
+                "Barrier",
+                "Synthesis"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Hidden Power",
+                "Solar Beam",
+                "Synthesis"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Erika&oldid=70144",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Hidden Power",
+                "Solar Beam",
+                "Sludge Bomb",
+                "Giga Drain"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Hidden Power",
+                "Psyshock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Shiftry",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Rock Slide",
+                "Leaf Blade",
+                "Sucker Punch",
+                "Aerial Ace"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Clefable",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Hyper Voice",
+                "Flamethrower",
+                "Moonlight",
+                "Helping Hand"
+              ],
+              "ability": "Unaware",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Venusaur",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Weather Ball",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Parasect",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Seed Bomb",
+                "Leech Life",
+                "Counter",
+                "Spore"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Erika&oldid=70144",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Flare Blitz",
+                "Iron Tail",
+                "Zen Headbutt",
+                "Will-O-Wisp"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Lilligant",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Hidden Power",
+                "Solar Beam",
+                "Growth",
+                "Sleep Powder"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Marowak",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Fire Punch",
+                "Bonemerang",
+                "Rock Slide",
+                "Low Kick"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Thick Club"
+            },
+            {
+              "species": "Exeggutor",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Ancient Power",
+                "Psychic",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Roserade",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Sludge Bomb",
+                "Weather Ball",
+                "Extrasensory"
+              ],
+              "ability": "Poison Point",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Hidden Power",
+                "Solar Beam",
+                "Synthesis"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Rock Gem"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Erika&oldid=70144",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Ninetales",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Foul Play",
+                "Fire Blast",
+                "Solar Beam",
+                "Hidden Power"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Venusaur",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Weather Ball",
+                "Solar Beam",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Cherrim",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Weather Ball",
+                "Solar Beam",
+                "Morning Sun",
+                "Helping Hand"
+              ],
+              "ability": "Flower Gift",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Jumpluff",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Acrobatics",
+                "Seed Bomb",
+                "Swords Dance",
+                "Sleep Powder"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Bellossom",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Solar Beam",
+                "Hyper Beam",
+                "Hidden Power",
+                "Sleep Powder"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Solar Beam",
+                "Sludge Bomb",
+                "Hidden Power",
+                "Growth"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Erika&oldid=70144",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Whimsicott",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "U-turn",
+                "Stun Spore",
+                "Helping Hand",
+                "Tailwind"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Dragon Claw",
+                "Stone Edge",
+                "Extreme Speed",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Tangrowth",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Giga Drain",
+                "Hidden Power",
+                "Reflect",
+                "Rage Powder"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Slide",
+                "Ice Punch",
+                "Wood Hammer",
+                "Swords Dance"
+              ],
+              "ability": "Soundproof",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dewgong",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Fake Out",
+                "Aqua Tail",
+                "Ice Beam",
+                "Rest"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Vileplume",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Giga Drain",
+                "Hidden Power",
+                "Sleep Powder"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Yache Berry"
+            }
+          ],
+          "listedReward": 8944,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Erika&oldid=70144",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -208,7 +770,7 @@
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",
-    "trainers": "No city trainer table; gym and hideout separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established."
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified."
   },
   "exchangeReferences": [
     {

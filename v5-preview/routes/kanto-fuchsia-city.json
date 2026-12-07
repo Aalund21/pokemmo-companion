@@ -157,9 +157,568 @@
       "listedReward": 4128,
       "rematchListed": true,
       "gymActivityId": "gym:Kanto:4",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch references listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Koga"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Koga",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Weezing",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Pain Split",
+                "Flamethrower",
+                "Sludge Bomb",
+                "Toxic Spikes"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "U-turn",
+                "Earth Power",
+                "Sludge Bomb",
+                "Moonlight"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Pidgeot",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Return",
+                "Brave Bird",
+                "U-turn",
+                "Tailwind"
+              ],
+              "ability": "Tangled Feet",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Electrode",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Foul Play",
+                "Volt Switch",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Soundproof",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Shadow Ball",
+                "Focus Blast",
+                "Sludge Bomb",
+                "Thunderbolt"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Crobat",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "U-turn",
+                "Brave Bird",
+                "Heat Wave",
+                "Giga Drain"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Koga&oldid=64418",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Weezing",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Pain Split",
+                "Sludge Bomb",
+                "Flamethrower",
+                "Toxic Spikes"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Zoroark",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Flamethrower",
+                "Night Daze",
+                "Grass Knot",
+                "Focus Blast"
+              ],
+              "ability": "Illusion",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Scyther",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Brick Break",
+                "Bug Bite",
+                "Aerial Ace",
+                "Quick Attack"
+              ],
+              "ability": "Technician",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Forretress",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gyro Ball",
+                "Pin Missile",
+                "Spikes",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Toxicroak",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Sucker Punch",
+                "Gunk Shot",
+                "Cross Chop",
+                "Ice Punch"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Earth Power",
+                "Sludge Bomb",
+                "Thunderbolt",
+                "Stealth Rock"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Koga&oldid=64418",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Tentacruel",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Giga Drain",
+                "Toxic Spikes"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Gliscor",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Dig",
+                "U-turn",
+                "Stealth Rock",
+                "Roost"
+              ],
+              "ability": "Poison Heal",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Venomoth",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Bug Buzz",
+                "Giga Drain",
+                "Hidden Power",
+                "Sleep Powder"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Drapion",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Crunch",
+                "Poison Jab",
+                "Aqua Tail",
+                "Toxic Spikes"
+              ],
+              "ability": "Sniper",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Magmortar",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Fire Blast",
+                "Thunderbolt",
+                "Focus Blast"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Weezing",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Flamethrower",
+                "Sludge Bomb",
+                "Hidden Power",
+                "Thunderbolt"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Koga&oldid=64418",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Ariados",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Poison Jab",
+                "Megahorn",
+                "Foul Play",
+                "Toxic Spikes"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Power Whip",
+                "Gyro Ball",
+                "Spikes",
+                "Stealth Rock"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Muk",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Fire Punch",
+                "Gunk Shot",
+                "Shadow Sneak",
+                "Ice Punch"
+              ],
+              "ability": "Poison Touch",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Bullet Punch",
+                "Bug Bite",
+                "Superpower",
+                "Morning Sun"
+              ],
+              "ability": "Technician",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Skuntank",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Foul Play",
+                "Poison Jab",
+                "Sucker Punch",
+                "Fire Blast"
+              ],
+              "ability": "Aftermath",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Weezing",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Thunderbolt",
+                "Flamethrower",
+                "Dark Pulse"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Koga&oldid=64418",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Nidoking",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Ice Beam",
+                "Earth Power",
+                "Thunderbolt",
+                "Stealth Rock"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Beedrill",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Endeavor",
+                "U-turn",
+                "Tailwind",
+                "Toxic Spikes"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ditto",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Transform"
+              ],
+              "ability": "Imposter",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 54,
+                "max": 84
+              },
+              "moves": [
+                "Foul Play",
+                "Toxic",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Swalot",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Gunk Shot",
+                "Seed Bomb",
+                "Ice Beam",
+                "Destiny Bond"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Red Card"
+            },
+            {
+              "species": "Weezing",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Pain Split",
+                "Thunderbolt",
+                "Flamethrower",
+                "Toxic Spikes"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Red Card"
+            }
+          ],
+          "listedReward": 7440,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Koga&oldid=64418",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -167,7 +726,7 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified.",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

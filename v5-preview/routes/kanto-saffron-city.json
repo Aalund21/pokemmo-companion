@@ -161,9 +161,569 @@
       "listedReward": 4128,
       "rematchListed": true,
       "gymActivityId": "gym:Kanto:5",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch references listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Sabrina"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sabrina",
+      "rematchStages": [
+        {
+          "stage": "Gym reference table 1",
+          "team": [
+            {
+              "species": "Alakazam",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 88
+              },
+              "moves": [
+                "Psychic",
+                "Focus Blast",
+                "Shadow Ball",
+                "Reflect"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Scizor",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 87
+              },
+              "moves": [
+                "Bullet Punch",
+                "Superpower",
+                "U-turn",
+                "Light Screen"
+              ],
+              "ability": "Technician",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Venomoth",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Bug Buzz",
+                "Hidden Power",
+                "Quiver Dance",
+                "Sleep Powder"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Xatu",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Psyshock",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Golduck",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 86
+              },
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Focus Blast",
+                "Psyshock"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Hypno",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 85
+              },
+              "moves": [
+                "Psyshock",
+                "Focus Blast",
+                "Calm Mind",
+                "Barrier"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 6600,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sabrina&oldid=64421",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Five distinct source tables share the same Team #1 label; display index is a reference identifier, not verified rotation order. Current team unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym reference table 2",
+          "team": [
+            {
+              "species": "Wobbuffet",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Counter",
+                "Mirror Coat",
+                "Destiny Bond",
+                "Charm"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Snorlax",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Body Slam",
+                "Fire Punch",
+                "Rest",
+                "Curse"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Slowbro",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Scald",
+                "Flamethrower",
+                "Calm Mind",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Exeggutor",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Ancient Power",
+                "Psychic",
+                "Giga Drain",
+                "Sleep Powder"
+              ],
+              "ability": "Harvest",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Stone Edge",
+                "Double-Edge",
+                "High Jump Kick",
+                "Blaze Kick"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Alakazam",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Psyshock",
+                "Focus Blast",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Light Clay"
+            }
+          ],
+          "listedReward": 6600,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sabrina&oldid=64421",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Five distinct source tables share the same Team #1 label; display index is a reference identifier, not verified rotation order. Current team unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym reference table 3",
+          "team": [
+            {
+              "species": "Swoobat",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Psychic",
+                "Reflect",
+                "Helping Hand"
+              ],
+              "ability": "Unaware",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Slowking",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Psyshock",
+                "Scald",
+                "Light Screen",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Wigglytuff",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Counter",
+                "Hyper Voice",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Cute Charm",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Gengar",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Sludge Bomb",
+                "Thunderbolt",
+                "Focus Blast",
+                "Shadow Ball"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Jynx",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Fake Out",
+                "Counter",
+                "Ice Beam",
+                "Psyshock"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Alakazam",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Shadow Ball",
+                "Psyshock",
+                "Focus Blast",
+                "Energy Ball"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 6600,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sabrina&oldid=64421",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Five distinct source tables share the same Team #1 label; display index is a reference identifier, not verified rotation order. Current team unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym reference table 4",
+          "team": [
+            {
+              "species": "Metagross",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Meteor Mash",
+                "Hammer Arm",
+                "Reflect"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Espeon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Psychic",
+                "Shadow Ball",
+                "Hidden Power",
+                "Light Screen"
+              ],
+              "ability": "Magic Bounce",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Gallade",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Ice Punch",
+                "Close Combat",
+                "Leaf Blade",
+                "Zen Headbutt"
+              ],
+              "ability": "Justified",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Typhlosion",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Eruption",
+                "Focus Blast",
+                "Hidden Power",
+                "Fire Blast"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Porygon-Z",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Hyper Beam",
+                "Dark Pulse",
+                "Ice Beam",
+                "Thunderbolt"
+              ],
+              "ability": "Adaptability",
+              "heldItem": "Normal Gem"
+            },
+            {
+              "species": "Alakazam",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Shadow Ball",
+                "Psyshock",
+                "Energy Ball",
+                "Focus Blast"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 6600,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sabrina&oldid=64421",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Five distinct source tables share the same Team #1 label; display index is a reference identifier, not verified rotation order. Current team unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym reference table 5",
+          "team": [
+            {
+              "species": "Sigilyph",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Heat Wave",
+                "Psyshock",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Ice Beam",
+                "Hydro Pump",
+                "Thunderbolt",
+                "Rest"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Furret",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Last Resort",
+                "Protect"
+              ],
+              "ability": "Keen Eye",
+              "heldItem": "Silk Scarf"
+            },
+            {
+              "species": "Mr. Mime",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Foul Play",
+                "Psychic",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Soundproof",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Sandslash",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Night Slash",
+                "Stone Edge",
+                "Dynamic Punch",
+                "Dig"
+              ],
+              "ability": "Sand Veil",
+              "heldItem": "Zoom Lens"
+            },
+            {
+              "species": "Alakazam",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Psychic",
+                "Focus Blast",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Synchronize",
+              "heldItem": "Light Clay"
+            }
+          ],
+          "listedReward": 6600,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sabrina&oldid=64421",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Five distinct source tables share the same Team #1 label; display index is a reference identifier, not verified rotation order. Current team unknown.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -171,7 +731,7 @@
   ],
   "coverage": {
     "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",
-    "trainers": "No city trainer table; interiors separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established."
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified."
   },
   "visualMapEvidence": {
     "file": "Saffron City - PokeMMO Wiki.pdf",
