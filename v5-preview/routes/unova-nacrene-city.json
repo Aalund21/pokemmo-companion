@@ -138,25 +138,59 @@
       "team": [
         {
           "species": "Zorua",
-          "level": 15
+          "level": 15,
+          "moves": [
+            "Snarl",
+            "Fury Swipes",
+            "U-turn",
+            "Grass Knot"
+          ],
+          "ability": "Illusion",
+          "heldItem": "Oran Berry"
         },
         {
           "species": "Tympole",
-          "level": 13
+          "level": 13,
+          "moves": [
+            "Bubble Beam",
+            "Echoed Voice",
+            "Acid",
+            "Mud Shot"
+          ],
+          "ability": "Hydration",
+          "heldItem": "None"
         },
         {
           "species": "Timburr",
-          "level": 13
+          "level": 13,
+          "moves": [
+            "Low Kick",
+            "Rock Throw",
+            "Chip Away",
+            "Bide"
+          ],
+          "ability": "Guts",
+          "heldItem": "None"
         },
         {
           "species": "Pidove",
-          "level": 13
+          "level": 13,
+          "moves": [
+            "Quick Attack",
+            "Razor Wind",
+            "Air Cutter",
+            "Tailwind"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "None"
         }
       ],
       "listedReward": 1140,
       "rematchListed": false,
-      "teamStatus": "Species listed; Zorua disguised as Pidove",
-      "rewardStatus": "Listed reward; verify in game"
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending.",
+      "rewardStatus": "Listed reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429",
+      "note": "Zorua uses Illusion; source reports disguise as Pidove."
     },
     {
       "id": "npc:unova:nacrene-city:gym-leader-lenora",
