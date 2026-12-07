@@ -46,28 +46,68 @@
       "team": [
         {
           "species": "Mightyena",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Foul Play",
+            "Fire Fang",
+            "Double-Edge",
+            "Swagger"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Rocky Helmet"
         },
         {
           "species": "Shiftry",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Leaf Storm",
+            "Leaf Blade",
+            "Hurricane",
+            "Brick Break"
+          ],
+          "ability": "Early Bird",
+          "heldItem": "Chople Berry"
         },
         {
           "species": "Cacturne",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Energy Ball",
+            "Sucker Punch",
+            "Brick Break",
+            "Thunder Punch"
+          ],
+          "ability": "Sand Veil",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Crawdaunt",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Crabhammer",
+            "Crunch",
+            "Ice Beam",
+            "Close Combat"
+          ],
+          "ability": "Hyper Cutter",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Absol",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Sucker Punch",
+            "Zen Headbutt",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "ability": "Super Luck",
+          "heldItem": "White Herb"
         }
       ],
       "listedReward": null,
       "rematchListed": true,
-      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Not verified",
       "source": "https://pokemmo.shoutwiki.com/wiki/Sidney",
       "rematchStages": [
@@ -729,28 +769,68 @@
       "team": [
         {
           "species": "Banette",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Shadow Ball",
+            "Thunderbolt",
+            "Psychic",
+            "Calm Mind"
+          ],
+          "ability": "Insomnia",
+          "heldItem": "Ghost Gem"
         },
         {
           "species": "Dusknoir",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Shadow Sneak",
+            "Earthquake",
+            "Thunder Punch",
+            "Ice Punch"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Sableye",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Night Shade",
+            "Foul Play",
+            "Fake Out",
+            "Toxic"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Banette",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Shadow Claw",
+            "Sucker Punch",
+            "Return",
+            "Destiny Bond"
+          ],
+          "ability": "Insomnia",
+          "heldItem": "Custap Berry"
         },
         {
           "species": "Dusclops",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Rest",
+            "Seismic Toss",
+            "Pain Split",
+            "Will-O-Wisp"
+          ],
+          "ability": "Pressure",
+          "heldItem": "Chesto Berry"
         }
       ],
       "listedReward": null,
       "rematchListed": true,
-      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Not verified",
       "source": "https://pokemmo.shoutwiki.com/wiki/Phoebe",
       "rematchStages": [
@@ -1412,28 +1492,68 @@
       "team": [
         {
           "species": "Glalie",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Explosion",
+            "Crunch"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Normal Gem"
         },
         {
           "species": "Walrein",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Froslass",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Blizzard",
+            "Hex",
+            "Will-O-Wisp",
+            "Thunder"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Wide Lens"
         },
         {
           "species": "Froslass",
-          "level": 51
+          "level": 51,
+          "moves": [
+            "Ice Beam",
+            "Shadow Ball",
+            "Thunderbolt",
+            "Destiny Bond"
+          ],
+          "ability": "Snow Cloak",
+          "heldItem": "Focus Sash"
         },
         {
           "species": "Glalie",
-          "level": 50
+          "level": 50,
+          "moves": [
+            "Ice Beam",
+            "Shadow Ball",
+            "Super Fang",
+            "Snowscape"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "NeverMeltIce"
         }
       ],
       "listedReward": null,
       "rematchListed": true,
-      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Not verified",
       "source": "https://pokemmo.shoutwiki.com/wiki/Glacia",
       "rematchStages": [
@@ -2818,32 +2938,80 @@
       "team": [
         {
           "species": "Milotic",
-          "level": 54
+          "level": 54,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Toxic",
+            "Rest"
+          ],
+          "ability": "Marvel Scale",
+          "heldItem": "Leftovers"
         },
         {
           "species": "Gyarados",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Waterfall",
+            "Power Whip",
+            "Earthquake",
+            "Ice Fang"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Wacan Berry"
         },
         {
           "species": "Wailord",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Scald",
+            "Selfdestruct",
+            "Ice Beam",
+            "Earthquake"
+          ],
+          "ability": "Water Veil",
+          "heldItem": "Custap Berry"
         },
         {
           "species": "Tentacruel",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Hydro Pump",
+            "Sludge Bomb",
+            "Ice Beam",
+            "Toxic"
+          ],
+          "ability": "Liquid Ooze",
+          "heldItem": "Black Sludge"
         },
         {
           "species": "Whiscash",
-          "level": 52
+          "level": 52,
+          "moves": [
+            "Scald",
+            "Earthquake",
+            "Stone Edge",
+            "Spark"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Expert Belt"
         },
         {
           "species": "Ludicolo",
-          "level": 53
+          "level": 53,
+          "moves": [
+            "Scald",
+            "Giga Drain",
+            "Leech Seed",
+            "Ice Beam"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Sitrus Berry"
         }
       ],
       "listedReward": null,
       "rematchListed": true,
-      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending. First-battle moves, abilities and held items added from community wiki first-battle table reviewed 2026-12-07; gameplay verification pending.",
       "rewardStatus": "Not verified",
       "source": "https://pokemmo.shoutwiki.com/wiki/Wallace",
       "rematchStages": [
