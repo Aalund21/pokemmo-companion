@@ -328,5 +328,25 @@
   "coverage": {
     "items": "Rendered table reviewed; rematch gift conditions unverified",
     "trainers": "Rendered table reviewed; species and tiles unresolved"
-  }
+  },
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:johto:route-45:hiker-parry",
+      "stage": "rematch",
+      "itemIds": [
+        "iron-parry"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_45",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    },
+    {
+      "trainerId": "npc:johto:route-45:black-belt-kenji",
+      "stage": "rematch",
+      "itemIds": [
+        "pp-up-kenji"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_45",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
+  ]
 }

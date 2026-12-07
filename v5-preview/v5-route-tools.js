@@ -780,6 +780,19 @@ function objectiveReview(routes,maps,checks,T,{region='',query='',kind='all',sta
 function objectiveReviewText(q){
  return ['PokeMMO private objective map review',q.notice,...q.rows.map(r=>[r.region+' / '+r.area+' / '+r.name,r.kind+' | '+r.status+(r.done?' | Checklist complete':'')+(r.excluded?' | Alternative excluded':'')+(r.conflict?' | Choice conflict':''),[r.floor,r.location].filter(Boolean).join(' / ')||'Location detail not recorded',r.source||'Source not linked',r.identityUnknown?'Identity unresolved; do not link yet':'Review actual interaction tile before linking',...r.mapsForReview.map(m=>'Local candidate: '+m.title+' / '+(m.floor||'floor unspecified')+' — '+m.floorStatus)].join('\n'))].join('\n\n');
 }
+// Explicit source associations only; never derive acquisition from a defeated trainer.
+function trainerRewardReferences(route,trainerId,checks={}){
+ const trainer=(route.trainers||[]).find(t=>t.id===trainerId);if(!trainer)return [];
+ const out=[],seen=new Set();
+ for(const ref of route.battleRewardReferences||[]){
+  if(ref.trainerId!==trainerId||!['story','rematch'].includes(ref.stage)||!ref.source||!ref.verification)continue;
+  for(const id of ref.itemIds||[]){
+   const item=(route.items||[]).find(x=>x.id===id&&x.kind==='gift');const key=JSON.stringify([ref.stage,id]);if(!item||seen.has(key))continue;seen.add(key);
+   out.push({item,stage:ref.stage,source:ref.source,verification:ref.verification,completion:completion(route,'items',item,checks)});
+  }
+ }
+ return out;
+}
 function areaNPCs(route,checks={}){
  const done=t=>checks[JSON.stringify([route.id,'trainers',t.id])]===true;
  const trainers=(route.trainers||[]).map(t=>({id:t.id,name:t.name,floor:t.floor||'',location:t.location||'',done:done(t),stageUnresolved:t.stageUnresolved===true,slots:(t.team||[]).length,unknown:(t.team||[]).filter(p=>!p.species).length,variants:(t.teamVariants||[]).length,entry:t}));
@@ -910,6 +923,6 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;

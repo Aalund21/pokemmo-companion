@@ -898,5 +898,16 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:unova:icirrus-city:leader-brycen",
+      "stage": "story",
+      "itemIds": [
+        "gym-frost-breath"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
+      "verification": "Acquisition observed in U-video-5; not a rematch reward or automatic collection."
+    }
   ]
 }

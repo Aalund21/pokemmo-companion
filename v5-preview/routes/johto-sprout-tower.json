@@ -238,5 +238,16 @@
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
     "trainers": "Six ordinary cards and named Elder Li team; other species unresolved"
-  }
+  },
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:johto:sprout-tower:elder-li",
+      "stage": "story",
+      "itemIds": [
+        "flash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sprout_Tower&oldid=66911",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
+  ]
 }

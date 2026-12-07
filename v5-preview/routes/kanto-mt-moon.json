@@ -454,5 +454,17 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:kanto:mt-moon:super-nerd-miguel",
+      "stage": "story",
+      "itemIds": [
+        "dome",
+        "helix"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
+  ]
 }

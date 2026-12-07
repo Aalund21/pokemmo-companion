@@ -659,5 +659,16 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:hoenn:route-119:rival-brendan-may",
+      "stage": "story",
+      "itemIds": [
+        "fly"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_119",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
+  ]
 }

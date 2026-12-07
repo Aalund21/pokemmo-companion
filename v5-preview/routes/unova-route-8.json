@@ -469,5 +469,16 @@
       "authority": "Historical community walkthrough",
       "reviewed": "2026-12-06"
     }
+  ],
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:unova:route-8:rival-bianca",
+      "stage": "story",
+      "itemIds": [
+        "restore"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
   ]
 }

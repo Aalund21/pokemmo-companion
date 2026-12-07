@@ -548,5 +548,16 @@
       "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:johto:route-34:ace-trainer-kate",
+      "stage": "story",
+      "itemIds": [
+        "power"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_34",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
   ]
 }

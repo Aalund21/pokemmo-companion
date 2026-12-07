@@ -693,5 +693,25 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "battleRewardReferences": [
+    {
+      "trainerId": "npc:unova:pinwheel-forest:irene",
+      "stage": "story",
+      "itemIds": [
+        "pecha-irene"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    },
+    {
+      "trainerId": "npc:unova:pinwheel-forest:miguel",
+      "stage": "story",
+      "itemIds": [
+        "pecha-miguel"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Source-listed association; current acquisition, eligibility and repeatability not independently verified."
+    }
   ]
 }
