@@ -18,26 +18,29 @@ const server=http.createServer((req,res)=>{
    const page=await context.newPage();
    await page.clock.setFixedTime(new Date('2026-12-07T14:15:00Z'));
    await page.goto('http://127.0.0.1:'+server.address().port);
-   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources']]){
+   const widget=page.locator('#v5AppClock'),local=widget.locator('[data-v5-clock-local]'),game=widget.locator('#gameClock');
+   await widget.waitFor();
+   const original=await widget.elementHandle();
+   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Sightings'],['Dashboard','Overview']]){
     await page.evaluate(([m,v])=>go(m,v),[module,view]);
-    const local=page.locator('[data-v5-clock-local]'),game=page.locator(view==='Overview'?'#gameClock':'[data-v5-clock-time]');
-    await local.waitFor();
-    assert.equal(await local.count(),1);
-    if(view==='Overview'){
-     assert.equal(await local.innerText(),expected);
-     const widget=page.locator('[data-v5-clock-home]');
-     assert.equal(await widget.getByText('Clock reference',{exact:false}).count(),0);
-     assert.equal(await widget.locator('[data-countdown]').count(),1);
-     assert.equal(await widget.locator('[data-v5-clock-season-icon]').getAttribute('aria-hidden'),'true');
-     const size=await widget.boundingBox();
-     assert.ok(size&&size.height<=110,'Compact clock remains within 110 CSS pixels');
-     assert.equal(await widget.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
-     console.log(width+' px clock widget height: '+size.height.toFixed(1)+' CSS px');
-    }else assert.ok((await local.innerText()).includes('Local time: '+expected));
+    assert.equal(await widget.evaluate((el,initial)=>el===initial&&el.parentElement.firstElementChild===el,original),true);
+    assert.equal(await page.locator('#gameClock').count(),1);
+    assert.equal(await page.locator('[data-v5-clock-local]').count(),1);
+    assert.equal(await local.innerText(),expected);
     assert.equal(await game.innerText(),'9:00 AM');
-    assert.match(await page.locator('[data-v5-clock-season]').innerText(),/Winter → Spring/);
+    assert.equal(await widget.locator('[data-v5-clock-season]').innerText(),'Winter → Spring');
    }
-   console.log(width+' px '+zone+' local time and in-game clock passed');
+   assert.equal(await widget.getByText('Clock reference',{exact:false}).count(),0);
+   assert.equal(await widget.locator('[data-countdown]').count(),1);
+   assert.equal(await widget.locator('[data-v5-clock-season-icon]').getAttribute('aria-hidden'),'true');
+   const size=await widget.boundingBox();
+   assert.ok(size&&size.height<=110,'Compact clock remains within 110 CSS pixels');
+   assert.equal(await widget.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().bottom<=document.querySelector('#vsub').getBoundingClientRect().top),true);
+   await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
+   await page.evaluate(()=>updateClocks());
+   assert.equal(await game.innerText(),'12:00 AM');
+   assert.equal(await widget.locator('[data-countdown]').getAttribute('data-countdown'),String(Date.parse('2026-12-08T00:00:00Z')));
+   console.log(width+' px '+zone+' top clock passed across tabs and reset ('+size.height.toFixed(1)+' CSS px)');
    await context.close();
   }
  }catch(e){console.error(e);process.exitCode=1}
