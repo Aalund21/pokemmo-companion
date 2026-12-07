@@ -5,7 +5,7 @@ const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ')
 const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 function scope(route,trainer,battle,starter,gameVersion){
  const version=norm(gameVersion),variants=battle?.teamVariants||[];
- if(!route?.id||!trainer?.id||battle?.id!==trainer.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
+ if(!route?.id||!trainer?.id||trainer.postStoryOnly||battle?.id!==trainer.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
  if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
  const variant=variants.length?variants.find(v=>v.starter===starter):null;
  if(variants.length&&!variant)throw Error('Select the exact starter variant first');

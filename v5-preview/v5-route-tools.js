@@ -190,16 +190,16 @@ function historicalRosterReference(trainer){
  return {species:[...q.species],source:q.source,verification:q.verification,stage:q.stage,ordered:false};
 }
 function battleStages(trainer){
- const stages=[{id:'initial',stage:trainer.stageUnresolved?'Unassigned source battle stage':'Initial battle',team:trainer.team||[],teamVariants:trainer.teamVariants||[],listedReward:trainer.listedReward??null}];
+ const stages=[{id:'initial',stage:trainer.postStoryOnly?'Not fought in initial story':trainer.stageUnresolved?'Unassigned source battle stage':'Initial battle',team:trainer.team||[],teamVariants:trainer.teamVariants||[],listedReward:trainer.listedReward??null}];
  const seen=new Set(['initial']);
  for(const s of trainer.rematchStages||[]){if(typeof s.stage!=='string'||!s.stage.trim()||!Array.isArray(s.team)||s.listedReward!==null&&(!Number.isInteger(s.listedReward)||s.listedReward<0))throw Error('Invalid rematch reference');
  const id='rematch:'+s.stage;if(seen.has(id))throw Error('Duplicate rematch stage');seen.add(id);
- stages.push({id,stage:s.stage,team:s.team,teamVariants:s.teamVariants||[],listedReward:s.listedReward,...(s.source?{source:s.source}:{}),...(s.format?{format:s.format}:{}),...(s.scaling?{scaling:s.scaling}:{}),...(s.rotation?{rotation:s.rotation}:{}),...(s.trainerItems?{trainerItems:s.trainerItems}:{})});}
+ stages.push({id,stage:s.stage,team:s.team,teamVariants:s.teamVariants||[],listedReward:s.listedReward,...(s.source?{source:s.source}:{}),...(Number.isInteger(s.listedBattlePoints)?{listedBattlePoints:s.listedBattlePoints}:{}),...(s.format?{format:s.format}:{}),...(s.scaling?{scaling:s.scaling}:{}),...(s.rotation?{rotation:s.rotation}:{}),...(s.trainerItems?{trainerItems:s.trainerItems}:{})});}
  return stages;
 }
 function selectBattleStage(trainer,id='initial'){
  const s=battleStages(trainer).find(x=>x.id===id);if(!s)throw Error('Unknown battle stage');
- return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id,battleStageReference:s.source||null,battleFormat:s.format||null,battleScaling:s.scaling||null,battleRotation:s.rotation||null,battleTrainerItems:s.trainerItems||[]};
+ return {...trainer,team:s.team,teamVariants:s.teamVariants,listedReward:s.listedReward,battleStage:s.stage,battleStageId:s.id,battleStageReference:s.source||null,battleListedBattlePoints:s.listedBattlePoints??null,battleFormat:s.format||null,battleScaling:s.scaling||null,battleRotation:s.rotation||null,battleTrainerItems:s.trainerItems||[]};
 }
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
  if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
@@ -726,7 +726,7 @@ function evidenceAudit(routes,{region='',category='all',query=''}={}){
    const gaps=[];
    if(t.rematchListed!==true&&t.rematchListed!==false)gaps.push('rematch eligibility');
    if(t.stageUnresolved===true)gaps.push('battle stage identity');
-   const stages=[{stage:'Initial',team:t.team,teamVariants:t.teamVariants,listedReward:t.listedReward},...arr(t.rematchStages)];
+   const stages=[...(t.postStoryOnly?[]:[{stage:'Initial',team:t.team,teamVariants:t.teamVariants,listedReward:t.listedReward}]),...arr(t.rematchStages)];
    for(const s of stages){
     const teams=arr(s.teamVariants).length?arr(s.teamVariants).map(v=>({label:v.starter||'variant',team:Array.isArray(v.team)&&v.team.length?v.team:arr(v.species).map(species=>({species,level:null}))})):[{label:'',team:arr(s.team)}];
     for(const v of teams){
@@ -880,6 +880,7 @@ function trainerRosterGaps(routes){
    rows.push({region:r.region,area:r.name,routeId:r.id,trainer:t.name,trainerId:t.id,floor:t.floor||null,location:t.location||null,stage:stage.id,stageLabel:stage.stage,kind,starter,knownTeamSize:slots.length||null,missingSlots:unknown,unassigned,missingVariant,source:t.source||r.source?.revision||r.source?.url||null,historicalLead:stage.id==='initial'?historicalRosterReference(t):null});
   };
   for(const stage of battleStages(t)){
+   if(t.postStoryOnly&&stage.id==='initial')continue;
    const kind=stage.id==='initial'?'initial':'rematch';
    if(stage.id==='initial'&&conditionalStoryRosters(t).length){for(const v of conditionalStoryRosters(t))add({...stage,id:'story:'+v.id,stage:v.label},'initial',v.team);continue}
    if(!stage.teamVariants.length){add(stage,kind,stage.team);continue}

@@ -2832,13 +2832,600 @@
           "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
         }
       ]
+    },
+    {
+      "id": "npc:unova:pokemon-league:champion-alder",
+      "name": "Champion Alder",
+      "location": "Pokémon League — Champion chamber",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": true,
+      "postStoryOnly": true,
+      "teamStatus": "Not fought in the initial Unova league challenge. Seven reviewed level-100 post-story teams; Team 8 table unavailable during review. Team 2 Lucario's unusual source-listed Mach Punch withheld pending gameplay verification.",
+      "rewardStatus": "Community source lists 66,000 Pokéyen and 2,000 Battle Points for each reviewed champion rematch; current payout and modifiers unverified.",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+      "rematchStages": [
+        {
+          "stage": "Champion reference team 1",
+          "team": [
+            {
+              "species": "Druddigon",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Stealth Rock",
+                "Fire Punch",
+                "Glare"
+              ],
+              "ability": "Rough Skin",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Archeops",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "Earthquake",
+                "Heat Wave"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Bulk Up",
+                "Rest",
+                "Stone Edge"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 100,
+              "moves": [
+                "Wish",
+                "Scald",
+                "Protect",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "X-Scissor",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Hidden Power",
+                "Bug Buzz",
+                "Quiver Dance"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 2",
+          "team": [
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Dragon Pulse",
+                "Thunderbolt",
+                "Flamethrower"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Krookodile",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Crunch",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Crunch",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Manectric",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Volt Switch",
+                "Flamethrower"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Stone Edge",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Roost",
+                "Bug Buzz",
+                "Quiver Dance"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 3",
+          "team": [
+            {
+              "species": "Bouffalant",
+              "level": 100,
+              "moves": [
+                "Head Charge",
+                "Pursuit",
+                "Earthquake",
+                "Wild Charge"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Custap Berry"
+            },
+            {
+              "species": "Chandelure",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Shadow Ball",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Ice Punch",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Latias",
+              "level": 100,
+              "moves": [
+                "Reflect",
+                "Dragon Pulse",
+                "Light Screen",
+                "Roost"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Shadow Claw",
+                "Earthquake",
+                "Rock Slide"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Giga Drain",
+                "Quiver Dance",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 4",
+          "team": [
+            {
+              "species": "Samurott",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Waterfall",
+                "Megahorn",
+                "Night Slash"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Reuniclus",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Calm Mind",
+                "Focus Blast",
+                "Psyshock"
+              ],
+              "ability": "Magic Guard",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Latias",
+              "level": 100,
+              "moves": [
+                "Aura Sphere",
+                "Calm Mind",
+                "Dragon Pulse",
+                "Mist Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Crunch",
+                "High Jump Kick",
+                "Extreme Speed"
+              ],
+              "ability": "Justified",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Sandstorm",
+                "X-Scissor",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Rest",
+                "Bug Buzz",
+                "Quiver Dance"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 5",
+          "team": [
+            {
+              "species": "Floatzel",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Hydro Pump",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Escavalier",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Close Combat",
+                "Pursuit",
+                "Megahorn"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Swords Dance",
+                "Crunch",
+                "Waterfall"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Latios",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Hidden Power",
+                "Aura Sphere",
+                "Psyshock"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "X-Scissor",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Giga Drain",
+                "Hidden Power",
+                "Bug Buzz"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 6",
+          "team": [
+            {
+              "species": "Accelgor",
+              "level": 100,
+              "moves": [
+                "Final Gambit",
+                "Giga Drain",
+                "Bug Buzz",
+                "Focus Blast"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Fighting Gem"
+            },
+            {
+              "species": "Gigalith",
+              "level": 100,
+              "moves": [
+                "Rock Blast",
+                "Explosion",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Seismitoad",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Hidden Power",
+                "Grass Knot",
+                "Earth Power"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Latios",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Luster Purge",
+                "Dragon Pulse",
+                "Aura Sphere"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "X-Scissor",
+                "Swords Dance",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Quiver Dance",
+                "Bug Buzz",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 7",
+          "team": [
+            {
+              "species": "Braviary",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Return",
+                "Brave Bird",
+                "U-turn"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Sandslash",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Stone Edge",
+                "Earthquake",
+                "X-Scissor"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Manectric",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Volt Switch",
+                "Flamethrower"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Meteor Mash",
+                "Final Gambit",
+                "Ice Punch",
+                "High Jump Kick"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Shadow Ball",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Giga Drain",
+                "Bug Buzz",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
+          "scaling": "Source lists level 100; actual level and current payout unverified.",
+          "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        }
+      ]
     }
   ],
   "navigationNotes": [
-    "Eight badges and Route 10 gates precede Victory Road. Four Elite Four doors in order Shauntal, Grimsley, Caitlin, Marshal; first story continues at N's Castle. Source states Alder only battleable after the story; his team is linked separately, not in PDF. Rematch teams selected independently per member. Champion Ribbon per Pokémon separate."
+    "Eight badges and Route 10 gates precede Victory Road. Four Elite Four doors in order Shauntal, Grimsley, Caitlin, Marshal; first story continues at N's Castle. Alder is a separate post-story opponent; his seven reviewed rematch teams are references, not required initial-story battles. Rematch teams selected independently per member. Champion Ribbon per Pokémon separate."
   ],
   "coverage": {
     "items": "No fixed pickup in reviewed table",
-    "trainers": "All four initial Elite Four species/level rosters; eight source-listed rematch teams per member (CC BY 4.0, PokeMMO Wiki contributors). Grimsley and Caitlin first-battle move, ability and item details added. Alder separate reference pending."
+    "trainers": "All four initial Elite Four species/level rosters and eight reference rematch teams each; seven reviewed post-story Alder teams (Team 8 not reviewed). Community wiki, CC BY 4.0. No game verification claimed."
   }
 }

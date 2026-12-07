@@ -6,7 +6,7 @@ test('Hoenn Sidney and Phoebe preserve original rosters and add eight independen
  a.equal(r.trainers[0].rematchStages[0].team[0].species,'Aggron');a.equal(r.trainers[1].rematchStages[7].team[0].species,'Alomomola');
 });
 test('regional league opponents never register or count as six-hour trainers',()=>{
- const all=routes.flatMap(r=>r.trainers.filter(t=>/^(Elite Four|Champion) /.test(t.name)&&['indigo-plateau','pokemon-league','ever-grande-city'].some(s=>r.id.endsWith(':'+s))).map(t=>[r,t]));a.equal(all.length,24);
+ const all=routes.flatMap(r=>r.trainers.filter(t=>/^(Elite Four|Champion) /.test(t.name)&&['indigo-plateau','pokemon-league','ever-grande-city'].some(s=>r.id.endsWith(':'+s))).map(t=>[r,t]));a.equal(all.length,25);
  const activities=all.map(([r,t])=>({id:t.id,region:r.region,eligible:true}));
  for(const [r,t] of all){a.equal(R.leagueOpponent(t.id),true);a.equal(R.kind(t.id),null);a.throws(()=>R.registration(r,{...t,rematchListed:true},[]));}
  a.equal(R.eligibleOpponentIds(activities,{}).length,0);
