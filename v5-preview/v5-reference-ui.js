@@ -82,6 +82,15 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-hunt-effi
  const result=V5ShinyOdds.compareSpots(inputs);
  out.innerHTML=result.rows.map((r,i)=>'<div class="vrow"><div><b>'+esc('Spot '+(i+1)+' · '+labels[i])+'</b><small>'+r.expectedTargetsPerHour.toFixed(2)+' expected target checks/hour</small>'+(r.mixed?'<small>Mixed sample: '+r.attempts+' observed attempts · '+r.expectedTargets.toFixed(3)+' average targets per attempt</small>':'')+'<small>'+(r.hourChance===null?esc(r.why):(r.hourChance*100).toFixed(4)+'% modeled one-hour chance · '+(r.medianHours===null?'50% milestone unreachable under inputs':r.medianHours.toFixed(1)+' hours to 50% modeled chance'))+'</small></div></div>').join('')+'<p>'+(!result.comparable?'Shiny probabilities not comparable under these assumptions.':result.higherHourChance===null?'Equal modeled one-hour probability.':'Spot '+(result.higherHourChance+1)+' has the higher modeled one-hour probability under your inputs.')+'</p>';
  }catch(err){out.textContent=err.message}});
+// Return from a private hunt to the same species' full locator, not a guessed form.
+window.v5OpenJournalHuntingLocations=name=>{
+ if(typeof V5HuntJournal==='undefined')return false;
+ const x=V5HuntJournal.exactSpecies(name,idx().sp.values());if(!x)return false;
+ const u=prefs();Object.assign(u,{kind:'species',selected:x.id,q:'',filter:'all',spFilter:'all',spQuery:'',page:0});
+ u.huntLocation={id:x.id,...A.huntLocationFilters(x,{}).filters};
+ V().ui['detail:v5huntloc'+x.id]=true;V().ui['detail:v5hunt-efficiency'+x.id]=true;
+ go('Adventure','Linked reference');return true;
+};
 function huntLocator(x){
  const q=huntFilters(x),f=q.filters,o=q.options,options=(label,arr)=>[['',label],...arr];
  const form=formR('hunt-filter',hidden('id',x.id)+grid(select('region','Hunting region',options('All regions',o.regions),f.region)+select('method','Hunting method',options('All methods',o.methods),f.method)+select('season','Hunting season',options('All seasons',o.seasons),f.season)+select('horde','Hunting horde',[['all','All records'],['3','3× horde listed'],['5','5× horde listed']],f.horde)+select('time','Compare time of day',[['','Not selected'],['morning','Morning'],['day','Day'],['night','Night']],f.time)+select('sort','Hunting order',[['area','Region and area'],['percent','Highest explicit listed %']],f.sort)),'Filter hunting locations');
