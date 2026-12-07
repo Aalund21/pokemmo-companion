@@ -220,5 +220,45 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-36:arthur",
+      "name": "Arthur",
+      "location": "Arthur on Thursday",
+      "kind": "Gift / reward reference",
+      "role": "Hard Stone: Arthur on Thursday",
+      "itemIds": [
+        "hard"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_36&oldid=66611",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-36:sudowoodo-npc",
+      "name": "NPC near Sudowoodo",
+      "location": "NPC near Sudowoodo",
+      "kind": "Gift / reward reference",
+      "role": "HM - Rock Smash: NPC near Sudowoodo",
+      "itemIds": [
+        "rock-smash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_36&oldid=66611",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-36:floria",
+      "name": "Floria (reported reward)",
+      "location": "Reported Floria reward after Sudowoodo; Reported Floria reward; Reported Floria reward",
+      "kind": "Gift / reward reference",
+      "role": "Berry Pots: Reported Floria reward after Sudowoodo; requirements unverified | Oran Berry: Reported Floria reward; requirements unverified | Pecha Berry: Reported Floria reward; requirements unverified",
+      "itemIds": [
+        "pots",
+        "oran",
+        "pecha"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_36&oldid=66611",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

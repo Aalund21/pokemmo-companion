@@ -230,5 +230,20 @@
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
     "trainers": "Source-listed battles, exact tiles and species unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-40:monica",
+      "name": "Monica",
+      "location": "Monica on Monday; Monica after weekday siblings",
+      "kind": "Gift / reward reference",
+      "role": "Sharp Beak: Monica on Monday; requirements unverified | Alert Ribbon: Monica after weekday siblings; requirements unverified",
+      "itemIds": [
+        "sharp",
+        "ribbon"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_40",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -194,5 +194,19 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-43:toll-guard",
+      "name": "Toll gate guard",
+      "location": "Toll gate guard after Rocket clearance",
+      "kind": "Gift / reward reference",
+      "role": "TM - Sludge Bomb: Toll gate guard after Rocket clearance; requirements unverified",
+      "itemIds": [
+        "sludge"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_43",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

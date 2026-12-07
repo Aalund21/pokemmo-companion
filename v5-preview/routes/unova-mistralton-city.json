@@ -81,5 +81,19 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:mistralton-city:cargo-building",
+      "name": "Cargo Service building interaction (giver unspecified)",
+      "location": "Cargo Service building",
+      "kind": "Gift / reward reference",
+      "role": "Sharp Beak: Cargo Service building",
+      "itemIds": [
+        "sharp-beak"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mistralton_City&oldid=65076",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

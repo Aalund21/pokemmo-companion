@@ -667,5 +667,31 @@
       "reviewed": "2026-12-06",
       "authority": "2017 PokeMMO community walkthrough; current composition and slot order unverified"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:pinwheel-forest:city-approach-woman",
+      "name": "Woman near city approach",
+      "location": "Woman near city approach",
+      "kind": "Gift / reward reference",
+      "role": "HM - Rock Smash: Woman near city approach",
+      "itemIds": [
+        "smash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:pinwheel-forest:lenora",
+      "name": "Lenora",
+      "location": "Lenora after Plasma event",
+      "kind": "Gift / reward reference",
+      "role": "Moon Stone: Lenora after Plasma event",
+      "itemIds": [
+        "moon"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pinwheel_Forest&oldid=65863",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

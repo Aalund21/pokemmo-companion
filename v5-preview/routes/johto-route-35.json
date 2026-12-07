@@ -315,5 +315,19 @@
   "coverage": {
     "items": "Visible source table reviewed; unlabeled Surf row omitted, mail location unknown",
     "trainers": "Ten source-listed trainers; species and tiles unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-35:south-gate",
+      "name": "Southern gate delivery reward interaction",
+      "location": "Southern gate after delivering Spearow with mail to Route 31",
+      "kind": "Gift / reward reference",
+      "role": "HP Up: Southern gate after delivering Spearow with mail to Route 31; requirements unverified",
+      "itemIds": [
+        "hp-up"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_35&oldid=66610",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

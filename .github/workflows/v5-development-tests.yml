@@ -15,6 +15,7 @@ on:
       - chatgpt/v5-story-optional-gift-npcs-20261206
       - chatgpt/v5-remaining-town-gift-npcs-20261206
       - chatgpt/v5-npc-gift-link-reconciliation-20261206
+      - chatgpt/v5-regional-conditional-gift-npcs-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

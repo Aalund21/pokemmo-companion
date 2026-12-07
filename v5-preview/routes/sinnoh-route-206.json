@@ -265,5 +265,19 @@
   "coverage": {
     "items": "Source-listed checkpoints; in-game verification pending",
     "trainers": "Source-listed battles, species and exact tiles unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-206:south-gate-girl",
+      "name": "South gate girl",
+      "location": "South gate girl",
+      "kind": "Gift / reward reference",
+      "role": "Flag: South gate girl",
+      "itemIds": [
+        "flag"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_206",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

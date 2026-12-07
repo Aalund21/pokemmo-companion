@@ -219,5 +219,31 @@
   "coverage": {
     "items": "Partial source review; additional items unknown",
     "trainers": "Partial source review; additional trainers unknown"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-39:farmer-wife",
+      "name": "Farmer's wife",
+      "location": "Farmer's wife after healing Miltank",
+      "kind": "Gift / reward reference",
+      "role": "TM - Natural Gift: Farmer's wife after healing Miltank; requirements unverified",
+      "itemIds": [
+        "natural"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-39:farm-girl",
+      "name": "Farm girl",
+      "location": "Farm girl after healing Miltank",
+      "kind": "Gift / reward reference",
+      "role": "Seal Case: Farm girl after healing Miltank; requirements unverified",
+      "itemIds": [
+        "seal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_39",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

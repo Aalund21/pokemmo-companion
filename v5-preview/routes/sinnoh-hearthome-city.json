@@ -128,5 +128,19 @@
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
     "trainers": "Source-listed battles, exact tiles and species unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:hearthome-city:fan-club-woman",
+      "name": "Woman upstairs near Fan Club",
+      "location": "Woman upstairs near Fan Club",
+      "kind": "Gift / reward reference",
+      "role": "Shell Bell: Woman upstairs near Fan Club",
+      "itemIds": [
+        "shell"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hearthome_City&oldid=65309",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

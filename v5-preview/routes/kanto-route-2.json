@@ -117,6 +117,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
       "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:route-2:gate-aide",
+      "name": "Gate aide",
+      "location": "Gate aide; 10 owned Pokédex species",
+      "kind": "Gift / reward reference",
+      "role": "HM - Flash: Gate aide; 10 owned Pokédex species",
+      "itemIds": [
+        "aide-flash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

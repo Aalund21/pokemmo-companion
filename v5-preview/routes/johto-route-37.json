@@ -173,5 +173,19 @@
   "coverage": {
     "items": "Source-listed checkpoints; in-game verification pending",
     "trainers": "Source-listed battles, species and exact tiles unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-37:sunny",
+      "name": "Sunny",
+      "location": "Sunny on Sunday",
+      "kind": "Gift / reward reference",
+      "role": "Magnet: Sunny on Sunday; requirements unverified",
+      "itemIds": [
+        "magnet"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_37",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

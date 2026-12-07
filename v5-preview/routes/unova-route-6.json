@@ -277,6 +277,30 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:route-6:deerling-scientist",
+      "name": "Scientist (seasonal Deerling request)",
+      "location": "Scientist; show all seasonal Deerling forms",
+      "kind": "Gift / reward reference",
+      "role": "Leaf Stone: Scientist; show all seasonal Deerling forms",
+      "itemIds": [
+        "leaf-reward"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:route-6:healing-house-child",
+      "name": "Child in healing house",
+      "location": "Child in healing house",
+      "kind": "Gift / reward reference",
+      "role": "Shiny Stone: Child in healing house",
+      "itemIds": [
+        "shiny"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_6",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }
