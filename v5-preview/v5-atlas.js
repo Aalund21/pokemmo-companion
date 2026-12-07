@@ -28,9 +28,23 @@ function destinations(maps,records,{query='',kind='',region='',activeOnly=false,
  }}
  return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label)||a.index-b.index);
 }
+ // Companion indexes are rebuilt when the imported Pokédex changes. Keep the existing Map shape for other consumers.
+ const encounterGroupsBySpecies=new WeakMap();
  function encounterIndex(species){
- const out=new Map();
- for(const s of species||[])for(const l of s.locations||[]){const area=l.location_name_full||l.location_name;if(!area||!l.region_name||!l.type)continue;const key=JSON.stringify([l.region_name,area,l.type]);if(!out.has(key))out.set(key,{key,region:l.region_name,area,method:l.type,rows:[]});out.get(key).rows.push({speciesId:s.id,name:s.name,obtainable:s.obtainable===true,record:l})}
+ const out=new Map(),bySpecies=new Map();
+ for(const s of species||[]){
+  let groups=bySpecies.get(s.id);
+  for(const l of s.locations||[]){
+   const area=l.location_name_full||l.location_name;if(!area||!l.region_name||!l.type)continue;
+   const key=JSON.stringify([l.region_name,area,l.type]);
+   let entry=out.get(key);
+   if(!entry){entry={key,region:l.region_name,area,method:l.type,rows:[]};out.set(key,entry)}
+   entry.rows.push({speciesId:s.id,name:s.name,obtainable:s.obtainable===true,record:l});
+   if(!groups){groups=new Set();bySpecies.set(s.id,groups)}
+   groups.add(entry);
+  }
+ }
+ encounterGroupsBySpecies.set(out,bySpecies);
  return out;
 }
 function encounterZone(map,input,idx){
@@ -50,7 +64,9 @@ function huntZones(maps,idx,{query='',region='',area='',method='',horde='all',se
 }
 function huntReference(idx,filters={}){
  const {query='',region='',area='',method='',horde='all',season='',speciesId=null}=filters,norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim(),q=norm(query),out=[];
- for(const e of idx.values()){if(region&&e.region!==region||area&&e.area!==area||method&&e.method!==method)continue;
+ const bySpecies=speciesId===null?null:encounterGroupsBySpecies.get(idx);
+ const candidates=bySpecies?(bySpecies.get(speciesId)||[]):idx.values();
+ for(const e of candidates){if(region&&e.region!==region||area&&e.area!==area||method&&e.method!==method)continue;
  const rows=e.rows.filter(x=>(speciesId===null?(!q||norm(x.name).includes(q)||String(x.speciesId)===q):x.speciesId===speciesId)&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));
  if(rows.length)out.push({...e,rows});}
  return out.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method));
