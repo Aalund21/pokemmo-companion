@@ -95,6 +95,7 @@ on:
       - chatgpt/v5-safari-encounter-browser-20261207
       - chatgpt/v5-safari-rotation-link-20261207
       - chatgpt/v5-safari-navigation-20261207
+      - chatgpt/v5-safari-observed-pool-history-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
