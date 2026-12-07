@@ -78,14 +78,52 @@
       "identityUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:pewter-city:gym-leader-brock",
+      "name": "Gym Leader Brock",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 10,
+          "moves": [
+            "Rock Tomb",
+            "Tackle",
+            "Sand-Attack",
+            "Bide"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Onix",
+          "level": 12,
+          "moves": [
+            "Rock Tomb",
+            "Tackle",
+            "Dragon Breath",
+            "Bind"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:0",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Brock"
+    }
+  ],
   "navigationNotes": [
     "Brock awards the Boulder Badge.",
     "Museum rear access uses Cut. Seismic Toss acquisition method conflicts within the reference; verify in game."
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained",
+    "trainers": "Selected source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

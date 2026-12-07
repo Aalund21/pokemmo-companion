@@ -139,14 +139,76 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:celadon-city:gym-leader-erika",
+      "name": "Gym Leader Erika",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Tangela",
+          "level": 30,
+          "moves": [
+            "Giga Drain",
+            "Ancient Power",
+            "Sleep Powder",
+            "Synthesis"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": null
+        },
+        {
+          "species": "Victreebel",
+          "level": 31,
+          "moves": [
+            "Giga Drain",
+            "Venoshock",
+            "Sleep Powder",
+            "Sunny Day"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Yache Berry"
+        },
+        {
+          "species": "Vileplume",
+          "level": 31,
+          "moves": [
+            "Giga Drain",
+            "Venoshock",
+            "Natural Gift",
+            "Poison Powder"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Coba Berry"
+        },
+        {
+          "species": "Bellossom",
+          "level": 33,
+          "moves": [
+            "Giga Drain",
+            "Hidden Power",
+            "Natural Gift",
+            "Moonlight"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "Occa Berry"
+        }
+      ],
+      "listedReward": 3168,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:3",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Erika"
+    }
+  ],
   "navigationNotes": [
     "Tea unlocks Saffron guard gates per source. Erika gym access involves Cut and at least one battle. Rocket Hideout stairs are behind poster switch; actual tile geometry pending. Department store has six levels including roof.",
     "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion."
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",
-    "trainers": "No city trainer table; gym and hideout separate"
+    "trainers": "No city trainer table; gym and hideout separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established."
   },
   "exchangeReferences": [
     {

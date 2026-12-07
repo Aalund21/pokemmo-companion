@@ -126,6 +126,55 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:johto:azalea-town:gym-leader-bugsy",
+      "name": "Gym Leader Bugsy",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Butterfree",
+          "level": 17,
+          "moves": [
+            "Mega Drain",
+            "Confusion",
+            "Stun Spore",
+            "U-turn"
+          ],
+          "ability": "Compound Eyes",
+          "heldItem": null
+        },
+        {
+          "species": "Beedrill",
+          "level": 17,
+          "moves": [
+            "Aerial Ace",
+            "Rock Smash",
+            "Fury Attack",
+            "U-turn"
+          ],
+          "ability": "Swarm",
+          "heldItem": null
+        },
+        {
+          "species": "Scyther",
+          "level": 19,
+          "moves": [
+            "Wing Attack",
+            "Pursuit",
+            "Steel Wing",
+            "U-turn"
+          ],
+          "ability": "Swarm",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 1824,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:1",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Bugsy"
     }
   ],
   "navigationNotes": [
@@ -134,7 +183,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
   },

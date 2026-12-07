@@ -19,6 +19,7 @@ function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now
 function registration(route,trainer,activities){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  if(!route?.region||!route.name||!trainer?.name||kind(trainer.id)!=='trainer'||(trainer.rematchListed!==true||trainer.stageUnresolved===true))throw Error('Choose a source-listed rematchable trainer');
+ if(trainer.gymActivityId){const matches=activities.filter(a=>a.id===trainer.gymActivityId&&a.region===route.region&&kind(a.id)==='gym');return {status:matches.length===1?'Registered gym timer':'Review existing gym timer',matches:matches.map(a=>a.id),activity:null}}
  const sameId=activities.filter(a=>a.id===trainer.id);
  if(sameId.length)return {status:sameId.length===1?'Registered':'Conflicting identity',matches:sameId.map(a=>a.id),activity:null};
  const sameName=activities.filter(a=>kind(a.id)==='trainer'&&a.region===route.region&&norm(a.name)===norm(trainer.name));

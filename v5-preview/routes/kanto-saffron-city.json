@@ -91,13 +91,87 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:saffron-city:gym-leader-sabrina",
+      "name": "Gym Leader Sabrina",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Mr. Mime",
+          "level": 40,
+          "moves": [
+            "Psybeam",
+            "Shadow Ball",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Filter",
+          "heldItem": "Light Clay"
+        },
+        {
+          "species": "Slowbro",
+          "level": 40,
+          "moves": [
+            "Ice Beam",
+            "Scald",
+            "Flamethrower",
+            "Zen Headbutt"
+          ],
+          "ability": "Own Tempo",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Jynx",
+          "level": 41,
+          "moves": [
+            "Ice Beam",
+            "Psyshock",
+            "Shadow Ball",
+            "Calm Mind"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Wise Glasses"
+        },
+        {
+          "species": "Espeon",
+          "level": 41,
+          "moves": [
+            "Psybeam",
+            "Morning Sun",
+            "Signal Beam",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Alakazam",
+          "level": 43,
+          "moves": [
+            "Psyshock",
+            "Signal Beam",
+            "Recover",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 4128,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:5",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sabrina"
+    }
+  ],
   "navigationNotes": [
     "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles."
   ],
   "coverage": {
     "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",
-    "trainers": "No city trainer table; interiors separate"
+    "trainers": "No city trainer table; interiors separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established."
   },
   "visualMapEvidence": {
     "file": "Saffron City - PokeMMO Wiki.pdf",

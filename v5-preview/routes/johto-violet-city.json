@@ -107,7 +107,45 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:violet-city:gym-leader-falkner",
+      "name": "Gym Leader Falkner",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Pidgeotto",
+          "level": 14,
+          "moves": [
+            "Quick Attack",
+            "Gust",
+            "Steel Wing",
+            "Mud-Slap"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": null
+        },
+        {
+          "species": "Pidgey",
+          "level": 12,
+          "moves": [
+            "Quick Attack",
+            "Gust",
+            "Roost",
+            "Mud-Slap"
+          ],
+          "ability": "Keen Eye",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": true,
+      "gymActivityId": "gym:Johto:0",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Falkner"
+    }
+  ],
   "navigationNotes": [
     "Defeat Li at Sprout Tower before challenging Falkner; Zephyr Badge enables field Rock Smash.",
     "Gym glass perimeter can bypass two trainers.",
@@ -115,7 +153,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

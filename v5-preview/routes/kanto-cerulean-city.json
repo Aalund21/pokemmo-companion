@@ -112,6 +112,55 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout"
+    },
+    {
+      "id": "npc:kanto:cerulean-city:gym-leader-misty",
+      "name": "Gym Leader Misty",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Goldeen",
+          "level": 16,
+          "moves": [
+            "Water Pulse",
+            "Peck",
+            "Horn Attack",
+            "Quick Attack"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": null
+        },
+        {
+          "species": "Psyduck",
+          "level": 18,
+          "moves": [
+            "Water Pulse",
+            "Confusion",
+            "Aerial Ace",
+            "Disable"
+          ],
+          "ability": "Damp",
+          "heldItem": null
+        },
+        {
+          "species": "Starmie",
+          "level": 20,
+          "moves": [
+            "Water Pulse",
+            "Psywave",
+            "Confuse Ray",
+            "Swift"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:1",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Misty"
     }
   ],
   "navigationNotes": [
@@ -119,7 +168,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review",
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

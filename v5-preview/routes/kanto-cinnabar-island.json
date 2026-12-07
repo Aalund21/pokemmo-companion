@@ -69,13 +69,87 @@
       "requires": []
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:cinnabar-island:gym-leader-blaine",
+      "name": "Gym Leader Blaine",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Magcargo",
+          "level": 44,
+          "moves": [
+            "Fire Blast",
+            "Ancient Power",
+            "Earth Power",
+            "Will-O-Wisp"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Magmar",
+          "level": 44,
+          "moves": [
+            "Fire Blast",
+            "Psychic",
+            "Brick Break",
+            "Sunny Day"
+          ],
+          "ability": "Flame Body",
+          "heldItem": "Charcoal"
+        },
+        {
+          "species": "Ninetales",
+          "level": 44,
+          "moves": [
+            "Fire Blast",
+            "Energy Ball",
+            "Psyshock",
+            "Nasty Plot"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Passho Berry"
+        },
+        {
+          "species": "Rapidash",
+          "level": 45,
+          "moves": [
+            "Fire Blast",
+            "Hidden Power",
+            "Solar Beam",
+            "Iron Tail"
+          ],
+          "ability": "Flash Fire",
+          "heldItem": "Power Herb"
+        },
+        {
+          "species": "Arcanine",
+          "level": 47,
+          "moves": [
+            "Fire Blast",
+            "Close Combat",
+            "Extreme Speed",
+            "Wild Charge"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Leftovers"
+        }
+      ],
+      "listedReward": 4512,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:6",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Blaine"
+    }
+  ],
   "navigationNotes": [
     "Recover Secret Key in Pokémon Mansion before gym entry. Lab offers fossil revival and two NPC trades; exact exchange terms not provided. Poké Mart beside Center."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",
-    "trainers": "No city trainer table; Blaine and Mansion battles separate",
+    "trainers": "No city trainer table; Blaine and Mansion battles separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "npcs": "2 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

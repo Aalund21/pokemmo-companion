@@ -65,13 +65,63 @@
       "requirementsUnknown": true
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:dewford-town:gym-leader-brawly",
+      "name": "Gym Leader Brawly",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Makuhita",
+          "level": 19,
+          "moves": [
+            "Force Palm",
+            "Fake Out",
+            "Knock Off",
+            "Bulk Up"
+          ],
+          "ability": "Guts",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Meditite",
+          "level": 17,
+          "moves": [
+            "Force Palm",
+            "Feint",
+            "Confusion",
+            "Bulk Up"
+          ],
+          "ability": "Pure Power",
+          "heldItem": null
+        },
+        {
+          "species": "Machop",
+          "level": 15,
+          "moves": [
+            "Low Sweep",
+            "Thief",
+            "Bullet Punch",
+            "Bulk Up"
+          ],
+          "ability": "Guts",
+          "heldItem": null
+        }
+      ],
+      "listedReward": 1824,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:1",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Brawly"
+    }
+  ],
   "navigationNotes": [
     "Mr. Briney boat service connects Route 104 and Route 109 after Peeko rescue according to source; exact unlock not verified. Gym dark maze gradually illuminates after battles. No Poké Mart per source. Dewford trend system and original Feebas effect not implemented according to source."
   ],
   "coverage": {
     "items": "Three supplied item table entries reviewed",
-    "trainers": "No town trainer section on supplied page; gym separate"
+    "trainers": "No town trainer section on supplied page; gym separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established."
   },
   "encounterSectors": [
     {

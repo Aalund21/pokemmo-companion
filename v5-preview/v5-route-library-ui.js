@@ -6,6 +6,7 @@ function key(r,k,x){return JSON.stringify([r.id,k,x.id])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-library-rematch-timer]');if(!b)return;const a=activities().find(x=>x.id===b.dataset.libraryRematchTimer);if(!a)return;V().ui.rematchReadyV5={region:a.region,type:V5Rematch.kind(a.id),state:'all',query:a.name,page:0};save();go('Dashboard','Routes')});
 
 function rematchRegistration(r,t){
+ if(t.gymActivityId){const a=activities().find(x=>x.id===t.gymActivityId&&x.region===r.region&&V5Rematch.kind(x.id)==='gym');return a?'<p>Gym rematches use the existing regional gym timer.</p><button type="button" data-library-rematch-timer="'+esc(a.id)+'">Open gym rematch timer</button>':'<p>Gym rematch timer not available; review regional activities.</p>'}
  if(t.stageUnresolved)return '<p>Mixed source battle stages — verify rematch identity before registering.</p>';if(t.rematchListed!==true)return '';
  const q=V5Rematch.registration(r,t,activities()),ref=esc(key(r,'trainers',t));
  return '<p>'+esc(q.status)+(q.matches.length?' · '+esc(q.matches.map(id=>activities().find(a=>a.id===id)?.name||id).join(', ')):'')+'</p>'+(q.activity?'<button type="button" data-library-register-rematch="'+ref+'">Confirm rematchable and add to timers</button>':'<small>Review the existing record in Timers before adding another.</small>')+(q.matches.length===1&&q.status==='Registered'?'<button type="button" data-library-rematch-timer="'+esc(q.matches[0])+'">Open individual rematch timer</button>':'');

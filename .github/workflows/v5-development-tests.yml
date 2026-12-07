@@ -40,6 +40,7 @@ on:
       - chatgpt/v5-beta-world-clock-20261206
       - chatgpt/v5-trainer-stage-coverage-20261206
       - chatgpt/v5-hoenn-league-trainer-cards-20261206
+      - chatgpt/v5-gym-story-rosters-batch1-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

@@ -44,13 +44,75 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:vermilion-city:gym-leader-lt-surge",
+      "name": "Gym Leader Lt. Surge",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Elekid",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Brick Break",
+            "Swift",
+            "Magnet Rise"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Voltorb",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Rollout",
+            "Light Screen",
+            "Selfdestruct"
+          ],
+          "ability": "Static",
+          "heldItem": null
+        },
+        {
+          "species": "Magnemite",
+          "level": 25,
+          "moves": [
+            "Shock Wave",
+            "Mirror Shot",
+            "Thunder Wave",
+            "Light Screen"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Raichu",
+          "level": 27,
+          "moves": [
+            "Shock Wave",
+            "Grass Knot",
+            "Fake Out",
+            "Swift"
+          ],
+          "ability": "Static",
+          "heldItem": "Shuca Berry"
+        }
+      ],
+      "listedReward": 2596,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:2",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lt._Surge"
+    }
+  ],
   "navigationNotes": [
     "S.S. Anne boarding requires ticket from Bill. Gym switch puzzle and port NPC need distinct markers. Spearow-for-Farfetch'd trade reported; city item/trainer tables inaccessible."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown",
+    "trainers": "Partial source review; additional trainers unknown; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [

@@ -99,13 +99,75 @@
       "note": "Gym reward; do not duplicate when gym interior added."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:fuchsia-city:gym-leader-koga",
+      "name": "Gym Leader Koga",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Crobat",
+          "level": 43,
+          "moves": [
+            "Cross Poison",
+            "Wing Attack",
+            "Whirlwind",
+            "Steel Wing"
+          ],
+          "ability": "Inner Focus",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Muk",
+          "level": 41,
+          "moves": [
+            "Toxic",
+            "Venoshock",
+            "Shadow Ball",
+            "Brick Break"
+          ],
+          "ability": "Sticky Hold",
+          "heldItem": "Black Sludge"
+        },
+        {
+          "species": "Venomoth",
+          "level": 41,
+          "moves": [
+            "Psybeam",
+            "Toxic",
+            "Giga Drain",
+            "Signal Beam"
+          ],
+          "ability": "Tinted Lens",
+          "heldItem": "Red Card"
+        },
+        {
+          "species": "Weezing",
+          "level": 41,
+          "moves": [
+            "Venoshock",
+            "Toxic Spikes",
+            "Selfdestruct",
+            "Assurance"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Custap Berry"
+        }
+      ],
+      "listedReward": 4128,
+      "rematchListed": true,
+      "gymActivityId": "gym:Kanto:4",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Koga"
+    }
+  ],
   "navigationNotes": [
     "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles",
+    "trainers": "No ordinary trainer table in retrieved source; not proof of zero battles; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
     "npcs": "1 structured service references from existing notes; completeness unverified"
   },
   "npcs": [
