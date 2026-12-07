@@ -1,0 +1,79 @@
+diff --git a/v5-preview/tests/world-feed-integration-browser.cjs b/v5-preview/tests/world-feed-integration-browser.cjs
+index f6f68ba..ab884fc 100644
+--- a/v5-preview/tests/world-feed-integration-browser.cjs
++++ b/v5-preview/tests/world-feed-integration-browser.cjs
+@@ -1,6 +1,7 @@
+ /* Hosted dashboard and Discord feed regression. No external network or credentials. */
+ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const password='synthetic-world-feed-test-password',username='beta',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681',alphaId='123456789012345682',swarmId='123456789012345683';
++const secondSwarmId='123456789012345684',pastSwarmId='123456789012345685';
+ let reads=0;
+ const discordConfig={token:'synthetic-only',guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
+ async function discordFetch(url){
+@@ -13,7 +14,13 @@ async function discordFetch(url){
+  const {title,description}=message.embeds[0];
+  message.embeds=[];message.flags=32768;
+  message.components=[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}]}]}];
+- return new Response(JSON.stringify([message]));
++ const otherSwarm=(id,region,area,expires)=>({...message,id,components:[{type:17,components:[
++  {type:10,content:'# **Lucario Swarm**'},
++  {type:10,content:'**Region:** '+region+'\n**Location:** '+area+'\n**Despawns approximately:** <t:'+expires+':R>'}
++ ]}]});
++ const rows=alpha?[message]:[message,otherSwarm(secondSwarmId,'Johto','Dragon’s Den',expiry),
++  otherSwarm(pastSwarmId,'Hoenn','Route 104',Math.floor((at-30000)/1000))];
++ return new Response(JSON.stringify(rows));
+ }
+ async function run(page,origin){
+  const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
+@@ -26,6 +33,16 @@ async function run(page,origin){
+  // Automatic refresh on entry should populate reports without a manual click.
+  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
+  await alpha.waitFor();await swarm.waitFor();
++ const coverage=page.locator('[data-discord-swarm-coverage]');
++ const secondSwarm=page.locator('[data-discord-report="'+secondSwarmId+'"]');
++ const pastSwarm=page.locator('[data-discord-report="'+pastSwarmId+'"]');
++ await secondSwarm.waitFor();
++ assert.match(await secondSwarm.innerText(),/Johto · Dragon’s Den/);
++ assert.match(await coverage.innerText(),/2 open estimated windows · 0 uncertain or stale · 1 past or completed/);
++ assert.match(await coverage.innerText(),/latest 20 notifications.*not every swarm/i);
++ assert.equal(await pastSwarm.count(),1);
++ assert.equal(await pastSwarm.isVisible(),false);
++
+  assert.equal(await alpha.locator('[data-art-variant="alpha"]').count(),1);
+  assert.equal(await swarm.locator('[data-art-variant="normal"]').count(),1);
+  assert.match(await alpha.locator('[data-official-art] img').getAttribute('src'),/\/168\.png$/);
+@@ -38,7 +55,7 @@ async function run(page,origin){
+  assert.ok(reads-before<=2,'shared server cache should limit provider reads');
+  await alpha.locator('[data-discord-done]').click();
+  assert.equal(await alpha.isVisible(),false);
+- await page.getByText('Completed / past estimated window (1)',{exact:true}).click();
++ await alpha.locator('xpath=ancestor::details[1]').locator('summary').click();
+  assert.match(await alpha.innerText(),/Completed for this character/);
+  assert.equal(await alpha.locator('[data-countdown]').count(),0);
+  await swarm.locator('[data-discord-hunt]').click();
+@@ -57,7 +74,8 @@ async function run(page,origin){
+  await page.evaluate(()=>go('Dashboard','To-do'));await page.locator('[data-discord-refresh]').click();
+  await swarm.waitFor();
+  assert.equal(await alpha.isVisible(),false);
+- assert.equal(await page.locator('[data-discord-report]').count(),2);
++ assert.equal(await page.locator('[data-discord-report]').count(),4);
++ assert.match(await coverage.innerText(),/2 open estimated windows/);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }
+ (async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index 32b81cd..cfe7195 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -78,7 +78,10 @@ function reportGroup(rows,kind,title){
+  if(kind==='pheno')return header+'<p><small>Phenomena connection checks are available. Live event cards await a verified notification format; no inferred spawn or timer.</small></p>';
+  if(kind==='rotation')return header+(matches.length?rotation(matches[0]):'<p><small>No accepted report.</small></p>');
+  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
+- return header+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
++ const open=q.live.filter(x=>x.state.timing==='window').length,uncertain=q.live.length-open;
++ const swarmNote=kind==='swarm'?'<p><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></p>':'';
++
++ return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+ }
+ function panel(){
+  queueRefresh();lastPaint=paintSignature();

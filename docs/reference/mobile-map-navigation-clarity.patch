@@ -1,0 +1,64 @@
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index 2b6dc18..3227a79 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -173,10 +173,19 @@ async function workflow(page,origin){
+  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
+  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);
+  const routeBefore=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
++ await page.evaluate(()=>v5OpenAreaWorkspace('johto:dragon-s-den'));
++ await page.locator('[data-workspace-travel="johto:dragon-s-den"]').click();
++ const dragonRoute=page.locator('form[data-pathgraph="find"]');
++ await dragonRoute.locator('[name="from"]').selectOption({label:'Johto · Azalea Town'});
++ await dragonRoute.getByRole('button',{name:'Find connected areas'}).click();
++ await page.getByRole('heading',{name:'No confirmed route yet'}).waitFor();
++ assert.match(await page.locator('#content').innerText(),/Surf|not been reviewed/);
++ const option=page.locator('summary').filter({hasText:/Option 1 · .* connections.*unreviewed/}).first();
++ assert.equal(await option.evaluate(s=>s.parentElement.open),false);
+  await page.evaluate(()=>v5OpenAreaReference('unova:route-4'));
+  await page.locator('[data-area-atlas="unova:route-4"]').click();
+  await page.locator('[data-atlas-area-return="unova:route-4"]').waitFor();
+- assert.match(await page.locator('#content').innerText(),/No source-linked local map yet/);
++ assert.match(await page.locator('#content').innerText(),/No interactive tile map is available.*not a path you can follow tile by tile/s);
+  assert.equal(await page.locator('[data-workspace-connections="unova:route-4"]').count(),1);
+  assert.equal(await page.locator('[data-vdetails="v5-atlas-empty-tools"]').getAttribute('open'),null);
+  assert.equal(await page.locator('#v5-atlas-restore').isVisible(),false);
+diff --git a/v5-preview/v5-atlas-ui.js b/v5-preview/v5-atlas-ui.js
+index 57e3219..09410fa 100644
+--- a/v5-preview/v5-atlas-ui.js
++++ b/v5-preview/v5-atlas-ui.js
+@@ -468,7 +468,7 @@ if(playResult?.owner===name&&playResult.selectionSignature!==undefined){try{cons
+ const wikiTarget=u.wikiDestination&&globalThis.V5WikiNavigation?.destination(V5Routes,u.wikiDestination.id,u.wikiDestination.floor);
+ let wikiNotice='';
+ if(wikiTarget){const matching=V5WikiNavigation.atlasMatches(maps,wikiTarget);if(u.wikiPending){u.wikiPending=false;u.selected=matching.length===1?matching[0].id:'';save();}let fly=null;try{fly=V5WikiNavigation.flyReview(maps,wikiTarget,accessSnapshot())}catch{}wikiNotice=card('Wiki destination', '<p>'+esc(wikiTarget.region+' · '+wikiTarget.name+(wikiTarget.floor?' · '+wikiTarget.floor:''))+'</p><p>'+esc(matching.length===1?'One exact linked private map found. Choose actual start and destination tiles.':'No unique exact linked map for this area/floor. Select or review a map manually; no tile route inferred.')+'</p>'+(wikiTarget.fly?'<p>'+esc(wikiTarget.fly.steps.join(' '))+'</p><p>'+esc(fly?.status==='recorded-permission-and-destination'?'Regional Fly permission and one destination map recorded unlocked. Confirm you are in this region, can use Fly from your current position and have arrived before planning the next leg.':'Fly requires review of regional permission and unlocked destination; no flight assumed.')+'</p>'+L(wikiTarget.fly.source,'Travel source'):'')+(u.wikiDestination.kind==='collectible'?btn('go','Return to collectible reference','Adventure|Route library'):btn('go','Return to item / move wiki','Adventure|Find items & moves')))+card('Compare Fly and ground routes',wikiFlyPanel(wikiTarget).body);}
+-const areaTarget=!wikiTarget&&u.areaDestination&&globalThis.V5WikiNavigation?.destination(V5Routes,u.areaDestination.id);let areaNotice='';if(areaTarget){const matches=V5WikiNavigation.atlasMatches(maps,areaTarget);if(u.areaPending){u.areaPending=false;u.selected=matches.length===1?matches[0].id:'';V().ui.atlasMapFilterV5={region:areaTarget.region,query:''};save()}areaNotice=card('Requested area · '+esc(areaTarget.name),'<p>'+esc(areaTarget.region)+'</p><p>'+esc(matches.length===1?'One source-linked local map is available. Review the displayed map and tile coverage.':matches.length>1?'Multiple source-linked maps available. Choose the correct floor or section.':'No source-linked local map yet. Import or restore the reviewed map; no interactive route is inferred.')+'</p><div class="flex">'+matches.map(z=>'<button type="button" data-atlas-cross-open="'+esc(z.id)+'">Open '+esc(z.floor||z.title)+'</button>').join('')+'<button type="button" data-atlas-area-return="'+esc(areaTarget.id)+'">Return to area reference</button></div>')}
++const areaTarget=!wikiTarget&&u.areaDestination&&globalThis.V5WikiNavigation?.destination(V5Routes,u.areaDestination.id);let areaNotice='';if(areaTarget){const matches=V5WikiNavigation.atlasMatches(maps,areaTarget);if(u.areaPending){u.areaPending=false;u.selected=matches.length===1?matches[0].id:'';V().ui.atlasMapFilterV5={region:areaTarget.region,query:''};save()}areaNotice=card('Requested area · '+esc(areaTarget.name),'<p>'+esc(areaTarget.region)+'</p><p>'+esc(matches.length===1?'One source-linked local map is available. Review the displayed map and tile coverage.':matches.length>1?'Multiple source-linked maps available. Choose the correct floor or section.':'No interactive tile map is available for this area in this browser. Any connection diagram below shows areas and gates, not a path you can follow tile by tile.')+'</p><div class="flex">'+matches.map(z=>'<button type="button" data-atlas-cross-open="'+esc(z.id)+'">Open '+esc(z.floor||z.title)+'</button>').join('')+'<button type="button" data-atlas-area-return="'+esc(areaTarget.id)+'">Return to area reference</button></div>')}
+ // Keep the missing-area experience useful without requiring ordinary players to import files.
+ if(areaTarget&&u.mobileFocus===true&&!V5WikiNavigation.atlasMatches(maps,areaTarget).length){
+  return section('Map atlas','Area reference and local tile maps.')+areaNotice+(window.v5AreaConnectionDiagram?.(areaTarget.id)||'')+details('Optional private map tools',mapStoragePanel()+backupPanel()+fA('mobileFocus','<input type="hidden" name="focused" value=""><p>Open full atlas for private map imports and advanced mapping tools.</p>','Open full atlas'),'v5-atlas-empty-tools');
+diff --git a/v5-preview/v5-path-graph-ui.js b/v5-preview/v5-path-graph-ui.js
+index e408a75..eeaa285 100644
+--- a/v5-preview/v5-path-graph-ui.js
++++ b/v5-preview/v5-path-graph-ui.js
+@@ -27,11 +27,18 @@ function panel(){
+  let body=(destination?'<p><b>'+ (f.wikiDestination.kind==='collectible'?'Collectible destination: ':f.wikiDestination.kind==='workspace'?'Selected area: ':'Wiki destination: ')+esc(destination.region+' · '+destination.name+(destination.floor?' · '+destination.floor:''))+'</b></p><p>Choose your actual starting area. Area-level route only; floor and shop coordinates require map review.</p>':'')+'<details><summary>Coverage and route limitations</summary><p>'+g.nodes.length+' known areas / floors · '+g.edges.length+' directed connections. Reviewed route-library records and your private confirmed links. Reverse paths are not assumed. Fewest connections, not distance or fastest travel. Tile collision, exact entrances and route completeness remain unverified.</p></details>'+formG('find',grid(select('from','Starting area',destination?[['','Choose current area'],...opts]:opts,destination?f.from:(f.from||opts[0]?.[0]))+select('to','Destination',opts,f.to||opts[1]?.[0]))+'<details><summary>Field moves and access settings</summary>'+requirements.map((x,i)=>'<label class="check"><input type="checkbox" name="req'+i+'" '+(f.unlocked.includes(x)?'checked':'')+'>'+esc(x)+' available</label>').join('')+zoneKeys.map((x,i)=>'<label class="check"><input type="checkbox" name="zone'+i+'" '+((f.zones||[]).includes(x)?'checked':'')+'>'+esc(JSON.parse(x).join(' · '))+' confirmed accessible</label>').join('')+'<label class="check"><input type="checkbox" name="includeManual" '+(f.includeManual?'checked':'')+'>Include my confirmed links</label></details>','Find connected areas');
+  if(by.has(f.from)&&by.has(f.to)){
+   const ctx=context(f);if(destination)ctx.strict=true;const result=V5RouteAlternatives.areas(g,f.from,f.to,ctx,f.includeManual);
+-  body+='<h3>'+esc(result.status)+'</h3><p>'+esc(ctx.strict?'Using recorded regional field access and story/badge progress; unconfirmed field moves are not assumed.':'Using manual field access and recorded story/badge progress. Enable regional access in Map atlas for strict field-use checks.')+' Up to six options in each group; bounded search, not a guarantee of every possible route. Missing coverage is not proof of impossibility.</p>';
+-  for(const [heading,rows] of [['Available options',result.available],['Locked / unconfirmed options',result.locked]]){
++  const selection=names(f.from)+' → '+names(f.to),best=result.available[0]||result.locked[0];
++  if(result.available.length)body+='<h3>Area route available</h3><p>'+esc(selection)+' · '+best.steps.length+' area connections. This is not a tile-by-tile path.</p>';
++  else if(best){
++   const known=best.missing.filter(x=>x.kind!=='unreviewed'),unknown=best.missing.length-known.length;
++   body+='<h3>No confirmed route yet</h3><p>'+esc(selection)+'. The app found '+result.locked.length+' possible '+(result.locked.length===1?'route':'routes')+', but cannot confirm access with the current records. This does not mean the destination is unreachable.</p>'
++    +(known.length?'<p><b>Check on the shortest option:</b> '+esc(known.map(x=>x.requirement+' ('+x.region+')').join(', '))+'.</p>':'')
++    +(unknown?'<p>Some connection requirements have not been reviewed. These are gaps in the guide, not extra tasks for you.</p>':'');
++  }else body+='<h3>No recorded area route</h3><p>'+esc(selection)+'. The guide may be missing an entrance or connection; this does not mean the destination is unreachable.</p>';
++  for(const [heading,rows] of [['Available options',result.available],['Possible routes to review',result.locked]]){
+    body+='<h4>'+heading+' ('+rows.length+')</h4>';
+    if(!rows.length)body+='<p>None discovered.</p>';
+-   rows.forEach((r,i)=>{body+='<details '+(i===0?'open':'')+'><summary>Option '+(i+1)+' · '+r.steps.length+' connections'+(r.missing.length?' · '+r.missing.length+' missing requirements':'')+'</summary>'+r.steps.map(e=>'<div class="vrow"><div><b>'+esc(names(e.from)+' → '+names(e.to))+'</b><small>'+esc(e.direction+' · '+(e.requires.join(', ')||'No listed requirement')+' · '+e.authority)+'</small><small>'+esc(e.source)+'</small></div></div>').join('')+r.requirements.map(requirementText).join('')+'</details>'});
++   rows.forEach((r,i)=>{const known=r.missing.filter(x=>x.kind!=='unreviewed').length,unknown=r.missing.length-known;body+='<details '+(r.available&&i===0?'open':'')+'><summary>Option '+(i+1)+' · '+r.steps.length+' connections'+(known?' · '+known+' access '+(known===1?'check':'checks'):'')+(unknown?' · '+unknown+' unreviewed '+(unknown===1?'requirement':'requirements'):'')+'</summary>'+r.steps.map(e=>'<div class="vrow"><div><b>'+esc(names(e.from)+' → '+names(e.to))+'</b><small>'+esc(e.direction+' · '+(e.requires.join(', ')||(e.requirementsUnknown?'Requirements not reviewed':'No listed requirement'))+' · '+e.authority)+'</small><small>'+esc(e.source)+'</small></div></div>').join('')+r.requirements.map(requirementText).join('')+'</details>'});
+   }
+  }
+  body+=details('Other approaches and departures',directionalPanel(g,f,names,destination)||'<p>Choose a destination first.</p>','v5path-directions')+storyPanel();if(destination)body+='<button type="button" data-path-wiki-fly>Compare Fly destinations in Map atlas</button>'+(f.wikiDestination.kind==='workspace'?'<button type="button" data-path-workspace-return="'+esc(destination.id)+'">Return to area workspace</button>':'');
