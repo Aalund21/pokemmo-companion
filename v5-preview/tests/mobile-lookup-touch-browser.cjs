@@ -16,7 +16,7 @@ async function run(browser,origin,width){
   await page.evaluate(()=>go('Adventure','Find Pokémon'));
   await page.locator('form[data-starter-dex]').waitFor();
   const formDex=page.locator('form[data-starter-dex]');assert.equal(await formDex.locator('.dex-search-filters').getAttribute('open'),null);await formDex.locator('[name="query"]').fill('Snorl');
-  const suggestion=formDex.getByRole('button',{name:'Snorlax · #143',exact:true});assert.match(await suggestion.innerText(),/normal/i);assert.match(await suggestion.innerText(),/National reference BST: 540/);assert.equal(await suggestion.locator('[data-official-art="143"]').count(),1);await suggestion.tap();await page.locator('#starter-dex-detail [data-official-art="143"]').waitFor();
+  const suggestion=formDex.getByRole('button',{name:'Snorlax · #143',exact:true});assert.match(await suggestion.innerText(),/normal/i);assert.match(await suggestion.innerText(),/National reference BST: 540/);assert.equal(await suggestion.locator('[data-official-art="143"]').count(),1);await suggestion.tap();await page.locator('#starter-dex-detail [data-official-art="143"]').waitFor();await page.locator('#starter-dex-detail [data-official-art="143"]').getByText('Artwork unavailable',{exact:true}).waitFor();
   assert.equal(await page.locator('[data-starter-select="143"]').count(),1);assert.equal(await page.locator('[data-starter-page]').count(),0);
   assert.ok(await page.evaluate(()=>document.querySelector('#starter-dex-detail').compareDocumentPosition(document.querySelector('.dex-result-card'))&Node.DOCUMENT_POSITION_FOLLOWING));
   await formDex.locator('[name="query"]').fill('Fearow');await formDex.locator('button[type="submit"]').tap();

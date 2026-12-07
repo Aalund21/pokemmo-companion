@@ -39,7 +39,7 @@ img,svg,canvas{max-inline-size:100%}
 .dex-stat-grid dt{font-size:.77rem}.dex-stat-grid dd{margin:0;font-size:.84rem;font-weight:750;font-variant-numeric:tabular-nums}
 
 [data-dex-appearance]{display:flex;flex-direction:column;align-items:center;gap:4px;margin:7px 0 12px;text-align:center}
-[data-dex-appearance] [data-official-art] small:last-child{display:none}
+[data-dex-appearance] [data-official-art] small{display:block;font-size:.68rem;line-height:1.2;overflow-wrap:anywhere}
 [data-dex-appearance] .dex-art-variants{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0}
 [data-dex-appearance] .dex-art-variants button{width:auto;min-width:0;min-height:30px;padding:4px 7px;font-size:.75rem;line-height:1.2}
 [data-dex-standard-catch],[data-dex-shiny-catch],[data-dex-encounter-locations]{margin:12px 0}
@@ -60,7 +60,7 @@ img,svg,canvas{max-inline-size:100%}
 .dex-side-ratio .dex-ratio-value{white-space:nowrap;font-variant-numeric:tabular-nums}
 .dex-side-ratio .v5-gender-icon{margin-inline-end:2px}
 .dex-side-egg .dex-egg-label{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px}.dex-side-egg .dex-egg-names{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:.3em}
-.dex-art-identity .dex-sprite{display:grid;justify-items:center;min-width:0}.dex-sprite [data-official-art] img{width:100%;height:auto}
+.dex-art-identity .dex-sprite{display:grid;justify-items:center;min-width:0}.dex-sprite [data-official-art]{width:100%;min-height:64px;justify-content:center}.dex-sprite [data-official-art] img{width:100%;height:auto;aspect-ratio:1}
 .dex-side-egg [data-dex-egg-art],.dex-row-badges [data-dex-egg-art]{position:relative;display:inline-block;flex:none;width:19px;height:19px;overflow:hidden}
 .dex-side-egg [data-dex-egg-art] img,.dex-row-badges [data-dex-egg-art] img{position:absolute;width:25px;height:25px;max-width:none;max-inline-size:none;left:50%;top:40%;transform:translate(-50%,-50%);object-fit:contain}
 @media(max-width:340px){.dex-side-egg .dex-egg-label{gap:1px}.dex-side-egg [data-dex-egg-art]{width:15px}}
