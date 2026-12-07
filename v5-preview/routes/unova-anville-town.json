@@ -161,5 +161,19 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:anville-town:depot-agent",
+      "name": "Depot Agent",
+      "location": "Depot Agent in southeast house, first conversation",
+      "kind": "Gift reference",
+      "role": "Rare Candy: Depot Agent in southeast house, first conversation Source-listed first conversation gift; Subway streak rewards and weekend trades remain separately documented and unverified.",
+      "itemIds": [
+        "rare-candy"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Anville_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

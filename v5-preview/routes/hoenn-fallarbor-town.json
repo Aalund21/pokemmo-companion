@@ -81,5 +81,43 @@
   "coverage": {
     "items": "Both source tables; conditional gifts",
     "trainers": "No trainer table on source page"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:fallarbor-town:mart-girl",
+      "name": "Girl beside Mart shelves",
+      "location": "Girl beside Mart shelves",
+      "kind": "Gift / reward reference",
+      "role": "TM - Metronome: Girl beside Mart shelves",
+      "itemIds": [
+        "tm-metronome"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:fallarbor-town:west-house-man",
+      "name": "Man in west house",
+      "location": "Man in west house after Elite Four",
+      "kind": "Gift / reward reference",
+      "role": "TM - Natural Gift: Man in west house after Elite Four",
+      "itemIds": [
+        "tm-natural-gift"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:fallarbor-town:cozmo",
+      "name": "Cozmo",
+      "location": "Give Meteorite to Cozmo at home",
+      "kind": "Exchange reference",
+      "role": "TM - Return: Give Meteorite to Cozmo at home",
+      "itemIds": [
+        "tm-return"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

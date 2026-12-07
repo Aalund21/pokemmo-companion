@@ -329,5 +329,31 @@
       "authority": "Historical community walkthrough",
       "reviewed": "2026-12-06"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:desert-resort:black-clad-man",
+      "name": "Man dressed in black",
+      "location": "Man dressed in black",
+      "kind": "Gift / reward reference",
+      "role": "Soft Sand: Man dressed in black",
+      "itemIds": [
+        "soft-sand"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:desert-resort:juniper",
+      "name": "Professor Juniper",
+      "location": "Professor Juniper after Ghetsis defeat",
+      "kind": "Gift / reward reference",
+      "role": "RageCandyBar: Professor Juniper after Ghetsis defeat",
+      "itemIds": [
+        "ragecandybar"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

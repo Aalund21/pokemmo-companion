@@ -124,5 +124,31 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:saffron-city:copycat",
+      "name": "Copycat",
+      "location": "Copycat upstairs in northwest house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Mimic: Copycat upstairs in northwest house",
+      "itemIds": [
+        "mimic"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:saffron-city:mr-psychic",
+      "name": "Mr. Psychic",
+      "location": "Mr. Psychic in southeast house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Psychic: Mr. Psychic in southeast house",
+      "itemIds": [
+        "psychic"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -652,5 +652,19 @@
   "coverage": {
     "items": "12 item/gift rows",
     "trainers": "16 standard cards and one rival objective with three variants"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:s-s-anne:captain",
+      "name": "Captain",
+      "location": "Help captain feel better",
+      "kind": "Gift / reward reference",
+      "role": "HM - Cut: Help captain feel better",
+      "itemIds": [
+        "hm-cut-12"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/S.S._Anne",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

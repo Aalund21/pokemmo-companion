@@ -12,6 +12,7 @@ on:
       - chatgpt/v5-early-route-gift-npcs-20261206
       - chatgpt/v5-midgame-gift-npcs-20261206
       - chatgpt/v5-late-game-gift-npcs-20261206
+      - chatgpt/v5-story-optional-gift-npcs-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

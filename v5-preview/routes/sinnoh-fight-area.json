@@ -155,5 +155,31 @@
   "coverage": {
     "items": "Two listed gifts",
     "trainers": "Two named teams in one story multi-battle, not ordinary rematches"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:fight-area:fisherman",
+      "name": "Fisherman",
+      "location": "Fisherman near Route 225 gate",
+      "kind": "Gift / reward reference",
+      "role": "Super Rod: Fisherman near Route 225 gate",
+      "itemIds": [
+        "super-rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fight_Area",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:fight-area:mart-lady",
+      "name": "Old lady in Poké Mart",
+      "location": "Old lady in Poké Mart",
+      "kind": "Gift / reward reference",
+      "role": "Scope Lens: Old lady in Poké Mart",
+      "itemIds": [
+        "scope-lens"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fight_Area",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

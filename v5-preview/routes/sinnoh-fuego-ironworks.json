@@ -273,5 +273,19 @@
       "repeatable": true,
       "verifiedInGame": false
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:fuego-ironworks:mr-fuego",
+      "name": "Mr. Fuego",
+      "location": "First conversation with Mr. Fuego",
+      "kind": "Gift / exchange reference",
+      "role": "Star Piece: First conversation with Mr. Fuego Separate four-shard exchange is recorded under exchangeReferences; it is not an additional fixed pickup.",
+      "itemIds": [
+        "star-piece-gift"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuego_Ironworks",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

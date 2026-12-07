@@ -329,5 +329,32 @@
   "coverage": {
     "items": "12 rows including two exclusive fossil alternatives",
     "trainers": "Ten story cards; sprite identities pending"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:relic-castle:backpacker",
+      "name": "Backpacker",
+      "location": "Backpacker first choice / Backpacker second choice",
+      "kind": "Gift / reward reference",
+      "role": "Cover Fossil: Backpacker first choice; Plume Fossil: Backpacker second choice Alternatives in existing choice group; not separate mandatory pickups.",
+      "itemIds": [
+        "cover-fossil-1",
+        "plume-fossil-2"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Relic_Castle",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:relic-castle:ryoku",
+      "name": "Ryoku",
+      "location": "Ryoku in chamber south of Volcarona",
+      "kind": "Gift reference",
+      "role": "TM - Nasty Plot: Ryoku in chamber south of Volcarona Postgame per source item note.",
+      "itemIds": [
+        "tm-nasty-plot-12"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Relic_Castle",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

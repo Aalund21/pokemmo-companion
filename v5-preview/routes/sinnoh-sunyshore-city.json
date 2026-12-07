@@ -105,5 +105,19 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:sunyshore-city:jasmine",
+      "name": "Jasmine",
+      "location": "Jasmine on beach after Volkner defeat",
+      "kind": "Gift / reward reference",
+      "role": "HM - Waterfall: Jasmine on beach after Volkner defeat",
+      "itemIds": [
+        "hm-waterfall"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sunyshore_City&oldid=60851",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

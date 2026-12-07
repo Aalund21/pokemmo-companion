@@ -203,5 +203,57 @@
   "coverage": {
     "items": "Eight source rows, conditional gifts",
     "trainers": "Three cards including named Cyrus team; Lee rematch conflict"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:celestic-town:grandmother",
+      "name": "Cynthia's grandmother",
+      "location": "Cynthia's grandmother in ruins after Cyrus",
+      "kind": "Gift / reward reference",
+      "role": "HM - Surf: Cynthia's grandmother in ruins after Cyrus",
+      "itemIds": [
+        "hm-surf"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Celestic_Town&oldid=66140",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:celestic-town:center-npc",
+      "name": "Pokémon Center NPC",
+      "location": "Center NPC when lead Pokémon has high friendship",
+      "kind": "Gift / reward reference",
+      "role": "Great Ball: Center NPC when lead Pokémon has high friendship",
+      "itemIds": [
+        "great-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Celestic_Town&oldid=66140",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:celestic-town:shop-npc",
+      "name": "Shop NPC",
+      "location": "Shop NPC in morning / Shop NPC in daytime / Shop NPC at night",
+      "kind": "Conditional gift reference",
+      "role": "Choice Specs: Shop NPC in morning; BlackGlasses: Shop NPC in daytime; Wise Glasses: Shop NPC at night Time-of-day conditions listed; no repeat schedule established.",
+      "itemIds": [
+        "choice-specs",
+        "blackglasses",
+        "wise-glasses"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Celestic_Town&oldid=66140",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:celestic-town:black-belt",
+      "name": "Black Belt",
+      "location": "Black Belt in SW house",
+      "kind": "Gift / reward reference",
+      "role": "Analog Watch: Black Belt in SW house",
+      "itemIds": [
+        "analog-watch"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Celestic_Town&oldid=66140",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

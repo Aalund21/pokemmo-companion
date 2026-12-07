@@ -131,5 +131,19 @@
   "coverage": {
     "items": "12 listed pickups and gift",
     "trainers": "No trainer cards in reviewed section"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:safari-zone:secret-house",
+      "name": "Secret house gift (giver unspecified)",
+      "location": "West sector secret house",
+      "kind": "Gift / reward reference",
+      "role": "HM - Surf: West sector secret house",
+      "itemIds": [
+        "hm-surf-12"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Safari_Zone_(Kanto)",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
