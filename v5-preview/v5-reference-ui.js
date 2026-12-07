@@ -70,19 +70,80 @@ document.addEventListener('click',e=>{
  V().ui.abilityGuideV5={speciesId:u.selected,key:u.ability.key};save();go('Workshop','Breeding');
 });
 const huntFilters=x=>A.huntLocationFilters(x,prefs().huntLocation?.id===x.id?prefs().huntLocation:{});
+function huntEfficiencyPanel(x,q){
+ if(!q.groups.length||typeof V5ShinyOdds==='undefined')return '';
+ const areas=q.groups.map(g=>[g.key,g.region+' · '+g.area]);
+ let candidates=[];try{if(typeof V5HuntJournal!=='undefined')candidates=V5HuntJournal.comparisonCandidates(V5HuntJournal.load(localStorage,state.current),x.name,q.groups);}catch{}
+ const journalPanel=i=>candidates.length?'<details><summary>Use Hunt Journal for spot '+(i+1)+'</summary><p>Only complete paused samples with matching species and region/area can be copied. Review that all attempts, including misses, are counted and that measured time covers these same encounters. Select the actual method and boost after copying.</p>'+candidates.filter(c=>!c.ok).map(c=>'<p class="muted">'+esc(c.area+' · '+c.why)+'</p>').join('')+(candidates.some(c=>c.ok)?select('journal'+i,'Spot '+(i+1)+' journal sample',[['','Choose a measured hunt'],...candidates.filter(c=>c.ok).map(c=>[JSON.stringify([c.key,c.startedAt,c.areaKey]),c.area+' · '+new Date(c.startedAt).toLocaleString()+' · '+c.attempts+' attempts'])],'')+'<button type="button" data-hunt-use-journal="'+i+'">Review and copy spot '+(i+1)+' journal</button>':'')+'<div data-hunt-journal-status="'+i+'" role="status"></div></details>':'';
+ const methodOptions=[['single','Natural single'],['natural','Natural horde'],['sweet','Sweet Scent horde'],['other','Other / unmodeled']];
+ const boosts=[['none','No boost'],['donator','Donator'],['charm','Personal charm'],['both','Donator + charm'],['other','Other / unmodeled']];
+ const num=(name,label,min,max,step='1',required=true)=>field(name,label,'','number','min="'+min+'" max="'+max+'" step="'+step+'"'+(required?' required':''));
+ const mixed=i=>'<details><summary>Mixed target-count sample for spot '+(i+1)+'</summary><p>Count complete attempts in each bucket by the actual number of eligible target Pokémon, including misses and non-target encounters in zero. Enter total active seconds for these same attempts.</p>'+grid(Array.from({length:6},(_,k)=>field('mixed'+i+'Count'+k,'Spot '+(i+1)+' attempts with '+k+' targets',0,'number','min="0" max="10000000" step="1"')).join('')+num('mixedSeconds'+i,'Spot '+(i+1)+' mixed sample seconds',0.1,864000000000,'any',false))+'</details>';
+ const modeFields=(i,mode,body)=>'<fieldset data-hunt-mode="'+mode+i+'" style="border:0;padding:0;margin:0;min-width:0"'+(mode==='mixed'?' hidden disabled':'')+'>'+body+'</fieldset>';
+ const scenario=i=>'<h4>Spot '+(i+1)+'</h4>'+select('model'+i,'Spot '+(i+1)+' calculation model',[['fixed','Fixed target count'],['mixed','Mixed target-count sample']],'fixed')+select('area'+i,'Spot '+(i+1)+' area',areas,areas[Math.min(i,areas.length-1)][0])+grid(select('method'+i,'Spot '+(i+1)+' method',methodOptions,'single')+select('boost'+i,'Spot '+(i+1)+' boost',boosts,'none'))+modeFields(i,'fixed',grid(num('seconds'+i,'Spot '+(i+1)+' average seconds per attempt',0.1,86400,'any',false)+num('qualifying'+i,'Spot '+(i+1)+' qualifying attempts %',0,100,'any',false)+field('targets'+i,'Spot '+(i+1)+' targets per qualifying attempt',1,'number','min="1" max="5" step="1" disabled'))+'<details><summary>Use observed sample for spot '+(i+1)+'</summary><p>Count all attempts, including misses. Count only attempts with exactly the selected target quantity as qualifying; the model requires all other attempts to contain zero targets. Include full elapsed active time, including non-target battles, recovery and travel between attempts, but exclude unrelated breaks.</p>'+grid(num('sampleAttempts'+i,'Spot '+(i+1)+' observed attempts',1,10000000,'1',false)+num('sampleQualifying'+i,'Spot '+(i+1)+' observed qualifying attempts',0,10000000,'1',false)+num('sampleSeconds'+i,'Spot '+(i+1)+' elapsed sample seconds',0.1,864000000000,'any',false))+'<button type="button" data-hunt-use-sample="'+i+'">Use spot '+(i+1)+' sample</button><div data-hunt-sample-status="'+i+'" role="status"></div></details>')+modeFields(i,'mixed',mixed(i))+journalPanel(i);
+ return details('Compare hunting efficiency','<p>Enter your own measured or hypothetical values. An attempt is one full cycle including travel between encounters, failed casts, non-target battles and recovery time. Qualifying attempts contain exactly the entered number of eligible targets; all others contain none. For a single encounter the target count is always one. Choose the mixed target-count sample model to include encounters containing different numbers of eligible targets in one scenario. No source rarity label or horde flag is converted into a probability.</p><form data-hunt-efficiency="'+x.id+'">'+select('variant','Shiny outcome',[['any','Any shiny'],['secret','Secret Shiny']],'any')+scenario(0)+scenario(1)+'<button type="submit">Compare hunting spots</button><div data-hunt-efficiency-result role="status"></div></form><p>One-hour probability uses complete average-duration attempts and independent rolls; time estimates are not guarantees. Eligibility, access and real encounter rates must be checked in game.</p>','v5hunt-efficiency'+x.id);
+}
+// Keep only the selected model's inputs visible and participating in native validation.
+function syncHuntModel(f,i){
+ const mixed=f.elements['model'+i].value==='mixed';
+ for(const mode of ['fixed','mixed']){
+  const group=f.querySelector('[data-hunt-mode="'+mode+i+'"]');
+  const hide=(mode==='mixed')!==mixed;group.hidden=hide;group.disabled=hide;
+  if(hide)for(const d of group.querySelectorAll('details'))d.open=false;
+ }
+ f.elements['targets'+i].disabled=mixed||f.elements['method'+i].value==='single';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-hunt-use-journal]');if(!b)return;
+ const f=b.closest('[data-hunt-efficiency]'),i=Number(b.dataset.huntUseJournal);if(!f||![0,1].includes(i))return;
+ const out=f.querySelector('[data-hunt-journal-status="'+i+'"]');
+ try{
+  const x=idx().sp.get(Number(f.dataset.huntEfficiency));if(!x)throw Error('Choose a loaded species.');
+  const chosen=JSON.parse(f.elements['journal'+i].value||'null');
+  if(!Array.isArray(chosen))throw Error('Choose a measured hunt.');
+  const samples=V5HuntJournal.comparisonCandidates(V5HuntJournal.load(localStorage,state.current),x.name,huntFilters(x).groups);
+  const c=samples.find(c=>c.key===chosen[0]&&c.startedAt===chosen[1]&&c.areaKey===chosen[2]);
+  if(!c?.ok)throw Error('This sample has changed or is no longer complete.');
+  if(!confirm('Confirm the measured time covers these same '+c.attempts+' attempts, including any misses, and the target counts are accurate. Copy into this comparison?'))return;
+  f.elements['area'+i].value=c.areaKey;f.elements['model'+i].value='mixed';f.elements['method'+i].value=c.method;
+  f.elements['boost'+i].value='other';syncHuntModel(f,i);
+  c.counts.forEach((n,k)=>f.elements['mixed'+i+'Count'+k].value=String(n));f.elements['mixedSeconds'+i].value=String(c.elapsedSeconds);
+  f.elements['mixedSeconds'+i].closest('details').open=true;
+  f.querySelector('[data-hunt-efficiency-result]').textContent='';
+  out.textContent='Copied '+c.attempts+' attempts and '+c.elapsedSeconds+' measured seconds. Select the actual hunt method and boost before comparing shiny probabilities. Values are editable; this is a snapshot.';
+ }catch(err){out.textContent=err.message}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-hunt-use-sample]');if(!b)return;
+ const f=b.closest('[data-hunt-efficiency]'),i=Number(b.dataset.huntUseSample);if(!f||![0,1].includes(i))return;
+ const out=f.querySelector('[data-hunt-sample-status="'+i+'"]');f.querySelector('[data-hunt-efficiency-result]').textContent='';
+ try{const r=V5ShinyOdds.observedSample({attempts:f.elements['sampleAttempts'+i].value,qualifying:f.elements['sampleQualifying'+i].value,elapsedSeconds:f.elements['sampleSeconds'+i].value});
+ f.elements['seconds'+i].value=String(r.seconds);f.elements['qualifying'+i].value=String(r.qualifyingPercent);
+ out.textContent='Sample applied: '+r.seconds.toFixed(2)+' seconds/attempt · '+r.qualifyingPercent.toFixed(2)+'% qualifying ('+r.qualifying+'/'+r.attempts+'). Estimate assumes future attempts follow the same distribution.';
+ }catch(err){out.textContent=err.message;}
+});
+document.addEventListener('input',e=>{const f=e.target.closest('[data-hunt-efficiency]');if(!f)return;f.querySelector('[data-hunt-efficiency-result]').textContent='';for(let i=0;i<2;i++)if(['sampleAttempts','sampleQualifying','sampleSeconds','seconds','qualifying','targets'].some(k=>e.target.name===k+i))f.querySelector('[data-hunt-sample-status="'+i+'"]').textContent='';});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-hunt-efficiency]');if(!f)return;for(let i=0;i<2;i++)syncHuntModel(f,i);f.querySelector('[data-hunt-efficiency-result]').textContent='';});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-hunt-efficiency]');if(!f)return;e.preventDefault();const out=f.querySelector('[data-hunt-efficiency-result]');try{
+ const x=idx().sp.get(Number(f.dataset.huntEfficiency));if(!x)throw Error('Choose a loaded species.');
+ const q=huntFilters(x),inputs=[],labels=[];
+ for(let i=0;i<2;i++){const read=k=>f.elements[k+i].value,g=q.groups.find(g=>g.key===read('area'));if(!g)throw Error('Select a matching encounter area.');labels.push(g.region+' · '+g.area);const common={method:read('method'),boost:read('boost'),variant:f.elements.variant.value};inputs.push(read('model')==='mixed'?{...common,counts:Array.from({length:6},(_,k)=>f.elements['mixed'+i+'Count'+k].value),elapsedSeconds:read('mixedSeconds')}:{...common,seconds:read('seconds'),qualifyingPercent:read('qualifying'),targets:read('targets')});}
+ const result=V5ShinyOdds.compareSpots(inputs);
+ out.innerHTML=result.rows.map((r,i)=>'<div class="vrow"><div><b>'+esc('Spot '+(i+1)+' · '+labels[i])+'</b><small>'+r.expectedTargetsPerHour.toFixed(2)+' expected target checks/hour</small>'+(r.mixed?'<small>Mixed sample: '+r.attempts+' observed attempts · '+r.expectedTargets.toFixed(3)+' average targets per attempt</small>':'')+'<small>'+(r.hourChance===null?esc(r.why):(r.hourChance*100).toFixed(4)+'% modeled one-hour chance · '+(r.medianHours===null?'50% milestone unreachable under inputs':r.medianHours.toFixed(1)+' hours to 50% modeled chance'))+'</small></div></div>').join('')+'<p>'+(!result.comparable?'Shiny probabilities not comparable under these assumptions.':result.higherHourChance===null?'Equal modeled one-hour probability.':'Spot '+(result.higherHourChance+1)+' has the higher modeled one-hour probability under your inputs.')+'</p>';
+ }catch(err){out.textContent=err.message}});
 window.v5OpenJournalHuntingLocations=name=>{
  if(typeof V5HuntJournal==='undefined')return false;
  const x=V5HuntJournal.exactSpecies(name,idx().sp.values());if(!x)return false;
  const u=prefs();Object.assign(u,{kind:'species',selected:x.id,q:'',filter:'all',spFilter:'all',spQuery:'',page:0});
  u.huntLocation={id:x.id,...A.huntLocationFilters(x,{}).filters};
- V().ui['detail:v5huntloc'+x.id]=true;
+ V().ui['detail:v5huntloc'+x.id]=true;V().ui['detail:v5hunt-efficiency'+x.id]=true;
  go('Adventure','Linked reference');return true;
 };
 function huntLocator(x){
  const q=huntFilters(x),f=q.filters,o=q.options,options=(label,arr)=>[['',label],...arr];
  const form=formR('hunt-filter',hidden('id',x.id)+grid(select('region','Hunting region',options('All regions',o.regions),f.region)+select('method','Hunting method',options('All methods',o.methods),f.method)+select('season','Hunting season',options('All seasons',o.seasons),f.season)+select('horde','Hunting horde',[['all','All records'],['3','3× horde listed'],['5','5× horde listed']],f.horde)+select('time','Compare time of day',[['','Not selected'],['morning','Morning'],['day','Day'],['night','Night']],f.time)+select('sort','Hunting order',[['area','Region and area'],['percent','Highest explicit listed %']],f.sort)),'Filter hunting locations');
  const rows=q.groups.map(g=>'<div class="vrow"><div><b>'+esc(g.region+' · '+g.area)+'</b>'+(f.time&&g.highestListedPercent!==null?'<small>Highest matching listed '+esc(f.time)+' value: '+g.highestListedPercent+'%</small>':'')+g.records.map(l=>'<small>'+esc(A.huntEncounterText(l))+'</small>').join('')+'</div><button type="button" data-ref-hunt-area="'+esc(JSON.stringify([x.id,g.key]))+'">Find on map</button>'+(typeof window.v5OpenHuntJournalLocation==='function'?'<button type="button" data-ref-hunt-journal="'+esc(JSON.stringify([x.id,g.key]))+'">Open Hunt Journal</button>':'')+'</div>').join('');
- return details('Shiny hunt locations ('+q.totalGroups+' named areas)','<p>Compare direct encounters for this exact Pokémon. Rarity and conditions are shown as exported; missing percentages, availability and access are not inferred. Horde flags do not establish the target share or shiny odds.</p>'+(x.obtainable===true?'':'<p>Species is not marked obtainable in this export; verify availability.</p>')+form+'<p>'+q.groups.length+' of '+q.totalGroups+' named areas match your filters.</p>'+(f.time?'<p>'+q.numericGroups+' matching areas have an explicit listed percentage for '+esc(f.time)+'. Unknown rates remain visible. Highest listed value is not a combined rate or a fastest-hunt prediction.</p>':f.sort==='percent'?'<p>Select a time of day to compare explicit percentages. Areas remain in alphabetical order.</p>':'')+rows+(!q.groups.length?'<p>'+(q.totalGroups?'No named areas match these filters.':'No named encounter area in this export.')+'</p>':'')+(q.unlocated.length?'<p>'+q.unlocated.length+' encounter records have missing region or area and cannot be routed.</p>'+q.unlocated.map(l=>'<p>'+esc(A.huntEncounterText(l))+'</p>').join(''):'')+mapJump('species',x.id,'Find all mapped hunting areas'),'v5huntloc'+x.id);
+ return details('Shiny hunt locations ('+q.totalGroups+' named areas)','<p>Compare direct encounters for this exact Pokémon. Rarity and conditions are shown as exported; missing percentages, availability and access are not inferred. Horde flags do not establish the target share or shiny odds.</p>'+(x.obtainable===true?'':'<p>Species is not marked obtainable in this export; verify availability.</p>')+form+'<p>'+q.groups.length+' of '+q.totalGroups+' named areas match your filters.</p>'+(f.time?'<p>'+q.numericGroups+' matching areas have an explicit listed percentage for '+esc(f.time)+'. Unknown rates remain visible. Highest listed value is not a combined rate or a fastest-hunt prediction.</p>':f.sort==='percent'?'<p>Select a time of day to compare explicit percentages. Areas remain in alphabetical order.</p>':'')+rows+(!q.groups.length?'<p>'+(q.totalGroups?'No named areas match these filters.':'No named encounter area in this export.')+'</p>':'')+(q.unlocated.length?'<p>'+q.unlocated.length+' encounter records have missing region or area and cannot be routed.</p>'+q.unlocated.map(l=>'<p>'+esc(A.huntEncounterText(l))+'</p>').join(''):'')+mapJump('species',x.id,'Find all mapped hunting areas')+huntEfficiencyPanel(x,q),'v5huntloc'+x.id);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ref-hunt-journal]');if(!b||typeof window.v5OpenHuntJournalLocation!=='function')return;

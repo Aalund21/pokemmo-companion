@@ -21,7 +21,7 @@ const server=createServer();
    });
    await page.goto(origin+'/',{waitUntil:'load'});
    const button=name=>page.getByRole('button',{name,exact:true});
-   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();await button('Hunt journal').click();};
+   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();const target=page.locator('#vsub [data-value="Adventure|Hunt journal"]');if(!(await target.isVisible()))await page.locator('#vsub .vsub-more summary').click();await target.click();};
    await open();
    async function start(target,method){
     await page.getByLabel('Target Pokémon').fill(target);
