@@ -103,6 +103,7 @@ on:
       - chatgpt/v5-route-rematch-source-review-20261207
       - chatgpt/v5-route10-cheren-details-20261207
       - chatgpt/v5-n-mars-story-details-20261207
+      - chatgpt/v5-combined-local-clock-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
@@ -177,3 +178,9 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/shiny-tier-browser.cjs
+
+      - name: Run local and game clock mobile and desktop regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/local-world-clock-browser.cjs
