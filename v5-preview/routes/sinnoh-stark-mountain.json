@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Owner PDF received and reviewed; missing source information tracked separately.",
+    "changes": "Reviewed against supplied PDF; selected factual data, independently worded; no artwork. Owner PDF received and reviewed; missing source information tracked separately. Commander reference rosters added 2026-12-07 using individually attributed CC BY 4.0 Mars and Jupiter revisions; no artwork.",
     "authority": "community wiki"
   },
   "map": {
@@ -550,6 +550,168 @@
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
       "floor": "Interior 2"
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:commander-mars",
+      "name": "Commander Mars",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "postStoryOnly": true,
+      "teamStatus": "Community-listed post-story encounter; current availability, exact trigger and repeatability unverified.",
+      "rewardStatus": "Source-listed post-story payout; current actual payout unverified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mars&oldid=62343",
+      "rematchStages": [
+        {
+          "stage": "Stark Mountain post-story reference",
+          "team": [
+            {
+              "species": "Electivire",
+              "level": 56,
+              "ability": "Motor Drive",
+              "heldItem": "Air Balloon",
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Low Kick",
+                "Psychic"
+              ]
+            },
+            {
+              "species": "Porygon-Z",
+              "level": 56,
+              "ability": "Adaptability",
+              "heldItem": "Normal Gem",
+              "moves": [
+                "Ice Beam",
+                "Recover",
+                "Thunderbolt",
+                "Hyper Beam"
+              ]
+            },
+            {
+              "species": "Yanmega",
+              "level": 55,
+              "ability": "Speed Boost",
+              "heldItem": "Expert Belt",
+              "moves": [
+                "Bug Buzz",
+                "Air Slash",
+                "Giga Drain",
+                "AncientPower"
+              ]
+            },
+            {
+              "species": "Bronzong",
+              "level": 55,
+              "ability": "Levitate",
+              "heldItem": "Light Clay",
+              "moves": [
+                "Gyro Ball",
+                "Future Sight",
+                "Reflect",
+                "Light Screen"
+              ]
+            },
+            {
+              "species": "Purugly",
+              "level": 58,
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb",
+              "moves": [
+                "Fake Out",
+                "U-turn",
+                "Water Pulse",
+                "Body Slam"
+              ]
+            }
+          ],
+          "listedReward": 4640,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mars&oldid=62343",
+          "rotation": "Later story encounter reference, not a confirmed recurring rematch."
+        }
+      ]
+    },
+    {
+      "id": "npc:sinnoh:stark-mountain:commander-jupiter",
+      "name": "Commander Jupiter",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "postStoryOnly": true,
+      "teamStatus": "Community-listed post-story encounter; current availability, exact trigger and repeatability unverified.",
+      "rewardStatus": "Source-listed post-story payout; current actual payout unverified.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jupiter&oldid=62366",
+      "rematchStages": [
+        {
+          "stage": "Stark Mountain post-story reference",
+          "team": [
+            {
+              "species": "Tangrowth",
+              "level": 56,
+              "ability": "Chlorophyll",
+              "heldItem": "Zoom Lens",
+              "moves": [
+                "Power Whip",
+                "Focus Blast",
+                "Synthesis",
+                "Sleep Powder"
+              ]
+            },
+            {
+              "species": "Crobat",
+              "level": 56,
+              "ability": "Inner Focus",
+              "heldItem": "Flying Gem",
+              "moves": [
+                "Acrobatics",
+                "U-turn",
+                "Heat Wave",
+                "Giga Drain"
+              ]
+            },
+            {
+              "species": "Gastrodon",
+              "level": 55,
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers",
+              "moves": [
+                "Earthquake",
+                "Ice Beam",
+                "Scald",
+                "Recover"
+              ]
+            },
+            {
+              "species": "Probopass",
+              "level": 55,
+              "ability": "Sturdy",
+              "heldItem": "Sitrus Berry",
+              "moves": [
+                "Stealth Rock",
+                "Volt Switch",
+                "Toxic",
+                "Flash Cannon"
+              ]
+            },
+            {
+              "species": "Skuntank",
+              "level": 58,
+              "ability": "Aftermath",
+              "heldItem": "Power Herb",
+              "moves": [
+                "Night Slash",
+                "Poison Jab",
+                "Dig",
+                "Flamethrower"
+              ]
+            }
+          ],
+          "listedReward": 4640,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jupiter&oldid=62366",
+          "rotation": "Later story encounter reference, not a confirmed recurring rematch."
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -558,7 +720,7 @@
   ],
   "coverage": {
     "items": "22 visible rows with cumulative area requirements",
-    "trainers": "Three owner PDFs received; all cut off at Skylar heading. 13 prior complete cards retained; remaining cards require independent research/game verification."
+    "trainers": "Three owner PDFs received; all cut off at Skylar heading. 13 prior complete cards retained; remaining cards require independent research/game verification. Two commander teams added from their individual community wiki pages; exact encounter availability and remaining ordinary trainer cards unverified."
   },
   "layoutReferences": [
     "Exterior",

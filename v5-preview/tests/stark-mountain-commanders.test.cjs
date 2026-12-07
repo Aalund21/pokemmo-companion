@@ -1,0 +1,6 @@
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),A=require('../v5-route-tools.js');
+const routes=vm.runInNewContext(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')+'\nV5Routes;');
+test('Stark Mountain commanders are separately attributed post-story references',()=>{
+ const r=routes.find(r=>r.id==='sinnoh:stark-mountain');a.equal(JSON.stringify(r),JSON.stringify(require('../routes/sinnoh-stark-mountain.json')));A.validate(routes);
+ for(const [name,ace,revision] of [['Mars','Purugly',62343],['Jupiter','Skuntank',62366]]){const t=r.trainers.find(t=>t.name==='Commander '+name);a.equal(t.postStoryOnly,true);a.equal(t.rematchListed,false);a.equal(t.team.length,0);a.equal(t.listedReward,null);const stages=A.battleStages(t);a.equal(stages.length,2);a.equal(stages[0].team.length,0);a.equal(stages[1].listedReward,4640);a.equal(stages[1].team.length,5);a.equal(stages[1].team[4].species,ace);a.ok(t.source.endsWith('oldid='+revision));for(const p of stages[1].team){a.equal(p.moves.length,4);a.ok(p.ability&&p.heldItem&&p.level>=55&&p.level<=58);}a.equal(A.trainerRosterGaps([r]).rows.filter(x=>x.trainerId===t.id&&x.stage==='initial').length,0);}
+});
