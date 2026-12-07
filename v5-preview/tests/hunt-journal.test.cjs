@@ -119,3 +119,13 @@ test('comparison handoff requires complete paused samples and exact species/regi
  assert.equal(J.comparisonCandidates(J.finish(j,'archived',110000),'Pikachu',groups)[0].active,false);
  assert.equal(J.comparisonSample(J.start(J.initial(),{...fields,method:'egg'},1).active).ok,false);
 });
+
+ test('journal names resolve only to a unique exact reference species',()=>{
+ const records=[{id:25,name:'Pikachu'},{id:26,name:'Raichu'},{id:26.1,name:'Raichu Alolan'}];
+ assert.equal(J.exactSpecies('  pIKACHU ',records).id,25);
+ assert.equal(J.exactSpecies('Raichu',records).id,26);
+ assert.equal(J.exactSpecies('Rai',records),null);
+ assert.equal(J.exactSpecies('',records),null);
+ assert.equal(J.exactSpecies('Pikachu',[...records,{id:99,name:'PIKACHU'}]),null);
+ assert.equal(J.exactSpecies('Pikachu',[]),null);
+ });
