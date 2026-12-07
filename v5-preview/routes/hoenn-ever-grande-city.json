@@ -38,12 +38,178 @@
     }
   ],
   "items": [],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:ever-grande-city:elite-four-sidney",
+      "name": "Elite Four Sidney",
+      "location": "Pokémon League — north building",
+      "team": [
+        {
+          "species": "Mightyena",
+          "level": 50
+        },
+        {
+          "species": "Shiftry",
+          "level": 50
+        },
+        {
+          "species": "Cacturne",
+          "level": 51
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 51
+        },
+        {
+          "species": "Absol",
+          "level": 52
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rewardStatus": "Not verified",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sidney"
+    },
+    {
+      "id": "npc:hoenn:ever-grande-city:elite-four-phoebe",
+      "name": "Elite Four Phoebe",
+      "location": "Pokémon League — north building",
+      "team": [
+        {
+          "species": "Banette",
+          "level": 51
+        },
+        {
+          "species": "Dusknoir",
+          "level": 52
+        },
+        {
+          "species": "Sableye",
+          "level": 50
+        },
+        {
+          "species": "Banette",
+          "level": 51
+        },
+        {
+          "species": "Dusclops",
+          "level": 50
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rewardStatus": "Not verified",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Phoebe"
+    },
+    {
+      "id": "npc:hoenn:ever-grande-city:elite-four-glacia",
+      "name": "Elite Four Glacia",
+      "location": "Pokémon League — north building",
+      "team": [
+        {
+          "species": "Glalie",
+          "level": 50
+        },
+        {
+          "species": "Walrein",
+          "level": 52
+        },
+        {
+          "species": "Froslass",
+          "level": 51
+        },
+        {
+          "species": "Froslass",
+          "level": 51
+        },
+        {
+          "species": "Glalie",
+          "level": 50
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rewardStatus": "Not verified",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Glacia"
+    },
+    {
+      "id": "npc:hoenn:ever-grande-city:elite-four-drake",
+      "name": "Elite Four Drake",
+      "location": "Pokémon League — north building",
+      "team": [
+        {
+          "species": "Flygon",
+          "level": 50
+        },
+        {
+          "species": "Salamence",
+          "level": 52
+        },
+        {
+          "species": "Flygon",
+          "level": 51
+        },
+        {
+          "species": "Kingdra",
+          "level": 51
+        },
+        {
+          "species": "Altaria",
+          "level": 50
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rewardStatus": "Not verified",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Drake"
+    },
+    {
+      "id": "npc:hoenn:ever-grande-city:champion-wallace",
+      "name": "Champion Wallace",
+      "location": "Pokémon League — north building",
+      "team": [
+        {
+          "species": "Milotic",
+          "level": 54
+        },
+        {
+          "species": "Gyarados",
+          "level": 53
+        },
+        {
+          "species": "Wailord",
+          "level": 53
+        },
+        {
+          "species": "Tentacruel",
+          "level": 52
+        },
+        {
+          "species": "Whiscash",
+          "level": 52
+        },
+        {
+          "species": "Ludicolo",
+          "level": 53
+        }
+      ],
+      "listedReward": null,
+      "rematchListed": null,
+      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rewardStatus": "Not verified",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Wallace"
+    }
+  ],
   "navigationNotes": [
-    "South Pokémon Center above waterfall; north League after traversing Victory Road. Eight badges for Elite Four. Crafting NPC on east side of Pokémon Center exchanges ingredients. Source lists surfing, fishing and horde encounters; official local import primary. No item or trainer table on complete city page."
+    "South Pokémon Center above waterfall; north League after traversing Victory Road. Eight badges for Elite Four. Crafting NPC on east side of Pokémon Center exchanges ingredients. Source lists surfing, fishing and horde encounters; official local import primary. No item or trainer table on complete city page.",
+    "League trainer references identify battles in the northern building; no exact tile or current encounter state inferred."
   ],
   "coverage": {
     "items": "No item table in complete source",
-    "trainers": "League battles separate"
+    "trainers": "Five source-listed League storyline rosters; levels and species from existing league planner; other battle details remain unverified"
   }
 }
