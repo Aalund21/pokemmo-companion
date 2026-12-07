@@ -74,5 +74,56 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source link only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:littleroot-town:mother",
+      "name": "Mother",
+      "location": "Mother at home; Balance Badge earned / Mother; after Pokédex",
+      "kind": "Gift / reward reference",
+      "role": "Amulet Coin: Mother at home; Balance Badge earned; Running Shoes: Mother; after Pokédex",
+      "itemIds": [
+        "mom-amulet",
+        "mom-shoes"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:littleroot-town:rival",
+      "name": "Rival",
+      "location": "Rival at Birch's lab; after Pokédex",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: Rival at Birch's lab; after Pokédex",
+      "itemIds": [
+        "rival-balls"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:littleroot-town:birch",
+      "name": "Professor Birch",
+      "location": "Birch's lab; after rival battle",
+      "kind": "Gift / reward reference",
+      "role": "Pokédex: Birch's lab; after rival battle",
+      "itemIds": [
+        "birch-dex"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:littleroot-town:home-ticket-giver",
+      "name": "Home reward (giver unspecified)",
+      "location": "Home; after Elite Four",
+      "kind": "Gift / reward reference",
+      "role": "S.S. Ticket: Home; after Elite Four",
+      "itemIds": [
+        "home-ticket"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

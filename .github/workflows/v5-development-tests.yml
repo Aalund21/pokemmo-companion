@@ -8,6 +8,7 @@ on:
       - chatgpt/v5-reference-pinwheel-integration-20261206
       - chatgpt/v5-victory-road-passage-20261206
       - chatgpt/v5-reference-service-expansion-20261206
+      - chatgpt/v5-early-game-gift-npcs-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'

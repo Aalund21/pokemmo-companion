@@ -129,5 +129,31 @@
     "trainers": "listed entries only; completeness unverified",
     "encounters": "use locally imported official Pokédex",
     "map": "exact geometry and marker coordinates not verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-1:juniper",
+      "name": "Professor Juniper",
+      "location": "Professor Juniper",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: Professor Juniper",
+      "itemIds": [
+        "juniper-pokeball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_1&oldid=65773",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:route-1:grass-npc",
+      "name": "NPC in grass",
+      "location": "NPC in second grass patch",
+      "kind": "Gift / reward reference",
+      "role": "Potion: NPC in second grass patch",
+      "itemIds": [
+        "npc-potion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_1&oldid=65773",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

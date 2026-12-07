@@ -264,5 +264,104 @@
     "trainers": "Selected story battles; not a complete trainer inventory",
     "encounters": "Use locally imported official Pokédex",
     "map": "External source only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:striaton-city:southeast-npc",
+      "name": "NPC in southeastern building",
+      "location": "NPC in southeastern building",
+      "kind": "Gift / reward reference",
+      "role": "Great Ball: NPC in southeastern building",
+      "itemIds": [
+        "great-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:roughneck",
+      "name": "Roughneck",
+      "location": "Roughneck in far eastern alley",
+      "kind": "Gift / reward reference",
+      "role": "Dusk Ball: Roughneck in far eastern alley",
+      "itemIds": [
+        "alley-dusk-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:schoolboy",
+      "name": "Schoolboy",
+      "location": "Schoolboy quiz, northeast area",
+      "kind": "Gift / reward reference",
+      "role": "Full Heal: Schoolboy quiz, northeast area",
+      "itemIds": [
+        "school-full-heal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:cheren",
+      "name": "Cheren",
+      "location": "Trainer school, after Cheren battle",
+      "kind": "Gift / reward reference",
+      "role": "Oran Berry: Trainer school, after Cheren battle",
+      "itemIds": [
+        "cheren-oran"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:gym-guide",
+      "name": "Gym guide",
+      "location": "Gym guide",
+      "kind": "Gift / reward reference",
+      "role": "Fresh Water: Gym guide",
+      "itemIds": [
+        "gym-water"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:fennel",
+      "name": "Fennel",
+      "location": "Fennel, after gym victory / Fennel, after Dreamyard rescue",
+      "kind": "Gift / reward reference",
+      "role": "HM - Cut: Fennel, after gym victory; C-Gear: Fennel, after Dreamyard rescue",
+      "itemIds": [
+        "fennel-cut",
+        "fennel-cgear"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:amanita",
+      "name": "Amanita",
+      "location": "Amanita, after Dreamyard rescue",
+      "kind": "Gift / reward reference",
+      "role": "Pal Pad: Amanita, after Dreamyard rescue",
+      "itemIds": [
+        "amanita-pal-pad"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:striaton-city:fisherman",
+      "name": "Fisherman",
+      "location": "Fisherman west of Route 3 exit",
+      "kind": "Gift / reward reference",
+      "role": "Big Pearl: Fisherman west of Route 3 exit",
+      "itemIds": [
+        "route3-pearl"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

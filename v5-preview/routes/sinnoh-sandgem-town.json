@@ -68,5 +68,32 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source link only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:sandgem-town:rowan",
+      "name": "Professor Rowan",
+      "location": "Rowan's research lab / Rowan; after leaving lab",
+      "kind": "Gift / reward reference",
+      "role": "Pokédex: Rowan's research lab; TM - Return: Rowan; after leaving lab",
+      "itemIds": [
+        "rowan-dex",
+        "rowan-return"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sandgem_Town&oldid=60838",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:sandgem-town:oak",
+      "name": "Professor Oak",
+      "location": "Oak; completion of Sinnoh Pokédex",
+      "kind": "Gift / reward reference",
+      "role": "National Pokédex: Oak; completion of Sinnoh Pokédex",
+      "itemIds": [
+        "oak-national"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sandgem_Town&oldid=60838",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
