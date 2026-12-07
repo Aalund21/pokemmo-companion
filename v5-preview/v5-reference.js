@@ -142,6 +142,28 @@ function huntEncounterText(l){
  const show=v=>v===null||v===undefined||v===''?'Unknown':typeof v==='object'?JSON.stringify(v):String(v);
  return [show(l.type),'Lv '+show(l.min_level)+'–'+show(l.max_level),'Season: '+show(l.season),'Morning / day / night: '+[l.rarity_morning,l.rarity_day,l.rarity_night].map(show).join(' / '),...(l.is_horde_3x===true?['3× horde listed']:[]),...(l.is_horde_5x===true?['5× horde listed']:[]),...Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|rate|chance|probability/i.test(k)&&v!==null&&v!==undefined&&v!=='').map(([k,v])=>k+': '+show(v))].join(' · ');
 }
+// Only a literal percentage with explicit units is sortable. Bare numbers and rarity labels remain unknown.
+function huntListedPercent(record,time){
+ if(!['morning','day','night'].includes(time))return null;
+ const value=record['rarity_'+time];
+ if(typeof value!=='string'||!/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(value))return null;
+ const n=Number(value.trim().slice(0,-1).trim());return n>=0&&n<=100?n:null;
+}
+function huntLocationFilters(species,input={}){
+ const q=huntLocations(species),values=q.groups.flatMap(g=>g.records),options={
+  regions:[...new Set(q.groups.map(g=>g.region))].sort(),
+  methods:[...new Set(values.map(l=>l.type).filter(v=>typeof v==='string'&&v.trim()))].sort(),
+  seasons:[...new Set(values.map(l=>l.season).filter(v=>typeof v==='string'&&v.trim()))].sort()
+ };
+ const filters={region:options.regions.includes(input.region)?input.region:'',method:options.methods.includes(input.method)?input.method:'',season:options.seasons.includes(input.season)?input.season:'',horde:['3','5'].includes(input.horde)?input.horde:'all',time:['morning','day','night'].includes(input.time)?input.time:'',sort:input.sort==='percent'?'percent':'area'};
+ const groups=q.groups.filter(g=>!filters.region||g.region===filters.region).map(g=>{
+  const records=g.records.filter(l=>(!filters.method||l.type===filters.method)&&(!filters.season||l.season===filters.season)&&(filters.horde==='all'||filters.horde==='3'&&l.is_horde_3x===true||filters.horde==='5'&&l.is_horde_5x===true));
+  const listed=records.map(l=>huntListedPercent(l,filters.time)).filter(n=>n!==null);
+  return {...g,records,highestListedPercent:listed.length?Math.max(...listed):null};
+ }).filter(g=>g.records.length);
+ if(filters.sort==='percent'&&filters.time)groups.sort((a,b)=>(b.highestListedPercent??-1)-(a.highestListedPercent??-1)||a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
+ return {...q,totalGroups:q.groups.length,groups,options,filters,numericGroups:groups.filter(g=>g.highestListedPercent!==null).length};
+}
 function integrityAudit(idx){
  const issues=[],add=(kind,id,reference,reason)=>issues.push({kind,id,reference,reason});
  for(const p of idx.sp.values()){
@@ -153,6 +175,6 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches,huntLocations,huntEncounterText};
+return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
