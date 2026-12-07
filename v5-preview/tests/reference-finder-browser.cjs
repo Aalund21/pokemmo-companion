@@ -59,6 +59,12 @@ async function check(page,origin){
  await page.locator('[data-hj-action="locations"][data-hj-index="0"]').click();
  await page.getByRole('heading',{name:'Lucario · #448',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>V5HuntJournal.load(localStorage,state.current).active),null);
+ // Independent synthetic Safari entries must not alter the earlier single-area species assertions.
+ await page.evaluate(()=>{v5Loaded.species={data:[...v5Loaded.species.data,{id:999,name:'Safari test Pokémon',obtainable:true,locations:[{region_name:'Kanto',location_name:'Safari Zone',location_name_full:'Safari Zone (Area 1)',type:'Grass',rarity_day:'12%',requires:'Test rotation'}]}]};rerender()});
+ const safari=page.locator('details').filter({has:page.getByText('Safari encounter browser',{exact:true})});
+ await safari.locator('summary').click();await safari.getByLabel('Safari time of day').selectOption('day');await safari.getByLabel('Safari order').selectOption('percent');await safari.getByRole('button',{name:'Filter Safari encounters'}).click();
+ await safari.getByText('Highest matching listed day value: 12%',{exact:true}).waitFor();assert.match(await safari.innerText(),/requires: Test rotation/);
+ await safari.getByRole('button',{name:'View hunting locations',exact:true}).click();await page.getByRole('heading',{name:'Safari test Pokémon · #999',exact:true}).waitFor();
  await launch.click();await query.fill('Missing test species');
  assert.match(await dialog.getByRole('status').innerText(),/No matching references/);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
