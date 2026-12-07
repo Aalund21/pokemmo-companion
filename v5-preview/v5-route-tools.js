@@ -891,6 +891,36 @@ function trainerRosterGaps(routes){
  }
  return {counts,regions,rows};
 }
+// Detail coverage complements species/stage gaps; never infer missing moves or items.
+function trainerDetailGaps(routes){
+ const blank=()=>({stages:0,knownSlots:0,missingLevel:0,missingMoves:0,partialMoves:0,missingAbility:0,missingItem:0,unlistedRematch:0}),counts=blank(),regions={},rows=[];
+ const hasText=x=>typeof x==='string'&&x.trim().length>0;
+ for(const r of routes)for(const t of r.trainers||[]){
+  const region=regions[r.region]??=blank();
+  const add=(stage,team,variant=null)=>{
+   for(const c of [counts,region])c.stages++;
+   const slots=[];
+   for(const [i,p] of (team||[]).entries()){
+    if(!hasText(p?.species))continue;
+    const m=Array.isArray(p.moves)?p.moves.filter(hasText).length:0;
+    const missing={missingLevel:!Number.isInteger(p.level)||p.level<1||p.level>100,missingMoves:m===0,partialMoves:m>0&&m<4,missingAbility:!hasText(p.ability),missingItem:!hasText(p.heldItem)};
+    for(const c of [counts,region]){c.knownSlots++;for(const [k,v] of Object.entries(missing))c[k]+=Number(v)}
+    if(Object.values(missing).some(Boolean))slots.push({slot:i+1,species:p.species,...missing});
+   }
+   if(slots.length)rows.push({region:r.region,area:r.name,routeId:r.id,trainer:t.name,trainerId:t.id,stage:stage.id,stageLabel:stage.stage,variant,source:stage.source||t.source||r.source?.revision||r.source?.url||null,slots});
+  };
+  const stages=battleStages(t);
+  if(t.rematchListed===true&&stages.length===1){for(const c of [counts,region])c.unlistedRematch++;rows.push({region:r.region,area:r.name,routeId:r.id,trainer:t.name,trainerId:t.id,stage:'rematch-unlisted',stageLabel:'Rematch roster not recorded',source:t.source||r.source?.revision||r.source?.url||null,slots:[]})}
+  for(const stage of stages){
+   if(t.postStoryOnly&&stage.id==='initial')continue;
+   const conditional=stage.id==='initial'?conditionalStoryRosters(t):[];
+   if(conditional.length){for(const v of conditional)add({...stage,id:'story:'+v.id,stage:v.label},v.team,v.id);continue}
+   if(stage.teamVariants.length){for(const v of stage.teamVariants)add(stage,Array.isArray(v.team)?v.team:(v.species||[]).map(species=>({species})),v.starter||null);continue}
+   add(stage,stage.team);
+  }
+ }
+ return {counts,regions,rows};
+}
 function observedRosterGroups(route){
  const byId=new Map((route.trainers||[]).map(t=>[t.id,t])),groups=[];
  const clean=x=>String(x??'').trim().toLowerCase(),levels=t=>(t||[]).map(p=>p.level).sort((a,b)=>a-b);
@@ -984,6 +1014,6 @@ function markerObjectiveVisible(marker,link,mode){
  return mode==='remaining'?['remaining','review','conflict'].includes(status)||status==='unlinked'&&!(marker.collected||marker.defeated):mode==='review'?['review','conflict','unlinked'].includes(status):true;
 }
 
-return {acquisitionRequirementText,historicalRosterReference,unresolvedGiftReferences,environmentRewardReferences,trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,conditionalStoryRosters,trainerRosterGaps,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
+return {acquisitionRequirementText,historicalRosterReference,unresolvedGiftReferences,environmentRewardReferences,trainerRewardReferences,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,conditionalStoryRosters,trainerRosterGaps,trainerDetailGaps,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,battleStages,selectBattleStage,trainerReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
