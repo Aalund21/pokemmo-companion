@@ -105,3 +105,5 @@ test('nonbattle NPC references retain source provenance and do not become duplic
   for(const suffix of suffixes) assert.ok(ids.has(`interaction:unova:${area}:${suffix}`),`missing reviewed NPC ${area}:${suffix}`);
  }
 });
+
+test('Route 10 Cheren retains all exact starter-specific moves and held items',()=>{const r=routes.find(x=>x.id==='unova:route-10'),t=r.trainers.find(t=>t.name==='Rival Cheren');assert.deepEqual(r,require('../routes/unova-route-10.json'));assert.equal(t.listedReward,3344);assert.equal(t.rematchListed,false);assert.equal(t.teamVariants.length,3);for(const v of t.teamVariants){assert.deepEqual(v.species,v.team.map(p=>p.species));assert.equal(v.team.length,5);assert.ok(v.team.every(p=>p.moves.length===4&&p.ability&&p.heldItem));const selected=O.scope(r,t,A.selectBattleStage(t),v.starter,'test').source;assert.equal(selected[4].species,v.species[4]);assert.equal(selected[4].level,44);}assert.equal(t.teamVariants[0].team[2].heldItem,'Rindo Berry');assert.equal(t.teamVariants[1].team[2].heldItem,'Passho Berry');assert.equal(t.teamVariants[2].team[3].ability,'Torrent');});
