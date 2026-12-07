@@ -250,3 +250,16 @@ test('empty location fields cannot consume the following line in embeds or Compo
   a.equal(parse(embed,pair,now),null);a.equal(parse(v2,pair,now),null);
  }
 });
+
+test('approved component gallery exposes presence only, never media URLs or exact map coordinates',()=>{
+ const m={...message,embeds:[],flags:32768,components:[{type:17,components:[
+  {type:10,content:'# Lucario Swarm\nRegion: Sinnoh\nLocation: Iron Island'},
+  {type:12,items:[{media:{url:'https://example.invalid/private-illustration.png'},description:'not a report field'}]}
+ ]}]};
+ const r=parse(m,pair,now);
+ a.equal(r?.hasReportMedia,true);
+ a.equal(r.hasRouteIllustration,false);
+ a.ok(!JSON.stringify(r).includes('private-illustration'));
+ a.ok(!JSON.stringify(r).includes('not a report field'));
+ a.ok(!Object.hasOwn(r,'tile'));
+});

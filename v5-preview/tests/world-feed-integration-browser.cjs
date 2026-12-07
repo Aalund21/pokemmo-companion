@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
 const password='synthetic-world-feed-test-password',username='beta',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681',alphaId='123456789012345682',swarmId='123456789012345683';
 const secondSwarmId='123456789012345684',pastSwarmId='123456789012345685';
 let reads=0;
-const discordConfig={token:'synthetic-only',guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
+const discordConfig={token:'synthetic-only',shareMessageLinks:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
 async function discordFetch(url){
  reads++;
  const alpha=url.includes('/'+alphaChannel+'/'),swarm=url.includes('/'+swarmChannel+'/');
@@ -13,7 +13,7 @@ async function discordFetch(url){
  // Exercise the format observed in production, not the old embed-only fixture.
  const {title,description}=message.embeds[0];
  message.embeds=[];message.flags=32768;
- message.components=[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}]}]}];
+ message.components=[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}]},...(alpha?[]:[{type:12,items:[{media:{url:'https://example.invalid/not-shared.png'}}]}])]}];
  const otherSwarm=(id,region,area,expires)=>({...message,id,components:[{type:17,components:[
   {type:10,content:'# **Lucario Swarm**'},
   {type:10,content:'**Region:** '+region+'\n**Location:** '+area+'\n**Despawns approximately:** <t:'+expires+':R>'}
@@ -38,8 +38,8 @@ async function run(page,origin){
  const pastSwarm=page.locator('[data-discord-report="'+pastSwarmId+'"]');
  await secondSwarm.waitFor();
  assert.match(await secondSwarm.innerText(),/Johto · Dragon’s Den/);
- assert.match(await coverage.innerText(),/2 open estimated windows · 0 uncertain or stale · 1 past or completed/);
- assert.match(await coverage.innerText(),/latest 20 notifications.*not every swarm/i);
+ assert.match(await coverage.textContent(),/2 open estimated windows · 0 uncertain or stale · 1 past or completed/);
+ assert.match(await coverage.textContent(),/latest 20 notifications.*not every swarm/i);
  assert.equal(await pastSwarm.count(),1);
  assert.equal(await pastSwarm.isVisible(),false);
 
@@ -48,16 +48,29 @@ async function run(page,origin){
  assert.match(await alpha.locator('[data-official-art] img').getAttribute('src'),/\/168\.png$/);
  assert.match(await swarm.locator('[data-official-art] img').getAttribute('src'),/\/448\.png$/);
  assert.match(await alpha.innerText(),/Ilex Forest/);
- assert.match(await alpha.innerText(),/From Goldenrod/);
+ assert.match(await alpha.textContent(),/From Goldenrod/);
  assert.match(await swarm.innerText(),/Iron Island/);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  assert.ok(reads-before<=2,'shared server cache should limit provider reads');
- await alpha.locator('[data-discord-done]').click();
- assert.equal(await alpha.isVisible(),false);
- await alpha.locator('xpath=ancestor::details[1]').locator('summary').click();
- assert.match(await alpha.innerText(),/Completed for this character/);
+ assert.equal(await coverage.isVisible(),false,'Long coverage text stays behind its disclosure');
+ assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),false);
+ const spot=swarm.locator('[data-discord-spot="area-only"]');
+ assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
+ assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
+ assert.equal(await secondSwarm.getByRole('link',{name:/Original illustration/}).count(),0);
+ await spot.getByRole('button',{name:'Area map',exact:true}).click();
+ await page.locator('[data-atlas-area-return="sinnoh:iron-island"]').waitFor();
+ assert.equal(await page.evaluate(()=>sub),'Map atlas');
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
+ assert.equal(await alpha.isVisible(),true);
+ assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
  assert.equal(await alpha.locator('[data-countdown]').count(),0);
+ await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
+ assert.equal(await alpha.locator('.discord-completed').count(),0);
+ assert.equal(await alpha.locator('[data-countdown]').count(),1);
+ await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
  await swarm.locator('[data-discord-hunt]').click();
  assert.equal(await page.evaluate(()=>sub),'Hunting');
  assert.match(await page.locator('#content').innerText(),/Reported alert spot/);
@@ -73,9 +86,12 @@ async function run(page,origin){
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  await page.evaluate(()=>go('Dashboard','To-do'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
- assert.equal(await alpha.isVisible(),false);
+ assert.equal(await alpha.isVisible(),true);
+ assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
  assert.equal(await page.locator('[data-discord-report]').count(),4);
- assert.match(await coverage.innerText(),/2 open estimated windows/);
+ await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
+ await alpha.getByRole('button',{name:'Mark done',exact:true}).waitFor();
+ assert.match(await coverage.textContent(),/2 open estimated windows/);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
 }
 (async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
@@ -83,7 +99,7 @@ async function run(page,origin){
  const origin='http://127.0.0.1:'+server.address().port;
  assert.equal((await fetch(origin+'/api/discord-world-feed')).status,401);
  browser=await chromium.launch({headless:true});
- for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+ for(const viewport of [{width:320,height:844},{width:390,height:844},{width:1280,height:900}]){
  const ctx=await browser.newContext({viewport,httpCredentials:{username,password}});try{await run(await ctx.newPage(),origin);console.log(viewport.width+'px: grouped dashboard, shared feed, exact completion, navigation and reload passed')}finally{await ctx.close()}
  }
 }finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

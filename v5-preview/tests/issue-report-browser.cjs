@@ -14,7 +14,9 @@ function readStoredZip(buf){
 }
 async function workflow(page,origin,clip){
  const errors=[],away=[];page.on('pageerror',e=>errors.push(e.message));
- page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))away.push(r.url())});
+ const roamerArt=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(144|145|146|243|244|245)\.png$/;
+ await page.route('**/*',r=>roamerArt.test(r.request().url())?r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="12"/></svg>'}):r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());
+ page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin)&&!roamerArt.test(r.url()))away.push(r.url())});
  await page.goto(origin);
  const open=()=>page.evaluate(()=>go('Settings','Beta testing'));
  await open();

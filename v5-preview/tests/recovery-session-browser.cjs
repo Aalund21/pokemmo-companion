@@ -7,7 +7,7 @@ async function inspect(browser,origin,width,height){
  const errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',async d=>{errors.push(d.message());await d.dismiss()});
- await page.route('**/*',async r=>{if(!r.request().url().startsWith(origin+'/')){external.push(r.request().url());await r.abort()}else await r.continue()});
+ await page.route('**/*',async r=>{const u=r.request().url();if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(144|145|146|243|244|245)\.png$/.test(u))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="12"/></svg>'});if(!u.startsWith(origin+'/')){external.push(u);await r.abort()}else await r.continue()});
  try{
   await page.goto(origin,{waitUntil:'load'});
   await page.evaluate(()=>{

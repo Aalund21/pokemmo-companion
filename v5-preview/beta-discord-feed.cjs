@@ -44,7 +44,7 @@ function parse(message,pair,now=Date.now()){return parseReport(message,pair,now,
 // Require one recognizable first-line title; never concatenate multiple reports.
 function componentEmbed(message,pair){
  if(!Number.isSafeInteger(message.flags)||(message.flags&32768)===0||!Array.isArray(message.components)||message.components.length>40)return null;
- const texts=[];let nodes=0,length=0;
+ const texts=[];let nodes=0,length=0,reportMedia=false;
  function walk(list,depth){
   if(!Array.isArray(list)||depth>3)return false;
   for(const c of list){
@@ -55,7 +55,10 @@ function componentEmbed(message,pair){
     texts.push(c.content);
    }else if(c.type===9||c.type===17){
     if(!walk(c.components,depth+1))return false;
-   }else if(![1,11,12,13,14].includes(c.type))return false;
+   }else if(c.type===12){
+    // Retain only presence of a media gallery, not its URLs, captions or type of artwork.
+    if(Array.isArray(c.items)&&c.items.length>0&&c.items.length<=10)reportMedia=true;
+   }else if(![1,11,13,14].includes(c.type))return false;
   }
   return true;
  }
@@ -70,7 +73,7 @@ function componentEmbed(message,pair){
  const normalized=description.replace(/\*\*/g,'');
  // Reject conflicting repeated location metadata, not just the first match.
  for(const key of ['Region','Location'])if((normalized.match(new RegExp('(?:^|\\n)'+key+':','gi'))||[]).length>1)return null;
- return {title,description};
+ return {title,description,reportMedia};
 }
 function parseReport(message,pair,now,reject){
  const fail=stage=>{reject(stage);return null};
@@ -133,7 +136,7 @@ function parseReport(message,pair,now,reject){
  const movesField=fields.find(f=>/^\s*(?:\*\*)?Moveset(?:\*\*)?\s*$/i.test(f.name));
  const movesSection=raw.match(/(?:^|\n)\s*(?:#{1,6}\s*)?Moveset:?\s*\n((?:\s*[-*•]\s+[^\n]+\n?){1,8})/i);
  const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
- return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
+ return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,...(e.reportMedia===true?{hasReportMedia:true}:{}),hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
 }
 // Count shapes of trusted messages only; never retain or log message values.
 function payloadShape(messages){

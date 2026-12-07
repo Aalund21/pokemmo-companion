@@ -22,7 +22,7 @@ function statusLabel(s,kind,{now=Date.now(),error='',enabled=true}={}){
 function status(kind){return statusLabel(snapshot?.status?.[kind],kind,{error,enabled:opt()})}
 function fresh(kind){const s=snapshot?.status?.[kind];return s?.supported!==false&&s?.configured!==false&&!!s?.last&&!s.stale&&Date.now()-s.last<=240000&&!error}
 function exactArea(r){const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';const region=norm(r.region),area=norm(r.area);if(!region||!area)return null;const a=areas().filter(x=>norm(x.region)===region&&norm(x.name)===area);return a.length===1?a[0]:null}
-function reportLink(r){return typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?L(r.messageUrl,'Original Discord report'):''}
+function reportLink(r,label='Original Discord report'){return typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?L(r.messageUrl,label):''}
 function navigationDraft(r,old,graph,all){
  const area=exactArea(r);if(!area||!graph)return null;
  const manual=Array.isArray(old?.manual)?old.manual:[],node=graph.key(area.region,area.name);
@@ -44,7 +44,7 @@ function toggleCompletion(records,r,now){
 function reportState(r,records,isFresh,now){
  const completion=completionState(records,r);
  const timing=Number.isFinite(r.expiresAt)&&r.expiresAt<=now?'expired':!isFresh?'stale':Number.isFinite(r.expiresAt)?'window':'unknown';
- return {completion,timing,history:completion==='done'||timing==='expired'};
+ return {completion,timing,history:timing==='expired'||(r.kind!=='alpha'&&completion==='done')};
 }
 function splitReports(rows,kind,records,isFresh,now){
  const live=[],history=[];
@@ -57,16 +57,33 @@ function splitReports(rows,kind,records,isFresh,now){
  return {live,history};
 }
 function row(r){
- const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names,r.kind==='alpha'?'alpha':'normal'),88):'';
+ const ref=V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names,r.kind==='alpha'?'alpha':'normal');
+ const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(ref,88,{captions:false}):'';
  const area=exactArea(r),state=reportState(r,completed(),fresh(r.kind),Date.now()),done=state.completion==='done',active=state.timing==='window';
  const stateLabel={stale:'Source stale',unknown:'Expiry unknown',window:'Within estimated window',expired:'Past estimated expiry'}[state.timing];
- const completionNotice=state.completion==='changed'?'Report changed since completion — review again':state.completion==='legacy'?'Previously marked; confirm this exact report':done?'Completed for this character':'';
+ const completionNotice=state.completion==='changed'?'Report changed since completion — review again':state.completion==='legacy'?'Previously marked; confirm this exact report':'';
  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
- const gallery=V5ArtworkSources.gallery(r.species),hunt=area&&typeof globalThis.v5OpenHuntingTask==='function'&&V5ArtworkSources.officialReference(r.species,names)?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Open spot in Hunting</button>':'';
- const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':''].filter(Boolean);
- return '<div class="vrow" data-discord-report="'+esc(r.id)+'"><div>'+art+'<b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+'<small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+(active&&!done?clockMarkup(r.expiresAt):'')+(r.hm?'<small>HMs: '+esc(r.hm)+'</small>':'')+(r.notes?'<small>'+esc(r.notes)+'</small>':'')+(r.shinyTier!==''&&r.shinyTier!=null?'<small>Shiny tier: '+esc(r.shinyTier)+'</small>':'')+window+(detail.length||r.moves?.length||r.hasRouteIllustration?'<details><summary>Reported encounter details</summary>'+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+(r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+(r.hasRouteIllustration?'<small>Provider included route artwork. View original notification in Discord; artwork is not copied into the companion.</small>':'')+'</details>':'')+reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+'</div><div class="flex">'+hunt+(area?'<button type="button" data-discord-area="'+esc(area.id)+'">Map</button><button type="button" data-discord-travel="'+esc(r.id)+'">Navigate</button>':'<small>Area match unresolved</small>')+'<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div></div>';
+ const gallery=V5ArtworkSources.gallery(r.species),hunt=area&&typeof globalThis.v5OpenHuntingTask==='function'&&ref?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Hunting</button>':'';
+ const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':'',r.hm?'HMs: '+r.hm:'',r.notes,r.shinyTier!==''&&r.shinyTier!=null?'Shiny tier: '+r.shinyTier:''].filter(Boolean);
+ const mapButton=area?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
+ const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
+ const location=r.kind==='swarm'?'<aside class="discord-spot-preview" data-discord-spot="area-only"><b>Reported location</b><span>'+esc(r.area)+'</span>'+
+  '<small>Exact spot not verified</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+
+  '<div class="discord-spot-actions">'+mapButton+reportedImage+'</div></aside>':'';
+ const fullDetails='<details class="discord-report-details"><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+
+  (r.kind!=='swarm'&&r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+
+  (r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+window+
+  ((r.hasRouteIllustration||r.hasReportMedia)?'<small>The original may include provider artwork. It is not copied or treated as verified tile data.</small>':'')+
+  reportLink(r)+(gallery?'<small>'+L(gallery,'External official artwork gallery')+'</small>':'')+
+  (art?'<small>Artwork © The Pokémon Company · PokéAPI'+(r.kind==='alpha'?' · Illustrative Alpha aura':'')+'</small>':'')+'</details>';
+ return '<article class="discord-encounter" data-discord-report="'+esc(r.id)+'"><div class="discord-encounter-main"><div class="discord-encounter-summary">'+
+  '<div class="discord-encounter-art">'+art+'<div><b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+
+  (done?'<span class="discord-completed" role="status">✓ Completed</span>':'<small>'+esc(stateLabel)+'</small>')+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+
+  (active&&!done?clockMarkup(r.expiresAt):'')+'</div></div></div>'+location+'</div><div class="discord-card-actions">'+hunt+
+  (r.kind==='swarm'?'':mapButton)+(area?'<button type="button" data-discord-travel="'+esc(r.id)+'">'+(r.kind==='swarm'?'Navigate to area':'Navigate')+'</button>':'')+
+  '<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div>'+fullDetails+'</article>';
 }
-function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(status('rotation'))+'</small>'+r.sections.map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(fresh('rotation')&&r.expiresAt>Date.now()?'<small>Reported next rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
+function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(status('rotation'))+'</small>'+r.sections.filter(s=>sub!=='Overview'||s.name!=='Legendary Roamers').map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(fresh('rotation')&&r.expiresAt>Date.now()?'<small>Reported next feed rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
 function paintSignature(){return JSON.stringify([kinds.map(([kind])=>status(kind)),(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
 function queueRefresh(){
  if(refreshQueued||busy||snapshot?.enabled===false||!opt()||!relevant()||document.hidden||Date.now()-lastAttempt<120000)return;
@@ -78,10 +95,10 @@ function reportGroup(rows,kind,title){
  if(kind==='pheno')return header+'<p><small>Phenomena connection checks are available. Live event cards await a verified notification format; no inferred spawn or timer.</small></p>';
  if(kind==='rotation')return header+(matches.length?rotation(matches[0]):'<p><small>No accepted report.</small></p>');
  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
- const open=q.live.filter(x=>x.state.timing==='window').length,uncertain=q.live.length-open;
- const swarmNote=kind==='swarm'?'<p><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></p>':'';
+ const open=q.live.filter(x=>x.state.timing==='window'&&x.state.completion!=='done').length,uncertain=q.live.filter(x=>x.state.timing!=='window'&&x.state.completion!=='done').length;
+ const swarmNote=kind==='swarm'?'<details class="discord-coverage"><summary>Feed coverage</summary><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></details>':'';
 
- return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No unfinished current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details><summary>Completed / past estimated window ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+ return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past estimated windows':'Completed / past estimated windows')+' ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
 }
 function panel(){
  queueRefresh();lastPaint=paintSignature();
@@ -97,7 +114,28 @@ async function refresh(manual=false){
  catch(e){error=(e?.message==='Beta authentication required'||e?.message==='Feed route not available in this build'?e.message:'Discord feed unavailable')+'; any cached reports are stale.'}
  finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();return}if(b.dataset.discordHunt){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt]');if(!b)return;if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
+ const control=document.querySelector('[data-discord-done="'+r.id+'"]'),history=control?.closest('[data-discord-history]');
+ if(history)history.open=true;
+ control?.focus({preventScroll:!history});return}if(b.dataset.discordHunt){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=(snapshot?.reports||[]).find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&(snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:b.dataset.discordAreaMode==='compact'?'compact':'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
+const style=document.createElement('style');
+style.textContent=`
+.discord-encounter{border:1px solid var(--border);border-radius:10px;padding:8px;margin:7px 0;min-width:0}
+.discord-encounter-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:8px;align-items:start}
+.discord-encounter-summary,.discord-spot-preview{min-width:0;overflow-wrap:anywhere}
+.discord-encounter-art{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.discord-encounter-art [data-official-art]{width:min(54px,100%)}
+.discord-encounter-art small,.discord-spot-preview small,.discord-report-details small{display:block;color:var(--muted)}
+.discord-spot-preview{border:1px dashed var(--border);border-radius:8px;padding:6px;background:var(--input)}
+.discord-spot-preview>b,.discord-spot-preview>span{display:block}
+.discord-spot-actions,.discord-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}
+.discord-spot-actions button,.discord-card-actions button{white-space:normal;font-size:.8rem;min-height:36px;padding:3px 7px}
+.discord-spot-actions a{font-size:.78rem}
+.discord-report-details,.discord-coverage{font-size:.78rem;margin:4px 0}
+.discord-completed{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:7px;background:#174937;color:#a3f5c4;font-size:.8rem;font-weight:700}
+html[data-theme=light] .discord-completed{background:#d7f5e2;color:#14613a}
+`;
+document.head.append(style);
 for(const name of ['Overview','Timers','To-do','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
 setInterval(()=>refresh(),120000);
 setInterval(()=>{if(!snapshot||!relevant()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender()},15000);

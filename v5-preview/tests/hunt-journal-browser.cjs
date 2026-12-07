@@ -15,6 +15,7 @@ const server=createServer();
    const page=await ctx.newPage(), external=[],errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await ctx.route('**/*',route=>{
+    if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(144|145|146|243|244|245)\.png$/.test(route.request().url()))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="12"/></svg>'});
     if(!route.request().url().startsWith(origin+'/')){external.push(route.request().url());return route.abort();}
     assert.equal(route.request().method(),'GET','Journal never makes a write request');
     return route.continue();
