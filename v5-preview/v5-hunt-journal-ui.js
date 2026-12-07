@@ -5,7 +5,7 @@ const journal=V5HuntJournal, label='Hunt journal';
 let locationDraft=null;
 // One-use, character-scoped draft; navigation never creates or replaces a hunt.
 window.v5OpenHuntJournalLocation=(species,region,area)=>{
-  locationDraft={owner:state.current,species,area:region+', '+area};
+  locationDraft={owner:state.current,species,region,area};
   try{go('Adventure',label);}finally{locationDraft=null;}
 };
 const count=x=>x.toLocaleString();
@@ -30,6 +30,19 @@ function buttonJ(action,title,index=''){
 function locationButton(index='active'){
  return typeof window.v5OpenJournalHuntingLocations==='function'?buttonJ('locations','View hunting locations',index):'';
 }
+const regionChoices=[['','Not specified'],...regions.map(r=>[r,r])];
+const speciesKey=s=>String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9♀♂]/g,'');
+function speciesSuggestions(input){
+  const group=document.getElementById('hj-species-suggestions'),query=speciesKey(input.value);
+  if(!group)return;
+  const matches=query?names.filter(n=>speciesKey(n).startsWith(query)).slice(0,8):[];
+  group.innerHTML=matches.length===1&&speciesKey(matches[0])===query?'':matches.map(n=>'<button class="quiet" type="button" data-hj-species="'+esc(n)+'">'+esc(n)+'</button>').join('');
+  group.hidden=!group.firstElementChild;
+  group.style.display=group.hidden?'none':'';
+}
+document.addEventListener('input',event=>{
+ if(event.target.matches('[data-hj-form="start"] input[name="species"]'))speciesSuggestions(event.target);
+});
 function entries(hunt){
   if(!hunt.entries.length)return '<p class="muted">No encounters logged yet.</p>';
   const rows=hunt.entries.slice(-10).reverse().map(r=>'<li>'+esc(entryDate(r.at))+' · '+count(r.battles)+' battles · '
@@ -55,16 +68,15 @@ function panel(){
       +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)+clockPanel(hunt,true)+'<div class="flex vactions">'+locationButton()+'</div>'
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
       +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
-      +'<p class="muted">Quick count adds encounters with unknown target composition and no shiny outcome.</p>'
-      +'<div role="group" aria-label="Target encounter quick count"><p>Record one '+(egg?'egg':'battle')+' with the observed target count:</p><div class="flex vactions">'+journal.quickTargetCounts(hunt.method).map(k=>buttonJ('target-log',k+' target'+(k===1?'':'s'),k)).join('')+'</div></div>'
-      +'<p class="muted">For an unusual mixed horde, no targets, batch counts or a shiny outcome, use the detailed log below.</p>'
-      +'<details><summary>Detailed encounter log</summary><p class="muted">A batch target count applies to every encounter in that batch. Leave it unknown when unsure. Shiny outcomes remain separate.</p>'+formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
-        +select('targetCount','Targets per encounter',[['','Unknown'],...Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>[String(k),String(k)])],'')+select('outcome','Shiny outcome',options,'none')),'Log encounters')+'</details>'
+      +'<details><summary>Detailed encounter log</summary><p class="muted">Optional: count how many were the Pokémon you’re hunting, rather than how many were in the battle. A five-Pokémon horde can contain fewer than five targets. This helps compare hunting spots. Leave it unknown when unsure.</p>'
+      +'<div role="group" aria-label="Target encounter quick count"><div class="flex vactions">'+journal.quickTargetCounts(hunt.method).map(k=>buttonJ('target-log',k+' target'+(k===1?'':'s'),k)).join('')+'</div></div>'
+      +'<p class="muted">For a batch, enter the target count per encounter only if it was the same each time.</p>' +formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
+        +select('targetCount','Target Pokémon per encounter (optional)',[['','Unknown'],...Array.from({length:journal.methods[hunt.method].size+1},(_,k)=>[String(k),String(k)])],'')+select('outcome','Shiny outcome',options,'none')),'Log encounters')+'</details>'
       +'<div class="flex vactions">'+(hunt.entries.length?buttonJ('undo','Undo last entry'):'')
       +buttonJ('completed','Finish hunt')+buttonJ('archived','Archive unfinished')+'</div>'+entries(hunt));
   }else{
-    main=card('Start a hunt',(draft?'<p>Location selected from the Pokémon reference. Check the details and choose your actual encounter method before starting.</p>':'')+formJ('start',grid(field('species','Target Pokémon',draft?.species||'','text','required maxlength="80"')
-      +field('area','Region and area',draft?.area||'','text','required maxlength="120" placeholder="e.g. Unova, Route 1"')
+    main=card('Start a hunt',(draft?'<p>Location selected from the Pokémon reference. Check the details and choose your actual encounter method before starting.</p>':'')+formJ('start',field('species','Target Pokémon',draft?.species||'','text','required maxlength="80" autocomplete="off" aria-controls="hj-species-suggestions"')+'<div id="hj-species-suggestions" class="flex" role="group" aria-label="Pokémon suggestions" hidden style="display:none;margin-top:6px"></div>'+grid(
+      select('region','Region',regionChoices, draft?.region||'')+field('area','Area',draft?.area||'','text','required maxlength="120" placeholder="e.g. Route 1"')
       +select('method','Encounter method',draft?[['','Choose actual method'],...Object.entries(journal.methods).map(([id,m])=>[id,m.label])]:Object.entries(journal.methods).map(([id,m])=>[id,m.label]),draft?'':'single')),'Start hunt'));
   }
   return heading+btn('go','View hunter profile','Adventure|Hunter profile')+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1"'+(draft&&hunt?'':' hidden')+'>'+(draft&&hunt?'An active hunt already exists. It has not been changed. Finish or archive it before starting another location.':'')+'</p>'+main
@@ -93,10 +105,19 @@ document.addEventListener('submit',event=>{
   if(!action)return;
   event.preventDefault();
   const data=formData(form);
-  if(action==='start')update(j=>journal.start(j,data,Date.now()),'Hunt started.');
+  if(action==='start'){
+    if(regions.includes(data.region))data.area=data.region+', '+data.area.trim();
+    update(j=>journal.start(j,data,Date.now()),'Hunt started.');
+  }
   else if(action==='log')update(j=>journal.log(j,data,Date.now()),'Encounters logged.',{focusStatus:false});
 });
 document.addEventListener('click',event=>{
+  const suggestion=event.target.closest('[data-hj-species]');
+  if(suggestion){
+    const input=suggestion.closest('form')?.elements.namedItem('species');
+    if(input){input.value=suggestion.dataset.hjSpecies;input.focus({preventScroll:true});speciesSuggestions(input);}
+    return;
+  }
   const control=event.target.closest('[data-hj-action]');
   if(!control)return;
   const action=control.dataset.hjAction;
