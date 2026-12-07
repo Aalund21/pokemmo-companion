@@ -93,6 +93,7 @@ on:
       - chatgpt/v5-journal-location-return-20261207
       - chatgpt/v5-hunt-comparison-mode-controls-20261207
       - chatgpt/v5-safari-encounter-browser-20261207
+      - chatgpt/v5-safari-rotation-link-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
