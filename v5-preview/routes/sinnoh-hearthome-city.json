@@ -120,6 +120,67 @@
       "teamStatus": "Species unavailable in rendered source",
       "rewardStatus": "Community-listed payout; verify in game",
       "note": "Reported Pokémon Center schedule: Saturday/Sunday; verify."
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:gym-leader-fantina",
+      "name": "Gym Leader Fantina",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Duskull",
+          "level": 23,
+          "moves": [
+            "Hex",
+            "Sleep Talk",
+            "Toxic",
+            "Rest"
+          ],
+          "ability": "Levitate",
+          "heldItem": null
+        },
+        {
+          "species": "Drifloon",
+          "level": 23,
+          "moves": [
+            "Hex",
+            "Icy Wind",
+            "Destiny Bond",
+            "Thunder Wave"
+          ],
+          "ability": "Unburden",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Haunter",
+          "level": 24,
+          "moves": [
+            "Shadow Claw",
+            "Secret Power",
+            "Dream Eater",
+            "Hypnosis"
+          ],
+          "ability": "Levitate",
+          "heldItem": null
+        },
+        {
+          "species": "Mismagius",
+          "level": 25,
+          "moves": [
+            "Hex",
+            "Extrasensory",
+            "Magical Leaf",
+            "Will-O-Wisp"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        }
+      ],
+      "listedReward": 2640,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fantina"
     }
   ],
   "navigationNotes": [
@@ -127,7 +188,7 @@
   ],
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
-    "trainers": "Source-listed battles, exact tiles and species unverified"
+    "trainers": "Source-listed battles, exact tiles and species unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

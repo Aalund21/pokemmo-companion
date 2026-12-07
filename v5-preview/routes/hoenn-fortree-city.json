@@ -57,14 +57,88 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:fortree-city:gym-leader-winona",
+      "name": "Gym Leader Winona",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Swellow",
+          "level": 32,
+          "moves": [
+            "U-turn",
+            "Aerial Ace",
+            "Endeavor",
+            "Steel Wing"
+          ],
+          "ability": "Guts",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Skarmory",
+          "level": 33,
+          "moves": [
+            "Iron Head",
+            "Aerial Ace",
+            "Roost",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Altaria",
+          "level": 35,
+          "moves": [
+            "Dragon Claw",
+            "Earthquake",
+            "Aerial Ace",
+            "Dragon Dance"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Yache Berry"
+        },
+        {
+          "species": "Pelipper",
+          "level": 33,
+          "moves": [
+            "Scald",
+            "Aerial Ace",
+            "Ice Beam",
+            "Roost"
+          ],
+          "ability": "Drizzle",
+          "heldItem": "Wise Glasses"
+        },
+        {
+          "species": "Tropius",
+          "level": 32,
+          "moves": [
+            "Leaf Storm",
+            "Aerial Ace",
+            "Earthquake",
+            "Tailwind"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": "White Herb"
+        }
+      ],
+      "listedReward": 3360,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:5",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Winona"
+    }
+  ],
   "navigationNotes": [
     "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review.",
     "Historical trade lead is not a confirmed current trade."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed",
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "npcs": "2 NPC interaction references; exact tiles and current triggers unverified"
   },
   "additionalSources": [

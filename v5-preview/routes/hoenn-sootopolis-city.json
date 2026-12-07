@@ -85,14 +85,88 @@
       "note": "Verify decoration gift in PokeMMO."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-leader-juan",
+      "name": "Gym Leader Juan",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Crawdaunt",
+          "level": 43,
+          "moves": [
+            "Waterfall",
+            "Crunch",
+            "Ice Beam",
+            "Close Combat"
+          ],
+          "ability": "Hyper Cutter",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Gorebyss",
+          "level": 43,
+          "moves": [
+            "Water Pulse",
+            "Shadow Ball",
+            "Psychic",
+            "Toxic"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Focus Sash"
+        },
+        {
+          "species": "Walrein",
+          "level": 44,
+          "moves": [
+            "Water Pulse",
+            "Ice Beam",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Whiscash",
+          "level": 44,
+          "moves": [
+            "Water Pulse",
+            "Earthquake",
+            "Ice Beam",
+            "Rain Dance"
+          ],
+          "ability": "Oblivious",
+          "heldItem": "Rindo Berry"
+        },
+        {
+          "species": "Kingdra",
+          "level": 45,
+          "moves": [
+            "Water Pulse",
+            "Dragon Pulse",
+            "Hurricane",
+            "Rain Dance"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 4320,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:7",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Juan"
+    }
+  ],
   "navigationNotes": [
     "City occupies crater; access via diving or Fly as described by source. Stairs separate elevation levels.",
     "Gym and Cave of Origin are independent interiors. Source conflicts on gym leader; not resolved from this page."
   ],
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",
-    "trainers": "Partial: city page has no battle table; gym interior pending"
+    "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

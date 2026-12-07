@@ -733,6 +733,67 @@
       ],
       "note": "After Insect Badge",
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Castelia_City"
+    },
+    {
+      "id": "npc:unova:castelia-city:gym-leader-burgh",
+      "name": "Gym Leader Burgh",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Dwebble",
+          "level": 21,
+          "moves": [
+            "Struggle Bug",
+            "Rock Blast",
+            "Faint Attack",
+            "Rock Polish"
+          ],
+          "ability": "Sturdy",
+          "heldItem": null
+        },
+        {
+          "species": "Swadloon",
+          "level": 21,
+          "moves": [
+            "Struggle Bug",
+            "Razor Leaf",
+            "Grass Whistle",
+            "Bug Bite"
+          ],
+          "ability": "Chlorophyll",
+          "heldItem": null
+        },
+        {
+          "species": "Whirlipede",
+          "level": 22,
+          "moves": [
+            "Struggle Bug",
+            "Poison Tail",
+            "Iron Defense",
+            "Pursuit"
+          ],
+          "ability": "Poison Point",
+          "heldItem": "Oran Berry"
+        },
+        {
+          "species": "Leavanny",
+          "level": 23,
+          "moves": [
+            "Struggle Bug",
+            "Razor Leaf",
+            "Bug Bite",
+            "Swords Dance"
+          ],
+          "ability": "Swarm",
+          "heldItem": "Sitrus Berry"
+        }
+      ],
+      "listedReward": 2208,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:2",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Burgh"
     }
   ],
   "navigationNotes": [
@@ -740,7 +801,7 @@
   ],
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",
-    "trainers": "Source-listed battles; exact tiles and unresolved species require review"
+    "trainers": "Source-listed battles; exact tiles and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

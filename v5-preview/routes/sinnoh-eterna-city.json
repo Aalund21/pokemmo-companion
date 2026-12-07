@@ -137,6 +137,55 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
       "note": "Source lists Mon/Tue/Sat/Sun; verify schedule."
+    },
+    {
+      "id": "npc:sinnoh:eterna-city:gym-leader-gardenia",
+      "name": "Gym Leader Gardenia",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Grotle",
+          "level": 20,
+          "moves": [
+            "Grass Knot",
+            "Bite",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Overgrow",
+          "heldItem": null
+        },
+        {
+          "species": "Cherrim",
+          "level": 20,
+          "moves": [
+            "Grass Knot",
+            "Leech Seed",
+            "Growth",
+            "Sunny Day"
+          ],
+          "ability": "Flower Gift",
+          "heldItem": null
+        },
+        {
+          "species": "Roserade",
+          "level": 22,
+          "moves": [
+            "Grass Knot",
+            "Natural Gift",
+            "Weather Ball",
+            "Stun Spore"
+          ],
+          "ability": "Natural Cure",
+          "heldItem": "Coba Berry"
+        }
+      ],
+      "listedReward": 2112,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:1",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Gardenia"
     }
   ],
   "navigationNotes": [
@@ -144,7 +193,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Source-listed battles; exact positions unverified"
+    "trainers": "Source-listed battles; exact positions unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

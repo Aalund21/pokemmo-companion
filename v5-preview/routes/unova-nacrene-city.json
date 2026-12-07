@@ -157,6 +157,55 @@
       "rematchListed": false,
       "teamStatus": "Species listed; Zorua disguised as Pidove",
       "rewardStatus": "Listed reward; verify in game"
+    },
+    {
+      "id": "npc:unova:nacrene-city:gym-leader-lenora",
+      "name": "Gym Leader Lenora",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Herdier",
+          "level": 16,
+          "moves": [
+            "Retaliate",
+            "Bite",
+            "Aerial Ace",
+            "Rock Smash"
+          ],
+          "ability": "Intimidate",
+          "heldItem": null
+        },
+        {
+          "species": "Audino",
+          "level": 16,
+          "moves": [
+            "Retaliate",
+            "Sweet Kiss",
+            "Refresh",
+            "Pound"
+          ],
+          "ability": "Healer",
+          "heldItem": null
+        },
+        {
+          "species": "Watchog",
+          "level": 18,
+          "moves": [
+            "Retaliate",
+            "Crunch",
+            "Hypnosis",
+            "Low Kick"
+          ],
+          "ability": "Illuminate",
+          "heldItem": "Oran Berry"
+        }
+      ],
+      "listedReward": 1728,
+      "rematchListed": true,
+      "gymActivityId": "gym:Unova:1",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lenora"
     }
   ],
   "navigationNotes": [
@@ -165,7 +214,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained",
+    "trainers": "Source-listed battles; unresolved species retained; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates",
     "npcs": "1 structured service references from existing notes; completeness unverified"

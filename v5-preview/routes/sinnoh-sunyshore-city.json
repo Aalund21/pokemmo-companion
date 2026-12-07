@@ -67,14 +67,89 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:sunyshore-city:gym-leader-volkner",
+      "name": "Gym Leader Volkner",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Electivire",
+          "level": 49,
+          "moves": [
+            "Wild Charge",
+            "Ice Punch",
+            "Flamethrower",
+            "Psychic"
+          ],
+          "ability": "Motor Drive",
+          "heldItem": "Air Balloon"
+        },
+        {
+          "species": "Luxray",
+          "level": 47,
+          "moves": [
+            "Wild Charge",
+            "Ice Fang",
+            "Superpower",
+            "Crunch"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Shuca Berry"
+        },
+        {
+          "species": "Jolteon",
+          "level": 47,
+          "moves": [
+            "Volt Switch",
+            "Signal Beam",
+            "Shadow Ball",
+            "Hyper Beam"
+          ],
+          "ability": "Volt Absorb",
+          "heldItem": "Eject Button"
+        },
+        {
+          "species": "Fan Rotom",
+          "level": 47,
+          "moves": [
+            "Charge Beam",
+            "Shadow Ball",
+            "Will-O-Wisp",
+            "Air Slash"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Raichu",
+          "level": 47,
+          "moves": [
+            "Counter",
+            "Reversal",
+            "Grass Knot",
+            "Charge Beam"
+          ],
+          "ability": "Static",
+          "heldItem": "Focus Sash"
+        }
+      ],
+      "listedReward": 4939,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:7",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Volkner",
+      "note": "Sunyshore Gym only; Fight Area multi-battle with Flint is a distinct encounter."
+    }
+  ],
   "navigationNotes": [
     "Elevated solar-panel roads; Volkner at Vista Lighthouse before gym. Eighth gym Electric type, Beacon Badge. Market vendor awards Effort Ribbon to max-EV Pokémon; gym battle data not on this page.",
     "Owner PDF from Vista Lighthouse redirects here and confirms all four existing pickups. Elevator and observation deck in far SE; Volkner first visit prerequisite. No separate duplicate item objectives."
   ],
   "coverage": {
     "items": "Four listed rows",
-    "trainers": "No battle table; gym leader reference only"
+    "trainers": "No battle table; gym leader reference only; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "layoutReferences": [
     "Vista Lighthouse — elevator",

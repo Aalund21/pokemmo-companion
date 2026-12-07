@@ -101,13 +101,88 @@
       "requires": null
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-leader-tate-and-liza",
+      "name": "Gym Leader Tate and Liza",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Grumpig",
+          "level": 40,
+          "moves": [
+            "Energy Ball",
+            "Psychic",
+            "Focus Blast",
+            "Calm Mind"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Xatu",
+          "level": 40,
+          "moves": [
+            "Shadow Ball",
+            "Psychic",
+            "Heat Wave",
+            "Calm Mind"
+          ],
+          "ability": "Synchronize",
+          "heldItem": "Fire Gem"
+        },
+        {
+          "species": "Solrock",
+          "level": 41,
+          "moves": [
+            "Helping Hand",
+            "Flare Blitz",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Sitrus Berry"
+        },
+        {
+          "species": "Lunatone",
+          "level": 41,
+          "moves": [
+            "Ice Beam",
+            "Psychic",
+            "Grass Knot",
+            "Calm Mind"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Colbur Berry"
+        },
+        {
+          "species": "Claydol",
+          "level": 40,
+          "moves": [
+            "Earth Power",
+            "Psychic",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Levitate",
+          "heldItem": "Light Clay"
+        }
+      ],
+      "listedReward": 3936,
+      "rematchListed": true,
+      "gymActivityId": "gym:Hoenn:6",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Tate_and_Liza",
+      "note": "One joint double battle, not two separate gym wins."
+    }
+  ],
   "navigationNotes": [
     "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review"
+    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {

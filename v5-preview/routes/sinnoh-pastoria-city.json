@@ -400,6 +400,67 @@
         }
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:gym-leader-crasher-wake",
+      "name": "Gym Leader Crasher Wake",
+      "location": "Gym",
+      "team": [
+        {
+          "species": "Prinplup",
+          "level": 31,
+          "moves": [
+            "Brine",
+            "Ice Beam",
+            "Grass Knot",
+            "Drill Peck"
+          ],
+          "ability": "Torrent",
+          "heldItem": "Expert Belt"
+        },
+        {
+          "species": "Quagsire",
+          "level": 32,
+          "moves": [
+            "Muddy Water",
+            "Bulldoze",
+            "Sludge Wave",
+            "Yawn"
+          ],
+          "ability": "Water Absorb",
+          "heldItem": "Leftovers"
+        },
+        {
+          "species": "Gyarados",
+          "level": 32,
+          "moves": [
+            "Waterfall",
+            "Bulldoze",
+            "Fire Blast",
+            "Dragon Tail"
+          ],
+          "ability": "Intimidate",
+          "heldItem": "Wacan Berry"
+        },
+        {
+          "species": "Floatzel",
+          "level": 34,
+          "moves": [
+            "Brine",
+            "Ice Punch",
+            "Rock Tomb",
+            "Crunch"
+          ],
+          "ability": "Swift Swim",
+          "heldItem": "Rindo Berry"
+        }
+      ],
+      "listedReward": 4440,
+      "rematchListed": true,
+      "gymActivityId": "gym:Sinnoh:4",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "rewardStatus": "Source-listed first-battle reward; verify in game",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Crasher_Wake"
     }
   ],
   "navigationNotes": [
@@ -407,7 +468,7 @@
   ],
   "coverage": {
     "items": "Rendered table reviewed; other services not exhaustive",
-    "trainers": "City table and rival battle reviewed; gym is a separate interior"
+    "trainers": "City table and rival battle reviewed; gym is a separate interior; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [
     {
