@@ -2,6 +2,12 @@
 (()=>{
 'use strict';
 const journal=V5HuntJournal, label='Hunt journal';
+let locationDraft=null;
+// One-use, character-scoped draft; navigation never creates or replaces a hunt.
+window.v5OpenHuntJournalLocation=(species,region,area)=>{
+  locationDraft={owner:state.current,species,area:region+', '+area};
+  try{go('Adventure',label);}finally{locationDraft=null;}
+};
 const count=x=>x.toLocaleString();
 function entryDate(at){return new Date(at).toLocaleString();}
 function clockText(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');}
@@ -32,6 +38,8 @@ function panel(){
   let j;
   try{j=journal.load(localStorage,state.current);}catch{return heading+card('Journal unavailable','<p>The saved journal could not be read. No data was changed.</p>');}
   const hunt=j.active;
+  const draft=locationDraft?.owner===state.current?locationDraft:null;
+  locationDraft=null;
   const history=j.history.map((h,i)=>'<details class="card"><summary>'+esc(h.species+' · '+h.area)
     +' · '+(h.status==='completed'?'Finished':'Archived')+'</summary><div class="detailbody"><p>'
     +esc(journal.methods[h.method].label+' · '+entryDate(h.startedAt)+' to '+entryDate(h.endedAt))+'</p>'
@@ -52,11 +60,11 @@ function panel(){
       +'<div class="flex vactions">'+(hunt.entries.length?buttonJ('undo','Undo last entry'):'')
       +buttonJ('completed','Finish hunt')+buttonJ('archived','Archive unfinished')+'</div>'+entries(hunt));
   }else{
-    main=card('Start a hunt',formJ('start',grid(field('species','Target Pokémon','','text','required maxlength="80"')
-      +field('area','Region and area','','text','required maxlength="120" placeholder="e.g. Unova, Route 1"')
-      +select('method','Encounter method',Object.entries(journal.methods).map(([id,m])=>[id,m.label]),'single')),'Start hunt'));
+    main=card('Start a hunt',(draft?'<p>Location selected from the Pokémon reference. Check the details and choose your actual encounter method before starting.</p>':'')+formJ('start',grid(field('species','Target Pokémon',draft?.species||'','text','required maxlength="80"')
+      +field('area','Region and area',draft?.area||'','text','required maxlength="120" placeholder="e.g. Unova, Route 1"')
+      +select('method','Encounter method',draft?[['','Choose actual method'],...Object.entries(journal.methods).map(([id,m])=>[id,m.label])]:Object.entries(journal.methods).map(([id,m])=>[id,m.label]),draft?'':'single')),'Start hunt'));
   }
-  return heading+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1" hidden></p>'+main
+  return heading+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1"'+(draft&&hunt?'':' hidden')+'>'+(draft&&hunt?'An active hunt already exists. It has not been changed. Finish or archive it before starting another location.':'')+'</p>'+main
     +section('Hunt history','Finished and archived hunts.')+(history||card('No past hunts','<p>Finish or archive a hunt to see it here.</p>'));
 }
 function update(apply,message,{focusStatus=true,quickIndex=null,targetIndex=null}={}){
