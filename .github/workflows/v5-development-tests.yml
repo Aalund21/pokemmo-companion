@@ -79,6 +79,7 @@ on:
       - chatgpt/v5-alder-farming-filter-integration-20261207
       - chatgpt/v5-hoenn-drake-20261207
       - chatgpt/v5-sinnoh-aaron-bertha-20261207
+      - chatgpt/v5-sinnoh-lucian-cynthia-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
