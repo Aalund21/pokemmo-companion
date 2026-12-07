@@ -9,6 +9,5 @@ function setupStatus(){
  if(datasets.every(x=>x.count>0))return '';
  return card('Set up your local reference library','<p>This browser has its own local data. You can use the national Pokédex and sourced route library immediately; detailed game records, sprites and map images need their own imports or reviewed backups.</p><div class="flex">'+datasets.map(x=>'<span class="tag">'+esc(x.label)+' · '+(x.count?x.count+' records':'Not imported')+'</span>').join('')+'</div><div class="flex vactions">'+btn('go','Import game data','Settings|Import center','primary')+btn('go','Import sprites','Settings|Private assets')+btn('go','Open map atlas','Adventure|Map atlas')+'</div><p class="muted">No resources are uploaded to the host. Imported files remain on this device and browser.</p>');
 }
-const previousOverview=renderers.Overview;renderers.Overview=()=>setupStatus()+previousOverview();
-moduleTabs.Settings.unshift('Import center');renderers['Import center']=panel;const previous=renderers['Game exports'];renderers['Game exports']=()=>card('All import types',btn('go','Open Import center','Settings|Import center'))+previous();
+v5ReadPanels.add('Import center');moduleTabs.Settings.unshift('Import center');renderers['Import center']=()=>panel()+setupStatus();const previous=renderers['Game exports'];renderers['Game exports']=()=>card('All import types',btn('go','Open Import center','Settings|Import center'))+previous();
 })();

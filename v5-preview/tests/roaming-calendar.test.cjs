@@ -32,3 +32,16 @@ test('calendar follows the displayed month and leaves timed schedules and profil
  const jan=renderer.Calendar();assert.match(jan,/January 2027/);assert.match(jan,/Zapdos/);assert.match(jan,/Entei/);assert.doesNotMatch(jan,/Articuno|Moltres|Raikou|Suicune/);assert.match(jan,/The other two in each region are out of rotation/);
  assert.equal(c.upcoming,upcoming); assert.equal(c.schedules41,schedules41);assert.equal(renderer.Overview(),'<overview/>');
 });
+test('Dashboard shows a date-only month end and one artwork slot per region without inventing a countdown',()=>{
+ for(const [y,m,last] of [[2026,12,31],[2027,1,31],[2028,2,29],[2100,2,28],[2026,4,30]]){
+  const v=A.forMonth(y,m);
+  assert.equal(v.through.iso,v.key+'-'+last);
+  assert.equal(v.boundaryTime,null);
+  const seen=[];
+  const html=A.dashboard(y,m,s=>{seen.push(s);return '<synthetic-icon/>'},'<calendar-link/>');
+  assert.deepEqual(seen,v.rows.map(r=>r.species));
+  assert.equal(html.split('datetime="'+v.through.iso+'"').length,3);
+  assert.match(html,/Exact rollover time isn’t verified/);
+  assert.doesNotMatch(html,/data-countdown|T00:00/);
+ }
+});

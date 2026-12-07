@@ -9,6 +9,8 @@ async function workflow(page,origin){
  await page.goto(origin+'/',{waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  // Clean hosted-style profile: name tap is independent of catch tracking.
  await page.evaluate(()=>go('Dashboard','Overview'));
+ assert.equal(await page.getByText('Set up your local reference library',{exact:true}).count(),0);
+ await page.evaluate(()=>go('Settings','Import center'));
  await page.getByText('Set up your local reference library',{exact:true}).waitFor();
  assert.match(await page.locator('#content').innerText(),/Pokémon · Not imported/);
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
