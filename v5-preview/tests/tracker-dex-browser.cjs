@@ -78,11 +78,15 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.match(await estimate.innerText(),/Sweet Scent cannot newly roll a Secret Shiny/);
    await shiny.locator(':scope > summary').click();
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
-   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
-   assert.deepEqual(order,['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
+   const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-summary','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+   assert.deepEqual(order,['species-identity','appearance','breeding-summary','standard-catch','shiny-catch','learnset','encounter-locations','combat']);
    const id=pane.locator('[data-dex-species-identity]');
    assert.deepEqual(await id.evaluate(el=>[...el.children].map(x=>x.hasAttribute('data-dex-generation')?'generation':x.hasAttribute('data-dex-shiny-tier')?'tier':'type')),['type','generation','tier']);
    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Quick Ball on the opening throw/);
+   const genderHeading=page.locator('#starter-dex-detail h2'),breeding=pane.locator('[data-dex-breeding-summary]');
+   assert.match(await genderHeading.innerText(),/Bulbasaur.*♂.*♀.*#1/s);
+   assert.equal(await genderHeading.getByRole('img',{name:'Male and female'}).count(),1);
+   assert.match(await breeding.innerText(),/87.5% male \/ 12.5% female.*National reference.*Egg Groups: Monster \/ Grass/s);
    assert.match(await pane.locator('[data-dex-shiny-catch]').innerText(),/No separate rate verified.*1 in 30,000/s);
    assert.equal(await pane.locator('[data-v5-catch-base]').count(),1);
    const catching=page.locator('#starter-dex-detail [data-v5-catch-rate]');
@@ -113,15 +117,20 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.match(await stats.innerText(),/PokeMMO values may differ/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.equal(await page.evaluate(()=>Object.values(p().dex).length),0);
+   for(const [name,male,female,label] of [['Nidoran♀',0,1,'0% male / 100% female'],['Nidoran♂',1,0,'100% male / 0% female'],['Magnemite',0,0,'Genderless']]){
+    await page.evaluate(name=>v5OpenRequestedSpecies(name,true),name);
+    assert.equal(await genderHeading.locator('[data-dex-male]').count(),male);
+    assert.equal(await genderHeading.locator('[data-dex-female]').count(),female);
+    assert.ok((await breeding.innerText()).includes(label));
+   }
    await page.evaluate(()=>v5OpenRequestedSpecies('Beedrill',true));
    const preview=page.locator('#starter-dex-detail');
-   assert.match(await preview.innerText(),/Beedrill.*#15/);
+   assert.match(await preview.innerText(),/Beedrill.*#15/s);
    assert.equal(await preview.locator('[data-value="Settings|Profile setup"]').count(),1);
    assert.equal(await preview.locator('[data-dex-appearance] [data-art-variant]').count(),1);
    assert.equal(await preview.locator('[data-dex-advanced]').getAttribute('open'),null);
    assert.doesNotMatch(await preview.innerText(),/Egg groups: Unknown|Candidate parent species/);
-   assert.match(await preview.locator('[data-dex-breeding-identity]').innerText(),/Gender: Not loaded.*Egg groups: Not loaded/s);
-   assert.equal(await preview.locator('[data-dex-gender-symbols]').count(),0);
+   assert.match(await preview.locator('[data-dex-breeding-summary]').innerText(),/National reference/);
    assert.match(await preview.innerText(),/PokeMMO catch rate: Not loaded/);
    const refs=preview.locator('[data-dex-card-sources]');
    assert.equal(await refs.getAttribute('open'),null);
@@ -170,10 +179,11 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    const speciesProfile=page.locator('#starter-dex-detail [data-dex-species-profile]');
    assert.equal(await speciesProfile.count(),1);
    await speciesProfile.locator(':scope > summary').click();
-   const breedingIdentity=pane.locator('[data-dex-breeding-identity]');
+   const breedingIdentity=pane.locator('[data-dex-breeding-summary]');
    assert.match(await breedingIdentity.innerText(),/Gender: 50% male \/ 50% female/);
-   assert.match(await breedingIdentity.innerText(),/Egg groups: field/);
-   assert.equal(await page.locator('#starter-dex-detail [data-dex-gender-symbols]').innerText(),'♂ ♀');
+   assert.match(await breedingIdentity.innerText(),/Egg Groups: Field/);
+   assert.doesNotMatch(await breedingIdentity.innerText(),/National reference/);
+   assert.equal(await genderHeading.getByRole('img',{name:'Male and female'}).count(),1);
    assert.doesNotMatch(await speciesProfile.innerText(),/Gender:|Egg groups:/);
    assert.match(await speciesProfile.innerText(),/No outgoing evolution listed in this export/);
    assert.match(await speciesProfile.innerText(),/Possible wild held items: Not listed/);

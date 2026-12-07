@@ -9,7 +9,12 @@ const V5DexDetail=(function dex(){
  const statKeys=['hp','attack','defense','sp_attack','sp_defense','speed'];
  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
  function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
-function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100};if(code===255)return 'Genderless';return Object.hasOwn(female,code)?(100-female[code])+'% male / '+female[code]+'% female':null}
+function genderRatio(code){
+ const female={0:0,31:12.5,63:25,127:50,191:75,254:100};
+ if(code===255)return {genderless:true};
+ return Number.isInteger(code)&&Object.hasOwn(female,code)?{male:100-female[code],female:female[code]}:null;
+}
+function genderLabel(code){const ratio=genderRatio(code);return !ratio?null:ratio.genderless?'Genderless':ratio.male+'% male / '+ratio.female+'% female';}
  function genderProfile(code){
   // Use only recognized integer codes; absence is not genderless.
   if(!Number.isInteger(code))return {known:false,label:null,symbols:''};
@@ -65,6 +70,6 @@ function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100
    // A species reference is not a current encounter result, parent preview, or hidden unlock.
    guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
  }
-return {types,match,defense,family,summary,moveDetails,genderLabel,genderProfile,abilityRows,abilityEncounters,abilityLookup};
+return {types,match,defense,family,summary,moveDetails,genderRatio,genderLabel,genderProfile,abilityRows,abilityEncounters,abilityLookup};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;
