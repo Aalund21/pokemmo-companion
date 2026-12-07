@@ -254,10 +254,572 @@
       "listedReward": 3840,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:6",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
-      "note": "Source labels Beartic's ability Snow Plow; retained verbatim pending normalization and current-game verification."
+      "note": "Source labels Beartic's ability Snow Plow; retained verbatim pending normalization and current-game verification.",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Flash Cannon",
+                "Hidden Power",
+                "Mirror Coat"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Ice Shard",
+                "Earth Power",
+                "Stealth Rock"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Weavile",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Icicle Crash",
+                "Fake Out",
+                "Night Slash",
+                "Low Kick"
+              ],
+              "ability": "Pickpocket",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Frost Rotom",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Hidden Power",
+                "Foul Play"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Glalie",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Light Screen",
+                "Super Fang",
+                "Protect"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Beartic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Shadow Claw",
+                "Low Kick",
+                "Double Team"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Hidden Power",
+                "Explosion",
+                "Light Screen"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Thunder Wave"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Glaceon",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Hyper Voice",
+                "Hidden Power"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Walrein",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Aqua Ring",
+                "Toxic",
+                "Protect"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Dewgong",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Sleep Talk",
+                "Rest",
+                "Stockpile"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Beartic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Low Kick",
+                "Shadow Claw",
+                "Aqua Jet"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Hidden Power",
+                "Flash Cannon",
+                "Mirror Coat"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Glaceon",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Hyper Voice",
+                "Hidden Power"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Lapras",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Waterfall",
+                "Drill Run",
+                "Ice Shard",
+                "Outrage"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Glalie",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Super Fang",
+                "Hidden Power",
+                "Protect"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Jynx",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Psychic",
+                "Fake Out",
+                "Lovely Kiss"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Beartic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Superpower",
+                "Shadow Claw",
+                "Aqua Jet"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Focus Blast",
+                "Light Screen"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Spikes"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Vanilluxe",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Hidden Power",
+                "Flash Cannon",
+                "Protect"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Weavile",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Icicle Crash",
+                "Night Slash",
+                "Low Kick",
+                "Fake Out"
+              ],
+              "ability": "Pressure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Cryogonal",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Ancient Power",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Beartic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Dive",
+                "Shadow Claw",
+                "Superpower"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Beartic",
+              "level": null,
+              "levelRange": {
+                "min": 59,
+                "max": 89
+              },
+              "moves": [
+                "Icicle Crash",
+                "Shadow Claw",
+                "Low Kick",
+                "Swords Dance"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Abomasnow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Giga Drain",
+                "Focus Blast",
+                "Light Screen"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Glaceon",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Blizzard",
+                "Shadow Ball",
+                "Wish",
+                "Protect"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Froslass",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Shadow Ball",
+                "Double Team"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Mamoswine",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Icicle Crash",
+                "Stone Edge",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Snow Cloak",
+              "heldItem": "BrightPowder"
+            },
+            {
+              "species": "Walrein",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Rest",
+                "Sleep Talk",
+                "Blizzard",
+                "Toxic"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 9256,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Brycen&oldid=66543",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Community reference; current rotation unknown; undefeated teams reportedly persist.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
