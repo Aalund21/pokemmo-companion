@@ -1,0 +1,64 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const J=require('../v5-hunt-journal.js');
+const fields={species:'Pikachu',area:'Kanto, Viridian Forest',method:'horde5'};
+const opened=()=>J.start(J.initial(),fields,1);
+const log=(j,quantity,outcome='none')=>J.log(j,{quantity,outcome},2);
+const memory=()=>({
+  data:new Map(),
+  setItem(key,value){this.data.set(key,value);},
+  getItem(key){return this.data.get(key)??null;}
+});
+test('horde battles count Pokémon separately and do not equate shiny outcomes with ownership',()=>{
+  let j=log(opened(),2);
+  for(const outcome of ['fled','caught','fainted'])j=log(j,1,outcome);
+  assert.deepEqual(J.totals(j.active),{battles:5,encounters:25,caught:1,fled:1,fainted:1,hatched:0});
+  assert.equal(j.active.entries[0].outcome,'none');
+  assert.equal(Object.hasOwn(j.active,'owned'),false);
+  const h3=J.start(J.initial(),{...fields,method:'horde3'},3);
+  assert.equal(J.totals(log(h3,5).active).encounters,15);
+});
+test('eggs add encounters but not battles or catches',()=>{
+  const j=J.start(J.initial(),{...fields,method:'egg'},1);
+  assert.deepEqual(J.totals(log(j,5,'hatched').active),{battles:0,encounters:5,caught:0,fled:0,fainted:0,hatched:1});
+  assert.throws(()=>log(j,1,'caught'),/method/);
+  assert.throws(()=>log(opened(),1,'hatched'),/method/);
+});
+test('validate fields and batches before mutation',()=>{
+  for(const quantity of ['',0,-1,1.25,Infinity,'1e2','100001'])assert.throws(()=>log(opened(),quantity),/whole number/);
+  assert.throws(()=>log(opened(),1,'invented'),/Choose a shiny outcome/);
+  assert.throws(()=>J.start(J.initial(),{...fields,area:'  '},1),/Area/);
+  assert.throws(()=>J.start(J.initial(),{...fields,method:'toString'},1),/method/);
+  const j=opened(),next=log(j,1);
+  assert.equal(j.active.entries.length,0);
+  assert.equal(next.active.entries.length,1);
+  assert.throws(()=>J.start(next,fields,2),/active hunt/);
+});
+test('undo, archive, resume and finish preserve accurate counts and history',()=>{
+  const j=J.undo(log(log(opened(),10),1,'fled'));
+  assert.equal(J.totals(j.active).encounters,50);
+  assert.equal(J.totals(j.active).fled,0);
+  const archived=J.finish(j,'archived',10);
+  assert.equal(archived.active,null);
+  assert.equal(archived.history[0].status,'archived');
+  const resumed=J.resume(archived,0);
+  assert.equal(resumed.history.length,0);
+  assert.deepEqual(resumed.active,j.active);
+  const finished=J.finish(log(resumed,1,'caught'),'completed',11);
+  assert.equal(finished.history[0].status,'completed');
+  assert.equal(J.totals(finished.history[0]).caught,1);
+  assert.deepEqual(J.remove(finished,0).history,[]);
+  assert.equal(finished.history.length,1);
+});
+test('local persistence controls scope, round trips, and refuses corrupt records',()=>{
+  const store=memory(),j=log(opened(),10);
+  J.save(store,'Trainer A',j);
+  assert.deepEqual(J.load(store,'Trainer A'),j);
+  assert.deepEqual(J.load(store,'Trainer B'),J.initial());
+  assert.deepEqual([...store.data.keys()],['mmo-companion-v5-hunt-journal:Trainer A']);
+  const key=[...store.data.keys()][0];
+  store.setItem(key,'{"version":1,"active":{},"history":[]}');
+  assert.throws(()=>J.load(store,'Trainer A'),/unreadable/);
+  assert.equal(store.getItem(key),'{"version":1,"active":{},"history":[]}');
+});
