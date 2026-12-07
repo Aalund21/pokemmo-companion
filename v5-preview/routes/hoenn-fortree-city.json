@@ -127,9 +127,571 @@
       "listedReward": 3360,
       "rematchListed": true,
       "gymActivityId": "gym:Hoenn:5",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included. Five community-source rematch rotations listed separately.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Winona"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Winona",
+      "rematchStages": [
+        {
+          "stage": "Gym rotation team 1",
+          "team": [
+            {
+              "species": "Masquerain",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Bug Buzz",
+                "Air Slash",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Earthquake",
+                "Bounce",
+                "Crunch",
+                "Aqua Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "Superpower",
+                "Sucker Punch",
+                "Tailwind"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Noctowl",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Sky Attack",
+                "Heat Wave",
+                "Reflect",
+                "Roost"
+              ],
+              "ability": "Insomnia",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Rock Slide",
+                "Sky Attack",
+                "Iron Head",
+                "Roost"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Sky Attack",
+                "Dragon Claw",
+                "Roost"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 6115,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Winona&oldid=69515",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Skarmory",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Rock Slide",
+                "Sky Attack",
+                "Iron Head",
+                "Roost"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Bounce",
+                "Crunch",
+                "Aqua Tail"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Sigilyph",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Psychic",
+                "Air Slash"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "Sucker Punch",
+                "Superpower",
+                "Heat Wave"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Masquerain",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Bug Buzz",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Earthquake",
+                "Sky Attack",
+                "Dragon Claw",
+                "Roost"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 6115,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Winona&oldid=69515",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 58,
+                "max": 88
+              },
+              "moves": [
+                "Earthquake",
+                "Sky Attack",
+                "Draco Meteor",
+                "Roost"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Swellow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "U-turn",
+                "Heat Wave",
+                "Tailwind"
+              ],
+              "ability": "Guts",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Crunch",
+                "Aqua Tail",
+                "Power Whip"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "Sucker Punch",
+                "Superpower",
+                "Heat Wave"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Tropius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Solar Beam",
+                "Air Slash",
+                "Roost"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Masquerain",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Bug Buzz",
+                "Ice Beam",
+                "Air Slash"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 6115,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Winona&oldid=69515",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Swellow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Sky Attack",
+                "Return",
+                "Reversal",
+                "Endure"
+              ],
+              "ability": "Scrappy",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Tropius",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Solar Beam",
+                "Air Slash",
+                "Roost"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Beautifly",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Solar Beam",
+                "Bug Buzz",
+                "Hidden Power",
+                "Psychic"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Earthquake",
+                "Dragon Claw",
+                "Superpower",
+                "Extreme Speed"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Sigilyph",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Psyshock",
+                "Air Slash"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Heat Wave",
+                "Solar Beam",
+                "Dragon Pulse",
+                "Ice Beam"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 6115,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Winona&oldid=69515",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Scald",
+                "Hurricane",
+                "Ice Beam",
+                "Roost"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Dragonite",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Hurricane",
+                "Thunder",
+                "Hydro Pump",
+                "Draco Meteor"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Gyarados",
+              "level": null,
+              "levelRange": {
+                "min": 57,
+                "max": 87
+              },
+              "moves": [
+                "Hurricane",
+                "Ice Beam",
+                "Thunder",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Honchkrow",
+              "level": null,
+              "levelRange": {
+                "min": 56,
+                "max": 86
+              },
+              "moves": [
+                "Retaliate",
+                "Sky Attack",
+                "Superpower",
+                "Sucker Punch"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Noctowl",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Sky Attack",
+                "Hyper Voice",
+                "Heat Wave",
+                "Roost"
+              ],
+              "ability": "Tinted Lens",
+              "heldItem": "Power Herb"
+            },
+            {
+              "species": "Altaria",
+              "level": null,
+              "levelRange": {
+                "min": 55,
+                "max": 85
+              },
+              "moves": [
+                "Earthquake",
+                "Dragon Claw",
+                "Sky Attack",
+                "Dragon Dance"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 6115,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Winona&oldid=69515",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists.",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "navigationNotes": [
@@ -138,7 +700,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established",
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "npcs": "2 NPC interaction references; exact tiles and current triggers unverified"
   },
   "additionalSources": [
