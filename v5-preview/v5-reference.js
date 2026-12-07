@@ -49,7 +49,14 @@ function acquisitionMatches(r,filter='all',query=''){
  if(!['all','noEvidence','noLocation','confirmed','held','route','reference'].includes(filter))throw Error('Invalid acquisition filter');
  if(filter==='noEvidence'&&r.hasEvidence||filter==='noLocation'&&r.hasLocation||filter==='confirmed'&&!r.confirmed.length||filter==='held'&&!r.held.length||filter==='route'&&!r.routes.length||filter==='reference'&&!r.references.length)return false;
  const q=norm(query);if(!q)return true;
- const values=[...r.routes.flatMap(x=>[x.region,x.area,x.floor,x.location,x.kind]),...[...r.confirmed,...r.references].flatMap(x=>[x.region,x.location,x.method]),...r.held.flatMap(p=>[p.name,...list(p.locations).flatMap(x=>[x.region_name,x.location_name,x.location_name_full])])];
+ const scoped=['held','route','confirmed','reference'].includes(filter);
+ const noteValues=x=>[x.region,x.location,x.method];
+ const values=[
+  ...(!scoped||filter==='route'?r.routes.flatMap(x=>[x.region,x.area,x.floor,x.location,x.kind]):[]),
+  ...(!scoped||filter==='confirmed'?r.confirmed.flatMap(noteValues):[]),
+  ...(!scoped||filter==='reference'?r.references.flatMap(noteValues):[]),
+  ...(!scoped||filter==='held'?r.held.flatMap(p=>[p.name,...list(p.locations).flatMap(x=>[x.region_name,x.location_name,x.location_name_full])]):[]),
+ ];
  return values.some(x=>norm(x).includes(q));
 }
 function speciesCoverage(idx){
