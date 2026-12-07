@@ -120,6 +120,12 @@ function comparisonSample(hunt){
  return {ok:true,counts:t.counts,attempts:t.known,elapsedSeconds:seconds,method:hunt.method==='single'?'single':'other'};
 }
 const matchText=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+// Free-text journal names must resolve uniquely; never guess a form or partial name.
+function exactSpecies(name,records){
+ const key=matchText(name);if(!key)return null;
+ const hits=Array.from(records).filter(x=>x&&matchText(x.name)===key);
+ return hits.length===1?hits[0]:null;
+}
 function comparisonCandidates(journal,species,groups){
  const hunts=[...(journal.active?[{key:'active',hunt:journal.active}]:[]),...journal.history.map((hunt,i)=>({key:String(i),hunt}))];
  return hunts.flatMap(({key,hunt})=>{
@@ -148,6 +154,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,exactSpecies,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);
