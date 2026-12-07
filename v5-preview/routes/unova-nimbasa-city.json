@@ -160,30 +160,71 @@
       "team": [
         {
           "species": "Zorua",
-          "level": 26
+          "level": 26,
+          "moves": [
+            "Snarl",
+            "U-turn",
+            "Incinerate",
+            "Grass Knot"
+          ],
+          "ability": "Illusion",
+          "heldItem": "Sitrus Berry"
         },
         {
           "species": "Scraggy",
-          "level": 24
+          "level": 24,
+          "moves": [
+            "Brick Break",
+            "Payback",
+            "Facade",
+            "Swagger"
+          ],
+          "ability": "Shed Skin",
+          "heldItem": "None"
         },
         {
           "species": "Sandile",
-          "level": 24
+          "level": 24,
+          "moves": [
+            "Dig",
+            "Crunch",
+            "Sand Tomb",
+            "Swagger"
+          ],
+          "ability": "Moxie",
+          "heldItem": "Power Herb"
         },
         {
           "species": "Darumaka",
-          "level": 23
+          "level": 23,
+          "moves": [
+            "Fire Punch",
+            "Bite",
+            "Facade",
+            "Rollout"
+          ],
+          "ability": "Hustle",
+          "heldItem": "Wide Lens"
         },
         {
           "species": "Sigilyph",
-          "level": 22
+          "level": 22,
+          "moves": [
+            "Psybeam",
+            "Air Cutter",
+            "Reflect",
+            "Light Screen"
+          ],
+          "ability": "Magic Guard",
+          "heldItem": "None"
         }
       ],
       "listedReward": 1976,
       "rematchListed": false,
-      "teamStatus": "Source-listed third N battle",
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Zorua reported disguised as Sigilyph."
+      "note": "Zorua reported disguised as Sigilyph. Zorua uses Illusion; source reports disguise as Sigilyph.",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429"
     },
     {
       "id": "npc:unova:nimbasa-city:gym-leader-elesa",
