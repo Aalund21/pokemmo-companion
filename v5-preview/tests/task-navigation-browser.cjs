@@ -35,9 +35,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Pikachu');
    assert.equal(await content.locator('[data-hunting-task-search] [name=region] option:checked').textContent(),'All regions');
    assert.match(await content.innerText(),/No named location is covered/);
-   await content.locator('[data-hunting-task-search] [name=species]').fill('Remoraid');
    await content.locator('[data-hunting-task-search] [name=region]').selectOption('Hoenn');
-   await content.getByRole('button',{name:'Find spots',exact:true}).click();
+   await content.locator('[data-hunting-task-search] [name=species]').fill('Remor');
+   const suggestions=content.locator('[data-hunting-task-search] .v5-lookup-results');
+   await suggestions.getByRole('button',{name:'Remoraid · #223',exact:true}).waitFor();
+   assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Remor');
+   await suggestions.getByRole('button',{name:'Remoraid · #223',exact:true}).click();
+   assert.equal(await content.locator('[data-hunting-task-search] [name=region]').inputValue(),'Hoenn');
+   assert.equal(await content.locator('[data-hunting-task-search] [name=species]').inputValue(),'Remoraid');
    assert.match(await content.innerText(),/Hoenn · Route 105/);
    await content.locator('.vrow').filter({has:page.getByText(/Hoenn · Route 105/)}).getByRole('button',{name:'Plan in journal',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Hunting');

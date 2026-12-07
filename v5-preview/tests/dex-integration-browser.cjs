@@ -164,7 +164,8 @@ async function workflow(page,origin){
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Set up Pokédex data/);
  assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up Pokédex data',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
- assert.match(await page.locator('#starter-dex-detail').innerText(),/Import sprite archives/);
+ assert.match(await page.locator('#starter-dex-detail').innerText(),/Set up sprite archives/);
+ assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up sprite archives',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);
  await page.evaluate(()=>go('Adventure','Pokédex'));
  await page.locator('[data-dex-reference="25"]').focus();
