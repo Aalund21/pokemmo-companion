@@ -123,18 +123,35 @@
       "team": [
         {
           "species": "Elekid",
-          "level": 15
+          "level": 15,
+          "moves": [
+            "Shock Wave",
+            "Swift",
+            "Rock Smash",
+            "Quick Attack"
+          ],
+          "ability": "Static",
+          "heldItem": "None"
         },
         {
           "species": "Purugly",
-          "level": 16
+          "level": 16,
+          "moves": [
+            "Thief",
+            "Scratch",
+            "Fake Out",
+            "Hypnosis"
+          ],
+          "ability": "Thick Fat",
+          "heldItem": "Oran Berry"
         }
       ],
       "listedReward": 1280,
       "rematchListed": false,
-      "teamStatus": "Source-listed first battle",
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Interior"
+      "floor": "Interior",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Valley_Windworks"
     }
   ],
   "navigationNotes": [
