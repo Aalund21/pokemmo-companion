@@ -130,10 +130,661 @@
         }
       ],
       "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rematchListed": true,
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
       "rewardStatus": "Not verified",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Glacia"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Glacia",
+      "rematchStages": [
+        {
+          "stage": "Elite Four reference team 1",
+          "team": [
+            {
+              "species": "Abomasnow",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Wood Hammer",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Jolteon",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Volt Switch",
+                "Hidden Power"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Aqua Jet",
+                "Swords Dance",
+                "Waterfall",
+                "Drill Peck"
+              ],
+              "ability": "Defiant",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Nasty Plot",
+                "Shadow Ball",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Thunderbolt",
+                "Flamethrower",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Hidden Power",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Hariyama",
+              "level": 100,
+              "moves": [
+                "Cross Chop",
+                "Bulk Up",
+                "Ice Punch",
+                "Stone Edge"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Froslass",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Destiny Bond",
+                "Ice Beam"
+              ],
+              "ability": "Cursed Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Hidden Power",
+                "Meteor Mash",
+                "Grass Knot"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "Swords Dance",
+                "Brave Bird",
+                "Night Slash"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Thunder",
+                "Rain Dance",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Super Fang",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Thunder Wave",
+                "Air Slash",
+                "Roost",
+                "Aura Sphere"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Hidden Power",
+                "Dragon Pulse",
+                "Giga Drain"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Bullet Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Metal Coat"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Thunderbolt",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Sludge Wave",
+                "Flamethrower",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Surf",
+                "Roar",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Light Screen",
+                "Hidden Power",
+                "Water Pulse"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Icy Rock"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Shadow Sneak",
+                "Swords Dance",
+                "Psycho Cut"
+              ],
+              "ability": "Justified",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Hydro Pump",
+                "Hidden Power",
+                "Grass Knot"
+              ],
+              "ability": null,
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Fire Blast",
+                "Rest",
+                "Dragon Pulse"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Blizzard",
+                "Thunderbolt",
+                "Earth Power"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Blizzard",
+                "Rest",
+                "Sleep Talk"
+              ],
+              "ability": "Ice Body",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Glalie",
+              "level": 100,
+              "moves": [
+                "Ice Shard",
+                "Crunch",
+                "Earthquake",
+                "Ice Beam"
+              ],
+              "ability": "Moody",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "High Jump Kick"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Rock Slide",
+                "Agility",
+                "Earthquake",
+                "Meteor Mash"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Earth Power",
+                "Flamethrower",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Surf",
+                "Blizzard",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Blissey",
+              "level": 100,
+              "moves": [
+                "Seismic Toss",
+                "Toxic",
+                "Softboiled",
+                "Charm"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "U-turn",
+                "Hidden Power",
+                "High Jump Kick"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Shadow Ball",
+                "Energy Ball",
+                "Thunderbolt"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "Stealth Rock",
+                "Drill Peck"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Volt Switch",
+                "Scald"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Sleep Talk",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Beartic",
+              "level": 100,
+              "moves": [
+                "Night Slash",
+                "Superpower",
+                "Aqua Jet",
+                "Icicle Crash"
+              ],
+              "ability": "Slush Rush",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gallade",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Wish",
+                "Protect",
+                "Will-O-Wisp"
+              ],
+              "ability": "Justified",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Stealth Rock",
+                "Roost",
+                "Drill Peck",
+                "Whirlwind"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Nidoqueen",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Flamethrower",
+                "Earth Power",
+                "Ice Beam"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Sleep Talk",
+                "Curse",
+                "Waterfall"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Mamoswine",
+              "level": 100,
+              "moves": [
+                "Icicle Crash",
+                "Ice Shard",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mismagius",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Thunderbolt",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Ice Punch",
+                "Meteor Mash",
+                "Light Screen"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Light Clay"
+            },
+            {
+              "species": "Skarmory",
+              "level": 100,
+              "moves": [
+                "Roost",
+                "Stealth Rock",
+                "Brave Bird",
+                "Night Slash"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Volt Switch",
+                "Scald",
+                "Sleep Talk"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Crunch",
+                "Belly Drum",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Salac Berry"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Glacia&oldid=67097",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ],
+      "note": "Team 4 Empoleon ability ambiguous (Torrent/Defiant); left unknown. Individual payout distinct from regional completion reward."
     },
     {
       "id": "npc:hoenn:ever-grande-city:elite-four-drake",
@@ -198,10 +849,661 @@
         }
       ],
       "listedReward": null,
-      "rematchListed": null,
-      "teamStatus": "Community first-battle reference previously reviewed for league planner; confirm in game. Moves, abilities, held items and rematch teams unverified.",
+      "rematchListed": true,
+      "teamStatus": "Original first-battle species and levels retained. Eight source-listed level-100 rematch teams; gameplay verification pending.",
       "rewardStatus": "Not verified",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Wallace"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Wallace",
+      "rematchStages": [
+        {
+          "stage": "Champion reference team 1",
+          "team": [
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Power Whip",
+                "Stone Edge",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Swampert",
+              "level": 100,
+              "moves": [
+                "Ice Punch",
+                "Stone Edge",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Altaria",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Hidden Power",
+                "Hurricane",
+                "Flamethrower"
+              ],
+              "ability": "Cloud Nine",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Registeel",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Seismic Toss",
+                "Stealth Rock",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Wild Charge",
+                "Grass Knot",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Ice Beam",
+                "Haze"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 2",
+          "team": [
+            {
+              "species": "Walrein",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roar",
+                "Rest",
+                "Ice Beam"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Seaking",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Return",
+                "Megahorn",
+                "Ice Beam"
+              ],
+              "ability": "Lightning Rod",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Metagross",
+              "level": 100,
+              "moves": [
+                "Hammer Arm",
+                "Ice Punch",
+                "Meteor Mash",
+                "Rock Slide"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Sleep Powder",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Coil",
+                "Drain Punch",
+                "Fire Punch",
+                "Wild Charge"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 3",
+          "team": [
+            {
+              "species": "Wailord",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Curse",
+                "Earthquake",
+                "Waterfall"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Thunderbolt",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Giga Drain",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Registeel",
+              "level": 100,
+              "moves": [
+                "Heavy Slam",
+                "Ice Punch",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Chesto Berry"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 4",
+          "team": [
+            {
+              "species": "Starmie",
+              "level": 100,
+              "moves": [
+                "Power Gem",
+                "Hydro Pump",
+                "Thunderbolt",
+                "Psyshock"
+              ],
+              "ability": "Analytic",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Mienshao",
+              "level": 100,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "High Jump Kick"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Hidden Power",
+                "Glare"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Registeel",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Focus Blast",
+                "Flash Cannon",
+                "Hidden Power"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Volt Switch",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Coil",
+                "Recover",
+                "Aqua Tail",
+                "Avalanche"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 5",
+          "team": [
+            {
+              "species": "Ludicolo",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Hydro Pump",
+                "Rain Dance",
+                "Ice Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Roost",
+                "Aura Sphere",
+                "Nasty Plot",
+                "Air Slash"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Roost",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Thunderbolt",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Giga Drain",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Hydro Pump",
+                "Surf",
+                "Hidden Power",
+                "Ice Beam"
+              ],
+              "ability": "Competitive",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 6",
+          "team": [
+            {
+              "species": "Whiscash",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Hydration",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Air Slash",
+                "Aura Sphere",
+                "Flamethrower",
+                "Tri Attack"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Earthquake",
+                "Waterfall",
+                "Drill Peck"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gardevoir",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Aura Sphere",
+                "Will-O-Wisp",
+                "Psyshock"
+              ],
+              "ability": "Trace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Giga Drain",
+                "Hidden Power",
+                "Leaf Storm",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Recover",
+                "Scald",
+                "Mirror Coat",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 7",
+          "team": [
+            {
+              "species": "Tentacruel",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Swords Dance",
+                "Return",
+                "Waterfall"
+              ],
+              "ability": "Liquid Ooze",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Serperior",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Giga Drain",
+                "Hidden Power"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Gardevoir",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Recover",
+                "Will-O-Wisp",
+                "Psyshock"
+              ],
+              "ability": "Trace",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Registeel",
+              "level": 100,
+              "moves": [
+                "Heavy Slam",
+                "Rest",
+                "Rock Slide",
+                "Earthquake"
+              ],
+              "ability": "Clear Body",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Eelektross",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Giga Drain",
+                "Flamethrower",
+                "Superpower"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Surf",
+                "Hydro Pump",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Choice Specs"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        },
+        {
+          "stage": "Champion reference team 8",
+          "team": [
+            {
+              "species": "Togekiss",
+              "level": 100,
+              "moves": [
+                "Roost",
+                "Air Slash",
+                "Aura Sphere",
+                "Flamethrower"
+              ],
+              "ability": "Serene Grace",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 100,
+              "moves": [
+                "Swords Dance",
+                "Earthquake",
+                "Roost",
+                "Aqua Jet"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Lanturn",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Thunderbolt",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Volt Absorb",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Gardevoir",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Aura Sphere",
+                "Recover",
+                "Psyshock"
+              ],
+              "ability": "Trace",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Roserade",
+              "level": 100,
+              "moves": [
+                "Leaf Storm",
+                "Extrasensory",
+                "Hidden Power",
+                "Sludge Bomb"
+              ],
+              "ability": "Natural Cure",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Milotic",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Recover",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Marvel Scale",
+              "heldItem": "Rocky Helmet"
+            }
+          ],
+          "listedReward": 66000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Wallace&oldid=67099",
+          "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run."
+        }
+      ],
+      "note": "Source lists 66,000 and 2,000 BP at level 100; current payout not guaranteed."
     }
   ],
   "navigationNotes": [

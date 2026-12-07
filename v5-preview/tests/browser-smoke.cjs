@@ -274,11 +274,11 @@ async function farmingWorkflow(page){
  const messages=[];const accept=async d=>{messages.push(d.message());await d.accept()};
  page.on('dialog',accept);
  try{
- await page.locator('[data-berry-plan]').first().evaluate(b=>b.click());
+ const clickedAt=await page.locator('[data-berry-plan]').first().evaluate(b=>{const now=Date.now();b.click();return now});
  await page.waitForFunction(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length>=3);
  const tasks=await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')));
  assert.ok(tasks.some(t=>t.name.startsWith('Harvest')));
- assert.ok(tasks.every(t=>t.at>Date.now()));
+ assert.ok(tasks.every(t=>t.at>clickedAt)); // Validate against scheduling action, not time elapsed during async browser assertions;
  assert.deepEqual(tasks.map(t=>t.minutes),[10,5,10]);
  assert.equal(await page.locator('[data-berry-plan]').count(),0);
  await submit(form,{...timing,...Object.fromEntries(Object.keys(days).map(k=>[k,'00:00-24:00']))});
