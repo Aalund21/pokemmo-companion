@@ -85,3 +85,20 @@ test('quick target buttons are limited to 1, 3 and 5 and never exceed encounter 
  assert.deepEqual(J.quickTargetCounts('horde5'),[1,3,5]);
  assert.throws(()=>J.quickTargetCounts('invalid'),/method/);
 });
+
+test('manual hunt clock excludes pauses, survives persistence and stops on finish',()=>{
+ const store=memory();let j=opened();
+ assert.equal(J.activeTime(j.active,9000),0);assert.equal(Object.hasOwn(j.active,'clock'),false);
+ j=J.startClock(j,1000);assert.equal(J.activeTime(j.active,3000),2000);
+ assert.throws(()=>J.startClock(j,4000),/already running/);
+ J.save(store,'A',j);j=J.load(store,'A');assert.equal(J.activeTime(j.active,5000),4000);
+ j=J.pauseClock(j,6000);assert.equal(J.activeTime(j.active,60000),5000);
+ assert.throws(()=>J.pauseClock(j,7000),/not running/);
+ j=J.startClock(j,100000);j=J.finish(j,'archived',103000);
+ assert.deepEqual(j.history[0].clock,{elapsedMs:8000,runningSince:null});
+ j=J.resume(j,0);assert.equal(J.activeTime(j.active,200000),8000);
+ assert.equal(J.activeTime(J.startClock(j,200000).active,199000),8000);
+ assert.throws(()=>J.startClock(j,NaN),/clock time/);
+ const bad=JSON.parse(JSON.stringify(j));bad.active.clock.elapsedMs=-1;J.save(store,'A',bad);assert.throws(()=>J.load(store,'A'),/unreadable/);
+ assert.deepEqual(J.load(store,'B'),J.initial());
+});

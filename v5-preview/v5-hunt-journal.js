@@ -48,10 +48,34 @@ function undo(journal){
   if(!hunt.entries.length)throw Error('There is no entry to undo.');
   return {...journal,active:{...hunt,entries:hunt.entries.slice(0,-1)}};
 }
+// Optional manual timer. Never infer elapsed activity from hunt creation or historical entries.
+function clockState(hunt){return hunt.clock||{elapsedMs:0,runningSince:null};}
+function validClock(c){return c&&Number.isSafeInteger(c.elapsedMs)&&c.elapsedMs>=0&&(c.runningSince===null||Number.isSafeInteger(c.runningSince)&&c.runningSince>=0);}
+function checkedTime(at){if(!Number.isSafeInteger(at)||at<0)throw Error('Invalid clock time.');return at;}
+function activeTime(hunt,at){
+ const c=clockState(hunt);checkedTime(at);
+ const elapsed=c.elapsedMs+(c.runningSince===null?0:Math.max(0,at-c.runningSince));
+ if(!Number.isSafeInteger(elapsed))throw Error('Invalid accumulated time.');
+ return elapsed;
+}
+function startClock(journal,at){
+ const hunt=active(journal),c=clockState(hunt);checkedTime(at);
+ if(c.runningSince!==null)throw Error('Hunting timer is already running.');
+ return {...journal,active:{...hunt,clock:{elapsedMs:c.elapsedMs,runningSince:at}}};
+}
+function pausedHunt(hunt,at){
+ const c=clockState(hunt);if(c.runningSince===null)return hunt;
+ return {...hunt,clock:{elapsedMs:activeTime(hunt,at),runningSince:null}};
+}
+function pauseClock(journal,at){
+ const hunt=active(journal);checkedTime(at);
+ if(clockState(hunt).runningSince===null)throw Error('Hunting timer is not running.');
+ return {...journal,active:pausedHunt(hunt,at)};
+}
 function finish(journal,status,at){
   const hunt=active(journal);
   if(status!=='completed'&&status!=='archived')throw Error('Choose whether to finish or archive the hunt.');
-  return {...journal,active:null,history:[{...hunt,status,endedAt:at},...journal.history]};
+  return {...journal,active:null,history:[{...pausedHunt(hunt,at),status,endedAt:at},...journal.history]};
 }
 function resume(journal,index){
   if(journal.active)throw Error('Finish or archive the active hunt first.');
@@ -87,7 +111,7 @@ function targetTotals(hunt){
 }
 function validHunt(h){
   return h&&typeof h.species==='string'&&typeof h.area==='string'&&Object.hasOwn(methods,h.method)
-    &&Number.isFinite(h.startedAt)&&Array.isArray(h.entries)&&h.entries.every(row=>{
+    &&Number.isFinite(h.startedAt)&&(!Object.hasOwn(h,'clock')||validClock(h.clock))&&Array.isArray(h.entries)&&h.entries.every(row=>{
       if(!row||!Number.isFinite(row.at)||!Number.isSafeInteger(row.battles)||!Number.isSafeInteger(row.encounters)
         ||row.encounters<1||!Object.hasOwn(outcomes,row.outcome))return false;
       if(Object.hasOwn(row,'targetCount')&&(!Number.isInteger(row.targetCount)||row.targetCount<0||row.targetCount>methods[h.method].size))return false;
@@ -100,10 +124,10 @@ function load(storage,profile){
   if(raw===null)return initial();
   const j=JSON.parse(raw);
   if(!j||j.version!==1||!(j.active===null||validHunt(j.active))||!Array.isArray(j.history)
-    ||!j.history.every(h=>validHunt(h)&&Number.isFinite(h.endedAt)&&['completed','archived'].includes(h.status)))throw Error('Saved journal is unreadable.');
+    ||!j.history.every(h=>validHunt(h)&&clockState(h).runningSince===null&&Number.isFinite(h.endedAt)&&['completed','archived'].includes(h.status)))throw Error('Saved journal is unreadable.');
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

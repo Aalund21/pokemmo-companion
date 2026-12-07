@@ -4,6 +4,9 @@
 const journal=V5HuntJournal, label='Hunt journal';
 const count=x=>x.toLocaleString();
 function entryDate(at){return new Date(at).toLocaleString();}
+function clockText(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');}
+function clockPanel(hunt,editable=false){const c=journal.clockState(hunt),running=c.runningSince!==null;return '<div><p>Active hunting time: <b data-hj-clock-elapsed="'+c.elapsedMs+'" data-hj-clock-since="'+(running?c.runningSince:'')+'">'+clockText(journal.activeTime(hunt,Date.now()))+'</b> · '+(running?'Running':hunt.clock?'Paused':'Not measured')+'</p>'+(editable?'<div class="flex vactions">'+buttonJ(running?'clock-pause':'clock-start',running?'Pause timer':hunt.clock?'Resume timer':'Start timer')+'</div><p class="muted">Manual timer continues across reloads and while the page is closed. Pause before breaks or switching activities. No game login detection.</p>':'')+'</div>';}
+setInterval(()=>{for(const el of document.querySelectorAll('[data-hj-clock-since]')){const since=el.dataset.hjClockSince;if(since!=='')el.textContent=clockText(Number(el.dataset.hjClockElapsed)+Math.max(0,Date.now()-Number(since)));}},1000);
 function summary(hunt){
   const n=journal.totals(hunt),t=journal.targetTotals(hunt);
   return '<p><b>'+count(n.battles)+'</b> battles · <b>'+count(n.encounters)+'</b> Pokémon encounters</p>'
@@ -32,13 +35,13 @@ function panel(){
   const history=j.history.map((h,i)=>'<details class="card"><summary>'+esc(h.species+' · '+h.area)
     +' · '+(h.status==='completed'?'Finished':'Archived')+'</summary><div class="detailbody"><p>'
     +esc(journal.methods[h.method].label+' · '+entryDate(h.startedAt)+' to '+entryDate(h.endedAt))+'</p>'
-    +summary(h)+entries(h)+'<div class="flex vactions">'+(hunt?'':buttonJ('resume','Resume hunt',i))+buttonJ('remove','Delete hunt',i)+'</div></div></details>').join('');
+    +summary(h)+clockPanel(h)+entries(h)+'<div class="flex vactions">'+(hunt?'':buttonJ('resume','Resume hunt',i))+buttonJ('remove','Delete hunt',i)+'</div></div></details>').join('');
   let main;
   if(hunt){
     const egg=hunt.method==='egg';
     const options=Object.entries(journal.outcomes).filter(([k])=>k==='none'||(egg?k==='hatched':k!=='hatched'));
     main=card('Active hunt','<h3>'+esc(hunt.species+' · '+hunt.area)+'</h3><p class="muted">'
-      +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)
+      +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)+clockPanel(hunt,true)
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
       +'<div class="flex vactions" role="group" aria-label="Quick encounter count">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
       +'<p class="muted">Quick count adds encounters with unknown target composition and no shiny outcome.</p>'
@@ -94,7 +97,9 @@ document.addEventListener('click',event=>{
     const targetCount=Number(control.dataset.hjIndex);
     if(![1,3,5].includes(targetCount))return;
     update(j=>journal.log(j,{quantity:1,outcome:'none',targetCount},Date.now()),'Target composition logged.',{focusStatus:false,targetIndex:targetCount});
-  }else if(action==='undo')update(journal.undo,'Last entry removed.');
+  }else if(action==='clock-start')update(j=>journal.startClock(j,Date.now()),'Hunting timer started.');
+  else if(action==='clock-pause')update(j=>journal.pauseClock(j,Date.now()),'Hunting timer paused.');
+  else if(action==='undo')update(journal.undo,'Last entry removed.');
   else if(action==='remove'){if(confirm('Delete this hunt and its entries from this browser?'))update(j=>journal.remove(j,Number(control.dataset.hjIndex)),'Hunt deleted.');}
   else if(action==='resume')update(j=>journal.resume(j,Number(control.dataset.hjIndex)),'Hunt resumed.');
   else if(action==='completed'||action==='archived')update(j=>journal.finish(j,action,Date.now()),action==='completed'?'Hunt finished.':'Unfinished hunt archived.');
