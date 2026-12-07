@@ -23,9 +23,12 @@ test('calendar follows the displayed month and leaves timed schedules and profil
  vm.runInNewContext(source,c);
  const before=JSON.stringify(profile), dec=renderer.Calendar();
  assert.match(dec,/<timed-calendar\/>/);assert.match(dec,/December 2026/);assert.match(dec,/Articuno/);assert.match(dec,/Raikou/);
+ assert.match(dec,/Only one of the three Kanto birds and one of the three Johto beasts are available each month/);
+ assert.match(dec,/catch the listed legendary once per character in each region that month/);
+ assert.doesNotMatch(dec,/Zapdos|Moltres|Entei|Suicune/);
  assert.match(dec,/Exact rollover time is not verified/);assert.doesNotMatch(dec,/Heatran|Shaymin|Jirachi|Ho-Oh rematch/);
  assert.equal(JSON.stringify(profile),before);
  profile.ui.year=2027;profile.ui.month=0;
- const jan=renderer.Calendar();assert.match(jan,/January 2027/);assert.match(jan,/Zapdos/);assert.match(jan,/Entei/);assert.doesNotMatch(jan,/Articuno|Raikou/);
+ const jan=renderer.Calendar();assert.match(jan,/January 2027/);assert.match(jan,/Zapdos/);assert.match(jan,/Entei/);assert.doesNotMatch(jan,/Articuno|Moltres|Raikou|Suicune/);assert.match(jan,/The other two in each region are out of rotation/);
  assert.equal(c.upcoming,upcoming); assert.equal(c.schedules41,schedules41);assert.equal(renderer.Overview(),'<overview/>');
 });
