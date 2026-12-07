@@ -3,7 +3,7 @@ const {auditGiftLinks}=require('../tools/gift-link-audit.cjs');
 const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
 test('remaining gift associations have explicit review categories, without changing collection data',()=>{
  const before=JSON.stringify(rows),a=auditGiftLinks(rows);
- assert.equal(a.areas,348);assert.equal(a.gifts,a.linked+a.unlinked.length);
+ assert.equal(a.areas,358);assert.equal(a.gifts,a.linked+a.unlinked.length);
  assert.equal(a.unlinked.length,14);
  assert.deepEqual(a.counts,{'trade-held-item':2,'phone-or-rematch-unverified':8,'identity-or-source-review':4});
  assert.equal(new Set(a.unlinked.map(x=>x.area+'/'+x.itemId)).size,14);
