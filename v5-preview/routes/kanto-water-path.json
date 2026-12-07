@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:water-path",
+  "region": "Kanto",
+  "name": "Water Path",
+  "source": {
+    "title": "PokeMMO community Sevii location references",
+    "url": "https://pokemmo.fandom.com/wiki/Water_Path",
+    "reviewed": "2026-12-06",
+    "license": "Fandom text license context; independently stated factual references only. No permission asserted for separate linked guides.",
+    "licenseUrl": "https://www.fandom.com/licensing",
+    "changes": "Selected facts only; no copied prose, maps or artwork.",
+    "authority": "historical community reference",
+    "additionalSources": [
+      "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
+      "https://forums.pokemmo.com/index.php?/topic/183757-halloween-2024-wisp-locations-and-more-community-updated/",
+      "https://pokemmo.fandom.com/wiki/Sevii_Islands"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.fandom.com/wiki/Water_Path",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Six Island",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Green Path",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Ruin Valley",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "pinap-berry",
+      "name": "Pinap Berry",
+      "location": "Southern grass",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "aspear-berry",
+      "name": "Aspear Berry",
+      "location": "Grass near southern end",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "oran-berry",
+      "name": "Oran Berry",
+      "location": "Northern grass near Heracross-related house",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Community location page lists connections; no blanket Surf or story gate inferred.",
+    "No verified coordinates or current event availability. Local imported Pokédex remains primary."
+  ],
+  "coverage": {
+    "items": "3 historical item references; current availability unverified",
+    "trainers": "No trainer rosters reviewed"
+  }
+}
