@@ -570,6 +570,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:route-7:battle-girl",
+      "name": "Battle Girl",
+      "location": "Battle Girl near south approach",
+      "kind": "Gift / reward reference",
+      "role": "TM - Charge Beam: Battle Girl near south approach",
+      "itemIds": [
+        "charge-beam"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_7&oldid=70109",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

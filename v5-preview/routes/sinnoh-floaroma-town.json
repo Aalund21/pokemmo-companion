@@ -110,5 +110,31 @@
       "reviewed": "2026-12-06",
       "authority": "Community reference"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:floaroma-town:flower-shop-npc",
+      "name": "Flower shop NPC",
+      "location": "Flower shop NPC",
+      "kind": "Gift / reward reference",
+      "role": "Sprayduck: Flower shop NPC",
+      "itemIds": [
+        "sprayduck"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:floaroma-town:west-house-girl",
+      "name": "Girl in house west of flower shop",
+      "location": "Girl in house west of flower shop",
+      "kind": "Gift / reward reference",
+      "role": "TM - Pluck: Girl in house west of flower shop",
+      "itemIds": [
+        "pluck"
+      ],
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

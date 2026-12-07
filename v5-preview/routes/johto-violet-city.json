@@ -129,6 +129,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
       "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:johto:violet-city:mart-npc",
+      "name": "Mart NPC with glasses",
+      "location": "Mart NPC with glasses",
+      "kind": "Gift / reward reference",
+      "role": "Mystery Egg: Mart NPC with glasses",
+      "itemIds": [
+        "mart-egg"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Violet_City&oldid=65775",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

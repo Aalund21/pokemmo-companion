@@ -183,5 +183,19 @@
     "trainers": "Source-listed battles; unknown species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:slowpoke-well:lower-island-npc",
+      "name": "Lower island NPC",
+      "location": "NPC on lower island",
+      "kind": "Gift / reward reference",
+      "role": "King's Rock: NPC on lower island",
+      "itemIds": [
+        "kings"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Slowpoke_Well&oldid=60757",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

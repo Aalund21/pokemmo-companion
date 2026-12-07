@@ -173,5 +173,19 @@
     "trainers": "Source-listed battles; species unresolved",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:oreburgh-gate:hiker",
+      "name": "Hiker",
+      "location": "Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "kind": "Gift / reward reference",
+      "role": "HM - Rock Smash: Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "itemIds": [
+        "rock-smash"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_Gate&oldid=66621",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

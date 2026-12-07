@@ -265,5 +265,19 @@
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-2:mother",
+      "name": "Mother",
+      "location": "Mother outside gate",
+      "kind": "Gift / reward reference",
+      "role": "Running Shoes: Mother outside gate",
+      "itemIds": [
+        "mom-shoes"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

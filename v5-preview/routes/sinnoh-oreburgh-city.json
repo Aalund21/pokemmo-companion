@@ -163,6 +163,66 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:northwest-condo",
+      "name": "Northwestern condo NPC",
+      "location": "Northwestern condos; NPC",
+      "kind": "Gift / reward reference",
+      "role": "Dusk Ball: Northwestern condos; NPC",
+      "itemIds": [
+        "nw-dusk"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:southeast-condo",
+      "name": "Southeastern condo NPC",
+      "location": "Southeastern condos; NPC",
+      "kind": "Gift / reward reference",
+      "role": "Great Ball: Southeastern condos; NPC",
+      "itemIds": [
+        "se-great"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:geodude-house",
+      "name": "House interaction (giver unspecified)",
+      "location": "House west of Mart; show Geodude",
+      "kind": "Gift / reward reference",
+      "role": "Heal Ball: House west of Mart; show Geodude",
+      "itemIds": [
+        "geodude-heal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:center-basement",
+      "name": "Pokémon Center basement interaction (giver unspecified)",
+      "location": "Pokémon Center basement",
+      "kind": "Gift / reward reference",
+      "role": "Pal Pad: Pokémon Center basement",
+      "itemIds": [
+        "center-pal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:oreburgh-city:mine-worker",
+      "name": "Mine district worker",
+      "location": "Mine district worker",
+      "kind": "Gift / reward reference",
+      "role": "Super Potion: Mine district worker",
+      "itemIds": [
+        "worker-super"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_City&oldid=64987",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

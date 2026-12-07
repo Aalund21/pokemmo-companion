@@ -325,6 +325,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City",
       "verification": "Community reference; exact location and current gameplay pending"
+    },
+    {
+      "id": "interaction:hoenn:rustboro-city:apartment-boy",
+      "name": "Southwest apartment boy",
+      "location": "Southwest apartment boy",
+      "kind": "Gift / reward reference",
+      "role": "Great Ball: Southwest apartment boy",
+      "itemIds": [
+        "apartment-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Rustboro_City&oldid=65944",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

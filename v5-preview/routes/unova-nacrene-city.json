@@ -180,6 +180,68 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:cheren",
+      "name": "Cheren",
+      "location": "Cheren on entry",
+      "kind": "Gift / reward reference",
+      "role": "Chesto Berry: Cheren on entry",
+      "itemIds": [
+        "chesto"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:western-house",
+      "name": "Western house interaction (giver unspecified)",
+      "location": "Western house; answer Snivy; Western house; answer Oshawott; Western house; answer Tepig",
+      "kind": "Gift / reward reference",
+      "role": "Alternatives (choose one): Miracle Seed: Western house; answer Snivy | Mystic Water: Western house; answer Oshawott | Charcoal: Western house; answer Tepig",
+      "itemIds": [
+        "seed",
+        "water",
+        "charcoal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:cafe-waitress",
+      "name": "Café waitress",
+      "location": "Café waitress, Wednesday special",
+      "kind": "Gift / reward reference",
+      "role": "Soda Pop: Café waitress, Wednesday special; Wednesday listed; verify reset",
+      "itemIds": [
+        "soda"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:bianca",
+      "name": "Bianca",
+      "location": "Bianca after Basic Badge",
+      "kind": "Gift / reward reference",
+      "role": "Dowsing MCHN: Bianca after Basic Badge",
+      "itemIds": [
+        "dowsing"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nacrene-city:lenora",
+      "name": "Lenora",
+      "location": "Lenora after Relic Castle",
+      "kind": "Gift / reward reference",
+      "role": "Light Stone: Lenora after Relic Castle",
+      "itemIds": [
+        "light"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nacrene_City&oldid=65073",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

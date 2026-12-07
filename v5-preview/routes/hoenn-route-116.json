@@ -401,5 +401,19 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-116:devon-employee",
+      "name": "Devon employee",
+      "location": "Devon employee after returning goods",
+      "kind": "Gift / reward reference",
+      "role": "Repeat Ball: Devon employee after returning goods",
+      "itemIds": [
+        "repeat-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_116&oldid=69692",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

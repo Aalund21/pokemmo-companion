@@ -226,5 +226,19 @@
   },
   "navigationNotes": [
     "Ravaged Path separates north and south; Rock Smash required to cross according to source."
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-204:north-path-npc",
+      "name": "North path NPC",
+      "location": "North path NPC",
+      "kind": "Gift / reward reference",
+      "role": "TM - Captivate: North path NPC",
+      "itemIds": [
+        "captivate"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?oldid=64044&title=Sinnoh_Route_204",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }
