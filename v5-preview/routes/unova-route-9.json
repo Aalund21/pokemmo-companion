@@ -96,7 +96,17 @@
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Scraggy. ",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Krokorok",
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-9:roughneck-reese",
@@ -108,7 +118,17 @@
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Krokorok, Garbodor. ",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Krokorok",
+          "Garbodor"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-9:hooligans-jim-cas",
@@ -120,7 +140,16 @@
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-9:biker-zeke",
@@ -132,7 +161,16 @@
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Pawniard. ",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Pawniard"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-9:roughneck-chance",
@@ -144,7 +182,16 @@
       "rewardStatus": "Unknown",
       "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
       "note": "Exact position, battle requirement and rematch availability unverified. Historical composition lead only (not confirmed team or battle order): Scraggy. ",
-      "stageUnresolved": true
+      "stageUnresolved": true,
+      "historicalRosterReference": {
+        "species": [
+          "Scraggy"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical source composition only; current team, levels and battle order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     }
   ],
   "navigationNotes": [

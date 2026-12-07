@@ -153,7 +153,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Tranquill. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Tranquill. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Tranquill"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:backpacker-liz",
@@ -168,7 +177,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Watchog. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide typo Watchdog normalized to Watchog. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Watchog. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide typo Watchdog normalized to Watchog. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Watchog"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified; guide typo Watchdog normalized to Watchog.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:backpacker-nate",
@@ -183,7 +201,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Dwebble. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Dwebble. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Dwebble"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:psychic-cybil",
@@ -198,7 +225,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Gothita. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Gothita. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Gothita"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:backpacker-elaine",
@@ -213,7 +249,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Maractus. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Maractus. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Maractus"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:psychic-low",
@@ -232,7 +277,17 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Yamask, Munna. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Yamask, Munna. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Yamask",
+          "Munna"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:pokemon-ranger-mylene",
@@ -247,7 +302,16 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Ducklett. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Ducklett. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Ducklett"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:pokemon-ranger-jaden",
@@ -266,7 +330,17 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Darumaka, Blitzle. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Darumaka, Blitzle. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Darumaka",
+          "Blitzle"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:desert-resort:psychic-gaven",
@@ -285,7 +359,17 @@
       "rematchListed": true,
       "teamStatus": "Species unresolved in rendered source cards",
       "rewardStatus": "Source-listed reward; actual payout unverified",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Woobat, Solosis. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Woobat, Solosis. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Woobat",
+          "Solosis"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     }
   ],
   "navigationNotes": [

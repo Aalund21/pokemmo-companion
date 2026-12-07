@@ -77,7 +77,16 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Herdier. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Herdier. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Herdier"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:preschooler-billy",
@@ -92,7 +101,16 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Herdier. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Herdier. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Herdier"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:baker-jenn",
@@ -115,7 +133,18 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Pansear, Panpour, Pansage. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide typo Pansour normalized to Panpour. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Pansear, Panpour, Pansage. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide typo Pansour normalized to Panpour. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Pansear",
+          "Panpour",
+          "Pansage"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide typo Pansour normalized to Panpour.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:harlequin-paul",
@@ -134,7 +163,17 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whirlipede, Whirlipede. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whirlipede, Whirlipede. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Whirlipede",
+          "Whirlipede"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:dancer-brian",
@@ -153,7 +192,17 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Darumaka, Darumaka. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Darumaka, Darumaka. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Darumaka",
+          "Darumaka"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:artist-horton",
@@ -168,7 +217,16 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Sigilyph. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Sigilyph. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Sigilyph"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:backpacker-lois",
@@ -183,7 +241,16 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Munna. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Munna. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Munna"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:backpacker-micheal",
@@ -198,7 +265,16 @@
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Palpitoad. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide spells name Michael. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Palpitoad. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide spells name Michael. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Palpitoad"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified; guide spells name Michael.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:route-5:rival-cheren",

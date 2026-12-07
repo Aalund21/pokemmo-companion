@@ -269,7 +269,17 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout",
       "floor": "Entrance",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Boldore",
+          "Gurdurr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:twist-mountain:hiker-darrell",
@@ -316,7 +326,18 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout",
       "floor": "Interior",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillish, Gothorita, Duosion. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Vanillish, Gothorita, Duosion. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Vanillish",
+          "Gothorita",
+          "Duosion"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:twist-mountain:battle-girl-sharon",
@@ -332,7 +353,16 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout",
       "floor": "Interior",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Throh. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Throh. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Throh"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:twist-mountain:worker-brand",
@@ -352,7 +382,17 @@
       "teamStatus": "Species unavailable in rendered trainer table",
       "rewardStatus": "Source-listed; verify actual payout",
       "floor": "Interior",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Excadrill. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Excadrill. Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Boldore",
+          "Excadrill"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+        "verification": "Historical 2017 PokeMMO guide species candidate; matched initial slot count, current team and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:twist-mountain:worker-heath",

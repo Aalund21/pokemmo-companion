@@ -59,7 +59,17 @@
       "listedReward": 1440,
       "rematchListed": false,
       "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "historicalRosterReference": {
+        "species": [
+          "Minccino",
+          "Lilligant"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide lists this composition; current roster and slot pairing unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:shopping-mall-nine:rich-boy-manuel",

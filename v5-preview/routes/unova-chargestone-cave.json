@@ -227,7 +227,16 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-jared",
@@ -243,7 +252,16 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Archen. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Archen. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Archen"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:hiker-hardy",
@@ -263,7 +281,17 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Boldore, Gurdurr. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Boldore",
+          "Gurdurr"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-naoko",
@@ -279,7 +307,16 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:scientist-orville",
@@ -295,7 +332,16 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Klink. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Klink"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:ace-trainer-corky",
@@ -315,7 +361,17 @@
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
       "floor": "1F",
-      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whimsicott, Tirtouga. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      "note": "Historical unordered composition lead (not exact slot pairing or current roster): Whimsicott, Tirtouga. Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "historicalRosterReference": {
+        "species": [
+          "Whimsicott",
+          "Tirtouga"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical PokeMMO guide candidate species matched to existing initial level slots; current team and order unverified.",
+        "stage": "historical-unspecified",
+        "ordered": false
+      }
     },
     {
       "id": "npc:unova:chargestone-cave:doctor-wayne",
