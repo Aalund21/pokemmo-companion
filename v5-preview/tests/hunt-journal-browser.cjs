@@ -1,0 +1,87 @@
+/* Real browser workflow, entirely synthetic; no game or private data. */
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {createServer}=require('../beta-server.cjs');
+const server=createServer();
+(async()=>{
+ let browser;
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const origin='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({headless:true});
+  for(const config of [{viewport:{width:390,height:844},isMobile:true,hasTouch:true},{viewport:{width:1280,height:900}}]){
+   const ctx=await browser.newContext(config);
+   const page=await ctx.newPage(), external=[],errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   await ctx.route('**/*',route=>{
+    if(!route.request().url().startsWith(origin+'/')){external.push(route.request().url());return route.abort();}
+    assert.equal(route.request().method(),'GET','Journal never makes a write request');
+    return route.continue();
+   });
+   await page.goto(origin+'/',{waitUntil:'load'});
+   const button=name=>page.getByRole('button',{name,exact:true});
+   const open=async()=>{await page.locator('#nav [data-value="Adventure"]').click();await button('Hunt journal').click();};
+   await open();
+   async function start(target,method){
+    await page.getByLabel('Target Pokémon').fill(target);
+    await page.getByLabel('Region and area').fill('Synthetic area <test>');
+    await page.getByLabel('Encounter method').selectOption(method);
+    await button('Start hunt').click();
+   }
+   async function log(n,method,outcome){
+    await page.getByLabel(method).fill(String(n));
+    await page.getByLabel('Shiny outcome').selectOption(outcome);
+    await button('Log encounters').click();
+   }
+   const content=()=>page.locator('#content').innerText();
+   const profile=page.getByLabel('Character profile');
+   await start('Synthetic Pikachu','horde5');
+   await log(2,'Battles to add','fled');
+   await log(1,'Battles to add','caught');
+   await log(1,'Battles to add','fainted');
+   assert.match(await content(),/4 battles · 20 Pokémon encounters/);
+   assert.match(await content(),/3 · 1 caught · 1 fled \/ escaped · 1 fainted/);
+   await button('Undo last entry').click();
+   assert.match(await content(),/3 battles · 15 Pokémon encounters/);
+   assert.match(await content(),/2 · 1 caught · 1 fled \/ escaped · 0 fainted/);
+   assert.equal(await page.locator('test').count(),0,'Manual labels render as text');
+   page.once('dialog',dialog=>dialog.accept('Synthetic Trainer B'));
+   await button('+ Trainer').click();
+   await open();
+   assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+   await start('Synthetic Eevee','egg');
+   await log(3,'Eggs hatched','hatched');
+   assert.match(await content(),/0 battles · 3 Pokémon encounters/);
+   await profile.selectOption('Trainer 1');
+   assert.match(await content(),/Synthetic Pikachu/);
+   assert.doesNotMatch(await content(),/Synthetic Eevee/);
+   await page.reload({waitUntil:'load'});
+   assert.match(await content(),/3 battles · 15 Pokémon encounters/);
+   assert.match(await content(),/Synthetic Pikachu/);
+   assert.equal(await page.evaluate(()=>Object.values(state.profiles).some(p=>Object.keys(p.dex).length)),false);
+   assert.equal(await page.evaluate(()=>JSON.stringify(state).includes('Synthetic Pikachu')),false,'Excluded from normal state backups/sync');
+   assert.equal(await page.evaluate(()=>JSON.stringify(state).includes('Synthetic Eevee')),false);
+   await button('Archive unfinished').click();
+   await page.getByText('Synthetic Pikachu · Synthetic area <test> · Archived',{exact:true}).click();
+   await button('Resume hunt').click();
+   await button('Finish hunt').click();
+   assert.match(await content(),/Synthetic Pikachu.*Finished/);
+   await page.getByText('Synthetic Pikachu · Synthetic area <test> · Finished',{exact:true}).click();
+   page.once('dialog',dialog=>dialog.accept());
+   await button('Delete hunt').click();
+   assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+   await profile.selectOption('Synthetic Trainer B');
+   assert.match(await content(),/Synthetic Eevee/);
+   assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'No horizontal page overflow');
+   assert.deepEqual(errors,[]);
+   assert.deepEqual(external,[]);
+   console.log('PASS: Hunt journal '+config.viewport.width+'×'+config.viewport.height);
+   await ctx.close();
+  }
+ }finally{
+  await browser?.close();
+  await new Promise(resolve=>server.close(resolve));
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,89 @@
+/* Manual, character-local hunt records. No game input or network integration. */
+(function(root){
+'use strict';
+const methods=Object.freeze({
+  single:{label:'Single encounter',size:1}, horde3:{label:'Horde (3 Pokémon)',size:3},
+  horde5:{label:'Horde (5 Pokémon)',size:5}, fishing:{label:'Fishing',size:1},
+  surf:{label:'Surf',size:1}, lure:{label:'Lure',size:1}, swarm:{label:'Swarm',size:1},
+  alpha:{label:'Alpha',size:1}, egg:{label:'Egg hatch (no battle)',size:1}, other:{label:'Other',size:1}
+});
+const outcomes=Object.freeze({none:'No shiny outcome recorded',caught:'Caught',fled:'Fled / escaped',fainted:'Fainted',hatched:'Hatched (not caught)'});
+const storageKey='mmo-companion-v5-hunt-journal:';
+const initial=()=>({version:1,active:null,history:[]});
+function requiredText(raw,label,max){
+  const value=typeof raw==='string'?raw.trim():'';
+  if(!value||value.length>max)throw Error(label+' must be 1–'+max+' characters.');
+  return value;
+}
+function quantity(raw){
+  const value=typeof raw==='number'?raw:/^[0-9]+$/.test(raw||'')?Number(raw):NaN;
+  if(!Number.isSafeInteger(value)||value<1||value>100000)throw Error('Enter a whole number from 1 to 100,000.');
+  return value;
+}
+function active(journal){
+  if(!journal.active)throw Error('Start or resume a hunt first.');
+  return journal.active;
+}
+function start(journal,fields,at){
+  if(journal.active)throw Error('Finish or archive the active hunt first.');
+  if(!Object.hasOwn(methods,fields.method))throw Error('Choose an encounter method.');
+  return {...journal,active:{species:requiredText(fields.species,'Target Pokémon',80),
+    area:requiredText(fields.area,'Area',120),method:fields.method,startedAt:at,entries:[]}};
+}
+function log(journal,fields,at){
+  const hunt=active(journal);
+  if(!Object.hasOwn(outcomes,fields.outcome))throw Error('Choose a shiny outcome.');
+  const isEgg=hunt.method==='egg', count=quantity(fields.quantity);
+  if(fields.outcome!=='none'&&(isEgg?fields.outcome!=='hatched':fields.outcome==='hatched'))throw Error('This outcome does not match the hunt method.');
+  const entry={at,battles:isEgg?0:count,encounters:count*methods[hunt.method].size,outcome:fields.outcome};
+  return {...journal,active:{...hunt,entries:[...hunt.entries,entry]}};
+}
+function undo(journal){
+  const hunt=active(journal);
+  if(!hunt.entries.length)throw Error('There is no entry to undo.');
+  return {...journal,active:{...hunt,entries:hunt.entries.slice(0,-1)}};
+}
+function finish(journal,status,at){
+  const hunt=active(journal);
+  if(status!=='completed'&&status!=='archived')throw Error('Choose whether to finish or archive the hunt.');
+  return {...journal,active:null,history:[{...hunt,status,endedAt:at},...journal.history]};
+}
+function resume(journal,index){
+  if(journal.active)throw Error('Finish or archive the active hunt first.');
+  if(!Number.isSafeInteger(index)||!journal.history[index])throw Error('That hunt is no longer in history.');
+  const {status,endedAt,...hunt}=journal.history[index];
+  return {...journal,active:hunt,history:journal.history.filter((_,i)=>i!==index)};
+}
+function remove(journal,index){
+  if(!Number.isSafeInteger(index)||!journal.history[index])throw Error('That hunt is no longer in history.');
+  return {...journal,history:journal.history.filter((_,i)=>i!==index)};
+}
+function totals(hunt){
+  return hunt.entries.reduce((acc,row)=>{
+    acc.battles+=row.battles;
+    acc.encounters+=row.encounters;
+    if(row.outcome!=='none')acc[row.outcome]++;
+    return acc;
+  },{battles:0,encounters:0,caught:0,fled:0,fainted:0,hatched:0});
+}
+function validHunt(h){
+  return h&&typeof h.species==='string'&&typeof h.area==='string'&&Object.hasOwn(methods,h.method)
+    &&Number.isFinite(h.startedAt)&&Array.isArray(h.entries)&&h.entries.every(row=>{
+      if(!row||!Number.isFinite(row.at)||!Number.isSafeInteger(row.battles)||!Number.isSafeInteger(row.encounters)
+        ||row.encounters<1||!Object.hasOwn(outcomes,row.outcome))return false;
+      if(h.method==='egg')return row.battles===0&&row.encounters<=100000&&['none','hatched'].includes(row.outcome);
+      return row.battles>=1&&row.battles<=100000&&row.encounters===row.battles*methods[h.method].size&&row.outcome!=='hatched';
+    });
+}
+function load(storage,profile){
+  const raw=storage.getItem(storageKey+profile);
+  if(raw===null)return initial();
+  const j=JSON.parse(raw);
+  if(!j||j.version!==1||!(j.active===null||validHunt(j.active))||!Array.isArray(j.history)
+    ||!j.history.every(h=>validHunt(h)&&Number.isFinite(h.endedAt)&&['completed','archived'].includes(h.status)))throw Error('Saved journal is unreadable.');
+  return j;
+}
+function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,load,save};
+if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
+})(globalThis);
