@@ -57,6 +57,17 @@ function farmingAreaReference(routes,region,area){
  const matches=list(routes).filter(x=>norm(x.region)===norm(region)&&norm(x.name)===norm(area)&&typeof x.id==='string'&&x.id.trim());
  return matches.length===1?matches[0].id:null;
 }
+function rockSmashStops(routes,itemName,region){
+ const ref=communityFarmingReferences(itemName).find(x=>x.region===region&&x.method==='Rock Smash encounter — possible held fossil');
+ return ref?ref.areas.map(area=>({area,id:farmingAreaReference(routes,region,area)})):[];
+}
+function rockSmashItinerary(routes,itemName,region,start,stops,tools){
+ const local=list(routes).filter(x=>x.region===region),byId=new Map(local.map(x=>[x.id,x])),allowed=new Set(rockSmashStops(local,itemName,region).map(x=>x.id).filter(Boolean));
+ if(!byId.has(start)||!Array.isArray(stops)||!stops.length||stops.length>allowed.size||new Set(stops).size!==stops.length||stops.some(x=>!allowed.has(x)))throw Error('Choose a same-region start and unique listed farming stops');
+ let previous=start;const legs=[];
+ for(const id of stops){const path=tools.referencePath(local,previous,id);legs.push({from:previous,to:id,status:path.status,steps:path.steps.map(s=>({from:s.from,to:s.to,name:s.name,direction:s.direction,requires:s.requires})),required:path.required,unknownRequirements:path.unknownRequirements,throughWarnings:path.throughWarnings});previous=id;}
+ return {region,itemName,start,stops:[...stops],legs,allLinked:legs.every(x=>x.status==='Source-listed chain'),notice:'Area-level reference only; verify Rock Smash use, progression, access and individual rocks. No confirmed walking time, respawn timer or reward rate. A missing chain requires a separately confirmed transfer.'};
+}
 function communityFarmingReferences(itemName){
  const q=norm(itemName),out=[];
  for(const [item,species] of communityFarmData.shards)if(norm(item)===q)out.push({item,method:'Possible wild held item',species,region:null,areas:[],sources:["https://forums.pokemmo.com/index.php?%2Ftopic%2F111967-pokemmo-item-dex-2nd-edition%2F=&comment=1738707&do=findComment"],status:'Community Item Dex; verify current holder and encounter. Rate unknown.'});
@@ -119,6 +130,6 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {rockSmashStops,rockSmashItinerary,farmingAreaReference,communityFarmingReferences,acquisitionMethods,holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
