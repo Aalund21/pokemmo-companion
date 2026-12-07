@@ -30,6 +30,20 @@ function evolutionText(e,idx){const code=e.type||'UNKNOWN',v=e.val;switch(code){
  default:return code+' · export value '+String(v??'unknown')+(e.item_name?' · '+e.item_name:'')+' (verify detailed requirements)';
  }}
 function itemLinks(idx,itemId){const item=idx.it.get(itemId);if(!item)return null;const match=/^(TM|HM)\s*-\s*(.+)$/i.exec(item.name);const candidates=match?[...idx.mv.values()].filter(m=>norm(m.name)===norm(match[2])):[];return {item,held:idx.holders.get(itemId)||[],evolutions:idx.evolutionItems.get(itemId)||[],machine:candidates.length===1?{kind:match[1],move:candidates[0],learners:(idx.learners.get(candidates[0].id)||[]).filter(x=>x.record.type==='TM??')}:null,machineUnresolved:!!match&&candidates.length!==1};}
+// A holder's encounter areas are candidate farming locations, not proof of a held item at each encounter.
+function holderLocations(idx,itemId){
+ const link=itemLinks(idx,itemId);if(!link)return [];
+ const unique=new Map();for(const h of link.held)if(!unique.has(h.species.id))unique.set(h.species.id,h.species);
+ return [...unique.values()].map(species=>{
+  const areas=new Map();
+  for(const l of list(species.locations)){
+   const region=String(l.region_name??'').trim(),area=String(l.location_name_full||l.location_name||'').trim();if(!region||!area)continue;
+   const key=JSON.stringify([region,area]);if(!areas.has(key))areas.set(key,{region,area,methods:new Set(),seasons:new Set()});
+   const a=areas.get(key);if(typeof l.type==='string'&&l.type.trim())a.methods.add(l.type.trim());if(typeof l.season==='string'&&l.season.trim())a.seasons.add(l.season.trim());
+  }
+  return {speciesId:species.id,name:species.name,obtainable:species.obtainable===true,areas:[...areas.values()].map(a=>({region:a.region,area:a.area,methods:[...a.methods].sort(),seasons:[...a.seasons].sort()})).sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area))};
+ }).sort((a,b)=>a.name.localeCompare(b.name)||a.speciesId-b.speciesId);
+}
 function collectionCount(idx,tracked,kind){const map=kind==='items'?idx.it:idx.sp;let marked=0,available=0,availableMarked=0;for(const [k,p] of map){let r=tracked[String(k)];if(r?.collected===true)marked++;if(kind==='species'&&p.obtainable===true){available++;if(r?.collected===true)availableMarked++}}return {total:map.size,marked,available,availableMarked};}
 function record(input,idx){if(!['items','species'].includes(input.kind)||!id(input.id)||!(input.kind==='items'?idx.it:idx.sp).has(input.id))throw Error('Unknown catalog record');const quantity=Number(input.quantity);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)throw Error('Quantity must be a nonnegative whole number');return {collected:input.collected===true,quantity,note:String(input.note??'').slice(0,500)}}
 function acquisition(input,idx){const item=Number(input.itemId);if(!id(item)||!idx.it.has(item))throw Error('Unknown item');if(!['Shop','Wild held item','Ground item','Hidden item','NPC gift','Reward','Crafting','Other'].includes(input.method))throw Error('Choose acquisition method');let location=String(input.location??'').trim(),source=String(input.source??'').trim(),note=String(input.note??'').trim(),region=String(input.region??'').trim();if(!location||!source||location.length>200||source.length>500||note.length>1000||region.length>80)throw Error('Location and source required');return {itemId:item,method:input.method,region,location,source,note,verification:input.confirmed===true?'Player confirmed':'Unverified reference'};}
@@ -82,6 +96,6 @@ function integrityAudit(idx){
  for(const i of idx.it.values()){const x=itemLinks(idx,i.id);if(x.machineUnresolved)add('item',i.id,i.name,'Missing or ambiguous machine move')}
  return {counts:{species:idx.sp.size,items:idx.it.size,moves:idx.mv.size,issues:issues.length},issues};
 }
-return {integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {holderLocations,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
