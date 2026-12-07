@@ -24,10 +24,16 @@ const V5DexTypeFilter=(function(){
   // Do not silently assign another form's types to a tracker entry.
   return !!record&&nameKey(row.n)===nameKey(record.name)&&match(record,first,second);
  }
+ function emptyMessage(first,second,exists){
+  const wanted=selected(first,second);
+  if(!wanted.length)return 'No Pokémon match your filters.';
+  if(exists)return 'Pokémon with '+wanted.join(' / ')+' typing exist here, but none match your other filters.';
+  return wanted.length===2?'No '+wanted.join(' / ')+' type combination is listed in this Pokédex.':'No '+wanted[0]+'-type Pokémon are listed in this Pokédex.';
+ }
  function fields(first,second,{legacy=false,enabled=true}={}){
   const picker=(field,label,value,id)=>'<label>'+label+'<select name="'+field+'"'+(id?' id="'+id+'"':'')+(enabled?'':' disabled')+'><option value="">Any type</option>'+types.map(t=>'<option value="'+t+'"'+(t===selected(value)[0]?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
   return '<div class="vgrid">'+picker('typeFirst','Type 1',first,legacy?'dex-type-first':'')+picker('typeSecond','Type 2 (optional)',second,legacy?'dex-type-second':'')+'</div><small>'+(enabled?'One type includes single- and dual-type Pokémon. Two different types must both match, in either order.':'Import PokeMMO Pokédex data to search by type.')+'</small>';
  }
- return {types,selected,match,legacyIndex,legacyMatch,fields};
+ return {types,selected,match,legacyIndex,legacyMatch,fields,emptyMessage};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexTypeFilter;

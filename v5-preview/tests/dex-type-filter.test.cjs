@@ -23,3 +23,9 @@ test('both optional fields render accessible labels and can be disabled absent a
  const empty=F.fields('','',{legacy:true,enabled:false});
  assert.match(empty,/Import PokeMMO Pokédex data/);assert.equal((empty.match(/ disabled/g)||[]).length,2);
 });
+test('empty states distinguish unlisted type pairs from other filters',()=>{
+ assert.equal(F.emptyMessage('Fire','Water',false),'No Fire / Water type combination is listed in this Pokédex.');
+ assert.match(F.emptyMessage('Water','Flying',true),/exist here, but none match your other filters/);
+ assert.match(F.emptyMessage('Water','Water',false),/No Water-type Pokémon/);
+ assert.equal(F.emptyMessage('','',false),'No Pokémon match your filters.');
+});
