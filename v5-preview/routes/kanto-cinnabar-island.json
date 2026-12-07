@@ -98,6 +98,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cinnabar_Island&oldid=64422",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:kanto:cinnabar-island:lab-room-interaction",
+      "name": "Pokémon Lab second-room interaction (giver unspecified)",
+      "location": "Second room of Pokémon Lab",
+      "kind": "Gift / reward reference",
+      "role": "TM - Metronome: Second room of Pokémon Lab",
+      "itemIds": [
+        "metronome"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Cinnabar_Island&oldid=64422",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

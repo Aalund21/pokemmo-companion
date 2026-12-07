@@ -567,5 +567,19 @@
   "coverage": {
     "items": "Eleven supplied item rows; precise terrain unverified",
     "trainers": "Fifteen initial cards and six later rematch stages; species unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-123:grass-type-npc",
+      "name": "East section NPC",
+      "location": "East section NPC; bring a Grass-type Pokémon",
+      "kind": "Gift / reward reference",
+      "role": "TM - Giga Drain: East section NPC; bring a Grass-type Pokémon; requirements unverified",
+      "itemIds": [
+        "giga-drain"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_123",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

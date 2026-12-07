@@ -301,5 +301,19 @@
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
     "trainers": "Source trainer table reviewed; species and rematch teams unresolved"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-15:oak-aide",
+      "name": "Professor Oak aide",
+      "location": "Professor Oak aide at west gate",
+      "kind": "Gift / reward reference",
+      "role": "Exp. Share: Professor Oak aide at west gate; Source requires 50 different caught Pokémon; verify threshold in PokeMMO.; requirements unverified",
+      "itemIds": [
+        "exp-share"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_15",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

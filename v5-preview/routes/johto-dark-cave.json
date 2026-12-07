@@ -254,5 +254,19 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:dark-cave:northwest-npc",
+      "name": "Northwest corner NPC",
+      "location": "NPC at northwest corner",
+      "kind": "Gift / reward reference",
+      "role": "BlackGlasses: NPC at northwest corner",
+      "itemIds": [
+        "black-glasses"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dark_Cave",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

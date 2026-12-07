@@ -149,6 +149,30 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Valor_Lakefront",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:sinnoh:valor-lakefront:suite-key-woman",
+      "name": "Woman outside northernmost building",
+      "location": "Woman outside northernmost building after returning Suite Key",
+      "kind": "Gift / reward reference",
+      "role": "White Flute: Woman outside northernmost building after returning Suite Key; requirements unverified",
+      "itemIds": [
+        "white-flute"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Valor_Lakefront",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:valor-lakefront:cynthia",
+      "name": "Cynthia",
+      "location": "Cynthia near Lake Valor after Galactic Grunt battle",
+      "kind": "Gift / reward reference",
+      "role": "SecretPotion: Cynthia near Lake Valor after Galactic Grunt battle; requirements unverified",
+      "itemIds": [
+        "secret-potion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Valor_Lakefront",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

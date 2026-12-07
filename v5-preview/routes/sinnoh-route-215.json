@@ -277,5 +277,19 @@
   "coverage": {
     "items": "Ten source-listed item rows; exact tiles unknown",
     "trainers": "Eight initial trainers, morning restrictions retained; rematch teams unknown"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-215:bridge-black-belt",
+      "name": "Black Belt near second bridge",
+      "location": "Black Belt near second bridge",
+      "kind": "Gift / reward reference",
+      "role": "TM - Payback: Black Belt near second bridge",
+      "itemIds": [
+        "payback"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_215",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -400,5 +400,19 @@
   "coverage": {
     "items": "14 table rows, one conflicting identity with prose; alternate Rock Smash or Surf access retained",
     "trainers": "12 source cards; night-only Officer; rematch stages not supplied"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-222:cliff-man",
+      "name": "Man near cliff edge",
+      "location": "Man near cliff edge",
+      "kind": "Gift / reward reference",
+      "role": "TM - Fling: Man near cliff edge",
+      "itemIds": [
+        "tm-fling"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_222",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -229,5 +229,19 @@
     {
       "url": "https://pokemmo.shoutwiki.com/wiki/White_Forest"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-14:giallo",
+      "name": "Giallo",
+      "location": "Giallo",
+      "kind": "Gift / reward reference",
+      "role": "TM - Bulk Up: Giallo; Seven Sages storyline condition not verified.; requirements unverified",
+      "itemIds": [
+        "bulk-up"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_14",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

@@ -112,6 +112,30 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
       "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:lavaridge-town:herb-shop-man",
+      "name": "Man in Herb Shop",
+      "location": "Man in Herb Shop",
+      "kind": "Gift / reward reference",
+      "role": "Charcoal: Man in Herb Shop",
+      "itemIds": [
+        "charcoal"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:lavaridge-town:herb-shop-boy",
+      "name": "Boy east of Herb Shop",
+      "location": "Boy east of Herb Shop",
+      "kind": "Gift / reward reference",
+      "role": "TM - Mimic: Boy east of Herb Shop",
+      "itemIds": [
+        "tm-mimic"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

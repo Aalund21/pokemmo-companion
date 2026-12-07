@@ -296,5 +296,19 @@
   "coverage": {
     "items": "Real item table reviewed; fake table duplicates not counted",
     "trainers": "Seven ordinary trainers and starter-dependent rival reviewed; ordinary trainer species require visual review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:route-10:black-clad-npc",
+      "name": "Black-clad NPC",
+      "location": "Black-clad NPC on main path",
+      "kind": "Gift / reward reference",
+      "role": "Dusk Stone: Black-clad NPC on main path",
+      "itemIds": [
+        "dusk-stone"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_10",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

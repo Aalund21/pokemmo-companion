@@ -127,5 +127,19 @@
       ],
       "verifiedInGame": false
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:lake-of-rage:northwest-house-man",
+      "name": "Man in northwest house",
+      "location": "Man in northwest house during flood",
+      "kind": "Gift / reward reference",
+      "role": "TM - Hidden Power: Man in northwest house during flood; requirements unverified",
+      "itemIds": [
+        "hidden-power"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lake_of_Rage",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

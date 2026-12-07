@@ -81,6 +81,31 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Pacifidlog_Town",
       "verification": "Structured from existing reviewed area notes and item references; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:hoenn:pacifidlog-town:center-man",
+      "name": "Man near Pokémon Center",
+      "location": "Man at lower-right of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "TM - Explosion: Man at lower-right of Pokémon Center",
+      "itemIds": [
+        "explosion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pacifidlog_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:pacifidlog-town:chairman-brother",
+      "name": "Fan Club chairman's brother",
+      "location": "Fan Club chairman's brother; low lead Pokémon friendship; Fan Club chairman's brother; high lead Pokémon friendship",
+      "kind": "Gift / reward reference",
+      "role": "TM - Frustration: Fan Club chairman's brother; low lead Pokémon friendship; requirements unverified; Weekly (reset unverified) | TM - Return: Fan Club chairman's brother; high lead Pokémon friendship; requirements unverified; Weekly (reset unverified)",
+      "itemIds": [
+        "frustration",
+        "return"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pacifidlog_Town",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

@@ -434,6 +434,30 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:sinnoh:route-213:footstep-house",
+      "name": "Footstep house interaction",
+      "location": "Footstep house; maximum friendship",
+      "kind": "Gift / reward reference",
+      "role": "Footprint Ribbon: Footstep house; maximum friendship; requirements unverified",
+      "itemIds": [
+        "footprint-ribbon"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:route-213:bungalow-clown",
+      "name": "Clown in northwest bungalow",
+      "location": "Clown in northwest bungalow",
+      "kind": "Gift / reward reference",
+      "role": "TM - Trick Room: Clown in northwest bungalow",
+      "itemIds": [
+        "trick-room"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_213&oldid=60874",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }

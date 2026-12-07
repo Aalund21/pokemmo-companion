@@ -224,6 +224,30 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_18",
       "verification": "Structured from existing reviewed area notes; current game behavior and exact tiles not established."
+    },
+    {
+      "id": "interaction:unova:route-18:rood",
+      "name": "Rood",
+      "location": "Rood in southwest corner after story",
+      "kind": "Gift / reward reference",
+      "role": "TM - Double Team: Rood in southwest corner after story; requirements unverified",
+      "itemIds": [
+        "double-team"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_18",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:route-18:island-ranger",
+      "name": "Ranger in island house",
+      "location": "Ranger in island house",
+      "kind": "Gift / reward reference",
+      "role": "Larvesta Egg: Ranger in island house; Prose-listed gift; PokeMMO availability needs confirmation.; requirements unverified",
+      "itemIds": [
+        "larvesta-egg"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_18",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
   ]
 }
