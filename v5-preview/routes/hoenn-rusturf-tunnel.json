@@ -129,5 +129,19 @@
       "reviewed": "2026-12-06",
       "authority": "Community reference"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:rusturf-tunnel:wanda-boyfriend",
+      "name": "Wanda's boyfriend",
+      "location": "Wanda's boyfriend after clearing rocks",
+      "kind": "Gift / reward reference",
+      "role": "HM - Strength: Wanda's boyfriend after clearing rocks",
+      "itemIds": [
+        "strength"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

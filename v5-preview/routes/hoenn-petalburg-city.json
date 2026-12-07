@@ -88,5 +88,19 @@
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:petalburg-city:wally-family",
+      "name": "Wally's family",
+      "location": "Wally's family after Norman's defeat",
+      "kind": "Gift / reward reference",
+      "role": "HM - Surf: Wally's family after Norman's defeat",
+      "itemIds": [
+        "wally-surf"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_City&oldid=66626",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

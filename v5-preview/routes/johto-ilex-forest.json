@@ -269,5 +269,31 @@
       "note": "Full passage requires Cut.",
       "requirementMode": "mandatory"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:ilex-forest:charcoal-maker",
+      "name": "Charcoal maker",
+      "location": "Return both Farfetch'd to charcoal maker",
+      "kind": "Gift / reward reference",
+      "role": "HM - Cut: Return both Farfetch'd to charcoal maker",
+      "itemIds": [
+        "cut"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Ilex_Forest&oldid=66174",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:ilex-forest:forest-tutor",
+      "name": "Forest tutor",
+      "location": "Forest tutor; free according to prose",
+      "kind": "Gift / reward reference",
+      "role": "TM - Headbutt: Forest tutor; free according to prose",
+      "itemIds": [
+        "headbutt"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Ilex_Forest&oldid=66174",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

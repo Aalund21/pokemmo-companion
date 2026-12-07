@@ -858,5 +858,45 @@
         "limit": "Sampled screen-relative landmarks; no button inputs, uninterrupted tile trajectory, global coordinates or guaranteed replay instructions inferred."
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:icirrus-city:center-npc",
+      "name": "Pokémon Center NPC",
+      "location": "Pokémon Center NPC",
+      "kind": "Gift / reward reference",
+      "role": "TM - Brick Break: Pokémon Center NPC",
+      "itemIds": [
+        "brick"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:icirrus-city:fan-club-chairman",
+      "name": "Fan Club chairman",
+      "location": "Fan Club chairman; show Pokémon gained 25–49 levels since met / Fan Club chairman; show Pokémon gained 50–98 levels since met / Fan Club chairman; show Pokémon gained 99 levels since met",
+      "kind": "Gift / reward reference",
+      "role": "Exp. Share: Fan Club chairman; show Pokémon gained 25–49 levels since met; Cleanse Tag: Fan Club chairman; show Pokémon gained 50–98 levels since met; King's Rock: Fan Club chairman; show Pokémon gained 99 levels since met",
+      "itemIds": [
+        "exp",
+        "cleanse",
+        "king"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:icirrus-city:rocket-house",
+      "name": "House gift (giver unspecified)",
+      "location": "Former Rocket member's house",
+      "kind": "Gift / reward reference",
+      "role": "RageCandyBar: Former Rocket member's house",
+      "itemIds": [
+        "rage"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Icirrus_City&oldid=65860",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -197,5 +197,103 @@
       "authority": "Community reference",
       "reviewed": "2026-12-06"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:goldenrod-city:cycle-owner",
+      "name": "Cycle shop owner",
+      "location": "Cycle shop owner",
+      "kind": "Gift / reward reference",
+      "role": "Bicycle: Cycle shop owner",
+      "itemIds": [
+        "bike"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:coin-npc",
+      "name": "House gift (giver unspecified)",
+      "location": "House north of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Coin Case: House north of Pokémon Center",
+      "itemIds": [
+        "coin"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:fashion-npc",
+      "name": "Underground gift (giver unspecified)",
+      "location": "SW underground entrance",
+      "kind": "Gift / reward reference",
+      "role": "Fashion Case: SW underground entrance",
+      "itemIds": [
+        "fashion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:gracidea-npc",
+      "name": "House gift (giver unspecified)",
+      "location": "House NE of gym; lead Shaymin",
+      "kind": "Gift / reward reference",
+      "role": "Gracidea: House NE of gym; lead Shaymin",
+      "itemIds": [
+        "gracidea"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:radio-quiz",
+      "name": "Radio Tower quiz",
+      "location": "Radio Tower quiz",
+      "kind": "Gift / reward reference",
+      "role": "Radio Card: Radio Tower quiz",
+      "itemIds": [
+        "radio"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:flower-shop",
+      "name": "Flower shop",
+      "location": "Flower shop by gym",
+      "kind": "Gift / reward reference",
+      "role": "SquirtBottle: Flower shop by gym",
+      "itemIds": [
+        "squirt"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:store-reward",
+      "name": "Department store reward (giver unspecified)",
+      "location": "Department store Sunday; high happiness",
+      "kind": "Gift / reward reference",
+      "role": "TM - Return: Department store Sunday; high happiness",
+      "itemIds": [
+        "return"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:goldenrod-city:bill",
+      "name": "Bill",
+      "location": "Bill's house west of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Eevee: Bill's house west of Pokémon Center",
+      "itemIds": [
+        "bill-eevee"
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Goldenrod_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

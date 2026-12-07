@@ -588,5 +588,43 @@
       "authority": "Historical community walkthrough",
       "reviewed": "2026-12-06"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:unova:chargestone-cave:juniper",
+      "name": "Professor Juniper",
+      "location": "Professor Juniper",
+      "kind": "Gift / reward reference",
+      "role": "Lucky Egg: Professor Juniper",
+      "itemIds": [
+        "lucky-egg"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:chargestone-cave:nugget-brothers",
+      "name": "Nugget Brothers",
+      "location": "Nugget Brothers",
+      "kind": "Gift / reward reference",
+      "role": "Nugget: Nugget Brothers",
+      "itemIds": [
+        "nugget"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:chargestone-cave:bronius",
+      "name": "Bronius",
+      "location": "Bronius after main story",
+      "kind": "Gift / reward reference",
+      "role": "TM - Rock Polish: Bronius after main story",
+      "itemIds": [
+        "rock-polish"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Chargestone_Cave&oldid=66142",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

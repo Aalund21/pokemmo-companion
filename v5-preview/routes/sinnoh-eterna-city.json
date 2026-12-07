@@ -145,5 +145,44 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:eterna-city:cycle-shop",
+      "name": "Cycle shop",
+      "location": "Cycle shop after owner rescue",
+      "kind": "Gift / reward reference",
+      "role": "Bicycle: Cycle shop after owner rescue",
+      "itemIds": [
+        "bike"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Eterna_City&oldid=66147",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:eterna-city:cynthia",
+      "name": "Cynthia",
+      "location": "Cynthia / Cynthia near cycle shop",
+      "kind": "Gift / reward reference",
+      "role": "HM - Cut: Cynthia; Togepi Egg: Cynthia near cycle shop",
+      "itemIds": [
+        "cut",
+        "togepi"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Eterna_City&oldid=66147",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:eterna-city:condo-resident",
+      "name": "Condominium resident",
+      "location": "Condominium resident",
+      "kind": "Gift / reward reference",
+      "role": "TM - Recycle: Condominium resident",
+      "itemIds": [
+        "recycle"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Eterna_City&oldid=66147",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -86,5 +86,32 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:cherrygrove-city:guide-gent",
+      "name": "Guide Gent",
+      "location": "Guide Gent after tour / Guide Gent near Route 30",
+      "kind": "Gift / reward reference",
+      "role": "Running Shoes: Guide Gent after tour; Map Card: Guide Gent near Route 30",
+      "itemIds": [
+        "shoes",
+        "map-card"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:cherrygrove-city:island-npc",
+      "name": "Island NPC",
+      "location": "Island NPC",
+      "kind": "Gift / reward reference",
+      "role": "Mystic Water: Island NPC",
+      "itemIds": [
+        "mystic"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

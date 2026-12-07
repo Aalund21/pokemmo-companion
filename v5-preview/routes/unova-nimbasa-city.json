@@ -192,5 +192,103 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:nimbasa-city:day-care-man",
+      "name": "Day-Care man",
+      "location": "Day-Care man after Plasma fight",
+      "kind": "Gift / reward reference",
+      "role": "Bicycle: Day-Care man after Plasma fight",
+      "itemIds": [
+        "bike"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:ace-trainer",
+      "name": "Ace Trainer",
+      "location": "Ace Trainer in NW residential building",
+      "kind": "Gift / reward reference",
+      "role": "HM - Strength: Ace Trainer in NW residential building",
+      "itemIds": [
+        "strength"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:socialite",
+      "name": "Socialite",
+      "location": "Socialite in same building; friendship check",
+      "kind": "Gift / reward reference",
+      "role": "Soothe Bell: Socialite in same building; friendship check",
+      "itemIds": [
+        "soothe"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:subway-trainer",
+      "name": "Trainer leaving subway",
+      "location": "Trainer leaving subway",
+      "kind": "Gift / reward reference",
+      "role": "Vs. Recorder: Trainer leaving subway",
+      "itemIds": [
+        "recorder"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:sun-stone-npc",
+      "name": "Building gift (giver unspecified)",
+      "location": "Building north of Pokémon Center",
+      "kind": "Gift / reward reference",
+      "role": "Sun Stone: Building north of Pokémon Center",
+      "itemIds": [
+        "sun"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:east-gate-npc",
+      "name": "East gate NPC",
+      "location": "East gate NPC",
+      "kind": "Gift / reward reference",
+      "role": "Macho Brace: East gate NPC",
+      "itemIds": [
+        "macho"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:musical-reward",
+      "name": "Musical theater gift (giver unspecified)",
+      "location": "Musical theater",
+      "kind": "Gift / reward reference",
+      "role": "Prop Case: Musical theater",
+      "itemIds": [
+        "prop"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:unova:nimbasa-city:theater-employee",
+      "name": "Theater employee",
+      "location": "Theater employee east of desk",
+      "kind": "Gift / reward reference",
+      "role": "TM - Echoed Voice: Theater employee east of desk",
+      "itemIds": [
+        "echo"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Nimbasa_City&oldid=65074",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

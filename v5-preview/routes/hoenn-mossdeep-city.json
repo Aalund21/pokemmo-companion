@@ -108,5 +108,67 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:mossdeep-city:steven-house",
+      "name": "Steven's house gift (giver unspecified)",
+      "location": "Steven's house after Elite Four",
+      "kind": "Gift / reward reference",
+      "role": "Beldum: Steven's house after Elite Four",
+      "itemIds": [
+        "beldum"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:steven",
+      "name": "Steven",
+      "location": "Steven after Space Center event",
+      "kind": "Gift / reward reference",
+      "role": "HM - Dive: Steven after Space Center event",
+      "itemIds": [
+        "dive"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:kings-rock-boy",
+      "name": "Boy by Steven's house",
+      "location": "Boy by Steven's house",
+      "kind": "Gift / reward reference",
+      "role": "King's Rock: Boy by Steven's house",
+      "itemIds": [
+        "king"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:fisher",
+      "name": "Fisher east of gym",
+      "location": "Fisher east of gym",
+      "kind": "Gift / reward reference",
+      "role": "Super Rod: Fisher east of gym",
+      "itemIds": [
+        "rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:mossdeep-city:black-belt",
+      "name": "Black Belt",
+      "location": "Black Belt on SW shore",
+      "kind": "Gift / reward reference",
+      "role": "TM - DynamicPunch: Black Belt on SW shore",
+      "itemIds": [
+        "punch"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
