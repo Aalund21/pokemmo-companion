@@ -1,14 +1,16 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
-const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
 const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
+const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
 (async()=>{
  let browser;
  try {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
-  browser=await chromium.launch();
-  for(const width of [320,390,1280]){
+  assert.ok(engine==='chromium'||engine==='webkit','Expected chromium or webkit');
+  browser=await (engine==='webkit'?webkit:chromium).launch();
+  for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
    await context.route('**/*',route=>{
     const url=route.request().url();
@@ -78,7 +80,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.equal(await list.count(),0);
    assert.match(await page.locator('#content').innerText(),/No Pokémon match|not listed/);
    await field('TypeFirst').selectOption('Poison');
-   await bull.click();
+   if(width<500)await bull.tap();else await bull.click();
    const pane=page.locator('[data-starter-species-summary]');
    assert.match(await pane.innerText(),/Shiny tier 0/);
    assert.match(await pane.innerText(),/1 in 30,000/);
@@ -171,7 +173,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    assert.equal(await list.count(),0);
    await egg.selectOption('Field');
    assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
-   await bull.click();
+   if(width<500)await bull.tap();else await bull.click();
    assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
    assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
    const areaPanel=pane.locator('[data-dex-encounter-locations]'),movesPanel=pane.locator('[data-dex-learnset]');
@@ -240,7 +242,7 @@ const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_grou
    await matchups.locator(':scope > summary').click();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
-   console.log('Tracker dex passed at '+width+' px');
+   console.log('Tracker dex '+engine+' passed at '+width+' px');
    await context.close();
   }
  }finally{await browser?.close();server.close();}
