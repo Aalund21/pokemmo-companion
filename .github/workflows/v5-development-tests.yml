@@ -28,6 +28,7 @@ on:
       - chatgpt/v5-beta-coverage-ci-20261206
       - chatgpt/v5-beta-held-item-locations-20261206
       - chatgpt/v5-beta-farming-methods-20261206
+      - chatgpt/v5-beta-farming-guide-references-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
