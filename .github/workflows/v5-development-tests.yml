@@ -58,6 +58,7 @@ on:
       - chatgpt/v5-sinnoh-rematches-batch1-20261206
       - chatgpt/v5-combined-catch-rate-cards-20261206
       - chatgpt/v5-combined-shiny-odds-journal-20261206
+      - chatgpt/v5-combined-reference-search-20261206
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
@@ -114,3 +115,15 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/hunt-journal-browser.cjs
+
+      - name: Run move-search browser regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/move-search-browser.cjs
+
+      - name: Run reference-finder browser regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/reference-finder-browser.cjs
