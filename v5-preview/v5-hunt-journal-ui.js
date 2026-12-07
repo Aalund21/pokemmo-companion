@@ -38,6 +38,8 @@ function panel(){
     main=card('Active hunt','<h3>'+esc(hunt.species+' · '+hunt.area)+'</h3><p class="muted">'
       +esc(journal.methods[hunt.method].label)+' · Started '+esc(entryDate(hunt.startedAt))+'</p>'+summary(hunt)
       +'<p class="muted">Log all Pokémon seen in a battle, not just the target. A log entry can record one observed shiny outcome. Logging a catch here does not change your Pokédex, owned Pokémon, or challenge progress.</p>'
+      +'<div class="flex vactions" aria-label="Quick count, no shiny outcome">'+[1,10].map(n=>buttonJ('quick-log','+'+n+' '+(egg?(n===1?'egg':'eggs'):(n===1?'battle':'battles')),n)).join('')+'</div>'
+      +'<p class="muted">Quick count adds encounters with no shiny outcome. Use the form below to record a shiny outcome.</p>'
       +formJ('log',grid(field('quantity',egg?'Eggs hatched':'Battles to add',1,'number','required min="1" max="100000" step="1"')
         +select('outcome','Shiny outcome',options,'none')),'Log encounters')
       +'<div class="flex vactions">'+(hunt.entries.length?buttonJ('undo','Undo last entry'):'')
@@ -50,7 +52,7 @@ function panel(){
   return heading+'<p id="hunt-journal-status" role="status" aria-live="polite" tabindex="-1" hidden></p>'+main
     +section('Hunt history','Finished and archived hunts.')+(history||card('No past hunts','<p>Finish or archive a hunt to see it here.</p>'));
 }
-function update(apply,message,{focusStatus=true}={}){
+function update(apply,message,{focusStatus=true,quickIndex=null}={}){
   const key=state.current;
   let status;
   try {
@@ -59,7 +61,10 @@ function update(apply,message,{focusStatus=true}={}){
     rerender();
     status=document.getElementById('hunt-journal-status');
     if(status){status.hidden=false;status.textContent=message;if(focusStatus)status.focus({preventScroll:true});}
-    if(!focusStatus)document.querySelector('[data-hj-form="log"] [type="submit"]')?.focus({preventScroll:true});
+    if(!focusStatus){
+      const selector=quickIndex===null?'[data-hj-form="log"] [type="submit"]':'[data-hj-action="quick-log"][data-hj-index="'+quickIndex+'"]';
+      document.querySelector(selector)?.focus({preventScroll:true});
+    }
   }catch(err){
     status=document.getElementById('hunt-journal-status');
     if(status){status.hidden=false;status.textContent='Not saved. '+err.message;status.focus({preventScroll:true});}
@@ -77,7 +82,11 @@ document.addEventListener('click',event=>{
   const control=event.target.closest('[data-hj-action]');
   if(!control)return;
   const action=control.dataset.hjAction;
-  if(action==='undo')update(journal.undo,'Last entry removed.');
+  if(action==='quick-log'){
+    const quantity=Number(control.dataset.hjIndex);
+    if(![1,10].includes(quantity))return;
+    update(j=>journal.log(j,{quantity,outcome:'none'},Date.now()),'Quick count logged.',{focusStatus:false,quickIndex:quantity});
+  }else if(action==='undo')update(journal.undo,'Last entry removed.');
   else if(action==='remove'){if(confirm('Delete this hunt and its entries from this browser?'))update(j=>journal.remove(j,Number(control.dataset.hjIndex)),'Hunt deleted.');}
   else if(action==='resume')update(j=>journal.resume(j,Number(control.dataset.hjIndex)),'Hunt resumed.');
   else if(action==='completed'||action==='archived')update(j=>journal.finish(j,action,Date.now()),action==='completed'?'Hunt finished.':'Unfinished hunt archived.');

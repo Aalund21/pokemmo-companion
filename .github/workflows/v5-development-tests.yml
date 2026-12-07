@@ -72,6 +72,7 @@ on:
       - chatgpt/v5-johto-e4-karen-lance-20261206
       - chatgpt/v5-hoenn-glacia-wallace-20261206
       - chatgpt/v5-hoenn-sidney-phoebe-20261206
+      - chatgpt/v5-hunt-journal-quick-count-20261207
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
