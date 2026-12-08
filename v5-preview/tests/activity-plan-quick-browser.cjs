@@ -56,6 +56,31 @@ const server=createServer();
   a.equal(await page.evaluate(()=>JSON.stringify(V().activity)),original.activity,'planning/export do not log completion or change cooldowns');
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.ok(dialogs.some(x=>x.includes('1 appointment blocks added')),JSON.stringify(dialogs));
+  await page.evaluate(()=>{V().drafts.activityPlanV5.reserveForecast=true;delete V().drafts.rotationV5;rerender()});
+  await quick.first().click();
+  const warning=content.locator('[data-activity-forecast-warning]');
+  await warning.waitFor();
+  a.match(await warning.innerText(),/Recorded reservations still count/);
+  a.equal(await content.getByText('Synthetic calendar appointment',{exact:true}).count(),1);
+  a.equal(await page.evaluate(()=>V().drafts.activityPlanV5.reserveForecast),true);
+
+  await page.evaluate(()=>{
+   const vec=(n=0)=>[n,0,0,0,0,0,0,0,0,0],drafts=V().drafts;
+   drafts.berryScheduleV5={week:Array(7).fill('00:00-24:00'),duration:10,buffer:0};
+   drafts.rotationV5={useAvailability:true,startAt:new Date(Date.now()+20*60000).toISOString(),horizonHours:24,plotCapacity:2,
+    stock:vec(2),prices:vec(10),tool:5,fee:0,
+    crops:[{name:'Synthetic forecast crop',plots:1,hours:4,start:0,recipe:vec(2),berryYield:4,extract:1,seedYield:vec(2),berryPrice:100,care:{water:'1-2',initial:true,maxGap:12,wilt:4}}]};
+   rerender();
+  });
+  await quick.first().click();
+  await warning.waitFor({state:'hidden'});
+  a.match(await content.innerText(),/Synthetic forecast crop \(forecast\)/);
+  a.match(await content.innerText(),/Synthetic calendar appointment/);
+  a.equal(await page.evaluate(()=>V().drafts.activityPlanV5.reserveForecast),true);
+  await page.evaluate(()=>{V().drafts.rotationV5.horizonHours=-1;rerender()});
+  await quick.first().click();
+  await warning.waitFor();
+  a.equal(await content.getByText('Synthetic calendar appointment',{exact:true}).count(),1);
   a.deepEqual(errors,[]);await page.close();console.log('Activity plan passed at '+width+'px');
  }}finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
