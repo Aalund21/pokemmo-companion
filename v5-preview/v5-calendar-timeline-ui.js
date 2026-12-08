@@ -60,15 +60,21 @@ function rangeText(e){
  return timeText(e.at)+(e.until>e.at?' to '+timeText(e.until):'');
 }
 function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
+const axisOffset=(p,x)=>p.mode==='week'?(100*x/p.width).toFixed(6)+'%':x.toFixed(2)+'px';
+function weekDay(at){
+ const d=new Date(at),date=C.civil(d),today=date===nowDay();
+ return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(today?' aria-current="date"':'')+'><span>'+esc(fmt(d,{weekday:'short'}))+'</span><b>'+esc(fmt(d,{day:'numeric'}))+'</b></button>';
+}
 function lanes(p,rows){
  const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
  return byKind.map(([k,list])=>{
-  const layout=C.place(p,list);
+  // Fitted week keeps the same time positions with a readable minimum event label.
+  const layout=C.place(p,list,p.mode==='week'?154:105,p.mode==='week'?0:4);
   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
    const {x,width,row,anchor,span}=e.position;
    const badge=e.kind==='roamer'?'Expected rotation':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
-   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+x.toFixed(2)+'px;width:'+width.toFixed(2)+'px;top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
-    (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+Math.max(0,Math.min(width-5,anchor-x)).toFixed(2)+'px"></i>':'')+
+   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+    (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
     '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
   }).join('')+'</div></section>';
  }).join('');
@@ -77,19 +83,19 @@ function render(){
  const u=prefs(),p=C.period(u.mode,u.day),owner=V(),rows=C.collect(p,events(p)).map((e,key)=>({...e,key}));
  const old=cache.get(owner),frame=state.current+'|'+p.mode+'|'+p.iso;
  const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
- const origin=C.position(p,+C.read(u.day)),offset=old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
+ const origin=C.position(p,+C.read(u.day)),week=p.mode==='week',offset=week?0:old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
  cache.set(owner,{frame,scroll:offset,rows});
  queueMicrotask(()=>{const scroller=document.querySelector('[data-cal-scroll]');if(sub==='Calendar'&&scroller?.dataset.calScroll===frame)scroller.scrollLeft=offset});
- const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+C.position(p,t).toFixed(2)+'px">'+(p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
- return '<section class="card calendar-timeline" aria-label="Calendar"><div class="calendar-toolbar"><h2>Calendar</h2>'+
+ const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+axisOffset(p,C.position(p,t))+'">'+(week?weekDay(t):p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
+ return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2>Calendar</h2>'+
   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
   nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</div></div>'+
-  '<small class="calendar-tip">Local time · swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view')+'.</small>'+
-  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" tabindex="0" aria-label="Scrollable calendar timeline"><div class="calendar-axis" style="width:'+p.width+'px">'+
+  '<small class="calendar-tip">Local time · '+(week?'tap a date for its day view':'swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view'))+'.</small>'+
+  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
    '<div class="calendar-ticks">'+ticks+'</div>'+
-   (nowMark!==null?'<span class="calendar-now" style="left:'+nowMark.toFixed(2)+'px" aria-hidden="true"></span>':'')+
+   (nowMark!==null?'<span class="calendar-now" style="left:'+axisOffset(p,nowMark)+'" aria-hidden="true"></span>':'')+
    (lanes(p,rows)||'<p class="calendar-no-items">No dated events in this period.</p>')+
   '</div></div></section>';
 }
@@ -99,6 +105,16 @@ function dialog(trigger,title,body){
  if(modal?.open)modal.close();
  const el=document.createElement('dialog');modal=el;el.className='calendar-timeline-dialog';el.setAttribute('aria-labelledby','calendar-dialog-title');
  el.innerHTML='<header><h3 id="calendar-dialog-title">'+esc(title)+'</h3><button type="button" data-cal-close autofocus>Close</button></header>'+body;
+ // Dismiss on a tap that starts and ends on the backdrop, not on a drag from the dialog.
+ const outside=e=>{
+  if(e.target!==el)return false;
+  const r=el.getBoundingClientRect();
+  return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+ };
+ let backdropPressed=false;
+ el.addEventListener('pointerdown',e=>{backdropPressed=outside(e)});
+ el.addEventListener('pointercancel',()=>{backdropPressed=false});
+ el.addEventListener('click',e=>{if(backdropPressed&&outside(e))el.close();backdropPressed=false;});
  el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true})},{once:true});
  document.body.append(el);el.showModal();return el;
 }
@@ -180,6 +196,11 @@ const style=document.createElement('style');style.textContent=`
 .calendar-toolbar button,.calendar-tick button{min-height:34px;padding:3px 7px;font-size:.8rem}.calendar-views button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}.calendar-navigation strong{font-size:.86rem;margin-inline:2px}.calendar-tip{display:block;margin:5px 0;color:var(--muted)}
 .calendar-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input);scrollbar-color:var(--muted) var(--input)}.calendar-axis{position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
 .calendar-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--border);pointer-events:none;min-width:0}.calendar-tick>button,.calendar-tick>span{white-space:nowrap;display:inline-flex;align-items:center;min-height:34px;border:0;border-radius:0;padding:0 4px;color:var(--text);background:transparent;pointer-events:auto;font-size:.74rem}
+[data-calendar-view="week"] .calendar-scroll{overflow-x:clip}
+[data-calendar-view="week"] .calendar-tick{width:calc(100% / 7)}
+[data-calendar-view="week"] .calendar-tick button{display:grid;place-content:center;gap:0;width:100%;min-width:0;padding:2px 0;font-size:clamp(.64rem,2.55vw,.78rem);line-height:1.15;touch-action:manipulation;text-align:center}
+[data-calendar-view="week"] .calendar-tick button[aria-current="date"]{color:var(--accent);background:var(--panel)}
+[data-calendar-view="week"] .calendar-block-label{position:static}
 .calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{position:sticky;left:4px;display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
 .calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
 .calendar-block-label{position:sticky;left:5px;display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
