@@ -85,7 +85,7 @@ function encounterAccess(r,area){
  const routes=connections.length?'<details class="discord-access"><summary>Area approaches ('+connections.length+')</summary>'+connections.map(x=>'<small>'+esc(x.name+(x.direction?' · '+x.direction:''))+(x.requires?.length?' · '+esc(x.requires.join(', ')):'')+(x.note?' · '+esc(x.note):'')+'</small>').join('')+'<small>Source-listed connections only; actual access and encounter tile are unverified.</small>'+sourceLink+'</details>':sourceLink;
  return '<small data-discord-hm>Reported HMs: '+esc(hm)+'</small>'+routes;
 }
-function row(r,featured=false){
+function row(r,featured=false,embedded=false){
  const ref=V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names,r.kind==='alpha'?'alpha':'normal');
  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(ref,88,{captions:false}):'';
  const area=exactArea(r),state=reportState(r,completed(),featured?isCurrent(r):fresh(r.kind),Date.now()),done=state.completion==='done',active=state.timing==='window';
@@ -94,12 +94,12 @@ function row(r,featured=false){
  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
  const gallery=V5ArtworkSources.gallery(r.species),hunt=area&&typeof globalThis.v5OpenHuntingTask==='function'&&ref?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Hunting</button>':'';
  const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':'',r.notes,r.shinyTier!==''&&r.shinyTier!=null?'Shiny tier: '+r.shinyTier:''].filter(Boolean);
- const mapButton=area?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
+ const mapButton=area&&!embedded?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
  const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
  const location='<aside class="discord-spot-preview" data-discord-spot="area-only"><b>Reported location</b><span>'+esc(r.area)+'</span>'+
   '<small>Exact spot not verified</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+
   encounterAccess(r,area)+'<div class="discord-spot-actions">'+mapButton+reportedImage+'</div>'+(area?'<button type="button" data-discord-local-preview="'+esc(area.id)+'" aria-expanded="false">Preview local map</button><div class="discord-local-map" hidden aria-live="polite"></div>':'')+'</aside>';
- const fullDetails='<details class="discord-report-details"><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+
+ const fullDetails='<details class="discord-report-details"'+(embedded?' open':'')+'><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+
   detail.map(x=>'<small>'+esc(x)+'</small>').join('')+
   (r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+window+
   ((r.hasRouteIllustration||r.hasReportMedia)?'<small>The original may include provider artwork. It is not copied or treated as verified tile data.</small>':'')+
@@ -108,9 +108,9 @@ function row(r,featured=false){
  return '<article class="discord-encounter" data-discord-report="'+esc(r.id)+'"><div class="discord-encounter-main"><div class="discord-encounter-summary">'+
   '<div class="discord-encounter-art">'+art+'<div><b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(featured?'<small>Reported '+esc(timeText(r.observedAt))+'</small>':'')+
   (done?'<span class="discord-completed" role="status">✓ Completed</span>':'<small>'+esc(stateLabel)+'</small>')+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+
-  (active&&!done?clockMarkup(r.expiresAt):'')+'</div></div></div>'+location+'</div><div class="discord-card-actions">'+hunt+
+  (active&&!done?clockMarkup(r.expiresAt):'')+'</div></div></div>'+location+'</div>'+(embedded?'':'<div class="discord-card-actions">'+hunt+
   (area?'<button type="button" data-discord-travel="'+esc(r.id)+'">'+(r.kind==='swarm'?'Navigate to area':'Navigate')+'</button>':'')+
-  '<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div>'+fullDetails+'</article>';
+  '<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div>')+fullDetails+'</article>';
 }
 function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(isCurrent(r)&&r.expiresAt>Date.now()?'Current report; expiry estimated':'Last reported · current rotation unverified')+'</small>'+r.sections.filter(s=>sub!=='Overview'||s.name!=='Legendary Roamers').map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(isCurrent(r)&&r.expiresAt>Date.now()?'<small>Reported next feed rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
 function paintSignature(){return JSON.stringify([kinds.map(([kind])=>status(kind)),(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
@@ -154,11 +154,11 @@ window.v5CalendarCommunityWindows=()=>{
  queueRefresh();lastPaint=paintSignature();
  const now=Date.now();
  return opt()?(snapshot?.reports||[]).filter(r=>['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now).map(r=>({
-  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,region:r.region,area:r.area,
-  community:true,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon',
-  ...(typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?{links:[[r.messageUrl,'Original report']]}:{})
+  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,
+  community:true,report:r,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon'
  })):[];
 };
+window.v5CalendarCommunityReportMarkup=r=>r.kind==='pheno'?phenoRow(r):row(r,true,true);
 function panel(){
  queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[],recent=latest();
