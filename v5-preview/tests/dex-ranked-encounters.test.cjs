@@ -356,12 +356,12 @@ test('Lake of Rage and Ice Path keep method-specific source-backed windows',()=>
 
 test("Dragon's Den preserves matched fishing and Surf windows separately",()=>{
  for(const [id,count,single,multi,method] of [[147,10,35,1,'Super Rod'],[116,11,30,4,'Surf'],[148,2,10,null,'Super Rod'],[117,2,10,null,'Super Rod']]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Johto'&&r.location_name==="Dragon's Den"),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.area,"Dragon's Den");a.equal(choice.single.region,'Johto');a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);
   a.ok(rows.every(r=>r.condition_subarea==='B1F'&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
- const dratini=D.resultEncounterAreas(D.displayEncounterRows({id:147}));a.equal(dratini.single.rate.season,'Summer');a.equal(dratini.multi.rate.season,'Spring / Summer / Autumn');a.equal(dratini.multi.rate.method,'Surf horde');
+ const dratini=D.resultEncounterAreas(D.displayEncounterRows({id:147}).filter(r=>r.region_name==='Johto'&&r.location_name==="Dragon's Den"));a.equal(dratini.single.rate.season,'Summer');a.equal(dratini.multi.rate.season,'Spring / Summer / Autumn');a.equal(dratini.multi.rate.method,'Surf horde');
  a.equal(D.encounterWindow(dratini.multi.record,{season:'winter',time:'day'}).status,'mismatch');
 });
 
@@ -503,7 +503,7 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  });
 
  test('Mt. Coronet 2F and 3F match published cave windows while keeping night-only rates unknown by day',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet');
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet'&&['2F','3F'].includes(r.condition_subarea));
  for(const [id,count,single,multi] of [[437,7,25,5],[42,8,20,2.5],[67,4,15,2.5],[75,3,15,2.5],[308,3,20,2.5],[35,2,10,null],[215,2,5,null],[299,2,5,null],[358,2,5,null],[436,2,5,null]]){
   const rows=rowsFor(id),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));a.deepEqual([...new Set(rows.map(r=>r.condition_subarea))],['2F','3F']);if(multi!==null){a.deepEqual(choice.multi.hordes,[5]);a.equal(choice.multi.rate.method,'Cave horde');}
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -522,4 +522,16 @@ test('New regional samples coexist with earlier Kanto records and participate in
  const best=D.resultEncounterAreas(psyduck);a.equal(best.single.region,'Sinnoh');a.equal(best.single.area,'Ravaged Path');a.equal(best.single.rate.percent,65);a.equal(best.multi.rate.percent,100);a.equal(best.multi.rate.method,'Sweet Scent horde');a.deepEqual(best.multi.hordes,[3]);
  const kanto=D.resultEncounterAreas(psyduck.filter(r=>r.region_name==='Kanto'));a.equal(kanto.single.area,'Seafoam Islands');a.equal(kanto.single.rate.percent,15);a.equal(kanto.multi.rate.percent,2.5);a.deepEqual(kanto.multi.hordes,[5]);
  const imported=[{region_name:'Hoenn',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
+});
+
+test('Mt. Coronet 4F north and south preserve distinct cave, fishing, Surf and Rock Smash records',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet'&&['4F North','4F South'].includes(r.condition_subarea));
+ const counts=[[35,2],[42,11],[67,5],[75,7],[215,2],[299,3],[308,4],[358,3],[437,4],[41,1],[129,2],[130,1],[147,2],[148,1],[339,1],[340,2],[476,1]];let all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows);}
+ a.equal(all.filter(r=>r.condition_subarea==='4F North').length,18);a.equal(all.filter(r=>r.condition_subarea==='4F South').length,34);
+ const has=(id,floor,season,rate,horde,method)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.season===season&&r.rarity_day===rate&&r.is_horde_5x===horde&&r.type===method);
+ a.ok(has(42,'4F North','Autumn','5%',true,'Cave horde'));a.ok(has(42,'4F South','All year','5%',true,'Surf horde'));a.ok(has(75,'4F South','All year','75%',false,'Rock Smash'));a.ok(has(476,'4F South','All year','5%',false,'Rock Smash'));a.ok(has(147,'4F South','Winter','10%',false,'Super Rod'));a.ok(has(129,'4F South','All year','100%',false,'Old Rod'));
+ a.ok(rowsFor(35).every(r=>r.rarity_day===null&&r.rarity_morning===null&&r.rarity_night==='10%'));a.ok(rowsFor(215).every(r=>r.rarity_day===null&&r.rarity_morning===null&&r.rarity_night==='5%'));
+ const zubat=D.resultEncounterAreas(rowsFor(41));a.equal(zubat.single.rate.percent,85);a.equal(zubat.single.rate.method,'Surf');a.equal(zubat.multi,null);
+ a.ok(D.displayEncounterRows({id:147}).some(r=>r.location_name==="Dragon's Den"));a.ok(D.displayEncounterRows({id:42}).some(r=>r.condition_subarea==='2F'&&r.location_name==='Mt. Coronet'));
 });
