@@ -14,3 +14,5 @@ test('every listed bundled move spelling is labeled or explicitly unresolved',()
  a.deepEqual(unknown,["Burning Wind","Fusion Fire","Hidden Power","Purification","Sacred Fire☆","Snowscape"]);a.ok(names.size>=273);});
 
 test('expanded trainer move reference keeps imported overrides and special boss spellings separate',()=>{const m=R.trainerMoveIndex();for(const [name,type,category] of [['Acid Spray','Poison','Special'],['Spore','Grass','Status'],['Dive','Water','Physical'],['Defog','Flying','Status'],['Feint','Normal','Physical'],['Softboiled','Normal','Status'],['Stored Power','Psychic','Special']]){const x=m(name);a.equal(x.type,type);a.equal(x.category,category);a.ok(x.color);a.equal(x.source,'https://mmobreeder.com/moves');}a.equal(R.trainerMoveIndex([{name:'Dive',type:'Water',skill_damage_type:'Special'}])('Dive').category,'Special');a.equal(m('Sacred Fire☆').type,null);});
+
+test('Striaton historical Grass status moves have sourced labels',()=>{const m=R.trainerMoveIndex();for(const name of ['Aromatherapy','Ingrain']){const x=m(name);a.equal(x.type,'Grass');a.equal(x.category,'Status');a.equal(x.source,'https://mmobreeder.com/moves');a.ok(x.color);}});
