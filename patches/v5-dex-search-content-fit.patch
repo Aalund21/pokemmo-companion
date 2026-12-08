@@ -1,0 +1,130 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index a346ad9..669cd5f 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -171,5 +171,12 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-card.dex-result-rich{grid-template-rows:88px 33px 22px;gap:4px 5px;align-items:center}
+-.dex-result-rich .dex-result-side{max-height:88px;overflow:hidden}
+-.dex-result-rich :is(.dex-result-eggs,.dex-result-heading strong){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+-.dex-result-rich .dex-result-eggs [data-dex-egg-art]{margin:auto}
++.dex-result-rich .dex-result-side{height:88px;grid-template-rows:24px 30px 32px;align-items:center;align-content:start;row-gap:1px}
++.dex-result-side .dex-result-ratios{align-content:center;line-height:1.08;font-size:clamp(.56rem,2.72vw,.68rem)}
++.dex-result-side .dex-result-ratios .v5-gender-icon{width:.95em;height:.95em}
++.dex-result-side .dex-result-art{grid-row:2;height:30px;max-width:100%}
++.dex-result-side .dex-result-art :is([data-official-art],.tracker-dex-icon,img,canvas){max-width:100%;max-height:30px;object-fit:contain}
++.dex-result-side .dex-result-eggs{grid-row:3;display:grid;gap:0;justify-items:center;max-width:100%;line-height:1}
++.dex-result-side .dex-result-eggs [data-dex-egg-art]{height:13px;width:14px}
++.dex-result-side .dex-result-eggs [data-dex-egg-art] img{height:17px;width:17px;top:43%}
++.dex-result-egg-group{font-size:clamp(.47rem,2vw,.58rem);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
++.dex-result-rich .dex-result-heading>span:first-child>strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .dex-result-rich .dex-result-types{flex-wrap:nowrap;overflow:hidden}
+@@ -177,8 +184,11 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-rich .dex-result-heading{overflow:hidden;align-self:stretch}
+-.dex-result-rich .dex-match-line{line-height:1.2;min-height:13px}
+-.dex-result-rich .dex-match-labels{overflow:hidden;max-height:13px}
+-.dex-result-rich .dex-match-labels .dex-match-units,.dex-result-rich .dex-match-unit{flex-wrap:nowrap}
+-.dex-result-rich .dex-match-labels .dex-match-unit{flex:none}
++.dex-result-rich .dex-matchups-mini{gap:0}
++.dex-result-rich .dex-match-line{line-height:1.15;min-height:12px;grid-template-columns:3.75em minmax(0,1fr);column-gap:2px}
++.dex-result-rich .dex-match-labels{height:22px;overflow:hidden}
++.dex-result-rich .dex-match-line:last-child .dex-match-labels{height:12px}
++.dex-result-rich .dex-match-labels .dex-match-units{flex-wrap:wrap;align-content:flex-start;gap:1px 2px}
++.dex-result-rich .dex-match-labels .dex-match-unit{display:contents}
+ .dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
+-.dex-result-rich .dex-match-labels[data-dex-type-label-mode="compact"]{mask-image:linear-gradient(to right,#000 92%,transparent)}
++.dex-result-rich .dex-match-labels .dex-match-units:first-child .tag{font-size:clamp(.48rem,2.25vw,.58rem);padding-inline:1px}
++.dex-match-more{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:.56rem}
+ .dex-detail-evolution .dex-result-pair{white-space:normal;flex-wrap:wrap}
+@@ -188,3 +198,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-rich>.dex-result-training,.dex-result-rich>.dex-progress-flags{grid-column:1/-1;min-width:0}
+-.dex-result-training .dex-result-pair{display:flex;white-space:nowrap;overflow:hidden;overflow-wrap:normal;gap:0 3px}
++.dex-result-training{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);grid-auto-rows:15px;align-content:center;align-items:baseline}.dex-result-training .dex-result-pair{display:flex;white-space:nowrap;overflow:hidden;overflow-wrap:normal;gap:0 3px;font-size:clamp(.58rem,2.7vw,.71rem)}
+ .dex-result-training .dex-result-pair>b{flex:none;margin:0}
+diff --git a/v5-preview/tests/dex-compact-filters-browser.cjs b/v5-preview/tests/dex-compact-filters-browser.cjs
+index 1e4fc50..503c8b6 100644
+--- a/v5-preview/tests/dex-compact-filters-browser.cjs
++++ b/v5-preview/tests/dex-compact-filters-browser.cjs
+@@ -5,3 +5,3 @@ const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await engine.launch();
+- try{for(const width of [320,390,1280]){
++ try{for(const width of [320,390,430,1280]){
+   const page=await b.newPage({viewport:{width,height:840},deviceScaleFactor:2,isMobile:width<500,hasTouch:width<500});
+@@ -19,2 +19,12 @@ const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'
+   assert.ok(all.every(x=>x[1]&&x[2]&&x[3]),JSON.stringify(all.slice(0,2)));
++  const over=await rows.evaluateAll(xs=>xs.flatMap(el=>{
++   const side=el.querySelector('.dex-result-side').getBoundingClientRect(),header=el.querySelector('.dex-result-heading').getBoundingClientRect();
++   const outside=(x,b)=>{const r=x.getBoundingClientRect();return r.top<b.top-1||r.bottom>b.bottom+1||r.right>b.right+1};
++   const cuts=[...el.querySelectorAll('.dex-result-ratios>span,.dex-result-egg-group,.dex-match-line')].filter(x=>outside(x,x.closest('.dex-result-side')?side:header));
++   return cuts.length?[{id:el.dataset.starterSelect,cut:cuts.map(x=>x.className||x.textContent)}]:[];
++  }));
++  assert.deepEqual(over,[],'first page labels must stay inside their reserved rows even without pictures');
++  const venusaur=rows.locator('[data-dex-result-ev]').nth(2).locator('.dex-result-value');
++  assert.match(await venusaur.innerText(),/SpA \+2 · SpD \+1/);
++  assert.equal(await venusaur.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'both Venusaur EV values stay visible');
+   await input.fill('Bulba');assert.deepEqual(await rows.evaluateAll(xs=>xs.map(el=>el.dataset.starterSelect)),['1']);
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 49d8c5a..68a70bf 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -61,3 +61,3 @@ async function checkGenderAlignment(icons){
+    assert.equal(await eggSprite.getAttribute('src'),'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/0.png');
+-   assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
++   assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster\s*\/\s*Grass/);
+    assert.match(await bull.locator('[data-dex-result-eggs]').getAttribute('title'),/National reference/);
+@@ -176,3 +176,4 @@ async function checkGenderAlignment(icons){
+      const chosen=row.children[mode==='full'?1:mode==='readable'?2:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
+-     return active.top>=box.top-1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title;
++     return active.top>=box.top-1&&active.bottom<=box.bottom+1&&chosen.scrollWidth<=chosen.clientWidth+1&&
++      getComputedStyle(row).maskImage==='none'&&!!row.closest('.dex-match-line').title;
+     });
+@@ -184,3 +185,4 @@ async function checkGenderAlignment(icons){
+    assert.deepEqual(labelFit.before,labelFit.baseline,'readable badges preserve card size and stat placement');
+-   assert.equal(labelFit.noClipping,true);
++   assert.equal(labelFit.noClipping,true,JSON.stringify(labelFit));
++   assert.ok(labelFit.labels.some(t=>t==='Grs'||t==='Grass'),JSON.stringify(labelFit));
+    if(width===1280)assert.ok(labelFit.labels.includes('Fire')&&labelFit.labels.includes('Water'),JSON.stringify(labelFit));
+@@ -189,4 +191,10 @@ async function checkGenderAlignment(icons){
+    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
+-   assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
++   assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster\s*\/\s*Grass/);
+    assert.equal(await result.locator('[data-dex-result-eggs] [data-dex-egg-art] img').count(),1);
++   assert.equal(await result.evaluate(el=>{
++    const side=el.querySelector('.dex-result-side').getBoundingClientRect();
++    return [...el.querySelectorAll('.dex-result-ratios span,.dex-result-art img,.dex-result-egg-group')].every(x=>{
++     const r=x.getBoundingClientRect();return r.top>=side.top-.5&&r.bottom<=side.bottom+.5&&r.left>=side.left-.5&&r.right<=side.right+.5;
++    });
++   }),true,'both gender percentages, art and complete egg-group label fit the fixed card');
+    assert.deepEqual(await result.locator('[data-dex-result-stats] b').allTextContents(),['45','49','49','65','65','45']);
+@@ -243,3 +251,3 @@ async function checkGenderAlignment(icons){
+    assert.equal(await bull.locator('[data-dex-egg-art]').count(),0);
+-   assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
++   assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster\s*\/\s*Grass/);
+    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index e468164..a0ce8ed 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -211,7 +211,13 @@ function speciesMatchups(types,imported,compact=false){
+  ].map(([short,label,mults])=>{
+-  const content=(abbreviate,visualOnly=false)=>mults.map(mult=>{
+-   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
+-   const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
+-   return '<span class="dex-match-unit"'+(visualOnly?'':' data-dex-damage-multiplier="'+mult+'"')+'><strong>'+unit+'</strong>'+speciesTypeChips(row.types,abbreviate)+'</span>';
+-  }).join('');
++  const total=mults.reduce((sum,mult)=>sum+(groups.find(g=>g.mult===mult)?.types.length||0),0);
++  const content=(abbreviate,visualOnly=false)=>{
++   let room=compact?4:Infinity;
++   const rendered=mults.map(mult=>{
++    const row=groups.find(g=>g.mult===mult),types=row?.types.slice(0,room)||[];
++    room-=types.length;if(!types.length)return '';
++    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
++    return '<span class="dex-match-unit"'+(visualOnly?'':' data-dex-damage-multiplier="'+mult+'"')+'><strong>'+unit+'</strong>'+speciesTypeChips(types,abbreviate)+'</span>';
++   }).join('');
++   return rendered+(compact&&total>4?'<span class="dex-match-more" aria-label="'+(total-4)+' more types in details">+'+(total-4)+'</span>':'');
++  };
+   const base=content(compact),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
+@@ -534,3 +540,3 @@ function resultPreview(x){
+  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
+-  '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+(meta.refGroups?'National reference':'PokeMMO import')+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
++  '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+(meta.refGroups?'National reference':'PokeMMO import')+'">'+(groups.length?dexEgg()+groups.map((g,i)=>'<span class="dex-result-egg-group" title="'+esc(g)+'">'+esc(g)+(i<groups.length-1?' /':'')+'</span>').join(''):'—')+'</span></span>'+
+   '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
