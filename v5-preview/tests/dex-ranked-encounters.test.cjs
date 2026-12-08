@@ -1358,3 +1358,36 @@ test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=
  for(const id of [22,49,119,193,472,587,589,581])a.equal(rowsFor(id).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:550,locations:imported}),imported);
 });
+
+test('Consolidated ten-area Unova batch preserves numeric method, season and time pools',()=>{
+ const manifest=[["Route 13",10,[["Rock Smash",1,100,0,false],["Super Rod",9,100,0,false]]],["Route 14",11,[["Rock Smash",1,100,0,false],["Super Rod",4,100,0,false],["Surf",2,95,0,false],["Surf horde",4,5,5,false]]],["Route 15",2,[["Rock Smash",2,100,0,false]]],["Route 16",38,[["Tall Grass",12,95,0,false],["Shaking Grass",12,95,0,false],["Tall Grass horde",7,5,3,false],["Shaking Grass horde",7,5,5,false]]],["Route 17",8,[["Surf",3,95,0,false],["Surf horde",3,5,5,false],["Super Rod",2,100,0,false]]],["Route 18",17,[["Rock Smash",2,100,0,false],["Surf",3,95,0,false],["Surf horde",1,5,5,false],["Super Rod",11,100,0,false]]],["Striaton City",11,[["Surf",4,95,0,false],["Surf horde",3,5,5,false],["Super Rod",4,100,0,false]]],["Driftveil City",11,[["Surf",1,95,0,false],["Surf horde",1,5,5,false],["Super Rod",9,100,0,false]]],["Cold Storage",30,[["Tall Grass",10,95,0,false],["Shaking Grass",10,95,0,false],["Tall Grass horde",4,5,5,false],["Shaking Grass horde",6,5,5,false]]],["Icirrus City",24,[["Tall Grass",11,95,0,true],["Tall Grass horde",6,5,5,true],["Surf",3,95,0,false],["Surf horde",2,5,5,false],["Super Rod",2,100,0,false]]]];
+ const areas=new Map(manifest.map(([area])=>[area,[]]));
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
+ let total=0;
+ for(const [area,count,methods] of manifest){
+  const all=areas.get(area);a.equal(all.length,count,area);total+=all.length;
+  a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,count,area);
+  for(const [method,num,pool,h,noWinter] of methods){
+   const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,num,area+' '+method);
+   a.ok(rows.every(([,r])=>r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,noWinter&&season==='Winter'?0:pool,area+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.equal(total,162);
+ const has=(id,area,method,season,lo,hi,rates)=>areas.get(area).some(([i,r])=>i===id&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(558,'Route 13','Rock Smash','All year',56,58,['100%','100%','100%']));
+ a.ok(has(419,'Route 14','Surf','All year',51,53,['65%','65%','75%']));
+ a.ok(has(526,'Route 15','Rock Smash','All year',54,56,['20%','20%','20%']));
+ a.ok(has(568,'Route 16','Tall Grass horde','Winter',20,21,['3%','3%','2%']));
+ a.ok(has(198,'Route 16','Shaking Grass horde','Autumn',22,23,[null,null,'1%']));
+ a.ok(has(363,'Route 17','Surf','Winter',31,33,['20%','20%','20%']));
+ a.ok(has(222,'Route 18','Super Rod','Summer',30,40,['15%','15%',null]));
+ a.ok(has(550,'Striaton City','Surf horde','Spring / Autumn / Winter',29,30,['5%','5%','5%']));
+ a.ok(has(592,'Driftveil City','Surf','All year',31,33,['95%','95%','95%']));
+ a.ok(has(582,'Cold Storage','Shaking Grass horde','Winter',25,26,['5%','5%','5%']));
+ a.ok(has(618,'Icirrus City','Surf','Winter',32,34,['65%','65%','65%']));
+ a.ok(has(536,'Icirrus City','Tall Grass','Spring',32,34,['25%','25%','40%']));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:592,locations:imported}),imported);
+});
