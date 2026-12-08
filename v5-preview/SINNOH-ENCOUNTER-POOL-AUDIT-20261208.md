@@ -16,3 +16,7 @@ No game access or private exports used. No live beta deployment.
 ## Great Marsh, Zones 1 and 2
 
 Both [PikaMMO](https://pikammo.fr/Pokemmo/en/locations/great-marsh) and [MMOBreeder](https://mmobreeder.com/locations/sinnoh-great-marsh) agree on the 42 fixed numeric windows in each of Zones 1 and 2 (24 Inside, eight Surf and ten rod windows). The fixed Inside pool sums to 80% for every season/time; the Surf and each rod pool sum to 100%. Preserve rates, separate zone identity, and unknown daily and lure allocations. PikaMMO's unquantified Carnivine, Croagunk and Skorupi rows with placeholder level 127 are not numeric encounter windows. Yanmega and Sharpedo lure rates are also unresolved. Zones 3–6 require their own comparisons; this is partial Great Marsh coverage, not a complete Safari or daily-rotation model.
+
+## Great Marsh, Zones 3–6
+
+Both location references agree on 143 additional fixed numeric windows: 42 each in Zones 3 and 4, 22 in Zone 5, and 37 in Zone 6. All six zones now have fixed numeric records (227 total). Zones 3–6 retain separate identifiers, 80% fixed ground encounter pools, and 100% Surf and rod pools where listed. Zone 5 has only ground records in both sources. Zone 6 Super Rod rates are all-year rather than seasonal. Rotating allocations and lure rates remain unquantified; no unsupported numeric rates are added. These are fixed-pool records, not a complete Safari catch/flee or rotation model.
