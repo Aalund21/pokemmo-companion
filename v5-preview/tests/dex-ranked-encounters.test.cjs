@@ -172,3 +172,16 @@ test('Mistralton Cave card samples keep floor-specific ordinary and five-member 
  const woobat=D.resultEncounterAreas(D.displayEncounterRows({id:527}));a.equal(woobat.single.rate.time,'night');
  const aron=D.resultEncounterAreas(D.displayEncounterRows({id:304}));a.equal(aron.multi.rate.season,'Autumn');
 });
+
+test('Route 6 samples retain five-member hordes, grass and fishing method distinctions',()=>{
+ const expected=[[585,30,5,2],[588,25,2.5,2],[590,20,3,2],[616,15,2.5,2],[541,15,5,3],[520,15,null,1],[582,15,null,1],[191,10,null,1],[77,5,null,1],[60,50,null,1],[61,20,null,1]];
+ for(const [id,single,multi,count] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Route 6');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:60})).single.rate.method,'Super Rod');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:585})).multi.rate.method,'Shaking Grass horde');
+ a.equal(D.displayEncounterRows({id:520})[0].rarity_night,null);
+});

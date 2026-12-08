@@ -51,7 +51,20 @@ const pinwheel=['https://pikammo.fr/Pokemmo/en/locations/pinwheel-forest','https
 const desert=['https://pikammo.fr/Pokemmo/en/locations/desert-resort','https://mmobreeder.com/locations/unova-desert-resort'];
 const chargestone=['https://pikammo.fr/Pokemmo/en/locations/chargestone-cave','https://mmobreeder.com/locations/unova-chargestone-cave'];
 const mistralton=['https://www.pikammo.fr/Pokemmo/en/locations/mistralton-cave','https://mmobreeder.com/locations/unova-mistralton-cave'];
+const unova6=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-6','https://mmobreeder.com/locations/unova-route-6'];
 const samples=Object.freeze({
+ // Selected paired Route 6 source windows, 2026-12-08; not complete pools or independent in-game confirmation.
+ 585:Object.freeze([sample('Route 6','All year',24,26,["20%","20%","30%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','All year',25,26,["5%","5%","5%"],5,unova6,'Unova','Shaking Grass horde')]),
+ 588:Object.freeze([sample('Route 6','Autumn',24,25,["25%","25%","20%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','Summer',22,23,["2.5%","2.5%","2.5%"],5,unova6,'Unova','Tall Grass horde')]),
+ 590:Object.freeze([sample('Route 6','Spring',24,25,["15%","15%","20%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','Autumn',22,23,["2%","2%","3%"],5,unova6,'Unova','Tall Grass horde')]),
+ 616:Object.freeze([sample('Route 6','Summer',24,25,["15%","15%","15%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','Summer',22,23,["2.5%","2.5%","2.5%"],5,unova6,'Unova','Tall Grass horde')]),
+ 541:Object.freeze([sample('Route 6','Summer',24,26,["15%","15%","5%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','Spring',22,23,["5%","5%","5%"],5,unova6,'Unova','Tall Grass horde'),sample('Route 6','Autumn',22,23,["3%","3%","2%"],5,unova6,'Unova','Tall Grass horde')]),
+ 520:Object.freeze([sample('Route 6','Autumn',24,26,["15%","15%",null],0,unova6,'Unova','Tall Grass')]),
+ 582:Object.freeze([sample('Route 6','Winter',24,26,["15%","15%","15%"],0,unova6,'Unova','Tall Grass')]),
+ 191:Object.freeze([sample('Route 6','Spring',24,25,["10%","10%",null],0,unova6,'Unova','Tall Grass')]),
+ 77:Object.freeze([sample('Route 6','Summer',24,25,["5%","5%","5%"],0,unova6,'Unova','Tall Grass')]),
+ 60:Object.freeze([sample('Route 6','Spring',30,40,["30%","30%","50%"],0,unova6,'Unova','Super Rod')]),
+ 61:Object.freeze([sample('Route 6','Spring',30,40,["10%","10%","20%"],0,unova6,'Unova','Super Rod')]),
  // Mistralton Cave: PikaMMO RDC/1er correspond to MMOBreeder 1F/2F by matching pools.
  // Selected ordinary windows checked 2026-12-08; no lure, rocks or dust-cloud rates inferred.
  304:Object.freeze([sample('Mistralton Cave','Winter',32,34,["20%","20%","20%"],0,mistralton,'Unova','Cave','1F'),sample('Mistralton Cave','Winter',30,31,["2.5%","2.5%","2%"],5,mistralton,'Unova','Cave horde','1F'),sample('Mistralton Cave','Autumn',30,31,["5%","5%","5%"],5,mistralton,'Unova','Cave horde','2F')]),
