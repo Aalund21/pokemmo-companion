@@ -50,7 +50,13 @@ function pendingRunRows(rows){
 function blockedNotes(rows,key,nameFor){
  return [...new Set(rows.filter(x=>x.key===key).map(x=>[x.reason,...(x.requires||[]).map(nameFor)].filter(Boolean).join(' · ')))];
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes};return;}
+function exitReviewLabel(rows){
+ const missing=rows.filter(x=>!x.available);
+ if(!rows.length)return 'No additional requirement listed; passage unverified';
+ if(missing.length)return missing.map(x=>x.requirement+': '+x.reason).join(' · ');
+ return 'Listed access requirements met; passage unverified';
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -85,7 +91,7 @@ function searchScreen(u){
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access']];
-let graph, assignCache;
+let graph, assignCache, storyGateIndex;
 const objectiveOptions=[['all','All classifications'],['required','Story required'],['optional','Optional'],['unknown','Needs review']];
 const objectiveRecords=()=>V().drafts.challengeV5?.run?.classifications||[];
 function objectiveTag(r,kind,x,records){return V5Challenge.objectiveClass(r,kind,x,records)}
@@ -145,6 +151,19 @@ function encounterResults(r,u,q=encounterData(r)){
  '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+'</small>').join('')+'</details></div>').join('')||'<p>No Pokémon match.</p>')+
  '<small>OT status is your existing Pokédex flag, not proof of catching in this area. Conditions are source-listed, not live encounter predictions.</small>';
 }
+function exitContext(){
+ const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=rules.enabled?V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]):{status:[]};
+ return {strict:true,checks,character:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,unlocked:[],zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
+}
+function exitRequirements(e,ctx){
+ const source=byId.get(e.from),target=byId.get(e.to);
+ if(!source)return [];
+ const from=V5PathGraph.key(source.region,source.name),to=V5PathGraph.key(target?.region||e.region,target?.name||e.name);
+ const gates=storyGateIndex??=V5ProgressionGates.index(rs,[V5UnovaStoryGates,V5SinnohStoryGates,V5WesternStoryGates],V5PathGraph.key);
+ const storyGate=gates.get(JSON.stringify([from,to,e.direction]));
+ const records=(source.connections||[]).filter(c=>V5PathGraph.key(c.region||source.region,c.name)===to&&(c.direction||'Unknown')===e.direction);
+ return V5RouteAlternatives.edgeRequirements({...e,requires:e.requires||[],requirementsUnknown:e.requires===null||!records.length||records.some(c=>c.requirementsUnknown===true)||!!storyGate,storyGate},source.region,ctx);
+}
 function areaRecords(r,kind,u){
  if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
@@ -157,16 +176,17 @@ function areaRecords(r,kind,u){
   return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
  if(kind==='exits'){
-  const g=graph??=A.connections(rs),{out,incoming}=areaConnections(g,r.id);
+  const g=graph??=A.connections(rs),{out,incoming}=areaConnections(g,r.id),ctx=exitContext();
   const entry=(e,arriving)=>{
    const neighbor=g.byId.get(arriving?e.from:e.to),name=neighbor?.name||e.name,region=neighbor?.region||e.region;
-   const note=[region!==r.region?region:'',arriving?'From that area: '+e.direction:'Exit: '+e.direction,accessLabel(e),!neighbor?e.status:''].filter(Boolean).join(' · ');
-   return neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>';
+   const req=exitRequirements(e,ctx),note=[region!==r.region?region:'',arriving?'From that area: '+e.direction:'Exit: '+e.direction,accessLabel(e),!neighbor?e.status:'',exitReviewLabel(req)].filter(Boolean).join(' · ');
+   const review=req.length?'<details class="ab-exit-requirements"><summary>Review access requirements</summary>'+req.map(x=>'<p><b>'+esc(x.requirement)+'</b> · '+esc(x.reason)+(x.guidance?'<small>Reported acquisition: '+esc(x.guidance.location+(x.guidance.badge?' · '+x.guidance.badge:''))+'</small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+(x.source?' '+L(x.source,'Source'):'')+'</p>').join('')+'</details>':'';
+   return '<div data-ab-exit-entry>'+(neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>')+review+'</div>';
   };
   return '<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
    '<details data-ab-arrivals><summary>Recorded entrances ('+incoming.length+')</summary>'+(incoming.map(e=>entry(e,true)).join('')||'<p>No incoming connections recorded.</p>')+'</details>'+
    ((r.navigationNotes||[]).length?'<details><summary>Area navigation notes</summary>'+r.navigationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':'')+
-   '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed.</small>';
+   '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed. Field access uses the departure region, not another region’s badges.</small><p>'+cmd('connection-plan','Review all approach routes and regional access')+'</p>';
  }
  const trainers=r.trainers||[],floors=[...new Set(trainers.map(t=>t.floor).filter(Boolean))].sort(natural.compare);
  if(!trainers.length)return '<p>No trainers listed for this area.</p>';
@@ -375,6 +395,7 @@ document.addEventListener('click',e=>{
   save();go('Adventure','Map atlas');return;
  }
  if(k==='playthrough'){const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run)return;d.area=r.id;save();go('Adventure','Playthrough');return;}
+ if(k==='connection-plan'){const r=byId.get(u.id);if(!r)return;const old=V().drafts.pathGraphV5||{};V().drafts.pathGraphV5={...old,manual:Array.isArray(old.manual)?old.manual:[],includeManual:old.includeManual!==false,from:'',to:V5PathGraph.key(r.region,r.name),unlocked:[],zones:old.zones||[],wikiDestination:{id:r.id,kind:'workspace'}};save();go('Adventure','Map connections');return;}
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
@@ -415,6 +436,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab .ab-exit-requirements{margin:4px 0 8px;padding:4px 6px;border-inline-start:2px solid var(--ab-edge)}.ab .ab-exit-requirements summary{font-size:12px;cursor:pointer}.ab .ab-exit-requirements small{display:block}
 .ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}.ab .ab-run-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.ab .ab-run-actions button{font-size:12px;min-height:38px}
 .ab .ab-class-required{border-inline-start:3px solid #e78787}.ab .ab-class-optional{border-inline-start:3px solid #dfbf67}.ab .ab-class-unknown{border-inline-start:3px dashed var(--ab-muted)}
 .ab .ab-area-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:6px 0}.ab .ab-area-progress>div{border:1px solid var(--ab-edge);border-radius:8px;padding:5px;display:grid;gap:3px;min-width:0}.ab .ab-area-progress small{font-size:11px}.ab .ab-area-progress b{font-size:13px}.ab .ab-area-progress progress{width:100%;height:6px;accent-color:#4caa80}
