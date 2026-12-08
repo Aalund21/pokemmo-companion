@@ -487,3 +487,16 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  a.ok(D.displayEncounterRows({id:92}).some(r=>r.location_name==='Pokémon Tower'));
  a.ok(D.displayEncounterRows({id:353}).some(r=>r.location_name==='Mt. Pyre'));
  });
+
+ test('Wayward Cave matched ordinary encounter rates preserve Gible basement restriction and distinct horde methods',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Wayward Cave');
+ for(const [id,count,single,multi,floors] of [[436,6,35,3.5,2],[74,8,100,3.5,2],[95,5,20,5,2],[41,7,25,5,2],[443,4,30,1.5,1]]){
+  const rows=rowsFor(id),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[3]);a.equal(choice.multi.rate.method,'Cave horde');
+  a.equal(new Set(rows.map(r=>r.condition_subarea)).size,floors);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.rarity_morning===r.rarity_day&&r.rarity_day===r.rarity_night));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const gible=rowsFor(443);a.ok(gible.every(r=>r.condition_subarea==='B1F'));a.ok(gible.some(r=>r.season==='Summer'&&r.rarity_day==='30%'&&!r.is_horde_3x));a.ok(gible.some(r=>r.season==='Spring / Summer'&&r.rarity_day==='1.5%'&&r.is_horde_3x));
+ a.equal(D.resultEncounterAreas(rowsFor(74)).single.rate.method,'Rock Smash');a.ok(rowsFor(74).some(r=>r.type==='Rock Smash'&&r.condition_subarea==='1F'&&r.min_level===21&&r.max_level===22));
+ a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:95}).some(r=>r.location_name==='Oreburgh Mine'));
+ a.equal([436,74,95,41,443].flatMap(rowsFor).length,30);
+ });
