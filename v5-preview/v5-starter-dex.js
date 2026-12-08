@@ -71,7 +71,16 @@ const quagRefs=['https://www.pikammo.fr/Pokemmo/en/pokedex/quagsire','https://mm
 const aipomIlex=['https://www.pikammo.fr/Pokemmo/en/pokedex/aipom','https://mmobreeder.com/locations/johto-ilex-forest'];
 const butterfreeIlex=['https://www.pikammo.fr/Pokemmo/en/pokedex/butterfree','https://mmobreeder.com/locations/johto-ilex-forest'];
 const burnedTower=['https://www.pikammo.fr/Pokemmo/en/locations/burned-tower','https://mmobreeder.com/locations/johto-burned-tower'];
+const natuPark=['https://www.pikammo.fr/Pokemmo/en/pokedex/natu','https://mmobreeder.com/locations/johto-national-park'];
+const mortarRefs=['https://pikammo.fr/Pokemmo/en/locations/mt-mortar','https://mmobreeder.com/locations/johto-mt-mortar'];
 const samples=Object.freeze({
+ // Compared public reference tables: PikaMMO Mt. Mortar 1er matches MMOBreeder 2F by method, level and encounter rates. Selected windows only.
+ 177:Object.freeze([sample('National Park','Spring / Autumn',16,18,["10%","10%","30%"],0,natuPark,'Johto','Headbutt'),sample('National Park','Summer',16,18,["10%","10%","25%"],0,natuPark,'Johto','Headbutt')]),
+ 67:Object.freeze([sample('Mt. Mortar','All year',33,36,["20%","20%","20%"],0,mortarRefs,'Johto','Cave','2F'),sample('Mt. Mortar','Summer',31,32,["5%","5%","5%"],5,mortarRefs,'Johto','Cave horde','2F'),sample('Mt. Mortar','Winter',31,32,["2.5%","2.5%","2.5%"],5,mortarRefs,'Johto','Cave horde','2F')]),
+ 200:Object.freeze([sample('Mt. Mortar','Autumn',33,36,[null,null,"10%"],0,mortarRefs,'Johto','Cave','2F')]),
+ 129:Object.freeze([sample('Mt. Mortar','Spring / Summer / Winter',5,10,["85%","85%","85%"],0,mortarRefs,'Johto','Old Rod','2F'),sample('Mt. Mortar','Autumn',5,10,["70%","70%","70%"],0,mortarRefs,'Johto','Old Rod','2F')]),
+ 130:Object.freeze([sample('Mt. Mortar','All year',30,40,["5%","5%","5%"],0,mortarRefs,'Johto','Super Rod','2F')]),
+ 119:Object.freeze([sample('Mt. Mortar','Spring / Summer / Winter',34,37,["10%","10%","10%"],0,mortarRefs,'Johto','Surf','2F'),sample('Mt. Mortar','Autumn',34,37,["15%","15%","15%"],0,mortarRefs,'Johto','Surf','2F'),sample('Mt. Mortar','Autumn',33,33,["2.5%","2.5%","2.5%"],5,mortarRefs,'Johto','Surf horde','2F'),sample('Mt. Mortar','Spring / Summer / Winter',33,40,["10%","10%","10%"],0,mortarRefs,'Johto','Super Rod','2F'),sample('Mt. Mortar','Autumn',33,40,["15%","15%","15%"],0,mortarRefs,'Johto','Super Rod','2F')]),
  // Selected source-matched Johto Headbutt, Rock Smash and cave pools. Retain shared source floor labels RDC/Ss1.
  190:Object.freeze([sample('Ilex Forest','Spring',12,14,["30%","30%","30%"],0,aipomIlex,'Johto','Headbutt'),sample('Ilex Forest','Summer',12,14,["20%","20%","20%"],0,aipomIlex,'Johto','Headbutt'),sample('Ilex Forest','Autumn',12,14,["25%","25%","25%"],0,aipomIlex,'Johto','Headbutt'),sample('Ilex Forest','Winter',12,14,["40%","40%","35%"],0,aipomIlex,'Johto','Headbutt')]),
  12:Object.freeze([sample('Ilex Forest','Spring',12,14,["10%","10%","20%"],0,butterfreeIlex,'Johto','Headbutt'),sample('Ilex Forest','Summer',12,14,["15%","15%","25%"],0,butterfreeIlex,'Johto','Headbutt'),sample('Ilex Forest','Autumn',12,14,["10%","10%","20%"],0,butterfreeIlex,'Johto','Headbutt'),sample('Ilex Forest','Winter',12,14,["5%","5%","15%"],0,butterfreeIlex,'Johto','Headbutt')]),

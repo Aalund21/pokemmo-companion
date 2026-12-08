@@ -325,3 +325,17 @@ test('Ilex and Burned Tower matching rows distinguish Headbutt, Rock Smash and c
  const magby=D.resultEncounterAreas(D.displayEncounterRows({id:240}));a.equal(magby.multi.rate.season,'Summer');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:12})).single.rate.time,'night');
 });
+
+test('National Park and Mt. Mortar preserve matched method, floor and seasonal windows',()=>{
+ for(const [id,area,single,multi,count,method] of [[177,'National Park',30,null,2,'Headbutt'],[67,'Mt. Mortar',20,5,3,'Cave'],[200,'Mt. Mortar',10,null,1,'Cave'],[129,'Mt. Mortar',85,null,2,'Old Rod'],[130,'Mt. Mortar',5,null,1,'Super Rod'],[119,'Mt. Mortar',15,2.5,5,'Surf']]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Johto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  if(area==='Mt. Mortar')a.ok(rows.every(r=>r.condition_subarea==='2F'));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const fish=D.resultEncounterAreas(D.displayEncounterRows({id:129}));a.equal(fish.single.rate.season,'Spring / Summer / Winter');
+ a.equal(D.encounterWindow(fish.single.record,{season:'autumn',time:'day'}).status,'mismatch');
+ const ghost=D.displayEncounterRows({id:200})[0];a.equal(ghost.rarity_day,null);a.equal(ghost.rarity_night,'10%');
+});
