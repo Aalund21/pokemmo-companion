@@ -81,5 +81,19 @@
     "trainers": "Selected story battles; not a complete trainer inventory",
     "encounters": "Use locally imported official Pokédex",
     "map": "External source only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:accumula-town:gate-building-npc",
+      "name": "Upstairs NPC",
+      "location": "Upstairs NPC in building near gate",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: Upstairs NPC in building near gate",
+      "itemIds": [
+        "gate-pokeball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Accumula_Town&oldid=65406",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

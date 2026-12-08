@@ -51,5 +51,19 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:route-1:mart-employee",
+      "name": "Mart employee",
+      "location": "Mart employee in the clearing",
+      "kind": "Gift / reward reference",
+      "role": "Potion: Mart employee in the clearing",
+      "itemIds": [
+        "mart-potion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_1&oldid=64692",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

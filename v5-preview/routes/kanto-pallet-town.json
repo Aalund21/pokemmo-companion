@@ -137,5 +137,32 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source link only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:pallet-town:oak",
+      "name": "Professor Oak",
+      "location": "Oak's lab; return his parcel / Oak's lab; parcel delivery",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: Oak's lab; return his parcel; Pokédex: Oak's lab; parcel delivery",
+      "itemIds": [
+        "oak-balls",
+        "oak-dex"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pallet_Town&oldid=65272",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:kanto:pallet-town:daisy",
+      "name": "Daisy",
+      "location": "Daisy at rival's home; parcel delivered",
+      "kind": "Gift / reward reference",
+      "role": "Town Map: Daisy at rival's home; parcel delivered",
+      "itemIds": [
+        "daisy-map"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pallet_Town&oldid=65272",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
