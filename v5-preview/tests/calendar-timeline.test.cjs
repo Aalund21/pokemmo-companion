@@ -43,7 +43,7 @@ test('archived seasonal dates retain official links and do not extend gameplay i
 
 test('week can show adjacent intervals on the same lane across a month boundary',()=>{
  const p=C.period('week','2026-12-02'),between=+C.read('2026-12-01');
- const list=C.collect(p,[{kind:'roamer',name:'First rotation',at:p.start,until:between},{kind:'roamer',name:'Next rotation',at:between,until:p.end}]);
+ const list=C.collect(p,[{kind:'seasonal',name:'First event',at:p.start,until:between},{kind:'seasonal',name:'Next event',at:between,until:p.end}]);
  const layout=C.place(p,list,154,0);
  a.equal(layout.height,1);
  a.equal(layout.items[0].position.x+layout.items[0].position.width,layout.items[1].position.x);
