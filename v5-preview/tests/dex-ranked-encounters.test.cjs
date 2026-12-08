@@ -220,7 +220,7 @@ test('Giant Chasm and Dragonspiral Tower retain separate method, subarea, time a
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
  const ditto=D.resultEncounterAreas(D.displayEncounterRows({id:132}));a.equal(ditto.single.rate.method,'Tall Grass');a.equal(ditto.multi.rate.method,'Shaking Grass horde');a.equal(ditto.multi.rate.season,'Autumn');
- const sneasel=D.resultEncounterAreas(D.displayEncounterRows({id:215}));a.equal(sneasel.single.rate.time,'night');a.equal(sneasel.multi.rate.time,'night');
+ const sneasel=D.resultEncounterAreas(D.displayEncounterRows({id:215}).filter(r=>r.region_name==='Unova'&&r.location_name==='Giant Chasm'));a.equal(sneasel.single.rate.time,'night');a.equal(sneasel.multi.rate.time,'night');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:622})).single.record.conditions.find(x=>x.key==='condition_subarea').value,'2F');
 });
 
@@ -272,7 +272,7 @@ test('Power Plant and Pokémon Tower retain exact season, floor and ordinary hor
   if(area==='Pokémon Tower')a.ok(rows.every(r=>['3F','4F','5F','6F','7F'].includes(r.condition_subarea)));
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
- const haunter=D.resultEncounterAreas(D.displayEncounterRows({id:93}));a.equal(haunter.single.rate.season,'Autumn');a.equal(haunter.single.record.conditions.find(x=>x.key==='condition_subarea').value,'7F');
+ const haunter=D.resultEncounterAreas(D.displayEncounterRows({id:93}).filter(r=>r.region_name==='Kanto'&&r.location_name==='Pokémon Tower'));a.equal(haunter.single.rate.season,'Autumn');a.equal(haunter.single.record.conditions.find(x=>x.key==='condition_subarea').value,'7F');
  const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}).filter(r=>r.location_name==='Pokémon Tower'));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81}).filter(r=>r.location_name==='Power Plant')).multi.rate.season,'Winter');
 });
@@ -422,7 +422,7 @@ test('Shoal Cave and Sky Pillar preserve matching floor and seasonal encounter w
   a.ok(rows.every(r=>r.condition_subarea===sub&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
- const snorunt=D.displayEncounterRows({id:361});a.ok(snorunt.some(r=>r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='10%'));
+ const snorunt=D.displayEncounterRows({id:361}).filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave');a.ok(snorunt.some(r=>r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='10%'));
  a.equal(D.resultEncounterAreas(snorunt).single.rate.time,'night');
 });
 
@@ -601,7 +601,7 @@ test('Iron Island water records coexist with older lake and cave records and par
  const karp=D.displayEncounterRows({id:129,locations:[]});const best=D.resultEncounterAreas(karp).single;
  a.equal(best.rate.percent,100);a.equal(best.rate.method,'Old Rod');
  const maxima=karp.filter(r=>r.type==='Old Rod'&&r.rarity_day==='100%');a.ok(maxima.some(r=>r.region_name==='Johto'&&r.location_name==='Lake of Rage'));a.ok(maxima.some(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'));a.ok(maxima.some(r=>r.region_name===best.region&&r.location_name===best.area));
- const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.area,'Iron Island');a.equal(gyara.single.rate.percent,65);a.equal(gyara.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
+ const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity'].includes(gyara.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
  for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const global=D.resultEncounterAreas(rows);a.equal(global.single.area,'Shoal Cave');a.equal(global.single.rate.percent,percent);a.equal(global.multi.rate.percent,horde);}
 });
 
@@ -614,7 +614,20 @@ test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf h
  const has=(id,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(399,'Winter','Sweet Scent horde',2,2,'100%','100%',3));a.ok(has(404,'Autumn','Tall Grass horde',32,33,'5%','2.5%',5));a.ok(has(426,'Autumn','Tall Grass horde',32,33,null,'2.5%',5));a.ok(has(54,'All year','Surf',34,35,'85%','85%',0));a.ok(has(54,'All year','Surf horde',32,33,'5%','5%',5));a.ok(has(119,'All year','Good Rod',33,33,'5%','5%',0));
  a.ok(rowsFor(401).every(r=>r.rarity_day===null));a.ok(rowsFor(397).every(r=>r.rarity_night===null));a.equal(rowsFor(130).length,1);
- const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(global.single.area,'Lake Verity');a.equal(global.single.rate.percent,85);a.equal(global.multi.area,'Ravaged Path');a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.equal(global.multi.area,'Ravaged Path');a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
  a.ok(D.displayEncounterRows({id:399}).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).some(r=>r.location_name==='Granite Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
+});
+
+test('Lake Valor and Lake Acuity retain separate grouped seasons, restricted times, horde and fishing pools',()=>{
+ const expected=[["Lake Valor",[[54,3],[55,5],[92,2],[93,3],[118,1],[119,1],[129,2],[130,1],[164,3],[358,1],[397,4],[400,4]]],["Lake Acuity",[[54,4],[55,5],[63,2],[64,4],[86,1],[118,1],[119,1],[129,2],[130,1],[164,2],[215,4],[358,2],[361,2],[400,6],[459,3]]]];
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
+ for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);}
+ a.deepEqual(totals,[30,40]);
+ const has=(id,area,season,method,min,max,day,night,horde)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
+ a.ok(has(400,'Lake Valor','Winter','Tall Grass',41,43,'45%','15%',false));a.ok(has(93,'Lake Valor','Summer / Autumn','Tall Grass horde',37,38,null,'2.5%',true));a.ok(has(55,'Lake Valor','All year','Surf',41,43,'55%','55%',false));a.ok(has(459,'Lake Acuity','Spring','Tall Grass',36,38,'45%','15%',false));a.ok(has(64,'Lake Acuity','Winter','Tall Grass horde',34,35,'5%','2.5%',true));a.ok(has(215,'Lake Acuity','Autumn / Winter','Tall Grass horde',34,35,null,'2.5%',true));a.ok(has(86,'Lake Acuity','Winter','Surf',37,38,'10%','10%',false));a.ok(has(54,'Lake Acuity','Winter','Surf',36,37,'75%','75%',false));
+ for(const area of ['Lake Valor','Lake Acuity']){a.ok(has(129,area,'All year','Old Rod',5,10,'100%','100%',false));a.ok(has(130,area,'All year','Super Rod',30,40,'65%','65%',false));}
+ for(const id of [92,93,164])a.ok(rowsFor(id,'Lake Valor').every(r=>r.rarity_day===null&&r.rarity_morning===null));for(const id of [215,361,164])a.ok(rowsFor(id,'Lake Acuity').every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:64,locations:imported}),imported);
 });
