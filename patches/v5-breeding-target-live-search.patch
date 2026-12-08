@@ -1,0 +1,71 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index cdcb990..5592822 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -322,7 +322,16 @@ document.addEventListener('change',e=>{
+  if(root&&sub==='Breeding')guidedBreedSelect(root,Number(b.value),b);
+ });
++function guidedBreedNature(value){
++ const stats=['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'];
++ const options=NATURES.map(n=>{
++  if(n==='Any')return [n,'Any (not specified)'];
++  const factors=V5Planner.natureFactors(n),up=factors.indexOf(110),down=factors.indexOf(90);
++  return [n,n+(up<0?' (Neutral)':' (+10% '+stats[up]+', −10% '+stats[down]+')')];
++ });
++ return select('nature','Desired nature',options,value).replace('<select name="nature">','<select name="nature" data-v5-native-select>');
++}
+ function breeding(){
+  const f=V().drafts.breed||={species:'Garchomp',nature:'Jolly',iv0:true,iv1:true,iv2:true,iv4:true,iv5:true,braceCost:10000,parentCost:0,stoneCost:0,genderCost:0},r=breedEstimate(f);
+- const target=form('breed',grid(speciesInput('species','Pokémon family / target',f.species)+select('nature','Desired nature',NATURES,f.nature)+select('family','Breeding compatibility',[['normal','Ordinary mixed-gender family'],['special','Genderless / Ditto / special case']],f.family||'normal')+field('ability','Ability goal (manual verification)',f.ability||'')+field('eggMoves','Egg move goals (manual verification)',f.eggMoves||''))+
++ const target=form('breed',grid(speciesInput('species','Pokémon family / target',f.species)+guidedBreedNature(f.nature)+select('family','Breeding compatibility',[['normal','Ordinary mixed-gender family'],['special','Genderless / Ditto / special case']],f.family||'normal')+field('ability','Ability goal (manual verification)',f.ability||'')+field('eggMoves','Egg move goals (manual verification)',f.eggMoves||''))+
+   '<div class="breed-target-ivs">'+ST.map((n,i)=>'<label style="--breed-ink:'+guidedBreedColors[i]+'"><input type="checkbox" name="iv'+i+'" '+(f['iv'+i]?'checked':'')+'>31 '+esc(n)+'</label>').join('')+'</div>'+
+   grid(field('parentCost','Average starting parent cost',f.parentCost,'number','min="0"')+field('braceCost','Power item cost',f.braceCost,'number','min="0"')+field('stoneCost','Everstone cost',f.stoneCost,'number','min="0"')+field('genderCost','Gender fee per non-final node (budget)',f.genderCost,'number','min="0"')),'Generate pairing plan');
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index b70208b..56f2a2f 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -23,4 +23,27 @@ async function assertFits(chart){
+   await page.waitForFunction(()=>v5ReadState.status==='ready');
+   await page.evaluate(()=>go('Workshop','Breeding'));
++  const setup=page.locator('form[data-vform="breed"]'),setupToggle=page.getByText('Edit target & costs',{exact:true});
++  await setupToggle.click();
++  const targetInput=setup.getByRole('textbox',{name:'Pokémon family / target'});
++  const suggestions=setup.locator('.v5-lookup-results');
++  a.equal(await targetInput.getAttribute('list'),null);
++  await targetInput.fill('Brelo');
++  const match=suggestions.getByRole('button',{name:'Breloom',exact:true});
++  await match.waitFor();
++  a.equal(await targetInput.inputValue(),'Brelo','Typing never commits a suggestion');
++  if(width<500)await match.tap();else await match.click();
++  a.equal(await targetInput.inputValue(),'Breloom');
++  a.equal(await suggestions.isVisible(),false);
++  a.equal(await page.evaluate(()=>V().breeds.length),0,'Selecting a suggestion does not save a plan');
++  const nature=setup.getByRole('combobox',{name:'Desired nature'});
++  a.equal(await setup.getByRole('searchbox',{name:'Search Desired nature'}).count(),0);
++  a.equal(await nature.locator('option[value="Adamant"]').textContent(),'Adamant (+10% Attack, −10% Sp. Atk)');
++  a.match(await nature.locator('option[value="Hardy"]').textContent(),/Neutral|No stat change/i);
++  await nature.selectOption('Adamant');
++  await setup.getByRole('button',{name:'Generate pairing plan',exact:true}).click();
++  a.equal(await page.evaluate(()=>V().drafts.breed.species),'Breloom');
++  a.equal(await page.evaluate(()=>V().drafts.breed.nature),'Adamant');
++  // Restore the original default fixture before exercising the rest of the chart suite.
++  await page.evaluate(()=>{V().drafts.breed.species='Garchomp';V().drafts.breed.nature='Jolly';V().ui['detail:compact-breed-setup']=false;rerender()});
+   const flow=page.locator('[data-guided-breed-flow]');
+   const picker=flow.getByRole('combobox',{name:'Jump to breeding step'});
+diff --git a/v5-preview/v5-searchable-controls-ui.js b/v5-preview/v5-searchable-controls-ui.js
+index 789a4f5..48faa78 100644
+--- a/v5-preview/v5-searchable-controls-ui.js
++++ b/v5-preview/v5-searchable-controls-ui.js
+@@ -68,4 +68,12 @@ function enhance(){
+   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
+  }
++ for(const f of root.querySelectorAll('form[data-vform="breed"]')){
++  const el=f.elements.namedItem('species');
++  if(el&&typeof names!=='undefined'){
++   enhanceText(el,'species');
++   // The in-page suggestions replace browser datalist UI, which is inconsistent on phones.
++   el.removeAttribute('list');
++  }
++ }
+  for(const f of root.querySelectorAll('form[data-hunting-task-search]')){
+   const el=f.elements.namedItem('species');
