@@ -67,6 +67,14 @@ function enhance(){
   const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
  }
+ for(const f of root.querySelectorAll('form[data-vform="breed"]')){
+  const el=f.elements.namedItem('species');
+  if(el&&typeof names!=='undefined'){
+   enhanceText(el,'species');
+   // The in-page suggestions replace browser datalist UI, which is inconsistent on phones.
+   el.removeAttribute('list');
+  }
+ }
  for(const f of root.querySelectorAll('form[data-hunting-task-search]')){
   const el=f.elements.namedItem('species');
   if(el&&typeof names!=='undefined')attach(el,()=>names.map((n,i)=>({value:n,label:n+' · #'+(i+1),search:n+' '+(i+1)})),r=>{el.value=r.value;f.requestSubmit()},el);
