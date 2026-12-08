@@ -52,7 +52,18 @@ const desert=['https://pikammo.fr/Pokemmo/en/locations/desert-resort','https://m
 const chargestone=['https://pikammo.fr/Pokemmo/en/locations/chargestone-cave','https://mmobreeder.com/locations/unova-chargestone-cave'];
 const mistralton=['https://www.pikammo.fr/Pokemmo/en/locations/mistralton-cave','https://mmobreeder.com/locations/unova-mistralton-cave'];
 const unova6=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-6','https://mmobreeder.com/locations/unova-route-6'];
+const unova9=['https://pikammo.fr/Pokemmo/en/locations/unova-route-9','https://mmobreeder.com/locations/unova-route-9'];
 const samples=Object.freeze({
+ // Selected matching Route 9 ordinary windows, 2026-12-08. Shaking Grass is the source habitat label, not a verified Phenomenon trigger.
+ 578:Object.freeze([sample('Route 9','Spring',35,37,["20%","20%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Spring',38,40,["20%","20%","10%"],0,unova9,'Unova','Shaking Grass'),sample('Route 9','Spring',36,37,["5%","5%","2%"],5,unova9,'Unova','Shaking Grass horde'),sample('Route 9','Winter',33,34,["5%","5%","5%"],5,unova9,'Unova','Tall Grass horde')]),
+ 569:Object.freeze([sample('Route 9','Spring',36,37,["10%","10%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Autumn',36,37,["2%","2%","2%"],5,unova9,'Unova','Shaking Grass horde')]),
+ 575:Object.freeze([sample('Route 9','Summer',35,37,["15%","15%","20%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Summer',33,34,["2%","2%","3%"],5,unova9,'Unova','Tall Grass horde'),sample('Route 9','Autumn',33,34,["5%","5%","5%"],5,unova9,'Unova','Tall Grass horde')]),
+ 510:Object.freeze([sample('Route 9','All year',35,37,[null,null,"15%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Spring',36,37,[null,null,"3%"],5,unova9,'Unova','Shaking Grass horde'),sample('Route 9','Winter',36,37,[null,null,"2.5%"],5,unova9,'Unova','Shaking Grass horde')]),
+ 572:Object.freeze([sample('Route 9','Winter',35,37,["25%","25%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Winter',36,37,["5%","5%","2.5%"],5,unova9,'Unova','Shaking Grass horde'),sample('Route 9','Summer',36,37,["3%","3%","3%"],5,unova9,'Unova','Shaking Grass horde')]),
+ 89:Object.freeze([sample('Route 9','Summer',38,40,["10%","10%","10%"],0,unova9,'Unova','Shaking Grass'),sample('Route 9','Summer',38,38,["2%","2%","2%"],5,unova9,'Unova','Shaking Grass horde')]),
+ 624:Object.freeze([sample('Route 9','Autumn',35,37,["20%","20%","25%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Autumn',38,40,["20%","20%","25%"],0,unova9,'Unova','Shaking Grass')]),
+ 302:Object.freeze([sample('Route 9','Autumn',35,37,["10%","10%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Autumn',36,37,["3%","3%","3%"],5,unova9,'Unova','Shaking Grass horde')]),
+ 88:Object.freeze([sample('Route 9','Spring',35,37,["10%","10%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Spring',33,34,["5%","5%","5%"],5,unova9,'Unova','Tall Grass horde')]),
  // Selected paired Route 6 source windows, 2026-12-08; not complete pools or independent in-game confirmation.
  585:Object.freeze([sample('Route 6','All year',24,26,["20%","20%","30%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','All year',25,26,["5%","5%","5%"],5,unova6,'Unova','Shaking Grass horde')]),
  588:Object.freeze([sample('Route 6','Autumn',24,25,["25%","25%","20%"],0,unova6,'Unova','Tall Grass'),sample('Route 6','Summer',22,23,["2.5%","2.5%","2.5%"],5,unova6,'Unova','Tall Grass horde')]),

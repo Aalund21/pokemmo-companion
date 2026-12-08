@@ -185,3 +185,15 @@ test('Route 6 samples retain five-member hordes, grass and fishing method distin
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:585})).multi.rate.method,'Shaking Grass horde');
  a.equal(D.displayEncounterRows({id:520})[0].rarity_night,null);
 });
+
+test('Route 9 samples preserve conditional five-member hordes and night-only evidence',()=>{
+ for(const [id,single,multi,count] of [[578,20,5,4],[569,10,2,2],[575,20,5,3],[510,15,3,3],[572,25,5,3],[89,10,2,2],[624,25,null,2],[302,10,3,2],[88,10,5,2]]){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Route 9');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const liepard=D.resultEncounterAreas(D.displayEncounterRows({id:510}));a.equal(liepard.single.rate.time,'night');a.equal(liepard.multi.rate.time,'night');a.equal(D.displayEncounterRows({id:510})[0].rarity_day,null);
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:575})).multi.rate.season,'Autumn');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:624})).hasMulti,false);
+});
