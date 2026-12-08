@@ -147,3 +147,16 @@ test('Desert Resort examples preserve inside/outside, seasons, rates and horde s
  const sandile=D.displayEncounterRows({id:551});a.equal(sandile.find(r=>r.is_horde_3x).rarity_night,null);a.equal(D.resultEncounterAreas(sandile).single.record.conditions.find(x=>x.key==='condition_subarea').value,'Outside');
  const trapinch=D.displayEncounterRows({id:328});a.ok(trapinch.every(r=>r.condition_subarea==='Inside'&&r.season==='Summer'));
 });
+
+test('Chargestone Cave samples retain distinct floors and five-member horde rates',()=>{
+ const expected=[[595,42.5,5,6],[597,25,5,3],[599,25,5,4],[525,15,3,3],[299,15,null,3],[602,10,2,4]];
+ for(const [id,single,multi,count] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Chargestone Cave');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>['1F','B1F','B2F'].includes(r.condition_subarea)&&r.location_name_full==='Chargestone Cave · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const tynamo=D.resultEncounterAreas(D.displayEncounterRows({id:602}));a.equal(tynamo.single.record.conditions.find(x=>x.key==='condition_subarea').value,'B2F');a.equal(tynamo.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B2F');
+ const klink=D.resultEncounterAreas(D.displayEncounterRows({id:599}));a.equal(klink.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
+});
