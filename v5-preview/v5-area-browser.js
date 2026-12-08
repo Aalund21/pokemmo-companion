@@ -42,7 +42,12 @@ function npcSearch(rows,raw=''){
 function progressRows(t){
  return [{kind:'trainers',label:'Trainers',done:t.trainersDone,total:t.trainers},{kind:'items',label:'One-time item objectives',done:t.itemObjectivesDone,total:t.itemObjectives},{kind:'repeatable',label:'Repeatable items marked at least once',done:t.repeatableCollected,total:t.repeatable}];
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows};return;}
+function pendingRunRows(rows){
+ const skip=new Set(['done','alternative-excluded','skipped-optional','repeatable','deferred','choice-pending']);
+ const priority=x=>x.required?0:x.state==='classification-review'||x.state==='identity-review'?1:2;
+ return rows.filter(x=>!skip.has(x.state)).sort((a,b)=>priority(a)-priority(b));
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -166,6 +171,23 @@ function areaRecords(r,kind,u){
   (floors.length>1?'<label for="ab-trainer-floor">Floor</label><select id="ab-trainer-floor">'+opt('','All floors',u.trainerFloor||'')+floors.map(f=>opt(f,f,u.trainerFloor||'')).join('')+'</select>':'')+
   '<label for="ab-trainer-status">Battle checklist</label><select id="ab-trainer-status">'+trainerStatusOptions.map(([v,l])=>opt(v,l,u.trainerStatus||'all')).join('')+'</select>'+objectiveFilter('trainer',u.trainerClass)+'</div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
 }
+const modeNames={rush:'Rush progression',story:'Story only',completion:'Full completion',collector:'Collect everything, required battles',battles:'Battle everyone, required items',custom:'Custom'};
+const runStateLabels={'selected':'Selected — confirm route','access-review':'Review field access','classification-review':'Review requirement','identity-review':'Review identity or battle stage','choice-review':'Choose one reward','choice-conflict':'Review conflicting rewards','story-review':'Confirm story action'};
+function activeRunPanel(r,u){
+ const run=V().drafts.challengeV5?.run;if(!run?.rules)return '';
+ const ctx=V5StoryEvidence.routingContext(V().drafts.storyEvidenceV5||[],run,r);
+ const f=V().drafts.atlasRegionalAccessV5,access=f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null;
+ const o=V5Challenge.areaObjectives(ctx.run,r,ctx.checks,A,access),pending=pendingRunRows(o.rows),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
+ const g=V5Challenge.areaGate(ctx.run,r,encounterData(r),p().dex||{}),summary=V5Challenge.progressSummary(ctx.run,o,g);
+ return '<details data-ab-run-panel '+(u.runFocus?'open':'')+'><summary><b>'+esc(modeNames[run.rules.mode]||'Active playthrough')+'</b> · '+summary.remaining+' remaining · '+summary.review+' review</summary>'+
+ '<small>Run-specific verified progress, separate from the manual area checklist. Required objectives first; unknowns need review.</small>'+
+ '<p>'+esc(summary.done+' / '+summary.total+' selected requirements complete · '+summary.deferred+' deferred · '+summary.exceptions+' exceptions')+'</p>'+
+ (ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+
+ (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
+ (pending.length>12?'<small>'+esc((pending.length-12)+' more in the full playthrough view')+'</small>':'')+
+ '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+
+ cmd('playthrough','Open playthrough for this area')+'</details>';
+}
 function areaProgress(r){
  const t=A.completionSummary([r],V().routeChecksV5||{});
  return '<div class="ab-area-progress" aria-label="Listed area checklist progress">'+progressRows(t).filter(x=>x.kind!=='repeatable'||x.total).map(x=>'<div data-ab-progress-kind="'+x.kind+'"><small>'+esc(x.label)+'</small><b class="'+(x.total>0&&x.done===x.total?'ab-collected':'')+'">'+(x.total?x.done+' / '+x.total:'None listed')+'</b>'+(x.total?'<progress aria-label="'+esc(x.label)+'" max="'+x.total+'" value="'+x.done+'"></progress>':'')+'</div>').join('')+'</div>'+
@@ -177,6 +199,7 @@ function areaScreen(u,r){
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
+  activeRunPanel(r,u)+
   '<div class="ab-tabs" role="group" aria-label="Area sections">'+tabs.map(([v,label])=>'<button type="button" data-ab-action="tab" data-ab-value="'+v+'" aria-pressed="'+(u.tab===v||!u.tab&&v==='trainers')+'">'+label+'</button>').join('')+'</div>'+
   areaRecords(r,u.tab||'trainers',u)+'<p>'+cmd('advanced','Full area reference','','ab-back')+'</p>';
 }
@@ -223,7 +246,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -232,6 +255,7 @@ function trainer(u,id){
 }
 function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results)results.innerHTML=itemResults(r,u)}
 function drawEncounters(r,u){const results=document.querySelector('[data-ab-encounter-results]');if(results)results.innerHTML=encounterResults(r,u)}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-ab-run-panel]')){pstate().runFocus=e.target.open;save()}},true);
 document.addEventListener('input',e=>{
  if(e.target.id==='ab-npc-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.npcQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-npc-results]');if(results)results.innerHTML=npcResults(r,u);save();return}
  if(e.target.id==='ab-encounter-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.encounterQuery=e.target.value.slice(0,100);drawEncounters(r,u);save();return}
@@ -295,6 +319,7 @@ document.addEventListener('click',e=>{
    k==='prerequisite'&&u.tab==='items'?A.npcRewardPrerequisites(rs,r.id,args[0],checks).find(x=>x.key===args[1]):null;
   if(hit)window.v5OpenAreaCheckpoint?.(hit.key);return;
  }
+ if(k==='playthrough'){const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run)return;d.area=r.id;save();go('Adventure','Playthrough');return;}
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
@@ -335,6 +360,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}
 .ab .ab-class-required{border-inline-start:3px solid #e78787}.ab .ab-class-optional{border-inline-start:3px solid #dfbf67}.ab .ab-class-unknown{border-inline-start:3px dashed var(--ab-muted)}
 .ab .ab-area-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:6px 0}.ab .ab-area-progress>div{border:1px solid var(--ab-edge);border-radius:8px;padding:5px;display:grid;gap:3px;min-width:0}.ab .ab-area-progress small{font-size:11px}.ab .ab-area-progress b{font-size:13px}.ab .ab-area-progress progress{width:100%;height:6px;accent-color:#4caa80}
 .ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
