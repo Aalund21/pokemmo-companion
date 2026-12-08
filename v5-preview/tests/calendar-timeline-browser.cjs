@@ -28,6 +28,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(()=>{
    V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
+   V().tasks.push({id:'late-calendar-fixture',name:'Late evening check',cat:'Training',at:+new Date('2026-12-08T23:45:00'),done:false},
+    {id:'next-calendar-fixture',name:'Next midnight check',cat:'Training',at:+new Date('2026-12-09T00:00:00'),done:false});
    V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',channel:3,observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
    V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
    save();go('Dashboard','Calendar');
@@ -83,6 +85,20 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await cal.getByRole('button',{name:/Route prep/}).click();
   a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  const late=cal.getByRole('button',{name:/Late evening check/});
+  a.equal(await cal.getByRole('button',{name:/Next midnight check/}).count(),0);
+  await late.click();
+  a.match(await dialog.innerText(),/11:45:00 PM|11:45 PM/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+  const terminal=cal.locator('.calendar-day-end span');
+  a.match(await terminal.innerText(),/^12\s*AM$/);
+  a.match(await terminal.getAttribute('aria-label'),/next day$/);
+  a.equal(await terminal.evaluate(el=>{
+   const r=el.getBoundingClientRect(),view=el.closest('[data-cal-scroll]').getBoundingClientRect();
+   const prior=[...el.closest('.calendar-ticks').querySelectorAll('.calendar-tick span')].at(-1).getBoundingClientRect();
+   return r.left>=view.left&&r.right<=view.right&&prior.right<=r.left;
+  }),true,'The last midnight label is in view at the scroll boundary and does not cover 9 PM');
   const add=cal.getByRole('button',{name:'+ Add event',exact:true});
   await add.click();
   await tapBackdrop(page,dialog,width);
