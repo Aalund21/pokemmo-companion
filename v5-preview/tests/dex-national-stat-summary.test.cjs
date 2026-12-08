@@ -15,3 +15,18 @@ test('National reference carries all six positive default-form stats without alt
  get(1).stats[0]=1;
  a.equal(get(1).stats[0],45);
 });
+test('National training references include six EVs and reciprocal direct Gen I–V evolution links',()=>{
+ const {trainingReference:r}=require('../v5-dex-national-summary.js');
+ a.deepEqual(r(1),{evs:[0,0,0,1,0,0],previous:null,next:[2]});
+ a.deepEqual(r(2),{evs:[0,0,0,1,1,0],previous:1,next:[3]});
+ a.deepEqual(r(133).next,[134,135,136,196,197,470,471]);
+ a.deepEqual(r(290).next,[291,292]);
+ for(let id=1;id<=649;id++){
+  const row=r(id);
+  a.equal(row.evs.length,6);
+  a.ok(row.evs.every(v=>Number.isInteger(v)&&v>=0&&v<=3));
+  for(const next of row.next)a.equal(r(next).previous,id);
+  if(row.previous)a.ok(r(row.previous).next.includes(id));
+ }
+ a.equal(r(650),null); r(1).next.push(649);a.deepEqual(r(1).next,[2]);
+});
