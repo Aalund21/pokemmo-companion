@@ -51,7 +51,7 @@ const V5BreedingChart=(()=>{
    '<section class="breed-chart-detail" aria-label="Selected step"><div class="breed-chart-stepbar">'+
    '<h3></h3><div><button type="button" data-breed-chart-shift="-1" aria-label="Previous step">‹</button> '+
    '<button type="button" data-breed-chart-shift="1" aria-label="Next step">›</button></div></div><div data-breed-chart-preview></div></section></div>';
-  const close=d.querySelector('header button'),board=d.querySelector('.breed-chart-board'),detail=d.querySelector('.breed-chart-detail');
+  const board=d.querySelector('.breed-chart-board'),detail=d.querySelector('.breed-chart-detail');
   const heading=detail.querySelector('h3'),previewSlot=detail.querySelector('[data-breed-chart-preview]'),shifts=[...detail.querySelectorAll('[data-breed-chart-shift]')];
   const count=deepest+1,height=count*34+4,position=p=>[(p.x+.5)*1000/slots,p.depth*34+19];
   board.style.setProperty('--breed-chart-height',height+'px');
@@ -87,22 +87,9 @@ const V5BreedingChart=(()=>{
    const [x,y]=position(p),btn=document.createElement('button');
    btn.type='button';btn.style.left=x/10+'%';btn.style.top=(100*y/height)+'%';
    btn.dataset.breedChartStep=i;btn.tabIndex=-1;
-   const perfect=new Set(Array.isArray(n.perfect)?n.perfect:[]),full=labels.filter((_,j)=>perfect.has(j));
-   const number=document.createElement('span');number.className='breed-chart-number';number.textContent=String(i+1);
-   const pips=document.createElement('span');pips.className='breed-chart-iv-pips';pips.setAttribute('aria-hidden','true');
-   for(const [j,label] of labels.entries()){
-    const pip=document.createElement('i');pip.dataset.breedChartIv=label;
-    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-pip',pipColors[j]);pip.style.setProperty('--breed-chart-pip-light',statColors[j]);}
-    pips.append(pip);
-   }
-   const held=document.createElement('span');held.className='breed-chart-next-item';held.setAttribute('aria-hidden','true');
-   if(n.held){
-    held.dataset.breedChartHeld=n.held.name;
-    held.style.setProperty('--breed-chart-ink',n.held.ink);held.textContent=n.held.code;
-   }
-   btn.append(number,pips,held);
+   const description=stepTile(btn,n,i);
    btn.setAttribute('aria-label','Step '+(i+1)+(used.has(n.id)?'':', final pairing'));
-   btn.setAttribute('aria-description',(full.length?'31 IVs: '+full.join(', '):'No guaranteed 31 IV shown')+(n.held?'. Holds '+n.held.name+' in its next pairing.':'. No next held item.'));
+   btn.setAttribute('aria-description',description);
    btn.setAttribute('aria-pressed','false');
    btn.addEventListener('focus',()=>focusStop(i),{signal});
    btn.addEventListener('click',()=>show(i),{signal});
@@ -121,7 +108,29 @@ const V5BreedingChart=(()=>{
    const target=buttons[Number(jump.dataset.guidedBreedStep)];
    if(target){e.stopPropagation();show(Number(jump.dataset.guidedBreedStep));target.focus({preventScroll:true});}
   },{signal});
-  close.addEventListener('click',()=>d.close(),{signal});
+  show(buttons[current]?current:buttons.findIndex(Boolean));
+  mount(trigger,d,controller);
+ }
+ function stepTile(target,n,i){
+  const perfect=new Set(Array.isArray(n.perfect)?n.perfect:[]),full=labels.filter((_,j)=>perfect.has(j));
+  const number=document.createElement('span');number.className='breed-chart-number';number.textContent=String(i+1);
+  const pips=document.createElement('span');pips.className='breed-chart-iv-pips';pips.setAttribute('aria-hidden','true');
+  for(const [j,label] of labels.entries()){
+   const pip=document.createElement('i');pip.dataset.breedChartIv=label;
+   if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-pip',pipColors[j]);pip.style.setProperty('--breed-chart-pip-light',statColors[j]);}
+   pips.append(pip);
+  }
+  const held=document.createElement('span');held.className='breed-chart-next-item';held.setAttribute('aria-hidden','true');
+  if(n.held){
+   held.dataset.breedChartHeld=n.held.name;
+   held.style.setProperty('--breed-chart-ink',n.held.ink);held.textContent=n.held.code;
+  }
+  target.append(number,pips,held);
+  return (full.length?'31 IVs: '+full.join(', '):'No guaranteed 31 IV shown')+(n.held?'. Holds '+n.held.name+' in its next pairing.':'. No next held item.');
+ }
+ function mount(trigger,d,controller){
+  const {signal}=controller;
+  d.querySelector('header button').addEventListener('click',()=>d.close(),{signal});
   const outside=e=>{
    if(e.target!==d)return false;
    const r=d.getBoundingClientRect();
@@ -136,10 +145,35 @@ const V5BreedingChart=(()=>{
    controller.abort();observer.disconnect();d.remove();
    if(active===d){active=null;if(trigger.isConnected)trigger.focus({preventScroll:true});}
   },{once:true});
-  show(buttons[current]?current:buttons.findIndex(Boolean));
   document.body.append(d);d.showModal();
   const content=document.getElementById('content');
   if(content)observer.observe(content,{childList:true,subtree:true});
  }
- return {open,preview,heldSignal};
+ function picker(trigger,{nodes,current,choose}){
+  if(!nodes.length||nodes.length>255||typeof HTMLDialogElement==='undefined')return;
+  active?.close();
+  const controller=new AbortController(),{signal}=controller;
+  const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog breed-picker-dialog';
+  d.setAttribute('aria-labelledby','breed-picker-heading');
+  d.innerHTML='<header><h2 id="breed-picker-heading">Jump to breeding step</h2><button type="button" autofocus>Close</button></header><div class="breed-picker-list"></div>';
+  const list=d.querySelector('.breed-picker-list'),buttons=nodes.map((node,i)=>{
+   const row=document.createElement('button'),text=document.createElement('span'),tile=document.createElement('span');
+   row.type='button';row.dataset.breedPickStep=i;
+   text.textContent='Step '+(i+1);tile.className='breed-picker-tile';tile.setAttribute('aria-hidden','true');
+   row.setAttribute('aria-description',stepTile(tile,node,i));
+   if(i===current)row.setAttribute('aria-current','step');
+   row.append(text,tile);list.append(row);
+   row.addEventListener('click',()=>{d.close();choose(i)},{signal});return row;
+  });
+  list.addEventListener('keydown',e=>{
+   const i=Number(e.target.dataset.breedPickStep);
+   const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:buttons.length-1}[e.key];
+   if(next!==undefined&&Number.isInteger(i)){e.preventDefault();buttons[next]?.focus();}
+  },{signal});
+  mount(trigger,d,controller);
+  const selected=buttons[current];
+  selected?.scrollIntoView({block:'nearest'});selected?.focus({preventScroll:true});
+ }
+
+ return {open,picker,preview,heldSignal};
 })();
