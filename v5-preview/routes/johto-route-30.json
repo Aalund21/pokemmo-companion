@@ -227,5 +227,32 @@
     "trainers": "Source-listed battles; species unresolved",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-30:apricorn-man",
+      "name": "Man in southern house",
+      "location": "Man in southern house",
+      "kind": "Gift / reward reference",
+      "role": "Apricorn Box: Man in southern house",
+      "itemIds": [
+        "apricorn-box"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_30&oldid=66588",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:route-30:mr-pokemon",
+      "name": "Mr. Pokémon",
+      "location": "Mr. Pokémon's home / Exchange Red Scale with Mr. Pokémon",
+      "kind": "Gift / reward reference",
+      "role": "Mystery Egg: Mr. Pokémon's home; Exp. Share: Exchange Red Scale with Mr. Pokémon",
+      "itemIds": [
+        "mystery-egg",
+        "exp-share"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_30&oldid=66588",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

@@ -271,5 +271,31 @@
     "trainers": "Source-listed battles; species unresolved",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:petalburg-woods:devon-employee",
+      "name": "Devon employee",
+      "location": "Devon employee after Aqua Grunt battle",
+      "kind": "Gift / reward reference",
+      "role": "Great Ball: Devon employee after Aqua Grunt battle",
+      "itemIds": [
+        "devon-ball"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_Woods&oldid=69677",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:petalburg-woods:miracle-seed-npc",
+      "name": "NPC east of northern exit",
+      "location": "NPC east of northern exit",
+      "kind": "Gift / reward reference",
+      "role": "Miracle Seed: NPC east of northern exit",
+      "itemIds": [
+        "miracle-seed"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_Woods&oldid=69677",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
