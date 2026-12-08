@@ -614,7 +614,7 @@ test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf h
  const has=(id,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(399,'Winter','Sweet Scent horde',2,2,'100%','100%',3));a.ok(has(404,'Autumn','Tall Grass horde',32,33,'5%','2.5%',5));a.ok(has(426,'Autumn','Tall Grass horde',32,33,null,'2.5%',5));a.ok(has(54,'All year','Surf',34,35,'85%','85%',0));a.ok(has(54,'All year','Surf horde',32,33,'5%','5%',5));a.ok(has(119,'All year','Good Rod',33,33,'5%','5%',0));
  a.ok(rowsFor(401).every(r=>r.rarity_day===null));a.ok(rowsFor(397).every(r=>r.rarity_night===null));a.equal(rowsFor(130).length,1);
- const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.equal(global.multi.area,'Ravaged Path');a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.equal(global.multi.area,'Ravaged Path');a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
  a.ok(D.displayEncounterRows({id:399}).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).some(r=>r.location_name==='Granite Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
@@ -628,7 +628,7 @@ test('Lake Valor and Lake Acuity retain separate grouped seasons, restricted tim
  a.ok(has(400,'Lake Valor','Winter','Tall Grass',41,43,'45%','15%',false));a.ok(has(93,'Lake Valor','Summer / Autumn','Tall Grass horde',37,38,null,'2.5%',true));a.ok(has(55,'Lake Valor','All year','Surf',41,43,'55%','55%',false));a.ok(has(459,'Lake Acuity','Spring','Tall Grass',36,38,'45%','15%',false));a.ok(has(64,'Lake Acuity','Winter','Tall Grass horde',34,35,'5%','2.5%',true));a.ok(has(215,'Lake Acuity','Autumn / Winter','Tall Grass horde',34,35,null,'2.5%',true));a.ok(has(86,'Lake Acuity','Winter','Surf',37,38,'10%','10%',false));a.ok(has(54,'Lake Acuity','Winter','Surf',36,37,'75%','75%',false));
  for(const area of ['Lake Valor','Lake Acuity']){a.ok(has(129,area,'All year','Old Rod',5,10,'100%','100%',false));a.ok(has(130,area,'All year','Super Rod',30,40,'65%','65%',false));}
  for(const id of [92,93,164])a.ok(rowsFor(id,'Lake Valor').every(r=>r.rarity_day===null&&r.rarity_morning===null));for(const id of [215,361,164])a.ok(rowsFor(id,'Lake Acuity').every(r=>r.rarity_day===null&&r.rarity_morning===null));
- const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
+ const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212','Route 210'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:64,locations:imported}),imported);
 });
 
@@ -683,7 +683,7 @@ test('Sinnoh Route 213 preserves coastal grass and Surf pools, seasonal fishing 
 
 test('Ponyta preserves Unova Route 6 and both added Sinnoh routes',()=>{
  const rows=D.displayEncounterRows({id:77,locations:[]});for(const [region,area,count] of [['Unova','Route 6',1],['Sinnoh','Route 214',4],['Sinnoh','Route 215',4]])a.equal(rows.filter(r=>r.region_name===region&&r.location_name===area).length,count);
- const best=D.resultEncounterAreas(rows);a.ok(['Route 211','Route 214'].includes(best.single.area));a.equal(best.single.rate.percent,25);a.equal(best.multi.rate.percent,5);a.deepEqual(best.multi.hordes,[5]);
+ const prior=D.resultEncounterAreas(rows.filter(r=>r.location_name!=='Route 210'));a.ok(['Route 211','Route 214'].includes(prior.single.area));a.equal(prior.single.rate.percent,25);a.equal(prior.multi.rate.percent,5);a.deepEqual(prior.multi.hordes,[5]);const best=D.resultEncounterAreas(rows);a.equal(best.single.area,'Route 210');a.equal(best.single.rate.percent,30);a.equal(best.multi.rate.percent,5);
 });
 
 test('Route 212 North and South keep distinct grass, Surf, rod and seasonal horde pools',()=>{
@@ -704,4 +704,14 @@ test('Route 211 East and West preserve distinct level windows, rock encounters a
  a.ok(has(75,'East','All year','Rock Smash',35,36,'90%','90%','90%',0));a.ok(has(74,'West','All year','Rock Smash',18,19,'90%','90%','90%',0));a.ok(has(307,'East','Spring','Tall Grass horde',28,29,'5%','5%','2.5%',5));a.ok(has(307,'West','Spring / Winter','Tall Grass horde',12,13,'2.5%','2.5%','2.5%',3));a.ok(has(41,'West','Summer','Tall Grass',14,16,null,null,'5%',0));a.ok(has(41,'East','Summer / Winter','Tall Grass',30,32,null,null,'5%',0));
  const croagunk=D.displayEncounterRows({id:453});a.ok(croagunk.some(r=>r.region_name==='Unova'&&r.location_name==='Pinwheel Forest'));a.ok(croagunk.some(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 212'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:307,locations:imported}),imported);
+});
+
+test('Route 210 North and South preserve fog-route and southern grass, distinct horde sizes and northern water pools',()=>{
+ const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 210'&&r.condition_subarea===sub);const expected=[["North",[[54,5],[55,1],[66,2],[67,1],[74,1],[75,1],[123,2],[129,2],[130,1],[163,2],[164,1],[307,3],[333,4],[339,1],[340,2],[400,3]]],["South",[[74,6],[77,7],[113,1],[122,1],[123,2],[163,3],[164,3],[185,2],[228,2],[315,5],[397,2],[402,5]]]];const totals=[];
+ for(const [sub,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,sub);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full==='Route 210 · '+sub&&(sub==='North'?!r.is_horde_3x:!r.is_horde_5x)));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);if(sub==='South')a.ok(all.every(([,r])=>r.type==='Tall Grass'||r.type==='Tall Grass horde'));}
+ a.deepEqual(totals,[32,39]);
+ const has=(id,sub,season,method,min,max,morning,day,night,size)=>rowsFor(id,sub).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
+ a.ok(has(74,'North','All year','Rock Smash',32,33,'65%','65%','65%',0));a.ok(has(340,'North','All year','Good Rod',30,30,'5%','5%','5%',0));a.ok(has(54,'North','Autumn','Tall Grass horde',27,28,'2%','2%','5%',5));a.ok(has(333,'North','Spring','Tall Grass horde',27,28,'5%','5%',null,5));a.ok(has(74,'South','Winter','Tall Grass',20,22,'32.5%','32.5%','27.5%',0));a.ok(has(77,'South','Summer','Tall Grass horde',19,20,'3%','5%','2%',3));a.ok(has(228,'South','Autumn','Tall Grass horde',19,20,null,null,'1%',3));a.ok(has(113,'South','All year','Tall Grass',21,23,'2.5%','2.5%','2.5%',0));
+ a.ok(rowsFor(333,'North').every(r=>r.rarity_night===null));a.ok(rowsFor(402,'South').every(r=>r.rarity_day===null));const pony=D.resultEncounterAreas(rowsFor(77,'South'));a.equal(pony.single.rate.percent,30);a.equal(pony.multi.rate.percent,5);a.deepEqual(pony.multi.hordes,[3]);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:333,locations:imported}),imported);
 });
