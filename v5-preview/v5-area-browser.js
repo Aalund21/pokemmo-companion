@@ -22,7 +22,13 @@ function itemSearch(rows,raw='',status='all'){
  return rows.filter(({item,done,excluded,conflict})=>words.every(w=>clean(item.name).includes(w))&&
  (status==='all'||status==='remaining'&&!done&&!excluded&&!conflict||status==='done'&&done&&!conflict||status==='review'&&(conflict||excluded)));
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch};return;}
+function encounterSummary(e,tags=[]){
+ const min=Number.isInteger(e.levelMin)?e.levelMin:null,max=Number.isInteger(e.levelMax)?e.levelMax:null;
+ const level=min!==null&&max!==null?'Lv '+min+(min===max?'':'–'+max):min!==null?'Min Lv '+min:max!==null?'Max Lv '+max:'Level unknown';
+ const conditions=(e.conditions||[]).filter(c=>['string','number','boolean'].includes(typeof c.value)&&c.value!==false&&c.value!==0&&String(c.value).trim()).map(c=>String(c.key).replace(/_/g,' ')+': '+c.value);
+ return [e.method||'Method unknown',level,e.location,e.hordes?.length?'Hordes ×'+e.hordes.join(' / ×'):'',tags.includes('season')?e.season:'',...conditions,e.source].filter(Boolean).join(' · ');
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -73,16 +79,31 @@ function itemResults(r,u){
   '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div></div>';
  }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
 }
+const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved']];
+const conditionOptions=[['all','Any condition'],['horde','Hordes'],['lure','Lure'],['season','Seasonal'],['weather','Weather'],['time','Time'],['special','Special event']];
+function encounterData(r){
+ const species=v5Data('species');
+ if(!assignCache||assignCache.species!==species)assignCache={species,assigned:V5Locations.encounterAssignments(rs,species)};
+ return V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,assignCache.assigned);
+}
+function encounterMethods(q){return [...new Set(q.pokemon.flatMap(x=>x.rows.map(e=>e.method).filter(Boolean)))].sort(natural.compare)}
+function encounterResults(r,u,q=encounterData(r)){
+ const rows=V5Locations.filterAreaCollection(q,{query:u.encounterQuery||'',method:u.encounterMethod||'',dex:u.encounterDex||'all',condition:u.encounterCondition||'all'}).pokemon;
+ const status=x=>x.id===null?'Identity unresolved':x.ot?'OT caught':x.seen?'Seen · OT missing':'Not marked seen';
+ return '<small role="status">'+rows.length+' of '+q.pokemon.length+' listed Pokémon · '+q.ot+' marked OT</small>'+
+ (rows.map(x=>'<div class="ab-list" data-ab-encounter-row>'+row(x.name,status(x),'dex',x.name)+
+ '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+'</small>').join('')+'</details></div>').join('')||'<p>No Pokémon match.</p>')+
+ '<small>OT status is your existing Pokédex flag, not proof of catching in this area. Conditions are source-listed, not live encounter predictions.</small>';
+}
 function areaRecords(r,kind,u){
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
   return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select></div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
  }
  if(kind==='pokemon'){
-  const species=v5Data('species');
-  if(!assignCache||assignCache.species!==species)assignCache={species,assigned:V5Locations.encounterAssignments(rs,species)};
-  const rows=V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,assignCache.assigned).pokemon;
-  return '<h3>Pokémon</h3>'+(rows.map(q=>row(q.name,[...new Set(q.rows.map(e=>e.method).filter(Boolean))].join(' · ')||'Listed encounter','dex',q.name)).join('')||'<p>No encounter references loaded for this area.</p>')+'<small>Use Full area reference for encounter conditions and collection tracking.</small>';
+  const q=encounterData(r),methods=encounterMethods(q);
+  if(!q.pokemon.length)return '<p>No encounter references loaded for this area.</p><small>Missing references do not establish that no Pokémon appear here.</small>';
+  return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
  if(kind==='exits'){
   const g=graph??=A.connections(rs);
@@ -148,7 +169,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.itemQuery='';u.itemStatus='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -156,7 +177,9 @@ function trainer(u,id){
  Object.assign(u,{trainer:id,stage:'initial',variant:null,slot:null,view:'trainer'});
 }
 function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results)results.innerHTML=itemResults(r,u)}
+function drawEncounters(r,u){const results=document.querySelector('[data-ab-encounter-results]');if(results)results.innerHTML=encounterResults(r,u)}
 document.addEventListener('input',e=>{
+ if(e.target.id==='ab-encounter-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.encounterQuery=e.target.value.slice(0,100);drawEncounters(r,u);save();return}
  if(e.target.id==='ab-item-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.itemQuery=e.target.value.slice(0,100);drawItems(r,u);save();return}
  if(e.target.id==='ab-trainer-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.trainerQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);save();return}
  if(e.target.id!=='ab-search')return;
@@ -164,8 +187,14 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-item-status'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-item-status','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
  const u=pstate(),v=e.target.value;
+ if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
+  if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(encounterData(r)).includes(v)?v:'';
+  if(id==='ab-encounter-dex')u.encounterDex=dexOptions.some(x=>x[0]===v)?v:'all';
+  if(id==='ab-encounter-condition')u.encounterCondition=conditionOptions.some(x=>x[0]===v)?v:'all';
+  drawEncounters(r,u);
+ }
  if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
  if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;drawResults();}
@@ -228,6 +257,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab [data-ab-encounter-row]{padding:4px 8px}.ab [data-ab-encounter-row]>.ab-row{border:0;margin:0;min-height:40px;padding:4px}.ab-encounter-details{font-size:12px;padding:4px}.ab-encounter-details small{margin-top:5px;overflow-wrap:anywhere}
 .ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px}.ab .ab-item-progress button{min-height:36px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
 .ab .ab-stage{display:flex;align-items:center;gap:8px;margin:4px 0}.ab .ab-stage span{flex:none}.ab .ab-stage select{min-height:38px}
 .ab .ab-team-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 4px}.ab .ab-team-title h3{margin:5px 0}
