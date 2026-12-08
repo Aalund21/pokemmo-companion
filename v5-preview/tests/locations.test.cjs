@@ -33,3 +33,24 @@ test('encounter assignment link key reads grow with links rather than audit rows
  assert.equal(result.byKey.size,count);assert.equal(result.byRoute.size,count);assert.deepEqual(result.stale,[]);
  assert.ok(reads<=count*3,'at most 3 key reads per link, got '+reads);
 });
+
+test('area collection filtering evaluates each candidate encounter once and preserves personal and item filters',()=>{
+ let reads=0;
+ const grass={get method(){reads++;return 'Grass'},season:'Summer',hordes:[5],conditions:[{key:'weather',value:'Rain'}]};
+ const surf={get method(){reads++;return 'Surf'},season:'Summer',hordes:[3],conditions:[]};
+ const winter={get method(){reads++;return 'Grass'},season:'Winter',hordes:[5],conditions:[{key:'weather',value:'Rain'}]};
+ const q={pokemon:[{id:1,name:'Sample One',seen:true,ot:false,rows:[grass,surf,winter]},{id:2,name:'Sample Two',seen:true,ot:true,rows:[grass]},{id:null,name:'Sample Unknown',seen:false,ot:false,rows:[grass]}],
+ items:[{item:{id:'a',kind:'hidden',floor:'2F'},done:false,excluded:false},{item:{id:'b',kind:'hidden',floor:'2F'},done:true},{item:{id:'c',kind:'hidden'},done:false},{item:{id:'d',kind:'gift',floor:'2F'},done:false}]};
+ const options={dex:'missing',query:'  SAMPLE  ',method:'Grass',season:'Summer',horde:'5',condition:'weather',items:'hidden',itemStatus:'remaining',itemFloor:'2F',itemAccess:'met',readiness:{rows:[{item:{id:'a'},status:'met'}]}};
+ const result=A.filterAreaCollection(q,options);
+ assert.equal(reads,3);
+ assert.deepEqual(result.pokemon.map(p=>p.id),[1]);assert.deepEqual(result.pokemon[0].rows,[grass]);
+ assert.notEqual(result.pokemon[0],q.pokemon[0]);assert.notEqual(result.pokemon[0].rows,q.pokemon[0].rows);
+ assert.deepEqual(result.items.map(x=>x.item.id),['a']);
+ assert.deepEqual(A.filterAreaCollection(q,{dex:'ot'}).pokemon.map(p=>p.id),[2]);
+ assert.deepEqual(A.filterAreaCollection(q,{dex:'unknown'}).pokemon.map(p=>p.id),[null]);
+ assert.deepEqual(A.filterAreaCollection(q,{dex:'unseen'}).pokemon,[]);
+ assert.deepEqual(A.filterAreaCollection(q,{query:'   '}).pokemon.map(p=>p.id),[1,2,null]);
+ assert.deepEqual(A.filterAreaCollection(q,{itemFloor:'@unknown'}).items.map(x=>x.item.id),['c']);
+ assert.equal(q.pokemon[0].rows.length,3);
+});
