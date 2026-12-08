@@ -1336,3 +1336,25 @@ test('Unova Route 10 and Badge Check Gates preserve separate matched encounter p
  for(const id of [22,105,198,334,359,430,472,508,531,587])a.equal(rowsFor(id).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:626,locations:imported}),imported);
 });
+
+test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 11');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
+ a.equal(all.length,86);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,86);
+ for(const [method,count,pool,h] of [['Tall Grass',29,95,0],['Shaking Grass',29,95,0],['Tall Grass horde',8,5,5],['Shaking Grass horde',8,5,5],['Surf',2,95,0],['Surf horde',4,5,5],['Super Rod',4,100,0],['Rock Smash',2,100,0]]){
+  const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,method+' '+season+' '+time);
+  }
+ }
+ const has=(id,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(183,'Tall Grass','Winter',50,52,['20%','20%','10%']));
+ a.ok(has(184,'Shaking Grass','Winter',54,55,['20%','20%','10%']));
+ a.ok(has(630,'Shaking Grass horde','Summer',54,54,['5%','5%','2.5%']));
+ a.ok(has(207,'Tall Grass horde','Winter',48,49,[null,null,'1%']));
+ a.ok(has(550,'Surf','All year',50,52,['70%','70%','60%']));
+ a.ok(has(118,'Super Rod','Autumn',30,40,['80%','80%','80%']));
+ a.ok(has(526,'Rock Smash','All year',53,55,['20%','20%','20%']));
+ for(const id of [22,49,119,193,472,587,589,581])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:550,locations:imported}),imported);
+});
