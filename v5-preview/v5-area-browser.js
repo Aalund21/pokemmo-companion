@@ -47,7 +47,10 @@ function pendingRunRows(rows){
  const priority=x=>x.required?0:x.state==='classification-review'||x.state==='identity-review'?1:2;
  return rows.filter(x=>!skip.has(x.state)).sort((a,b)=>priority(a)-priority(b));
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows};return;}
+function blockedNotes(rows,key,nameFor){
+ return [...new Set(rows.filter(x=>x.key===key).map(x=>[x.reason,...(x.requires||[]).map(nameFor)].filter(Boolean).join(' · ')))];
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -178,7 +181,31 @@ function activeRunContext(r){
  const ctx=V5StoryEvidence.routingContext(V().drafts.storyEvidenceV5||[],run,r);
  const f=V().drafts.atlasRegionalAccessV5,access=f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null;
  const o=V5Challenge.areaObjectives(ctx.run,r,ctx.checks,A,access),pending=pendingRunRows(o.rows),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
- return {run,ctx,o,pending,blocked};
+ return {run,ctx,o,pending,blocked,access};
+}
+const returnStateLabels={ready:'Ready for review',waiting:'Waiting for access or availability',review:'Review required','reference-review':'Reference needs review','not-selected':'Not selected in this mode',exception:'Explicit exception','alternative-excluded':'Alternative excluded',done:'Verified complete'};
+function runObjectiveName(key){
+ const hit=A.checkpoint(rs,key);if(hit)return hit.entry.name;
+ try{const [id,kind,target]=JSON.parse(key);if(kind==='story'&&byId.has(id)&&typeof target==='string')return byId.get(id).name+' · '+target.replace(/-/g,' ')}catch{}
+ return 'Unresolved prerequisite reference';
+}
+function runReturnRows(r,c){
+ if(!(c.run.deferrals||[]).length)return [];
+ const species=v5Data('species')||[],assigned=V5Locations.encounterAssignments(rs,species,V().drafts.areaEncounterLinksV5||[]);
+ const collection=area=>V5Locations.areaCollection(area,species,p().dex||{},V().routeChecksV5||{},A,assigned);
+ return V5Challenge.returnQueue(c.ctx.run,rs,collection,c.ctx.checks,A,c.access,p().dex||{},r.id);
+}
+function runReturnPanel(r,c){
+ const rows=runReturnRows(r,c);if(!rows.length)return '';
+ const strict=V5Challenge.policy(c.run)==='strict';
+ return '<details data-ab-run-return><summary>Return later · '+rows.filter(x=>x.state==='ready').length+' ready for review · '+rows.filter(x=>x.state==='waiting').length+' waiting</summary>'+
+ '<small>Postponed objectives are not completed. Reconfirm actual access and availability before returning.</small>'+
+ (strict?'<p>Strict mode does not allow postponement.</p>':'')+
+ rows.slice(0,12).map(x=>'<div class="ab-run-row" data-ab-return-row><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area||x.routeId,returnStateLabels[x.state]||x.state].filter(Boolean).join(' · '))+'</small><small>'+esc('Return when: '+x.trigger+' · '+x.reason)+'</small>'+
+ (x.travel?'<small>'+esc(x.travel.status+(x.travel.steps.length?' · '+x.travel.steps.length+' area links':'')+(x.travel.unknownRequirements?' · Requirements unresolved':''))+'</small>':'')+
+ (byId.has(x.routeId)?cmd('return-area','Review return area',x.routeId):'')+'</div>').join('')+
+ (rows.length>12?'<small>'+esc((rows.length-12)+' more in Playthrough')+'</small>':'')+
+ cmd('playthrough','Review all return-later objectives')+'</details>';
 }
 function activeRunPanel(r,u){
  const c=activeRunContext(r);if(!c)return '';
@@ -187,9 +214,9 @@ function activeRunPanel(r,u){
  '<small>Run-specific verified progress, separate from the manual area checklist. Required objectives first; unknowns need review.</small>'+
  '<p>'+esc(summary.done+' / '+summary.total+' selected requirements complete · '+summary.deferred+' deferred · '+summary.exceptions+' exceptions')+'</p>'+
  (ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+
- (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small><div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
+ (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small>'+blockedNotes(ctx.blockedObjectives||[],x.key,runObjectiveName).map(note=>'<small class="ab-run-blocked">'+esc(note)+'</small>').join('')+'<div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
  (pending.length>12?'<small>'+esc((pending.length-12)+' more in the full playthrough view')+'</small>':'')+
- '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+
+ '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+runReturnPanel(r,c)+
  '<div class="ab-run-actions">'+cmd('playthrough','Open playthrough for this area')+cmd('run-navigation','Review next objective path')+'</div></details>';
 }
 function areaProgress(r){
@@ -322,6 +349,10 @@ document.addEventListener('click',e=>{
   const hit=k==='npc-item'&&u.tab==='npcs'?A.npcInteractionCards(r,checks).find(n=>n.id===args[0])?.linked.find(i=>i.id===args[1]):
    k==='prerequisite'&&u.tab==='items'?A.npcRewardPrerequisites(rs,r.id,args[0],checks).find(x=>x.key===args[1]):null;
   if(hit)window.v5OpenAreaCheckpoint?.(hit.key);return;
+ }
+ if(k==='return-area'){
+  const r=byId.get(u.id),c=r&&activeRunContext(r);if(!c||!byId.has(v)||!runReturnRows(r,c).some(x=>x.routeId===v))return;
+  open(u,v);u.runFocus=true;save();draw();return;
  }
  if(k==='run-reference'||k==='run-map'||k==='run-navigation'){
   const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run||u.view!=='area')return;
