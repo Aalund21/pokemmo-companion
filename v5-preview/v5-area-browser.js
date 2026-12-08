@@ -173,20 +173,24 @@ function areaRecords(r,kind,u){
 }
 const modeNames={rush:'Rush progression',story:'Story only',completion:'Full completion',collector:'Collect everything, required battles',battles:'Battle everyone, required items',custom:'Custom'};
 const runStateLabels={'selected':'Selected — confirm route','access-review':'Review field access','classification-review':'Review requirement','identity-review':'Review identity or battle stage','choice-review':'Choose one reward','choice-conflict':'Review conflicting rewards','story-review':'Confirm story action'};
-function activeRunPanel(r,u){
- const run=V().drafts.challengeV5?.run;if(!run?.rules)return '';
+function activeRunContext(r){
+ const run=V().drafts.challengeV5?.run;if(!run?.rules)return null;
  const ctx=V5StoryEvidence.routingContext(V().drafts.storyEvidenceV5||[],run,r);
  const f=V().drafts.atlasRegionalAccessV5,access=f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null;
  const o=V5Challenge.areaObjectives(ctx.run,r,ctx.checks,A,access),pending=pendingRunRows(o.rows),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
- const g=V5Challenge.areaGate(ctx.run,r,encounterData(r),p().dex||{}),summary=V5Challenge.progressSummary(ctx.run,o,g);
+ return {run,ctx,o,pending,blocked};
+}
+function activeRunPanel(r,u){
+ const c=activeRunContext(r);if(!c)return '';
+ const {run,ctx,o,pending,blocked}=c,g=V5Challenge.areaGate(ctx.run,r,encounterData(r),p().dex||{}),summary=V5Challenge.progressSummary(ctx.run,o,g);
  return '<details data-ab-run-panel '+(u.runFocus?'open':'')+'><summary><b>'+esc(modeNames[run.rules.mode]||'Active playthrough')+'</b> · '+summary.remaining+' remaining · '+summary.review+' review</summary>'+
  '<small>Run-specific verified progress, separate from the manual area checklist. Required objectives first; unknowns need review.</small>'+
  '<p>'+esc(summary.done+' / '+summary.total+' selected requirements complete · '+summary.deferred+' deferred · '+summary.exceptions+' exceptions')+'</p>'+
  (ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+
- (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
+ (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small><div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
  (pending.length>12?'<small>'+esc((pending.length-12)+' more in the full playthrough view')+'</small>':'')+
  '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+
- cmd('playthrough','Open playthrough for this area')+'</details>';
+ '<div class="ab-run-actions">'+cmd('playthrough','Open playthrough for this area')+cmd('run-navigation','Review next objective path')+'</div></details>';
 }
 function areaProgress(r){
  const t=A.completionSummary([r],V().routeChecksV5||{});
@@ -319,6 +323,26 @@ document.addEventListener('click',e=>{
    k==='prerequisite'&&u.tab==='items'?A.npcRewardPrerequisites(rs,r.id,args[0],checks).find(x=>x.key===args[1]):null;
   if(hit)window.v5OpenAreaCheckpoint?.(hit.key);return;
  }
+ if(k==='run-reference'||k==='run-map'||k==='run-navigation'){
+  const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run||u.view!=='area')return;
+  const c=activeRunContext(r);if(!c)return;
+  if(k!=='run-navigation'){
+   const row=c.pending.find(x=>x.key===v),target=A.checkpoint([r],v);
+   if(!row||!target)return;
+   if(k==='run-reference'){
+    if(target.kind==='trainers'){trainer(u,target.entry.id);save();draw();return}
+    window.v5OpenAreaCheckpoint?.(v);return;
+   }
+   if(row.state!=='selected'||c.blocked.has(v))return;
+  }
+  d.area=r.id;
+  const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
+  Object.assign(atlas,{areaDestination:null,areaPending:false,wikiDestination:null,wikiPending:false,mobileFocus:false,mode:'none'});
+  V().ui.atlasCheckpointV5=k==='run-map'?v:'';
+  V().ui['detail:v5atlas-checkpoint-link']=k==='run-map';
+  V().ui['detail:v5atlas-challenge']=true;
+  save();go('Adventure','Map atlas');return;
+ }
  if(k==='playthrough'){const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run)return;d.area=r.id;save();go('Adventure','Playthrough');return;}
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
@@ -360,7 +384,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
-.ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}
+.ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}.ab .ab-run-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.ab .ab-run-actions button{font-size:12px;min-height:38px}
 .ab .ab-class-required{border-inline-start:3px solid #e78787}.ab .ab-class-optional{border-inline-start:3px solid #dfbf67}.ab .ab-class-unknown{border-inline-start:3px dashed var(--ab-muted)}
 .ab .ab-area-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:6px 0}.ab .ab-area-progress>div{border:1px solid var(--ab-edge);border-radius:8px;padding:5px;display:grid;gap:3px;min-width:0}.ab .ab-area-progress small{font-size:11px}.ab .ab-area-progress b{font-size:13px}.ab .ab-area-progress progress{width:100%;height:6px;accent-color:#4caa80}
 .ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
