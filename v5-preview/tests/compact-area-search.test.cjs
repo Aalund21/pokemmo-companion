@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -57,4 +57,9 @@ test('NPC search finds linked gift names and service text without inventing iden
  a.deepEqual(npcSearch(rows,'everstone lab').map(x=>x.id),['a']);
  a.deepEqual(npcSearch(rows,'shop').map(x=>x.id),['b']);
  a.deepEqual(npcSearch(rows,'unknown'),[]);
+});
+
+test('area progress keeps repeatables separate and retains unknown empty totals',()=>{
+ a.deepEqual(progressRows({trainers:4,trainersDone:1,itemObjectives:3,itemObjectivesDone:2,repeatable:1,repeatableCollected:0}).map(({kind,done,total})=>[kind,done,total]),[['trainers',1,4],['items',2,3],['repeatable',0,1]]);
+ a.equal(progressRows({trainers:0,trainersDone:0,itemObjectives:0,itemObjectivesDone:0,repeatable:0,repeatableCollected:0})[0].total,0);
 });
