@@ -24,6 +24,7 @@ function kind(k){
 }
 function visibilityKey(e,at=e.at){
  if(e.manual)return JSON.stringify(['manual',e.manual,at]);
+ if(e.timerId)return JSON.stringify(['timer',e.timerId,at]);
  if(e.kind==='sighting')return JSON.stringify([e.kind,!!e.community,e.report?.id??e.name,at]);
  return JSON.stringify([e.kind,e.name,e.category??'',at]);
 }
@@ -33,9 +34,12 @@ function visibilityKeys(e){
 }
 function repeating(e){return !!(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1);}
 function events(p,hidden){
- const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false}).map(e=>{
+ const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false,calendar:true}).filter(e=>{
+  // Preserve hides from before the calendar had per-timer identity.
+  return !e.timerId||!hidden.has(visibilityKey({kind:kind(e.kind),name:e.name,category:e.kind},e.at));
+ }).map(e=>{
   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
-  return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
+  return {...e,name:e.timerLabel||e.name,kind:group,category:e.timerCategory||e.kind,until,grouped:group==='reset'&&!e.timerId};
  });
  for(const e of f.eventsV5||[])try{
   const times=V5Planner.eventSeries(e,p.start,p.end-1);
