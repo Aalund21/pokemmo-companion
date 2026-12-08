@@ -28,9 +28,12 @@ async function run(page,origin){
  await page.route('**/*',r=>{if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+|d7b009d97244ac1454f6ef44ed808ad5b9f8edab\/sprites\/items\/[a-z0-9-]+)\.png$/.test(r.request().url()))return r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><rect width="475" height="475" fill="#999"/></svg>'});const url=r.request().url();if(!url.startsWith(origin+'/')&&!url.startsWith('blob:'+origin+'/')){external.push(url);return r.abort()}return r.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});
  await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
- await page.evaluate(()=>go('Dashboard','To-do'));
+ await page.evaluate(()=>go('Dashboard','Timers'));
+ assert.equal(await page.evaluate(()=>sub),'Overview');
  assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+ assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  const before=reads;
+ await page.getByRole('button',{name:'All sightings',exact:true}).click();
  // Automatic refresh on entry should populate reports without a manual click.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
  await alpha.waitFor();await swarm.waitFor();
@@ -63,7 +66,6 @@ async function run(page,origin){
  assert.match(await secondSwarm.locator('[data-discord-hm]').innerText(),/Not reported/);
  assert.match(await swarm.innerText(),/Iron Island/);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
- assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  assert.ok(reads-before<=2,'shared server cache should limit provider reads');
  assert.equal(await coverage.isVisible(),false,'Long coverage text stays behind its disclosure');
  assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),false);
@@ -101,7 +103,7 @@ async function run(page,origin){
  await spot.getByRole('button',{name:'Area map',exact:true}).click();
  await page.locator('[data-atlas-area-return="sinnoh:iron-island"]').waitFor();
  assert.equal(await page.evaluate(()=>sub),'Map atlas');
- await page.evaluate(()=>go('Dashboard','To-do'));
+ await page.evaluate(()=>go('World','Sightings'));
  await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
  assert.equal(await alpha.isVisible(),true);
  assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
@@ -119,14 +121,14 @@ async function run(page,origin){
  assert.match(await page.locator('#content').innerText(),/Sinnoh · Iron Island/);
  assert.equal(await page.locator('[data-hunting-task-search] [name=species]').inputValue(),'Lucario');
  assert.equal(await page.locator('[data-hunting-task-search] [name=region]').inputValue(),'Sinnoh');
- await page.evaluate(()=>go('Dashboard','To-do'));
+ await page.evaluate(()=>go('World','Sightings'));
  await swarm.locator('[data-discord-travel]').click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
  const form=page.locator('form[data-pathgraph="find"]');
  assert.equal(await form.locator('[name="from"]').inputValue(),'');
  assert.equal(await form.locator('[name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Sinnoh','Iron Island')));
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
- await page.evaluate(()=>go('Dashboard','To-do'));await page.locator('[data-discord-refresh]').click();
+ await page.evaluate(()=>go('World','Sightings'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
  assert.equal(await alpha.isVisible(),true);
  assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
