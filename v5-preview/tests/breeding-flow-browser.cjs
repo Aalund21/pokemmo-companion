@@ -38,6 +38,7 @@ async function assertFits(chart){
   a.deepEqual(colors,['#465365','#087c91','#147d52','#147d52'],'Everstone is cyan; HP Power Weight matches the HP cell');
   const last=await picker.locator('option').count(),node=await picker.elementHandle();
   a.equal(last,31);
+  a.deepEqual(await picker.locator('option').allTextContents(),Array.from({length:31},(_,i)=>'Step '+(i+1)));
   await picker.selectOption(String(last-1));
   await flow.getByText('Step 31 / 31',{exact:true}).waitFor();
   a.equal(await node.evaluate(el=>el.isConnected),true);
@@ -83,9 +84,24 @@ async function assertFits(chart){
   for(const step of [6,31]){
    const node=chart.getByRole('button',{name:step===31?'Step 31, final pairing':'Step '+step,exact:true});
    await node.click();
-   const expected=await magnified.locator('[data-breed-offspring] [data-breed-stat]').evaluateAll(xs=>xs.filter(x=>x.querySelector('b').textContent==='31').map(x=>[x.querySelector('small').textContent,getComputedStyle(x).backgroundColor]));
-   const actual=await node.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>[x.dataset.breedChartIv,getComputedStyle(x).backgroundColor]));
-   a.deepEqual(actual,expected);
+   const expected=await magnified.locator('[data-breed-offspring] [data-breed-stat]').evaluateAll(xs=>xs.filter(x=>x.querySelector('b').textContent==='31').map(x=>x.querySelector('small').textContent));
+   const pips=node.locator('[data-breed-chart-iv][data-perfect]');
+   a.deepEqual(await pips.evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),expected);
+   for(const theme of ['dark','light']){
+    const result=await pips.evaluateAll((xs,theme)=>{
+     const root=document.documentElement,before=root.dataset.theme;root.dataset.theme=theme;
+     const luminance=c=>c.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+     const rows=xs.map(x=>{
+      const dot=getComputedStyle(x).backgroundColor,w=x.getBoundingClientRect();
+      const ratio=color=>{const [low,high]=[luminance(dot),luminance(color)].sort((a,b)=>a-b);return (high+.05)/(low+.05)};
+      return {dot,height:w.height,width:w.width,contrast:ratio(getComputedStyle(x.closest('button')).backgroundColor)};
+     });
+     if(before===undefined)delete root.dataset.theme;else root.dataset.theme=before;
+     return rows;
+    },theme);
+    a.ok(result.every(x=>x.height>=4&&x.width>0&&x.contrast>=(theme==='dark'?4.5:3)),JSON.stringify({theme,result}));
+    a.equal(new Set(result.map(x=>x.dot)).size,result.length);
+   }
    if(step===6){
     const held=node.locator('[data-breed-chart-held]');
     const outgoing=magnified.locator('[data-breed-offspring] .breed-flow-held');
