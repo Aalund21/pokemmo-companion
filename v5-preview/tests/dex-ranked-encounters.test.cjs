@@ -1112,7 +1112,7 @@ test('Trophy Garden preserves fixed numeric rates and does not normalize missing
 });
 
 test('Great Marsh Zones 1 and 2 keep fixed Safari pools and distinct zone identifiers',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Great Marsh');
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Great Marsh'&&['Zone 1','Zone 2'].includes(r.condition_subarea));
  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,false);all.push([id,r]);}
  a.equal(all.length,84);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,84);
  for(const zone of ['Zone 1','Zone 2'])for(const [method,count,total] of [['Inside',24,80],['Surf',8,100],['Old Rod',1,100],['Good Rod',3,100],['Super Rod',6,100]]){
@@ -1128,6 +1128,25 @@ test('Great Marsh Zones 1 and 2 keep fixed Safari pools and distinct zone identi
   a.ok(has(318,zone,'Super Rod','Autumn',30,40,['60%','60%','60%']));
   a.ok(has(130,zone,'Good Rod','All year',20,30,['5%','5%','5%']));
  }
+ for(const id of [455,451,453,469,319])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:318,locations:imported}),imported);
+});
+
+test('Great Marsh Zones 3–6 keep separate fixed pools and no invented Zone 5 water encounters',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Great Marsh'&&['Zone 3','Zone 4','Zone 5','Zone 6'].includes(r.condition_subarea));
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,false);all.push([id,r]);}
+ a.equal(all.length,143);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,143);
+ for(const [zone,inside,surf,oldRod,good,superRod] of [['Zone 3',24,8,1,3,6],['Zone 4',24,8,1,3,6],['Zone 5',22,0,0,0,0],['Zone 6',22,8,1,3,3]])for(const [method,count,total] of [['Inside',inside,80],['Surf',surf,100],['Old Rod',oldRod,100],['Good Rod',good,100],['Super Rod',superRod,100]]){
+  const rows=all.filter(([,r])=>r.condition_subarea===zone&&r.type===method);a.equal(rows.length,count);
+  if(count)for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,total,zone+' '+method+' '+season+' '+time);
+  }
+ }
+ const has=(id,zone,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.condition_subarea===zone&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ for(const zone of ['Zone 3','Zone 4']){a.ok(has(114,zone,'Inside','Spring',27,29,['25%','25%','15%']));a.ok(has(318,zone,'Super Rod','Autumn',30,40,['60%','60%','60%']));}
+ a.ok(has(400,'Zone 5','Inside','Winter',28,29,['30%','30%','20%']));
+ a.ok(has(193,'Zone 6','Inside','Summer',27,29,['30%','30%',null]));
+ a.ok(has(318,'Zone 6','Super Rod','All year',30,40,['45%','45%','45%']));
  for(const id of [455,451,453,469,319])a.equal(rowsFor(id).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:318,locations:imported}),imported);
 });
