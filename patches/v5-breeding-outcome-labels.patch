@@ -1,0 +1,61 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index a35019d..aad64f2 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -151,3 +151,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
+-.breed-flow-stock-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-step{display:block;color:var(--muted);white-space:nowrap}
++.breed-flow-stock-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-pair+.breed-stock-pair{margin-top:7px}.breed-stock-pair-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;padding:4px 5px;border-radius:5px;background:var(--input);font-size:.77rem}.breed-stock-pair-head>b{white-space:nowrap}.breed-stock-pair-head small{font-size:inherit;min-width:0;text-align:end;overflow-wrap:anywhere}.breed-stock-pair-head strong{color:var(--text);font-weight:650}
+ .breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
+@@ -396,10 +396,25 @@ function guidedBreedTemplate(r,f){
+  const view=guidedBreedView(r);
+- const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+r.leaves.map(n=>{
+-  const used=view.use.get(n.id),w=guidedBreedIdentity(n,view,used?.j??0);
++ const groups=new Map();
++ for(const n of r.leaves){
++  const used=view.use.get(n.id),step=used?.i??-1;
++  if(!groups.has(step))groups.set(step,[]);
++  groups.get(step).push({n,used});
++ }
++ const parentRow=({n,used})=>{
++  const w=guidedBreedIdentity(n,view,used?.j??0);
+   const role=used?'Parent '+(used.j?'B':'A'):'No pairing needed';
+   const identity=w.flexible?(w.group?w.group+' egg group':'Match Parent A’s egg group'):w.species+' family';
+-  const tile=used?'<small class="breed-stock-step" data-breed-reference-step="'+(used.i+1)+'">Step '+(used.i+1)+'</small>':'';
+-  return '<div class="breed-flow-stock"><div class="breed-flow-stock-head">'+tile+'<small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
++  return '<div class="breed-flow-stock"><div class="breed-flow-stock-head"><small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
+    (used?'<div class="breed-flow-stock-item"><small>Hold</small> '+guidedBreedHeld(used.item)+'</div>':'')+'</div>'+guidedBreedStatGrid(n)+'</div>';
+- }).join('')+'</div>','guided-breed-parents');
++ };
++ const parentGroups=[...groups].map(([step,entries])=>{
++  const rows=entries.map(parentRow).join(''),pair=pairs[step];
++  if(!pair)return rows;
++  const ivs=pair.stats.map(key=>ST[key]).filter(Boolean);
++  const stats=ivs.length===1?'31 '+ivs[0]+' IV':ivs.length?'31 IVs in '+ivs.join(', '):'';
++  const output=[pair.nature?f.nature:'',stats].filter(Boolean).join(' · ')||'Nature and IVs not guaranteed';
++  return '<section class="breed-stock-pair" data-breed-reference-step="'+(step+1)+'"><div class="breed-stock-pair-head"><b>Step '+(step+1)+'</b>'+
++   '<small data-breed-stock-outcome>Expected offspring: <strong>'+esc(output)+'</strong></small></div>'+rows+'</section>';
++ }).join('');
++ const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+parentGroups+'</div>','guided-breed-parents');
+  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 75575d8..278a06e 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -65,5 +65,14 @@ async function assertFits(chart){
+   const stock=page.locator('[data-breed-starting-list]');
+-  a.equal(await stock.locator('[data-breed-reference-step]').count(),32);
+-  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),2);
++  a.equal(await stock.locator('.breed-flow-stock').count(),32);
++  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),1);
++  a.equal(await stock.locator('[data-breed-reference-step="1"] .breed-flow-stock').count(),2);
+   a.equal(await stock.locator('.breed-chart-iv-pips').count(),0);
++  await page.getByText('Starting parents (32)',{exact:true}).click();
++  const outcome=stock.locator('[data-breed-reference-step="1"] [data-breed-stock-outcome]');
++  a.equal(await outcome.innerText(),'Expected offspring: Adamant · 31 HP IV');
++  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').allTextContents();
++  a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
++  a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
++  a.equal(await stock.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++  await page.getByText('Starting parents (32)',{exact:true}).click();
+   a.match(await stock.locator('.breed-flow-stock').first().textContent(),/Parent A[\s\S]*Breloom family[\s\S]*Everstone/);
