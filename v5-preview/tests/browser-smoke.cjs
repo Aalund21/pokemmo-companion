@@ -475,6 +475,7 @@ async function pokemonWorkflow(page){
  await page.evaluate(async()=>{await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-private-assets-v5-preview',1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('files','readwrite');for(const path of ['sprites/itemicons/9912340.png','sprites/itemicons/9912341.png'])tx.objectStore('files').delete(path);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})});
 
  await page.evaluate(()=>go('World','Raid reference'));
+ await page.locator('[data-vdetails="raid-unlock-wiki"] > summary').click();
  assert.equal(await page.locator('form[data-raid-reference]').count(),7);
  await page.locator('form[data-raid-reference="mt"] [name="mtSilver"]').check();
  await page.locator('form[data-raid-reference="mt"] button').click();

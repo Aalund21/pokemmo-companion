@@ -214,7 +214,13 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.match(await monthlyDays.last().getAttribute('aria-label'),/November 30$/);
   await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await dialog.getByRole('button',{name:'Full event guide in Wiki',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  const halloweenWiki=page.locator('[data-season-edition]').filter({hasText:'Halloween 2026'});
+  await halloweenWiki.locator('p').first().waitFor();
+  a.match(await halloweenWiki.innerText(),/Pumpking/);
+  a.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Seasonal event archive');
+  await page.evaluate(()=>go('Dashboard','Calendar'));
   await cal.getByRole('button',{name:/Halloween 2026 · claim only/}).click();
   a.match(await dialog.innerText(),/Claim only[\s\S]*Event gameplay has ended/);
   a.doesNotMatch(await dialog.innerText(),/Pumpking/);

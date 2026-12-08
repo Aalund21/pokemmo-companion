@@ -59,11 +59,12 @@ function editionBody(e,{esc,link}){
     '<p>'+esc(e.activities)+(e.note?' '+esc(e.note):'')+'</p>'+
     '<p>'+link(forum+e.source,'Official patch notes')+(e.guide?' · '+link(forum+e.guide[0],e.guide[1]):'')+'</p>';
 }
+const editionKey=e=>e.start+'|'+e.source;
 function wikiArchive({esc,link}){
   const years=[...new Set(history.map(e=>e.start.slice(0,4)))];
   return '<p>Past editions and official dates. These do not predict future events or create Calendar entries.</p>'+
-    years.map(year=>'<details><summary>'+year+'</summary>'+history.filter(e=>e.start.startsWith(year+'-')).map(e=>
-      '<details><summary>'+esc(e.name)+'</summary>'+editionBody(e,{esc,link})+'</details>').join('')+'</details>').join('')+
+    years.map(year=>'<details data-season-year="'+year+'"><summary>'+year+'</summary>'+history.filter(e=>e.start.startsWith(year+'-')).map(e=>
+      '<details data-season-edition="'+esc(editionKey(e))+'"><summary>'+esc(e.name)+'</summary>'+editionBody(e,{esc,link})+'</details>').join('')+'</details>').join('')+
     '<p>'+link(index,'Community event archive index')+'</p>';
 }
 function render(year, month, {esc, link}) {
@@ -85,7 +86,7 @@ function render(year, month, {esc, link}) {
     link(official,'Official PokeMMO news')+' · '+link(index,'Community archive index')+'</p>';
 }
 
-const api=Object.freeze({history,forMonth,render,watch,checked,currentHolidays,dateRange,wikiArchive});
+const api=Object.freeze({history,forMonth,render,watch,checked,currentHolidays,dateRange,wikiArchive,editionKey});
 if (typeof module === 'object' && module.exports) module.exports=api;
 else globalThis.V5SeasonalCalendar=api;
 if (typeof renderers!=='undefined' && typeof moduleTabs!=='undefined') {
@@ -93,6 +94,19 @@ if (typeof renderers!=='undefined' && typeof moduleTabs!=='undefined') {
   if(!moduleTabs.Adventure.includes(page))moduleTabs.Adventure.push(page);
   renderers[page]=()=>section(page,'Historical dates and guides, separate from the Calendar.')+
     card('Dated editions',wikiArchive({esc,link:L}))+
-    btn('go','Historical raid and quest guides','World|Raid reference')+' '+btn('go','Back to Wiki','Adventure|Companion wiki');
+    btn('go','Historical raid and quest guides','Adventure|Raid reference')+' '+btn('go','Back to Wiki','Adventure|Companion wiki');
+  if(typeof document!=='undefined')document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-season-wiki]'),edition=b&&history.find(x=>editionKey(x)===b.dataset.seasonWiki);
+    if(!edition)return;
+    b.closest('dialog')?.close();go('Adventure',page);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(currentModule!=='Adventure'||sub!==page)return;
+      const row=[...content.querySelectorAll('[data-season-edition]')].find(x=>x.dataset.seasonEdition===editionKey(edition));
+      if(!row)return;
+      row.closest('[data-season-year]').open=true;row.open=true;
+      const summary=row.querySelector(':scope > summary');summary.focus({preventScroll:true});summary.scrollIntoView({block:'start'});
+    }));
+  });
+
 }
 })();

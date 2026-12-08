@@ -3,7 +3,7 @@
 'use strict';
 const legacy=sectionNavigation;
 const dexTools=[['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']];
-const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive']]];
+const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive'],['Raid reference','Raid guides']]];
 const groups={
  Adventure:[
   ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
@@ -17,7 +17,7 @@ const groups={
   ['Breeding','Breeding',[]],['Pokémon','Builds',[]],['Teams','Teams',[]],
  ],
  World:[
-  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts'],['Raid reference','Raids']]],
+  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts']]],
   ['Market','Market',[]],
  ],
  Settings:[
