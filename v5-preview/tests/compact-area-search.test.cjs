@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -34,4 +34,13 @@ test('compact encounter details preserve known ranges, hordes and uncertainty',(
  a.equal(encounterSummary({method:'grass',levelMin:5,levelMax:10,location:'Route 1',hordes:[3,5],season:'Summer',source:'Imported Pokédex',conditions:[{key:'weather',value:'rain'}]},['season']),'grass · Lv 5–10 · Route 1 · Hordes ×3 / ×5 · Summer · weather: rain · Imported Pokédex');
  a.equal(encounterSummary({levelMin:7,conditions:[{key:'lure',value:false}]}),'Method unknown · Min Lv 7');
  a.equal(encounterSummary({}),'Method unknown · Level unknown');
+});
+
+test('compact connections preserve directionality and distinct unknown access',()=>{
+ const aToB={from:'a',to:'b',direction:'East',requires:['Surf','Cut']},cToA={from:'c',to:'a',direction:'South',requires:null},missing={from:'a',to:null,requires:[]};
+ const z=areaConnections({edges:[aToB,cToA,missing]},'a');
+ a.deepEqual(z.out,[aToB,missing]);a.deepEqual(z.incoming,[cToA]);
+ a.equal(accessLabel(aToB),'Listed: Surf + Cut');
+ a.equal(accessLabel(cToA),'Field requirements unknown');
+ a.equal(accessLabel(missing),'No field move listed');
 });
