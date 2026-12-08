@@ -18,7 +18,7 @@ test('unresolved linked gifts and conflicting NPC identities retain source refer
  a.equal(other(duplicate).filter(x=>x.name==='Linked gift').length,2);
 });
 test('restored regional cards never repeat their exact linked item references in the other panel',()=>{
- const rs=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\\s*=\\s*/,'').replace(/;$/,''));
+ const rs=JSON.parse(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
  let checked=0;
  for(const r of rs){const cards=A.npcInteractionCards(r),ids=new Set(cards.flatMap(n=>n.linked.map(i=>i.id)));const rows=other(r);
  for(const row of rows)if(row.kind==='Item interaction reference')a.ok(!ids.has(row.entry.id));
