@@ -35,10 +35,11 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Location not supplied",
+      "location": "Item ball on Route 28; exact tile and approach not documented.",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
     },
     {
       "id": "rare-candy",
@@ -72,5 +73,19 @@
   "coverage": {
     "items": "Four rows, one without exact location",
     "trainers": "No trainer table on reviewed page"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:route-28:house-girl",
+      "name": "Girl in house",
+      "location": "Girl in house",
+      "kind": "Gift / reward reference",
+      "role": "TM - Steel Wing: Girl in house",
+      "itemIds": [
+        "tm-steel-wing"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_28&oldid=62778",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

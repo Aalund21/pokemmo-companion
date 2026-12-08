@@ -89,5 +89,45 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source link only; no coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:new-bark-town:elm-assistant",
+      "name": "Elm's assistant",
+      "location": "Elm's assistant; after starter selection",
+      "kind": "Gift / reward reference",
+      "role": "Potion: Elm's assistant; after starter selection",
+      "itemIds": [
+        "elm-potions"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:new-bark-town:mother",
+      "name": "Mother",
+      "location": "Mother; after receiving starter",
+      "kind": "Gift / reward reference",
+      "role": "Pokégear: Mother; after receiving starter",
+      "itemIds": [
+        "mom-pokegear"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:johto:new-bark-town:elm",
+      "name": "Professor Elm",
+      "location": "Show Elm the Togepi from Mystery Egg / Elm; eight Johto badges / Elm; after Hall of Fame",
+      "kind": "Gift / reward reference",
+      "role": "Everstone: Show Elm the Togepi from Mystery Egg; Master Ball: Elm; eight Johto badges; S.S. Ticket: Elm; after Hall of Fame",
+      "itemIds": [
+        "elm-everstone",
+        "elm-master-ball",
+        "elm-ticket"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=New_Bark_Town&oldid=60741",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }

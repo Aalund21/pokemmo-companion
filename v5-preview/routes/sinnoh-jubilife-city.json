@@ -246,5 +246,103 @@
     "trainers": "Selected source-listed battles only; absence is not proof of no trainers",
     "encounters": "Use locally imported official Pokédex",
     "map": "Source only; no tile coordinates verified"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:jubilife-city:looker",
+      "name": "Looker",
+      "location": "Looker on initial city entry",
+      "kind": "Gift / reward reference",
+      "role": "Vs. Recorder: Looker on initial city entry",
+      "itemIds": [
+        "looker-recorder"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:condo-girl",
+      "name": "Girl in condominiums",
+      "location": "Girl in condominiums, 1F",
+      "kind": "Gift / reward reference",
+      "role": "Quick Claw: Girl in condominiums, 1F",
+      "itemIds": [
+        "condo-claw"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:fisherman",
+      "name": "Fisherman",
+      "location": "Fisherman at Route 218 gate",
+      "kind": "Gift / reward reference",
+      "role": "Old Rod: Fisherman at Route 218 gate",
+      "itemIds": [
+        "west-rod"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:clown-1",
+      "name": "Clown near Mart and Pokémon Center",
+      "location": "Clown near Mart and Pokémon Center; answer quiz",
+      "kind": "Gift / reward reference",
+      "role": "Coupon 1: Clown near Mart and Pokémon Center; answer quiz",
+      "itemIds": [
+        "coupon-1"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:clown-2",
+      "name": "Clown at Pokétch headquarters",
+      "location": "Clown at Pokétch headquarters; answer quiz",
+      "kind": "Gift / reward reference",
+      "role": "Coupon 2: Clown at Pokétch headquarters; answer quiz",
+      "itemIds": [
+        "coupon-2"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:clown-3",
+      "name": "Clown at TV station",
+      "location": "Clown at TV station; answer quiz",
+      "kind": "Gift / reward reference",
+      "role": "Coupon 3: Clown at TV station; answer quiz",
+      "itemIds": [
+        "coupon-3"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:president",
+      "name": "Pokétch company president",
+      "location": "Company president; all three coupons",
+      "kind": "Gift / reward reference",
+      "role": "Pokétch: Company president; all three coupons",
+      "itemIds": [
+        "president-poketch"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:sinnoh:jubilife-city:tv-employee",
+      "name": "TV employee",
+      "location": "TV employee; after Coal Badge and Galactic battle",
+      "kind": "Gift / reward reference",
+      "role": "Fashion Case: TV employee; after Coal Badge and Galactic battle",
+      "itemIds": [
+        "tv-fashion"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Jubilife_City&oldid=60839",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
