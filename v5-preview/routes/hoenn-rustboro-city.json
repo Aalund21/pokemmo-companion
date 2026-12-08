@@ -277,85 +277,572 @@
       "listedReward": 1440,
       "rematchListed": true,
       "gymActivityId": "gym:Hoenn:0",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. One separately sourced postgame roster; rotation coverage incomplete.",
+      "teamStatus": "Community wiki first-battle and five rematch rotation references; current gameplay verification pending.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Roxanne",
       "rematchStages": [
         {
-          "stage": "Postgame reference (rotation unconfirmed)",
+          "stage": "Gym rotation team 1",
           "team": [
             {
               "species": "Gigalith",
               "level": null,
               "levelRange": {
-                "min": 49,
+                "min": 51,
                 "max": 81
               },
               "moves": [
-                "Stone Edge",
-                "Rock Slide"
+                "Earthquake",
+                "Rock Slide",
+                "Superpower",
+                "Stealth Rock"
               ],
-              "ability": "Sand Stream"
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
             },
             {
-              "species": "Steelix",
+              "species": "Archeops",
               "level": null,
               "levelRange": {
-                "min": 49,
+                "min": 51,
                 "max": 81
-              }
+              },
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "Aqua Tail"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
             },
             {
               "species": "Carracosta",
               "level": null,
               "levelRange": {
                 "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Stone Edge",
+                "Ice Beam",
+                "Hydro Pump",
+                "Earth Power"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Slide",
+                "Seed Bomb",
+                "Curse",
+                "Recover"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 52,
                 "max": 82
               },
               "moves": [
-                "Superpower"
-              ]
-            },
-            {
-              "species": "Rampardos",
-              "level": null,
-              "levelRange": {
-                "min": 48,
-                "max": 80
-              },
-              "ability": "Mold Breaker"
+                "Stone Edge",
+                "Iron Tail",
+                "Fire Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
             },
             {
               "species": "Probopass",
               "level": null,
               "levelRange": {
-                "min": 51,
+                "min": 53,
                 "max": 83
               },
               "moves": [
+                "Power Gem",
+                "Zap Cannon",
+                "Helping Hand",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Zoom Lens"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 2",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Explosion",
                 "Stone Edge",
-                "Rock Slide"
-              ]
+                "Superpower",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Iron Tail",
+                "Dig",
+                "Crunch"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Stone Edge",
+                "Aqua Tail",
+                "Superpower",
+                "Zen Headbutt"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Crunch",
+                "Head Smash",
+                "Hammer Arm",
+                "Zen Headbutt"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Choice Band"
             },
             {
               "species": "Bastiodon",
               "level": null,
               "levelRange": {
-                "min": 48,
+                "min": 50,
                 "max": 80
               },
               "moves": [
-                "Toxic"
+                "Sandstorm",
+                "Toxic",
+                "Rest",
+                "Iron Defense"
               ],
-              "ability": "Sturdy"
+              "ability": "Sturdy",
+              "heldItem": "Lum Berry"
+            },
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Slide",
+                "Explosion",
+                "Head Smash",
+                "Iron Head"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Choice Band"
             }
           ],
-          "listedReward": 5304,
-          "source": "https://pikammo.fr/Pokemmo/en/npcs/roxanne",
-          "scaling": "Community-listed level ranges; exact level formula and payout unverified",
-          "rotation": "One source-listed postgame roster; rotation identity, battle order and other teams not verified"
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 3",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Crunch",
+                "Stone Edge",
+                "Ice Punch",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Cradily",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Giga Drain",
+                "Stockpile",
+                "Toxic",
+                "Recover"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Archeops",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Head Smash",
+                "Fly",
+                "Aqua Tail",
+                "Heat Wave"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Iron Tail",
+                "Zen Headbutt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Superpower",
+                "X-Scissor",
+                "Aqua Tail"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Power Gem",
+                "Volt Switch",
+                "Wide Guard",
+                "Thunder Wave"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 4",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Stone Edge",
+                "Counter",
+                "Ice Beam",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Relicanth",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Head Smash",
+                "Double-Edge",
+                "Aqua Tail",
+                "Zen Headbutt"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Kabutops",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "X-Scissor",
+                "Stone Edge",
+                "Superpower",
+                "Aqua Tail"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Armaldo",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "X-Scissor",
+                "Stone Edge",
+                "Superpower",
+                "Aqua Tail"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Aggron",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Thunder Punch",
+                "Fire Punch",
+                "Iron Tail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Power Gem",
+                "Volt Switch",
+                "Iron Defense",
+                "Thunder Wave"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
+        },
+        {
+          "stage": "Gym rotation team 5",
+          "team": [
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 53,
+                "max": 83
+              },
+              "moves": [
+                "Rock Slide",
+                "Earthquake",
+                "Head Smash",
+                "Iron Head"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Tyranitar",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Stealth Rock",
+                "Protect"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Omastar",
+              "level": null,
+              "levelRange": {
+                "min": 52,
+                "max": 82
+              },
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Earth Power",
+                "Shell Smash"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Golem",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Thunder Punch",
+                "Hammer Arm",
+                "Stone Edge",
+                "Dig"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Kabutops",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 80
+              },
+              "moves": [
+                "Rock Slide",
+                "Superpower",
+                "X-Scissor",
+                "Aqua Tail"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 81
+              },
+              "moves": [
+                "Sky Attack",
+                "Stone Edge",
+                "Double-Edge",
+                "Iron Tail"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": 8632,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155",
+          "format": "doubles",
+          "scaling": "Party-level dependent; exact formula and current payout unverified",
+          "rotation": "Source-listed rotation; current team unknown and an undefeated team persists",
+          "trainerItems": [
+            {
+              "name": "Full Restore",
+              "quantity": 2
+            }
+          ]
         }
-      ]
+      ],
+      "note": "December 6, 2026 wiki revision supersedes the incomplete PikaMMO postgame composition (https://pikammo.fr/Pokemmo/en/npcs/roxanne). Its species match rotation team 2 as an unordered multiset, but listed ranges, moves and reward differ; do not treat as a sixth team or mix its details into the newer reference."
     }
   ],
   "navigationNotes": [
