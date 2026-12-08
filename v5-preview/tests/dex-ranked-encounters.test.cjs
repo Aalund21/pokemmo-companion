@@ -547,3 +547,15 @@ test('Mt. Coronet 5F and 6F keep distinct seasonal cave and five-member horde ra
  const best=D.resultEncounterAreas(rowsFor(437));a.equal(best.single.rate.percent,25);a.equal(best.multi.rate.percent,5);a.deepEqual(best.multi.hordes,[5]);
  a.ok(D.displayEncounterRows({id:437}).some(r=>r.location_name==='Mt. Coronet'&&r.condition_subarea==='2F'));
 });
+
+test('Mt. Coronet lower floors keep separate entrance levels, horde sizes, water methods and seasonal rates',()=>{
+ const floors=['1F East','1F North','1F West','B1F'];const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet'&&floors.includes(r.condition_subarea));
+ const counts=[[35,4],[41,10],[66,7],[74,8],[215,4],[299,8],[307,10],[358,4],[436,10],[42,10],[67,6],[75,7],[129,4],[130,2],[339,2],[340,2]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows);}
+ a.deepEqual(floors.map(f=>all.filter(r=>r.condition_subarea===f).length),[20,17,33,28]);
+ const has=(id,floor,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
+ a.ok(has(307,'1F East','Summer','Cave horde',12,13,'5%','5%',3));a.ok(has(436,'B1F','Winter','Cave horde',32,33,'5%','5%',5));a.ok(has(74,'1F West','Autumn','Cave',17,20,'20%','15%',0));a.ok(has(42,'B1F','All year','Surf horde',32,33,'5%','5%',5));a.ok(has(299,'1F East','All year','Rock Smash',18,19,'25%','25%',0));a.ok(has(75,'B1F','All year','Rock Smash',38,39,'35%','35%',0));a.ok(has(340,'B1F','All year','Super Rod',30,40,'45%','45%',0));
+ for(const id of [35,215])a.ok(rowsFor(id).every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ a.ok(D.displayEncounterRows({id:436}).some(r=>r.location_name==='Wayward Cave'));a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:307,locations:imported}),imported);
+});
