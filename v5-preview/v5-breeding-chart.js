@@ -16,7 +16,7 @@ const V5BreedingChart=(()=>{
  function preview({parents,offspring,note,status=''}) {
   const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
    (p.art||'')+
-   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div>'+(p.step||'')+'</div>'+
+   '<div><h4>'+role+' <small>'+p.name+'</small></h4></div>'+(p.step||'')+'</div><small class="breed-chart-description">'+p.description+'</small>'+
    p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
   return '<div class="breed-chart-pairs">'+tile(parents[0],'Parent A','data-breed-parent="A"')+
    tile(parents[1],'Parent B','data-breed-parent="B"')+'</div>'+

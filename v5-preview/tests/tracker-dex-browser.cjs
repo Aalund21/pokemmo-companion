@@ -336,6 +336,9 @@ async function checkGenderAlignment(icons){
    await page.evaluate(()=>go('Workshop','Breeding'));
    await checkGenderAlignment(page.locator('[data-guided-breed-card] .v5-gender-icon'));
    await page.getByRole('button',{name:'Entire flowchart',exact:true}).click();
+   const chartDescriptions=page.locator('.breed-chart-detail .breed-chart-description');
+   assert.equal(await chartDescriptions.count(),3,'Each pairing member has a full-width gender/nature row');
+   assert.ok(await chartDescriptions.evaluateAll(rows=>rows.every(row=>row.parentElement.classList.contains('breed-chart-tile')&&row.scrollWidth<=row.clientWidth)),'Gender/nature row must stay inside its card');
    await checkGenderAlignment(page.locator('.breed-chart-detail .v5-gender-icon'));
    const beforeProfile=await page.evaluate(()=>window.__trackerMetaLookups);
    const profile=await page.evaluate(()=>{const name=state.current;state.profiles['Synthetic second character']=blank();switchLocalProfile('Synthetic second character');return name});
