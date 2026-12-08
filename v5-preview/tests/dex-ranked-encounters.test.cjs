@@ -631,3 +631,16 @@ test('Lake Valor and Lake Acuity retain separate grouped seasons, restricted tim
  const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:64,locations:imported}),imported);
 });
+
+test('Valor and Acuity Lakefront distinguish daytime, nighttime and seasonal ordinary grass hordes',()=>{
+ const expected=[["Valor Lakefront",[[74,2],[75,3],[203,4],[228,3],[397,2],[400,4],[402,5]]],["Acuity Lakefront",[[42,1],[67,5],[164,3],[215,4],[220,4],[307,4],[308,3],[361,4],[459,6]]]];
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
+ for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.ok(all.every(([,r])=>r.type==='Tall Grass'||r.type==='Tall Grass horde'));}
+ a.deepEqual(totals,[23,34]);
+ const has=(id,area,season,method,min,max,morning,day,night,horde)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
+ a.ok(has(400,'Valor Lakefront','Summer','Tall Grass horde',23,24,'2%','2.5%','2.5%',true));a.ok(has(402,'Valor Lakefront','Summer','Tall Grass horde',23,24,'1%',null,'2.5%',true));a.ok(has(203,'Valor Lakefront','Autumn','Tall Grass horde',23,24,'5%','5%','5%',true));a.ok(has(459,'Acuity Lakefront','Spring','Tall Grass',36,37,'50%','50%','25%',false));a.ok(has(220,'Acuity Lakefront','Winter','Tall Grass horde',34,35,'5%','5%','2.5%',true));a.ok(has(361,'Acuity Lakefront','Spring / Winter','Tall Grass horde',34,35,null,null,'2.5%',true));
+ a.ok(rowsFor(228,'Valor Lakefront').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(rowsFor(397,'Valor Lakefront').every(r=>r.rarity_night===null));a.ok(rowsFor(215,'Acuity Lakefront').every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:459}));a.equal(global.single.area,'Acuity Lakefront');a.equal(global.single.rate.percent,50);a.equal(global.multi.rate.percent,5);
+ a.ok(D.displayEncounterRows({id:220}).some(r=>r.location_name==='Ice Path'));a.ok(D.displayEncounterRows({id:400}).some(r=>r.location_name==='Lake Valor'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:459,locations:imported}),imported);
+});
