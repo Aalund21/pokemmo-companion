@@ -152,7 +152,12 @@ function compactTreePanel(t,p=null){
   el.addEventListener('toggle',()=>{if(el.open&&!active)draw()});sel.addEventListener('change',draw);art.addEventListener('change',draw);prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));const trigger=el.querySelector('[data-compact-breed-chart]');
   trigger?.addEventListener('click',()=>{
    if(state.current!==owner)return;
-   const nodes=rows.map(({id,node})=>({id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[])}));
+   const by=new Map(rows.map(r=>[r.id,r.node]));
+   const nodes=rows.map(({id,node})=>{
+    const downstream=id==='root'?null:by.get(id.slice(0,-2)),slot=id.endsWith('.1')?1:0,item=downstream?.items[slot];
+    const hold=item===undefined||item===-1?null:V5BreedingChart.heldSignal(item===-3?downstream.incenseItem:nameItem(item),item);
+    return {id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[]),perfect:node.guaranteed,held:hold};
+   });
    V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true)});
   });
   if(el.open)draw();
