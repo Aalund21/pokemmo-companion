@@ -17,7 +17,12 @@ async function assertFits(chart){
  const browser=await (engine==='webkit'?webkit:chromium).launch();
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:width===320?568:width===390?650:844},isMobile:width<500,hasTouch:width<500});
-  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await page.route('**/*',r=>{
+   const u=r.request().url();
+   if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+\.png$/.test(u))
+    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="17" cy="17" r="16"/></svg>'});
+   return u.startsWith(origin+'/')?r.continue():r.abort();
+  });
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin);
   await page.waitForFunction(()=>v5ReadState.status==='ready');
@@ -43,6 +48,19 @@ async function assertFits(chart){
   await setup.getByRole('button',{name:'Generate pairing plan',exact:true}).click();
   a.equal(await page.evaluate(()=>V().drafts.breed.species),'Breloom');
   a.equal(await page.evaluate(()=>V().drafts.breed.nature),'Adamant');
+  const breeding=page.locator('[data-guided-breed-flow]');
+  a.match(await breeding.locator('[data-breed-parent="A"]').innerText(),/Breloom family/);
+  a.match(await breeding.locator('[data-breed-parent="B"]').innerText(),/Compatible male/);
+  a.match(await breeding.locator('[data-breed-offspring]').innerText(),/Shroomish family/);
+  a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
+  await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
+  await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
+  const stock=page.locator('[data-breed-starting-list]');
+  a.equal(await stock.locator('[data-breed-reference-step]').count(),32);
+  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),2);
+  a.match(await stock.locator('.breed-flow-stock').first().textContent(),/Parent A[\s\S]*Breloom family[\s\S]*Everstone/);
+  a.match(await stock.locator('.breed-flow-stock').nth(1).textContent(),/Parent B[\s\S]*Power Weight/);
+  a.doesNotMatch(await breeding.innerText(),/\bB\d+\b/);
   // Restore the original default fixture before exercising the rest of the chart suite.
   await page.evaluate(()=>{V().drafts.breed.species='Garchomp';V().drafts.breed.nature='Jolly';V().ui['detail:compact-breed-setup']=false;rerender()});
   const flow=page.locator('[data-guided-breed-flow]');
@@ -89,6 +107,12 @@ async function assertFits(chart){
   a.equal(await chart.locator('.breed-chart-board button').count(),31);
   const chartTiles=await Promise.all(await chart.locator('.breed-chart-board button').all().then(items=>items.map(item=>item.evaluate(visualTokens))));
   a.deepEqual(choiceTiles,chartTiles,'The picker uses the same numbered chart tiles, IV colors and held-item chips');
+  const miniatures=await magnified.locator('[data-breed-reference-step]').all();
+  a.equal(miniatures.length,3);
+  for(const tile of miniatures){
+   const step=Number(await tile.getAttribute('data-breed-reference-step'));
+   a.deepEqual(await tile.evaluate(visualTokens),chartTiles[step-1]);
+  }
   a.equal(await chart.locator('.breed-chart-board path').count(),30);
   a.equal(await chart.getByRole('combobox').count(),0);
   a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
@@ -198,6 +222,26 @@ async function assertFits(chart){
    await assertFits(chart);
    await chart.getByRole('button',{name:'Close',exact:true}).click();
    await chart.waitFor({state:'hidden'});
+  }
+  if(width===1280){
+   await page.evaluate(()=>{
+    const f=V().drafts.breed;Object.assign(f,{species:'Breloom',nature:'Adamant',family:'same'});
+    V().inventory.push({id:'matched-for-art',species:'Breloom',nickname:'Synthetic assigned parent',gender:'Female',nature:'Adamant'});
+    v5Owner=state.current;
+    v5Loaded.owned={data:{records:[{object_id:'matched-for-art',species_id:286,species_name:'Breloom',form_id:0,shiny:true}]}};
+    rerender();
+   });
+   const assigned=flow.locator('[data-breed-parent="A"]');
+   a.match(await assigned.innerText(),/Synthetic assigned parent/);
+   await assigned.locator('[data-breed-image-slot]').scrollIntoViewIfNeeded();
+   await assigned.locator('img[src$="/shiny/286.png"]').waitFor();
+   a.equal(await flow.locator('[data-breed-parent="B"] [data-art-variant="shiny"]').count(),0);
+   await trigger.click();await chart.waitFor();
+   a.match(await magnified.locator('[data-breed-parent="A"]').innerText(),/Synthetic assigned parent/);
+   await magnified.locator('[data-breed-parent="A"] img[src$="/shiny/286.png"]').waitFor();
+   await chart.getByRole('button',{name:'Close',exact:true}).click();
+   await page.evaluate(()=>{V().ui.externalArtworkV5=false;rerender()});
+   a.equal(await assigned.locator('[data-art-variant="shiny"]').count(),0);
   }
   a.deepEqual(errors,[]);
   console.log('Breeding flow '+engine+' passed '+width+'px');

@@ -34,12 +34,19 @@ const password='synthetic-calendar-timers',server=createServer({password}),now=D
   await page.getByRole('dialog').getByRole('button',{name:'Restore',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
   await gym.waitFor();
-  await go('Dashboard','Routes');await clickDialog(setTime,'2026-12-10 11:00');
-  await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original);
-  await go('Dashboard','Routes');await clickDialog(setTime,'');
-  await go('Dashboard','Calendar');a.equal(await gym.getAttribute('aria-label'),original);
+  await go('Dashboard','Routes');a.equal(await setTime.count(),0);
+  const saved=await page.evaluate(()=>V().activity['gym:Kanto:0']);
+  await page.evaluate(()=>{V().activity['gym:Kanto:0'].override=Date.parse('2026-12-10T17:00:00Z');save()});
+  await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original,'Saved override remains in effect');
   await page.clock.setFixedTime(new Date(now+3600000));
-  await go('Dashboard','Routes');await clickDialog(win);
+  await go('Dashboard','Routes');
+  a.equal(await win.textContent(),'Restart cooldown');
+  const verify=(accept)=>{page.once('dialog',async d=>{a.match(d.message(),/Restart the cooldown for Brock/);await (accept?d.accept():d.dismiss())});return win.click()};
+  await verify(false);
+  a.equal(await page.evaluate(()=>V().activity['gym:Kanto:0'].last),saved.last);
+  a.equal(await page.evaluate(()=>V().activity['gym:Kanto:0'].override),Date.parse('2026-12-10T17:00:00Z'));
+  await verify(true);
+  a.deepEqual(await page.evaluate(()=>[V().activity['gym:Kanto:0'].last,V().activity['gym:Kanto:0'].override]),[now+3600000,0]);
   await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original);a.equal(await gym.count(),1);
 
   await go('Workshop','Farming');

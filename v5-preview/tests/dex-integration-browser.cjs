@@ -19,7 +19,7 @@ async function workflow(page,origin){
  await page.locator('[data-vdetails="overview-local-sightings"] > summary').click();
  assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
  assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
- assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['elite','raids','gyms','trainers','legend','other']);
+ assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['elite','raids','gyms','trainers','other']);
  assert.match(await page.locator('[data-activity-group="raids"]').innerText(),/Live raid rotation is not connected/);
  await page.evaluate(()=>{V().drafts.eventHubV5={victories:[],raids:[],reports:[]};const now=Date.now();V().drafts.eventHubV5.reports=V5Events.addReport([],{kind:'Alpha',region:'Unova',label:'Synthetic Alpha',area:'Route 6',observedAt:now-60000,spawnAt:now-120000,durationMinutes:10,confirmed:true},now);rerender()});
  assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);

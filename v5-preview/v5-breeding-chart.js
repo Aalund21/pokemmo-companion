@@ -12,11 +12,11 @@ const V5BreedingChart=(()=>{
   return {name,code:name==='Light Ball'?'LB':/incense/i.test(name)?'Inc':'•',ink:'#465365'};
  }
  let active;
- // All label text is escaped by the caller. Art slots intentionally load no assets.
+ // The caller provides escaped text and artwork through the existing artwork pipeline.
  function preview({parents,offspring,note,status=''}) {
   const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
-   '<span class="breed-chart-art" data-breed-image-slot aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l4-5 4 4 3-3 5 6H4z"/><circle cx="16.5" cy="7.5" r="2.2"/></svg></span>'+
-   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div></div>'+
+   (p.art||'')+
+   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div>'+(p.step||'')+'</div>'+
    p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
   return '<div class="breed-chart-pairs">'+tile(parents[0],'Parent A','data-breed-parent="A"')+
    tile(parents[1],'Parent B','data-breed-parent="B"')+'</div>'+
@@ -128,6 +128,14 @@ const V5BreedingChart=(()=>{
   target.append(number,pips,held);
   return (full.length?'31 IVs: '+full.join(', '):'No guaranteed 31 IV shown')+(n.held?'. Holds '+n.held.name+' in its next pairing.':'. No next held item.');
  }
+ function referenceTile(node,i,relation=''){
+  if(!node||!Number.isInteger(i)||i<0)return '';
+  const el=document.createElement('span');el.className='breed-picker-tile breed-card-step';
+  el.dataset.breedReferenceStep=String(i+1);el.setAttribute('role','img');
+  const description=stepTile(el,node,i);
+  el.setAttribute('aria-label',(relation?relation+' ':'')+'Step '+(i+1)+'. '+description);
+  return el.outerHTML;
+ }
  function mount(trigger,d,controller){
   const {signal}=controller;
   d.querySelector('header button').addEventListener('click',()=>d.close(),{signal});
@@ -175,5 +183,5 @@ const V5BreedingChart=(()=>{
   selected?.scrollIntoView({block:'nearest'});selected?.focus({preventScroll:true});
  }
 
- return {open,picker,preview,heldSignal};
+ return {open,picker,preview,heldSignal,referenceTile};
 })();

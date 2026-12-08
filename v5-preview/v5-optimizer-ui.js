@@ -120,7 +120,13 @@ function compactPairCard(row,artwork=false,rows=[row],fit=false){
  const statCells=p=>breedShort.map((label,i)=>{const v=p.kind==='breed'?(p.guaranteed.includes(i)?31:null):p.ivs?.[i];return '<span data-breed-stat="'+i+'" style="--breed-ink:'+(v==null?neutralBreedColor:breedColors[i])+'"><small>'+label+'</small><b>'+(v==null?'?':esc(v))+'</b></span>'}).join('');
  const statGrid=p=>'<div class="breed-flow-stats">'+statCells(p)+'</div>';
  if(fit){
-  const tile=p=>({name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p)});
+  const refs=v5Data('species')||[],owned=v5Data('owned')?.records||[];
+  const tile=p=>{
+   const matches=p.kind==='owned'?owned.filter(x=>x.object_id===p.id):[];
+   const record=matches.length===1&&matches[0].species_id===p.speciesId?matches[0]:null;
+   const species=record?.species_name||refs.find(x=>x.id===p.speciesId)?.name||p.species||p.name;
+   return {name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p),art:guidedBreedArt({species,record},true)};
+  };
   const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+(step-1)+'">'+label+'</button>';
   const badge=(i,incense)=>'<span class="breed-flow-held" style="--breed-ink:'+heldColor(i)+'">'+esc(i===-3&&incense?incense:nameItem(i)||'Unknown item')+'</span>';
   const parents=t.parents.map((p,i)=>{
