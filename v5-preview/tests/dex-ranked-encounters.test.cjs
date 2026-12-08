@@ -955,3 +955,26 @@ test('Fuego Ironworks and Valley Windworks preserve matched seasonal encounters 
  a.ok(has(129,'Valley Windworks','Winter','Good Rod',20,30,'80%','80%','80%'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
 });
+
+test('Stark Mountain keeps four distinct subareas and Maniac Tunnel does not merge unfinished cave pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ const expected=[['Stark Mountain','Entrance','Cave',21],['Stark Mountain','Entrance','Cave horde',5],['Stark Mountain','Entrance','Rock Smash',6],['Stark Mountain','Inside','Cave',21],['Stark Mountain','Inside','Cave horde',6],['Stark Mountain','Inside','Rock Smash',6],['Stark Mountain','Back Room','Inside',23],['Stark Mountain','Back Room','Inside horde',5],['Stark Mountain','Outside','Tall Grass',23],['Stark Mountain','Outside','Tall Grass horde',6],['Maniac Tunnel',null,'Cave',3],['Maniac Tunnel',null,'Cave horde',5]];
+ const all=[];for(let id=1;id<=649;id++)for(const area of ['Stark Mountain','Maniac Tunnel'])for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
+ a.equal(all.length,130);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,130);
+ for(const [area,sub,method,count] of expected){
+  const rows=all.filter(([,r])=>r.location_name===area&&(r.condition_subarea??null)===sub&&r.type===method);a.equal(rows.length,count);
+  if(!method.endsWith(' horde'))for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+   a.equal(sum,method==='Rock Smash'?100:95,area+' '+sub+' '+method+' '+season+' '+time);
+  }
+ }
+ const has=(id,area,sub,method,season,lo,hi,rates)=>rowsFor(id,area).some(r=>(r.condition_subarea??null)===sub&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(219,'Stark Mountain','Back Room','Inside','Summer',69,70,['30%','30%','30%']));
+ a.ok(has(75,'Stark Mountain','Entrance','Rock Smash','Winter',60,61,['60%','60%','60%']));
+ a.ok(has(75,'Stark Mountain','Inside','Rock Smash','Winter',61,62,['60%','60%','60%']));
+ a.ok(has(354,'Stark Mountain','Outside','Tall Grass horde','Summer',52,53,[null,null,'2.5%']));
+ a.ok(has(449,'Maniac Tunnel',null,'Cave','All year',24,25,['20%','20%','20%']));
+ a.ok(has(41,'Maniac Tunnel',null,'Cave horde','Spring / Autumn',22,23,['1.5%','1.5%','1.5%']));
+ a.equal(rowsFor(464,'Stark Mountain').length,0);a.equal(rowsFor(51,'Maniac Tunnel').length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:449,locations:imported}),imported);
+});
