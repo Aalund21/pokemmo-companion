@@ -24,3 +24,15 @@ test('unassigned amounts remain distinct from verified first-stage rewards and p
  const x=audit([r('area',[t('unassigned',[mon(null,18)],{stageUnresolved:true,listedReward:400,rewardStatus:'Source-listed payout; actual battle stage unverified',rematchListed:true,rematchStages:[{stage:'Later',team:[mon('Pikachu',25)],listedReward:500}]}),t('missing',[],{stageUnresolved:true}),t('first',[mon(null,9)],{listedReward:0,rewardStatus:'Source-listed initial payout'})])]);
  a.equal(x.total.unassignedBattleStages,2);a.equal(x.total.unassignedRewardAmounts,1);a.equal(x.total.unknownRewards,1);const u=x.rows.find(r=>r.trainerId==='unassigned'&&r.stageId==='initial');a.equal(u.listedReward,400);a.equal(u.rewardScope,'unassigned source stage');a.equal(u.stageUnassigned,true);a.equal(u.originalRewardStatus,'Source-listed payout; actual battle stage unverified');a.match(u.rewardStatus,/stage unassigned/);const later=x.rows.find(r=>r.trainerId==='unassigned'&&r.stageId==='rematch:Later');a.equal(later.originalRewardStatus,null);a.equal(later.stageUnassigned,false);a.equal(later.rewardScope,'battle stage');a.equal(x.rows.find(r=>r.trainerId==='first').listedReward,0);
 });
+
+
+test('historical leads remain review aids and never reduce missing species counts',()=>{
+ const actual=require('../routes/unova-route-2.json'),x=audit([actual]),jimmy=x.rows.find(r=>r.trainerId.endsWith(':jimmy')&&r.stageId==='initial');
+ a.ok(x.total.historicalLeads>=3);a.deepEqual(jimmy.historicalLead.composition,['Patrat']);a.equal(jimmy.slots[0].missing.species,true);a.ok(x.total.missingSpecies>=3);
+ a.ok(x.rows.filter(r=>r.stageId!=='initial').every(r=>r.historicalLead===null));
+});
+test('recorded group evidence is counted once per recorded encounter and not assigned to source trainers',()=>{
+ const actual=require('../routes/unova-dragonspiral-tower.json'),x=audit([actual]);
+ a.equal(x.total.recordedGroupBattles,7);a.equal(x.total.recordedGroupSlots,9);a.equal(x.recordedGroups.length,2);
+ a.equal(x.total.missingSpecies,9);a.equal(x.recordedGroups[0].rows[0].candidates.length,3);
+});
