@@ -5,6 +5,18 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
  const now=Date.parse('2026-12-08T17:00:00Z');
+ async function fits(locator,label){
+  a.equal(await locator.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true,label);
+ }
+ async function fitsForm(dialog){
+  await fits(dialog,'Dialog must not scroll sideways');
+  a.deepEqual(await dialog.evaluate(el=>{
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el),left=r.left+parseFloat(s.paddingLeft),right=r.right-parseFloat(s.paddingRight);
+   return [...el.querySelectorAll('header,form,input,select,summary,button')].filter(x=>x.getClientRects().length).filter(x=>{
+    const b=x.getBoundingClientRect();return b.left<left-1||b.right>right+1;
+   }).map(x=>x.tagName+':'+(x.name||x.textContent.trim()));
+  }),[],'All dialog content must fit between the left and right padding');
+ }
  async function tapBackdrop(page,dialog,width){
   const box=await dialog.boundingBox(),x=box.x+box.width/2,y=box.y/2;
   a.ok(y>0,'Expected a visible backdrop above the dialog');
@@ -81,7 +93,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),8);
-  if(width<500)a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+  await fits(scroll,'Daily timeline fits without scrolling');
   await cal.getByRole('button',{name:/Route prep/}).click();
   a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
@@ -90,22 +102,23 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await late.click();
   a.match(await dialog.innerText(),/11:45:00 PM|11:45 PM/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
-  await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
   const terminal=cal.locator('.calendar-day-end span');
   a.match(await terminal.innerText(),/^12\s*AM$/);
   a.match(await terminal.getAttribute('aria-label'),/next day$/);
   a.equal(await terminal.evaluate(el=>{
    const r=el.getBoundingClientRect(),view=el.closest('[data-cal-scroll]').getBoundingClientRect();
-   const prior=[...el.closest('.calendar-ticks').querySelectorAll('.calendar-tick span')].at(-1).getBoundingClientRect();
+   const prior=[...el.closest('.calendar-ticks').querySelectorAll('.calendar-tick span')].filter(x=>x.getClientRects().length).at(-1).getBoundingClientRect();
    return r.left>=view.left&&r.right<=view.right&&prior.right<=r.left;
-  }),true,'The last midnight label is in view at the scroll boundary and does not cover 9 PM');
+  }),true,'The last midnight label fits on screen and does not cover the preceding time');
   const add=cal.getByRole('button',{name:'+ Add event',exact:true});
   await add.click();
   await tapBackdrop(page,dialog,width);
   a.equal(await add.evaluate(el=>document.activeElement===el),true);
   await add.click();
   const form=dialog.locator('form[data-cal-add]');
-  a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await fitsForm(dialog);
+  await form.locator('[name=start]').focus();
+  await fitsForm(dialog);
   a.equal(await form.getByRole('link').count(),0);
   await form.locator('[name=name]').fill('Calendar test appointment');
   await form.locator('[name=start]').fill('2026-12-08T15:30');
@@ -117,6 +130,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await add.click();
   a.equal(await form.locator('[name=count]').isVisible(),false);
   await form.getByText('Category:',{exact:false}).click();
+  await fitsForm(dialog);
   await form.getByRole('radio',{name:'Farming',exact:true}).check();
   a.equal(await form.locator('.calendar-category').evaluate(el=>el.open),false);
   a.match(await form.locator('.calendar-category summary').innerText(),/Category: Farming/);
@@ -129,6 +143,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   for(const [unit,name] of [['month','months'],['week','weeks'],['day','days'],['hour','hours']]){
    await repeat.selectOption(unit);
    await form.getByRole('spinbutton',{name:'Every ('+name+')',exact:true}).waitFor();
+   await fitsForm(dialog);
   }
   await form.getByText('Stop after a set number',{exact:true}).click();
   await form.getByRole('spinbutton',{name:/Total times/}).waitFor();
@@ -186,13 +201,11 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:'Monthly',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),30);
-  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
-  await scroll.evaluate(el=>{el.scrollLeft=550;});
-  const seasonLabel=cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).locator('.calendar-block-label');
-  a.equal(await seasonLabel.evaluate(el=>{
-   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
-   return b.left>=view.left-1&&b.right<=view.right+1;
-  }),true,'The name on a long event stays visible while swiping past its first day');
+  await fits(scroll,'Monthly timeline fits without scrolling');
+  const monthlyDays=cal.locator('.calendar-tick button:visible');
+  a.ok(await monthlyDays.count()>=5,'Date anchors must stay visible');
+  a.match(await monthlyDays.first().getAttribute('aria-label'),/November 1$/);
+  a.match(await monthlyDays.last().getAttribute('aria-label'),/November 30$/);
   await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
@@ -203,6 +216,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await cal.getByRole('button',{name:'Next period',exact:true}).click();
   a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
   await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
+  await fitsForm(dialog);
   await dialog.locator('input[type=date]').fill('2027-01-02');
   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:/Zapdos · Kanto|Articuno · Kanto/}).count(),0);
