@@ -138,7 +138,7 @@ test('Pinwheel Forest published samples retain inside/outside and exact habitat'
 test('Desert Resort examples preserve inside/outside, seasons, rates and horde separation',()=>{
  const expected=[[551,40,2.5,3],[554,30,5,3],[557,15,5,4],[556,20,3,4],[559,30,5,2],[27,15,2.5,3],[328,10,2.5,2],[561,10,3,2]];
  for(const [id,single,multi,count] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==="Desert Resort");const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Desert Resort');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[3]);
   a.ok(rows.every(r=>['Inside','Outside'].includes(r.condition_subarea)&&r.location_name_full==='Desert Resort · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
   a.ok(choice.single.record.conditions.some(x=>x.key==='condition_subarea'));a.ok(choice.multi.record.conditions.some(x=>x.key==='condition_subarea'));
@@ -200,7 +200,7 @@ test('Route 9 samples preserve conditional five-member hordes and night-only evi
 
 test('Victory Road samples preserve floor, outside, Rock Smash and five-member horde distinctions',()=>{
  for(const [id,single,multi,count] of [[611,20,2,3],[631,50,3,2],[619,45,5,3],[629,30,3,2],[627,20,null,2],[633,25,1.5,3],[632,20,2.5,2],[621,10,2.5,2],[95,15,2.5,2],[526,15,null,1]]){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==="Victory Road");const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Victory Road');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>['1F','Outside'].includes(r.condition_subarea)&&r.location_name_full==='Victory Road · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
   if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
@@ -213,7 +213,7 @@ test('Victory Road samples preserve floor, outside, Rock Smash and five-member h
 
 test('Giant Chasm and Dragonspiral Tower retain separate method, subarea, time and horde windows',()=>{
  for(const [id,area,single,multi,count] of [[132,"Giant Chasm",35,5,3],[337,"Giant Chasm",35,5,2],[338,"Giant Chasm",35,5,2],[221,"Giant Chasm",42.5,5,3],[215,"Giant Chasm",20,1,2],[225,"Giant Chasm",20,1,2],[375,"Giant Chasm",2.5,null,2],[35,"Giant Chasm",10,null,1],[583,"Giant Chasm",20,2.5,2],[124,"Giant Chasm",5,null,1],[622,"Dragonspiral Tower",95,5,2],[614,"Dragonspiral Tower",10,2.5,2],[586,"Dragonspiral Tower",40,5,2]]){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area);const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>r.location_name_full===area+' · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
   if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
@@ -235,4 +235,19 @@ test('Viridian Forest additions preserve prior areas, seasonal rates and three-m
  a.ok(D.displayEncounterRows({id:43}).some(r=>r.location_name==='Berry Forest'));
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:165})).multi.rate.time,'morning');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:167})).multi.rate.time,'night');
+});
+
+test('Mt. Moon selected ordinary encounters retain floors, exact time windows and prior regions',()=>{
+ for(const [id,single,multi,count] of [[41,40,3,5],[46,80,5,8],[74,45,3,5],[27,20,2.5,4],[35,10,1,4],[95,5,2.5,4]]){
+  const all=D.displayEncounterRows({id,locations:[]}),rows=all.filter(r=>r.location_name==='Mt. Moon'),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,'Mt. Moon');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[3]);
+  a.ok(rows.every(r=>['1F','B1F','B2F'].includes(r.condition_subarea)&&r.location_name_full==='Mt. Moon · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const paras=D.resultEncounterAreas(D.displayEncounterRows({id:46}));a.equal(paras.single.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:27})).single.area,'Mt. Moon');
+ a.ok(D.displayEncounterRows({id:27}).some(r=>r.location_name==='Desert Resort'));
+ a.ok(D.displayEncounterRows({id:35}).some(r=>r.location_name==='Giant Chasm'));
+ a.ok(D.displayEncounterRows({id:95}).some(r=>r.location_name==='Victory Road'));
+ a.ok(D.displayEncounterRows({id:35}).filter(r=>r.location_name==='Mt. Moon').every(r=>r.rarity_day===null&&r.rarity_morning===null));
 });
