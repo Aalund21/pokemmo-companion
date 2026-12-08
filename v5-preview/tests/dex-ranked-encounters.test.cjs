@@ -363,3 +363,15 @@ test("Dragon's Den preserves matched fishing and Surf windows separately",()=>{
  const dratini=D.resultEncounterAreas(D.displayEncounterRows({id:147}));a.equal(dratini.single.rate.season,'Summer');a.equal(dratini.multi.rate.season,'Spring / Summer / Autumn');a.equal(dratini.multi.rate.method,'Surf horde');
  a.equal(D.encounterWindow(dratini.multi.record,{season:'winter',time:'day'}).status,'mismatch');
 });
+
+test('Mt. Silver Cave rates keep endgame access conditions, distinct floors and methods',()=>{
+ for(const [id,count,single,multi] of [[246,5,15,1],[247,4,15,1],[232,6,30,2],[217,4,15,2]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.area,'Mt. Silver Cave');a.equal(choice.single.region,'Johto');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[5]);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===3&&r.condition_access.includes('National OT Dex')));
+  a.ok(choice.single.record.conditions.some(c=>c.key==='condition_access'));
+  a.equal(D.encounterWindow(choice.single.record,{season:choice.single.rate.season.split(' / ')[0],time:'day'}).status,'review');
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:246})).multi.record.conditions.find(c=>c.key==='condition_subarea').value,'North Room');
+});
