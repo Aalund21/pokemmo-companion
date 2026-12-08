@@ -1,12 +1,22 @@
 const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromium';
+async function assertFits(chart){
+ const fit=await chart.evaluate(d=>{
+  const bounds=d.getBoundingClientRect(),detail=d.querySelector('.breed-chart-detail'),board=d.querySelector('.breed-chart-board');
+  const visible=el=>{const b=el.getBoundingClientRect();return b.x>=bounds.x-1&&b.y>=bounds.y-1&&b.right<=bounds.right+1&&b.bottom<=bounds.bottom+1};
+  return {inViewport:bounds.right<=innerWidth+.5&&bounds.bottom<=innerHeight+.5&&bounds.y>=-1,
+    noOverflow:[d,detail,board].every(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),
+    metrics:[d,detail,board].map(el=>[el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]),visible:[...d.querySelectorAll('.breed-chart-tile,.breed-chart-note,.breed-chart-board button')].every(visible)};
+ });
+ const {metrics,...checks}=fit;a.deepEqual(checks,{inViewport:true,noOverflow:true,visible:true},JSON.stringify(metrics));
+}
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  a.ok(['chromium','webkit'].includes(engine));
  const browser=await (engine==='webkit'?webkit:chromium).launch();
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
-  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  const page=await browser.newPage({viewport:{width,height:width===320?568:width===390?650:844},isMobile:width<500,hasTouch:width<500});
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin);
@@ -45,6 +55,11 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
   await chart.waitFor();
   a.equal(await chart.locator('.breed-chart-board button').count(),31);
   a.equal(await chart.locator('.breed-chart-board path').count(),30);
+  a.equal(await chart.getByRole('combobox').count(),0);
+  a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
+  const layerColors=await chart.locator('.breed-chart-board button').evaluateAll(buttons=>[...new Set(buttons.map(b=>getComputedStyle(b).backgroundColor))]);
+  a.equal(layerColors.length,5);
+  await assertFits(chart);
   if(width>=500){
    await lastNode.hover();
    await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
@@ -72,8 +87,14 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
   }
   a.equal(await magnified.locator('[data-breed-stat]').count(),18);
   a.match(await magnified.innerText(),/Keep the final offspring/);
-  await chart.getByRole('combobox',{name:'Magnify step'}).selectOption('0');
+  await chart.getByRole('button',{name:'Previous step',exact:true}).click();
+  await magnified.getByRole('heading',{name:'Step 30 / 31',exact:true}).waitFor();
+  const firstStep=chart.getByRole('button',{name:'Step 1',exact:true});
+  await firstStep.focus();
   await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
+  await firstStep.press('ArrowRight');
+  await magnified.getByRole('heading',{name:'Step 2 / 31',exact:true}).waitFor();
+  await assertFits(chart);
   a.equal(await chart.evaluate(d=>d.getBoundingClientRect().right<=innerWidth),true);
   if(width>=500)await page.keyboard.press('Escape');
   else await chart.getByRole('button',{name:'Close',exact:true}).click();
@@ -81,6 +102,21 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
   a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
   a.equal(await picker.inputValue(),underlying);
   a.equal(await page.evaluate(()=>sub),'Breeding');
+  if(width===320){
+   await page.evaluate(()=>{
+    const d=V().drafts.breed;Object.assign(d,{species:'Unfezant long-name fixture',nature:'Adamant',family:'same'});for(let i=0;i<6;i++)d['iv'+i]=true;rerender();
+   });
+   await trigger.click();
+   await chart.waitFor();
+   a.equal(await chart.locator('.breed-chart-board button').count(),63);
+   await chart.getByRole('button',{name:'Step 63, final pairing',exact:true}).focus();
+   await magnified.getByRole('heading',{name:'Step 63 / 63',exact:true}).waitFor();
+   await assertFits(chart);
+   await page.setViewportSize({width:740,height:360});
+   await assertFits(chart);
+   await chart.getByRole('button',{name:'Close',exact:true}).click();
+   await page.setViewportSize({width,height:568});
+  }
   const target=page.getByText('Edit target & costs',{exact:true});
   await target.click();
   const f=page.locator('form[data-vform="breed"]');
@@ -102,7 +138,9 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
    await inventory.click();
    await chart.waitFor();
    a.equal(await chart.locator('.breed-chart-board button').count(),1);
-   a.match(await magnified.innerText(),/Planned offspring · Fixture Bulbasaur/);
+   a.match(await magnified.innerText(),/Expected offspring Fixture Bulbasaur/);
+   a.equal(await magnified.locator('[data-breed-image-slot]').count(),3);
+   await assertFits(chart);
    await chart.getByRole('button',{name:'Close',exact:true}).click();
    await chart.waitFor({state:'hidden'});
   }
