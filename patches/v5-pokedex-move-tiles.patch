@@ -1,0 +1,237 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index a346ad9..a3d5d11 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -96,2 +96,30 @@ img,svg,canvas{max-inline-size:100%}
+ [data-dex-learnset]>summary,[data-dex-encounter-locations]>summary{min-height:36px;align-content:center}
++[data-dex-learnset] [hidden]{display:none!important}
++.dex-move-count{margin-inline-start:4px;color:var(--muted);font-size:.7rem}
++.dex-move-methods{display:flex;flex-wrap:wrap;gap:4px;margin-block:4px 6px}
++.dex-move-methods button{flex:1 1 auto;min-height:36px;padding:3px 6px;font-size:.73rem}
++.dex-move-methods button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:750}
++.dex-move-help{display:block;color:var(--muted);margin:4px 0;font-size:.69rem}
++.dex-move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0;margin:4px 0;list-style:none}
++.dex-move-tile{--move-ink:var(--move-type,#adc0d0);min-width:0;padding:4px 5px;border-radius:6px;border:1px solid color-mix(in srgb,var(--move-ink) 36%,var(--border));border-inline-start:3px solid var(--move-ink);background:color-mix(in srgb,var(--move-ink) 15%,var(--input))}
++.dex-move-title{display:flex;min-width:0;align-items:baseline;gap:4px;justify-content:space-between;font-size:clamp(.68rem,2.9vw,.86rem)}
++.dex-move-title>strong{min-width:0;overflow-wrap:normal}
++.dex-move-level{flex:none;border-radius:4px;background:var(--input);white-space:nowrap;padding:1px 3px;font-weight:750;font-size:.64rem;font-variant-numeric:tabular-nums}
++.dex-move-category{display:block;color:color-mix(in srgb,var(--move-ink) 68%,var(--text));font-size:.65rem;font-weight:650;margin-block:2px}
++.dex-move-values{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1px 3px;font-variant-numeric:tabular-nums;font-size:clamp(.55rem,2.3vw,.73rem);color:var(--text)}
++.dex-move-values span{white-space:nowrap}
++html[data-theme=light] .dex-move-category{color:var(--text)}
++.dex-catch-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
++.dex-catch-overview>p,.dex-shiny-overview{margin:2px 0;padding:5px 6px;border:1px solid var(--border);border-radius:7px;background:var(--input)}
++.dex-catch-overview>p{font-size:.78rem}.dex-catch-overview>p>b{display:block}.dex-catch-overview>p>small{font-size:.65rem}
++.dex-shiny-overview{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}.dex-shiny-overview>small{font-size:.68rem}
++[data-dex-standard-catch]>details{margin:4px 0;padding:3px 6px}
++[data-dex-standard-catch]>details>summary{font-size:.76rem}
++[data-dex-base-stats],.dex-art-identity[data-dex-combat]>.dex-matchups{padding:4px;border:1px solid var(--border);border-radius:7px;background:var(--input);align-self:stretch}
++.dex-art-identity[data-dex-combat] .dex-stat-grid div{display:grid;grid-template-columns:minmax(0,1fr) minmax(9px,.33fr) auto;align-items:center;gap:2px}
++.dex-art-identity[data-dex-combat] .dex-stat-grid dt{grid-column:1;grid-row:1}
++.dex-art-identity[data-dex-combat] .dex-stat-grid dd{grid-column:3;grid-row:1}
++.dex-art-identity[data-dex-combat] .dex-stat-grid div:before{content:'';grid-column:2;grid-row:1;height:3px;border-radius:4px;background:linear-gradient(to right,var(--dex-stat-fill,var(--accent)) var(--stat-fill),var(--border) var(--stat-fill))}
++[data-dex-stat=hp]{--dex-stat-fill:#58b69b}[data-dex-stat=attack]{--dex-stat-fill:#e67866}[data-dex-stat=defense]{--dex-stat-fill:#cda44b}[data-dex-stat=sp_attack]{--dex-stat-fill:#8798ee}[data-dex-stat=sp_defense]{--dex-stat-fill:#af80d6}[data-dex-stat=speed]{--dex-stat-fill:#72adcd}
++
+ .dex-ranked-area{margin:9px 0 12px}.dex-ranked-area h4{margin:0}
+diff --git a/v5-preview/tests/dex-detail.test.cjs b/v5-preview/tests/dex-detail.test.cjs
+index 315dcc1..48ab236 100644
+--- a/v5-preview/tests/dex-detail.test.cjs
++++ b/v5-preview/tests/dex-detail.test.cjs
+@@ -3 +3,16 @@ function tests(A){const ok=x=>{if(!x)throw Error('Assertion failed')};let d=A.de
+ test('type multipliers, Golbat example, family branches and stat summaries',()=>tests(A));
++
++test('move tiles retain verified damage category and distinguish missing import values',()=>{
++ const assert=require('node:assert/strict');
++ assert.equal(A.moveDetails({name:'Tackle'},{type:'NORMAL',skill_damage_type:'Physical',base_accuracy:100}).category,'Physical');
++ assert.equal(A.moveDetails({name:'Growth'},{type:'NORMAL',skill_damage_type:'Status',base_power:0}).category,'Status');
++ const unknown=A.moveDetails({name:'Unresolved'},{type:'NORMAL',skill_damage_type:'invalid'});
++ assert.equal(unknown.category,null);assert.equal(unknown.pp,null);assert.equal(unknown.accuracy,null);
++});
++test('reviewed Bulbasaur ladder is scoped, source-linked and preserves repeated levels',()=>{
++ const assert=require('node:assert/strict'),ref=A.reviewedLearnset(1);
++ assert.equal(ref.sourceURLs.length,2);assert.equal(ref.rows.length,20);assert.equal(A.reviewedLearnset(2),null);
++ assert.deepEqual(ref.rows.filter(x=>x.name==='Growl').map(x=>x.level),[1,3]);
++ assert.deepEqual(ref.rows.filter(x=>x.level===14).map(x=>[x.name,x.category,x.accuracy,x.pp]),[['Poison Powder','Status',75,35],['Sleep Powder','Status',75,15]]);
++ assert.deepEqual(ref.rows.filter(x=>x.level===42).map(x=>[x.type,x.category,x.power]),[['POISON','Special',95]]);
++});
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 49d8c5a..a7d2662 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -119,5 +119,19 @@ async function checkGenderAlignment(icons){
+    await shiny.locator(':scope > summary').click();
+-   assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
++   assert.match(await pane.innerText(),/PokeMMO catch rate:\s+Not loaded/);
+    const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
+    assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations']);
++   const publicMoves=pane.locator('[data-dex-learnset]');
++   await publicMoves.locator(':scope > summary').click();
++   const tiles=publicMoves.locator('.dex-move-tile');
++   assert.equal(await tiles.count(),20);
++   const levels=await publicMoves.locator('.dex-move-level').allTextContents();
++   assert.deepEqual(levels.map(x=>+x.slice(3)),[1,1,3,3,6,9,12,14,14,18,18,24,27,30,30,32,33,36,40,42]);
++   const opening=await tiles.evaluateAll(xs=>xs.slice(0,3).map(x=>x.getBoundingClientRect().toJSON()));
++   assert.ok(opening[0].x<opening[1].x&&opening[1].y===opening[0].y&&opening[2].y>opening[1].y,'Level order reads across two columns');
++   assert.equal(await tiles.evaluateAll(xs=>xs.every(x=>x.scrollWidth<=x.clientWidth+1)),true);
++   const sample=publicMoves.locator('[data-dex-move="Vine Whip"]');
++   assert.match(await sample.innerText(),/Grass · Physical[\s\S]*Pwr 45\s+Acc 100%\s+PP 25/);
++   assert.equal(await sample.locator('.dex-move-values').isVisible(),true);
++   assert.notEqual(await sample.evaluate(el=>getComputedStyle(el).backgroundColor),await tiles.first().evaluate(el=>getComputedStyle(el).backgroundColor));
++   await publicMoves.locator(':scope > summary').click();
+    const id=pane.locator('[data-dex-species-identity]');
+@@ -230,3 +244,3 @@ async function checkGenderAlignment(icons){
+    assert.equal(await preview.locator('.dex-title-heading .v5-gender-icon').count(),0);
+-   assert.match(await preview.innerText(),/PokeMMO catch rate: Not loaded/);
++   assert.match(await preview.innerText(),/PokeMMO catch rate:\s+Not loaded/);
+    const refs=preview.locator('[data-dex-card-sources]');
+@@ -262,4 +276,7 @@ async function checkGenderAlignment(icons){
+    if(width<500)await opener.tap();else await opener.click();
+-   assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
+-   assert.match(await pane.locator('[data-dex-standard-catch]').innerText(),/Net Ball on a Water- or Bug-type target/);
++   assert.match(await pane.innerText(),/Base catch rate:\s+45 \/ 255/);
++   const tips=pane.locator('.dex-catching-notes');
++   await tips.locator('summary').click();
++   assert.match(await tips.innerText(),/Net Ball on a Water- or Bug-type target/);
++   await tips.locator('summary').click();
+    const areaPanel=pane.locator('[data-dex-encounter-locations]'),movesPanel=pane.locator('[data-dex-learnset]');
+@@ -308,6 +325,13 @@ async function checkGenderAlignment(icons){
+    await learn.locator(':scope > summary').click();
+-   await learn.getByText('Level-up (2)',{exact:true}).click();
++   const level=learn.getByRole('button',{name:'Level up 2',exact:true});
++   assert.equal(await level.getAttribute('aria-pressed'),'true');
+    assert.match(await learn.innerText(),/Tackle.*Lv 1.*Leech Seed.*Lv 7/s);
+    assert.match(await learn.innerText(),/Move metadata not imported/);
+-   assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
++   assert.doesNotMatch(await learn.innerText(),/Public level-up reference|Sludge Wave/);
++   const machine=learn.getByRole('button',{name:'TM/HM 1',exact:true});
++   await machine.click();
++   assert.match(await learn.innerText(),/Machine entries are export references.*Swords Dance/s);
++   assert.doesNotMatch(await learn.innerText(),/Leech Seed/);
++   await level.click();
++   assert.match(await learn.innerText(),/Leech Seed/);
+    await learn.locator(':scope > summary').click();
+diff --git a/v5-preview/v5-dex-detail.js b/v5-preview/v5-dex-detail.js
+index 4dfa1de..43713d9 100644
+--- a/v5-preview/v5-dex-detail.js
++++ b/v5-preview/v5-dex-detail.js
+@@ -10,3 +10,30 @@ const V5DexDetail=(function dex(){
+  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
+- function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
++ function moveDetails(entry,move){
++  const value=typeof move?.skill_damage_type==='string'?move.skill_damage_type.toLowerCase():'';
++  const category={physical:'Physical',special:'Special',status:'Status'}[value]??null;
++  return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,
++   power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,category,known:!!move};
++ }
++ // Small public reference for the reviewed prototype species only. Never blend a
++ // public ladder (or its move metadata) into an imported species learnset.
++ const reviewedMoveSources=Object.freeze([
++  'https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur','https://mmobreeder.com/pokemon/bulbasaur'
++ ]);
++ const bulbasaur=[
++  [1,'Growl','NORMAL','Status',null,100,40],[1,'Tackle','NORMAL','Physical',40,100,35],
++  [3,'Growl','NORMAL','Status',null,100,40],[3,'Vine Whip','GRASS','Physical',45,100,25],
++  [6,'Growth','NORMAL','Status',null,null,20],[9,'Leech Seed','GRASS','Status',null,90,10],
++  [12,'Razor Leaf','GRASS','Physical',55,95,25],[14,'Poison Powder','POISON','Status',null,75,35],
++  [14,'Sleep Powder','GRASS','Status',null,75,15],[18,'Seed Bomb','GRASS','Physical',80,100,15],
++  [18,'Take Down','NORMAL','Physical',90,85,20],[24,'Sweet Scent','NORMAL','Status',null,100,20],
++  [27,'Synthesis','GRASS','Status',null,null,5],[30,'Magical Leaf','GRASS','Special',60,null,20],
++  [30,'Worry Seed','GRASS','Status',null,100,10],[32,'Double-Edge','NORMAL','Physical',120,100,15],
++  [33,'Power Whip','GRASS','Physical',120,85,10],[36,'Solar Beam','GRASS','Special',120,100,10],
++  [40,'Amnesia','PSYCHIC','Status',null,null,20],[42,'Sludge Wave','POISON','Special',95,100,10]
++ ];
++ function reviewedLearnset(id){
++  if(id!==1)return null;
++  return {sourceURLs:reviewedMoveSources,rows:bulbasaur.map(([level,name,type,category,power,accuracy,pp])=>
++   ({level,name,type,category,power,accuracy,pp,method:'level',known:true,publicReference:true}))};
++ }
+ function genderPercentages(code){
+@@ -73,3 +100,3 @@ function genderPercentages(code){
+  }
+-return {types,match,defense,family,summary,moveDetails,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
++return {types,match,defense,family,summary,moveDetails,reviewedLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
+ })();
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index e468164..7b4276c 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -201,3 +201,3 @@ function speciesStatSummary(p,ref){
+  return '<section data-dex-base-stats aria-label="'+source+'"><div class="dex-stats-heading"><strong>Base stats</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div>'+
+- (values?'<dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'—')+'</dd></div>').join('')+'</dl>':'<small>Not loaded</small>')+'</section>';
++ (values?'<dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'" style="--stat-fill:'+Math.min(100,Math.max(0,Number(values[i])||0))+'%"><dt>'+label+'</dt><dd>'+(values[i]??'—')+'</dd></div>').join('')+'</dl>':'<small>Not loaded</small>')+'</section>';
+ }
+@@ -248,2 +248,16 @@ function importedSpeciesProfile(p){
+ }
++const moveMethods=['level','TM??','TUTOR','EGG','PREVO','EVOLVE','SPECIAL','EGG & ITEM','Other'];
++const moveMethodLabels={level:'Level up','TM??':'TM/HM',TUTOR:'Tutor',EGG:'Egg',PREVO:'Prior form',EVOLVE:'Evolution',SPECIAL:'Special','EGG & ITEM':'Egg / Item',Other:'Other'};
++function moveTile(m){
++ const t=String(m.type||'').trim().toLowerCase(),color=Object.hasOwn(speciesTypeColors,t)?speciesTypeColors[t]:null;
++ const type=t?t[0].toUpperCase()+t.slice(1):'Type not loaded';
++ const stat=(name,short,n,suffix='')=>'<span title="'+name+'" aria-label="'+name+': '+(n==='?'?'Unknown':n==='—'?'Not applicable or not listed':n+suffix)+'">'+short+' <b>'+n+(typeof n==='number'?suffix:'')+'</b></span>';
++ const power=m.category==='Status'&&(!m.power||m.power===0)?'—':Number.isFinite(m.power)&&m.power>0?m.power:'?';
++ const accuracy=Number.isFinite(m.accuracy)&&m.accuracy>0?m.accuracy:m.publicReference?'—':'?';
++ const pp=Number.isFinite(m.pp)&&m.pp>0?m.pp:'?';
++ return '<li class="dex-move-tile" data-dex-move="'+esc(m.name)+'"'+(color?' style="--move-type:'+color+'"':'')+'><div class="dex-move-title"><strong>'+esc(m.name)+'</strong>'+
++  (Number.isInteger(m.level)&&m.method==='level'?'<span class="dex-move-level">Lv '+m.level+'</span>':'')+'</div>'+
++  '<small class="dex-move-category">'+esc(m.known?type+' · '+(m.category||'Category unknown'):'Move metadata not imported')+'</small>'+
++  '<div class="dex-move-values">'+stat('Power','Pwr',power)+stat('Accuracy','Acc',accuracy,'%')+stat('Power Points','PP',pp)+'</div></li>';
++}
+ function importedLearnset(p,id){
+@@ -251,12 +265,20 @@ function importedLearnset(p,id){
+  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
+- if(!p||typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
+- const entries=Array.isArray(p.moves)?p.moves:[],catalog=learnsetCatalog(v5Data('moves')||empty);
+- const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
++ if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
++ const catalog=learnsetCatalog(v5Data('moves')||empty),imported=Array.isArray(p?.moves)?p.moves:null;
++ const publicRef=imported===null?V5DexDetail.reviewedLearnset(id):null;
++ const entries=imported?.map(m=>V5DexDetail.moveDetails(m,catalog.get(m.id)))??publicRef?.rows??[];
++ if(!entries.length)return start+'</summary><p>'+(imported?'No move entries listed in this export.':'No learnset loaded for this Pokémon.')+'</p></details>';
+  const groups=new Map();
+- for(const m of entries){const k=Object.hasOwn(labels,m.type)?m.type:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(V5DexDetail.moveDetails(m,catalog.get(m.id)));}
+- const sections=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level')).map(([k,ms])=>{
+-  const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
+-  return '<details><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary>'+list.map(m=>'<div class="vrow"><div><b>'+esc(m.name)+'</b><small>'+esc((m.level===null?'':'Lv '+m.level+' · ')+(m.known?[m.type,'Power '+(m.power??'?'),'Accuracy '+(m.accuracy??'?'),'PP '+(m.pp??'?')].filter(Boolean).join(' · '):'Move metadata not imported'))+'</small></div></div>').join('')+'</details>';
++ for(const m of entries){const k=moveMethods.includes(m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
++ const methods=moveMethods.filter(k=>groups.has(k));
++ const options='<div class="dex-move-methods" role="group" aria-label="How to learn moves">'+methods.map((k,i)=>
++  '<button type="button" data-dex-move-method="'+i+'" aria-pressed="'+(i===0)+'">'+esc(moveMethodLabels[k])+' <span>'+groups.get(k).length+'</span></button>').join('')+'</div>';
++ const sections=methods.map((k,i)=>{
++  const list=[...groups.get(k)].sort((a,b)=>(k==='level'?(a.level??Infinity)-(b.level??Infinity):0)||a.name.localeCompare(b.name));
++  return '<section data-dex-method-panel="'+i+'" aria-label="'+esc(moveMethodLabels[k])+'"'+(i?' hidden':'')+'>'+
++   (k==='level'?'<small class="dex-move-help">Lowest level first · Read left to right</small>':k==='TM??'?'<small class="dex-move-help">Machine entries are export references, not confirmed current compatibility.</small>':'')+
++   '<ul class="dex-move-grid">'+list.map(moveTile).join('')+'</ul></section>';
+  }).join('');
+- return start+' ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
++ return start+' <span class="dex-move-count">'+entries.length+'</span></summary>'+options+sections+
++  (publicRef?'<small class="dex-move-help">Public level-up reference · Other methods not loaded</small>':'')+'</details>';
+ }
+@@ -348,7 +370,8 @@ function detail(x,completionRow){
+  const advice=catchRef?.ballAdvice(catchData);
+- const catching='<section data-dex-standard-catch><h3>Standard catching</h3>'+
++ const catching='<section data-dex-standard-catch><div class="dex-catch-overview">'+
+   (p&&catchRef?catchRef.baseLabel(p.catch_rate):'<p data-v5-catch-base><b>PokeMMO catch rate:</b> Not loaded</p>')+
+-  (advice?'<p><b>Best ball depends on your setup.</b> '+esc(advice.opening)+'; '+esc(advice.followUp)+'. '+esc(advice.special)+(advice.verifyTypes?' Verify the actual Pokémon’s typing.':'')+'</p>'+catchRef.panel(catchData,{ratingShown:true}):'')+'</section>';
+- const shiny='<section data-dex-shiny-catch><h3>Shiny catching</h3><p><b>Shiny catch chance:</b> No separate rate verified. The calculator above estimates ordinary wild catches only, not special encounter rules.</p>'+
+-  (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
++  (advice?'<p><b>First throw:</b> '+esc(advice.opening)+'</p>':'')+'</div>'+
++  (advice?catchRef.panel(catchData,{ratingShown:true})+'<details class="dex-catching-notes"><summary>Ball tips</summary><p>'+esc(advice.followUp)+'. '+esc(advice.special)+(advice.verifyTypes?' Verify the actual Pokémon’s typing.':'')+'</p></details>':'')+'</section>';
++ const shiny='<section data-dex-shiny-catch class="dex-shiny-overview"><small><b>Shiny catch chance:</b> No separate rate verified.</small>'+
++  (typeof V5ShinyOdds==='undefined'?'':'<span>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</span>')+'</section>';
+  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
+@@ -363,3 +386,4 @@ function detail(x,completionRow){
+  const advanced=setup+dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+- const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(!hasImportedTypes&&types.length?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+(resultEggOdds(x,trackerSpeciesMeta(x.id,p).groups,resultEncounters(x).hasMulti)?'<li>'+L(V5ShinyOdds.eggOdds().source,'PokeMMO staff: baseline odds for eligible eggs')+'</li>':'')+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, types, EV yields and Gen I–V evolution relationships are PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
++ const learnsetSources=Array.isArray(p?.moves)?null:V5DexDetail.reviewedLearnset(x.id);
++ const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+(learnsetSources?'<li>Public level-up reference: '+learnsetSources.sourceURLs.map((u,i)=>L(u,['PikaMMO','MMOBreeder'][i])).join(' · ')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(!hasImportedTypes&&types.length?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+(resultEggOdds(x,trackerSpeciesMeta(x.id,p).groups,resultEncounters(x).hasMulti)?'<li>'+L(V5ShinyOdds.eggOdds().source,'PokeMMO staff: baseline odds for eligible eggs')+'</li>':'')+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, types, EV yields and Gen I–V evolution relationships are PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
+   (art?'<li>Artwork © The Pokémon Company · PokéAPI. Appearance previews, including the illustrative Alpha aura, do not confirm obtainable forms.</li>':'')+'</ul></details>';
+@@ -374,2 +398,9 @@ function detail(x,completionRow){
+ }
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-dex-move-method]'),root=b?.closest('[data-dex-learnset]');
++ if(!root)return;
++ const method=b.dataset.dexMoveMethod;
++ for(const x of root.querySelectorAll('[data-dex-move-method]'))x.setAttribute('aria-pressed',String(x===b));
++ for(const p of root.querySelectorAll('[data-dex-method-panel]'))p.hidden=p.dataset.dexMethodPanel!==method;
++});
+ document.addEventListener('change',e=>{
