@@ -32,16 +32,26 @@ test('calendar follows the displayed month and leaves timed schedules and profil
  const jan=renderer.Calendar();assert.match(jan,/January 2027/);assert.match(jan,/Zapdos/);assert.match(jan,/Entei/);assert.doesNotMatch(jan,/Articuno|Moltres|Raikou|Suicune/);assert.match(jan,/The other two in each region are out of rotation/);
  assert.equal(c.upcoming,upcoming); assert.equal(c.schedules41,schedules41);assert.equal(renderer.Overview(),'<overview/>');
 });
-test('Dashboard shows a date-only month end and one artwork slot per region without inventing a countdown',()=>{
+test('Dashboard retains expected dates and labels the live UTC countdown as an estimate',()=>{
  for(const [y,m,last] of [[2026,12,31],[2027,1,31],[2028,2,29],[2100,2,28],[2026,4,30]]){
   const v=A.forMonth(y,m);
   assert.equal(v.through.iso,v.key+'-'+last);
   assert.equal(v.boundaryTime,null);
   const seen=[];
-  const html=A.dashboard(y,m,s=>{seen.push(s);return '<synthetic-icon/>'},'<calendar-link/>');
+  const html=A.dashboard(y,m,s=>{seen.push(s);return '<synthetic-icon/>'},'<calendar-link/>',Date.UTC(y,m-1,last,23,58,59));
   assert.deepEqual(seen,v.rows.map(r=>r.species));
   assert.equal(html.split('datetime="'+v.through.iso+'"').length,3);
-  assert.match(html,/Exact rollover time isn’t verified/);
-  assert.doesNotMatch(html,/data-countdown|T00:00/);
+  assert.match(html,/Estimated rollover: midnight UTC on the 1st; exact game time unverified/);
+  assert.match(html,/0d 00h 01m 01s/);
+  assert.equal(html.split('data-roamer-rollover=').length,3);
  }
+});
+
+test('calendar countdown switches roster at estimated UTC boundary, regardless of displayed local month',()=>{
+ const last=Date.parse('2026-12-31T23:59:58Z'),first=Date.parse('2027-01-01T00:00:00Z');
+ assert.deepEqual(A.rotationAt(last),{year:2026,month:12,until:first});
+ assert.deepEqual(A.rotationAt(first),{year:2027,month:1,until:Date.parse('2027-02-01T00:00:00Z')});
+ assert.equal(A.remaining(first,last),'0d 00h 00m 02s');
+ assert.equal(A.remaining(first,first+1),'0d 00h 00m 00s');
+ assert.equal(A.remaining(first,first-108061000),'1d 06h 01m 01s');
 });
