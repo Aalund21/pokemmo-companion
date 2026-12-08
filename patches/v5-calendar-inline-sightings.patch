@@ -1,0 +1,280 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index c6b828c..ff8b316 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -341,5 +341,5 @@ function pokemon(){let v=V(),f=v.drafts.build||={species:'Garchomp',role:'Auto /
+ function team(){let f=V().drafts.team||{},slots=Array.from({length:6},(_,i)=>[f['name'+i]||'',f['t1'+i]||'',f['t2'+i]||'']),coverage=TYPES.map(t=>[t,...slots.filter(x=>x[0]).map(x=>mult(t,x[1])*mult(t,x[2]))]);return speciesList()+section('Team builder','Save teams and inspect type coverage.')+card('Team',form('team',field('title','Team name',f.title||'Gym team')+slots.map((s,i)=>`<div class="teamline">${field('name'+i,'Slot '+(i+1),s[0],'text','list="species-list"')}${select('t1'+i,'Type 1',[['','—'],...TYPES],s[1])}${select('t2'+i,'Type 2',[['','—'],...TYPES],s[2])}</div>`).join(''),'Update coverage')+btn('saveTeam','Save team','','primary')+`<p class="muted tiny">Enter actual PokeMMO types. Abilities and items not included.</p>`)+card('Defensive coverage',`<table class="vtable"><tr><th>Attack type</th><th>Weak</th><th>Resist / immune</th></tr>${coverage.map(([t,...a])=>`<tr><td>${t}</td><td>${a.filter(n=>n>1).length}</td><td>${a.filter(n=>n<1).length}</td></tr>`).join('')}</table>`)+details('Damage estimate',damageForm(),'damage')+card('Saved teams',V().teams.map(t=>`<div class="vrow"><div><b>${esc(t.title)}</b><small>${Array.from({length:6},(_,i)=>t['name'+i]).filter(Boolean).map(esc).join(', ')}</small></div>${btn('loadTeam','Load',t.id,'quiet')}${remove('teams',t.id)}</div>`).join('')||empty())}
+ function damageForm(){let f=V().drafts.damage||={level:50,power:100,attack:150,defense:100,stab:1.5,effect:1,other:1,hp:150},base=Math.floor(Math.floor((Math.floor(2*num(f.level)/5)+2)*num(f.power)*num(f.attack)/Math.max(1,num(f.defense)))/50)+2,hi=Math.floor(base*num(f.stab)*num(f.effect)*num(f.other)),lo=Math.floor(hi*.85);return form('damage',grid([['level','Level'],['power','Base power'],['attack','Effective attack'],['defense','Effective defense'],['stab','STAB multiplier'],['effect','Type multiplier'],['other','Other multiplier'],['hp','Target HP']].map(([n,l])=>field(n,l,f[n],'number','min="0" step="any"')).join('')),'Calculate')+`<p><b>${lo}–${hi} damage</b> (${(lo/Math.max(1,num(f.hp))*100).toFixed(1)}–${(hi/Math.max(1,num(f.hp))*100).toFixed(1)}% HP)</p><small>Approximate formula; special modifiers and rounding may differ.</small><p>${L(V4_LINKS.damage,'Full PokeMMO calculator')}</p>`}
+-function sightings(){return section('World sightings','Community alerts and your own last-seen records. No invented forecasts.')+card('Live external trackers',`<p>Open a community tracker for active reports. This app has no authorized live Alpha feed yet.</p>${linkrow([[V4_LINKS.alpha,'Alphapedia: active & history'],[V4_LINKS.world,'PokeMMO.info: maps & alerts'],['https://www.crimsoncoremmo.co.uk/','Swarms & phenomena']])}`)+card('Record sighting',form('sighting',grid(select('kind','Type',['Alpha','Swarm','Phenomenon','Legendary'],'Alpha')+field('species','Pokémon','','text','required')+select('region','Region',regions,'Kanto')+field('location','Exact location','','text','required')+field('seen','Spotted at',dt(Date.now()),'datetime-local','required')+field('ends','Confirmed expiry (optional)','','datetime-local')+field('note','Source / directions / channel')),'Save sighting'))+card('Recent sightings',V().sightings.slice().sort((a,b)=>b.seen-a.seen).map(s=>`<article class="act"><div class="spread"><b>${typeof V5ArtUI==='undefined'?'':V5ArtUI.namedSpecies(s.species)}${esc(s.kind)} · ${esc(s.species)}</b>${pill(s.ends?s.ends>Date.now()?'Reported active':'Expired':'Unconfirmed',s.ends>Date.now()?'ready':'neutral')}</div><small>${esc(s.region)} · ${esc(s.location)} · ${esc(timeText(s.seen))}</small><p>${esc(s.note||'Personal report')}</p>${s.ends>Date.now()?clockMarkup(s.ends):''}<div class="flex">${btn('caught',s.caught?'Caught ✓':'Mark caught',s.id,'quiet')}${remove('sightings',s.id)}</div></article>`).join('')||empty())}
++function sightings(){return section('World sightings','Community alerts and your own last-seen records. No invented forecasts.')+card('Live external trackers',`<p>Open a community tracker for active reports. This app has no authorized live Alpha feed yet.</p>${linkrow([[V4_LINKS.alpha,'Alphapedia: active & history'],[V4_LINKS.world,'PokeMMO.info: maps & alerts'],['https://www.crimsoncoremmo.co.uk/','Swarms & phenomena']])}`)+card('Record sighting',form('sighting',grid(select('kind','Type',['Alpha','Swarm','Phenomenon','Legendary'],'Alpha')+field('species','Pokémon','','text','required')+select('region','Region',regions,'Kanto')+field('location','Exact location','','text','required')+field('seen','Spotted at',dt(Date.now()),'datetime-local','required')+field('ends','Confirmed expiry (optional)','','datetime-local')+field('note','Source / directions / channel')),'Save sighting'))}
+ function market(){let a=V().ledger,net=a.reduce((s,x)=>s+x.amount,0),mins=a.reduce((s,x)=>s+(x.minutes||0),0);return section('Market & finances','Manual GTL quotes and a personal income ledger.')+card('Net recorded income',`<div class="stat">${money(net)}</div><small>${mins?money(net/(mins/60))+' per logged hour':'Add duration for hourly profit.'}</small>`+form('ledger',grid(field('name','Activity / item','','text','required')+field('amount','Net change (negative for expenses)',0,'number','required')+field('minutes','Minutes spent',0,'number','min="0"')+select('cat','Category',['Gym','Trainer','Elite Four','Farming','Breeding','Trading','Other'],'Other')),'Record transaction'))+card('Transaction history',a.slice().reverse().map(x=>`<div class="vrow"><div><b>${esc(x.name)}</b><small>${esc(x.cat)} · ${esc(timeText(x.at))}</small></div><b>${money(x.amount)}</b>${remove('ledger',x.id)}</div>`).join('')||empty())+card('GTL watchlist',form('price',grid(field('name','Item / Pokémon','','text','required')+field('price','Observed unit price',0,'number','min="0"')+field('note','Source / nature / IVs')),'Log quote')+V().prices.slice().reverse().map(x=>`<div class="vrow"><div><b>${typeof V5ArtUI==='undefined'?'':V5ArtUI.marketReference(x.name)}${esc(x.name)} · ${money(x.price)}</b><small>${esc(x.note||'Manual GTL observation')} · ${esc(timeText(x.at))}</small></div>${remove('prices',x.id)}</div>`).join('')+`<p class="muted">Historical manual quotes, not live market data.</p>`)}
+ function collections(){return section('Collections','Track legendaries, ribbons, shiny hunts and custom achievements.')+card('New collection goal',form('collection',grid(select('cat','Collection',['Legendary','Ribbon','Shiny hunt','Cosmetic','Item','Achievement','Other'],'Legendary')+field('name','Goal / Pokémon','','text','required')+field('target','Target quantity',1,'number','min="1"')+field('count','Current quantity / encounters',0,'number','min="0"')),'Add goal'))+card('Progress',V().collections.map(x=>`<div class="act"><div class="spread"><b>${esc(x.name)}</b>${pill(x.cat)}</div><small>${x.count} / ${x.target}</small>${bar(Math.min(x.count,x.target),x.target)}<div class="flex">${btn('collection+','+1',x.id,'quiet')}${btn('collectionSet','Set count',x.id,'quiet')}${remove('collections',x.id)}</div></div>`).join('')||empty())+btn('legacyGoals','Open existing V3 personal goals','','quiet')}
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 5eab92e..4ae67ef 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -19,7 +19,9 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   await page.route('**/*',r=>{
+    const u=r.request().url();
+-   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now-300000}},reports:[
+-    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Tower',region:'Kanto',observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+-    {id:'123456789012345679',kind:'swarm',title:'Stale fixture',observedAt:now-600000,expiresAt:now+3600000}]}});
++   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now},pheno:{last:now}},reports:[
++    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Pokémon Tower',region:'Kanto',hm:'Surf',approach:'Enter from Lavender Town',moves:['Shadow Ball'],observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
++    {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
++    {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
++    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',observedAt:now-600000,expiresAt:now-1000}]}});
+    return u.startsWith(origin+'/')?r.continue():r.abort();
+   });
+@@ -27,15 +29,15 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   await page.evaluate(()=>{
+    V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
+-   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
++   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',channel:3,observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
+    V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
+    save();go('Dashboard','Calendar');
+   });
+-  const cal=page.getByRole('region',{name:'Calendar'}),rail=cal.getByRole('region',{name:'Roaming legendaries'});
++  const cal=page.getByRole('region',{name:'Calendar'});
+   await cal.waitFor();
+   a.equal(await cal.getByRole('button',{name:'Weekly',exact:true}).getAttribute('aria-pressed'),'true');
+-  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),1);
++  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),0);
+   a.doesNotMatch(await page.locator('#content').innerText(),/Scheduled events|Next 20 activities|Official event announcements|Monthly roaming legendaries/);
+   await cal.getByRole('button',{name:/Fixture Alpha/}).waitFor();
+-  a.equal(await cal.getByRole('button',{name:/Stale fixture/}).count(),0);
++  a.equal(await cal.getByRole('button',{name:/Expired fixture/}).count(),0);
+   for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
+   const scroll=cal.locator('[data-cal-scroll]');
+@@ -54,13 +56,25 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.doesNotMatch(await cal.locator('.calendar-tip').innerText(),/swipe/i);
+   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+-  const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
+-  await roster.click();
++  a.deepEqual((await cal.locator('[data-cal-track]').evaluateAll(xs=>xs.map(x=>x.dataset.calTrack))).slice(0,3),['sighting','reset','personal']);
+   const dialog=page.getByRole('dialog');
+-  a.match(await dialog.innerText(),/Exact rollover time is unverified/);
+-  a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
+-  await dialog.locator('.calendar-event-kind').click();
+-  a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
+-  await tapBackdrop(page,dialog,width);
+-  a.equal(await roster.evaluate(el=>document.activeElement===el),true);
++  for(const [event,detail] of [
++   [/Fixture Alpha/,/Pokémon Tower[\s\S]*Enter from Lavender Town[\s\S]*Surf[\s\S]*Shadow Ball/],
++   [/Fixture Swarm/,/Viridian Forest/],
++   [/Fixture Dust Cloud/,/Route 4/],
++   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel 3/]
++  ]){
++   const trigger=cal.getByRole('button',{name:event});
++   await trigger.click();
++   a.match(await dialog.innerText(),detail);
++   a.match(await dialog.innerText(),/Estimated end/);
++   a.equal(await dialog.getByRole('button',{name:'Open Sightings'}).count(),0);
++   a.equal(await page.evaluate(()=>sub),'Calendar');
++   a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++   if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
++   await dialog.locator('.calendar-event-kind').click();
++   a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
++   await tapBackdrop(page,dialog,width);
++   a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
++  }
+   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
+   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
+@@ -90,4 +104,10 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await cal.locator('.calendar-tick').count(),30);
+   a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
++  await scroll.evaluate(el=>{el.scrollLeft=550;});
++  const seasonLabel=cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).locator('.calendar-block-label');
++  a.equal(await seasonLabel.evaluate(el=>{
++   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
++   return b.left>=view.left-1&&b.right<=view.right+1;
++  }),true,'The name on a long event stays visible while swiping past its first day');
+   await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
+   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
+@@ -102,12 +122,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   await dialog.locator('input[type=date]').fill('2027-01-02');
+   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
+-  await cal.getByRole('button',{name:/Zapdos · Kanto/}).waitFor();
+-  a.equal(await cal.getByRole('button',{name:/Articuno · Kanto/}).count(),0);
+-  await scroll.evaluate(el=>{el.scrollLeft=550;});
+-  const roamerLabel=cal.getByRole('button',{name:/Zapdos · Kanto/}).locator('.calendar-block-label');
+-  a.equal(await roamerLabel.evaluate(el=>{
+-   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
+-   return b.left>=view.left-1&&b.right<=view.right+1;
+-  }),true,'The name on a long event stays visible while swiping past its first day');
++  a.equal(await cal.getByRole('button',{name:/Zapdos · Kanto|Articuno · Kanto/}).count(),0);
+   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   a.deepEqual(errors,[]);
+diff --git a/v5-preview/tests/calendar-timeline.test.cjs b/v5-preview/tests/calendar-timeline.test.cjs
+index b8d3788..a772230 100644
+--- a/v5-preview/tests/calendar-timeline.test.cjs
++++ b/v5-preview/tests/calendar-timeline.test.cjs
+@@ -44,5 +44,5 @@ test('archived seasonal dates retain official links and do not extend gameplay i
+ test('week can show adjacent intervals on the same lane across a month boundary',()=>{
+  const p=C.period('week','2026-12-02'),between=+C.read('2026-12-01');
+- const list=C.collect(p,[{kind:'roamer',name:'First rotation',at:p.start,until:between},{kind:'roamer',name:'Next rotation',at:between,until:p.end}]);
++ const list=C.collect(p,[{kind:'seasonal',name:'First event',at:p.start,until:between},{kind:'seasonal',name:'Next event',at:between,until:p.end}]);
+  const layout=C.place(p,list,154,0);
+  a.equal(layout.height,1);
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index b9513b1..b8bfd6f 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -33,9 +33,18 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await content.getByText('Synthetic stale roamer string',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+-  await roam.getByRole('button',{name:'View calendar',exact:true}).click();
+-  await page.locator('[data-cal-track="roamer"]').waitFor();
+-  await page.getByRole('button',{name:/Articuno · Kanto · December 2026/}).waitFor();
++  assert.equal(await roam.getByRole('button',{name:'View calendar',exact:true}).count(),0);
+   await page.evaluate(()=>go('World','Sightings'));
+   await content.getByText('Synthetic stale roamer string',{exact:true}).waitFor();
++  assert.equal(await content.getByRole('heading',{name:'Recent sightings',exact:true}).count(),0);
++  assert.equal(await content.getByRole('heading',{name:'Live external trackers',exact:true}).count(),1);
++  const sighting=content.locator('form[data-vform="sighting"]');
++  await sighting.locator('[name="species"]').fill('Pikachu');
++  await sighting.locator('[name="location"]').fill('Viridian Forest');
++  await sighting.getByRole('button',{name:'Save sighting',exact:true}).click();
++  assert.equal(await page.evaluate(()=>V().sightings.some(s=>s.species==='Pikachu'&&s.location==='Viridian Forest')),true);
++  assert.equal(await content.getByRole('heading',{name:'Recent sightings',exact:true}).count(),0);
++  await page.reload();
++  await page.waitForFunction(()=>v5ReadState.status==='ready');
++  assert.equal(await page.evaluate(()=>V().sightings.some(s=>s.species==='Pikachu'&&s.location==='Viridian Forest')),true);
+   await page.evaluate(()=>go('Settings','Import center'));
+   await content.getByText('Set up your local reference library',{exact:true}).waitFor();
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index c5355a3..f0b3dbe 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -2,5 +2,5 @@
+ (function(){
+ 'use strict';
+-const C=V5CalendarTimeline,labels={seasonal:'Seasonal',roamer:'Roaming legendaries',sighting:'Reported encounters',raid:'Raid reminders',reset:'Cooldown resets',farming:'Farming',breeding:'Breeding',personal:'Personal events'};
++const C=V5CalendarTimeline,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
+ const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Event','Raid','Personal','Daily','Weekly','Monthly','Farming','Breeding','Training'];
+ const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
+@@ -21,12 +21,4 @@ function kind(k){
+  return 'personal';
+ }
+-function roamers(p){
+- const rows=[];
+- for(let d=new Date(new Date(p.start).getFullYear(),new Date(p.start).getMonth(),1);+d<p.end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+-  const next=new Date(d.getFullYear(),d.getMonth()+1,1),v=V5RoamingCalendar.forMonth(d.getFullYear(),d.getMonth()+1);
+-  for(const r of v.rows)rows.push({kind:'roamer',name:r.species+' · '+r.region,at:+d,until:+next,dateOnly:true,meta:{...r,through:v.through.label,label:v.label},links:v.sources.map((u,i)=>[u,i?'Roaming FAQ':'Legendary guide'])});
+- }
+- return rows;
+-}
+ function events(p){
+  const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming().filter(e=>e.kind!=='Manual event').map(e=>{
+@@ -35,9 +27,9 @@ function events(p){
+  });
+  for(const e of f.eventsV5||[])try{
+-  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:kind(e.category||'Event'),category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
++  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:'personal',category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
+  }catch{}
+  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
+- for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,region:r.region,area:r.area});
+- return [...out,...seasonal,...roamers(p),...(window.v5CalendarCommunityWindows?.()||[])];
++ for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
++ return [...out,...seasonal,...(window.v5CalendarCommunityWindows?.()||[])];
+ }
+ const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
+@@ -57,5 +49,4 @@ function rangeText(e){
+   return e.meta.start+' to '+e.meta.end+(e.meta.time?' at '+e.meta.time+' UTC':' · exact times not listed');
+  }
+- if(e.kind==='roamer')return e.meta.label+' · expected through '+e.meta.through;
+  return timeText(e.at)+(e.until>e.at?' to '+timeText(e.until):'');
+ }
+@@ -73,5 +64,5 @@ function lanes(p,rows){
+   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
+    const {x,width,row,anchor,span}=e.position;
+-   const badge=e.kind==='roamer'?'Expected rotation':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
++   const badge=e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+    return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
+@@ -120,9 +111,18 @@ function dialog(trigger,title,body){
+ }
+ function detail(trigger,e){
++ if(e.kind==='sighting'){
++  const report=e.report;
++  const observed='<p>Observed '+esc(timeText(e.at))+' · Estimated end '+esc(timeText(e.until))+'</p>';
++  const local='<p><b>'+esc([report.region,report.area].filter(Boolean).join(' · '))+'</b></p>'+
++   (Number.isInteger(report.channel)?'<p>Channel '+esc(report.channel)+'</p>':'')+
++   (Number.isFinite(report.spawnAt)?'<p>Recorded spawn '+esc(timeText(report.spawnAt))+'</p>':'');
++  const body=e.community?window.v5CalendarCommunityReportMarkup?.(report):local;
++  dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
++   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>');
++  return;
++ }
+  const meta=e.meta;
+  const head='<p class="calendar-event-kind">'+esc(labels[e.kind]+(e.category||e.phase?' · '+(e.category||e.phase):''))+'</p><p><b>'+esc(rangeText(e))+'</b></p>';
+  const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
+-  e.kind==='roamer'?'<p>'+esc(meta.unlock)+'. One of the three per region this month, and only one catch per character in this region. Exact rollover time is unverified.</p>':
+-  e.kind==='sighting'?'<p>'+esc([e.region,e.area].filter(Boolean).join(' · '))+'</p><p>Reported window, not confirmed game availability.</p>'+btn('go','Open Sightings','World|Sightings'):
+   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
+   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
+@@ -205,5 +205,5 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
+ .calendar-block-label{position:sticky;left:5px;display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
+-.calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="roamer"]{--block:#1e6982}.calendar-track[data-cal-track="sighting"]{--block:#994264}
++.calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="sighting"]{--block:#994264}
+ .calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
+ .calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index 67335ed..db51384 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -86,5 +86,5 @@ function encounterAccess(r,area){
+  return '<small data-discord-hm>Reported HMs: '+esc(hm)+'</small>'+routes;
+ }
+-function row(r,featured=false){
++function row(r,featured=false,embedded=false){
+  const ref=V5ArtworkSources.officialReference(r.species,typeof names==='undefined'?[]:names,r.kind==='alpha'?'alpha':'normal');
+  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(ref,88,{captions:false}):'';
+@@ -95,10 +95,10 @@ function row(r,featured=false){
+  const gallery=V5ArtworkSources.gallery(r.species),hunt=area&&typeof globalThis.v5OpenHuntingTask==='function'&&ref?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Hunting</button>':'';
+  const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':'',r.notes,r.shinyTier!==''&&r.shinyTier!=null?'Shiny tier: '+r.shinyTier:''].filter(Boolean);
+- const mapButton=area?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
++ const mapButton=area&&!embedded?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
+  const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
+  const location='<aside class="discord-spot-preview" data-discord-spot="area-only"><b>Reported location</b><span>'+esc(r.area)+'</span>'+
+   '<small>Exact spot not verified</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+
+   encounterAccess(r,area)+'<div class="discord-spot-actions">'+mapButton+reportedImage+'</div>'+(area?'<button type="button" data-discord-local-preview="'+esc(area.id)+'" aria-expanded="false">Preview local map</button><div class="discord-local-map" hidden aria-live="polite"></div>':'')+'</aside>';
+- const fullDetails='<details class="discord-report-details"><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+
++ const fullDetails='<details class="discord-report-details"'+(embedded?' open':'')+'><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+'</small>'+
+   detail.map(x=>'<small>'+esc(x)+'</small>').join('')+
+   (r.moves?.length?'<small>Reported moveset</small><ul>'+r.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+window+
+@@ -109,7 +109,7 @@ function row(r,featured=false){
+   '<div class="discord-encounter-art">'+art+'<div><b>'+V5ReferenceIcons.icon(r.kind)+esc(r.title)+'</b><small>'+esc(r.region+' · '+r.area)+'</small>'+(featured?'<small>Reported '+esc(timeText(r.observedAt))+'</small>':'')+
+   (done?'<span class="discord-completed" role="status">✓ Completed</span>':'<small>'+esc(stateLabel)+'</small>')+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+
+-  (active&&!done?clockMarkup(r.expiresAt):'')+'</div></div></div>'+location+'</div><div class="discord-card-actions">'+hunt+
++  (active&&!done?clockMarkup(r.expiresAt):'')+'</div></div></div>'+location+'</div>'+(embedded?'':'<div class="discord-card-actions">'+hunt+
+   (area?'<button type="button" data-discord-travel="'+esc(r.id)+'">'+(r.kind==='swarm'?'Navigate to area':'Navigate')+'</button>':'')+
+-  '<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div>'+fullDetails+'</article>';
++  '<button type="button" data-discord-done="'+esc(r.id)+'">'+(done?'Undo completion':state.completion==='legacy'?'Confirm completion':'Mark done')+'</button></div>')+fullDetails+'</article>';
+ }
+ function rotation(r){return '<div class="vrow"><div><b>Latest reported rotations</b><small>'+esc(timeText(r.observedAt))+' · '+esc(isCurrent(r)&&r.expiresAt>Date.now()?'Current report; expiry estimated':'Last reported · current rotation unverified')+'</small>'+r.sections.filter(s=>sub!=='Overview'||s.name!=='Legendary Roamers').map(s=>'<p><b>'+esc(s.name)+'</b><small>'+esc(s.undiscovered?'Undiscovered':s.value)+'</small></p>').join('')+(isCurrent(r)&&r.expiresAt>Date.now()?'<small>Reported next feed rotation: '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</div></div>'}
+@@ -155,9 +155,9 @@ window.v5CalendarCommunityWindows=()=>{
+  const now=Date.now();
+  return opt()?(snapshot?.reports||[]).filter(r=>['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now).map(r=>({
+-  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,region:r.region,area:r.area,
+-  community:true,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon',
+-  ...(typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?{links:[[r.messageUrl,'Original report']]}:{})
++  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,
++  community:true,report:r,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon'
+  })):[];
+ };
++window.v5CalendarCommunityReportMarkup=r=>r.kind==='pheno'?phenoRow(r):row(r,true,true);
+ function panel(){
+  queueRefresh();lastPaint=paintSignature();
+diff --git a/v5-preview/v5-roaming-calendar.js b/v5-preview/v5-roaming-calendar.js
+index 4e14167..454177d 100644
+--- a/v5-preview/v5-roaming-calendar.js
++++ b/v5-preview/v5-roaming-calendar.js
+@@ -70,5 +70,5 @@ if(typeof renderers!=='undefined'&&typeof renderers.Overview==='function'&&typeo
+    return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
+   };
+-  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,btn('go','View calendar','Dashboard|Calendar'),now))+previousOverview.apply(this,arguments);
++  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,'',now))+previousOverview.apply(this,arguments);
+  };
+ }
