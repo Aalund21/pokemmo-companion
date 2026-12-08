@@ -33,14 +33,13 @@ test('coverage counts known slots, missing names and unresolved sections separat
  assert.deepEqual(A.trainerStageRosterCoverage({...t,team:[known],partnerTeam:null,teamVariants:[{starter:'Grass',team:[known]},{starter:'Fire',team:[unknown]}]},'initial'),{listed:1,missing:1,unresolved:0,applicable:true});
 });
 
- test('Roxanne community postgame reference preserves story team and uncertain scaled levels',()=>{
+ test('Roxanne five pinned gym rotations preserve story team and scaled level ranges',()=>{
  const t=routes.find(r=>r.id==='hoenn:rustboro-city').trainers.find(t=>t.id==='npc:hoenn:rustboro-city:gym-leader-roxanne');
  assert.deepEqual(t.team.map(p=>[p.species,p.level]),[['Aron',12],['Geodude',12],['Nosepass',15]]);
- const stages=A.battleStages(t);assert.equal(stages.length,2);const s=stages[1];
- assert.equal(s.source,'https://pikammo.fr/Pokemmo/en/npcs/roxanne');assert.match(s.rotation,/not verified/);assert.equal(s.listedReward,5304);
- assert.deepEqual(s.team.map(p=>[p.species,p.level,p.levelRange.min,p.levelRange.max]),[['Gigalith',null,49,81],['Steelix',null,49,81],['Carracosta',null,50,82],['Rampardos',null,48,80],['Probopass',null,51,83],['Bastiodon',null,48,80]]);
- assert.ok(s.team.every(p=>!Object.hasOwn(p,'heldItem')));assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);
- });
+ const stages=A.battleStages(t).slice(1);assert.equal(stages.length,5);
+ for(const s of stages){assert.equal(s.source,'https://pokemmo.shoutwiki.com/w/index.php?title=Roxanne&oldid=70155');assert.equal(s.listedReward,8632);assert.equal(s.format,'doubles');assert.deepEqual(s.trainerItems,[{name:'Full Restore',quantity:2}]);assert.equal(s.team.length,6);assert.ok(s.team.every(p=>p.level===null&&p.levelRange.max-p.levelRange.min===30&&p.moves.length===4&&p.ability&&p.heldItem));assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);}
+ assert.deepEqual(stages[1].team.map(p=>p.species),['Gigalith','Steelix','Carracosta','Rampardos','Bastiodon','Probopass']);assert.match(t.note,/not treat as a sixth team/);
+});
 
 test('Sinnoh community rematch references retain separate story teams and uncertain historical snapshots',()=>{
  for(const id of ["npc:sinnoh:veilstone-city:gym-leader-maylene","npc:sinnoh:pastoria-city:gym-leader-crasher-wake"]){const t=routes.flatMap(r=>r.trainers).find(t=>t.id===id);assert.equal(t.team.length,4);assert.equal(t.rematchStages.length,5);assert.ok(t.rematchStages.every(s=>s.team.length===6&&s.listedReward===null&&s.format==='doubles'&&/Historical community/.test(s.rotation)&&/not fixed/.test(s.scaling)));for(const s of A.battleStages(t).slice(1))assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);}
