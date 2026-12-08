@@ -286,3 +286,15 @@ test('rated encounter samples do not hide earlier unrated community horde leads'
  const imported=[{region_name:'Unova',location_name:'Imported',type:'Grass'}];
  a.equal(D.displayEncounterRows({id:621,name:'Druddigon',locations:imported}),imported);
 });
+
+test('Mansion and Seafoam matching samples preserve floors, restricted times and ordinary horde rates',()=>{
+ for(const [id,area,single,multi,count] of [[37,"Pokémon Mansion",30,null,4],[58,"Pokémon Mansion",30,2.5,4],[126,"Pokémon Mansion",10,2.5,3],[20,"Pokémon Mansion",20,5,3],[54,"Seafoam Islands",15,2.5,3],[55,"Seafoam Islands",20,3,4],[86,"Seafoam Islands",15,3,3],[87,"Seafoam Islands",10,2.5,2],[79,"Seafoam Islands",10,null,1],[80,"Seafoam Islands",10,null,1],[98,"Seafoam Islands",10,2.5,2],[99,"Seafoam Islands",5,2.5,2]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full===area+' · '+r.condition_subarea));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.ok(D.displayEncounterRows({id:37}).every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ a.ok(D.displayEncounterRows({id:58}).every(r=>r.rarity_night===null));
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:87})).multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
+});
