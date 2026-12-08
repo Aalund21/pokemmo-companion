@@ -229,9 +229,18 @@ function trainerHeldItemLabel(slot){
  if(slot.heldItem===null)return 'None listed by source';
  return typeof slot.heldItem==='string'&&slot.heldItem.trim()?slot.heldItem:'Not recorded';
 }
+function trainerStageRosterCoverage(trainer,stageId){
+ if(stageId==='initial'&&trainer.postStoryOnly)return {listed:0,missing:0,unresolved:0,applicable:false};
+ let listed=0,missing=0,unresolved=0;
+ for(const section of trainerRosterSections(trainer,stageId)){
+  if(section.issue){unresolved++;continue}
+  for(const p of section.team){if(typeof p.species==='string'&&p.species.trim())listed++;else missing++}
+ }
+ return {listed,missing,unresolved,applicable:true};
+}
 function trainerStageHasRosterGap(trainer,stage){
- if(stage.id==='initial'&&trainer.postStoryOnly)return false;
- return trainerRosterSections(trainer,stage.id).some(s=>s.issue||s.team.some(p=>typeof p.species!=='string'||!p.species.trim()));
+ const c=trainerStageRosterCoverage(trainer,stage.id);
+ return c.missing>0||c.unresolved>0;
 }
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
  if(!['all','rematch','stages','unknown','roster-gaps'].includes(filter))throw Error('Invalid trainer filter');
@@ -1454,6 +1463,6 @@ function trainerStoryAppearances(routes,routeId,trainerId){
 }
 
 
-return {npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcInteractionCards,trainerRosterSections,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
+return {npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcInteractionCards,trainerRosterSections,trainerStageRosterCoverage,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
