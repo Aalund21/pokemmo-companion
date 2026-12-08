@@ -172,6 +172,16 @@ const server=createServer();
   a.match(await requiredItem.innerText(),/Story required/);
   await requirement.selectOption('optional');
   a.equal(await root.locator('[data-ab-item-row].ab-class-required').count(),0);
+  // The active run is a separate verified evidence context, not the area checkboxes.
+  await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'compact-fixture-run',name:'Synthetic run',at:Date.now()-60000,mode:'story'}),area:''};save();window.v5OpenCompactArea('kanto:mt-moon')});
+  const runPanel=root.locator('[data-ab-run-panel]');
+  await runPanel.locator('summary').click();
+  a.match(await runPanel.innerText(),/Story only/);
+  a.match(await runPanel.innerText(),/separate from the manual area checklist/);
+  a.ok(await runPanel.locator('[data-ab-run-pending]').count());
+  await runPanel.getByRole('button',{name:'Open playthrough for this area',exact:true}).click();
+  await p.getByText('Area objectives — Mt. Moon',{exact:true}).waitFor();
+  a.equal(await p.evaluate(()=>V().drafts.challengeV5.area),'kanto:mt-moon');
   a.deepEqual(errors,[]);
   console.log('Compact area '+(onWebKit?'WebKit':'Chromium')+' passed '+width+' px',JSON.stringify(viewport));
   await p.close();
