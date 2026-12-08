@@ -229,26 +229,30 @@ function trainerHeldItemLabel(slot){
  if(slot.heldItem===null)return 'None listed by source';
  return typeof slot.heldItem==='string'&&slot.heldItem.trim()?slot.heldItem:'Not recorded';
 }
+function trainerStageHasRosterGap(trainer,stage){
+ if(stage.id==='initial'&&trainer.postStoryOnly)return false;
+ return trainerRosterSections(trainer,stage.id).some(s=>s.issue||s.team.some(p=>typeof p.species!=='string'||!p.species.trim()));
+}
 function trainerReferences(routes,{region='',query='',filter='all',stage=''}={}){
- if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
+ if(!['all','rematch','stages','unknown','roster-gaps'].includes(filter))throw Error('Invalid trainer filter');
  const q=norm(query),rows=[];
  for(const route of routes){if(region&&route.region!==region)continue;for(const trainer of route.trainers){
- const stages=battleStages(trainer),matched=stage?stages.filter(s=>s.id===stage):stages;
+ const stages=battleStages(trainer),matched=stages.filter(s=>(!stage||s.id===stage)&&(filter!=='roster-gaps'||trainerStageHasRosterGap(trainer,s)));
  if(!matched.length||q&&!norm(trainer.name+' '+route.name).includes(q)||filter==='rematch'&&trainer.rematchListed!==true||filter==='stages'&&stages.length<2||filter==='unknown'&&trainer.rematchListed!==null&&trainer.rematchListed!==undefined)continue;
  rows.push({route,trainer,stages:matched,key:JSON.stringify([route.id,'trainers',trainer.id])});
  }}return rows;
 }
 // Build once for an immutable source catalog. No progress, inventory or imported data retained.
 function trainerReferenceIndex(routes){
- const rows=trainerReferences(routes).map(row=>({...row,search:norm(row.trainer.name+' '+row.route.name)}));
+ const rows=trainerReferences(routes).map(row=>({...row,search:norm(row.trainer.name+' '+row.route.name),gapStages:new Set(row.stages.filter(s=>trainerStageHasRosterGap(row.trainer,s)).map(s=>s.id))}));
  const stages=[...new Map(rows.flatMap(row=>row.stages.map(s=>[s.id,s.stage]))).entries()];
  return {stages,search({region='',query='',filter='all',stage=''}={}){
-  if(!['all','rematch','stages','unknown'].includes(filter))throw Error('Invalid trainer filter');
+  if(!['all','rematch','stages','unknown','roster-gaps'].includes(filter))throw Error('Invalid trainer filter');
   const q=norm(query),out=[];
   for(const row of rows){
    const {route,trainer,stages,key}=row;
    if(region&&route.region!==region||q&&!row.search.includes(q)||filter==='rematch'&&trainer.rematchListed!==true||filter==='stages'&&stages.length<2||filter==='unknown'&&trainer.rematchListed!==null&&trainer.rematchListed!==undefined)continue;
-   const matched=stage?stages.filter(s=>s.id===stage):stages.slice();
+   const matched=stages.filter(s=>(!stage||s.id===stage)&&(filter!=='roster-gaps'||row.gapStages.has(s.id)));
    if(matched.length)out.push({route,trainer,stages:matched.map(s=>({...s})),key});
   }
   return out;
