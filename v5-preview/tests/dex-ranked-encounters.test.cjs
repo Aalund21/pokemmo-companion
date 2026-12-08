@@ -583,3 +583,16 @@ test('Iron Island six cave subareas preserve grouped seasonal rates and ordinary
  a.ok(D.displayEncounterRows({id:218}).some(r=>r.location_name==='Burned Tower'));a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Mt. Coronet'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:95,locations:imported}),imported);
 });
+
+test('Iron Island exterior separates seasonal fishing and time-specific Surf hordes',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'&&r.condition_subarea==='Outside');
+ const counts=[[72,3],[73,5],[129,4],[130,3],[211,2],[278,3],[279,2],[363,1],[364,2],[456,3],[457,3]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows);}
+ a.equal(all.length,31);a.equal(all.filter(r=>r.type.startsWith('Surf')).length,16);a.equal(all.filter(r=>r.type.endsWith('Rod')).length,15);
+ const has=(id,season,method,min,max,day,night,horde)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
+ a.ok(has(129,'All year','Old Rod',5,10,'100%','100%',false));a.ok(has(130,'Winter','Super Rod',30,40,'65%','65%',false));a.ok(has(457,'Summer','Super Rod',31,40,'50%','50%',false));a.ok(has(72,'Spring / Summer / Autumn','Surf',32,33,'45%','70%',false));a.ok(has(72,'Summer','Surf horde',30,31,'2.5%','5%',true));a.ok(has(73,'Autumn','Surf horde',30,31,'5%','5%',true));a.ok(has(364,'Winter','Surf horde',32,32,'2.5%','2.5%',true));
+ a.ok(rowsFor(279).every(r=>r.rarity_night===null));a.ok(rowsFor(278).filter(r=>r.is_horde_5x).every(r=>r.rarity_night===null));
+ const tentacool=D.resultEncounterAreas(rowsFor(72));a.equal(tentacool.single.rate.percent,70);a.equal(tentacool.multi.rate.percent,5);a.deepEqual(tentacool.multi.hordes,[5]);
+ a.ok(D.displayEncounterRows({id:364}).some(r=>r.location_name==='Shoal Cave'));a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Lake of Rage'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:72,locations:imported}),imported);
+});
