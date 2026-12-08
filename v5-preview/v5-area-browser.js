@@ -56,7 +56,11 @@ function exitReviewLabel(rows){
  if(missing.length)return missing.map(x=>x.requirement+': '+x.reason).join(' · ');
  return 'Listed access requirements met; passage unverified';
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel};return;}
+function encounterCoverage(q){
+ const rows=q.pokemon.flatMap(x=>x.rows||[]);
+ return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,unknownIdentity:q.pokemon.filter(x=>x.id===null).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -90,8 +94,8 @@ function searchScreen(u){
  return (r?back('area',r.name):'')+title('Find an area')+
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
-const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access']];
-let graph, assignCache, storyGateIndex;
+const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
+let graph, assignCache, storyGateIndex, evidenceRows;
 const objectiveOptions=[['all','All classifications'],['required','Story required'],['optional','Optional'],['unknown','Needs review']];
 const objectiveRecords=()=>V().drafts.challengeV5?.run?.classifications||[];
 function objectiveTag(r,kind,x,records){return V5Challenge.objectiveClass(r,kind,x,records)}
@@ -138,8 +142,8 @@ function itemResults(r,u){
 const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved']];
 const conditionOptions=[['all','Any condition'],['horde','Hordes'],['lure','Lure'],['season','Seasonal'],['weather','Weather'],['time','Time'],['special','Special event']];
 function encounterData(r){
- const species=v5Data('species');
- if(!assignCache||assignCache.species!==species)assignCache={species,assigned:V5Locations.encounterAssignments(rs,species)};
+ const species=v5Data('species'),links=V().drafts.areaEncounterLinksV5||[],signature=JSON.stringify([state.current,links]);
+ if(!assignCache||assignCache.species!==species||assignCache.signature!==signature)assignCache={species,signature,assigned:V5Locations.encounterAssignments(rs,species,links)};
  return V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,assignCache.assigned);
 }
 function encounterMethods(q){return [...new Set(q.pokemon.flatMap(x=>x.rows.map(e=>e.method).filter(Boolean)))].sort(natural.compare)}
@@ -164,7 +168,30 @@ function exitRequirements(e,ctx){
  const records=(source.connections||[]).filter(c=>V5PathGraph.key(c.region||source.region,c.name)===to&&(c.direction||'Unknown')===e.direction);
  return V5RouteAlternatives.edgeRequirements({...e,requires:e.requires||[],requirementsUnknown:e.requires===null||!records.length||records.some(c=>c.requirementsUnknown===true)||!!storyGate,storyGate},source.region,ctx);
 }
+function areaReferenceReview(r){
+ const audit=evidenceRows??=new Map(A.evidenceAudit(rs).rows.map(x=>[x.id,x])),a=audit.get(r.id),q=encounterCoverage(encounterData(r));
+ if(!a)return '<p>Area audit reference unavailable.</p>';
+ const labels={trainers:'Trainer details',items:'Item details',connections:'Connection details',visual:'Map evidence',source:'Source metadata'};
+ const records=(category)=>a.issues.filter(x=>x.category===category);
+ const unresolved=assignCache.assigned.audit.rows.filter(x=>x.candidates.includes(r.id)&&!assignCache.assigned.byKey.has(x.key));
+ const regionalUnmatched=assignCache.assigned.audit.rows.filter(x=>x.region===r.region&&!x.candidates.length).length;
+ return '<h3>Reference coverage</h3><p data-ab-coverage-notice>Recorded gaps, not proof of missing in-game content or complete coverage.</p>'+
+ '<small>'+esc(a.evidence+' · '+a.listed.trainers+' listed trainers · '+a.listed.items+' listed items · '+a.listed.connections+' listed connections')+'</small>'+
+ (a.source?'<p>'+L(a.source,'Area source')+'</p>':'<p>Source link unavailable.</p>')+
+ '<p>'+esc('Trainer coverage: '+a.coverage.trainers)+'</p><p>'+esc('Item coverage: '+a.coverage.items)+'</p>'+
+ a.coverageFlags.map(x=>'<small>'+esc(x+' — verify the source before assuming absence.')+'</small>').join('')+
+ Object.keys(labels).map(category=>{const rows=records(category);return '<details data-ab-coverage-kind="'+category+'"><summary>'+esc(labels[category]+' · '+rows.length+' flagged records')+'</summary>'+
+ (rows.length?rows.map(x=>'<div class="ab-run-row"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+'</small>'+((category==='trainers'||category==='items')&&A.checkpoint([r],JSON.stringify([r.id,category,x.id]))?cmd('coverage-reference','Open reference',JSON.stringify([r.id,category,x.id])):'')+'</div>').join(''):'<p>No structured flags detected; completeness is not established.</p>')+'</details>'}).join('')+
+ '<details data-ab-coverage-encounters><summary>Encounter reference review · '+q.species+' listed species</summary>'+
+ '<p>'+esc(q.imported?'Imported encounter dataset available; only assigned records shown.':'No imported encounter dataset available; bundled area references only.')+'</p>'+
+ '<p>'+esc(q.records+' encounter records · '+q.unknownIdentity+' unresolved species identities · '+q.unknownMethod+' missing methods · '+q.unknownLevel+' incomplete level ranges')+'</p>'+
+ '<p>'+esc(unresolved.length+' unassigned location groups with this area as a candidate; '+regionalUnmatched+' unmatched location groups across this region (not necessarily this area).')+'</p>'+
+ unresolved.slice(0,12).map(x=>'<small>'+esc((x.full||x.base)+' · '+x.status+' · '+x.rows+' records')+'</small>').join('')+
+ '<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
+ '<p>'+cmd('advanced','Full area reference and evidence tools')+'</p>';
+}
 function areaRecords(r,kind,u){
+ if(kind==='coverage')return areaReferenceReview(r);
  if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
@@ -401,6 +428,7 @@ document.addEventListener('click',e=>{
   V().ui.atlasCheckpointV5='';save();go('Adventure','Map atlas');return;
  }
  if(k==='connection-plan'){const r=byId.get(u.id);if(!r)return;const old=V().drafts.pathGraphV5||{};V().drafts.pathGraphV5={...old,manual:Array.isArray(old.manual)?old.manual:[],includeManual:old.includeManual!==false,from:'',to:V5PathGraph.key(r.region,r.name),unlocked:[],zones:old.zones||[],wikiDestination:{id:r.id,kind:'workspace'}};save();go('Adventure','Map connections');return;}
+ if(k==='coverage-reference'){const r=byId.get(u.id),target=r&&A.checkpoint([r],v);if(!target||u.tab!=='coverage')return;if(target.kind==='trainers'){trainer(u,target.entry.id);save();draw();return}window.v5OpenAreaCheckpoint?.(v);return;}
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
