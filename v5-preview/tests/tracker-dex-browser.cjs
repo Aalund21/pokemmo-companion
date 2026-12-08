@@ -37,7 +37,7 @@ async function checkGenderAlignment(icons){
    await page.locator('#nav [data-value="Adventure"]').click();
    await page.locator('#vsub [data-value="Adventure|Pokédex"]').click();
    const find=page.locator('form[data-starter-dex]'),search=find.locator('[name=query]');
-   const filters=find.locator('.dex-search-filters'),openFilters=async()=>{if(!await filters.evaluate(el=>el.open))await filters.locator('summary').click();};
+   const filters=find.locator('.dex-search-filters'),openFilters=async()=>{if(!await filters.evaluate(el=>el.open))await filters.locator(':scope > summary').click();};
    await openFilters();
    const field=k=>find.locator('select[name="'+k[0].toLowerCase()+k.slice(1)+'"]'),list=page.locator('[data-starter-select]');
    const native=await field('TypeFirst').elementHandle(),controls=await find.elementHandle();

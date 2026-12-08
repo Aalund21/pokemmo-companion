@@ -535,7 +535,7 @@ function resultPreview(x){
   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+(meta.refGroups?'National reference':'PokeMMO import')+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
   '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
-  '</span><span aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x);
+  '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x);
 }
 const typeChoices=[...V5DexTypeFilter.types,'Fairy'];
 const tierChoices=['0','1','2','3','4','5','6','7','unlisted'];
@@ -566,12 +566,22 @@ function resultList(I,u,completion){
  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
 }
 function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species="'+x.id+'" aria-label="'+esc(x.name)+' details"><div class="dex-popup-bar"><button type="button" data-dex-popup-close autofocus aria-label="Close Pokémon details">Close ×</button></div><div id="starter-dex-detail">'+detail(x,row)+'</div><footer class="dex-progress-footer"><div><strong>Character progress</strong><span title="A check is recorded; a dash is not recorded. Owned uses the last snapshot, not live data.">Local to this character</span></div>'+progressMarkup(x,true)+'</footer></dialog>';}
-const searchIsFiltered=u=>u.generation!=='all'||!!u.region||!!u.method||u.evidence!=='all'||(u.completion&&u.completion!=='all')||!!u.eggGroup||!!u.typeFirst||!!u.typeSecond||!!u.tier;
+const filterDefaults={typeFirst:'',typeSecond:'',tier:'',eggGroup:'',generation:'all',region:'',method:'',evidence:'all',completion:'all'};
+const activeFilters=u=>Object.entries(filterDefaults).filter(([key,def])=>String(u[key]??def).trim()!==def).length;
+let filterView=null;
 function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5DexTrackerMeta).coverage,completion=completionIndex(I),
- x=openSpecies?.owner===state.current?I.get(openSpecies.id):null,filtered=searchIsFiltered(u);
+ x=openSpecies?.owner===state.current?I.get(openSpecies.id):null,count=activeFilters(u),view=filterView?.owner===state.current?filterView:null;
  const typeOpts=[['','Any type'],...typeChoices];
- const filterFields=select('typeFirst','Type 1',typeOpts,u.typeFirst||'')+select('typeSecond','Type 2',typeOpts,u.typeSecond||'')+select('tier','Shiny tier',[['','Any tier'],...tierChoices.map(t=>[t,t==='unlisted'?'Tier not listed':'Tier '+t])],u.tier||'')+select('generation','Generation',[['all','All generations'],...[1,2,3,4,5].map(n=>[String(n),'Gen '+n])],u.generation)+select('region','Region with listed encounter',[['','Any region'],...regions],u.region)+field('method','Encounter method',u.method)+select('evidence','Local data',[['all','All species'],['imported','Imported detail'],['local','Local location evidence'],['unresolved','No local locations']],u.evidence)+select('completion','Completion / acquisition',[['all','All species'],['pending','Tracked but OT not marked (exclude explicitly unobtainable)'],['ot','OT marked'],['identity','Tracker identity unresolved'],['alternatives','Multiple acquisition methods'],['no-evidence','No local acquisition evidence'],['not-marked','Not marked obtainable'],...progressFields.map(([k,label])=>['missing-'+k,'Not marked: '+label])],u.completion||'all')+select('eggGroup','Egg group',[['','Any egg group'],...eggGroupOptions(I)],u.eggGroup||'');
- const search=card('Find Pokémon','<form data-starter-dex="1"><div class="dex-search-main"><label class="vfield"><span>Pokémon name or National number</span><input type="search" name="query" value="'+esc(u.query)+'" placeholder="e.g. Snorlax or 143" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label></div><details class="dex-search-filters" '+(filtered?'open':'')+'><summary>Filters'+(filtered?' · active':'')+'</summary>'+grid(filterFields)+'</details></form>');
+ const mainFields=select('typeFirst','Type 1',typeOpts,u.typeFirst||'')+select('typeSecond','Type 2',typeOpts,u.typeSecond||'')+
+  select('tier','Shiny tier',[['','Any tier'],...tierChoices.map(t=>[t,t==='unlisted'?'Tier not listed':'Tier '+t])],u.tier||'')+
+  select('eggGroup','Egg group',[['','Any egg group'],...eggGroupOptions(I)],u.eggGroup||'')+
+  select('region','Encounter region',[['','Any region'],...regions],u.region)+select('generation','Generation',[['all','All generations'],...[1,2,3,4,5].map(n=>[String(n),'Gen '+n])],u.generation);
+ const otherFields=field('method','Encounter method',u.method)+select('evidence','Local data',[['all','All species'],['imported','Imported detail'],['local','Local location evidence'],['unresolved','No local locations']],u.evidence)+
+  select('completion','Completion / acquisition',[['all','All species'],['pending','Tracked but OT not marked (exclude explicitly unobtainable)'],['ot','OT marked'],['identity','Tracker identity unresolved'],['alternatives','Multiple acquisition methods'],['no-evidence','No local acquisition evidence'],['not-marked','Not marked obtainable'],...progressFields.map(([k,label])=>['missing-'+k,'Not marked: '+label])],u.completion||'all');
+ const search=card('Find Pokémon','<form data-starter-dex="1" class="dex-inline-search"><div class="dex-search-entry"><input type="search" name="query" aria-label="Pokémon name or National number" value="'+esc(u.query)+'" placeholder="Name or number" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div>'+
+  '<details class="dex-search-filters" '+(view?.open?'open':'')+'><summary aria-label="'+(count?'Filters, '+count+' active':'Filters')+'">Filters<span data-dex-filter-count '+(count?'':'hidden')+'>'+count+'</span></summary>'+
+  '<div class="dex-filter-panel"><div class="dex-filter-grid">'+mainFields+'</div><details class="dex-extra-filters" '+(view?.advanced?'open':'')+'><summary>More filters</summary><div class="dex-filter-grid">'+otherFields+'</div></details>'+
+  '<div class="dex-filter-actions"><button type="button" data-dex-filter-clear '+(count?'':'disabled')+'>Clear filters</button><button type="button" class="primary" data-dex-filter-done>Done</button></div></div></details></form>');
  const results=card('Search results','<div data-dex-live-results>'+resultList(I,u,completion)+'</div>');
  const popup=x?popupMarkup(x,completion.rows.get(x.id)):'';
  return search+results+popup+'<details class="card dex-reference-overview"><summary>Pokédex coverage, completion & regional itinerary</summary>'+card('Reference coverage','<p>'+c.national+' national names · '+c.imported+' imported detail records · '+c.namedEncounters+' species with local location evidence · '+c.withoutLocalLocations+' missing local location evidence.</p><small>Not all national species are obtainable in PokeMMO. Public sources are links, not an offline complete data snapshot.</small>') +card('Pokédex completion overview','<p>'+completion.counts.ot+' OT marked · '+completion.counts.seen+' seen only · '+completion.counts.unmarked+' unmarked · '+completion.counts.unresolved+' identity unresolved.</p><p>'+completion.counts.withEvidence+' species with listed acquisition evidence · '+completion.counts.alternatives+' with multiple method categories · '+completion.counts.noEvidence+' with no local acquisition evidence.</p><small>These acquisition totals use resolved import identities. The checkmarks on each card use this character’s base-species progress. National totals are not a count of obtainable species.</small>') +regionalItineraryPanel(I,completion)+'</details>';
@@ -579,12 +589,27 @@ function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5D
 function updateSearch(form){
  const f=formData(form),u=prefs(),I=index(),next={query:f.query,generation:f.generation,region:f.region,method:f.method,evidence:f.evidence,completion:f.completion||'all',typeFirst:typeChoices.includes(f.typeFirst)?f.typeFirst:'',typeSecond:typeChoices.includes(f.typeSecond)?f.typeSecond:'',tier:tierChoices.includes(f.tier)?f.tier:'',eggGroup:eggGroupOptions(I).includes(f.eggGroup)?f.eggGroup:''};
  if(Object.entries(next).every(([k,v])=>v===(u[k]??(k==='completion'?'all':''))))return;
- Object.assign(u,next,{page:0});form.querySelector('.dex-search-filters > summary').textContent=searchIsFiltered(u)?'Filters · active':'Filters';refreshResults();
+ Object.assign(u,next,{page:0});
+ const n=activeFilters(u),badge=form.querySelector('[data-dex-filter-count]');
+ badge.hidden=!n;badge.textContent=String(n);badge.parentElement.setAttribute('aria-label',n?'Filters, '+n+' active':'Filters');
+ form.querySelector('[data-dex-filter-clear]').disabled=!n;refreshResults();
 }
 function refreshResults(){
  const results=document.querySelector('[data-dex-live-results]');if(!results)return;
  const I=index();results.innerHTML=resultList(I,prefs(),completionIndex(I));
 }
+document.addEventListener('toggle',e=>{
+ const x=e.target;if(!x.isConnected||!x.matches?.('.dex-search-filters,.dex-extra-filters')||sub!=='Find Pokémon')return;
+ if(filterView?.owner!==state.current)filterView={owner:state.current};
+ filterView[x.classList.contains('dex-search-filters')?'open':'advanced']=x.open;
+},true);
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-dex-filter-clear],[data-dex-filter-done]');if(!button||!button.form?.matches('[data-starter-dex]'))return;
+ const form=button.form,details=button.closest('.dex-search-filters');
+ if(button.hasAttribute('data-dex-filter-done')){details.open=false;details.querySelector(':scope > summary')?.focus({preventScroll:true});return}
+ for(const [k,value] of Object.entries(filterDefaults))form.elements.namedItem(k).value=value;
+ updateSearch(form);save();details.querySelector(':scope > summary')?.focus({preventScroll:true});
+});
 document.addEventListener('input',e=>{
  const form=e.target.form;if(!form?.matches('[data-starter-dex]')||e.isComposing||e.target.tagName==='SELECT')return;
  updateSearch(form);
@@ -598,7 +623,8 @@ const original=renderers['Official Dex'];renderers['Official Dex']=()=>card('New
 const breedingOriginal=renderers.Breeding;renderers.Breeding=()=>{const g=V().drafts.starterAbilityGoalV5,f=V().drafts.breed;if(!g||g.species!==f?.species||g.ability!==f?.ability)return breedingOriginal();return card('Selected Pokédex ability goal','<p>'+esc(g.species+' · '+g.ability)+'</p><p>'+esc(g.kind==='ordinary'?'Review active ability in daycare and ability-switch options.':'Hidden or unresolved ability slot: check unlock and inheritance separately. The advanced optimizer supports non-Alpha HA access with individually approved parents. Review the target and daycare preview; do not select Alpha just for HA.')+'</p><p>This is a reference goal, not a guaranteed breeding result.</p>')+breedingOriginal()};
 // The app rebuilds content during navigation, data imports, and detail changes.
 function syncPopup(){
- if(sub!=='Find Pokémon'||openSpecies?.owner!==state.current){openSpecies=null;return;}
+ if(sub!=='Find Pokémon'){filterView=null;openSpecies=null;return;}
+ if(openSpecies?.owner!==state.current){openSpecies=null;return;}
  const popup=document.getElementById('starter-dex-popup');
  if(!popup||popup.open)return;
  popup.addEventListener('cancel',e=>{e.preventDefault();dismissSpecies()});
