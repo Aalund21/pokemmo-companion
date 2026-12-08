@@ -1,0 +1,81 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 4c3f61e..a091a5b 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -163,4 +163,11 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
+ .breed-flow-stock-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-pair+.breed-stock-pair{margin-top:7px}.breed-stock-pair-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;padding:4px 5px;border-radius:5px;background:var(--input);font-size:.77rem}.breed-stock-pair-head>b{white-space:nowrap}.breed-stock-pair-head small{font-size:inherit;min-width:0;text-align:end;overflow-wrap:anywhere}.breed-stock-pair-head strong{color:var(--text);font-weight:650}
++/* Pair the content rows as well as the two card edges. Longer names and
++   descriptions take a shared row, not space out of the neighboring card. */
++:is(.breed-flow-parents,.breed-chart-pairs){row-gap:0}
++:is(.breed-flow-parents,.breed-chart-pairs)>[data-breed-parent]{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-items:start}
++.breed-chart-pairs .breed-chart-id{align-items:start}
++.breed-chart-pairs .breed-chart-id h4>small{display:block}
++.breed-stock-pair-head [data-breed-stock-outcome]{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.625rem,2.85vw,.77rem);line-height:1.2}
+ .breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
+ .breed-chart-id h4 .breed-flow-group{display:none}.breed-chart-id h4 small{color:var(--muted)}.breed-chart-id>div{flex:1}
+@@ -680,6 +687,8 @@ function guidedBreedTemplate(r,f){
+   const stats=ivs.length===1?'31 '+ivs[0]+' IV':ivs.length?'31 IVs in '+ivs.join(', '):'';
+   const output=[pair.nature?f.nature:'',stats].filter(Boolean).join(' · ')||'Nature and IVs not guaranteed';
++  const quickStats=ivs.length===6?'6×31 IVs':ivs.length?'31 '+ivs.join('/')+' IV':'';
++  const quickOutput=[pair.nature?f.nature:'',quickStats].filter(Boolean).join(' · ')||'No guaranteed traits';
+   return '<section class="breed-stock-pair" data-breed-reference-step="'+(step+1)+'"><div class="breed-stock-pair-head"><b>Step '+(step+1)+'</b>'+
+-   '<small data-breed-stock-outcome>Expected offspring: <strong>'+esc(output)+'</strong></small></div>'+rows+'</section>';
++   '<small data-breed-stock-outcome title="'+esc('Expected offspring: '+output)+'">Offspring: <strong>'+esc(quickOutput)+'</strong></small></div>'+rows+'</section>';
+  }).join('');
+  const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+parentGroups+'</div>','guided-breed-parents');
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 278a06e..d28fa5c 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -1,4 +1,18 @@
+ const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromium';
++async function assertPairRows(root){
++ const aligned=await root.locator('[data-breed-parent]').evaluateAll(parents=>
++  parents.length===2&&[0,1,2,3].every(i=>Math.abs(parents[0].children[i].getBoundingClientRect().top-parents[1].children[i].getBoundingClientRect().top)<1));
++ a.ok(aligned,'parent headings, descriptions, IVs and item rows align');
++}
++async function assertOutcomesFit(stock){
++ const issues=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>{
++  const row=el.parentElement, label=el.previousElementSibling;
++  return {text:el.textContent,clipped:el.scrollWidth>el.clientWidth+1,
++   wrapped:el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1,
++   extraHeight:row.clientHeight>label.offsetHeight+9};
++ }).filter(x=>x.clipped||x.wrapped||x.extraHeight));
++ a.deepEqual(issues,[],'summary fits without growing the step header');
++}
+ async function assertFits(chart){
+  const fit=await chart.evaluate(d=>{
+@@ -60,4 +74,5 @@ async function assertFits(chart){
+   }),min),'all three sprite slots are larger and frameless');
+   await assertPortraits(breeding,40);
++  await assertPairRows(breeding);
+   a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
+   await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
+@@ -70,6 +85,8 @@ async function assertFits(chart){
+   await page.getByText('Starting parents (32)',{exact:true}).click();
+   const outcome=stock.locator('[data-breed-reference-step="1"] [data-breed-stock-outcome]');
+-  a.equal(await outcome.innerText(),'Expected offspring: Adamant · 31 HP IV');
+-  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').allTextContents();
++  a.equal(await outcome.innerText(),'Offspring: Adamant · 31 HP IV');
++  a.equal(await outcome.getAttribute('title'),'Expected offspring: Adamant · 31 HP IV');
++  await assertOutcomesFit(stock);
++  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>el.title));
+   a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
+   a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
+@@ -130,4 +147,5 @@ async function assertFits(chart){
+   a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
+   await assertPortraits(magnified,27);
++  await assertPairRows(magnified);
+   for(const tile of miniatures){
+    const step=Number(await tile.getAttribute('data-breed-reference-step'));
+@@ -205,4 +223,8 @@ async function assertFits(chart){
+     const d=V().drafts.breed;Object.assign(d,{species:'Unfezant long-name fixture',nature:'Adamant',family:'same'});for(let i=0;i<6;i++)d['iv'+i]=true;rerender();
+    });
++   await assertPairRows(flow);
++   await page.getByText('Starting parents (64)',{exact:true}).click();
++   await assertOutcomesFit(stock);
++   await page.getByText('Starting parents (64)',{exact:true}).click();
+    await trigger.click();
+    await chart.waitFor();
