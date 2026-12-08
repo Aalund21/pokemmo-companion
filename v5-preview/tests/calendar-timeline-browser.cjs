@@ -1,0 +1,89 @@
+/* Synthetic local clock and calendar data; no calls to game services. */
+const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const password='synthetic-calendar-test-only',server=createServer({password}),engine=process.env.V5_CALENDAR_TEST_ENGINE||'chromium';
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
+ const now=Date.parse('2026-12-08T17:00:00Z');
+ try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
+  const context=await browser.newContext({viewport:{width,height:780},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
+  await page.clock.setFixedTime(new Date(now));
+  await page.route('**/*',r=>{
+   const u=r.request().url();
+   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now-300000}},reports:[
+    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Tower',region:'Kanto',observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+    {id:'123456789012345679',kind:'swarm',title:'Stale fixture',observedAt:now-600000,expiresAt:now+3600000}]}});
+   return u.startsWith(origin+'/')?r.continue():r.abort();
+  });
+  await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
+  await page.evaluate(()=>{
+   V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
+   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
+   V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
+   save();go('Dashboard','Calendar');
+  });
+  const cal=page.getByRole('region',{name:'Calendar'}),rail=cal.getByRole('region',{name:'Roaming legendaries'});
+  await cal.waitFor();
+  a.equal(await cal.getByRole('button',{name:'Weekly',exact:true}).getAttribute('aria-pressed'),'true');
+  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),1);
+  a.doesNotMatch(await page.locator('#content').innerText(),/Scheduled events|Next 20 activities|Official event announcements|Monthly roaming legendaries/);
+  await cal.getByRole('button',{name:/Fixture Alpha/}).waitFor();
+  a.equal(await cal.getByRole('button',{name:/Stale fixture/}).count(),0);
+  for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
+  const scroll=cal.locator('[data-cal-scroll]');
+  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),width<500);
+  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
+  await roster.click();
+  const dialog=page.getByRole('dialog');
+  a.match(await dialog.innerText(),/Exact rollover time is unverified/);
+  a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await cal.getByRole('button',{name:'Daily',exact:true}).click();
+  a.equal(await cal.locator('.calendar-tick').count(),8);
+  await cal.getByRole('button',{name:/Route prep/}).click();
+  a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await cal.getByRole('button',{name:'+ Add event',exact:true}).click();
+  const form=dialog.locator('form[data-cal-add]');
+  a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  a.equal(await form.getByRole('link').count(),0);
+  await form.locator('[name=name]').fill('Calendar test appointment');
+  await form.locator('[name=start]').fill('2026-12-08T15:30');
+  await form.getByRole('button',{name:'Add event',exact:true}).click();
+  await cal.getByRole('button',{name:/Calendar test appointment/}).waitFor();
+  a.equal(await page.evaluate(()=>V().eventsV5.find(e=>e.name==='Calendar test appointment').start),Date.parse('2026-12-08T21:30:00Z'));
+  a.equal(await page.evaluate(()=>V().tasks.some(e=>e.name==='Calendar test appointment')),false);
+  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+  a.match(await dialog.innerText(),/No new dates are assumed/);
+  await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
+  a.equal(await cal.getByRole('button',{name:'Monthly',exact:true}).getAttribute('aria-pressed'),'true');
+  a.equal(await cal.locator('.calendar-tick').count(),30);
+  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+  await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
+  a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await cal.getByRole('button',{name:/Halloween 2026 · claim only/}).click();
+  a.match(await dialog.innerText(),/Claim only[\s\S]*Event gameplay has ended/);
+  a.doesNotMatch(await dialog.innerText(),/Pumpking/);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await cal.getByRole('button',{name:'Next period',exact:true}).click();
+  a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
+  await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
+  await dialog.locator('input[type=date]').fill('2027-01-02');
+  await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
+  await cal.getByRole('button',{name:/Zapdos · Kanto/}).waitFor();
+  a.equal(await cal.getByRole('button',{name:/Articuno · Kanto/}).count(),0);
+  await scroll.evaluate(el=>{el.scrollLeft=550;});
+  const roamerLabel=cal.getByRole('button',{name:/Zapdos · Kanto/}).locator('.calendar-block-label');
+  a.equal(await roamerLabel.evaluate(el=>{
+   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
+   return b.left>=view.left-1&&b.right<=view.right+1;
+  }),true,'The name on a long event stays visible while swiping past its first day');
+  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  a.deepEqual(errors,[]);
+  await context.close();console.log('Calendar timeline '+engine+' passed '+width+'px');
+ }}finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
