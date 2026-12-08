@@ -931,3 +931,27 @@ test('Sinnoh Routes 228–230 preserve seasonal encounter rates, exact methods a
  a.ok(has(321,'Route 230','All year','Super Rod',40,40,'5%','5%','5%'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:75,locations:imported}),imported);
 });
+
+test('Fuego Ironworks and Valley Windworks preserve matched seasonal encounters and distinct horde sizes',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ const batches=[
+ ['Fuego Ironworks',52,{72:4,73:2,81:2,90:2,126:4,129:4,130:2,278:5,279:2,403:2,404:3,417:2,419:3,422:6,423:3,456:3,457:3},[16,6,9,7,1,6,7],5],
+ ['Valley Windworks',45,{72:4,73:1,90:2,129:4,130:3,278:3,279:1,399:1,403:2,417:3,418:3,422:8,423:1,425:3,456:3,457:3},[9,6,9,6,1,6,8],3]
+ ];
+ for(const [area,total,counts,methods,grassSize] of batches){
+  const all=[];for(let id=1;id<=649;id++){const rows=rowsFor(id,area);a.equal(rows.length,counts[id]||0);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.is_horde_3x===(grassSize===3&&r.type==='Tall Grass horde')&&r.is_horde_5x===(r.type==='Surf horde'||grassSize===5&&r.type==='Tall Grass horde')));all.push(...rows.map(r=>[id,r]));}
+  a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
+  for(const [i,method] of ['Tall Grass','Tall Grass horde','Surf','Surf horde','Old Rod','Good Rod','Super Rod'].entries())a.equal(all.filter(([,r])=>r.type===method).length,methods[i]);
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night'])for(const method of ['Tall Grass','Surf','Old Rod','Good Rod','Super Rod']){
+   const sum=all.filter(([,r])=>r.type===method&&(r.season==='All year'||r.season.split(' / ').includes(season))).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+   a.equal(sum,['Tall Grass','Surf'].includes(method)?95:100,area+' '+season+' '+time+' '+method);
+  }
+ }
+ const has=(id,area,season,method,min,max,morning,day,night)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night);
+ a.ok(has(126,'Fuego Ironworks','Summer','Tall Grass horde',30,30,'2.5%','2.5%','2.5%'));
+ a.ok(has(73,'Fuego Ironworks','Winter','Surf horde',30,30,'2.5%','2.5%',null));
+ a.ok(has(425,'Valley Windworks','Autumn','Tall Grass horde',8,9,null,null,'2.5%'));
+ a.ok(has(422,'Valley Windworks','Autumn','Tall Grass horde',8,9,'5%','5%','2.5%'));
+ a.ok(has(129,'Valley Windworks','Winter','Good Rod',20,30,'80%','80%','80%'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
+});
