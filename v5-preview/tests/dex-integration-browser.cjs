@@ -164,7 +164,8 @@ async function workflow(page,origin){
  await nameButton.click();
  await page.locator('#starter-dex-detail').waitFor();
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
- assert.match(await page.locator('#starter-dex-detail').innerText(),/Set up Pokédex data/);
+ assert.doesNotMatch(await page.locator('#starter-dex-detail').innerText(),/Set up Pokédex data/);
+ await page.locator('#starter-dex-detail [data-dex-advanced] > summary').click();
  assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up Pokédex data',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
  assert.equal(await page.locator('#starter-dex-detail [data-value="Settings|Profile setup"]').count(),1);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);
