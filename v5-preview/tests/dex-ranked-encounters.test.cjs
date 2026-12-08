@@ -134,3 +134,16 @@ test('Pinwheel Forest published samples retain inside/outside and exact habitat'
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
 });
+
+test('Desert Resort examples preserve inside/outside, seasons, rates and horde separation',()=>{
+ const expected=[[551,40,2.5,3],[554,30,5,3],[557,15,5,4],[556,20,3,4],[559,30,5,2],[27,15,2.5,3],[328,10,2.5,2],[561,10,3,2]];
+ for(const [id,single,multi,count] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Desert Resort');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[3]);
+  a.ok(rows.every(r=>['Inside','Outside'].includes(r.condition_subarea)&&r.location_name_full==='Desert Resort · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  a.ok(choice.single.record.conditions.some(x=>x.key==='condition_subarea'));a.ok(choice.multi.record.conditions.some(x=>x.key==='condition_subarea'));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const sandile=D.displayEncounterRows({id:551});a.equal(sandile.find(r=>r.is_horde_3x).rarity_night,null);a.equal(D.resultEncounterAreas(sandile).single.record.conditions.find(x=>x.key==='condition_subarea').value,'Outside');
+ const trapinch=D.displayEncounterRows({id:328});a.ok(trapinch.every(r=>r.condition_subarea==='Inside'&&r.season==='Summer'));
+});
