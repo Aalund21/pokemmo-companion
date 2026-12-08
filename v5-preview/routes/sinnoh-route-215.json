@@ -246,7 +246,8 @@
       "listedReward": 1600,
       "rematchListed": true,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-215:ace-trainer-maya",
@@ -268,7 +269,8 @@
       "listedReward": 1600,
       "rematchListed": true,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,704 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     }
   ],
   "navigationNotes": [
