@@ -352,3 +352,14 @@ test('Lake of Rage and Ice Path keep method-specific source-backed windows',()=>
  a.ok(D.displayEncounterRows({id:124}).some(r=>r.location_name==='Giant Chasm'));
  a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Mt. Mortar'));
 });
+
+test("Dragon's Den preserves matched fishing and Surf windows separately",()=>{
+ for(const [id,count,single,multi,method] of [[147,10,35,1,'Super Rod'],[116,11,30,4,'Surf'],[148,2,10,null,'Super Rod'],[117,2,10,null,'Super Rod']]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.area,"Dragon's Den");a.equal(choice.single.region,'Johto');a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>r.condition_subarea==='B1F'&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const dratini=D.resultEncounterAreas(D.displayEncounterRows({id:147}));a.equal(dratini.single.rate.season,'Summer');a.equal(dratini.multi.rate.season,'Spring / Summer / Autumn');a.equal(dratini.multi.rate.method,'Surf horde');
+ a.equal(D.encounterWindow(dratini.multi.record,{season:'winter',time:'day'}).status,'mismatch');
+});
