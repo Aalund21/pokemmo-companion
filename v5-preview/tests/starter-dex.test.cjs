@@ -34,3 +34,21 @@ test('compact encounter card separates listed single and horde probabilities, wi
  assert.deepEqual(lead,{single:null,multi:{area:'No percentage',region:'Kanto',rate:null},hasMulti:true});
  assert.deepEqual(D.resultEncounterAreas([row('Unavailable','0%')]),{single:null,multi:null,hasMulti:false});
 });
+
+test('optimized search preserves legacy filter semantics and order across imported and lure encounters',()=>{
+ const imports=[{id:12345,name:'Pikachu',obtainable:true,locations:[{region_name:'Kanto',type:'Grass'},{region_name:'Hoenn',type:'Surfing'}]},{id:12346,name:'Raichu',locations:[{region_name:'Hoenn',type:'Grass'}]},{id:12347,name:'Remoraid',locations:[]}];
+ const I=D.build(names,imports,routes),norm=D.norm;
+ const legacy=({query='',generation='all',region='',method='',evidence='all'})=>{
+  const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q);
+  return [...I.values()].filter(p=>{
+   if(generation!=='all'&&p.generation!==Number(generation))return false;
+   if(q&&(numeric?p.id!==Number(q.replace(/^#/,'')):!norm(p.name).includes(key)))return false;
+   if(evidence==='imported'&&!p.imported||evidence==='unresolved'&&(p.locations.length||p.hints.length)||evidence==='local'&&!(p.locations.length||p.hints.length))return false;
+   if(region||method){const rows=[...p.locations.map(l=>({region:l.region_name,method:l.type})),...p.hints];if(!rows.some(l=>(!region||norm(l.region)===norm(region))&&(!method||norm(l.method).includes(norm(method)))))return false}
+   return true;
+  });
+ };
+ for(const query of ['', 'PIKA', '#025','649','Nidoran♀','Farfetch’d','999'])for(const generation of ['all','1','5'])for(const region of ['', 'KANTO',' Hoenn '])for(const method of ['', 'surf','Grass'])for(const evidence of ['all','imported','local','unresolved']){
+  const filters={query,generation,region,method,evidence};assert.deepEqual(D.search(I,filters).map(p=>p.id),legacy(filters).map(p=>p.id),JSON.stringify(filters));
+ }
+});

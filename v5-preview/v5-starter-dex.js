@@ -23,14 +23,18 @@ function build(names,imports,routes){
  return index;
 }
 function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
- const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q);
- return [...index.values()].filter(p=>{
-  if(generation!=='all'&&p.generation!==Number(generation))return false;
-  if(q&&(numeric?p.id!==Number(q.replace(/^#/,'')):!norm(p.name).includes(key)))return false;
-  if(evidence==='imported'&&!p.imported||evidence==='unresolved'&&(p.locations.length||p.hints.length)||evidence==='local'&&!(p.locations.length||p.hints.length))return false;
-  if(region||method){const rows=[...p.locations.map(l=>({region:l.region_name,method:l.type})),...p.hints];if(!rows.some(l=>(!region||norm(l.region)===norm(region))&&(!method||norm(l.method).includes(norm(method)))))return false}
-  return true;
- });
+ const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q),id=numeric?Number(q.replace(/^#/,'')):null;
+ const genFilter=generation==='all'?null:Number(generation),regionKey=region?norm(region):'',methodKey=method?norm(method):'';
+ const encounterMatches=(r,m)=>(!region||norm(r)===regionKey)&&(!method||norm(m).includes(methodKey));
+ const results=[];
+ for(const p of index.values()){
+  if(generation!=='all'&&p.generation!==genFilter)continue;
+  if(q&&(numeric?p.id!==id:!norm(p.name).includes(key)))continue;
+  if(evidence==='imported'&&!p.imported||evidence==='unresolved'&&(p.locations.length||p.hints.length)||evidence==='local'&&!(p.locations.length||p.hints.length))continue;
+  if((region||method)&&!p.locations.some(l=>encounterMatches(l.region_name,l.type))&&!p.hints.some(l=>encounterMatches(l.region,l.method)))continue;
+  results.push(p);
+ }
+ return results;
 }
 // Imported directed relationships only. Never infer a national ID, form, or breeding outcome.
 function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
