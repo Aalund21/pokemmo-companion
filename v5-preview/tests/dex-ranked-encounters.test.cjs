@@ -1150,3 +1150,28 @@ test('Great Marsh Zones 3–6 keep separate fixed pools and no invented Zone 5 w
  for(const id of [455,451,453,469,319])a.equal(rowsFor(id).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:318,locations:imported}),imported);
 });
+
+test('Sinnoh League, Sendoff Spring and Resort Area preserve numeric water and seasonal grass pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ const methods=['Tall Grass','Tall Grass horde','Surf','Surf horde','Old Rod','Good Rod','Super Rod'];
+ for(const [area,total,counts] of [['Pokémon League',20,[0,0,6,2,1,2,9]],['Sendoff Spring',32,[16,9,1,1,1,2,2]],['Resort Area',7,[0,0,2,1,1,2,1]]]){
+  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
+  a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
+  for(const [i,method] of methods.entries()){
+   const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,counts[i]);
+   if(rows.length)for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,method.endsWith(' horde')?5:['Tall Grass','Surf'].includes(method)?95:100,area+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ const has=(id,area,method,season,lo,hi,rates)=>rowsFor(id,area).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(73,'Pokémon League','Surf','Winter',44,46,['65%','65%','90%']));
+ a.ok(has(370,'Pokémon League','Super Rod','Summer',30,40,['70%','70%','70%']));
+ a.ok(has(356,'Sendoff Spring','Tall Grass horde','Autumn',38,39,[null,null,'5%']));
+ a.ok(has(55,'Sendoff Spring','Surf','All year',41,43,['95%','95%','95%']));
+ a.ok(has(129,'Resort Area','Super Rod','All year',1,100,['100%','100%','100%']));
+ a.ok(has(55,'Resort Area','Surf horde','All year',49,50,['5%','5%','5%']));
+ a.equal(rowsFor(131,'Pokémon League').length,0);a.equal(rowsFor(398,'Sendoff Spring').length,0);a.equal(rowsFor(298,'Resort Area').length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:129,locations:imported}),imported);
+});
