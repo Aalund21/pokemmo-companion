@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 const D=V5StarterDex,empty=Object.freeze([]),prefs=()=>V().ui.starterDexV5??={query:'',generation:'all',region:'',method:'',evidence:'all',page:0,selected:null};
-let cache=null,acquisitionCache=null;
+let cache=null,acquisitionCache=null,evolutionLookupCache=null;
+function evolutionLookup(){const species=v5Data('species')||empty;if(!evolutionLookupCache||evolutionLookupCache.species!==species)evolutionLookupCache={species,byId:D.uniqueEvolutionLookup(species)};return evolutionLookupCache.byId;}
 function index(){const species=v5Data('species')||empty,rs=typeof V5Routes==='undefined'?empty:V5Routes;if(!cache||cache.species!==species||cache.rs!==rs)cache={species,rs,I:D.build(names,species,rs)};return cache.I}
 function completionIndex(I){
  const rs=typeof V5Routes==='undefined'?empty:V5Routes,F=typeof V5Fossils==='undefined'?null:V5Fossils,E=typeof V5FossilRevivalEvidence==='undefined'?null:V5FossilRevivalEvidence;
@@ -428,9 +429,7 @@ function resultTraining(x,p,groups){
  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
  const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[dexCompactStats[i]+' +'+n]:[]);
  const importedEvos=Array.isArray(p?.evolutions),evolutions=importedEvos?
-  [...new Set(p.evolutions.flatMap(e=>{const matches=(v5Data('species')||[]).filter(y=>Number.isInteger(e?.id)&&y.id===e.id);
-   return [matches.length===1?matches[0].name:e?.name].filter(n=>typeof n==='string'&&n.trim());
-  }))]:(ref?.next||[]).map(id=>names[id-1]).filter(Boolean);
+  D.evolutionNames(p.evolutions,evolutionLookup()):(ref?.next||[]).map(id=>names[id-1]).filter(Boolean);
  const mark='<sup data-dex-national-training aria-label="National reference">*</sup>';
  const ev=evList.length?evList.join(' · '):evImported?'None listed':ref?'None':'Not loaded';
  const forms=evolutions.length?evolutions.join(' / '):importedEvos?(p.evolutions.length?'Names not loaded':'None listed'):ref?'None listed':'Not loaded';

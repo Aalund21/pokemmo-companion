@@ -52,3 +52,15 @@ test('optimized search preserves legacy filter semantics and order across import
   const filters={query,generation,region,method,evidence};assert.deepEqual(D.search(I,filters).map(p=>p.id),legacy(filters).map(p=>p.id),JSON.stringify(filters));
  }
 });
+
+test('evolution lookup preserves source fallbacks, ambiguity and order across reference snapshots',()=>{
+ const records=[{id:10,name:'Unique'},{id:20,name:'First'},{id:20,name:'Duplicate'},{id:20,name:'Third'},{id:30,name:''},{id:40,name:'Shared'},{id:41,name:'Shared'}];
+ const edges=[{id:10,name:'Old name'},{id:20,name:'Ambiguous fallback'},{id:999,name:'Unknown fallback'},null,{id:'10',name:'String ID fallback'},{id:30,name:'Do not replace blank unique name'},{id:40},{id:41},{id:20,name:'Ambiguous fallback'}];
+ const legacy=(rows)=>[...new Set(edges.flatMap(e=>{const matches=rows.filter(y=>Number.isInteger(e?.id)&&y.id===e.id);return [matches.length===1?matches[0].name:e?.name].filter(n=>typeof n==='string'&&n.trim())}))];
+ const first=D.uniqueEvolutionLookup(records),second=records.map(p=>p.id===10?{...p,name:'Updated reference'}:p);
+ assert.deepEqual(D.evolutionNames(edges,first),legacy(records));
+ assert.equal(first.get(20),null);
+ assert.deepEqual(D.evolutionNames(edges,D.uniqueEvolutionLookup(second)),legacy(second));
+ assert.deepEqual(D.evolutionNames(edges,first),legacy(records));
+ assert.deepEqual(D.evolutionNames([],D.uniqueEvolutionLookup([])),[]);
+});

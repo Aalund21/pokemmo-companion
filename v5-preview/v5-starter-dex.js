@@ -22,6 +22,18 @@ function build(names,imports,routes){
  }
  return index;
 }
+// One bounded reference-only lookup; duplicate internal IDs remain ambiguous.
+function uniqueEvolutionLookup(species){
+ const byId=new Map();
+ for(const p of Array.isArray(species)?species:[]){if(!Number.isInteger(p?.id))continue;byId.set(p.id,byId.has(p.id)?null:p);}
+ return byId;
+}
+function evolutionNames(evolutions,byId){
+ return [...new Set(evolutions.flatMap(e=>{
+  const p=Number.isInteger(e?.id)?byId.get(e.id):null;
+  return [p?p.name:e?.name].filter(n=>typeof n==='string'&&n.trim());
+ }))];
+}
 function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
  const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q),id=numeric?Number(q.replace(/^#/,'')):null;
  const genFilter=generation==='all'?null:Number(generation),regionKey=region?norm(region):'',methodKey=method?norm(method):'';
@@ -355,5 +367,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });
