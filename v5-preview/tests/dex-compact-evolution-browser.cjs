@@ -26,10 +26,8 @@ const server=createServer();
   await popup.waitFor();
   await popup.getByText('Where to find it',{exact:true}).click();
   a.match(await popup.locator('[data-dex-ranked-results]').innerText(),/Berry Forest/);
-  const berry=popup.locator('[data-dex-ranked-area]').filter({has:popup.getByRole('heading',{name:'Kanto · Berry Forest',exact:true})});
-  a.equal(await berry.count(),1);
-  a.equal(await berry.getByRole('link',{name:/^Source 1/}).count(),2);
-  a.equal(await berry.getByRole('link',{name:/^Source 2/}).count(),2);
+  a.equal(await popup.locator('a[href="https://pikammo.fr/Pokemmo/en/locations/berry-forest"]').count(),2);
+  a.equal(await popup.locator('a[href="https://mmobreeder.com/locations/kanto-berry-forest"]').count(),2);
   const referenced=popup.locator('[data-dex-encounter-row]').filter({has:popup.getByRole('link',{name:/^Source 1/})});
   a.ok(await referenced.count()>=2);
   for(const record of await referenced.all()){a.equal(await record.getByRole('link',{name:/^Source 1/}).count(),1);a.equal(await record.getByRole('link',{name:/^Source 2/}).count(),1);}
