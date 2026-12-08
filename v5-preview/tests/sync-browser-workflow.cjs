@@ -1,6 +1,33 @@
 /* Real Chromium against disposable loopback account database. */
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{openSync}=require('../sync-sqlite.cjs'),{createSyncHttp}=require('../sync-http.cjs');
+// Retry only a documented transport failure before any credential is entered.
+const bootPaths=new Set(['/test','/v5-core.js','/v5-portable.js','/v5-sync-review.js','/v5-events.js','/v5-callouts.js','/v5-reminder-plan.js','/v5-sync-client.js','/sync-browser-test.js']);
+const transientBootErrors=new Set(['net::ERR_CONNECTION_RESET','net::ERR_CONNECTION_CLOSED','net::ERR_CONNECTION_REFUSED','net::ERR_EMPTY_RESPONSE']);
+async function bootstrapSyncPage(page,origin,errors,outside,log=console.warn){
+ const failed=[],httpFailures=[];
+ const onFailed=r=>{const u=new URL(r.url());if(u.origin===origin)failed.push({path:u.pathname,method:r.method(),error:r.failure()?.errorText||'unknown'});};
+ const onResponse=r=>{const u=new URL(r.url());if(u.origin===origin&&r.status()>=400&&bootPaths.has(u.pathname))httpFailures.push({path:u.pathname,status:r.status()});};
+ page.on('requestfailed',onFailed);page.on('response',onResponse);
+ const firstErrors=errors.length,firstOutside=outside.length;
+ const describe=()=>[...failed.map(r=>r.path+' '+r.error),...httpFailures.map(r=>r.path+' HTTP '+r.status)].join(', ')||'none recorded';
+ try{
+  for(let attempt=1;attempt<=2;attempt++){
+   failed.length=0;httpFailures.length=0;
+   try{
+    await page.goto(origin+'/test',{waitUntil:'load'});
+    await page.waitForFunction(()=>typeof window.createTestClient==='function'&&typeof document.querySelector('#attach')?.onclick==='function'&&typeof window.V5SyncClient?.localClient==='function');
+    if(!failed.length&&!httpFailures.length&&errors.length===firstErrors&&outside.length===firstOutside)return;
+    throw Error('Bootstrap reported resource, page or external request failures');
+   }catch(e){
+    const detail='Disposable sync harness scripts not ready; attempt '+attempt+'; local resource failures: '+describe()+'; page error count: '+(errors.length-firstErrors)+'; external request count: '+(outside.length-firstOutside);
+    const retry=attempt===1&&failed.length>0&&failed.every(r=>r.method==='GET'&&bootPaths.has(r.path)&&transientBootErrors.has(r.error))&&!httpFailures.length&&errors.length===firstErrors&&outside.length===firstOutside;
+    if(!retry)throw Error(detail,{cause:e});
+    log(detail+'; retrying initial read-only navigation once');
+   }
+  }
+ }finally{page.off('requestfailed',onFailed);page.off('response',onResponse);}
+}
 async function syncBrowserWorkflow(browser){
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v5-browser-account-')),db=openSync(path.join(dir,'db.sqlite')),server=createSyncHttp(db,{browserTest:true});let x,y;
 try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,seed=db.provision('Synthetic PC');
@@ -8,13 +35,8 @@ x=await browser.newContext({viewport:{width:1280,height:900}});y=await browser.n
 const pc=await x.newPage(),phone=await y.newPage(),errors=[],outside=[];
 for(const c of [x,y])await c.route('**/*',route=>{if(!route.request().url().startsWith(origin+'/')){outside.push(route.request().url());return route.abort()}return route.continue()});
 for(const p of [pc,phone]){
- const failed=[];
  p.on('pageerror',e=>errors.push(e.message));
- p.on('requestfailed',r=>{const u=new URL(r.url());if(u.origin===origin)failed.push(u.pathname)});
- p.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&r.status()>=400)failed.push(u.pathname+' HTTP '+r.status())});
- await p.goto(origin+'/test',{waitUntil:'load'});
- try{await p.waitForFunction(()=>typeof window.createTestClient==='function'&&typeof document.querySelector('#attach')?.onclick==='function'&&typeof window.V5SyncClient?.localClient==='function');}
- catch(e){throw Error('Disposable sync harness scripts not ready; local resource failures: '+failed.join(', ')+'; page error count: '+errors.length,{cause:e})}
+ await bootstrapSyncPage(p,origin,errors,outside);
 }
 const wait=async(p,text)=>{try{return await p.waitForFunction(t=>document.querySelector('#status')?.textContent.includes(t),text)}catch(e){const status=await p.locator('#status').textContent().catch(()=>null);const safeStatus=String(status||'Unavailable').replace(/[A-Za-z0-9_-]{24,}/g,'[redacted]');throw Error('Disposable sync harness expected status: '+text+'; observed: '+safeStatus.slice(0,160)+'; page error count: '+errors.length,{cause:e})}};
 await pc.locator('#token').fill(seed.token);await pc.locator('#attach').click();await wait(pc,'Connected test device');a.equal(await pc.locator('#token').inputValue(),'');
@@ -54,4 +76,4 @@ await pc.locator('#backup-pass').fill(phrase);pc.once('dialog',d=>d.accept());co
 a.equal(await pc.evaluate(()=>localStorage.length+sessionStorage.length),0);a.equal(await phone.evaluate(()=>localStorage.length+sessionStorage.length),0);a.deepEqual(errors,[]);a.deepEqual(outside,[]);
 console.log('Connected browser harness: real independent device enrollment, encrypted CAS conflict, revocation and memory-only credentials passed');
 }finally{await x?.close();await y?.close();await new Promise(r=>server.close(r));db.close();fs.rmSync(dir,{recursive:true,force:true})}}
-module.exports={syncBrowserWorkflow};
+module.exports={syncBrowserWorkflow,bootstrapSyncPage};
