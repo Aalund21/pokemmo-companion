@@ -1,0 +1,155 @@
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 3b0a580..3e1e238 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -202,3 +202,6 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+-  a.match(await dialog.innerText(),/No new dates are assumed/);
++  a.match(await dialog.innerText(),/Seasonal dates · 2026/);
++  a.match(await dialog.innerText(),/Holiday Special[\s\S]*TBA/);
++  a.doesNotMatch(await dialog.innerText(),/Christmas 2025|Halloween 2024|Anniversary/);
++  await fitsForm(dialog);
+   await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
+@@ -220,2 +223,15 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
++  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
++  await dialog.getByRole('button',{name:'Past events in Wiki',exact:true}).click();
++  await dialog.waitFor({state:'hidden'});
++  a.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Seasonal event archive');
++  const archive=page.locator('#content');
++  await archive.getByText('2025',{exact:true}).click();
++  await archive.getByText('Christmas 2025',{exact:true}).click();
++  a.match(await archive.getByRole('link',{name:'Official patch notes',exact:false}).filter({visible:true}).first().getAttribute('href'),/194932/);
++  await page.evaluate(()=>go('Dashboard','Calendar'));
++  await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
++  await dialog.locator('input[type=date]').fill('2025-12-24');
++  await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
++  a.equal(await cal.getByRole('button',{name:/Christmas 2025/}).count(),0);
+   await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
+diff --git a/v5-preview/tests/seasonal-calendar.test.cjs b/v5-preview/tests/seasonal-calendar.test.cjs
+index ca16faa..307824a 100644
+--- a/v5-preview/tests/seasonal-calendar.test.cjs
++++ b/v5-preview/tests/seasonal-calendar.test.cjs
+@@ -50,10 +50,19 @@ test('the unannounced watch is an editorial list, never a scheduled action', ()
+ 
+-test('the browser loader appends to an existing Calendar wrapper without changing state or scheduling',()=>{
+-  const ui=Object.freeze({year:2026,month:10}), calls=[];
+-  const state=Object.freeze({ui,tasks:Object.freeze(['existing'])});
+-  const renderers={Calendar(...args){ calls.push(args); return 'old schedule + other calendar wrapper'; }};
+-  vm.runInNewContext(fs.readFileSync(file,'utf8'), {renderers,V:()=>state,card:(title,body)=>title+body,esc,L:link,btn:(act,name,target)=>act+name+target});
+-  assert.match(renderers.Calendar(123),/^old schedule \+ other calendar wrapperSeasonal events/);
+-  assert.match(renderers.Calendar(),/goOpen Raid referenceWorld\|Raid reference/);
+-  assert.deepEqual(calls,[[123],[]]);
++test('current holidays do not reuse prior year dates or assume an anniversary recurs',()=>{
++  const rows=reference.currentHolidays(2026);
++  assert.deepEqual(rows.map(x=>[x.label,x.editions.map(e=>e.name)]),[
++    ['Lunar New Year',['Lunar New Year 2026']],['Halloween',['Halloween 2026']],['Holiday Special',[]],
++  ]);
++  assert.ok(reference.currentHolidays(2027).every(r=>r.editions.length===0));
++  const announced={name:'Holiday Special 2027',start:'2027-12-23',end:'2028-01-03'};
++  assert.deepEqual(reference.currentHolidays(2027,[announced])[2].editions,[announced]);
++});
++test('the browser loader registers the historical Wiki view without appending it to Calendar',()=>{
++  const renderers={Calendar(){return 'Existing Calendar';}},moduleTabs={Adventure:[]};
++  vm.runInNewContext(fs.readFileSync(file,'utf8'),{renderers,moduleTabs,section:(t,b)=>t+b,card:(t,b)=>t+b,esc,L:link,btn:(act,name,target)=>act+name+target});
++  assert.deepEqual(moduleTabs.Adventure,['Seasonal event archive']);
++  assert.equal(renderers.Calendar(),'Existing Calendar');
++  const wiki=renderers['Seasonal event archive']();
++  assert.match(wiki,/Christmas 2025.*194932-changelog-xmas-2025/);
++  assert.match(wiki,/10th Anniversary 2022/);
+   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index c778fd5..9fe3adc 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -56,3 +56,4 @@ function events(p,hidden){
+  for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
+- return [...out,...seasonal,...(window.v5CalendarCommunityWindows?.()||[])];
++ const currentYear=String(new Date(now).getFullYear());
++ return [...out,...seasonal.filter(e=>e.meta.start.slice(0,4)===currentYear),...(window.v5CalendarCommunityWindows?.()||[])];
+ }
+@@ -200,4 +201,10 @@ function focusManage(){document.querySelector('[data-cal-tool="manage"]')?.focus
+ function archive(trigger){
+- dialog(trigger,'Seasonal dates','<p>These are the dated events in the reference archive. No new dates are assumed for Halloween, Lunar New Year or the Holiday Special.</p><div class="calendar-season-picks">'+
+-  history.map(e=>nav(e.name,'data-cal-archive',e.start)).join('')+'</div>');
++ const year=new Date().getFullYear(),S=V5SeasonalCalendar;
++ const rows=S.currentHolidays(year).map(group=>group.editions.length?group.editions.map(e=>
++  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>'+esc(S.dateRange(e))+'</small></div>'+
++  '<button type="button" data-cal-archive="'+esc(e.start)+'" aria-label="'+esc(e.name)+'">View</button></div>').join(''):
++  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>No confirmed date in this reference.</small></div><span class="calendar-season-tba">TBA</span></div>').join('');
++ const d=dialog(trigger,'Seasonal dates · '+year,'<div class="calendar-season-this-year">'+rows+'</div>'+
++  '<p class="calendar-event-kind">TBA entries are not scheduled.</p>'+btn('go','Past events in Wiki','Adventure|Seasonal event archive'));
++ d.addEventListener('click',e=>{if(e.target.closest('[data-vact="go"]'))d.close()});
+ }
+@@ -336,3 +343,8 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
+-.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
++
++.calendar-season-this-year{margin-block:5px}.calendar-season-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 0;border-bottom:1px solid var(--border)}
++.calendar-season-row>div{min-width:0}.calendar-season-row b,.calendar-season-row small{display:block}.calendar-season-row small{font-size:.72rem;color:var(--muted)}
++.calendar-season-row button,.calendar-season-tba{flex:none;white-space:nowrap;min-height:36px;font-size:.76rem;padding:4px 6px}
++.calendar-season-tba{display:grid;place-items:center;color:var(--muted);font-weight:700}
++
+ `;document.head.append(style);
+diff --git a/v5-preview/v5-seasonal-calendar.js b/v5-preview/v5-seasonal-calendar.js
+index 8a7077f..93406d0 100644
+--- a/v5-preview/v5-seasonal-calendar.js
++++ b/v5-preview/v5-seasonal-calendar.js
+@@ -43,2 +43,27 @@ function forMonth(year, month, events=history) {
+ 
++const seasonalFamilies=Object.freeze([
++  {label:'Lunar New Year',match:/^Lunar New Year /},
++  {label:'Halloween',match:/^Halloween /},
++  {label:'Holiday Special',match:/^(?:Christmas|(?:PokeMMO )?Holiday Special) /i},
++]);
++function currentHolidays(year,events=history){
++  return seasonalFamilies.map(({label,match})=>({
++    label,editions:events.filter(e=>e.start.slice(0,4)===String(year)&&match.test(e.name)),
++  }));
++}
++function dateRange(e){return dateLabel(e.start)+' to '+dateLabel(e.end)+(e.time?' at '+e.time+' UTC':'');}
++function editionBody(e,{esc,link}){
++  return '<p><b>Earning window:</b> '+esc(dateRange(e))+'.</p>'+
++    (e.claim?'<p><b>Claim only:</b> '+esc(e.claim)+'</p>':'')+
++    (e.finish?'<p><b>Finish only:</b> '+esc(e.finish)+'</p>':'')+
++    '<p>'+esc(e.activities)+(e.note?' '+esc(e.note):'')+'</p>'+
++    '<p>'+link(forum+e.source,'Official patch notes')+(e.guide?' · '+link(forum+e.guide[0],e.guide[1]):'')+'</p>';
++}
++function wikiArchive({esc,link}){
++  const years=[...new Set(history.map(e=>e.start.slice(0,4)))];
++  return '<p>Past editions and official dates. These do not predict future events or create Calendar entries.</p>'+
++    years.map(year=>'<details><summary>'+year+'</summary>'+history.filter(e=>e.start.startsWith(year+'-')).map(e=>
++      '<details><summary>'+esc(e.name)+'</summary>'+editionBody(e,{esc,link})+'</details>').join('')+'</details>').join('')+
++    '<p>'+link(index,'Community event archive index')+'</p>';
++}
+ function render(year, month, {esc, link}) {
+@@ -62,13 +87,11 @@ function render(year, month, {esc, link}) {
+ 
+-const api=Object.freeze({history,forMonth,render,watch,checked});
++const api=Object.freeze({history,forMonth,render,watch,checked,currentHolidays,dateRange,wikiArchive});
+ if (typeof module === 'object' && module.exports) module.exports=api;
+ else globalThis.V5SeasonalCalendar=api;
+-if (typeof renderers !== 'undefined' && typeof renderers.Calendar === 'function') {
+-  const previous = renderers.Calendar;
+-  renderers.Calendar = function () {
+-    const markup = previous.apply(this, arguments);
+-    const ui = V().ui;
+-    const now = new Date();
+-    return markup + card('Seasonal events', render(ui.year ?? now.getFullYear(), ui.month ?? now.getMonth(), {esc, link:L}) + btn('go','Open Raid reference','World|Raid reference','quiet'));
+-  };
++if (typeof renderers!=='undefined' && typeof moduleTabs!=='undefined') {
++  const page='Seasonal event archive';
++  if(!moduleTabs.Adventure.includes(page))moduleTabs.Adventure.push(page);
++  renderers[page]=()=>section(page,'Historical dates and guides, separate from the Calendar.')+
++    card('Dated editions',wikiArchive({esc,link:L}))+
++    btn('go','Historical raid and quest guides','World|Raid reference')+' '+btn('go','Back to Wiki','Adventure|Companion wiki');
+ }
+diff --git a/v5-preview/v5-task-navigation.js b/v5-preview/v5-task-navigation.js
+index 2b3f6ef..e2d9892 100644
+--- a/v5-preview/v5-task-navigation.js
++++ b/v5-preview/v5-task-navigation.js
+@@ -5,3 +5,3 @@ const legacy=sectionNavigation;
+ const dexTools=[['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']];
+-const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library']]];
++const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive']]];
+ const groups={
