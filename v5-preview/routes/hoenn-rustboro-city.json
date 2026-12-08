@@ -277,9 +277,85 @@
       "listedReward": 1440,
       "rematchListed": true,
       "gymActivityId": "gym:Hoenn:0",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. One separately sourced postgame roster; rotation coverage incomplete.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Roxanne"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Roxanne",
+      "rematchStages": [
+        {
+          "stage": "Postgame reference (rotation unconfirmed)",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": null,
+              "levelRange": {
+                "min": 49,
+                "max": 81
+              },
+              "moves": [
+                "Stone Edge",
+                "Rock Slide"
+              ],
+              "ability": "Sand Stream"
+            },
+            {
+              "species": "Steelix",
+              "level": null,
+              "levelRange": {
+                "min": 49,
+                "max": 81
+              }
+            },
+            {
+              "species": "Carracosta",
+              "level": null,
+              "levelRange": {
+                "min": 50,
+                "max": 82
+              },
+              "moves": [
+                "Superpower"
+              ]
+            },
+            {
+              "species": "Rampardos",
+              "level": null,
+              "levelRange": {
+                "min": 48,
+                "max": 80
+              },
+              "ability": "Mold Breaker"
+            },
+            {
+              "species": "Probopass",
+              "level": null,
+              "levelRange": {
+                "min": 51,
+                "max": 83
+              },
+              "moves": [
+                "Stone Edge",
+                "Rock Slide"
+              ]
+            },
+            {
+              "species": "Bastiodon",
+              "level": null,
+              "levelRange": {
+                "min": 48,
+                "max": 80
+              },
+              "moves": [
+                "Toxic"
+              ],
+              "ability": "Sturdy"
+            }
+          ],
+          "listedReward": 5304,
+          "source": "https://pikammo.fr/Pokemmo/en/npcs/roxanne",
+          "scaling": "Community-listed level ranges; exact level formula and payout unverified",
+          "rotation": "One source-listed postgame roster; rotation identity, battle order and other teams not verified"
+        }
+      ]
     }
   ],
   "navigationNotes": [
