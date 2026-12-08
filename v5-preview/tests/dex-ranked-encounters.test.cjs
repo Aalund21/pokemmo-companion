@@ -1412,3 +1412,34 @@ test('Celestial Tower keeps all numeric pools separate by encounter floor and se
  a.ok(rows.some(([id,r])=>id===200&&r.condition_subarea==='Roof'&&r.rarity_day===null&&r.rarity_night==='15%'&&!r.is_horde_5x));
  a.ok(!rows.some(([id])=>[198,2000,358,425,426,430].includes(id)));
 });
+
+test('Four Unova locations preserve cross-checked numeric pools and seasonal levels',()=>{
+ const manifest={
+  'P2 Laboratory':[['Tall Grass',17,95,0],['Tall Grass horde',5,5,5],['Surf',3,95,0],['Surf horde',1,5,5],['Super Rod',2,100,0]],
+  'Undella Town':[['Surf',19,95,0],['Surf horde',6,5,5],['Super Rod',8,100,0]],
+  'Guidance Chamber':[['Cave',11,95,0],['Cave horde',6,5,5],['Rock Smash',1,100,0]],
+  'Trial Chamber':[['Cave',15,95,0],['Cave horde',5,5,5]]
+ };
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name))rows.push([id,r]);
+ a.equal(rows.length,99);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,99);
+ for(const [area,methods] of Object.entries(manifest)){
+  const ar=rows.filter(([,r])=>r.location_name===area);
+  a.equal(ar.length,methods.reduce((n,m)=>n+m[1],0),area);
+  for(const [method,count,expected,h] of methods){
+   const group=ar.filter(([,r])=>r.type===method);
+   a.equal(group.length,count,area+' '+method);
+   a.ok(group.every(([,r])=>D.publicEncounterSources(r).length===2&&r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=group.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,expected,area+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===592&&r.location_name==='P2 Laboratory'&&r.type==='Surf horde'&&r.rarity_night==='5%'));
+ a.ok(rows.some(([id,r])=>id===120&&r.location_name==='Undella Town'&&r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='50%'));
+ a.ok(rows.some(([id,r])=>id===525&&r.location_name==='Guidance Chamber'&&r.type==='Rock Smash'&&r.rarity_day==='100%'));
+ a.ok(rows.some(([id,r])=>id===525&&r.location_name==='Trial Chamber'&&r.season==='Spring'&&r.min_level===45&&r.max_level===47));
+ a.ok(rows.some(([id,r])=>id===447&&r.location_name==='Trial Chamber'&&r.rarity_night===null));
+});
