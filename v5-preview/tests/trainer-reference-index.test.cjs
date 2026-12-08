@@ -41,3 +41,8 @@ test('coverage counts known slots, missing names and unresolved sections separat
  assert.deepEqual(s.team.map(p=>[p.species,p.level,p.levelRange.min,p.levelRange.max]),[['Gigalith',null,49,81],['Steelix',null,49,81],['Carracosta',null,50,82],['Rampardos',null,48,80],['Probopass',null,51,83],['Bastiodon',null,48,80]]);
  assert.ok(s.team.every(p=>!Object.hasOwn(p,'heldItem')));assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);
  });
+
+test('Sinnoh community rematch references retain separate story teams and uncertain historical snapshots',()=>{
+ for(const id of ["npc:sinnoh:veilstone-city:gym-leader-maylene","npc:sinnoh:pastoria-city:gym-leader-crasher-wake"]){const t=routes.flatMap(r=>r.trainers).find(t=>t.id===id);assert.equal(t.team.length,4);assert.equal(t.rematchStages.length,5);assert.ok(t.rematchStages.every(s=>s.team.length===6&&s.listedReward===null&&s.format==='doubles'&&/Historical community/.test(s.rotation)&&/not fixed/.test(s.scaling)));for(const s of A.battleStages(t).slice(1))assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);}
+ const maylene=routes.flatMap(r=>r.trainers).find(t=>t.id==='npc:sinnoh:veilstone-city:gym-leader-maylene');assert.equal(maylene.rematchStages[1].team.find(p=>p.species==='Toxicroak').level,null);
+});
