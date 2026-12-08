@@ -15,12 +15,12 @@ async function discordFetch(url){
  const {title,description}=message.embeds[0];
  message.embeds=[];message.flags=32768;
  message.components=[{type:17,components:[{type:10,content:'# **'+title+'**'},{type:9,components:[{type:10,content:description}]},...(alpha?[]:[{type:12,items:[{media:{url:'https://example.invalid/not-shared.png'}}]}])]}];
- const otherSwarm=(id,region,area,expires)=>({...message,id,components:[{type:17,components:[
+ const otherSwarm=(id,region,area,expires,minutes)=>({...message,id,timestamp:new Date(at-minutes*60000).toISOString(),components:[{type:17,components:[
   {type:10,content:'# **Lucario Swarm**'},
   {type:10,content:'**Region:** '+region+'\n**Location:** '+area+'\n**Despawns approximately:** <t:'+expires+':R>'}
  ]}]});
- const rows=alpha?[message,{...message,id:secondAlphaId,timestamp:new Date(at-120000).toISOString()}]:[message,otherSwarm(secondSwarmId,'Johto','Dragon’s Den',expiry),
-  otherSwarm(pastSwarmId,'Hoenn','Route 104',Math.floor((at-30000)/1000))];
+ const rows=alpha?[message,{...message,id:secondAlphaId,timestamp:new Date(at-120000).toISOString()}]:[message,otherSwarm(secondSwarmId,'Johto','Dragon’s Den',expiry,2),
+  otherSwarm(pastSwarmId,'Hoenn','Route 104',Math.floor((at-30000)/1000),30)];
  return new Response(JSON.stringify(rows));
 }
 async function run(page,origin){
