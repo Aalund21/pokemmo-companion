@@ -458,7 +458,7 @@ function resultLocation(kind,spot,egg=null){
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
  const extra=spot?.rate?' · '+spot.rate.percent+'%':'';
  const title=egg?'Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
-  [spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season,spot.rate?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
+  [spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
  return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(name)+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
 }

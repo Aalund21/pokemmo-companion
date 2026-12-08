@@ -44,3 +44,28 @@ test('compact evolution links prefer exact imported targets and show final forms
  a.deepEqual(out.get(5).forms,[{id:1,name:'Base'}]);
  a.equal(out.get(5).fallback,false);
 });
+
+test('reviewed Unova horde reference supplies six species without inventing rates or overriding imports',()=>{
+ const ref=require('../v5-unova-horde-reference.js');
+ const names=[...new Set(ref.entries.map(x=>x.species))];
+ a.equal(names.length,6);
+ let count=0;
+ for(const name of names){
+  const rows=D.displayEncounterRows({name,locations:[]});count+=rows.length;
+  const picked=D.resultEncounterAreas(rows);
+  a.equal(picked.single,null);a.equal(picked.hasMulti,true);a.equal(picked.multi.rate,null);
+  a.ok(rows.every(r=>r.is_horde_5x===true&&r.rarity_day===undefined&&D.publicEncounterSources(r).length===2));
+  a.ok(rows.every(r=>r.condition_reference.includes('unverified')));
+  const imported=[{region_name:'Unova',location_name:'Imported area',type:'Surf'}];
+  a.equal(D.displayEncounterRows({name,locations:imported}),imported);
+ }
+ a.equal(count,7);
+ const basculin=D.resultEncounterAreas(D.displayEncounterRows({name:'Basculin'})).multi;
+ a.equal(basculin.area,'Route 1');a.equal(basculin.record.method,'Surf horde');a.deepEqual(basculin.hordes,[5]);
+ a.match(basculin.record.conditions[0].value,/Requires usable Surf/);
+ const druddigon=D.displayEncounterRows({name:'Druddigon'});
+ a.equal(druddigon.length,2);a.notEqual(druddigon[0].type,druddigon[1].type);
+ a.ok(druddigon.every(r=>r.location_name_full.includes('entrance')));
+ a.deepEqual(D.publicEncounterSources({...druddigon[0]}),[]);
+ a.deepEqual(D.displayEncounterRows({name:'Unknown synthetic species'}),[]);
+});

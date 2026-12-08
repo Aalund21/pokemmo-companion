@@ -1,5 +1,5 @@
 /* National-name fallback and sourced encounter hints. No private game export redistribution. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5StarterDex=api})(globalThis,function(){
+(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./v5-unova-horde-reference.js'):root.V5UnovaHordeReference);if(node)module.exports=api;else root.V5StarterDex=api})(globalThis,function(unovaHordes){
 'use strict';
 const norm=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/♀/g,'female').replace(/♂/g,'male').replace(/[^a-z0-9]/g,'');
 const wiki='https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9dex';
@@ -46,10 +46,21 @@ const samples=Object.freeze({
  17:Object.freeze([sample('Berry Forest','Autumn',43,45,['35%','40%',null],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,['5%','5%',null],5,sampleBerryForest)]),
  19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])])
 });
-const publishedSamples=new Set(Object.values(samples).flat());
+// Reuse the existing reviewed horde reference, without manufacturing rarity or levels.
+const unovaAreas={'unova:route-1':'Route 1','unova:celestial-tower':'Celestial Tower','unova:dragonspiral-tower':'Dragonspiral Tower','unova:route-10':'Route 10'};
+const unovaHabitat={'surf':'Surf','inside':'Inside','tall-grass':'Tall grass','source-shaking-grass':'Source-labeled shaking grass'};
+const unovaDisplay=new Map();
+for(const e of unovaHordes?.entries||[]){
+ const area=unovaAreas[e.areaId],method=unovaHabitat[e.habitat];if(!area||!method||e.hordeSize!==5)continue;
+ const k=norm(e.species),rows=unovaDisplay.get(k)||[];
+ rows.push(Object.freeze({region_name:'Unova',location_name:area,location_name_full:area+(e.subarea?' · '+e.subarea:''),type:method+' horde',is_horde_5x:true,season:e.seasons.length===4?'All seasons':e.seasons.map(s=>s[0].toUpperCase()+s.slice(1)).join(' / '),condition_reference:e.note+' Rate and current full pool unverified.',referenceSources:e.sourceUrls}));
+ unovaDisplay.set(k,rows);
+}
+for(const rows of unovaDisplay.values())Object.freeze(rows);
+const publishedSamples=new Set([...Object.values(samples).flat(),...[...unovaDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
- return x.locations?.length?x.locations:samples[x.id]||[];
+ return x.locations?.length?x.locations:samples[x.id]||unovaDisplay.get(norm(x.name))||[];
 }
 // Use exact names to link imports; national numbers are not internal form IDs.
 function resultEvolutionLookup(index,importedById,reference){
@@ -284,8 +295,12 @@ function resultEncounterAreas(locations){
    if(hit){const record=encounterConditionRecord(hit.row);return {area:g.area,region:g.region,rate:hit.best,record,hordes:record.hordes}}
   }
   // An unknown rate can be useful as a lead, but is not ranked above another area.
-  const unknown=ranked.flatMap(g=>g.rows.some(x=>!x.best)?[{area:g.area,region:g.region}]:[]);
-  return unknown.length===1?{...unknown[0],rate:null}:null;
+  const unknown=ranked.flatMap(g=>g.rows.some(x=>!x.best)?[{area:g.area,region:g.region,records:g.rows.filter(x=>!x.best).map(x=>x.row)}]:[]);
+  if(unknown.length!==1)return null;
+  const {area,region,records}=unknown[0],out={area,region,rate:null};
+  // Preserve exact condition details for one sourced lead; multiple pools remain separate in the detail.
+  if(records.length===1&&publishedSamples.has(records[0])){out.record=encounterConditionRecord(records[0]);out.hordes=out.record.hordes;}
+  return out;
  }
  return {single:pick(single),multi:pick(multi),hasMulti:multi.length>0};
 }

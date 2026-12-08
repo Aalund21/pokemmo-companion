@@ -36,6 +36,17 @@ const server=createServer();
   a.ok(await branches.evaluateAll(xs=>xs.every(el=>el.scrollWidth<=el.clientWidth+1&&el.closest('.dex-result-pair').scrollWidth<=el.closest('.dex-result-pair').clientWidth+1)));
   await search.fill('rattata');
   a.match(await row(result(19),'single').innerText(),/Rattata.*55%|Route 1.*55%/s);
+  await search.fill('basculin');
+  const basculin=result(550),multi=row(basculin,'multi');
+  a.match(await multi.innerText(),/Multi.*Route 1/s);
+  a.doesNotMatch(await multi.innerText(),/%/);
+  a.match(await multi.getAttribute('title'),/Rate unknown.*Surf horde.*5×.*Requires usable Surf/s);
+  await basculin.locator('[data-starter-card-open]').click();
+  const fish=page.getByRole('dialog',{name:'Basculin details'});
+  await fish.waitFor();await fish.getByText('Where to find it',{exact:true}).click();
+  a.match(await fish.locator('[data-dex-ranked-results]').innerText(),/Unova · Route 1.*No verified percentage listed/s);
+  a.ok(await fish.getByRole('link',{name:'Source 1',exact:true}).count()>=1);
+  await fish.getByRole('button',{name:'Close Pokémon details'}).click();
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);await page.close();console.log('Compact evolution and sourced rates passed at '+width+'px');
  }}finally{await b.close();server.close()}
