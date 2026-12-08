@@ -97,6 +97,37 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await cal.getByRole('button',{name:/Calendar test appointment/}).waitFor();
   a.equal(await page.evaluate(()=>V().eventsV5.find(e=>e.name==='Calendar test appointment').start),Date.parse('2026-12-08T21:30:00Z'));
   a.equal(await page.evaluate(()=>V().tasks.some(e=>e.name==='Calendar test appointment')),false);
+  await cal.getByRole('button',{name:'Weekly',exact:true}).click();
+  await add.click();
+  a.equal(await form.locator('[name=count]').isVisible(),false);
+  await form.getByText('Category:',{exact:false}).click();
+  await form.getByRole('radio',{name:'Farming',exact:true}).check();
+  a.equal(await form.locator('.calendar-category').evaluate(el=>el.open),false);
+  a.match(await form.locator('.calendar-category summary').innerText(),/Category: Farming/);
+  a.equal(await form.evaluate(el=>{
+   const d=el.closest('dialog').getBoundingClientRect(),start=el.elements.start.getBoundingClientRect(),cat=el.querySelector('.calendar-category').getBoundingClientRect();
+   return start.right<=d.right&&cat.right<=d.right&&start.bottom<cat.top;
+  }),true,'The category picker and date must stay inside the dialog without overlap');
+  const repeat=form.getByRole('combobox',{name:'Repeat',exact:true});
+  a.deepEqual(await repeat.locator('option').allTextContents(),['Does not repeat','Hourly','Daily','Weekly','Monthly']);
+  for(const [unit,name] of [['month','months'],['week','weeks'],['day','days'],['hour','hours']]){
+   await repeat.selectOption(unit);
+   await form.getByRole('spinbutton',{name:'Every ('+name+')',exact:true}).waitFor();
+  }
+  await form.getByText('Stop after a set number',{exact:true}).click();
+  await form.getByRole('spinbutton',{name:/Total times/}).waitFor();
+  await form.getByText('Stop after a set number',{exact:true}).click();
+  a.equal(await form.locator('[name=count]').isVisible(),false);
+  await form.locator('[name=repeatEvery]').fill('2');
+  await form.locator('[name=name]').fill('Water test crop');
+  await form.locator('[name=start]').fill('2026-12-08T12:00');
+  await form.getByRole('button',{name:'Add event',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  a.deepEqual(await page.evaluate(()=>{const r=V().eventsV5.find(e=>e.name==='Water test crop');return [r.category,r.repeatUnit,r.repeatEvery,Object.hasOwn(r,'count')];}),['Farming','hour',2,false]);
+  const recurring=cal.locator('[data-cal-track="personal"]').getByRole('button',{name:/Water test crop.*12:00/});
+  await recurring.first().click();
+  a.match(await dialog.innerText(),/6 occurrences that day: 12:00 PM, 2:00 PM, 4:00 PM/);
+  await tapBackdrop(page,dialog,width);
   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
   a.match(await dialog.innerText(),/No new dates are assumed/);
   await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
