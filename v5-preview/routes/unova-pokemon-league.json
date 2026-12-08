@@ -3497,6 +3497,88 @@
           "source": "https://pokemmo.shoutwiki.com/wiki/Alder",
           "scaling": "Source lists level 100; actual level and current payout unverified.",
           "rotation": "Post-story champion reference. Exact team selection and availability must be confirmed in game."
+        },
+        {
+          "stage": "Champion reference team 8",
+          "team": [
+            {
+              "species": "Vanilluxe",
+              "level": 100,
+              "moves": [
+                "Blizzard",
+                "Explosion",
+                "Hidden Power",
+                "Water Pulse"
+              ],
+              "ability": "Snow Warning",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Sandslash",
+              "level": 100,
+              "moves": [
+                "Substitute",
+                "Focus Punch",
+                "Stone Edge",
+                "Earthquake"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Latios",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Earthquake",
+                "Dragon Dance"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Scald",
+                "Ice Beam"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "Iron Head",
+                "X-Scissor",
+                "Earthquake",
+                "Rock Slide"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Volcarona",
+              "level": 100,
+              "moves": [
+                "Fiery Dance",
+                "Roost",
+                "Bug Buzz",
+                "Quiver Dance"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": 66000,
+          "listedBattlePoints": 2000,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Alder&oldid=67113",
+          "scaling": "Source lists level 100; actual levels and current payout unverified.",
+          "rotation": "Community reference; team selection is independent per opponent. Current availability unverified."
         }
       ]
     }
