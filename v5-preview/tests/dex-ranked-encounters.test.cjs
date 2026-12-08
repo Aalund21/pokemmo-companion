@@ -348,8 +348,8 @@ test('Lake of Rage and Ice Path keep method-specific source-backed windows',()=>
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(area==='Ice Path')a.ok(rows.every(r=>r.condition_subarea==='1F'));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
- a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:129})).single.area,'Lake of Rage');
- a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:130})).multi.rate.method,'Surf horde');
+ const johtoKarp=D.resultEncounterAreas(D.displayEncounterRows({id:129}).filter(r=>r.region_name==='Johto'));a.equal(johtoKarp.single.area,'Lake of Rage');a.equal(johtoKarp.single.rate.percent,100);
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.region_name==='Johto')).multi.rate.method,'Surf horde');
  a.ok(D.displayEncounterRows({id:124}).some(r=>r.location_name==='Giant Chasm'));
  a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Mt. Mortar'));
 });
@@ -417,7 +417,7 @@ test('Mt. Pyre and New Mauville agree across source tables, with distinct floors
 
 test('Shoal Cave and Sky Pillar preserve matching floor and seasonal encounter windows',()=>{
  for(const [id,area,sub,count,single,multi] of [[361,'Shoal Cave','B2F',5,25,5],[362,'Shoal Cave','B2F',1,5,null],[363,'Shoal Cave','B2F',4,25,5],[364,'Shoal Cave','B2F',4,30,5],[354,'Sky Pillar','2F',3,20,2.5],[356,'Sky Pillar','2F',3,20,2.5]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Hoenn'&&r.location_name===area&&r.condition_subarea===sub),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);
   a.ok(rows.every(r=>r.condition_subarea===sub&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -595,4 +595,12 @@ test('Iron Island exterior separates seasonal fishing and time-specific Surf hor
  const tentacool=D.resultEncounterAreas(rowsFor(72));a.equal(tentacool.single.rate.percent,70);a.equal(tentacool.multi.rate.percent,5);a.deepEqual(tentacool.multi.hordes,[5]);
  a.ok(D.displayEncounterRows({id:364}).some(r=>r.location_name==='Shoal Cave'));a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Lake of Rage'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:72,locations:imported}),imported);
+});
+
+test('Iron Island water records coexist with older lake and cave records and participate in global ranking',()=>{
+ const karp=D.displayEncounterRows({id:129,locations:[]});const best=D.resultEncounterAreas(karp).single;
+ a.equal(best.rate.percent,100);a.equal(best.rate.method,'Old Rod');
+ const maxima=karp.filter(r=>r.type==='Old Rod'&&r.rarity_day==='100%');a.ok(maxima.some(r=>r.region_name==='Johto'&&r.location_name==='Lake of Rage'));a.ok(maxima.some(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'));a.ok(maxima.some(r=>r.region_name===best.region&&r.location_name===best.area));
+ const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.area,'Iron Island');a.equal(gyara.single.rate.percent,65);a.equal(gyara.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
+ for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const global=D.resultEncounterAreas(rows);a.equal(global.single.area,'Shoal Cave');a.equal(global.single.rate.percent,percent);a.equal(global.multi.rate.percent,horde);}
 });
