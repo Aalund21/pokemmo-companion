@@ -7,7 +7,7 @@ const validReward=x=>Number.isInteger(x)&&x>=0;
 function audit(routes,reference={}){
  const required=new Set(),rows=[],issues=[],regions={},seenAreas=new Set();
  for(const o of reference.objectives||[])if(o.classification==='mandatory'&&['battle','battle-all'].includes(o.kind))for(const t of o.targets||[])if(t[0]==='trainers')required.add(JSON.stringify([o.areaId,t[1]]));
- const counts=()=>({trainers:0,stages:0,sections:0,unresolvedSections:0,missingSpecies:0,missingLevels:0,missingMoves:0,missingAbility:0,missingHeldItem:0,unknownRewards:0,listedRematchWithoutStages:0,unknownRematchStatus:0,stageErrors:0});
+ const counts=()=>({trainers:0,stages:0,sections:0,unresolvedSections:0,missingSpecies:0,missingLevels:0,missingMoves:0,missingAbility:0,missingHeldItem:0,unknownRewards:0,unassignedBattleStages:0,unassignedRewardAmounts:0,listedRematchWithoutStages:0,unknownRematchStatus:0,stageErrors:0});
  const total=counts();
  function inc(region,key,n=1){total[key]+=n;region[key]+=n;}
  for(const route of routes){
@@ -19,15 +19,15 @@ function audit(routes,reference={}){
    if(ids.get(t.id)!==1){if(!seen.has(t.id))issues.push({areaId:route.id,trainerId:t.id,reason:'Duplicate trainer identity'});seen.add(t.id);continue;}
    inc(region,'trainers');let stages;
    try{stages=A.battleStages(t);}catch(e){inc(region,'stageErrors');issues.push({areaId:route.id,trainerId:t.id,reason:e.message});continue;}
-   if(t.rematchListed===true&&stages.length===1)inc(region,'listedRematchWithoutStages');
+   if(t.rematchListed===true&&!stages.some(s=>s.id!=='initial'))inc(region,'listedRematchWithoutStages');
    if(t.rematchListed!==true&&t.rematchListed!==false)inc(region,'unknownRematchStatus');
    for(const stage of stages){
     // Post-story opponents have no initial encounter to verify.
     if(stage.id==='initial'&&t.postStoryOnly===true)continue;
-    inc(region,'stages');let sections;
+    inc(region,'stages');const initial=stage.id==='initial',unassigned=initial&&t.stageUnresolved===true;if(unassigned)inc(region,'unassignedBattleStages');let sections;
     try{sections=A.trainerRosterSections(t,stage.id);}catch(e){inc(region,'stageErrors');issues.push({areaId:route.id,trainerId:t.id,stageId:stage.id,reason:e.message});continue;}
     const conditional=sections.some(s=>s.kind==='condition');
-    if(!conditional&&!validReward(stage.listedReward))inc(region,'unknownRewards');
+    if(!conditional&&!validReward(stage.listedReward))inc(region,'unknownRewards');if(unassigned&&validReward(stage.listedReward))inc(region,'unassignedRewardAmounts');
     for(const [index,section] of sections.entries()){
      inc(region,'sections');if(section.issue)inc(region,'unresolvedSections');
      if(section.kind==='condition'&&!validReward(section.listedReward))inc(region,'unknownRewards');
@@ -37,8 +37,10 @@ function audit(routes,reference={}){
       return {slot:i+1,species:p.species??null,level:p.level??null,missing};
      });
      const reward=section.kind==='condition'?section.listedReward:section.kind==='partner'?null:stage.listedReward;
-     const rewardScope=section.kind==='partner'?'not separately attributed':section.kind==='condition'?'conditional encounter':'battle stage';
-     if(section.issue||slots.some(s=>Object.values(s.missing).some(Boolean))||(!validReward(reward)&&section.kind!=='partner'))rows.push({areaId:route.id,region:route.region,area:route.name,trainerId:t.id,trainer:t.name,stageId:stage.id,stage:stage.stage,sectionIndex:index,section:section.label,kind:section.kind,starter:section.starter??null,mandatory:stage.id==='initial'&&required.has(JSON.stringify([route.id,t.id])),source:section.source||stage.source||route.source?.revision||route.source?.url||null,listedReward:validReward(reward)?reward:null,rewardScope,rewardStatus:validReward(reward)?'Source-listed amount; not a current payout guarantee':section.kind==='partner'?'Not separately attributed':'Not recorded',issue:section.issue,slots});
+     const rewardScope=section.kind==='partner'?'not separately attributed':section.kind==='condition'?'conditional encounter':unassigned?'unassigned source stage':'battle stage';
+     const originalRewardStatus=section.kind==='partner'||section.kind==='condition'?null:initial&&named(t.rewardStatus)?t.rewardStatus:null;
+     const rewardStatus=section.kind==='partner'?'Not separately attributed':!validReward(reward)?'Not recorded':unassigned?'Source-listed amount; battle stage unassigned': 'Source-listed amount; not a current payout guarantee';
+     if(section.issue||slots.some(s=>Object.values(s.missing).some(Boolean))||(!validReward(reward)&&section.kind!=='partner'))rows.push({areaId:route.id,region:route.region,area:route.name,trainerId:t.id,trainer:t.name,stageId:stage.id,stage:stage.stage,sectionIndex:index,section:section.label,kind:section.kind,starter:section.starter??null,mandatory:stage.id==='initial'&&required.has(JSON.stringify([route.id,t.id])),source:section.source||stage.source||route.source?.revision||route.source?.url||null,listedReward:validReward(reward)?reward:null,rewardScope,rewardStatus,originalRewardStatus,stageUnassigned:unassigned,issue:section.issue,slots});
     }
    }
   }
