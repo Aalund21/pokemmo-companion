@@ -3,7 +3,8 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{openSync}=require('../sync-sqlite.cjs'),{createSyncHttp}=require('../sync-http.cjs');
 // Retry only a documented transport failure before any credential is entered.
 const bootPaths=new Set(['/test','/v5-core.js','/v5-portable.js','/v5-sync-review.js','/v5-events.js','/v5-callouts.js','/v5-reminder-plan.js','/v5-sync-client.js','/sync-browser-test.js']);
-const transientBootErrors=new Set(['net::ERR_CONNECTION_RESET','net::ERR_CONNECTION_CLOSED','net::ERR_CONNECTION_REFUSED','net::ERR_EMPTY_RESPONSE']);
+// ERR_NETWORK_CHANGED observed in hosted-image CI before any credential was entered.
+const transientBootErrors=new Set(['net::ERR_CONNECTION_RESET','net::ERR_CONNECTION_CLOSED','net::ERR_CONNECTION_REFUSED','net::ERR_EMPTY_RESPONSE','net::ERR_NETWORK_CHANGED']);
 async function bootstrapSyncPage(page,origin,errors,outside,log=console.warn){
  const failed=[],httpFailures=[];
  const onFailed=r=>{const u=new URL(r.url());if(u.origin===origin)failed.push({path:u.pathname,method:r.method(),error:r.failure()?.errorText||'unknown'});};
