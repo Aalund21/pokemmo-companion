@@ -17,7 +17,12 @@ function trainerSearch(trainers,raw='',floor=''){
  const words=clean(raw).split(' ').filter(Boolean);
  return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w)));
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch};return;}
+function itemSearch(rows,raw='',status='all'){
+ const words=clean(raw).split(' ').filter(Boolean);
+ return rows.filter(({item,done,excluded,conflict})=>words.every(w=>clean(item.name).includes(w))&&
+ (status==='all'||status==='remaining'&&!done&&!excluded&&!conflict||status==='done'&&done&&!conflict||status==='review'&&(conflict||excluded)));
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -59,8 +64,20 @@ function trainerResults(r,u){
   (g.length?'<h3>Gym leaders</h3>'+g.map(t=>row(shortName(t),sectionNote(t),'trainer',t.id,'ab-exact')).join(''):'')+
   (others.length?'<h3>Trainers</h3>'+others.map(t=>row(t.name,sectionNote(t),'trainer',t.id)).join(''):!g.length?'<p>No trainers match.</p>':'');
 }
+function itemResults(r,u){
+ const checks=V().routeChecksV5||{},all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all');
+ return '<small role="status">'+rows.length+' of '+all.length+' listed items & gifts</small>'+
+ (rows.map(({item:i,done,excluded,conflict,repeatable})=>{
+  const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
+  return '<div class="ab-list" data-ab-item-row><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind].filter(Boolean).join(' · '))+'</small>'+
+  '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div></div>';
+ }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
+}
 function areaRecords(r,kind,u){
- if(kind==='items')return '<h3>Items & gifts</h3>'+((r.items||[]).map(i=>'<div class="ab-list"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.kind].filter(Boolean).join(' · '))+'</small></div>').join('')||'<p>No items listed for this area.</p>');
+ if(kind==='items'){
+  if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
+  return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select></div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
+ }
  if(kind==='pokemon'){
   const species=v5Data('species');
   if(!assignCache||assignCache.species!==species)assignCache={species,assigned:V5Locations.encounterAssignments(rs,species)};
@@ -131,22 +148,25 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor=''}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.itemQuery='';u.itemStatus='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
  if(!byId.get(u.id)?.trainers.some(t=>t.id===id))return;
  Object.assign(u,{trainer:id,stage:'initial',variant:null,slot:null,view:'trainer'});
 }
+function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results)results.innerHTML=itemResults(r,u)}
 document.addEventListener('input',e=>{
+ if(e.target.id==='ab-item-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.itemQuery=e.target.value.slice(0,100);drawItems(r,u);save();return}
  if(e.target.id==='ab-trainer-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.trainerQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);save();return}
  if(e.target.id!=='ab-search')return;
  const u=pstate();u.term=e.target.value.slice(0,100);u.limit=pageSize;drawResults();save();
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-item-status'].includes(id))return;
  const u=pstate(),v=e.target.value;
+ if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
  if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;drawResults();}
  if(id==='ab-stage'){u.stage=v;u.variant=null;u.slot=null;draw('#ab-stage');}
@@ -154,6 +174,14 @@ document.addEventListener('change',e=>{
  save();
 });
 document.addEventListener('click',e=>{
+ const itemButton=e.target.closest('[data-ab-item]');
+ if(itemButton){
+  const u=pstate(),r=byId.get(u.id),i=r?.items.find(x=>x.id===itemButton.dataset.abItem);if(!i||u.view!=='area'||u.tab!=='items')return;
+  const checks=V().routeChecksV5||{},z=A.completion(r,'items',i,checks);
+  try{V().routeChecksV5=A.setCompletion(r,'items',i.id,checks,!z.done);save();drawItems(r,u);
+   const next=[...document.querySelectorAll('[data-ab-item]')].find(b=>b.dataset.abItem===i.id);(next||document.getElementById('ab-item-status'))?.focus({preventScroll:true});
+  }catch(err){alert(err.message)}return;
+ }
  const b=e.target.closest('[data-ab-action]');if(!b)return;
  const {abAction:k,abValue:v}=b.dataset,u=pstate();
  if(k==='more'){
@@ -200,6 +228,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px}.ab .ab-item-progress button{min-height:36px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
 .ab .ab-stage{display:flex;align-items:center;gap:8px;margin:4px 0}.ab .ab-stage span{flex:none}.ab .ab-stage select{min-height:38px}
 .ab .ab-team-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 4px}.ab .ab-team-title h3{margin:5px 0}
 .ab .ab-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ab .ab-team[data-count="1"]{grid-template-columns:minmax(0,1fr)}
