@@ -178,6 +178,15 @@ index 0000000..6f619ff
 +  await page.close();console.log('Unified Pokédex and isolated snapshot passed at '+width+'px');
 + }}finally{await b.close();server.close()}
 +})().catch(e=>{console.error(e);process.exitCode=1});
+diff --git a/v5-preview/tests/pokemon-request-rewards.test.cjs b/v5-preview/tests/pokemon-request-rewards.test.cjs
+index a2af976..ec39fd6 100644
+--- a/v5-preview/tests/pokemon-request-rewards.test.cjs
++++ b/v5-preview/tests/pokemon-request-rewards.test.cjs
+@@ -30,3 +30,3 @@ test('national Pokédex handoff clears filters and never edits dex collection',(
+  const selected=new Function('window','index','D','prefs','save','go','state','let openSpecies;'+ui.slice(s,e)+';return ()=>openSpecies;')(window,()=>new Map([[585,{id:585,name:'Deerling'}],[586,{id:586,name:'Sawsbuck'}]]),D,()=>u,()=>calls.push('save'),(...x)=>calls.push(x),{current:'Synthetic'});
+- a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(selected(),{owner:'Synthetic',id:585});a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',eggGroup:'',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
++ a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(selected(),{owner:'Synthetic',id:585});a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',eggGroup:'',typeFirst:'',typeSecond:'',tier:'',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
+  a.equal(window.v5OpenRequestedSpecies('Deer'),false);a.deepEqual(dex,{1:{seen:true}});
 diff --git a/v5-preview/tests/task-navigation-browser.cjs b/v5-preview/tests/task-navigation-browser.cjs
 index 7fca7d3..ff5b59a 100644
 --- a/v5-preview/tests/task-navigation-browser.cjs
@@ -189,7 +198,7 @@ index 7fca7d3..ff5b59a 100644
 +   await content.locator('[data-starter-card-open="25"]').click();
     await content.getByText('Where to find it',{exact:true}).click();
 diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
-index bcc7002..e24d503 100644
+index bcc7002..9cda621 100644
 --- a/v5-preview/tests/tracker-dex-browser.cjs
 +++ b/v5-preview/tests/tracker-dex-browser.cjs
 @@ -36,17 +36,12 @@ async function checkGenderAlignment(icons){
@@ -322,16 +331,17 @@ index bcc7002..e24d503 100644
 +   await openFilters();
 +   await search.fill('Bulba');
     const eggSearch=find.locator('select[name="eggGroup"]');
-@@ -257,6 +239,6 @@ async function checkGenderAlignment(icons){
+@@ -257,6 +239,7 @@ async function checkGenderAlignment(icons){
     assert.equal(await refs.getByRole('link',{name:'Official PokeMMO Shiny encounter odds'}).count(),1);
 +   await page.locator('[data-dex-popup-close]').click();
     await page.evaluate(()=>{V().ui.externalArtworkV5=false;go('Adventure','Pokédex')});
++   await search.fill('Bulba');
     assert.equal(await bull.locator('[data-dex-egg-art]').count(),0);
 -   assert.match(await bull.locator('[data-dex-row-eggs]').innerText(),/Monster \/ Grass/);
 -   assert.equal(await bull.locator('.tracker-dex-icon [data-reference-icon]').count(),1);
 +   assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
     await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
-@@ -265,9 +247,11 @@ async function checkGenderAlignment(icons){
+@@ -265,9 +248,11 @@ async function checkGenderAlignment(icons){
     await page.evaluate(()=>go('Adventure','Pokédex'));
 -   assert.match(await page.locator('#content').innerText(),/Imported PokeMMO types/);
 +   await openFilters();
@@ -348,19 +358,19 @@ index bcc7002..e24d503 100644
 +   assert.match(await bull.locator('[data-dex-result-eggs]').getAttribute('title'),/PokeMMO import/);
 +   assert.deepEqual(await bull.locator('.dex-result-types .dex-type-chip').allTextContents(),['Fire','Water']);
     await egg.selectOption('Monster');
-@@ -275,4 +259,4 @@ async function checkGenderAlignment(icons){
+@@ -275,4 +260,4 @@ async function checkGenderAlignment(icons){
     await egg.selectOption('Field');
 -   assert.deepEqual(await list.evaluateAll(xs=>xs.map(x=>Number(x.dataset.dexReference))),[1]);
 -   if(width<500)await bull.tap();else await bull.click();
 +   assert.deepEqual(await ids(),[1]);
 +   if(width<500)await opener.tap();else await opener.click();
     assert.match(await pane.innerText(),/Base catch rate: 45 \/ 255/);
-@@ -341,3 +325,3 @@ async function checkGenderAlignment(icons){
+@@ -341,3 +326,3 @@ async function checkGenderAlignment(icons){
     assert.deepEqual(await imported.locator('dd').allTextContents(),['60','60','60','60','60','60']);
 -   assert.match(await imported.innerText(),/BST 360/);
 +   assert.match(await imported.textContent(),/BST 360/);
     assert.deepEqual(await pane.locator('[data-dex-species-identity] .dex-type-chip').allTextContents(),['Fire','Water']);
-@@ -368,18 +352,23 @@ async function checkGenderAlignment(icons){
+@@ -368,18 +353,23 @@ async function checkGenderAlignment(icons){
     await checkGenderAlignment(page.locator('.breed-chart-detail .v5-gender-icon'));
 -   const beforeProfile=await page.evaluate(()=>window.__trackerMetaLookups);
     const profile=await page.evaluate(()=>{const name=state.current;state.profiles['Synthetic second character']=blank();switchLocalProfile('Synthetic second character');return name});
