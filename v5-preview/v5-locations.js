@@ -14,10 +14,13 @@ function reviewedLocationLink(routes,audit,key,routeId,evidence,confirmed){
 }
 function encounterAssignments(routes,species,links=[]){
  const audit=areaEncounterAudit(routes,species),byKey=new Map(),byRoute=new Map(),stale=[];
- for(const row of audit.rows){const matching=links.filter(x=>x.key===row.key),valid=matching.filter(x=>x.confirmed===true&&typeof x.evidence==='string'&&x.evidence.trim()&&routes.some(r=>r.id===x.routeId&&locationClean(r.region)===locationClean(row.region)));
+ const linksByKey=new Map(),routeRegions=new Map(),auditKeys=new Set(audit.rows.map(r=>r.key));
+ for(const link of links){const group=linksByKey.get(link.key)||[];group.push(link);linksByKey.set(link.key,group);}
+ for(const route of routes){const regions=routeRegions.get(route.id)||new Set();regions.add(locationClean(route.region));routeRegions.set(route.id,regions);}
+ for(const row of audit.rows){const matching=linksByKey.get(row.key)||[],valid=matching.filter(x=>x.confirmed===true&&typeof x.evidence==='string'&&x.evidence.trim()&&routeRegions.get(x.routeId)?.has(locationClean(row.region)));
  if(matching.length){if(matching.length===1&&valid.length===1)byKey.set(row.key,valid[0].routeId);else stale.push(row.key);}
  else if(row.candidates.length===1)byKey.set(row.key,row.candidates[0]);}
- for(const link of links)if(!audit.rows.some(x=>x.key===link.key))stale.push(link.key);
+ for(const link of links)if(!auditKeys.has(link.key))stale.push(link.key);
  for(const p of Array.isArray(species)?species:[])for(const l of p.locations||[]){const id=byKey.get(locationKey(l));if(!id)continue;const a=byRoute.get(id)||new Map(),rows=a.get(p.id)||[];rows.push(l);a.set(p.id,rows);byRoute.set(id,a);}
  return {audit,byKey,byRoute,stale:[...new Set(stale)]};
 }
