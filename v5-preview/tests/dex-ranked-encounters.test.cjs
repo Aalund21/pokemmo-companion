@@ -251,3 +251,14 @@ test('Mt. Moon selected ordinary encounters retain floors, exact time windows an
  a.ok(D.displayEncounterRows({id:95}).some(r=>r.location_name==='Victory Road'));
  a.ok(D.displayEncounterRows({id:35}).filter(r=>r.location_name==='Mt. Moon').every(r=>r.rarity_day===null&&r.rarity_morning===null));
 });
+
+test('Rock Tunnel preserves exact floor, conditional rates and Rock Smash method',()=>{
+ for(const [id,single,multi,count] of [[56,20,2.5,4],[66,15,2.5,4],[104,10,2.5,3],[111,10,5,4],[75,10,null,1]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,'Rock Tunnel');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>['1F','B1F'].includes(r.condition_subarea)&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[3]);
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const rh=D.resultEncounterAreas(D.displayEncounterRows({id:111}));a.equal(rh.multi.rate.season,'Winter');a.equal(rh.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'1F');
+ const graveler=D.resultEncounterAreas(D.displayEncounterRows({id:75}));a.equal(graveler.single.rate.method,'Rock Smash');
+});
