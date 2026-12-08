@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -87,4 +87,9 @@ test('exit requirements never imply actual passage',()=>{
  a.match(exitReviewLabel([]),/passage unverified/);
  a.match(exitReviewLabel([{requirement:'Surf',available:true}]),/passage unverified/);
  a.equal(exitReviewLabel([{requirement:'Surf',available:false,reason:'Badge not recorded'},{requirement:'Cut',available:true}]),'Surf: Badge not recorded');
+});
+
+test('encounter coverage counts only listed records and keeps unknowns separate',()=>{
+ a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
+ a.equal(encounterCoverage({imported:true,pokemon:[]}).species,0);
 });
