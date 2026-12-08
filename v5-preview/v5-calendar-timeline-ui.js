@@ -11,6 +11,8 @@ function prefs(){
  const u=V().ui,p=u.calendarTimelineV5??={};
  if(!C.read(p.day))p.day=C.read(u.day)?u.day:nowDay();
  if(!C.modes.includes(p.mode))p.mode='week';
+ if(!Array.isArray(p.hiddenKinds))p.hiddenKinds=[];
+ if(!Array.isArray(p.hiddenEntries))p.hiddenEntries=[];
  return p;
 }
 function kind(k){
@@ -20,18 +22,28 @@ function kind(k){
  if(/breeding|incuba|egg hatch/i.test(k))return 'breeding';
  return 'personal';
 }
-function events(p){
+function visibilityKey(e,at=e.at){
+ if(e.manual)return JSON.stringify(['manual',e.manual,at]);
+ if(e.kind==='sighting')return JSON.stringify([e.kind,!!e.community,e.report?.id??e.name,at]);
+ return JSON.stringify([e.kind,e.name,e.category??'',at]);
+}
+function visibilityKeys(e){
+ if(e.entries?.length)return e.entries.map(x=>visibilityKey(x));
+ return e.slots?e.slots.map(at=>visibilityKey(e,at)):[visibilityKey(e)];
+}
+function repeating(e){return !!(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1);}
+function events(p,hidden){
  const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false}).map(e=>{
   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
   return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
  });
  for(const e of f.eventsV5||[])try{
   const times=V5Planner.eventSeries(e,p.start,p.end-1);
-  const item={name:e.name,kind:'personal',category:e.category||'Manual event',manual:e.id,repeats:(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1)};
+  const item={name:e.name,kind:'personal',category:e.category||'Manual event',manual:e.id,repeats:repeating(e)};
   // Compact the hourly series in week/month views; list all exact times in the popup.
   if(e.repeatUnit==='hour'&&p.mode!=='day'){
    const byDay=new Map();
-   for(const at of times){const key=C.civil(new Date(at));if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(at);}
+   for(const at of times){if(hidden.has(visibilityKey(item,at)))continue;const key=C.civil(new Date(at));if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(at);}
    for(const slots of byDay.values())out.push({...item,at:slots[0],slots:slots.length>1?slots:null});
   }else for(const at of times)out.push({...item,at});
  }catch{}
@@ -78,7 +90,9 @@ function lanes(p,rows){
  }).join('');
 }
 function render(){
- const u=prefs(),p=C.period(u.mode,u.day),owner=V(),rows=C.collect(p,events(p)).map((e,key)=>({...e,key}));
+ const u=prefs(),p=C.period(u.mode,u.day),owner=V();
+ const hidden=new Set(u.hiddenEntries.flatMap(x=>Array.isArray(x?.keys)?x.keys:[])),hiddenKinds=new Set(u.hiddenKinds);
+ const rows=C.collect(p,events(p,hidden).filter(e=>!hiddenKinds.has(e.kind)&&!hidden.has(visibilityKey(e)))).map((e,key)=>({...e,key}));
  const old=cache.get(owner),frame=state.current+'|'+p.mode+'|'+p.iso;
  const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
  const origin=C.position(p,+C.read(u.day)),week=p.mode==='week',offset=week?0:old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
@@ -86,7 +100,7 @@ function render(){
  queueMicrotask(()=>{const scroller=document.querySelector('[data-cal-scroll]');if(sub==='Calendar'&&scroller?.dataset.calScroll===frame)scroller.scrollLeft=offset});
  const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+axisOffset(p,C.position(p,t))+'">'+(week?weekDay(t):p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
  return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2>Calendar</h2>'+
-  '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
+  '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
   '<span class="calendar-date-actions">'+nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</span></div></div>'+
@@ -94,14 +108,15 @@ function render(){
   '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
    '<div class="calendar-ticks">'+ticks+'</div>'+
    (nowMark!==null?'<span class="calendar-now" style="left:'+axisOffset(p,nowMark)+'" aria-hidden="true"></span>':'')+
-   (lanes(p,rows)||'<p class="calendar-no-items">No dated events in this period.</p>')+
+   (lanes(p,rows)||'<p class="calendar-no-items">No visible events in this period.</p>')+
   '</div></div></section>';
 }
 function cut(s,n){return String(s||'').slice(0,n)}
 let modal=null;
+const dialogOwner=new WeakMap(),detailEntry=new WeakMap();
 function dialog(trigger,title,body){
  if(modal?.open)modal.close();
- const el=document.createElement('dialog');modal=el;el.className='calendar-timeline-dialog';el.setAttribute('aria-labelledby','calendar-dialog-title');
+ const el=document.createElement('dialog');modal=el;dialogOwner.set(el,V());el.className='calendar-timeline-dialog';el.setAttribute('aria-labelledby','calendar-dialog-title');
  el.innerHTML='<header><h3 id="calendar-dialog-title">'+esc(title)+'</h3><button type="button" data-cal-close autofocus>Close</button></header>'+body;
  // Dismiss on a tap that starts and ends on the backdrop, not on a drag from the dialog.
  const outside=e=>{
@@ -113,10 +128,13 @@ function dialog(trigger,title,body){
  el.addEventListener('pointerdown',e=>{backdropPressed=outside(e)});
  el.addEventListener('pointercancel',()=>{backdropPressed=false});
  el.addEventListener('click',e=>{if(backdropPressed&&outside(e))el.close();backdropPressed=false;});
- el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true})},{once:true});
+ el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true});else if(el.querySelector('[data-cal-manage]')&&sub==='Calendar')focusManage()},{once:true});
  document.body.append(el);el.showModal();return el;
 }
 function detail(trigger,e){
+ const hide=nav(e.slots?'Hide these times from calendar':'Hide from calendar','data-cal-hide',e.key);
+ const remove=e.manual?nav(e.repeats?'Delete series':'Delete event','data-cal-remove',e.manual,'danger'):'';
+ const actions='<div class="calendar-manage-actions">'+hide+remove+'</div>';
  if(e.kind==='sighting'){
   const report=e.report;
   const observed='<p>Observed '+esc(timeText(e.at))+' · Estimated end '+esc(timeText(e.until))+'</p>';
@@ -124,9 +142,9 @@ function detail(trigger,e){
    (Number.isInteger(report.channel)?'<p>Channel '+esc(report.channel)+'</p>':'')+
    (Number.isFinite(report.spawnAt)?'<p>Recorded spawn '+esc(timeText(report.spawnAt))+'</p>':'');
   const body=e.community?window.v5CalendarCommunityReportMarkup?.(report):local;
-  dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
-   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>');
-  return;
+  const win=dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
+   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>'+actions);
+  detailEntry.set(win,e);return;
  }
  const meta=e.meta;
  const head='<p class="calendar-event-kind">'+esc(labels[e.kind]+(e.category||e.phase?' · '+(e.category||e.phase):''))+'</p><p><b>'+esc(rangeText(e))+'</b></p>';
@@ -135,10 +153,37 @@ function detail(trigger,e){
   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
  const times=e.slots?'<p>'+e.slots.length+' occurrences that day: '+e.slots.map(at=>esc(hour(at))).join(', ')+'</p>':'';
  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
- const remove=e.manual?nav(e.repeats?'Remove saved series':'Remove saved event','data-cal-remove',e.manual):'';
- const win=dialog(trigger,eventName(e),head+summary+times+links+remove);
+ const win=dialog(trigger,eventName(e),head+summary+times+links+actions);
+ detailEntry.set(win,e);
  win.addEventListener('click',x=>{if(x.target.closest('[data-vact="go"]'))win.close()});
 }
+function manageBody(){
+ const u=prefs(),rows=V().eventsV5||[];
+ const shown=Object.entries(labels).map(([key,label])=>'<label class="calendar-manage-check"><input type="checkbox" data-cal-show="'+key+'"'+(u.hiddenKinds.includes(key)?'':' checked')+'> '+esc(label)+'</label>').join('');
+ const hidden=u.hiddenEntries.map((entry,i)=>'<div class="calendar-manage-row"><div><b>'+esc(entry.name)+'</b><small>'+esc(timeText(entry.at))+'</small></div>'+nav('Restore','data-cal-restore',i)+'</div>').join('');
+ const saved=rows.map(r=>'<div class="calendar-manage-row"><div><b>'+esc(r.name)+'</b><small>'+esc(timeText(r.start))+'</small></div>'+nav(repeating(r)?'Delete series':'Delete event','data-cal-remove',r.id,'danger')+'</div>').join('');
+ return '<p>Hide events here without changing reports, tasks or timers elsewhere.</p><fieldset><legend>Show on Calendar</legend>'+shown+'</fieldset>'+
+  '<details data-cal-hidden-list '+(hidden?'open':'')+'><summary>Hidden entries ('+u.hiddenEntries.length+')</summary>'+(hidden||'<p>No hidden entries.</p>')+'</details>'+
+  '<details data-cal-saved-list><summary>Saved personal events ('+rows.length+')</summary>'+(saved||'<p>No saved personal events.</p>')+'</details>';
+}
+function manage(trigger){
+ const d=dialog(trigger,'Manage Calendar','<div data-cal-manage>'+manageBody()+'</div>'),owner=V();
+ d.addEventListener('change',e=>{
+  const key=e.target.dataset.calShow;if(V()!==owner||!Object.hasOwn(labels,key))return;
+  const u=prefs();u.hiddenKinds=u.hiddenKinds.filter(x=>x!==key);if(!e.target.checked)u.hiddenKinds.push(key);
+  save();rerender();
+ });
+}
+function refreshManage(){
+ const area=modal?.querySelector('[data-cal-manage]');
+ if(!area)return false;
+ const opened=area.querySelector('[data-cal-saved-list]')?.open;
+ area.innerHTML=manageBody();
+ const list=area.querySelector('[data-cal-saved-list]');list.open=opened===true;
+ (opened?list.querySelector('summary'):area.querySelector('[data-cal-hidden-list] summary'))?.focus({preventScroll:true});
+ return true;
+}
+function focusManage(){document.querySelector('[data-cal-tool="manage"]')?.focus({preventScroll:true});}
 function archive(trigger){
  dialog(trigger,'Seasonal dates','<p>These are the dated events in the reference archive. No new dates are assumed for Halloween, Lunar New Year or the Holiday Special.</p><div class="calendar-season-picks">'+
   history.map(e=>nav(e.name,'data-cal-archive',e.start)).join('')+'</div>');
@@ -194,20 +239,39 @@ document.addEventListener('scroll',e=>{
 },true);
 document.addEventListener('click',e=>{
  if(sub!=='Calendar')return;
- const b=e.target.closest('button[data-cal-event],button[data-cal-mode],button[data-cal-shift],button[data-cal-tool],button[data-cal-day],button[data-cal-archive],button[data-cal-close],button[data-cal-remove]');
+ const b=e.target.closest('button[data-cal-event],button[data-cal-mode],button[data-cal-shift],button[data-cal-tool],button[data-cal-day],button[data-cal-archive],button[data-cal-close],button[data-cal-remove],button[data-cal-hide],button[data-cal-restore]');
  if(!b)return;
- const u=prefs(),x=b.dataset;
+ const u=prefs(),x=b.dataset,host=b.closest('dialog');
+ if(host&&dialogOwner.get(host)!==V())return;
  if(x.calClose!==undefined){modal?.close();return;}
  if(x.calArchive){modal?.close();selectDate(x.calArchive,'month');return;}
  if(x.calMode){selectDate(u.day,x.calMode);document.querySelector('[data-cal-mode="'+x.calMode+'"]')?.focus({preventScroll:true});return;}
  if(x.calShift){const day=C.shift(u.day,u.mode,Number(x.calShift));selectDate(day);document.querySelector('[data-cal-shift="'+x.calShift+'"]')?.focus({preventScroll:true});return;}
  if(x.calDay){selectDate(x.calDay,'day');document.querySelector('[data-cal-mode="day"]')?.focus({preventScroll:true});return;}
  if(x.calEvent!==undefined){const entry=cache.get(V())?.rows[Number(x.calEvent)];if(entry)detail(b,entry);return;}
- if(x.calRemove){
-  const rows=V().eventsV5||[],i=rows.findIndex(z=>z.id===x.calRemove);
-  if(i>=0&&confirm('Remove this saved calendar event and any repeats?')){rows.splice(i,1);modal?.close();save();rerender();}
+ if(x.calHide!==undefined){
+  const entry=detailEntry.get(host);
+  if(!entry)return;
+  if(u.hiddenEntries.length>=500){alert('Restore an entry before hiding another.');return;}
+  u.hiddenEntries.push({keys:visibilityKeys(entry),name:eventName(entry),at:entry.at,manual:entry.manual});
+  modal?.close();save();rerender();focusManage();return;
+ }
+ if(x.calRestore!==undefined){
+  const i=Number(x.calRestore);
+  if(Number.isInteger(i)&&i>=0&&i<u.hiddenEntries.length){u.hiddenEntries.splice(i,1);save();rerender();refreshManage();}
   return;
  }
+ if(x.calRemove){
+  const rows=V().eventsV5||[],i=rows.findIndex(z=>z.id===x.calRemove);
+  if(i>=0&&confirm(repeating(rows[i])?'Delete this event and all its repeats?':'Delete this event?')){
+   const [deleted]=rows.splice(i,1);
+   u.hiddenEntries=u.hiddenEntries.filter(entry=>entry.manual!==deleted.id);
+   save();rerender();
+   if(!refreshManage()){modal?.close();focusManage();}
+  }
+  return;
+ }
+ if(x.calTool==='manage'){manage(b);return;}
  if(x.calTool==='today'){cache.delete(V());selectDate(nowDay());return;}
  if(x.calTool==='archive'){archive(b);return;}
  if(x.calTool==='add'){add(b);return;}
@@ -234,7 +298,8 @@ const style=document.createElement('style');style.textContent=`
 .calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
 @media(max-width:390px){.calendar-navigation{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;grid-template-areas:"prev title next" "actions actions actions"}.calendar-navigation>[data-cal-shift="-1"]{grid-area:prev}.calendar-navigation>strong{grid-area:title;text-align:center}.calendar-navigation>[data-cal-shift="1"]{grid-area:next}.calendar-date-actions{grid-area:actions}}
 .calendar-date-actions{display:flex;gap:4px;align-items:center}
-.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-timeline-dialog [hidden]{display:none!important}
+.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-manage-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.calendar-timeline-dialog [data-cal-manage] fieldset{min-inline-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}.calendar-timeline-dialog .calendar-manage-check{display:flex;align-items:center;gap:5px}.calendar-timeline-dialog .calendar-manage-check input{width:auto}.calendar-manage-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}.calendar-manage-row div{min-width:0;overflow-wrap:anywhere}.calendar-manage-row small{display:block;color:var(--muted)}
+.calendar-timeline-dialog [hidden]{display:none!important}
 .calendar-timeline-dialog input,.calendar-timeline-dialog select{box-sizing:border-box;max-width:100%;margin:0}
 .calendar-start input{display:block;min-height:42px}.calendar-start input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 .calendar-category{margin:0;padding:0;border:0;background:transparent}
