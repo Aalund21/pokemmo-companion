@@ -1,0 +1,213 @@
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index ef110db..0e5a4b7 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -6,4 +6,16 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+  const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
+  const now=Date.parse('2026-12-08T17:00:00Z');
++ async function fits(locator,label){
++  a.equal(await locator.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true,label);
++ }
++ async function fitsForm(dialog){
++  await fits(dialog,'Dialog must not scroll sideways');
++  a.deepEqual(await dialog.evaluate(el=>{
++   const r=el.getBoundingClientRect(),s=getComputedStyle(el),left=r.left+parseFloat(s.paddingLeft),right=r.right-parseFloat(s.paddingRight);
++   return [...el.querySelectorAll('header,form,input,select,summary,button')].filter(x=>x.getClientRects().length).filter(x=>{
++    const b=x.getBoundingClientRect();return b.left<left-1||b.right>right+1;
++   }).map(x=>x.tagName+':'+(x.name||x.textContent.trim()));
++  }),[],'All dialog content must fit between the left and right padding');
++ }
+  async function tapBackdrop(page,dialog,width){
+   const box=await dialog.boundingBox(),x=box.x+box.width/2,y=box.y/2;
+@@ -82,5 +94,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
+   a.equal(await cal.locator('.calendar-tick').count(),8);
+-  if(width<500)a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
++  await fits(scroll,'Daily timeline fits without scrolling');
+   await cal.getByRole('button',{name:/Route prep/}).click();
+   a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
+@@ -91,5 +103,4 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await dialog.innerText(),/11:45:00 PM|11:45 PM/);
+   await dialog.getByRole('button',{name:'Close',exact:true}).click();
+-  await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+   const terminal=cal.locator('.calendar-day-end span');
+   a.match(await terminal.innerText(),/^12\s*AM$/);
+@@ -97,7 +108,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await terminal.evaluate(el=>{
+    const r=el.getBoundingClientRect(),view=el.closest('[data-cal-scroll]').getBoundingClientRect();
+-   const prior=[...el.closest('.calendar-ticks').querySelectorAll('.calendar-tick span')].at(-1).getBoundingClientRect();
++   const prior=[...el.closest('.calendar-ticks').querySelectorAll('.calendar-tick span')].filter(x=>x.getClientRects().length).at(-1).getBoundingClientRect();
+    return r.left>=view.left&&r.right<=view.right&&prior.right<=r.left;
+-  }),true,'The last midnight label is in view at the scroll boundary and does not cover 9 PM');
++  }),true,'The last midnight label fits on screen and does not cover the preceding time');
+   const add=cal.getByRole('button',{name:'+ Add event',exact:true});
+   await add.click();
+@@ -106,5 +117,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   await add.click();
+   const form=dialog.locator('form[data-cal-add]');
+-  a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++  await fitsForm(dialog);
++  await form.locator('[name=start]').focus();
++  await fitsForm(dialog);
+   a.equal(await form.getByRole('link').count(),0);
+   await form.locator('[name=name]').fill('Calendar test appointment');
+@@ -118,4 +131,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await form.locator('[name=count]').isVisible(),false);
+   await form.getByText('Category:',{exact:false}).click();
++  await fitsForm(dialog);
+   await form.getByRole('radio',{name:'Farming',exact:true}).check();
+   a.equal(await form.locator('.calendar-category').evaluate(el=>el.open),false);
+@@ -130,4 +144,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    await repeat.selectOption(unit);
+    await form.getByRole('spinbutton',{name:'Every ('+name+')',exact:true}).waitFor();
++   await fitsForm(dialog);
+   }
+   await form.getByText('Stop after a set number',{exact:true}).click();
+@@ -187,11 +202,9 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await cal.getByRole('button',{name:'Monthly',exact:true}).getAttribute('aria-pressed'),'true');
+   a.equal(await cal.locator('.calendar-tick').count(),30);
+-  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+-  await scroll.evaluate(el=>{el.scrollLeft=550;});
+-  const seasonLabel=cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).locator('.calendar-block-label');
+-  a.equal(await seasonLabel.evaluate(el=>{
+-   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
+-   return b.left>=view.left-1&&b.right<=view.right+1;
+-  }),true,'The name on a long event stays visible while swiping past its first day');
++  await fits(scroll,'Monthly timeline fits without scrolling');
++  const monthlyDays=cal.locator('.calendar-tick button:visible');
++  a.ok(await monthlyDays.count()>=5,'Date anchors must stay visible');
++  a.match(await monthlyDays.first().getAttribute('aria-label'),/November 1$/);
++  a.match(await monthlyDays.last().getAttribute('aria-label'),/November 30$/);
+   await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
+   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
+@@ -204,4 +217,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
+   await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
++  await fitsForm(dialog);
+   await dialog.locator('input[type=date]').fill('2027-01-02');
+   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index 44e85de..1ae55d0 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -2,5 +2,5 @@
+ (function(){
+ 'use strict';
+-const C=V5CalendarTimeline,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
++const C=V5CalendarTimeline,HOUR=3600000,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
+ const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Personal','Event','Raid','Farming','Breeding','Training'],repeatUnits={hour:'Hourly',day:'Daily',week:'Weekly',month:'Monthly'};
+ const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
+@@ -71,14 +71,18 @@ function rangeText(e){
+ }
+ function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
+-const axisOffset=(p,x)=>p.mode==='week'?(100*x/p.width).toFixed(6)+'%':x.toFixed(2)+'px';
++const axisOffset=(p,x)=>(100*x/p.width).toFixed(6)+'%';
+ function weekDay(at){
+  const d=new Date(at),date=C.civil(d),today=date===nowDay();
+  return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(today?' aria-current="date"':'')+'><span>'+esc(fmt(d,{weekday:'short'}))+'</span><b>'+esc(fmt(d,{day:'numeric'}))+'</b></button>';
+ }
++function monthDay(at){
++ const d=new Date(at),date=C.civil(d);
++ return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(date===nowDay()?' aria-current="date"':'')+'>'+d.getDate()+'</button>';
++}
+ function lanes(p,rows){
+  const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
+  return byKind.map(([k,list])=>{
+-  // Fitted week keeps the same time positions with a readable minimum event label.
+-  const layout=C.place(p,list,p.mode==='week'?154:105,p.mode==='week'?0:4);
++  // Size short events proportionally so every view retains a tappable label and fits its container.
++  const layout=C.place(p,list,p.width*.21,p.width*.007);
+   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
+    const {x,width,row,anchor,span}=e.position;
+@@ -94,12 +98,14 @@ function render(){
+  const hidden=new Set(u.hiddenEntries.flatMap(x=>Array.isArray(x?.keys)?x.keys:[])),hiddenKinds=new Set(u.hiddenKinds);
+  const rows=C.collect(p,events(p,hidden).filter(e=>!hiddenKinds.has(e.kind)&&!hidden.has(visibilityKey(e)))).map((e,key)=>({...e,key}));
+- const old=cache.get(owner),frame=state.current+'|'+p.mode+'|'+p.iso;
+  const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
+- const origin=C.position(p,+C.read(u.day)),week=p.mode==='week',offset=week?0:old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
+- cache.set(owner,{frame,scroll:offset,rows});
+- queueMicrotask(()=>{const scroller=document.querySelector('[data-cal-scroll]');if(sub==='Calendar'&&scroller?.dataset.calScroll===frame)scroller.scrollLeft=offset});
+- const daily=p.mode==='day';
++ cache.set(owner,{rows});
++ const daily=p.mode==='day',week=p.mode==='week';
+  const endTick=daily?'<div class="calendar-day-end"><span aria-label="'+esc(tickLabel(p,p.end)+' next day')+'">'+esc(tickLabel(p,p.end))+'</span></div>':'';
+- const ticks=p.ticks.map(t=>'<div class="calendar-tick"'+(daily&&t===p.start?' data-cal-day-start':'')+' style="left:'+axisOffset(p,C.position(p,t))+'">'+(week?weekDay(t):daily?(p.end-t>=7200000?'<span>'+esc(tickLabel(p,t))+'</span>':''):nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
++ const ticks=p.ticks.map((t,i)=>{
++  const start=daily&&i===0;
++  const major=daily?(i%2===0&&p.end-t>=4*HOUR):((i%7===0&&i<p.days-3)||i===p.days-1);
++  const label=week?weekDay(t):daily?(p.end-t>=2*HOUR?'<span>'+esc(tickLabel(p,t))+'</span>':''):monthDay(t);
++  return '<div class="calendar-tick"'+(start?' data-cal-day-start':'')+(major?' data-cal-major':'')+' style="left:'+axisOffset(p,C.position(p,t))+'">'+label+'</div>';
++ }).join('');
+  return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2>Calendar</h2>'+
+   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
+@@ -107,6 +113,6 @@ function render(){
+   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
+   '<span class="calendar-date-actions">'+nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</span></div></div>'+
+-  '<small class="calendar-tip">Local time · '+(week?'tap a date for its day view':daily?'midnight to midnight; swipe left or right to see more':'swipe left or right to see more; tap a date for its day view')+'.</small>'+
+-  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
++  '<small class="calendar-tip">Local time · '+(daily?'midnight to midnight':'tap a date for its day view')+'.</small>'+
++  '<div class="calendar-scroll" data-cal-scroll role="group" aria-label="'+modes[p.mode]+' calendar timeline"><div class="calendar-axis" style="--cal-days:'+p.days+'">'+
+    '<div class="calendar-ticks">'+ticks+endTick+'</div>'+
+    (nowMark!==null?'<span class="calendar-now" style="left:'+axisOffset(p,nowMark)+'" aria-hidden="true"></span>':'')+
+@@ -236,8 +242,4 @@ function selectDate(day,mode){
+  save();rerender();
+ }
+-document.addEventListener('scroll',e=>{
+- if(sub!=='Calendar'||!e.target.matches?.('[data-cal-scroll]'))return;
+- const ctx=cache.get(V());if(ctx?.frame===e.target.dataset.calScroll)ctx.scroll=e.target.scrollLeft;
+-},true);
+ document.addEventListener('click',e=>{
+  if(sub!=='Calendar')return;
+@@ -275,5 +277,5 @@ document.addEventListener('click',e=>{
+  }
+  if(x.calTool==='manage'){manage(b);return;}
+- if(x.calTool==='today'){cache.delete(V());selectDate(nowDay());return;}
++ if(x.calTool==='today'){selectDate(nowDay());return;}
+  if(x.calTool==='archive'){archive(b);return;}
+  if(x.calTool==='add'){add(b);return;}
+@@ -286,26 +288,36 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-timeline{min-width:0;overflow:hidden}.calendar-timeline h2{margin:0}.calendar-toolbar{display:grid;gap:6px}.calendar-tools,.calendar-views,.calendar-navigation{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ .calendar-toolbar button,.calendar-tick button{min-height:34px;padding:3px 7px;font-size:.8rem}.calendar-views button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}.calendar-navigation strong{font-size:.86rem;margin-inline:2px}.calendar-tip{display:block;margin:5px 0;color:var(--muted)}
+-.calendar-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input);scrollbar-color:var(--muted) var(--input)}.calendar-axis{position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
++.calendar-scroll{overflow:clip;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input)}.calendar-axis{width:100%;position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
+ .calendar-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--border);pointer-events:none;min-width:0}.calendar-tick>button,.calendar-tick>span{white-space:nowrap;display:inline-flex;align-items:center;min-height:34px;border:0;border-radius:0;padding:0 4px;color:var(--text);background:transparent;pointer-events:auto;font-size:.74rem}
+ [data-calendar-view="day"] .calendar-tick:not([data-cal-day-start])>span{transform:translateX(-50%)}
+ .calendar-day-end{position:absolute;right:0;top:0;bottom:0;border-right:1px solid var(--border);pointer-events:none}
+ .calendar-day-end span{display:flex;align-items:center;min-height:34px;padding:0 5px;white-space:nowrap;font-size:.74rem;color:var(--muted)}
+-[data-calendar-view="week"] .calendar-scroll{overflow-x:clip}
++[data-calendar-view="month"] .calendar-tick{width:calc(100% / var(--cal-days))}
++[data-calendar-view="month"] .calendar-tick button{display:grid;place-items:center;width:100%;padding:0;font-size:.73rem}
++[data-calendar-view="month"] .calendar-tick button[aria-current="date"]{color:var(--accent);background:var(--panel)}
++@media(max-width:800px){
++ [data-calendar-view="day"] .calendar-tick:not([data-cal-major])>span,[data-calendar-view="month"] .calendar-tick:not([data-cal-major])>button{display:none}
++ [data-calendar-view="month"] .calendar-tick:not([data-cal-major]){border-color:transparent}
++ [data-calendar-view="month"] .calendar-tick[data-cal-major]:not(:last-child) button{width:32px;min-width:32px}
++ [data-calendar-view="month"] .calendar-tick:last-child button{position:absolute;right:0;width:32px;min-width:32px}
++ [data-calendar-view="day"] .calendar-tick>span,.calendar-day-end span{font-size:.69rem}
++}
+ [data-calendar-view="week"] .calendar-tick{width:calc(100% / 7)}
+ [data-calendar-view="week"] .calendar-tick button{display:grid;place-content:center;gap:0;width:100%;min-width:0;padding:2px 0;font-size:clamp(.64rem,2.55vw,.78rem);line-height:1.15;touch-action:manipulation;text-align:center}
+ [data-calendar-view="week"] .calendar-tick button[aria-current="date"]{color:var(--accent);background:var(--panel)}
+-[data-calendar-view="week"] .calendar-block-label{position:static}
+-.calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{position:sticky;left:4px;display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
++.calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
+ .calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
+-.calendar-block-label{position:sticky;left:5px;display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
++.calendar-block-label{display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
+ .calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="sighting"]{--block:#994264}
+ .calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
+-.calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
++.calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;inset:0;margin:auto;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
+ @media(max-width:390px){.calendar-navigation{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;grid-template-areas:"prev title next" "actions actions actions"}.calendar-navigation>[data-cal-shift="-1"]{grid-area:prev}.calendar-navigation>strong{grid-area:title;text-align:center}.calendar-navigation>[data-cal-shift="1"]{grid-area:next}.calendar-date-actions{grid-area:actions}}
+ .calendar-date-actions{display:flex;gap:4px;align-items:center}
+-.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-manage-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.calendar-timeline-dialog [data-cal-manage] fieldset{min-inline-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}.calendar-timeline-dialog .calendar-manage-check{display:flex;align-items:center;gap:5px}.calendar-timeline-dialog .calendar-manage-check input{width:auto}.calendar-manage-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}.calendar-manage-row div{min-width:0;overflow-wrap:anywhere}.calendar-manage-row small{display:block;color:var(--muted)}
++.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form,.calendar-timeline-dialog label{grid-template-columns:minmax(0,1fr)}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-manage-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.calendar-timeline-dialog [data-cal-manage] fieldset{min-inline-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}.calendar-timeline-dialog .calendar-manage-check{display:flex;align-items:center;gap:5px}.calendar-timeline-dialog .calendar-manage-check input{width:auto}.calendar-manage-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}.calendar-manage-row div{min-width:0;overflow-wrap:anywhere}.calendar-manage-row small{display:block;color:var(--muted)}
+ .calendar-timeline-dialog [hidden]{display:none!important}
+-.calendar-timeline-dialog input,.calendar-timeline-dialog select{box-sizing:border-box;max-width:100%;margin:0}
+-.calendar-start input{display:block;min-height:42px}.calendar-start input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
++.calendar-timeline-dialog input,.calendar-timeline-dialog select{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;margin:0}
++.calendar-timeline-dialog input:is([type="date"],[type="datetime-local"]){display:block;min-height:42px;-webkit-appearance:none;appearance:none;overflow:hidden;text-overflow:ellipsis}
++.calendar-timeline-dialog input::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0;overflow:hidden;text-overflow:ellipsis}
++.calendar-timeline-dialog input::-webkit-datetime-edit{max-width:100%;overflow:hidden}
+ .calendar-category{margin:0;padding:0;border:0;background:transparent}
+ .calendar-category summary{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input);cursor:pointer;font-size:.86rem}
