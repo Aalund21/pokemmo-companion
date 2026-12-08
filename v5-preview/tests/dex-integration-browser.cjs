@@ -160,8 +160,9 @@ async function workflow(page,origin){
  assert.equal(await page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true}).count(),0);
  const initialDex=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>go('Adventure','Pokédex'));
- const nameButton=page.locator('[data-dex-reference="25"]');
- await nameButton.waitFor();assert.match(await nameButton.innerText(),/Pikachu/);
+ await page.locator('[data-starter-dex] [name=query]').fill('Pikachu');
+ const nameButton=page.locator('[data-starter-card-open="25"]');
+ await nameButton.waitFor();assert.match(await nameButton.getAttribute('aria-label'),/Pikachu/);
  await nameButton.click();
  await page.locator('#starter-dex-detail').waitFor();
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
@@ -170,9 +171,8 @@ async function workflow(page,origin){
  assert.equal(await page.locator('#starter-dex-detail').getByRole('button',{name:'Set up Pokédex data',exact:true}).getAttribute('data-value'),'Settings|Profile setup');
  assert.equal(await page.locator('#starter-dex-detail [data-value="Settings|Profile setup"]').count(),1);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);
- await page.evaluate(()=>go('Adventure','Pokédex'));
- await page.locator('[data-dex-reference="25"]').focus();
- await page.locator('[data-dex-reference="25"]').press('Enter');
+ await page.locator('[data-dex-popup-close]').click();
+ await nameButton.press('Enter');
  await page.locator('#starter-dex-detail').waitFor();
  assert.match(await page.locator('#starter-dex-detail').innerText(),/Pikachu/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),initialDex);

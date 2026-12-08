@@ -5,7 +5,7 @@ const legacy=sectionNavigation;
 const groups={
  Adventure:[
   ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
-  ['Pokédex','Pokédex',[['Find Pokémon','Reference search'],['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']],true],
+  ['Pokédex','Pokédex',[['Find Pokémon','Pokédex'],['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']],true],
   ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
   ['Hunting','Hunting',[['Hunt journal','Journal'],['Hunting resources','Hunting guides']]],
  ],
@@ -52,18 +52,17 @@ function grouped(m,active){
  const handled=new Set(available.flatMap(([route,,children])=>[route,...children.map(([id])=>id)]));
  if(m==='Adventure')for(const route of Object.keys(moves))handled.add(route);
  const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
- const primary='<div class="vsub-primary" data-task-nav>'+available.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>';
+ const primary='<div class="vsub-primary" data-task-nav>'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
  const dex=current?.[0]==='Pokédex';
- const views=dex?'<div class="vsub-extra" data-dex-task-view>'+ (active==='Pokédex'?navButton(m,'Find Pokémon','Reference',active):navButton(m,'Pokédex','My progress',active))+ (active==='Find Pokémon'?navButton(m,'Find Pokémon','Reference',active):'')+'</div>':'';
  const children=current?.[2].filter(([id])=>pages.includes(id)&&(!dex||id!=='Find Pokémon'))||[];
  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
- const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
+ const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
  const other=pages.filter(r=>!handled.has(r));
  const rest=other.length?'<details class="task-disclosure" '+(other.includes(active)?'open':'')+'><summary>'+esc({Workshop:'Workshop reference',World:'World reference',Settings:'Advanced settings'}[m]||'Additional Adventure views')+'</summary><div class="vsub-extra">'+other.map(r=>navButton(m,r,r,active)).join('')+'</div></details>':'';
  const moved=m==='Adventure'&&moves[active];
  const migrated=moved?'<div class="vsub-extra">'+navButton(moved[0],moved[1],moved[0]+' → '+moved[1],null)+navButton(m,active,active,active)+'</div>':'';
  const wikiLink=m==='Adventure'?'<div class="vsub-extra" data-task-wiki>'+navButton('World','Companion wiki','Wiki: items & moves',null)+'</div>':'';
- return primary+views+subNav+migrated+rest+wikiLink;
+ return primary+subNav+migrated+rest+wikiLink;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-task-hunt-species]');

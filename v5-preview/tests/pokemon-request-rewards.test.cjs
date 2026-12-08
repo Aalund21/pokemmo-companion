@@ -28,6 +28,6 @@ test('request shortcut validates current area and exact requested species',()=>{
 test('national Pokédex handoff clears filters and never edits dex collection',()=>{
  const ui=read('v5-starter-dex-ui.js'),s=ui.indexOf('window.v5OpenRequestedSpecies='),e=ui.indexOf('function breedingPanel',s),window={},calls=[],u={query:'old',region:'Kanto',method:'Surf',generation:'1',evidence:'local',completion:'pending',page:4,selected:1},dex={1:{seen:true}};
  const selected=new Function('window','index','D','prefs','save','go','state','let openSpecies;'+ui.slice(s,e)+';return ()=>openSpecies;')(window,()=>new Map([[585,{id:585,name:'Deerling'}],[586,{id:586,name:'Sawsbuck'}]]),D,()=>u,()=>calls.push('save'),(...x)=>calls.push(x),{current:'Synthetic'});
- a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(selected(),{owner:'Synthetic',id:585});a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',eggGroup:'',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
+ a.equal(window.v5OpenRequestedSpecies('Deerling'),true);a.deepEqual(selected(),{owner:'Synthetic',id:585});a.deepEqual(u,{query:'Deerling',region:'',method:'',generation:'all',evidence:'all',completion:'all',eggGroup:'',typeFirst:'',typeSecond:'',tier:'',page:0,selected:585});a.deepEqual(calls,['save',['Adventure','Find Pokémon']]);
  a.equal(window.v5OpenRequestedSpecies('Deer'),false);a.deepEqual(dex,{1:{seen:true}});
 });

@@ -29,7 +29,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await page.waitForFunction(()=>sub==='Walking & Fly');
    assert.equal(await nav.locator('[data-value="Adventure|Walking & Fly"]').getAttribute('aria-current'),'page');
    await pick('Adventure|Pokédex');
-   await content.locator('[data-dex-reference="25"]').click();
+   await content.locator('[data-starter-dex] [name=query]').fill('Pikachu');
+   await content.locator('[data-starter-card-open="25"]').click();
    await content.getByText('Where to find it',{exact:true}).click();
    await content.getByRole('button',{name:'Where to catch & shiny hunt',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Hunting');
