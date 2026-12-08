@@ -3079,7 +3079,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 2",
@@ -3160,7 +3161,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 3",
@@ -3241,7 +3243,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 4",
@@ -3322,7 +3325,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 5",
@@ -3403,7 +3407,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 6",
@@ -3484,7 +3489,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/wiki/Lance_(Johto)",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
-          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+          "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage.",
+          "listedBattlePoints": 2000
         }
       ],
       "note": "Source lists 66,000 and 2,000 BP for level-100 Champion rematches; current payout unverified. Wiki lists two Full Restores for the first battle; rematch trainer items not established."
