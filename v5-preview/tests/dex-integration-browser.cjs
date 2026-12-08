@@ -18,6 +18,8 @@ async function workflow(page,origin){
  await page.evaluate(()=>go('Dashboard','Timers'));
  await page.locator('[data-vdetails="overview-timer-options"] > summary').click();
  await page.locator('[data-vdetails="overview-local-sightings"] > summary').click();
+ // Native details toggle events are queued; wait for the persisted state before a redraw.
+ await page.waitForFunction(()=>V().ui['detail:overview-timer-options']===true&&V().ui['detail:overview-local-sightings']===true);
  assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
  assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
  assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);

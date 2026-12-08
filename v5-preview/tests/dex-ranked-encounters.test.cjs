@@ -275,3 +275,14 @@ test('Power Plant and Pokémon Tower retain exact season, floor and ordinary hor
  const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81})).multi.rate.season,'Winter');
 });
+
+test('rated encounter samples do not hide earlier unrated community horde leads',()=>{
+ const rows=D.displayEncounterRows({id:621,name:'Druddigon',locations:[]});
+ a.ok(rows.some(r=>r.location_name==='Victory Road'&&r.rarity_day==='10%'));
+ const older=rows.filter(r=>r.location_name==='Dragonspiral Tower');
+ a.equal(older.length,2);a.ok(older.every(r=>r.rarity_day===undefined&&r.is_horde_5x&&D.publicEncounterSources(r).length===2));
+ a.ok(older.every(r=>r.condition_reference.includes('unverified')));
+ const chosen=D.resultEncounterAreas(rows);a.equal(chosen.single.area,'Victory Road');a.equal(chosen.multi.area,'Victory Road');a.equal(chosen.multi.rate.percent,2.5);
+ const imported=[{region_name:'Unova',location_name:'Imported',type:'Grass'}];
+ a.equal(D.displayEncounterRows({id:621,name:'Druddigon',locations:imported}),imported);
+});

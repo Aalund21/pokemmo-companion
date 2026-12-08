@@ -234,7 +234,11 @@ for(const rows of unovaDisplay.values())Object.freeze(rows);
 const publishedSamples=new Set([...Object.values(samples).flat(),...[...unovaDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
- return x.locations?.length?x.locations:samples[x.id]||unovaDisplay.get(norm(x.name))||[];
+ if(x.locations?.length)return x.locations;
+ const known=samples[x.id],hordes=unovaDisplay.get(norm(x.name));
+ // Keep distinct source-backed leads even after another area gains rated samples.
+ // Unrated rows remain unrated; imported locations always take precedence.
+ return known&&hordes?Object.freeze([...known,...hordes]):known||hordes||[];
 }
 // Use exact names to link imports; national numbers are not internal form IDs.
 function resultEvolutionLookup(index,importedById,reference){
