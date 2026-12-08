@@ -207,6 +207,36 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-detail-breeding .dex-side{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:2px 4px}
 .dex-detail-breeding .dex-side-egg{justify-content:flex-end}
 @media(max-width:380px){.dex-art-identity[data-dex-combat] .dex-stats-heading small{display:none}.dex-result-training{font-size:.65rem}}
+
+/* Dashboard timer cards share one compact two-column layout, including phones. */
+.timer-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,112px);gap:6px;margin:7px 0}
+.timer-controls input{grid-column:1/-1}.timer-controls input,.timer-controls select{width:100%;min-width:0;font-size:16px}
+.timer-controls select{font-size:.77rem;padding-inline:4px;margin:0}
+.timer-status-filters{display:flex;align-items:center;gap:4px;min-width:0}
+.timer-status-filters button{min-width:0;white-space:nowrap;font-size:.74rem;padding:3px 6px;min-height:35px}
+.timer-group{min-width:0;border:1px solid var(--border);border-radius:10px;margin:0 0 7px;padding:0;background:var(--bg)}
+.timer-group>summary{list-style:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:5px 7px;font-size:.81rem;color:var(--text)}
+.timer-group>summary::-webkit-details-marker{display:none}.timer-group>summary strong{white-space:nowrap}
+.timer-group>summary small{margin-inline-start:auto;white-space:nowrap;font-size:clamp(.57rem,2.35vw,.72rem);color:var(--muted)}
+.timer-group-icon{color:var(--accent);width:14px;flex:none;text-align:center}.timer-group[data-activity-group="raids"] .timer-group-icon{color:#f4c186}
+.timer-group-arrow{color:var(--muted)}.timer-group[open] .timer-group-arrow{transform:rotate(90deg)}
+.timer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 6px 6px}
+.timer-mini{position:relative;display:grid;align-content:center;gap:2px;min-width:0;min-height:64px;text-align:start;padding:5px 16px 5px 7px;background:var(--panel);border:1px solid var(--border);border-radius:7px}
+.timer-mini :is(strong,small,.timer-mini-status){display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.16}
+.timer-mini strong{font-size:.78rem}.timer-mini small{font-size:.66rem}.timer-mini-status{font-size:.84rem;font-weight:700}
+.timer-mini-status.running,.timer-popup-clock .countdown{color:#9edbfa}.timer-mini-status.ready{color:var(--accent)}.timer-mini-status.neutral{color:var(--muted)}
+[data-theme="light"] .timer-mini-status.running,[data-theme="light"] .timer-popup-clock .countdown{color:#175477}
+.timer-card-arrow{position:absolute;right:5px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.timer-more{margin:0 6px 6px;width:calc(100% - 12px);min-height:34px;padding:4px;font-size:.73rem}
+.timer-group-note,.timer-grid-note{font-size:.71rem;color:var(--muted);margin:5px 7px 7px}
+.timer-group-links{display:flex;flex-wrap:wrap;padding:0 7px 7px;gap:5px}
+#overview-timer-popup{width:min(390px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)}
+#overview-timer-popup::backdrop{background:#050c14bb}
+#overview-timer-popup h3{margin:3px 42px 6px 0;overflow-wrap:anywhere}
+#overview-timer-popup p{font-size:.78rem;margin:6px 0;color:var(--muted)}
+.timer-popup-close{float:right;min-width:44px;min-height:44px;padding:3px}.timer-popup-clock{font-size:1.2rem;font-weight:760;font-variant-numeric:tabular-nums}
+.timer-popup-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.timer-popup-actions button{min-height:44px}
 </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div id="v5OverviewCalendar" hidden></div><div id="v5SettingsHeader" hidden><div class="eyebrow">Unofficial • isolated development preview • V5</div><div class="spread"><h1>MMO Companion</h1><span class="tag" id="saved">Local save</span></div><div class="flex" style="margin-top:12px"><select id="profile" aria-label="Character profile" style="flex:1"></select><button id="newProfile">+ Trainer</button></div></div><div id="vsub" class="vsub" role="navigation" aria-label="Section navigation"></div><section id="content"></section></main><nav id="nav" aria-label="Main navigation"></nav><script src="v5-core.js"></script><script>
 'use strict';
 const regionData={Kanto:{gyms:['Brock — Pewter','Misty — Cerulean','Lt. Surge — Vermilion','Erika — Celadon','Koga — Fuchsia','Sabrina — Saffron','Blaine — Cinnabar','Giovanni — Viridian'],places:'Pallet Town|Viridian City|Pewter City|Cerulean City|Vermilion City|Lavender Town|Celadon City|Fuchsia City|Saffron City|Cinnabar Island|Indigo Plateau|Viridian Forest|Mt. Moon|Rock Tunnel|Pokémon Tower|Safari Zone|Silph Co.|Seafoam Islands|Victory Road|Cerulean Cave'.split('|'),story:['Deliver Oak’s Parcel','Rescue Bill','Complete S.S. Anne events','Rescue Mr. Fuji','Clear Rocket Hideout','Liberate Silph Co.','Open the Pokémon League route','Defeat Elite Four and Champion']},Johto:{gyms:['Falkner — Violet','Bugsy — Azalea','Whitney — Goldenrod','Morty — Ecruteak','Chuck — Cianwood','Jasmine — Olivine','Pryce — Mahogany','Clair — Blackthorn'],places:'New Bark Town|Cherrygrove City|Violet City|Azalea Town|Goldenrod City|Ecruteak City|Olivine City|Cianwood City|Mahogany Town|Blackthorn City|Route 26|Indigo Plateau|Sprout Tower|Union Cave|Slowpoke Well|Ilex Forest|National Park|Burned Tower|Lake of Rage|Ice Path|Dragon’s Den|Victory Road'.split('|'),story:['Visit Mr. Pokémon','Clear Sprout Tower','Resolve Slowpoke Well events','Retrieve medicine for Amphy','Clear Team Rocket HQ','Liberate Goldenrod Radio Tower','Complete Dragon’s Den trial','Defeat Elite Four and Champion']},Hoenn:{gyms:['Roxanne — Rustboro','Brawly — Dewford','Wattson — Mauville','Flannery — Lavaridge','Norman — Petalburg','Winona — Fortree','Tate & Liza — Mossdeep','Juan — Sootopolis'],places:'Littleroot Town|Oldale Town|Petalburg City|Rustboro City|Dewford Town|Slateport City|Mauville City|Verdanturf Town|Fallarbor Town|Lavaridge Town|Fortree City|Lilycove City|Mossdeep City|Sootopolis City|Pacifidlog Town|Ever Grande City|Petalburg Woods|Granite Cave|Meteor Falls|Mt. Chimney|Weather Institute|Mt. Pyre|Seafloor Cavern|Cave of Origin|Sky Pillar|Victory Road'.split('|'),story:['Rescue Devon researcher’s goods','Deliver letter to Steven','Deliver Devon goods in Slateport','Resolve Mt. Chimney events','Save Weather Institute','Clear villain hideouts','Resolve Sootopolis crisis','Defeat Elite Four and Champion']},Sinnoh:{gyms:['Roark — Oreburgh','Gardenia — Eterna','Fantina — Hearthome','Maylene — Veilstone','Crasher Wake — Pastoria','Byron — Canalave','Candice — Snowpoint','Volkner — Sunyshore'],places:'Twinleaf Town|Sandgem Town|Jubilife City|Oreburgh City|Floaroma Town|Eterna City|Hearthome City|Solaceon Town|Veilstone City|Pastoria City|Celestic Town|Canalave City|Snowpoint City|Sunyshore City|Pokémon League|Oreburgh Gate|Valley Windworks|Eterna Forest|Mt. Coronet|Great Marsh|Lake Valor|Lake Verity|Lake Acuity|Galactic HQ|Spear Pillar|Victory Road'.split('|'),story:['Obtain the Pokédex','Resolve Valley Windworks events','Clear Eterna Galactic building','Deliver Old Charm in Celestic Town','Investigate the three lakes','Clear Galactic HQ','Resolve Spear Pillar storyline','Defeat Elite Four and Champion']},Unova:{gyms:['Cilan / Chili / Cress — Striaton','Lenora — Nacrene','Burgh — Castelia','Elesa — Nimbasa','Clay — Driftveil','Skyla — Mistralton','Brycen — Icirrus','Drayden / Iris — Opelucid'],places:'Nuvema Town|Accumula Town|Striaton City|Nacrene City|Castelia City|Nimbasa City|Driftveil City|Mistralton City|Icirrus City|Opelucid City|Pokémon League|Dreamyard|Wellspring Cave|Pinwheel Forest|Desert Resort|Relic Castle|Cold Storage|Chargestone Cave|Celestial Tower|Twist Mountain|Dragonspiral Tower|Victory Road|N’s Castle'.split('|'),story:['Obtain the Pokédex','Resolve Dreamyard events','Recover the stolen museum artifact','Resolve Castelia Team Plasma events','Clear Cold Storage events','Investigate Dragonspiral Tower','Resolve Relic Castle events','Complete initial Pokémon League and N’s Castle storyline','Defeat Champion in rematch']}};
@@ -326,10 +356,7 @@ function upcoming(){
  for(const t of profile.tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});
  return out.sort((a,b)=>a.at-b.at);
 }
-function dashboard(){
- const deadlines=upcoming({includeManual:false,calendar:true}).filter(e=>['Farm','Farm care','Crop maturity inspection','Breeding estimate'].includes(e.kind));
- return todos()+timers()+(deadlines.length?details('Farming & breeding deadlines',deadlines.slice(0,6).map(eventRow).join(''),'overview-crop-egg'):'');
-}
+function dashboard(){return todos()+timers()}
 // Temporary event windows must not be confused with personal completion clocks.
 function worldActivityRows(query=''){
  const now=Date.now(),d=V().drafts.eventHubV5||{},rows=Array.isArray(d.reports)?d.reports:[];
@@ -338,16 +365,125 @@ function worldActivityRows(query=''){
   return '<div class="vrow" data-world-activity="'+kind+'"><div><b>'+esc(kind==='Phenomenon'?'Phenomena':kind==='Swarm'?'Swarms':'Alphas')+'</b><small>'+ (current.length?current.length+' local reported window(s), not live verified':latest?'Last observation: '+esc(latest.label+' · '+latest.region+' · '+latest.area)+' · '+esc(typeof V5Events==='undefined'?'Local observation':V5Events.status(latest,now)):'No current sighting confirmed')+'</small>'+current.slice(0,3).map(r=>'<small>'+esc(r.label+' · '+r.region+' · '+r.area)+' · '+clockMarkup(r.expiresAt)+'</small>').join('')+'</div>'+btn('go','Sightings','World|Sightings')+'</div>';
  }).join('');
 }
-function raidActivityRows(){
- const rows=V().drafts.eventHubV5?.raids||[],reminders=typeof V5Events==='undefined'?[]:V5Events.raidReminders(rows),now=Date.now();
- return '<p><small>Live raid rotation is not connected. Personal reward and recapture timers are separate.</small></p>'+reminders.slice(0,20).map(r=>'<div class="vrow"><span>'+esc(r.name)+'</span>'+(r.at>now?clockMarkup(r.at):pill('Check in game','ready'))+'</div>').join('')+btn('go','Record raid outcome','Dashboard|Reviewed events')+' '+btn('go','Raid reference','World|Raid reference');
+const timerTimeOnly=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});
+const timerDateOnly=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
+function compactTimerTime(t){const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'Today':timerDateOnly.format(d))+' · '+timerTimeOnly.format(d)}
+const timerGroups=[['gyms','Gym rematches','◆'],['elite','Elite Four','♜'],['trainers','Other battles','⚔'],['raids','Raids','✦'],['other','Farming & custom','◈']];
+function timerGroup(a){
+ if(['raid','eventraid'].includes(a.id)||/^raid(?:41)?:/.test(a.id))return 'raids';
+ if(a.id.startsWith('gym:'))return 'gyms';
+ if(a.id.startsWith('e4:'))return 'elite';
+ if(['morimoto','red','hooh','cynthia','pvp'].includes(a.id)||a.id.startsWith('npc:'))return 'trainers';
+ return 'other';
 }
-function activityGroups(selected){
- const groups=[['elite','Elite Four',a=>a.id.startsWith('e4:')],['raids','Raids',a=>['raid','eventraid'].includes(a.id)||a.id.startsWith('raid:')],['gyms','Gym rematches',a=>a.id==='gym'||a.id.startsWith('gym:')],['trainers','Trainer & boss rematches',a=>['trainer','morimoto','red','hooh','cynthia'].includes(a.id)||a.id.startsWith('npc:')],['other','Other activities',()=>true]];
- const pool=selected.filter(a=>!['alpha','swarm','phen'].includes(a.id)),used=new Set();
- return groups.map(([key,title,match])=>{const rows=pool.filter(a=>!used.has(a.id)&&match(a));rows.forEach(a=>used.add(a.id));if(!rows.length)return '';let body=key==='raids'?raidActivityRows():rows.map(actCard).join('');if(key==='raids')body+=details('Existing manual timer records',rows.map(actCard).join(''),'activity-legacy-'+key);if(key==='elite')body+='<p><small>Regional League timers are estimates. Confirm each region’s eligibility in game.</small></p>'+btn('go','Regional progression','Adventure|Regions');return '<section class="card" data-activity-group="'+key+'"><h3>'+title+'</h3>'+body+'</section>'}).join('');
+// One status snapshot for the dashboard; the existing battle/farm/calendar handlers own writes.
+function timerRows(now=Date.now()){
+ const profile=V(),all=activities(),records=profile.activity,used=new Set(),rows=[];
+ const rules=typeof V5Rematch==='undefined'?null:V5Rematch;
+ const flags=rules?.unlockFlags(rules.regionalUnlocks(regionData,p().checks||{},profile.rematchRegions||{}));
+ // Only logged opponents can contribute to a win gate.
+ const eligible=rules?.eligibleOpponentIds(all,flags).filter(id=>Number(records[id]?.last)>0&&Number(records[id]?.last)<=now);
+ for(const a of all){
+  if(['alpha','swarm','phen','legend','trainer','gym','elite'].includes(a.id)||used.has(a.id))continue;used.add(a.id);
+  const s=records[a.id]||{},z=rules?.kind(a.id)&&a.eligible!==false?rules.evaluate(a,records,eligible,flags,now):status(a,s,now),group=timerGroup(a);
+  // Legacy raid records which lack a timer remain in reference, not as fake clocks.
+  if(group==='raids'&&!s.last&&!s.override)continue;
+  const region=a.region||(group==='elite'?a.id.slice(3):group==='raids'&&a.id.startsWith('raid41:')?a.note?.split(' · ')[0]:'')||'';
+  rows.push({key:'activity:'+a.id,name:a.name,region:regions.includes(region)?region:'',group,a,s,z,running:z.cl==='waiting'&&z.next>now,ready:z.cl==='ready'});
+ }
+ if(typeof V5Events!=='undefined'){
+  for(const r of V5Events.raidReminders(profile.drafts.eventHubV5?.raids||[])){
+   rows.push({key:r.id,name:r.boss+' · '+(r.eligibility==='rewardAt'?'Reward':'Recapture'),display:(r.eligibility==='rewardAt'?'Reward':'Recapture')+' · '+r.boss,region:r.region,group:'raids',deadline:r.at,running:r.at>now,ready:r.at<=now,
+    note:(r.eligibility==='rewardAt'?'Reward eligibility':'Recapture eligibility')+' · '+r.area+' · Confirm in game'});
+  }
+ }
+ // Keep these deadlines in the same group as other farm timers, not in a second Dashboard block.
+ for(const e of upcoming({includeManual:false,calendar:true}).filter(e=>['Farm','Farm care','Crop maturity inspection','Breeding estimate'].includes(e.kind)&&Number.isFinite(e.at))){
+  const key='deadline:'+(e.timerId||JSON.stringify([e.name,e.at,e.kind]));if(used.has(key))continue;used.add(key);
+  rows.push({key,name:e.name,region:'',group:'other',deadline:e.at,running:e.at>now,ready:e.at<=now,note:e.timerCategory||e.kind,target:e.kind==='Breeding estimate'?'Workshop|Breeding':'Workshop|Farming'});
+ }
+ return rows;
 }
-function timers(){let u=V().ui,filter=u.timerFilter||'All',q=(u.timerSearch||'').toLowerCase(),all=activities().filter(a=>a.id!=='legend'),now=Date.now(),active=a=>status(a,V().activity[a.id]||{},now).next>now,selected=all.filter(a=>(filter==='All'?!a.region||active(a):filter==='Gyms'?a.id.startsWith('gym:'):filter==='Due'? !a.region&&status(a,V().activity[a.id]||{}).cl==='ready':filter==='Running'?active(a):a.frequency===filter)&&a.name.toLowerCase().includes(q));return details('Timers · '+all.filter(active).length+' running','<p class="muted tiny">Log wins yourself. Reset times are local estimates.</p>'+details('Rematch eligibility',`<div class="spread"><div><div class="stat">${V().wins}</div><small>Eligible wins logged</small></div>${btn('win','+ Eligible trainer win','','primary')}</div><p class="muted tiny">Only count distinct eligible other trainers after a rematch; the app cannot verify which NPCs you defeated. Gym and route markers are not a substitute for per-NPC logs.</p>${L(V4_LINKS.rematch,'Official rematch rules')}`,'overview-eligibility')+`<div class="vfilter"><input type="search" aria-label="Find an activity" id="timerSearch" value="${esc(u.timerSearch||'')}" placeholder="Find an activity"><div class="chips">${['All','Gyms','Due','Running','Daily','Weekly','Monthly','Spawn','Event','On demand'].map(x=>btn('timerFilter',x,x,filter===x?'active':'')).join('')}</div></div>${(filter==='All'||filter==='Spawn')&&worldActivityRows(q)?details('Your recorded sightings',worldActivityRows(q),'overview-local-sightings'):''}${activityGroups(selected)||empty('No matching personal activities.')}`,'overview-timers')}
+function timerCard(row){
+ const {name,region,a,z,running,ready,deadline,note,group}=row,end=deadline||(running?z?.next:0);
+ const label=running?'Cooling down':deadline?(group==='raids'?'Check in game':'Due'):z.locked?'Region locked':z.ready?'Ready':z.label.startsWith('Not logged')?'Not logged':z.label;
+ const secondary=running?compactTimerTime(end):z?.locked?'Elite Four not confirmed':z?.gate>0?z.gate+' other wins required':region||a?.frequency||note||'';
+ return '<button type="button" class="timer-mini" data-timer-open="'+esc(row.key)+'" aria-haspopup="dialog" aria-label="'+esc(name+(region?' · '+region:'')+' · '+label)+'" title="'+esc(name)+'"><strong>'+esc(row.display||name)+'</strong><span class="timer-mini-status '+(running?'running':ready?'ready':'neutral')+'">'+(running?clockMarkup(end):esc(label))+'</span><small title="'+esc(secondary)+'">'+esc(secondary)+'</small><span class="timer-card-arrow" aria-hidden="true">›</span></button>';
+}
+function activityGroups(rows,query){
+ const u=V().ui,filter=u.timerFilter==='Due'?'Ready':['All','Running','Ready'].includes(u.timerFilter)?u.timerFilter:'All',region=regions.includes(u.timerRegion)?u.timerRegion:'';
+ const visible=rows.filter(r=>(!region||r.region===region)&&(filter==='All'||(filter==='Running'?r.running:r.ready))&&(!query||[r.name,r.region,r.a?.location,r.note].filter(Boolean).join(' ').toLowerCase().includes(query)));
+ const rank=r=>r.running?0:r.ready?1:r.z?.locked?3:2;
+ return timerGroups.map(([key,title,icon])=>{
+  const matching=visible.filter(r=>r.group===key).sort((a,b)=>rank(a)-rank(b)||(a.running&&b.running?(a.deadline||a.z?.next)-(b.deadline||b.z?.next):0)||a.name.localeCompare(b.name));
+  if(!matching.length&&(key!=='raids'||query||filter!=='All'||region))return '';
+  const pageSize=Math.min(500,Math.max(4,Number(u.timerLimits?.[key])||4)),running=matching.filter(r=>r.running).length;
+  const open=!!query||(u.timerGroupsOpen?.[key]??(['gyms','elite'].includes(key)));
+  const raidNote=key==='raids'?'<p class="timer-group-note">Live raid rotation is not connected. Personal reward and recapture clocks are separate.</p><div class="timer-group-links">'+btn('go','Record raid outcome','Settings|Reviewed events')+btn('go','Raid reference','World|Raid reference')+'</div>':'';
+  return '<details class="timer-group" data-activity-group="'+key+'" '+(open?'open':'')+'><summary><span class="timer-group-icon" aria-hidden="true">'+icon+'</span><strong>'+title+'</strong><small>'+matching.length+' timers'+(running?' · '+running+' running':'')+'</small><span class="timer-group-arrow" aria-hidden="true">›</span></summary>'+
+   (matching.length?'<div class="timer-grid">'+matching.slice(0,pageSize).map(timerCard).join('')+'</div>':'')+
+   (matching.length>pageSize&&pageSize<500?'<button type="button" class="timer-more" data-timer-more="'+key+'">Show '+Math.min(matching.length,500,pageSize+12)+' of '+matching.length+' ›</button>':'')+raidNote+'</details>';
+ }).join('');
+}
+let openTimer=null;
+function timerDialog(row){
+ const {name,region,a,s,z,running,deadline,note,target,group}=row,title=timerGroups.find(g=>g[0]===group)?.[1]||'Timers',end=deadline||(running?z?.next:0);
+ const actions=a?(z.locked?btn('go','Review regional unlocks','Dashboard|Routes'):btn('done',coolingDown(a,s,Date.now(),z)?'Restart cooldown':'Log completion',a.id,'primary'))+
+  (a.url?L(a.url,'Guide'):'')+(a.id.startsWith('custom:')?remove('customActivity',a.id):''):
+  target?btn('go',group==='other'?'Open '+(target.endsWith('Breeding')?'Breeding':'Farming'):'Review timer',target):btn('go','Review raid records','Settings|Reviewed events');
+ return '<dialog id="overview-timer-popup" aria-labelledby="overview-timer-name"><button type="button" data-timer-close class="timer-popup-close" aria-label="Close timer" autofocus>×</button><small>'+esc(title+(region?' · '+region:''))+'</small><h3 id="overview-timer-name">'+esc(name)+'</h3><div class="timer-popup-clock">'+(running?clockMarkup(end):esc(deadline?(group==='raids'?'Check in game':'Due'):z.label))+'</div>'+
+  (end?'<p>Estimated time: '+esc(timeText(end))+'</p>':'')+(z?.gate?'<p>'+z.gate+' other eligible wins remaining.</p>':'')+
+  (a?.note||note?'<p>'+esc(a?.note||note)+'</p>':'')+(s?.last?'<p>Last logged: '+esc(timeText(s.last))+'</p>':'')+'<div class="timer-popup-actions">'+actions+'</div></dialog>';
+}
+function timers(){
+ const u=V().ui,all=timerRows(),filter=u.timerFilter==='Due'?'Ready':u.timerFilter||'All',q=String(u.timerSearch||'').trim().toLowerCase(),row=openTimer?.owner===state.current&&all.find(r=>r.key===openTimer.key);
+ const eligibility='<p><b>'+V().wins+' eligible wins logged</b> '+btn('win','+ Eligible trainer win','','quiet')+'</p><p class="muted tiny">Only count distinct other eligible trainers after a rematch. The app cannot verify victories or access.</p>'+L(V4_LINKS.rematch,'Official rematch rules');
+ return details('Timers · '+all.filter(r=>r.running).length+' running','<div class="timer-controls"><div class="timer-status-filters" role="group" aria-label="Timer status">'+['All','Running','Ready'].map(x=>'<button type="button" data-timer-filter="'+x+'" aria-pressed="'+(filter===x)+'" class="'+(filter===x?'active':'')+'">'+x+'</button>').join('')+
+  '</div><select data-timer-region aria-label="Timer region"><option value="">All regions</option>'+regions.map(r=>'<option '+(u.timerRegion===r?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
+  '<input type="search" aria-label="Find an activity" id="timerSearch" value="'+esc(u.timerSearch||'')+'" placeholder="Find an activity"></div>'+
+  (activityGroups(all,q)||empty('No matching personal activities.'))+
+  '<p class="timer-grid-note">Cooldowns are estimates. Tap a card for actions.</p>'+
+  details('Timer options',eligibility+btn('go','Open rematch routes','Dashboard|Routes')+details('Your recorded sightings',worldActivityRows(),'overview-local-sightings'),'overview-timer-options')+
+  (row?timerDialog(row):''),'overview-timers');
+}
+function syncTimerDialog(){
+ const dialog=$('overview-timer-popup');
+ if(!dialog||sub!=='Overview'||openTimer?.owner!==state.current){openTimer=null;return}
+ if(dialog.open)return;
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeTimerDialog()});dialog.showModal();
+}
+function closeTimerDialog(){
+ if(!openTimer)return;const {key}=openTimer;openTimer=null;const dialog=$('overview-timer-popup');dialog?.close();dialog?.remove();
+ [...content.querySelectorAll('[data-timer-open]')].find(b=>b.dataset.timerOpen===key)?.focus({preventScroll:true});
+}
+let onTimerBackdrop=false;
+function timerBackdrop(e){const d=$('overview-timer-popup');if(!d||e.target!==d)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom}
+document.addEventListener('pointerdown',e=>{onTimerBackdrop=timerBackdrop(e)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-timer-open],[data-timer-close],[data-timer-filter],[data-timer-more]');
+ if(onTimerBackdrop&&timerBackdrop(e)){onTimerBackdrop=false;closeTimerDialog();return}onTimerBackdrop=false;
+ if(!b||!content.contains(b)||sub!=='Overview')return;
+ if(b.matches('[data-timer-close]'))closeTimerDialog();
+ else if(b.dataset.timerOpen){
+  const row=timerRows().find(r=>r.key===b.dataset.timerOpen),host=b.closest('[data-vdetails="overview-timers"]');if(!row||!host)return;
+  openTimer={owner:state.current,key:row.key};host.insertAdjacentHTML('beforeend',timerDialog(row));syncTimerDialog();
+ }
+ else if(b.dataset.timerFilter){V().ui.timerFilter=b.dataset.timerFilter;rerender();content.querySelector('[data-timer-filter="'+b.dataset.timerFilter+'"]')?.focus({preventScroll:true})}
+ else if(b.dataset.timerMore){
+  const key=b.dataset.timerMore,u=V().ui,group=b.closest('.timer-group'),oldCount=group.querySelectorAll('[data-timer-open]').length;
+  (u.timerLimits??={})[key]=Math.min(500,oldCount+12);(u.timerGroupsOpen??={})[key]=true;rerender();
+  const next=[...content.querySelectorAll('.timer-group')].find(el=>el.dataset.activityGroup===key);
+  next?.querySelectorAll('[data-timer-open]')[oldCount]?.focus({preventScroll:true});
+ }
+});
+document.addEventListener('change',e=>{if(e.target.matches('[data-timer-region]')&&content.contains(e.target)){
+ V().ui.timerRegion=e.target.value;rerender();
+}});
+document.addEventListener('toggle',e=>{
+ const z=e.target;if(!z.matches?.('details.timer-group')||!z.isConnected||String(V().ui.timerSearch||'').trim())return;
+ (V().ui.timerGroupsOpen??={})[z.dataset.activityGroup]=z.open;save();
+},true);
+new MutationObserver(syncTimerDialog).observe(content,{childList:true});
 function eventRow(e){return `<div class="vrow"><div><strong>${esc(e.name)}</strong><small>${esc(e.kind)} · ${esc(timeText(e.at))}${Number.isFinite(e.minutes)?' · '+esc(e.minutes)+' min':''}</small></div>${e.at>Date.now()?clockMarkup(e.at):pill('Due','ready')}</div>`}
 function taskRow(t){return `<div class="vrow"><label class="flex tasklabel"><input type="checkbox" data-vcheck="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.name)}<small>${esc(t.cat)}${t.at?' · '+esc(timeText(t.at)):''}${Number.isFinite(t.minutes)?' · '+esc(t.minutes)+' min':''}</small></span></label>${remove('tasks',t.id)}</div>`}
 function addTask(name,cat,at=0,minutes=null){V().tasks.push({id:uid(),name,cat,at,done:false,...(Number.isFinite(minutes)&&minutes>=1&&minutes<=120?{minutes}:{})})}

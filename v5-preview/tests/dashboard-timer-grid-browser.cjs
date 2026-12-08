@@ -1,0 +1,44 @@
+/* Hosted Dashboard timers, with only synthetic activity and local calendar records. */
+const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const server=createServer(),now=Date.parse('2026-12-08T17:00:00Z'),engine=process.env.V5_TIMER_TEST_ENGINE==='webkit'?webkit:chromium;
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await engine.launch();
+try{for(const width of [320,390,1280]){
+ const page=await b.newPage({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
+ await page.clock.setFixedTime(new Date(now));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());await page.goto(origin);
+ await page.waitForFunction(()=>v5ReadState.status==='ready');
+ await page.evaluate(()=>{
+  V().rematchRegions={Kanto:true};
+  V().drafts.eventHubV5={reports:[],victories:[],raids:V5Events.addRaid([],{boss:'Synthetic raid',area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:24,captureHours:48},Date.now())};
+  V().crops.push({id:'synthetic',name:'Leppa',start:Date.now()-3600000,hours:15,water:[2],watered:[],done:0});
+  go('Dashboard','Timers');
+ });
+ const groups=page.locator('[data-activity-group]'),timer=page.locator('[data-vdetails="overview-timers"]');
+ a.deepEqual(await groups.evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);
+ const raid=timer.locator('[data-activity-group="raids"]'),other=timer.locator('[data-activity-group="other"]'),battles=timer.locator('[data-activity-group="trainers"]');
+ await raid.locator('summary').click();await other.locator('summary').click();
+ a.equal(await raid.locator('[data-timer-open]').count(),2);a.equal(await battles.getByText(/Synthetic raid/).count(),0);
+ a.match(await raid.innerText(),/Reward · Synthetic raid/);a.match(await raid.innerText(),/Recapture · Synthetic raid/);
+ a.match(await other.innerText(),/Water Leppa/);
+ a.equal(await page.getByText('Farming & breeding deadlines',{exact:true}).count(),0);
+ a.ok(await page.evaluate(()=>[...document.querySelectorAll('details.timer-group[open] .timer-grid')].every(g=>{if(g.children.length<2)return true;const [x,y]=[...g.children].slice(0,2).map(el=>el.getBoundingClientRect());return x.top===y.top&&x.right<y.left})&&document.documentElement.scrollWidth<=innerWidth));
+ await raid.getByRole('button',{name:/Synthetic raid · Reward/}).click();
+ const dialog=page.locator('#overview-timer-popup');
+ a.match(await dialog.innerText(),/Reward eligibility · Fixture Den · Confirm in game/);a.equal(await dialog.locator('[data-vact=done]').count(),0);
+ await page.keyboard.press('Escape');a.equal(await dialog.count(),0);
+ const selected=timer.locator('[data-timer-region]');await selected.selectOption('Kanto');
+ const search=timer.getByRole('searchbox',{name:'Find an activity'});
+ await search.fill('Brock');await timer.locator('[data-timer-open="activity:gym:Kanto:0"]').click();
+ page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'Log completion',exact:true}).click();
+ a.equal(await page.evaluate(()=>V().activity['gym:Kanto:0'].last),now);
+ a.equal(await page.evaluate(()=>upcoming().filter(e=>e.timerId==='gym-timer:gym:Kanto:0').length),1);
+ await page.clock.setFixedTime(new Date(now+60000));
+ page.once('dialog',d=>d.dismiss());await dialog.getByRole('button',{name:'Restart cooldown'}).click();
+ a.equal(await page.evaluate(()=>V().activity['gym:Kanto:0'].last),now);
+ await dialog.getByRole('button',{name:'Close timer'}).click();
+ await timer.getByRole('button',{name:'Running',exact:true}).click();
+ a.equal(await timer.locator('[data-timer-open="activity:gym:Kanto:0"] [data-countdown]').count(),1);
+ await timer.locator('[data-timer-open="activity:gym:Kanto:0"]').click();
+ await page.mouse.click(1,1);a.equal(await dialog.count(),0);
+ a.deepEqual(errors,[]);await page.close();console.log('Separate Raids and compact timer grid passed at '+width+'px');
+}}finally{await b.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
