@@ -13,9 +13,10 @@ function areaSearch(index,raw='',region=''){
  }).sort((a,b)=>a.rank-b.rank||natural.compare(a.area.name,b.area.name)||natural.compare(a.area.region,b.area.region)||natural.compare(a.area.id,b.area.id));
 }
 const makeIndex=areas=>areas.map(area=>({area,name:clean(area.name)}));
-function trainerSearch(trainers,raw='',floor=''){
+function trainerSearch(trainers,raw='',floor='',status='all'){
  const words=clean(raw).split(' ').filter(Boolean);
- return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w)));
+ return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w))&&
+ (status==='all'||status==='remaining'&&t.done!==true||status==='done'&&t.done===true));
 }
 function itemSearch(rows,raw='',status='all'){
  const words=clean(raw).split(' ').filter(Boolean);
@@ -70,11 +71,16 @@ function searchScreen(u){
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['exits','Exits & access']];
 let graph, assignCache;
+const trainerStatusOptions=[['all','All trainers'],['remaining','Not completed'],['done','Completed']];
 function trainerResults(r,u){
- const all=r.trainers||[],trainers=trainerSearch(all,u.trainerQuery,u.trainerFloor),g=trainers.filter(gym),others=trainers.filter(t=>!gym(t));
- return '<small role="status">'+trainers.length+' of '+all.length+' listed trainers</small>'+
-  (g.length?'<h3>Gym leaders</h3>'+g.map(t=>row(shortName(t),sectionNote(t),'trainer',t.id,'ab-exact')).join(''):'')+
-  (others.length?'<h3>Trainers</h3>'+others.map(t=>row(t.name,sectionNote(t),'trainer',t.id)).join(''):!g.length?'<p>No trainers match.</p>':'');
+ const checks=V().routeChecksV5||{},all=(r.trainers||[]).map(t=>({...t,done:A.completion(r,'trainers',t,checks).done})),
+  trainers=trainerSearch(all,u.trainerQuery,u.trainerFloor,u.trainerStatus||'all'),g=trainers.filter(gym),others=trainers.filter(t=>!gym(t)),done=all.filter(t=>t.done).length;
+ const entry=t=>'<div class="ab-trainer-entry">'+row(gym(t)?shortName(t):t.name,sectionNote(t),'trainer',t.id,gym(t)?'ab-exact':'')+
+  '<button type="button" class="ab-trainer-progress '+(t.done?'ab-collected':'')+'" data-ab-trainer-progress="'+esc(t.id)+'" aria-label="'+esc((t.done?'Undo completion: ':'Mark completed: ')+t.name)+'">'+(t.done?'✓ Done · Undo':'Mark done')+'</button></div>';
+ return '<small role="status" data-ab-trainer-count>'+trainers.length+' of '+all.length+' listed trainers · '+done+' completed · '+(all.length-done)+' remaining</small>'+
+  (g.length?'<h3>Gym leaders</h3>'+g.map(entry).join(''):'')+
+  (others.length?'<h3>Trainers</h3>'+others.map(entry).join(''):!g.length?'<p>No trainers match.</p>':'')+
+  '<small>Manual area checklist; completion does not start rematch timers or identify the current battle rotation.</small>';
 }
 function itemResults(r,u){
  const checks=V().routeChecksV5||{},all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all');
@@ -127,7 +133,7 @@ function areaRecords(r,kind,u){
  if(!trainers.length)return '<p>No trainers listed for this area.</p>';
  return '<div class="ab-query"><label for="ab-trainer-search">Find trainer</label><input id="ab-trainer-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.trainerQuery||'')+'" placeholder="Name or trainer class">'+
   (floors.length>1?'<label for="ab-trainer-floor">Floor</label><select id="ab-trainer-floor">'+opt('','All floors',u.trainerFloor||'')+floors.map(f=>opt(f,f,u.trainerFloor||'')).join('')+'</select>':'')+
-  '</div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
+  '<label for="ab-trainer-status">Battle checklist</label><select id="ab-trainer-status">'+trainerStatusOptions.map(([v,l])=>opt(v,l,u.trainerStatus||'all')).join('')+'</select></div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
 }
 function areaScreen(u,r){
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
@@ -178,7 +184,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -196,7 +202,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-item-status','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
  const u=pstate(),v=e.target.value;
  if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
   if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(encounterData(r)).includes(v)?v:'';
@@ -205,6 +211,7 @@ document.addEventListener('change',e=>{
   drawEncounters(r,u);
  }
  if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
+ if(id==='ab-trainer-status'){const r=byId.get(u.id);if(!r)return;u.trainerStatus=trainerStatusOptions.some(x=>x[0]===v)?v:'all';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;drawResults();}
  if(id==='ab-stage'){u.stage=v;u.variant=null;u.slot=null;draw('#ab-stage');}
@@ -212,6 +219,14 @@ document.addEventListener('change',e=>{
  save();
 });
 document.addEventListener('click',e=>{
+ const trainerButton=e.target.closest('[data-ab-trainer-progress]');
+ if(trainerButton){
+  const u=pstate(),r=byId.get(u.id),t=r?.trainers.find(x=>x.id===trainerButton.dataset.abTrainerProgress);if(!t||u.view!=='area'||(u.tab||'trainers')!=='trainers')return;
+  const checks=V().routeChecksV5||{},z=A.completion(r,'trainers',t,checks);
+  try{V().routeChecksV5=A.setCompletion(r,'trainers',t.id,checks,!z.done);save();const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);
+   const next=[...document.querySelectorAll('[data-ab-trainer-progress]')].find(b=>b.dataset.abTrainerProgress===t.id);(next||document.getElementById('ab-trainer-status'))?.focus({preventScroll:true});
+  }catch(err){alert(err.message)}return;
+ }
  const itemButton=e.target.closest('[data-ab-item]');
  if(itemButton){
   const u=pstate(),r=byId.get(u.id),i=r?.items.find(x=>x.id===itemButton.dataset.abItem);if(!i||u.view!=='area'||u.tab!=='items')return;
@@ -266,6 +281,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab .ab-trainer-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-trainer-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-trainer-progress{flex:none;max-width:86px;font-size:11px;padding:3px 6px;min-height:44px;margin:5px 0;white-space:normal}
 .ab [data-ab-encounter-row]{padding:4px 8px}.ab [data-ab-encounter-row]>.ab-row{border:0;margin:0;min-height:40px;padding:4px}.ab-encounter-details{font-size:12px;padding:4px}.ab-encounter-details small{margin-top:5px;overflow-wrap:anywhere}
 .ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px}.ab .ab-item-progress button{min-height:36px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
 .ab .ab-stage{display:flex;align-items:center;gap:8px;margin:4px 0}.ab .ab-stage span{flex:none}.ab .ab-stage select{min-height:38px}
