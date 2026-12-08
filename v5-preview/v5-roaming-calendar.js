@@ -8,6 +8,20 @@ const cycle=[
  ['Moltres','Suicune'],
  ['Articuno','Raikou']
 ];
+// Community reports suggest midnight UTC on the first. The exact server hour is not confirmed.
+const estimateSource='https://www.reddit.com/r/pokemmo/comments/1fts5mk/';
+function boundaryEstimate(year,month){
+ if(!Number.isInteger(year)||year<1970||year>9998||!Number.isInteger(month)||month<1||month>12)return null;
+ return Date.UTC(year,month,1);
+}
+function rotationAt(now){
+ const d=new Date(now),year=d.getUTCFullYear(),month=d.getUTCMonth()+1;
+ return {year,month,until:boundaryEstimate(year,month)};
+}
+function remaining(until,now){
+ const s=Math.max(0,Math.ceil((until-now)/1000)),pad=n=>String(n).padStart(2,'0');
+ return Math.floor(s/86400)+'d '+pad(Math.floor(s/3600)%24)+'h '+pad(Math.floor(s/60)%60)+'m '+pad(s%60)+'s';
+}
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function forMonth(year,month){
  if(!Number.isInteger(year)||year<1||year>9999||!Number.isInteger(month)||month<1||month>12)throw new RangeError('Choose a valid calendar month');
@@ -27,13 +41,13 @@ function panel(year,month,L){
  '<p><b>Only one of the three Kanto birds and one of the three Johto beasts are available each month.</b> The other two in each region are out of rotation. You can catch the listed legendary once per character in each region that month.</p>'+
  '<p>Exact rollover time is not verified. This is a reference, not a live sighting, reminder, or record of a catch.</p><p>'+L(guide,'Legendary guide')+' · '+L(faq,'Roaming FAQ')+'</p></div>';
 }
-function dashboard(year,month,icons,openCalendar){
- const v=forMonth(year,month);
+function dashboard(year,month,icons,openCalendar,now=Date.now()){
+ const v=forMonth(year,month),until=boundaryEstimate(year,month);
  return '<div data-dashboard-roamers="'+v.key+'"><p class="dashboard-roamer-context"><small>Expected '+v.label+' rotation</small></p><div class="dashboard-roamer-grid">'+
-  v.rows.map(x=>'<div class="dashboard-roamer" data-roamer-region="'+x.region+'"><span class="dashboard-roamer-icon" aria-hidden="true">'+icons(x.species)+'</span><div><b>'+x.species+' · '+x.region+'</b><small>Expected through <time datetime="'+v.through.iso+'">'+v.through.label+'</time></small></div></div>').join('')+'</div>'+
-  '<div class="dashboard-roamer-footer"><small>One per region this month. Exact rollover time isn’t verified.</small>'+openCalendar+'</div></div>';
+  v.rows.map(x=>'<div class="dashboard-roamer" data-roamer-region="'+x.region+'"><span class="dashboard-roamer-icon" aria-hidden="true">'+icons(x.species)+'</span><div><b>'+x.species+' · '+x.region+'</b><small>Expected through <time datetime="'+v.through.iso+'">'+v.through.label+'</time></small></div>'+(until!==null?'<span class="dashboard-roamer-timer" data-roamer-rollover="'+until+'" title="Estimated: midnight UTC on the first of the month">'+remaining(until,now)+'</span>':'')+'</div>').join('')+'</div>'+
+  '<div class="dashboard-roamer-footer"><small>One per region. Estimated rollover: midnight UTC on the 1st; exact game time unverified.</small>'+openCalendar+'</div></div>';
 }
-return {forMonth,panel,dashboard};
+return {forMonth,panel,dashboard,boundaryEstimate,remaining,rotationAt,estimateSource};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RoamingCalendar;
 if(typeof renderers!=='undefined'&&typeof renderers.Calendar==='function'){
@@ -50,11 +64,28 @@ if(typeof renderers!=='undefined'&&typeof renderers.Calendar==='function'){
 if(typeof renderers!=='undefined'&&typeof renderers.Overview==='function'&&typeof btn==='function'){
  const previousOverview=renderers.Overview;
  renderers.Overview=function(){
-  const now=new Date();
+  const now=Date.now(),rotation=V5RoamingCalendar.rotationAt(now);
   const icon=species=>{
    const id=names.indexOf(species)+1;
    return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
   };
-  return card('Roaming legendaries',V5RoamingCalendar.dashboard(now.getFullYear(),now.getMonth()+1,icon,btn('go','View calendar','Dashboard|Calendar')))+previousOverview.apply(this,arguments);
+  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,btn('go','View calendar','Dashboard|Calendar'),now))+previousOverview.apply(this,arguments);
  };
+}
+
+if(typeof document!=='undefined'&&typeof updateClocks==='function'){
+ const oldUpdate=updateClocks;
+ updateClocks=function(){
+  oldUpdate.apply(this,arguments);
+  const now=Date.now();let crossed=false;
+  for(const el of document.querySelectorAll('[data-roamer-rollover]')){
+   const end=Number(el.dataset.roamerRollover);
+   if(end<=now)crossed=true;
+   el.textContent=V5RoamingCalendar.remaining(end,now);
+  }
+  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))rerender();
+ };
+ const style=document.createElement('style');
+ style.textContent='.dashboard-roamer{grid-template-columns:38px minmax(0,1fr) auto}.dashboard-roamer-timer{margin-inline-start:auto;flex:none;color:var(--accent);font-size:clamp(.63rem,2.45vw,.8rem);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}';
+ document.head.append(style);
 }
