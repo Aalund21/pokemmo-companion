@@ -181,6 +181,29 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.evaluate(el=>document.activeElement===el),true);
    await result.scrollIntoViewIfNeeded();
    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
+   const chips=result.locator('[data-dex-type-label-mode]');
+   await chips.first().waitFor();
+   const labelFit=await result.evaluate(el=>{
+    const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
+    const before=shape(),rows=[...el.querySelectorAll('[data-dex-type-label-mode]')],modes=rows.map(row=>row.dataset.dexTypeLabelMode);
+    const labels=rows.flatMap(row=>{
+     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child'}[row.dataset.dexTypeLabelMode];
+     return [...row.querySelector(name).querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent);
+    });
+    const noClipping=rows.every(row=>{
+     const mode=row.dataset.dexTypeLabelMode;
+     const chosen=row.children[mode==='full'?1:mode==='readable'?2:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
+     return active.bottom<=box.bottom+.5&&chosen.scrollWidth<=chosen.clientWidth+1;
+    });
+    rows.forEach(row=>row.dataset.dexTypeLabelMode='compact');
+    const baseline=shape();
+    rows.forEach((row,i)=>row.dataset.dexTypeLabelMode=modes[i]);
+    return {before,baseline,labels,noClipping};
+   });
+   assert.deepEqual(labelFit.before,labelFit.baseline,'readable badges preserve card size and stat placement');
+   assert.equal(labelFit.noClipping,true);
+   if(width===390||width===1280)assert.ok(labelFit.labels.includes('Fire')&&labelFit.labels.includes('Water'),JSON.stringify(labelFit));
+
    assert.match(await result.locator('[data-dex-result-ratios]').innerText(),/87.5%[\s\S]*12.5%/);
    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
    assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);

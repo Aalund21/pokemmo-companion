@@ -63,6 +63,11 @@ img,svg,canvas{max-inline-size:100%}
 .dex-matchups-mini .dex-match-line{grid-template-columns:3.85em minmax(0,1fr);gap:1px}.dex-matchups-mini .dex-match-unit>strong,.dex-matchups-mini .tag{font-size:.58rem;line-height:1.06;padding:0 2px}
 .dex-matchups-mini .dex-match-units,.dex-matchups-mini .dex-match-unit{gap:1px 2px}
 @media(min-width:720px){.dex-result-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dex-result-stats{max-width:440px}.dex-matchups-mini{font-size:.68rem}.dex-matchups-mini .tag,.dex-matchups-mini .dex-match-unit>strong{font-size:.65rem}}
+.dex-match-labels{position:relative;min-width:0}.dex-match-labels>:is(.dex-match-expanded,.dex-match-readable){position:absolute;inset:0 0 auto;visibility:hidden}
+.dex-match-labels :is(.dex-match-expanded,.dex-match-readable) .tag{border:0;padding-inline:1px;line-height:calc(1.06em + 2px)}
+.dex-match-labels .dex-match-readable,.dex-match-labels .dex-match-readable .dex-match-unit{gap:1px}
+.dex-match-labels:is([data-dex-type-label-mode="full"],[data-dex-type-label-mode="readable"])>.dex-match-units:first-child{opacity:0}
+.dex-match-labels[data-dex-type-label-mode="full"]>.dex-match-expanded,.dex-match-labels[data-dex-type-label-mode="readable"]>.dex-match-readable{visibility:visible}
 .tracker-dex-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 5px;margin-top:6px}.tracker-dex-filters select{width:100%;min-width:0;min-height:36px;padding:3px 4px;font-size:16px}.tracker-dex-filters .vfield{min-width:0;font-size:.72rem;gap:2px}.dexrow .dex-name-link{display:flex;align-items:center;gap:4px}.dex-name-link>span:last-child{min-width:0}.tracker-dex-icon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;overflow:hidden}.tracker-dex-icon img,.tracker-dex-icon canvas{width:24px;height:24px;object-fit:contain}.tracker-dex-icon [data-reference-icon]{margin:0!important;transform:scale(.8)}@media(max-width:350px){.dexrow .dex-name-link{padding-inline:1px}.tracker-dex-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dex-species-type-line,.dex-stats-heading{display:flex;gap:7px 9px;align-items:baseline;flex-wrap:wrap}
 .dex-type-chip{color:#17202a;background:var(--dex-type-color,#d4dbe2);border:1px solid var(--dex-type-color,#d4dbe2);font-weight:700}

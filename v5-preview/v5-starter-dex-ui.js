@@ -147,7 +147,7 @@ function speciesTypeChips(types,compact=false){
  return types.map(value=>String(value).trim().toLowerCase()).filter(Boolean).map(type=>{
   const color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
   const name=type[0].toUpperCase()+type.slice(1);
-  return '<span class="tag dex-type-chip" data-dex-type="'+esc(type)+'"'+(color?' style="--dex-type-color:'+color+'"':'')+(compact?' title="'+esc(name)+'"':'')+'>'+esc(compact?(matchupAbbr[type]||name):name)+'</span>';
+  return '<span class="tag dex-type-chip" data-dex-type="'+esc(type)+'"'+(color?' style="--dex-type-color:'+color+'"':'')+(compact?' title="'+esc(name)+'" aria-label="'+esc(name)+'"':'')+'>'+esc(compact==='readable'?(matchupShortNames[type]||name):compact?(matchupAbbr[type]||name):name)+'</span>';
  }).join('');
 }
 const dexBaseStats=[['HP','hp'],['Attack','attack'],['Defense','defense'],['Sp. Atk','sp_attack'],['Sp. Def','sp_defense'],['Speed','speed']];
@@ -164,17 +164,23 @@ function speciesStatSummary(p,ref){
  (values?'<dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'—')+'</dd></div>').join('')+'</dl>':'<small>Not loaded</small>')+'</section>';
 }
 const matchupAbbr={normal:'Nor',fighting:'Fgt',flying:'Fly',poison:'Psn',ground:'Grd',rock:'Rck',bug:'Bug',ghost:'Gho',steel:'Stl',fire:'Fir',water:'Wat',grass:'Grs',electric:'Ele',psychic:'Psy',ice:'Ice',dragon:'Drg',dark:'Drk'};
+const matchupShortNames={fighting:'Fight',flying:'Fly',ground:'Grnd',electric:'Elec',psychic:'Psych'};
 function speciesMatchups(types,imported,compact=false){
  const normalized=Array.isArray(types)?types.map(t=>String(t).trim().toUpperCase()):[];
  let groups;try{groups=V5DexDetail.defense(normalized)}catch{groups=[]}
  const output=groups.length?[
   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
- ].map(([short,label,mults])=>'<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b><span class="dex-match-units">'+
-  (mults.map(mult=>{const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
+ ].map(([short,label,mults])=>{
+  const content=(abbreviate,visualOnly=false)=>mults.map(mult=>{
+   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
-   const chips=speciesTypeChips(row.types,compact);
-   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'"><strong>'+unit+'</strong>'+chips+'</span>';
-  }).join('')||'<span class="dex-match-none">—</span>')+'</span></span>').join(''):'<span class="dex-match-none">Not available for listed types</span>';
+   return '<span class="dex-match-unit"'+(visualOnly?'':' data-dex-damage-multiplier="'+mult+'"')+'><strong>'+unit+'</strong>'+speciesTypeChips(row.types,abbreviate)+'</span>';
+  }).join('');
+  const base=content(compact),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
+  // The original row remains in flow as the height budget. Reveal full labels only where they fit it.
+  const text=compact&&base?'<span class="dex-match-labels">'+units+'<span class="dex-match-units dex-match-expanded" aria-hidden="true">'+content(false,true)+'</span><span class="dex-match-units dex-match-readable" aria-hidden="true">'+content('readable',true)+'</span></span>':units;
+  return '<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
+ }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=imported?'Imported Pokémon types':'National reference types';
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
 }
@@ -540,5 +546,26 @@ document.addEventListener('scroll',e=>{
  if(e.target.id==='starter-dex-popup'&&openSpecies)openSpecies.scroll=e.target.scrollTop;
 },true);
 new MutationObserver(syncPopup).observe(document.getElementById('content'),{childList:true});
+const matchResults=document.getElementById('content');
+if(typeof ResizeObserver==='function'){
+ const selector='.dex-match-labels',watched=new Set();
+ const fit=new ResizeObserver(entries=>{
+  const rows=new Set(entries.map(e=>e.target.closest(selector)).filter(Boolean));
+  const modes=[...rows].map(row=>{
+   const [,full,readable]=row.children,box=row.getBoundingClientRect();
+   const fits=el=>box.width>0&&el.getBoundingClientRect().height<=box.height+.5&&el.scrollWidth<=el.clientWidth+1;
+   return [row,fits(full)?'full':fits(readable)?'readable':'compact'];
+  });
+  for(const [row,mode] of modes)if(mode!==row.dataset.dexTypeLabelMode)row.dataset.dexTypeLabelMode=mode;
+ });
+ const observe=()=>{
+  for(const row of watched)if(!matchResults.contains(row)){for(const n of [row,...row.children])fit.unobserve(n);watched.delete(row);}
+  for(const row of matchResults.querySelectorAll(selector))if(!watched.has(row)){watched.add(row);for(const n of [row,...row.children])fit.observe(n);}
+ };
+ new MutationObserver(records=>{
+  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))observe();
+ }).observe(matchResults,{childList:true,subtree:true});
+ observe();
+}
 v5ReadPanels.add('Find Pokémon');rerender();
 })();
