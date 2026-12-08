@@ -1,0 +1,5 @@
+Incremental hosted patch on `5143b6c6bd49b36da06fc6fb22132516b72ca37b` (includes #440). Apply with `git apply --check patches/v5-breeding-bright-iv-dots.patch` then `git apply patches/v5-breeding-bright-iv-dots.patch`.
+
+The 31-IV dots use a brighter dedicated dark-mode palette, contrasting light-mode colors and a 4px pill row. Held item colors and white text are unchanged. The ordinary guided breeding picker now reads just Step 1, Step 2, etc. B5/B8/B4 are generated IDs for those plan outputs, not the execution order or in-game Pokémon IDs. Internal dependencies and existing starting-parent references are unchanged.
+
+Verified actual 31-IV mappings, colors and contrast on both themes, tap-only selection, outside dismissal, no-scroll 63-step layout, and chooser wording in Chromium at 320/390/1280px. Synthetic plans only. No private screenshots, game access, merge or deployment.

@@ -1,0 +1,84 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index ff8b316..5a18da2 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -100,7 +100,9 @@ main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
+ .breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
+ .breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+-.breed-chart-board button{position:absolute;display:grid;grid-template-rows:minmax(0,1fr) 3px minmax(3px,.58fr);align-items:center;gap:1px;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),48px);height:min(29px,calc(var(--breed-chart-row) - 2px));min-width:0;min-height:0;padding:0 1px 1px;border:1px solid var(--border);border-radius:4px;background:var(--panel);color:var(--text);font-size:min(clamp(.56rem,2.45vw,.76rem),var(--breed-chart-label));line-height:1;touch-action:manipulation;user-select:none}
++.breed-chart-board button{position:absolute;display:grid;grid-template-rows:minmax(0,1fr) 4px minmax(3px,.58fr);align-items:center;gap:1px;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),48px);height:min(29px,calc(var(--breed-chart-row) - 2px));min-width:0;min-height:0;padding:0 1px 1px;border:1px solid var(--border);border-radius:4px;background:var(--panel);color:var(--text);font-size:min(clamp(.56rem,2.45vw,.76rem),var(--breed-chart-label));line-height:1;touch-action:manipulation;user-select:none}
+ .breed-chart-board button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
+-.breed-chart-iv-pips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:min(.35px,.14em);height:3px;width:100%}.breed-chart-iv-pips i{border-radius:1px;background:var(--breed-chart-ink,var(--border))}
++.breed-chart-iv-pips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5px;height:4px;width:100%}.breed-chart-iv-pips i{border-radius:999px;background:var(--border)}
++.breed-chart-iv-pips i[data-perfect]{background:var(--breed-chart-pip)}
++html[data-theme=light] .breed-chart-iv-pips i[data-perfect]{background:var(--breed-chart-pip-light)}
+ .breed-chart-next-item{display:block;align-content:center;justify-self:center;width:100%;max-width:29px;min-width:0;height:100%;min-height:3px;overflow:hidden;border-radius:2px;background:var(--breed-chart-ink,transparent);color:#fff;font-weight:750;font-size:min(.51rem,.84em);line-height:1;white-space:nowrap}
+ .breed-chart-detail{min-width:0;border-top:1px solid var(--border);padding-top:2px}.breed-chart-stepbar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px}.breed-chart-stepbar h3{font-size:.81rem;margin:0}.breed-chart-stepbar button{min-width:30px;min-height:27px;padding:0 6px;line-height:1}
+@@ -283,5 +285,5 @@ function guidedBreedTemplate(r,f){
+   '<div data-guided-breed-flow><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
+   '<label class="breed-flow-picker"><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><select aria-label="Jump to breeding step" data-guided-breed-select data-v5-native-select>'+
+-   pairs.map((p,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+' · '+esc(p.id)+'</option>').join('')+'</select></label>'+
++   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+'</option>').join('')+'</select></label>'+
+   '<button type="button" data-guided-breed-shift="1" '+(i===pairs.length-1?'disabled':'')+'>Next</button></div>'+
+   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 0fda9c0..a8ba3a9 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -39,4 +39,5 @@ async function assertFits(chart){
+   const last=await picker.locator('option').count(),node=await picker.elementHandle();
+   a.equal(last,31);
++  a.deepEqual(await picker.locator('option').allTextContents(),Array.from({length:31},(_,i)=>'Step '+(i+1)));
+   await picker.selectOption(String(last-1));
+   await flow.getByText('Step 31 / 31',{exact:true}).waitFor();
+@@ -84,7 +85,22 @@ async function assertFits(chart){
+    const node=chart.getByRole('button',{name:step===31?'Step 31, final pairing':'Step '+step,exact:true});
+    await node.click();
+-   const expected=await magnified.locator('[data-breed-offspring] [data-breed-stat]').evaluateAll(xs=>xs.filter(x=>x.querySelector('b').textContent==='31').map(x=>[x.querySelector('small').textContent,getComputedStyle(x).backgroundColor]));
+-   const actual=await node.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>[x.dataset.breedChartIv,getComputedStyle(x).backgroundColor]));
+-   a.deepEqual(actual,expected);
++   const expected=await magnified.locator('[data-breed-offspring] [data-breed-stat]').evaluateAll(xs=>xs.filter(x=>x.querySelector('b').textContent==='31').map(x=>x.querySelector('small').textContent));
++   const pips=node.locator('[data-breed-chart-iv][data-perfect]');
++   a.deepEqual(await pips.evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),expected);
++   for(const theme of ['dark','light']){
++    const result=await pips.evaluateAll((xs,theme)=>{
++     const root=document.documentElement,before=root.dataset.theme;root.dataset.theme=theme;
++     const luminance=c=>c.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
++     const rows=xs.map(x=>{
++      const dot=getComputedStyle(x).backgroundColor,w=x.getBoundingClientRect();
++      const ratio=color=>{const [low,high]=[luminance(dot),luminance(color)].sort((a,b)=>a-b);return (high+.05)/(low+.05)};
++      return {dot,height:w.height,width:w.width,contrast:ratio(getComputedStyle(x.closest('button')).backgroundColor)};
++     });
++     if(before===undefined)delete root.dataset.theme;else root.dataset.theme=before;
++     return rows;
++    },theme);
++    a.ok(result.every(x=>x.height>=4&&x.width>0&&x.contrast>=(theme==='dark'?4.5:3)),JSON.stringify({theme,result}));
++    a.equal(new Set(result.map(x=>x.dot)).size,result.length);
++   }
+    if(step===6){
+     const held=node.locator('[data-breed-chart-held]');
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index 53e9df3..1dcfbf8 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -4,4 +4,6 @@ const V5BreedingChart=(()=>{
+  const labels=['HP','Atk','Def','SpA','SpD','Spe'];
+  const statColors=['#147d52','#aa3939','#a85b22','#7951a0','#947016','#23649c'];
++ // Brighter plot colors keep 31-IV dots distinct without reducing held-chip text contrast.
++ const pipColors=['#39ee98','#ff646f','#ff9a49','#cb94ff','#ffdf50','#59bbff'];
+  function heldSignal(name,stat){
+   if(typeof name!=='string'||!name.trim()||/^(?:none|no item|final result)$/i.test(name.trim()))return null;
+@@ -45,5 +47,5 @@ const V5BreedingChart=(()=>{
+   d.setAttribute('aria-labelledby','breed-chart-heading');
+   d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
+-   '<p>Tap a step. Colored ticks mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
++   '<p>Tap a step. Bright dots mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
+    '<div class="breed-chart-layout"><div class="breed-chart-board" role="group" aria-label="Breeding steps"></div>'+
+    '<section class="breed-chart-detail" aria-label="Selected step"><div class="breed-chart-stepbar">'+
+@@ -91,5 +93,5 @@ const V5BreedingChart=(()=>{
+    for(const [j,label] of labels.entries()){
+     const pip=document.createElement('i');pip.dataset.breedChartIv=label;
+-    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-ink',statColors[j]);}
++    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-pip',pipColors[j]);pip.style.setProperty('--breed-chart-pip-light',statColors[j]);}
+     pips.append(pip);
+    }
