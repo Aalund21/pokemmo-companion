@@ -36,7 +36,7 @@ test('named NPC panel renders gift buttons and validates current-area identity b
 
 test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
  const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
- a.equal(cards.length,27);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),29);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ a.equal(cards.length,32);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),34);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
  const restored=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(restored).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);a.equal(oak.derived,false);a.ok(!R.npcInteractionCards(restored).some(n=>n.derived&&n.name==='Professor Oak'));
  const r={...restored,npcs:[]};a.equal(R.npcInteractionCards(r).find(n=>n.name==='Professor Oak').derived,true);
  a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
@@ -50,7 +50,7 @@ test('alternative field paths remain alternatives rather than no field move list
 });
 
 test('four additional regional lead inventories resolve exact source-linked rewards without duplicate objectives',()=>{
- const before=JSON.stringify(routes),expected={"johto":[39,43,24],"hoenn":[50,55,22],"sinnoh":[45,53,29],"unova":[56,75,28]};
+ const before=JSON.stringify(routes),expected={"johto":[43,47,25],"hoenn":[52,57,22],"sinnoh":[46,54,29],"unova":[60,79,28]};
  for(const [region,counts] of Object.entries(expected)){
   const rr=routes.filter(r=>r.id.startsWith(region+':')),cards=rr.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
   a.equal(cards.length,counts[0]);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),counts[1]);a.equal(rr.filter(r=>R.npcInteractionCards(r).some(n=>n.derived)).length,counts[2]);
@@ -71,4 +71,10 @@ test('additional regional gift links preserve exact source evidence and original
  for(const e of expected){const r=routes.find(x=>x.id===e.area),n=R.npcInteractionCards(r).find(x=>x.id===e.id);a.ok(n?.derived&&n.source,e.id);a.deepEqual(n.linked.map(i=>i.id),e.items);a.equal(n.unresolved.length,0);a.ok(!R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).some(x=>x.id===e.id));}
  const r=routes.find(x=>x.id==='unova:nacrene-city'),checks={[JSON.stringify([r.id,'items','seed'])]:true},before=JSON.stringify(checks),n=R.npcInteractionCards(r,checks).find(x=>x.id.endsWith(':western-house-choice'));
  a.equal(n.linked.find(x=>x.id==='seed').status,'Marked collected');a.equal(n.linked.find(x=>x.id==='water').status,'Alternative already selected');a.equal(n.linked.find(x=>x.id==='charcoal').status,'Alternative already selected');a.equal(JSON.stringify(checks),before);
+});
+
+
+test('second regional gift expansion retains exact item and source identity',()=>{
+ const expected=[{"area":"kanto:celadon-city","id":"interaction-derived:kanto:celadon-city:rooftop-room","items":["eevee"]},{"area":"kanto:celadon-city","id":"interaction-derived:kanto:celadon-city:department-store","items":["counter"]},{"area":"kanto:celadon-city","id":"interaction-derived:kanto:celadon-city:erika-reward","items":["giga-drain"]},{"area":"kanto:fuchsia-city","id":"interaction-derived:kanto:fuchsia-city:gym-reward","items":["toxic"]},{"area":"kanto:saffron-city","id":"interaction-derived:kanto:saffron-city:sabrina-reward","items":["calm-mind"]},{"area":"johto:ecruteak-city","id":"interaction-derived:johto:ecruteak-city:dance-theater-bell","items":["bell"]},{"area":"johto:ecruteak-city","id":"interaction-derived:johto:ecruteak-city:dowsing-house","items":["dowsing"]},{"area":"johto:ecruteak-city","id":"interaction-derived:johto:ecruteak-city:dance-theater-surf","items":["surf"]},{"area":"johto:ecruteak-city","id":"interaction-derived:johto:ecruteak-city:morty-reward","items":["shadow"]},{"area":"hoenn:dewford-town","id":"interaction-derived:hoenn:dewford-town:brawly-reward","items":["bulk-up"]},{"area":"hoenn:lavaridge-town","id":"interaction-derived:hoenn:lavaridge-town:flannery-reward","items":["tm-overheat"]},{"area":"sinnoh:hearthome-city","id":"interaction-derived:sinnoh:hearthome-city:fantina-reward","items":["shadow"]},{"area":"unova:driftveil-city","id":"interaction-derived:unova:driftveil-city:shell-bell-house","items":["shell"]},{"area":"unova:driftveil-city","id":"interaction-derived:unova:driftveil-city:center-upper-floor","items":["repeat"]},{"area":"unova:driftveil-city","id":"interaction-derived:unova:driftveil-city:bianca-fly","items":["fly"]},{"area":"unova:driftveil-city","id":"interaction-derived:unova:driftveil-city:daily-heart-scale","items":["heart-daily"]}];
+ for(const e of expected){const r=routes.find(x=>x.id===e.area),cards=R.npcInteractionCards(r),n=cards.find(x=>x.id===e.id);a.ok(n?.derived&&n.source,e.id);a.deepEqual(n.linked.map(i=>i.id),e.items);a.equal(n.unresolved.length,0);for(const id of e.items){a.equal(cards.filter(c=>c.linked.some(i=>i.id===id)).length,1);const changed={...r,items:r.items.map(i=>i.id===id?{...i,location:'changed location'}:i)};a.ok(!R.npcInteractionCards(changed).some(x=>x.id===e.id));}}
 });
