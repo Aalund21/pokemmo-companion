@@ -39,7 +39,10 @@ function npcSearch(rows,raw=''){
  const words=clean(raw).split(' ').filter(Boolean);
  return rows.filter(n=>words.every(w=>clean([n.name,n.kind,n.location,n.role,...(n.linked||[]).map(i=>i.name)].filter(Boolean).join(' ')).includes(w)));
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch};return;}
+function progressRows(t){
+ return [{kind:'trainers',label:'Trainers',done:t.trainersDone,total:t.trainers},{kind:'items',label:'One-time item objectives',done:t.itemObjectivesDone,total:t.itemObjectives},{kind:'repeatable',label:'Repeatable items marked at least once',done:t.repeatableCollected,total:t.repeatable}];
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -158,9 +161,17 @@ function areaRecords(r,kind,u){
   (floors.length>1?'<label for="ab-trainer-floor">Floor</label><select id="ab-trainer-floor">'+opt('','All floors',u.trainerFloor||'')+floors.map(f=>opt(f,f,u.trainerFloor||'')).join('')+'</select>':'')+
   '<label for="ab-trainer-status">Battle checklist</label><select id="ab-trainer-status">'+trainerStatusOptions.map(([v,l])=>opt(v,l,u.trainerStatus||'all')).join('')+'</select></div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
 }
+function areaProgress(r){
+ const t=A.completionSummary([r],V().routeChecksV5||{});
+ return '<div class="ab-area-progress" aria-label="Listed area checklist progress">'+progressRows(t).filter(x=>x.kind!=='repeatable'||x.total).map(x=>'<div data-ab-progress-kind="'+x.kind+'"><small>'+esc(x.label)+'</small><b class="'+(x.total>0&&x.done===x.total?'ab-collected':'')+'">'+(x.total?x.done+' / '+x.total:'None listed')+'</b>'+(x.total?'<progress aria-label="'+esc(x.label)+'" max="'+x.total+'" value="'+x.done+'"></progress>':'')+'</div>').join('')+'</div>'+
+ (t.choiceConflicts?'<small role="alert">'+t.choiceConflicts+' conflicting alternative reward group(s) — review items.</small>':'')+
+ '<small>Listed checklist only; alternative rewards count once. Not proof of story completion or full area coverage.</small>';
+}
+function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
+  '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
   '<div class="ab-tabs" role="group" aria-label="Area sections">'+tabs.map(([v,label])=>'<button type="button" data-ab-action="tab" data-ab-value="'+v+'" aria-pressed="'+(u.tab===v||!u.tab&&v==='trainers')+'">'+label+'</button>').join('')+'</div>'+
   areaRecords(r,u.tab||'trainers',u)+'<p>'+cmd('advanced','Full area reference','','ab-back')+'</p>';
 }
@@ -247,7 +258,7 @@ document.addEventListener('click',e=>{
  if(trainerButton){
   const u=pstate(),r=byId.get(u.id),t=r?.trainers.find(x=>x.id===trainerButton.dataset.abTrainerProgress);if(!t||u.view!=='area'||(u.tab||'trainers')!=='trainers')return;
   const checks=V().routeChecksV5||{},z=A.completion(r,'trainers',t,checks);
-  try{V().routeChecksV5=A.setCompletion(r,'trainers',t.id,checks,!z.done);save();const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);
+  try{V().routeChecksV5=A.setCompletion(r,'trainers',t.id,checks,!z.done);save();drawAreaProgress(r);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);
    const next=[...document.querySelectorAll('[data-ab-trainer-progress]')].find(b=>b.dataset.abTrainerProgress===t.id);(next||document.getElementById('ab-trainer-status'))?.focus({preventScroll:true});
   }catch(err){alert(err.message)}return;
  }
@@ -255,7 +266,7 @@ document.addEventListener('click',e=>{
  if(itemButton){
   const u=pstate(),r=byId.get(u.id),i=r?.items.find(x=>x.id===itemButton.dataset.abItem);if(!i||u.view!=='area'||u.tab!=='items')return;
   const checks=V().routeChecksV5||{},z=A.completion(r,'items',i,checks);
-  try{V().routeChecksV5=A.setCompletion(r,'items',i.id,checks,!z.done);save();drawItems(r,u);
+  try{V().routeChecksV5=A.setCompletion(r,'items',i.id,checks,!z.done);save();drawAreaProgress(r);drawItems(r,u);
    const next=[...document.querySelectorAll('[data-ab-item]')].find(b=>b.dataset.abItem===i.id);(next||document.getElementById('ab-item-status'))?.focus({preventScroll:true});
   }catch(err){alert(err.message)}return;
  }
@@ -314,6 +325,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab .ab-area-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:6px 0}.ab .ab-area-progress>div{border:1px solid var(--ab-edge);border-radius:8px;padding:5px;display:grid;gap:3px;min-width:0}.ab .ab-area-progress small{font-size:11px}.ab .ab-area-progress b{font-size:13px}.ab .ab-area-progress progress{width:100%;height:6px;accent-color:#4caa80}
 .ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
 .ab .ab-trainer-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-trainer-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-trainer-progress{flex:none;max-width:86px;font-size:11px;padding:3px 6px;min-height:44px;margin:5px 0;white-space:normal}
 .ab [data-ab-encounter-row]{padding:4px 8px}.ab [data-ab-encounter-row]>.ab-row{border:0;margin:0;min-height:40px;padding:4px}.ab-encounter-details{font-size:12px;padding:4px}.ab-encounter-details small{margin-top:5px;overflow-wrap:anywhere}
