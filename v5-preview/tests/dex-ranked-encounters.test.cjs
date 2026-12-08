@@ -73,7 +73,7 @@ test('reviewed Unova horde reference supplies six species without inventing rate
 test('additional Kanto sample cards preserve single and multi windows without filling undocumented pools',()=>{
  const expected=[[25,"Viridian Forest",15,100,3],[43,"Viridian Forest",25,50,3],[44,"Berry Forest",30,null,1],[48,"Berry Forest",15,null,1],[49,"Berry Forest",15,2.5,2],[69,"Berry Forest",5,null,1],[70,"Berry Forest",30,2,2],[96,"Berry Forest",10,null,1],[97,"Berry Forest",15,2.5,2],[102,"Berry Forest",15,1,2],[161,"Route 1",15,33.33,2],[163,"Route 1",35,100,2]];
  for(const [id,area,single,multi,count] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.length,count);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Kanto');a.equal(rows.length,count);
   const result=D.resultEncounterAreas(rows);a.equal(result.single.area,area);a.equal(result.single.rate.percent,single);a.equal(result.multi?.rate?.percent??null,multi);a.equal(result.hasMulti,multi!==null);
   a.ok(rows.every(r=>r.region_name==='Kanto'&&D.publicEncounterSources(r).length===2));
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -98,7 +98,7 @@ test('Hoenn card samples retain region, method, season and individual horde pool
 test('Johto and Sinnoh partial samples retain headbutt and grass methods, seasonal horde windows and unknown rates',()=>{
  const expected=[[21,"Johto","Route 29",15,null,"Autumn","Headbutt",null],[187,"Johto","Route 29",10,100,"Spring","Tall Grass","Spring"],[204,"Johto","Route 29",40,null,"Summer","Headbutt",null],[396,"Sinnoh","Route 201",50,50,"Spring","Tall Grass","Spring"],[399,"Sinnoh","Route 201",75,100,"Winter","Tall Grass","Winter"],[401,"Sinnoh","Route 201",50,50,"Summer","Tall Grass","Summer"]];
  for(const [id,region,area,single,multi,season,method,mSeason] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name===region&&r.location_name===area);const choice=D.resultEncounterAreas(rows);
   a.equal(choice.single.region,region);a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.season,season);a.equal(choice.single.rate.method,method);
   a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);a.equal(choice.multi?.rate?.season??null,mSeason);
   if(multi!==null){a.equal(choice.multi.region,region);a.deepEqual(choice.multi.hordes,[3]);}
@@ -111,7 +111,7 @@ test('Johto and Sinnoh partial samples retain headbutt and grass methods, season
 test('Unova route 2 and 3 samples preserve exact source windows and missing rates',()=>{
  const expected=[[39,"Route 2",10,50,"All year","Tall Grass","Winter","Sweet Scent horde"],[108,"Route 2",5,null,"All year","Tall Grass",null,null],[504,"Route 2",35,100,"Spring","Tall Grass","Spring","Sweet Scent horde"],[506,"Route 2",40,100,"Summer","Tall Grass","Summer","Sweet Scent horde"],[509,"Route 2",40,50,"Autumn","Tall Grass","Autumn","Sweet Scent horde"],[522,"Route 3",25,5,"Spring","Shaking Grass","Spring","Shaking Grass horde"],[406,"Route 3",10,2.5,"Spring","Shaking Grass","Spring","Shaking Grass horde"],[193,"Route 3",15,2.5,"Summer","Shaking Grass","Summer","Shaking Grass horde"],[519,"Route 3",25,2.5,"Autumn","Shaking Grass","Summer","Shaking Grass horde"]];
  for(const [id,area,single,multi,season,method,mSeason,mMethod] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name===area);const choice=D.resultEncounterAreas(rows);
   a.equal(choice.single.region,'Unova');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.season,season);a.equal(choice.single.rate.method,method);
   a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);a.equal(choice.multi?.rate?.season??null,mSeason);a.equal(choice.multi?.rate?.method??null,mMethod);
   if(multi!==null){a.equal(choice.multi.region,'Unova');a.deepEqual(choice.multi.hordes,[3]);}
@@ -473,4 +473,17 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  }
  const psy=rowsFor(54,'Ravaged Path');a.ok(psy.some(r=>r.type==='Surf horde'&&r.is_horde_5x&&r.rarity_night==='3%'&&r.rarity_day==='2.5%'));a.ok(psy.some(r=>r.type==='Sweet Scent horde'&&r.is_horde_3x&&r.rarity_day==='100%'));
  a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:54}).some(r=>r.location_name==='Seafoam Islands'));
+ });
+
+ test('Eterna Forest and Old Chateau numeric windows preserve distinct season, method, time and floor',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ for(const [area,id,count,single,multi] of [["Eterna Forest",43,2,10,2.5],["Eterna Forest",69,2,10,2.5],["Eterna Forest",92,6,15,3],["Eterna Forest",163,2,10,null],["Eterna Forest",198,3,15,null],["Eterna Forest",200,3,15,2.5],["Eterna Forest",265,5,25,2.5],["Eterna Forest",266,4,15,2.5],["Eterna Forest",267,2,10,null],["Eterna Forest",268,4,15,2.5],["Eterna Forest",269,2,10,null],["Eterna Forest",353,1,5,null],["Eterna Forest",399,3,20,null],["Eterna Forest",401,3,10,null],["Eterna Forest",406,3,25,2],["Eterna Forest",427,4,35,2.5],["Old Chateau",92,10,95,5],["Old Chateau",353,5,20,5]]){
+  const rows=rowsFor(id,area),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null){a.deepEqual(choice.multi.hordes,[3]);a.equal(choice.multi.rate.method,area==='Eterna Forest'?'Tall Grass horde':'Inside horde');}
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.ok(rowsFor(198,'Eterna Forest').every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ a.equal(new Set(rowsFor(92,'Old Chateau').map(r=>r.condition_subarea)).size,3);
+ a.ok(rowsFor(92,'Old Chateau').some(r=>r.condition_subarea==='RDC'&&r.season==='All year'&&r.is_horde_3x));
+ a.ok(D.displayEncounterRows({id:92}).some(r=>r.location_name==='Pokémon Tower'));
+ a.ok(D.displayEncounterRows({id:353}).some(r=>r.location_name==='Mt. Pyre'));
  });
