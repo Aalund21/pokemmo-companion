@@ -498,7 +498,7 @@ function sectionNavigation(m,active){
  const main=preferred.filter(s=>pages.includes(s));
  for(const s of pages)if(main.length<3&&!main.includes(s))main.push(s);
  if(pages.includes(active)&&!main.includes(active))main.push(active);
- const rest=pages.filter(s=>!main.includes(s)),button=s=>btn('go',s,m+'|'+s,active===s?'active':'');
+ const rest=pages.filter(s=>!main.includes(s)&&!(m==='Dashboard'&&s==='Reviewed events')),button=s=>btn('go',s,m+'|'+s,active===s?'active':'');
  return '<div class="vsub-primary">'+main.map(button).join('')+'</div>'+(rest.length?'<details class="vsub-more"><summary>More tools ('+rest.length+')</summary><label class="vsub-search-label">Find a tool<input type="search" data-vsub-search placeholder="Type a tool name" autocomplete="off"></label><small data-vsub-search-status role="status"></small><div class="vsub-extra">'+rest.map(button).join('')+'</div></details>':'');
 }
 document.addEventListener('input',e=>{

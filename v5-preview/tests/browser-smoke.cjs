@@ -386,11 +386,13 @@ async function pokemonWorkflow(page){
  assert.equal(await page.evaluate(()=>V().drafts.reviewedLogEventsV5.length),1);
  assert.ok((await page.locator('#v5-log-status').innerText()).includes('No selected log'));
  await page.evaluate(()=>go('Dashboard','Reviewed events'));
+ await page.locator('[data-vdetails="v5review-victory"]:not([open]) > summary').click();
  await page.locator('form[data-event-hub="victory"] [name="id"]').selectOption('gym:Kanto:0');
  await page.locator('form[data-event-hub="victory"] [name="at"]').fill('2020-01-01T12:00');
  await page.locator('form[data-event-hub="victory"] [name="confirmed"]').check();
  await page.locator('form[data-event-hub="victory"] button').click();
  assert.ok(await page.evaluate(()=>V().activity['gym:Kanto:0'].last>0));
+ await page.locator('[data-vdetails="v5review-report"]:not([open]) > summary').click();
  await page.locator('form[data-event-hub="report"] [name="label"]').fill('Synthetic sighting');
  await page.locator('form[data-event-hub="report"] [name="area"]').fill('Synthetic area');
  await page.locator('form[data-event-hub="report"] [name="confirmed"]').check();
@@ -400,10 +402,12 @@ async function pokemonWorkflow(page){
  assert.equal(await page.evaluate(()=>sub),'Reviewed events');
  assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.length),1);
  await page.evaluate(()=>go('Dashboard','Reviewed events'));
+ await page.locator('[data-vdetails="v5review-dex"]:not([open]) > summary').click();
  await page.locator('form[data-personal-event="dex"] [name="species"]').selectOption('1');
  await page.locator('form[data-personal-event="dex"] [name="confirmed"]').check();
  await page.locator('form[data-personal-event="dex"] button').click();
  assert.equal(await page.evaluate(()=>p().dex[1].seen),true);
+ await page.locator('[data-vdetails="v5review-farm"]:not([open]) > summary').click();
  await page.locator('form[data-personal-event="plant"] [name="berry"]').selectOption('Belue');
  await page.locator('form[data-personal-event="plant"] [name="location"]').fill('Synthetic bed 155');
  await page.locator('form[data-personal-event="plant"] [name="plots"]').fill('12');
