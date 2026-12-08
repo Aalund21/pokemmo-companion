@@ -94,13 +94,21 @@ img,svg,canvas{max-inline-size:100%}
 .dashboard-roamer-icon{display:grid;place-items:center;width:38px;height:38px;overflow:hidden}.dashboard-roamer-icon .tracker-dex-icon,.dashboard-roamer-icon img,.dashboard-roamer-icon canvas{width:36px;height:36px;object-fit:contain}
 [data-dashboard-roamers] .dashboard-roamer-context{margin:4px 0}.dashboard-roamer-footer{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}.dashboard-roamer-footer button{min-height:36px}
 main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
-.breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:94dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
-.breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:0;position:static}
-.breed-chart-dialog h2{margin:0;font-size:1rem}.breed-chart-dialog>p{font-size:.76rem;color:var(--muted);margin:2px 0 5px}
-.breed-chart-board{position:relative;border-radius:8px;background:var(--input);overflow:hidden}.breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
-.breed-chart-board button{position:absolute;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),52px);height:25px;min-width:0;min-height:0;padding:0;border-radius:5px;font-size:clamp(.57rem,2.6vw,.78rem);line-height:1;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
-.breed-chart-board button[data-final-pairing]{border-color:var(--accent)}.breed-chart-board button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
-.breed-chart-picker{display:flex;align-items:center;gap:7px;font-size:.78rem;margin:6px 0}.breed-chart-picker select{flex:1;min-width:0}.breed-chart-detail{max-height:42dvh;overflow:auto;border-top:1px solid var(--border);padding-top:4px}.breed-chart-detail>h3{font-size:.84rem;margin:0 0 4px}
+.breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:calc(100dvh - 12px);overflow:clip;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px}
+.breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:6px;background:none;border:0;padding:0;position:static}
+.breed-chart-dialog header button{min-height:34px;padding:3px 9px;font-size:.78rem}.breed-chart-dialog h2{margin:0;font-size:.96rem}.breed-chart-dialog>p{font-size:.69rem;line-height:1.18;color:var(--muted);margin:2px 0 5px}
+.breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
+.breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+.breed-chart-board button{position:absolute;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),48px);height:min(22px,calc(var(--breed-chart-row) - 2px));min-width:0;min-height:0;padding:0;border:1px solid #ffffff40;border-radius:4px;background:var(--breed-chart-layer);color:#fff;font-size:min(clamp(.56rem,2.45vw,.76rem),var(--breed-chart-label));line-height:1;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+.breed-chart-board button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #fff,0 0 0 1px var(--input);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
+.breed-chart-detail{min-width:0;border-top:1px solid var(--border);padding-top:2px}.breed-chart-stepbar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px}.breed-chart-stepbar h3{font-size:.81rem;margin:0}.breed-chart-stepbar button{min-width:30px;min-height:27px;padding:0 6px;line-height:1}
+.breed-chart-stepbar button[aria-disabled="true"]{opacity:.45}.breed-chart-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.breed-chart-tile{min-width:0;border:1px solid var(--border);border-radius:6px;background:var(--input);padding:4px;overflow-wrap:anywhere}
+.breed-chart-id{display:flex;gap:4px;align-items:center;min-width:0}.breed-chart-id>div{min-width:0}.breed-chart-id h4{margin:0;font-size:.72rem;line-height:1.08}.breed-chart-id small{font-size:.63rem;line-height:1.14}.breed-chart-id h4+small{display:block;color:var(--muted)}
+.breed-chart-art{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px dashed var(--border);border-radius:5px;color:var(--muted)}.breed-chart-art svg{width:14px;fill:currentColor;opacity:.8}
+.breed-chart-tile .breed-flow-stats{margin:3px 0;gap:1px}.breed-chart-tile .breed-flow-stats>span{padding:1px 0;line-height:1}.breed-chart-tile .breed-flow-stats>span small,.breed-chart-tile .breed-flow-stats>span b{display:block;white-space:nowrap}.breed-chart-tile .breed-flow-stats>span small{font-size:.53rem}.breed-chart-tile .breed-flow-stats>span b{font-size:.7rem}
+.breed-chart-meta{display:flex;gap:2px 4px;align-items:center;flex-wrap:wrap;font-size:.65rem;line-height:1.14}.breed-chart-meta .breed-flow-held{font-size:inherit}.breed-chart-meta button{min-height:20px;padding:0 2px;font-size:inherit;color:var(--accent);background:transparent;border:0;text-decoration:underline}
+.breed-chart-arrow{text-align:center;color:var(--accent);line-height:.95;font-size:.83rem}.breed-chart-note{margin:3px 0 0;color:var(--muted);font-size:.64rem;line-height:1.17}
+@media(max-height:470px) and (min-width:560px){.breed-chart-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.breed-chart-board{block-size:min(var(--breed-chart-height),calc(100dvh - 70px))}}
 .breed-flow-shell h2{margin:0 0 5px}.breed-flow-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:5px;margin:4px 0 8px}
 .breed-flow-nav button{min-height:42px;padding:4px 6px}.breed-flow-picker{display:grid;gap:2px;min-width:0;font-size:.76rem;color:var(--muted);font-weight:700;text-align:center}.breed-flow-picker select{width:100%;min-width:0;min-height:42px}
 .breed-flow-parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.breed-flow-node{min-width:0;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:6px;overflow-wrap:anywhere}.breed-flow-node h3{font-size:.9rem;margin:0 0 3px}.breed-flow-node h3 small{display:inline;color:var(--muted)}.breed-flow-node small{display:block;line-height:1.2;font-size:.72rem}
@@ -235,16 +243,26 @@ function guidedBreedHeld(item){
 function guidedBreedDesc(n,f){
  return (n.gender==='Female'||n.gender==='Male'?v5GenderIcon(n.gender.toLowerCase())+' ':'')+esc(n.gender==='Any'?'Any gender':n.gender)+(n.nature?' · '+esc(f.nature):'');
 }
-function guidedBreedCard(r,f,i){
+function guidedBreedCard(r,f,i,fit=false){
  const pair=r.pairs[i],by=new Map(r.nodes.map(n=>[n.id,n])),number=new Map(r.pairs.map((n,j)=>[n.id,j]));
+ const next=r.pairs.findIndex(p=>p.parents.includes(pair.id)),slot=next<0?-1:r.pairs[next].parents.indexOf(pair.id);
+ const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
+ if(fit){
+  const tile=n=>({name:esc(n.species),description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n)});
+  const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+step+'">'+label+'</button>';
+  const parents=pair.parents.map((id,j)=>{
+   const n=by.get(id),prior=number.get(id);
+   return {...tile(n),meta:(n.leaf?'<span>Starting parent</span>':jump(prior,'From #'+(prior+1)))+guidedBreedHeld(pair.items[j])};
+  });
+  const meta=next<0?'Keep the final offspring.':jump(next,'To #'+(next+1)+' · Parent '+(slot?'B':'A'))+guidedBreedHeld(r.pairs[next].items[slot]);
+  return V5BreedingChart.preview({parents,offspring:{...tile(pair),meta},note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
+ }
  const parents=pair.parents.map((id,j)=>{
   const n=by.get(id),prior=number.get(id);
   return '<section class="breed-flow-node" data-breed-parent="'+(j?'B':'A')+'"><h3>Parent '+(j?'B':'A')+' <small>'+esc(id)+'</small></h3>'+
    (n.leaf?'<small>Starting parent</small>':'<button class="breed-flow-dependency" type="button" data-guided-breed-step="'+prior+'">Use offspring from Step '+(prior+1)+'</button>')+
    '<small>'+guidedBreedDesc(n,f)+'</small>'+guidedBreedStatGrid(n)+'<small>Hold '+guidedBreedHeld(pair.items[j])+'</small></section>';
  }).join('');
- const next=r.pairs.findIndex(p=>p.parents.includes(pair.id)),slot=next<0?-1:r.pairs[next].parents.indexOf(pair.id);
- const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
  const handoff=next<0?'Keep the final offspring.':'Keep for <button class="breed-flow-dependency" type="button" data-guided-breed-step="'+next+'">Step '+(next+1)+' · Parent '+(slot?'B':'A')+'</button> with '+guidedBreedHeld(r.pairs[next].items[slot])+'.';
  return '<div class="breed-flow-parents">'+parents+'</div><div class="breed-flow-join" aria-hidden="true"><span>↓</span></div>'+
   '<section class="breed-flow-node breed-flow-offspring" data-breed-offspring><h3>Expected offspring <small>'+esc(pair.id)+'</small></h3><small>'+guidedBreedDesc(pair,f)+'</small>'+
@@ -283,7 +301,7 @@ document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-guided-breed-chart]'),root=trigger?.closest('[data-guided-breed-flow]');
  if(!root||sub!=='Breeding')return;
  const f=V().drafts.breed,r=breedEstimate(f);
- V5BreedingChart.open(trigger,{nodes:r.pairs,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i)});
+ V5BreedingChart.open(trigger,{nodes:r.pairs,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i,true)});
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guided-breed-step],[data-guided-breed-shift]'),root=b?.closest('[data-guided-breed-flow]');
