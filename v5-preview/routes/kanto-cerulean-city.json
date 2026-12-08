@@ -608,43 +608,38 @@
               "species": "Kingdra",
               "level": null,
               "moves": [],
-              "ability": null,
-              "heldItem": null
+              "ability": null
             },
             {
               "species": "Seaking",
               "level": null,
               "moves": [],
-              "ability": null,
-              "heldItem": null
+              "ability": null
             },
             {
               "species": "Dragonite",
               "level": null,
               "moves": [],
-              "ability": null,
-              "heldItem": null
+              "ability": null
             },
             {
               "species": "Blastoise",
               "level": null,
               "moves": [],
-              "ability": null,
-              "heldItem": null
+              "ability": null
             },
             {
               "species": "Starmie",
               "level": null,
               "moves": [],
-              "ability": null,
-              "heldItem": null
+              "ability": null
             }
           ],
           "listedReward": null,
           "source": "https://forums.pokemmo.com/index.php?/topic/194839-gym-leader-team-query-form/",
           "format": "doubles",
           "scaling": "Party-level dependent; exact formula and current payout unverified",
-          "rotation": "Composition corroborated by the December 2025 community guide; only Politoed's detail row was accessible in Cerulean Gym wiki. Other five slots' moves, items, abilities, level ranges and payout remain unknown. No current rotation assumed."
+          "rotation": "Composition corroborated by the December 2025 community guide; only Politoed's detail row was accessible in Cerulean Gym wiki. Other five slots' moves, items, abilities, level ranges and payout remain unknown. No current rotation assumed. A 2017 community observation matches the six species; historical details remain separate in reference/misty-team-five-evidence.md, not current roster facts."
         }
       ]
     }
