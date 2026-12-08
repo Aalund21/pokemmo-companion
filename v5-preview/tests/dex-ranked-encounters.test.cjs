@@ -81,3 +81,16 @@ test('additional Kanto sample cards preserve single and multi windows without fi
  const sentret=D.resultEncounterAreas(D.displayEncounterRows({id:161}));a.deepEqual(sentret.multi.hordes,[3]);a.equal(sentret.multi.rate.season,'Spring');a.equal(sentret.multi.rate.time,'morning');
  const hypno=D.resultEncounterAreas(D.displayEncounterRows({id:97}));a.deepEqual(hypno.multi.hordes,[5]);a.equal(hypno.multi.rate.time,'night');
 });
+
+test('Hoenn card samples retain region, method, season and individual horde pool',()=>{
+ const expected=[[261,"Route 101",50,100,"Autumn","Autumn",3,"Grass","Sweet Scent horde"],[263,"Route 101",45,100,"Winter","Winter",3,"Grass","Sweet Scent horde"],[265,"Route 101",50,100,"Summer","Spring",3,"Grass","Sweet Scent horde"],[270,"Route 102",20,50,"Spring","Spring",3,"Grass","Sweet Scent horde"],[273,"Route 102",20,50,"Spring","Spring",3,"Grass","Sweet Scent horde"],[280,"Route 102",5,33.33,"All year","Spring",3,"Grass","Sweet Scent horde"],[283,"Route 102",20,2.5,"Summer","Summer",5,"Surf","Surf horde"],[183,"Route 102",45,5,"Winter","Winter",5,"Surf","Surf horde"],[118,"Route 102",25,5,"Autumn","Autumn",5,"Surf","Surf horde"]];
+ for(const [id,area,single,multi,sSeason,mSeason,horde,sMethod,mMethod] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.length,2);
+  const choice=D.resultEncounterAreas(rows);a.equal(choice.single.region,'Hoenn');a.equal(choice.multi.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.multi.area,area);
+  a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.equal(choice.single.rate.season,sSeason);a.equal(choice.multi.rate.season,mSeason);a.equal(choice.single.rate.method,sMethod);a.equal(choice.multi.rate.method,mMethod);a.deepEqual(choice.multi.hordes,[horde]);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const ralts=D.displayEncounterRows({id:280});a.equal(ralts[1].rarity_night,null);
+ const surskit=D.resultEncounterAreas(D.displayEncounterRows({id:283}));a.equal(surskit.multi.rate.time,'night');
+});

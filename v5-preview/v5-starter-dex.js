@@ -39,9 +39,21 @@ function evolutionNames(evolutions,byId){
 const sampleRoute1=['https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-1','https://mmobreeder.com/locations/kanto-route-1'];
 const sampleBerryForest=['https://pikammo.fr/Pokemmo/en/locations/berry-forest','https://mmobreeder.com/locations/kanto-berry-forest'];
 const summerHordes='https://forums.pokemmo.com/index.php?%2Ftopic%2F200701-the-ultimate-2026-all-hordes-kanto-summer-edition%2F=&comment=2244350&do=findComment';
-const sample=(area,season,min,max,rarity,horde,sources)=>Object.freeze({region_name:'Kanto',location_name:area,season,min_level:min,max_level:max,
- type:horde===3?'Sweet Scent horde':horde===5?'Grass horde':'Grass',is_horde_3x:horde===3,is_horde_5x:horde===5,rarity_morning:rarity[0],rarity_day:rarity[1],rarity_night:rarity[2],referenceSources:Object.freeze(sources)});
+const sample=(area,season,min,max,rarity,horde,sources,region='Kanto',method=horde===3?'Sweet Scent horde':horde===5?'Grass horde':'Grass')=>Object.freeze({region_name:region,location_name:area,season,min_level:min,max_level:max,
+ type:method,is_horde_3x:horde===3,is_horde_5x:horde===5,rarity_morning:rarity[0],rarity_day:rarity[1],rarity_night:rarity[2],referenceSources:Object.freeze(sources)});
+const hoenn101=['https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-101','https://mmobreeder.com/locations/hoenn-route-101'];
+const hoenn102=['https://pikammo.fr/Pokemmo/en/locations/hoenn-route-102','https://mmobreeder.com/locations/hoenn-route-102'];
 const samples=Object.freeze({
+ // Hoenn paired community reference examples reviewed 2026-12-08; selected windows only.
+ 261:Object.freeze([sample('Route 101','Autumn',2,3,["40%","40%","50%"],0,hoenn101,'Hoenn','Grass'),sample('Route 101','Autumn',2,2,["100%","100%","100%"],3,hoenn101,'Hoenn','Sweet Scent horde')]),
+ 263:Object.freeze([sample('Route 101','Winter',2,3,["40%","40%","45%"],0,hoenn101,'Hoenn','Grass'),sample('Route 101','Winter',2,2,["100%","100%","100%"],3,hoenn101,'Hoenn','Sweet Scent horde')]),
+ 265:Object.freeze([sample('Route 101','Summer',2,3,["50%","50%","30%"],0,hoenn101,'Hoenn','Grass'),sample('Route 101','Spring',2,2,["100%","100%","100%"],3,hoenn101,'Hoenn','Sweet Scent horde')]),
+ 270:Object.freeze([sample('Route 102','Spring',3,4,["15%","15%","20%"],0,hoenn102,'Hoenn','Grass'),sample('Route 102','Spring',2,2,["33.33%","33.33%","50%"],3,hoenn102,'Hoenn','Sweet Scent horde')]),
+ 273:Object.freeze([sample('Route 102','Spring',3,4,["20%","20%","15%"],0,hoenn102,'Hoenn','Grass'),sample('Route 102','Spring',2,2,["33.33%","33.33%","50%"],3,hoenn102,'Hoenn','Sweet Scent horde')]),
+ 280:Object.freeze([sample('Route 102','All year',4,4,["5%","5%","5%"],0,hoenn102,'Hoenn','Grass'),sample('Route 102','Spring',2,2,["33.33%","33.33%",null],3,hoenn102,'Hoenn','Sweet Scent horde')]),
+ 283:Object.freeze([sample('Route 102','Summer',27,28,[null,null,"20%"],0,hoenn102,'Hoenn','Surf'),sample('Route 102','Summer',24,26,[null,null,"2.5%"],5,hoenn102,'Hoenn','Surf horde')]),
+ 183:Object.freeze([sample('Route 102','Winter',27,28,["45%","45%","30%"],0,hoenn102,'Hoenn','Surf'),sample('Route 102','Winter',24,26,["5%","5%","5%"],5,hoenn102,'Hoenn','Surf horde')]),
+ 118:Object.freeze([sample('Route 102','Autumn',27,28,["25%","25%","25%"],0,hoenn102,'Hoenn','Surf'),sample('Route 102','Autumn',24,26,["5%","5%","5%"],5,hoenn102,'Hoenn','Surf horde')]),
  16:Object.freeze([sample('Route 1','Summer',2,5,['40%','50%','10%'],0,sampleRoute1),sample('Route 1','Autumn',2,3,['100%','100%',null],3,sampleRoute1)]),
  17:Object.freeze([sample('Berry Forest','Autumn',43,45,['35%','40%',null],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,['5%','5%',null],5,sampleBerryForest)]),
  19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])]),
