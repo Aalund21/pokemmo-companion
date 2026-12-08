@@ -262,3 +262,16 @@ test('Rock Tunnel preserves exact floor, conditional rates and Rock Smash method
  const rh=D.resultEncounterAreas(D.displayEncounterRows({id:111}));a.equal(rh.multi.rate.season,'Winter');a.equal(rh.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'1F');
  const graveler=D.resultEncounterAreas(D.displayEncounterRows({id:75}));a.equal(graveler.single.rate.method,'Rock Smash');
 });
+
+test('Power Plant and Pokémon Tower retain exact season, floor and ordinary horde windows',()=>{
+ for(const [id,area,single,multi,count] of [[81,"Power Plant",15,2,2],[82,"Power Plant",5,null,1],[100,"Power Plant",15,2,3],[101,"Power Plant",5,null,1],[109,"Power Plant",10,2,3],[110,"Power Plant",5,null,1],[125,"Power Plant",5,1,2],[92,"Pokémon Tower",75,5,8],[93,"Pokémon Tower",15,2,5],[42,"Pokémon Tower",10,1,4]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[area==='Power Plant'?5:3]);
+  if(area==='Pokémon Tower')a.ok(rows.every(r=>['3F','4F','5F','6F','7F'].includes(r.condition_subarea)));
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const haunter=D.resultEncounterAreas(D.displayEncounterRows({id:93}));a.equal(haunter.single.rate.season,'Autumn');a.equal(haunter.single.record.conditions.find(x=>x.key==='condition_subarea').value,'7F');
+ const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81})).multi.rate.season,'Winter');
+});
