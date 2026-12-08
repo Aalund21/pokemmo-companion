@@ -1523,3 +1523,38 @@ test('Moor of Icirrus and Abundant Shrine preserve season-specific numeric encou
  a.ok(rows.some(([id,r])=>id===437&&r.location_name==='Abundant Shrine'&&r.type==='Shaking Grass horde'&&r.min_level===50&&r.max_level===52));
  a.ok(rows.some(([id,r])=>id===37&&r.location_name==='Abundant Shrine'&&r.type==='Shaking Grass'&&r.rarity_day===null&&r.rarity_night==='20%'));
 });
+
+test('Cave floor batches preserve distinct verified pools, not duplicate room rows',()=>{
+ const manifest=[
+ ["Challenger's Cave","1F",{"Cave":15,"Cave horde":6,"Rock Smash":2}],
+ ["Challenger's Cave","B1F",{"Cave":15,"Cave horde":5,"Rock Smash":2}],
+ ["Challenger's Cave","B2F",{"Cave":15,"Cave horde":6,"Surf":1,"Surf horde":1,"Super Rod":6,"Rock Smash":2}],
+ ["Twist Mountain","Cold Room",{"Cave":19,"Cave horde":7,"Rock Smash":1}],
+ ["Twist Mountain","Outside",{"Rock Smash":1}],
+ ["Twist Mountain","Tunnel",{"Rock Smash":1}],
+ ["Relic Castle","1F",{"Cave":10,"Rock Smash":1}],
+ ["Relic Castle","B1F",{"Rock Smash":1}]
+ ];
+ const areas=new Set(manifest.map(m=>m[0]));
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&areas.has(r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ a.equal(rows.length,117);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,117);
+ for(const [area,floor,methods] of manifest){
+  const group=rows.filter(([,r])=>r.location_name===area&&r.condition_subarea===floor);
+  a.equal(group.length,Object.values(methods).reduce((n,x)=>n+x,0));
+  for(const [method,count] of Object.entries(methods)){
+   const pool=group.filter(([,r])=>r.type===method);
+   a.equal(pool.length,count);
+   a.ok(pool.every(([,r])=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===method.endsWith('horde')));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=pool.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,method==='Rock Smash'||method==='Super Rod'?100:method.endsWith('horde')?5:95,area+' '+floor+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===550&&r.location_name==="Challenger's Cave"&&r.condition_subarea==='B2F'&&r.type==='Surf horde'&&r.min_level===51));
+ a.ok(rows.some(([id,r])=>id===615&&r.location_name==='Twist Mountain'&&r.condition_subarea==='Cold Room'&&r.type==='Cave horde'&&r.rarity_day==='2%'));
+ a.ok(rows.some(([id,r])=>id===562&&r.location_name==='Relic Castle'&&r.condition_subarea==='1F'&&r.season==='Winter'&&r.rarity_night==='80%'));
+ a.ok(!rows.some(([,r])=>r.location_name==='Relic Castle'&&r.type==='Cave horde'));
+});
