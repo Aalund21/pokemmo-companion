@@ -1,0 +1,208 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 3e1f716..c4b05b2 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -54,2 +54,9 @@ jobs:
+ 
++      - name: Verify reviewed contextual report GitHub handoff
++        if: hashFiles('v5-preview/tests/context-report-github-browser.cjs') != ''
++        working-directory: v5-preview
++        env:
++          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
++        run: node tests/context-report-github-browser.cjs
++
+       - name: Run local browser smoke tests
+diff --git a/V5-REPORT-TRIAGE.md b/V5-REPORT-TRIAGE.md
+index c62d245..144dea8 100644
+--- a/V5-REPORT-TRIAGE.md
++++ b/V5-REPORT-TRIAGE.md
+@@ -4,2 +4,8 @@ Status: tested policy prototype on PR #31; no public endpoint, automated GitHub
+ 
++## Manual GitHub handoff for beta reviewers
++
++The contextual report can be saved locally as before or opened in a separate “Prepare GitHub issue” dialog. Existing reports can also be prepared individually from Settings → Problem reports. The reviewer writes a new public-safe title and summary alongside an exact preview; the local notes are not copied. Only that reviewed text plus the app-generated build, page, target, stable feature, position and category are carried to GitHub. Edits invalidate the previous privacy confirmation. No report ID, player name, timestamp, screenshot, video, imported file, chat log, or local profile is sent by this handoff.
++
++Opening the [prefilled GitHub draft](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query) is an explicit navigation to the project’s issue form, not issue creation. The GitHub account must have access to file an issue; only the user's separate GitHub submission creates it. Long reports get a manual title/body copy route. No server credentials or intake service are used, and the local app does not claim anything was sent. This handoff is not a substitute for the authenticated private intake and moderation flow below.
++
+ ## Workflow
+diff --git a/v5-preview/tests/context-feedback.test.cjs b/v5-preview/tests/context-feedback.test.cjs
+index 79d02f8..de9c893 100644
+--- a/v5-preview/tests/context-feedback.test.cjs
++++ b/v5-preview/tests/context-feedback.test.cjs
+@@ -40 +40,22 @@ test('stable feature identifiers are fixed and cannot contain private values',()
+ });
++
++test('GitHub draft includes only the newly reviewed summary and approved structural context',()=>{
++ const row={id:'private-id',at:555,build:'0.316',component:'secret local label',category:'Layout or controls',
++  target:{module:'Workshop',page:'Breeding',kind:'control',path:[3,1,0,0,4,1]},
++  description:'private original description',files:['private-example.png'],player:'private player'};
++ const draft=A.githubDraft(row,{title:'List egg moves',summary:'The list is missing.\n![hidden](https://example.invalid/image) @dev'});
++ const url=new URL(draft.url);
++ assert.equal(url.origin,'https://github.com');
++ assert.equal(url.pathname,'/Aalund21/pokemmo-companion/issues/new');
++ assert.deepEqual([...url.searchParams.keys()],['title','body']);
++ assert.equal(url.searchParams.get('body'),draft.body);
++ assert.match(draft.body,/Build: 0\.316/);
++ assert.match(draft.body,/Workshop → Breeding/);
++ assert.match(draft.body,/3 \/ 1 \/ 0 \/ 0 \/ 4 \/ 1/);
++ for(const key of ['private-id','555','secret local label','private original description','private-example','private player','@dev','![hidden]'])assert.ok(!draft.body.includes(key),key);
++ assert.throws(()=>A.githubDraft(row,{title:' ',summary:'text'}),/Enter a title/);
++ assert.throws(()=>A.githubDraft(row,{title:'Report',summary:'a'.repeat(1201)}),/Enter a title/);
++ const large=A.githubDraft(row,{title:'Report',summary:'🧪'.repeat(550)});
++ assert.equal(large.url,null);
++ assert.ok(large.body.includes('🧪'.repeat(550)),'Unprefillable reports retain their full reviewed body');
++});
+diff --git a/v5-preview/tests/context-report-github-browser.cjs b/v5-preview/tests/context-report-github-browser.cjs
+new file mode 100644
+index 0000000..be5871f
+--- /dev/null
++++ b/v5-preview/tests/context-report-github-browser.cjs
+@@ -0,0 +1,52 @@
++/* Local-only contextual report regression. Intercept GitHub draft navigation; never create an issue. */
++const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const server=createServer(),destination='https://github.com/Aalund21/pokemmo-companion/issues/new';
++(async()=>{
++ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++ const origin='http://127.0.0.1:'+server.address().port,engine=process.env.V5_REPORT_ENGINE==='webkit'?webkit:chromium,browser=await engine.launch();
++ try{for(const width of engine===webkit?[390]:[320,390,1280]){
++  const context=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500}),requests=[],errors=[];
++  const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
++  await context.route('**/*',r=>{const url=r.request().url();if(url.startsWith(destination)){requests.push([r.request().method(),url]);return r.fulfill({body:'Synthetic GitHub draft'})}
++   return url.startsWith(origin+'/')?r.continue():r.abort()});
++  await page.goto(origin);
++  await page.waitForFunction(()=>v5ReadState.status==='ready');
++  await page.evaluate(()=>go('Workshop','Breeding'));
++  await page.locator('[data-v5-report-toolbar] summary').click();
++  await page.getByRole('button',{name:'Report page',exact:true}).click();
++  const d=page.getByRole('dialog'),privateNotes='Private original notes: private-name and private@example.test';
++  await d.locator('[name=description]').fill(privateNotes);
++  await d.getByRole('checkbox').check();
++  await d.getByRole('button',{name:'Save & prepare GitHub issue',exact:true}).click();
++  await d.getByRole('heading',{name:'Prepare GitHub issue'}).waitFor();
++  assert.equal(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++  assert.equal(requests.length,0);
++  const title=d.getByRole('textbox',{name:'GitHub issue title'}),summary=d.getByRole('textbox',{name:'Description for GitHub'}),preview=d.getByRole('textbox',{name:'Exact GitHub body preview'}),confirm=d.getByRole('checkbox'),open=d.getByRole('button',{name:'Open GitHub issue draft'});
++  assert.equal(await summary.inputValue(),'');
++  await title.fill('Show applicable Egg Moves');
++  await summary.fill('Selected a Pokémon. Expected the Egg Move picker to list its eligible moves.');
++  assert.equal(await open.isDisabled(),true);
++  await confirm.check();
++  await summary.fill('Selected a Pokémon. Expected its Egg Moves in the picker.');
++  assert.equal(await open.isDisabled(),true,'Editing invalidates the previous approval');
++  await confirm.check();
++  const text=await preview.inputValue();assert.ok(!text.includes(privateNotes));
++  const popupPromise=page.waitForEvent('popup');await open.click();const popup=await popupPromise;await popup.waitForLoadState();
++  assert.equal(requests.length,1);assert.equal(requests[0][0],'GET');
++  assert.equal(new URL(requests[0][1]).searchParams.get('title'),'Show applicable Egg Moves');
++  assert.equal(new URL(requests[0][1]).searchParams.get('body'),text);
++  await popup.close();
++  assert.equal(await page.evaluate(()=>V().drafts.contextFeedbackV5.length),1);
++  await d.getByRole('button',{name:'Close',exact:true}).click();
++  await page.evaluate(()=>go('Settings','Problem reports'));
++  await page.getByRole('button',{name:'Prepare GitHub issue',exact:true}).click();
++  await d.getByRole('heading',{name:'Prepare GitHub issue'}).waitFor();
++  await title.fill('Long synthetic report');await summary.fill('🧪'.repeat(550));
++  await confirm.check();
++  await d.getByRole('button',{name:'Copy issue body',exact:true}).waitFor();
++  const fallbackPopup=page.waitForEvent('popup');await open.click();await (await fallbackPopup).waitForLoadState();
++  assert.deepEqual(requests[1],['GET',destination],'A long report opens a blank issue without silently shortening or sharing text');
++  assert.deepEqual(errors,[]);
++  await context.close();console.log('Context report GitHub draft passed '+width+'px');
++ }}finally{await browser.close();server.close()}
++})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+diff --git a/v5-preview/v5-context-feedback-ui.js b/v5-preview/v5-context-feedback-ui.js
+index 3417eb0..29edae5 100644
+--- a/v5-preview/v5-context-feedback-ui.js
++++ b/v5-preview/v5-context-feedback-ui.js
+@@ -24,6 +24,44 @@ function openReport(t){
+  dialog=document.createElement('dialog');dialog.style.cssText='width:min(94vw,620px);max-height:88vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px';
+- dialog.innerHTML='<form data-v5-context-feedback><h2>Report a problem</h2><p><b>'+esc(t.module+' → '+t.page)+'</b> · '+esc(t.kind)+'</p><small>Position: '+esc(t.path.length?t.path.join(' / '):'Entire page')+' · Build '+esc(V5Beta.build)+'</small>'+field('component','Feature or section name (optional)',A.features.find(x=>x[0]===t.feature)?.[2]||'','text','maxlength="120"')+select('category','Problem type',A.categories,A.categories[0])+'<label class="vfield"><span>What went wrong? What should happen instead?</span><textarea name="description" maxlength="2000" rows="5" required style="width:100%;font:inherit;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px;padding:8px"></textarea></label><p class="muted">Only the build, page, fixed feature identifier (if available), component position, category, and your own explanation are saved in this report. No screenshots, chat messages, account names, form values or private records are captured automatically. Do not include personal information.</p><label class="check"><input type="checkbox" name="confirmed">I reviewed the information above and want to save this local report.</label><p data-v5-report-error role="alert"></p><div class="flex"><button type="submit" class="primary">Save report</button><button type="button" data-v5-report-close>Cancel</button></div></form>';
++ dialog.innerHTML='<form data-v5-context-feedback><h2>Report a problem</h2><p><b>'+esc(t.module+' → '+t.page)+'</b> · '+esc(t.kind)+'</p><small>Position: '+esc(t.path.length?t.path.join(' / '):'Entire page')+' · Build '+esc(V5Beta.build)+'</small>'+field('component','Feature or section name (optional)',A.features.find(x=>x[0]===t.feature)?.[2]||'','text','maxlength="120"')+select('category','Problem type',A.categories,A.categories[0])+'<label class="vfield"><span>What went wrong? What should happen instead?</span><textarea name="description" maxlength="2000" rows="5" required style="width:100%;font:inherit;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px;padding:8px"></textarea></label><p class="muted">Only the build, page, fixed feature identifier (if available), component position, category, and your own explanation are saved in this report. No screenshots, chat messages, account names, form values or private records are captured automatically. Do not include personal information.</p><label class="check"><input type="checkbox" name="confirmed">I reviewed the information above and want to save this local report.</label><p data-v5-report-error role="alert"></p><div class="flex"><button type="submit" class="primary">Save report</button><button type="submit" value="github">Save &amp; prepare GitHub issue</button><button type="button" data-v5-report-close>Cancel</button></div></form>';
+  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.showModal();
+ }
+-function reportsPanel(){const rows=history();return section('Problem reports','Saved locally for the current character. Nothing is sent automatically.')+card('Saved reports','<p>'+rows.length+' reports · Review the exported file before sharing it with development.</p>'+rows.slice().reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.target.module+' → '+x.target.page+' · '+x.target.kind)+'</b><small>'+esc(x.category+' · '+(x.component||'Unlabeled feature'))+'</small><p>'+esc(x.description)+'</p><small>'+esc(timeText(x.at))+'</small></div><button type="button" data-v5-report-export="'+esc(x.id)+'">Export</button><button type="button" data-v5-report-delete="'+esc(x.id)+'">Delete</button></div>').join('')+'<button type="button" data-v5-report-page>Report this page</button>')}
++function openGitHub(row){
++ setMode(false);close();owner=state.current;
++ const origin='Aalund21/pokemmo-companion';
++ dialog=document.createElement('dialog');dialog.className='v5-github-report-dialog';dialog.setAttribute('aria-labelledby','v5-github-report-heading');
++ dialog.innerHTML='<form data-v5-github-report><h2 id="v5-github-report-heading">Prepare GitHub issue</h2>'+
++  '<p>Share a short, non-private summary for <b>'+origin+'</b>. GitHub issues may be visible to others. Opening the draft shares only the preview with GitHub. You create the issue there using your own account.</p>'+
++  '<details><summary>Read your local notes (not sent)</summary><p class="v5-github-local-notes">'+esc(row.description)+'</p></details>'+
++  field('title','GitHub issue title','','text','maxlength="100" required')+
++  '<label class="vfield"><span>Description for GitHub</span><textarea name="summary" rows="4" maxlength="1200" required placeholder="What did you do, what happened, and what did you expect?"></textarea></label>'+
++  '<p data-v5-github-title hidden></p><label class="vfield"><span>Exact GitHub body preview</span><textarea name="preview" rows="5" readonly placeholder="Type a title and description above."></textarea></label>'+
++  '<label class="check"><input name="confirmed" type="checkbox" required>I reviewed the preview and removed private information.</label>'+
++  '<p data-v5-github-fallback role="status" hidden></p><div class="flex"><button type="button" data-v5-github-copy hidden>Copy issue body</button>'+
++  '<button type="submit" class="primary" disabled>Open GitHub issue draft</button><button type="button" data-v5-report-close>Close</button></div></form>';
++ const d=dialog,form=d.querySelector('form'),e=form.elements,submit=form.querySelector('button[type="submit"]'),info=form.querySelector('[data-v5-github-fallback]'),copy=form.querySelector('[data-v5-github-copy]'),previewTitle=form.querySelector('[data-v5-github-title]');
++ const refresh=()=>{
++  let draft;
++  try{draft=A.githubDraft(row,{title:e.title.value,summary:e.summary.value})}catch{}
++  e.preview.value=draft?.body||'';previewTitle.hidden=!draft;previewTitle.textContent=draft?'GitHub title: '+draft.title:'';
++  const allowed=!!draft&&e.confirmed.checked&&owner===state.current;
++  submit.disabled=!allowed;copy.hidden=!!draft?.url||!allowed;
++  info.hidden=!draft||!!draft.url;info.textContent=info.hidden?'':'This report is too long to prefill. Copy the body and paste it, along with your title, into GitHub.';
++  return allowed?draft:null;
++ };
++ form.addEventListener('input',event=>{if(event.target!==e.confirmed&&event.target!==e.preview)e.confirmed.checked=false;refresh()});
++ form.addEventListener('change',refresh);
++ copy.addEventListener('click',async()=>{
++  const draft=refresh();if(!draft)return;
++  try{await navigator.clipboard.writeText(draft.body);info.textContent='Copied. Paste the body in GitHub.'}
++  catch{e.preview.focus();e.preview.select();info.textContent='Select and copy the issue body manually.'}
++ });
++ form.addEventListener('submit',event=>{
++  event.preventDefault();const draft=refresh();if(!draft)return;
++  // Open a native GitHub draft. This never creates an issue or marks a report submitted.
++  const a=document.createElement('a');a.href=draft.url||A.githubIssues;a.target='_blank';a.rel='noopener noreferrer';
++  document.body.appendChild(a);a.click();a.remove();
++ });
++ document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();close()});d.showModal();
++}
++function reportsPanel(){const rows=history();return section('Problem reports','Saved locally for the current character. Nothing is sent automatically.')+card('Saved reports','<p>'+rows.length+' reports · Prepare a reviewed GitHub issue or export a local copy.</p>'+rows.slice().reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.target.module+' → '+x.target.page+' · '+x.target.kind)+'</b><small>'+esc(x.category+' · '+(x.component||'Unlabeled feature'))+'</small><p>'+esc(x.description)+'</p><small>'+esc(timeText(x.at))+'</small></div><button type="button" data-v5-report-github="'+esc(x.id)+'">Prepare GitHub issue</button><button type="button" data-v5-report-export="'+esc(x.id)+'">Export</button><button type="button" data-v5-report-delete="'+esc(x.id)+'">Delete</button></div>').join('')+'<button type="button" data-v5-report-page>Report this page</button>')}
+ moduleTabs.Settings.push('Problem reports');renderers['Problem reports']=reportsPanel;
+@@ -36,3 +74,4 @@ document.addEventListener('click',e=>{
+  if(selecting&&content.contains(node)&&!node.closest('[data-v5-report-toolbar]')){e.preventDefault();e.stopImmediatePropagation();openReport(targetFor(node));return}
+- const exp=node.closest('[data-v5-report-export]'),del=node.closest('[data-v5-report-delete]');
++ const gh=node.closest('[data-v5-report-github]'),exp=node.closest('[data-v5-report-export]'),del=node.closest('[data-v5-report-delete]');
++ if(gh){e.preventDefault();e.stopImmediatePropagation();const row=history().find(x=>x.id===gh.dataset.v5ReportGithub);if(row)openGitHub(row);return}
+  if(exp||del){e.preventDefault();e.stopImmediatePropagation();const id=exp?.dataset.v5ReportExport??del.dataset.v5ReportDelete,row=history().find(x=>x.id===id);if(!row)return;if(exp){if(confirm('Export this report locally? Review the file before sharing.'))downloadText('pokemmo-context-report.json',JSON.stringify(A.exportReport(row),null,2),'application/json')}else if(confirm('Delete this local report?')){V().drafts.contextFeedbackV5=history().filter(x=>x.id!==id);save();rerender()}}
+@@ -40,4 +79,4 @@ document.addEventListener('click',e=>{
+ document.addEventListener('keydown',e=>{if(selecting&&e.key==='Escape'){e.preventDefault();setMode(false)}},true);
+-document.addEventListener('submit',e=>{if(!e.target.matches('[data-v5-context-feedback]'))return;e.preventDefault();e.stopImmediatePropagation();try{if(owner!==state.current)throw Error('Character changed; reopen the report');const f=formData(e.target);V().drafts.contextFeedbackV5=A.create({...f,target,build:V5Beta.build,id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)},history());save();close();rerender();}catch(err){e.target.querySelector('[data-v5-report-error]').textContent=err.message}},true);
+-const style=document.createElement('style');style.textContent='.v5-report-selecting .card:not([data-v5-report-toolbar]),.v5-report-selecting details,.v5-report-selecting .vheading{outline:1px dashed var(--accent);outline-offset:2px}.v5-report-selecting{cursor:crosshair}.v5-report-selecting button,.v5-report-selecting input,.v5-report-selecting a{cursor:crosshair}dialog::backdrop{background:#0009}';document.head.append(style);
++document.addEventListener('submit',e=>{if(!e.target.matches('[data-v5-context-feedback]'))return;e.preventDefault();e.stopImmediatePropagation();try{if(owner!==state.current)throw Error('Character changed; reopen the report');const f=formData(e.target);V().drafts.contextFeedbackV5=A.create({...f,target,build:V5Beta.build,id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)},history());const row=history().at(-1),prepare=e.submitter?.value==='github';save();close();rerender();if(prepare)openGitHub(row);}catch(err){e.target.querySelector('[data-v5-report-error]').textContent=err.message}},true);
++const style=document.createElement('style');style.textContent='.v5-report-selecting .card:not([data-v5-report-toolbar]),.v5-report-selecting details,.v5-report-selecting .vheading{outline:1px dashed var(--accent);outline-offset:2px}.v5-report-selecting{cursor:crosshair}.v5-report-selecting button,.v5-report-selecting input,.v5-report-selecting a{cursor:crosshair}dialog::backdrop{background:#0009}.v5-github-report-dialog{box-sizing:border-box;width:min(calc(100% - 16px),540px);max-height:90dvh;overflow-x:hidden;overflow-y:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px}.v5-github-report-dialog input:not([type=checkbox]),.v5-github-report-dialog textarea{box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:16px}.v5-github-report-dialog textarea{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px}.v5-github-local-notes{overflow-wrap:anywhere;white-space:pre-wrap}';document.head.append(style);
+ })();
+diff --git a/v5-preview/v5-context-feedback.js b/v5-preview/v5-context-feedback.js
+index 9d281e5..412754c 100644
+--- a/v5-preview/v5-context-feedback.js
++++ b/v5-preview/v5-context-feedback.js
+@@ -46,3 +46,26 @@ function exportReport(row){
+ }
+-return {categories,kinds,features,context,create,exportReport};
++const githubIssues='https://github.com/Aalund21/pokemmo-companion/issues/new';
++function githubDraft(row,{title,summary}={}){
++ const {report}=exportReport(row);
++ if(!label(title,100)||!description(summary)||summary.length>1200)throw Error('Enter a title and a short, non-private description for GitHub.');
++ // Quote user-written report text as plain Markdown, not commands, images, or mentions.
++ const quote=v=>v.replace(/[\\`*_{}\[\]()#+\-.!|~<>]/g,'\\$&').replace(/@/g,'&#64;');
++ const t=report.target,build=/^\d{1,8}(?:\.\d{1,8}){1,4}$/.test(report.build)?report.build:'Unspecified';
++ const body=[
++  '### Companion report', '',
++  '- Build: '+build,
++  '- Page: '+quote(t.module+' → '+t.page),
++  '- Target: '+t.kind,
++  ...(t.feature?['- Feature: '+t.feature]:[]),
++  ...(t.path.length?['- Position: '+t.path.join(' / ')]:[]),
++  '- Category: '+report.category,
++  '', '### What happened and what should happen instead?', '',
++  ...summary.trim().split(/\r?\n/).map(x=>'> '+quote(x))
++ ].join('\n');
++ const cleanTitle=title.trim().replace(/@/g,'＠');
++ const draft=githubIssues+'?'+new URLSearchParams({title:cleanTitle,body});
++ // Do not silently truncate longer (especially multilingual) reports.
++ return {title:cleanTitle,body,url:draft.length<=3800?draft:null};
++}
++return {categories,kinds,features,context,create,exportReport,githubIssues,githubDraft};
+ });
