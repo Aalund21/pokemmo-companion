@@ -668,3 +668,15 @@ test('Sinnoh Routes 214 and 215 distinguish five and three member grass hordes f
  a.ok(rowsFor(228,'Route 214').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(rowsFor(397,'Route 215').every(r=>r.rarity_night===null));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:123,locations:imported}),imported);
 });
+
+test('Sinnoh Route 213 preserves coastal grass and Surf pools, seasonal fishing and Rock Smash',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 213');const counts=[[72,4],[73,1],[74,1],[75,1],[114,2],[129,2],[130,2],[223,1],[224,1],[278,7],[279,1],[319,2],[418,5],[419,2],[422,9],[423,1],[441,2]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}
+ a.equal(all.length,44);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,44);
+ for(const [method,n] of [["Surf",8],["Surf horde",8],["Rock Smash",2],["Tall Grass",12],["Tall Grass horde",6],["Old Rod",1],["Good Rod",2],["Super Rod",5]])a.equal(all.filter(([,r])=>r.type===method).length,n);
+ const has=(id,season,method,min,max,morning,day,night,horde)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
+ a.ok(has(422,'Summer / Autumn / Winter','Tall Grass',26,28,'30%','30%','45%',false));a.ok(has(422,'Spring','Surf horde',29,30,'1.5%','1.5%','2.5%',true));a.ok(has(278,'Autumn / Winter','Surf horde',29,30,'2.5%','2.5%',null,true));a.ok(has(72,'All year','Surf',31,32,'45%','45%','55%',false));a.ok(has(74,'All year','Rock Smash',29,30,'75%','75%','75%',false));a.ok(has(319,'Autumn','Super Rod',30,40,'10%','10%','10%',false));a.ok(has(130,'Spring / Summer / Winter','Super Rod',30,40,'60%','60%','60%',false));
+ a.ok(rowsFor(441).every(r=>r.rarity_night===null));a.ok(rowsFor(279).every(r=>r.rarity_night===null));
+ const shellos=D.resultEncounterAreas(rowsFor(422));a.equal(shellos.single.rate.percent,45);a.equal(shellos.multi.rate.percent,5);a.deepEqual(shellos.multi.hordes,[5]);a.ok(D.displayEncounterRows({id:422}).some(r=>r.location_name==='Lake Verity'));a.ok(D.displayEncounterRows({id:72}).some(r=>r.location_name==='Iron Island'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
+});
