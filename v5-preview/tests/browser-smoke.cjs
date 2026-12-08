@@ -109,6 +109,7 @@ async function atlasWorkflow(page){
  await page.locator('#v5-map-image').waitFor();
  const saved=await rows();assert.equal(saved[0].markers[0].routeCheckpoint,key);assert.deepEqual(saved[0].tileGrid.cells,['walk','cut-tree','walk']);
  // Creating another profile must not expose this profile's imported map or checklist.
+ await page.evaluate(()=>go('Settings','Character profile'));
  page.once('dialog',d=>d.accept('Synthetic second trainer'));await page.locator('#newProfile').click();
  await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.waitForFunction(()=>document.querySelector('#content').textContent.includes('No map images are stored in this browser for this trainer.'));
@@ -118,6 +119,7 @@ async function atlasWorkflow(page){
  await page.evaluate(()=>go('Adventure','Route library'));await indexOpen(page,'unova:nacrene-city').click();
  const cleared=await page.locator('[data-library-routeid="unova:nacrene-city"][data-library-entry="water"]').evaluateAll(xs=>xs.map(x=>x.checked));
  assert.ok(cleared.length>1&&cleared.every(x=>!x),'Both mirrored item controls exist and are cleared');
+ await page.evaluate(()=>go('Settings','Character profile'));
  await page.locator('#profile').selectOption('Trainer 1');await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.locator('#v5-map-image').waitFor();assert.equal((await rows()).length,1);
 }
@@ -197,6 +199,7 @@ async function importWorkflow(page){
  assert.ok((await page.locator('#content').innerText()).includes('Synthetic specimen'));
  await page.evaluate(()=>{remember();save()});await page.reload({waitUntil:'load'});
  await page.waitForFunction(()=>v5Data('owned')?.records.length===1);
+ await page.evaluate(()=>go('Settings','Character profile'));
  await page.locator('#profile').selectOption('Synthetic second trainer');
  await page.waitForFunction(()=>state.current==='Synthetic second trainer'&&v5Data('items')?.length===1);
  assert.equal(await page.evaluate(()=>v5Data('owned')===undefined&&v5Data('encounters')===undefined),true);

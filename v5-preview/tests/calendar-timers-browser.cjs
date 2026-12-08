@@ -72,9 +72,16 @@ const password='synthetic-calendar-timers',server=createServer({password}),now=D
   await clickDialog(page.getByRole('button',{name:'Close / lost crop',exact:true}));
   await go('Dashboard','Calendar');a.equal(await check.count(),0);a.equal(await maturity.count(),0);
   const oldProfile=await page.locator('#profile').inputValue();
+  a.equal(await page.locator('#newProfile').isVisible(),false);
+  await go('Settings','Character profile');
   await clickDialog(page.locator('#newProfile'),'Timer isolation');
+  a.equal(await page.evaluate(()=>currentModule),'Settings');
+  a.equal(await page.locator('#profile').inputValue(),'Timer isolation');
   await go('Dashboard','Calendar');a.equal(await gym.count(),0);
-  await page.locator('#profile').selectOption(oldProfile);await go('Dashboard','Calendar');await gym.waitFor();
+  await go('Settings','Character profile');
+  await page.locator('#profile').selectOption(oldProfile);
+  a.equal(await page.evaluate(()=>currentModule),'Settings');
+  await go('Dashboard','Calendar');await gym.waitFor();
   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
   await go('Dashboard','Calendar');await gym.waitFor();a.equal(await harvest.count(),0);
   a.deepEqual(errors,[]);console.log('Gym and crop Calendar workflows passed at '+width+'px');

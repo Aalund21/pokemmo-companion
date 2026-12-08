@@ -48,6 +48,9 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   });
   const cal=page.getByRole('region',{name:'Calendar'});
   await cal.waitFor();
+  a.equal(await page.evaluate(()=>sub),'Overview');
+  a.equal(await page.locator('#v5AppClock + #v5OverviewCalendar > [aria-label="Calendar"]').count(),1);
+  a.equal(await page.locator('#profile').isVisible(),false);
   a.equal(await cal.getByRole('button',{name:'Weekly',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),0);
   a.doesNotMatch(await page.locator('#content').innerText(),/Scheduled events|Next 20 activities|Official event announcements|Monthly roaming legendaries/);
@@ -82,7 +85,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.match(await dialog.innerText(),detail);
    a.match(await dialog.innerText(),/Estimated end/);
    a.equal(await dialog.getByRole('button',{name:'Open Sightings'}).count(),0);
-   a.equal(await page.evaluate(()=>sub),'Calendar');
+   a.equal(await page.evaluate(()=>sub),'Overview');
    a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
    await dialog.locator('.calendar-event-kind').click();

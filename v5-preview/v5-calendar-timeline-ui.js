@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const C=V5CalendarTimeline,HOUR=3600000,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
+const onOverview=()=>currentModule==='Dashboard'&&sub==='Overview';
 const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Personal','Event','Raid','Farming','Breeding','Training'],repeatUnits={hour:'Hourly',day:'Daily',week:'Weekly',month:'Monthly'};
 const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
 const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
@@ -111,7 +112,7 @@ function render(){
   const label=week?weekDay(t):daily?(p.end-t>=2*HOUR?'<span>'+esc(tickLabel(p,t))+'</span>':''):monthDay(t);
   return '<div class="calendar-tick"'+(start?' data-cal-day-start':'')+(major?' data-cal-major':'')+' style="left:'+axisOffset(p,C.position(p,t))+'">'+label+'</div>';
  }).join('');
- return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2>Calendar</h2>'+
+ return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2 tabindex="-1">Calendar</h2>'+
   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
@@ -140,7 +141,7 @@ function dialog(trigger,title,body){
  el.addEventListener('pointerdown',e=>{backdropPressed=outside(e)});
  el.addEventListener('pointercancel',()=>{backdropPressed=false});
  el.addEventListener('click',e=>{if(backdropPressed&&outside(e))el.close();backdropPressed=false;});
- el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true});else if(el.querySelector('[data-cal-manage]')&&sub==='Calendar')focusManage()},{once:true});
+ el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true});else if(el.querySelector('[data-cal-manage]')&&onOverview())focusManage()},{once:true});
  document.body.append(el);el.showModal();return el;
 }
 function detail(trigger,e){
@@ -246,7 +247,7 @@ function selectDate(day,mode){
  save();rerender();
 }
 document.addEventListener('click',e=>{
- if(sub!=='Calendar')return;
+ if(!onOverview())return;
  const b=e.target.closest('button[data-cal-event],button[data-cal-mode],button[data-cal-shift],button[data-cal-tool],button[data-cal-day],button[data-cal-archive],button[data-cal-close],button[data-cal-remove],button[data-cal-hide],button[data-cal-restore]');
  if(!b)return;
  const u=prefs(),x=b.dataset,host=b.closest('dialog');
@@ -335,5 +336,16 @@ const style=document.createElement('style');style.textContent=`
 .calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
 .calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
 `;document.head.append(style);
-renderers.Calendar=render;
+const host=document.getElementById('v5OverviewCalendar');
+const previousRender=window.render;
+window.render=function(){
+ previousRender.apply(this,arguments);
+ const shown=onOverview();
+ host.hidden=!shown;
+ if(shown)host.innerHTML=render();
+ else {
+  if(modal?.open)modal.close();
+  if(host.firstChild)host.replaceChildren();
+ }
+};
 })();
