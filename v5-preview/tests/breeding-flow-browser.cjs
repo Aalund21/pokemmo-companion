@@ -6,9 +6,9 @@ async function assertFits(chart){
   const visible=el=>{const b=el.getBoundingClientRect();return b.x>=bounds.x-1&&b.y>=bounds.y-1&&b.right<=bounds.right+1&&b.bottom<=bounds.bottom+1};
   return {inViewport:bounds.right<=innerWidth+.5&&bounds.bottom<=innerHeight+.5&&bounds.y>=-1,
     noOverflow:[d,detail,board].every(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),
-    metrics:[d,detail,board].map(el=>[el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]),visible:[...d.querySelectorAll('.breed-chart-tile,.breed-chart-note,.breed-chart-board button')].every(visible)};
+    metrics:[d,detail,board].map(el=>[el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]),clipped:[...d.querySelectorAll('.breed-chart-tile,.breed-chart-note,.breed-chart-board button')].filter(el=>!visible(el)).map(el=>({tag:el.tagName,label:(el.getAttribute('aria-label')||el.textContent).slice(0,80),bounds:el.getBoundingClientRect().toJSON()})),visible:[...d.querySelectorAll('.breed-chart-tile,.breed-chart-note,.breed-chart-board button')].every(visible)};
  });
- const {metrics,...checks}=fit;a.deepEqual(checks,{inViewport:true,noOverflow:true,visible:true},JSON.stringify(metrics));
+ const {metrics,clipped,...checks}=fit;a.deepEqual(checks,{inViewport:true,noOverflow:true,visible:true},JSON.stringify({metrics,clipped}));
 }
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
