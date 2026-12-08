@@ -277,7 +277,7 @@
       "listedReward": 1440,
       "rematchListed": true,
       "gymActivityId": "gym:Hoenn:0",
-      "teamStatus": "Community wiki first-battle reference; current gameplay verification pending. One separately sourced postgame roster; rotation coverage incomplete.",
+      "teamStatus": "Community first-battle reference; five distinct community-listed postgame compositions, current rotation unverified. Team 2 source details differ; see reference reconciliation.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Roxanne",
       "rematchStages": [
@@ -353,7 +353,335 @@
           "listedReward": 5304,
           "source": "https://pikammo.fr/Pokemmo/en/npcs/roxanne",
           "scaling": "Community-listed level ranges; exact level formula and payout unverified",
-          "rotation": "One source-listed postgame roster; rotation identity, battle order and other teams not verified"
+          "rotation": "Species composition matches historical community reference 2; specific moves and order differ between sources and current rotation is not verified. Alternate snapshot retained separately."
+        },
+        {
+          "stage": "Community rematch reference 1",
+          "team": [
+            {
+              "species": "Gigalith",
+              "level": 81,
+              "moves": [
+                "Earthquake",
+                "Rock Slide",
+                "Superpower",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Archeops",
+              "level": 81,
+              "moves": [
+                "Acrobatics",
+                "Stone Edge",
+                "U-turn",
+                "Aqua Tail"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Carracosta",
+              "level": 80,
+              "moves": [
+                "Stone Edge",
+                "Ice Beam",
+                "Hydro Pump",
+                "Earth Power"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Aggron",
+              "level": 82,
+              "moves": [
+                "Stone Edge",
+                "Iron Tail",
+                "Fire Punch",
+                "Thunder Punch"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Cradily",
+              "level": 80,
+              "moves": [
+                "Rock Slide",
+                "Seed Bomb",
+                "Curse",
+                "Recover"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Probopass",
+              "level": 83,
+              "moves": [
+                "Power Gem",
+                "Zap Cannon",
+                "Helping Hand",
+                "Wide Guard"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Zoom Lens"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 3",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 82,
+              "moves": [
+                "Crunch",
+                "Stone Edge",
+                "Ice Punch",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Cradily",
+              "level": 80,
+              "moves": [
+                "Giga Drain",
+                "Stockpile",
+                "Toxic",
+                "Recover"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Archeops",
+              "level": 81,
+              "moves": [
+                "Head Smash",
+                "Fly",
+                "Aqua Tail",
+                "Heat Wave"
+              ],
+              "ability": "Defeatist",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Rampardos",
+              "level": 80,
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Iron Tail",
+                "Zen Headbutt"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Armaldo",
+              "level": 81,
+              "moves": [
+                "Stone Edge",
+                "Superpower",
+                "X-Scissor",
+                "Aqua Tail"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Probopass",
+              "level": 83,
+              "moves": [
+                "Power Gem",
+                "Volt Switch",
+                "Wide Guard",
+                "Thunder Wave"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 4",
+          "team": [
+            {
+              "species": "Tyranitar",
+              "level": 82,
+              "moves": [
+                "Stone Edge",
+                "Counter",
+                "Ice Beam",
+                "Stealth Rock"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Relicanth",
+              "level": 80,
+              "moves": [
+                "Head Smash",
+                "Double-Edge",
+                "Aqua Tail",
+                "Zen Headbutt"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Kabutops",
+              "level": 81,
+              "moves": [
+                "X-Scissor",
+                "Stone Edge",
+                "Superpower",
+                "Aqua Tail"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Armaldo",
+              "level": 80,
+              "moves": [
+                "X-Scissor",
+                "Stone Edge",
+                "Superpower",
+                "Aqua Tail"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Aggron",
+              "level": 81,
+              "moves": [
+                "Rock Slide",
+                "Thunder Punch",
+                "Fire Punch",
+                "Iron Tail"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Probopass",
+              "level": 83,
+              "moves": [
+                "Power Gem",
+                "Volt Switch",
+                "Iron Defense",
+                "Thunder Wave"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Leftovers"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 5",
+          "team": [
+            {
+              "species": "Probopass",
+              "level": 83,
+              "moves": [
+                "Rock Slide",
+                "Earthquake",
+                "Head Smash",
+                "Iron Head"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Tyranitar",
+              "level": 81,
+              "moves": [
+                "Rock Slide",
+                "Crunch",
+                "Stealth Rock",
+                "Protect"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Smooth Rock"
+            },
+            {
+              "species": "Omastar",
+              "level": 82,
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Earth Power",
+                "Shell Smash"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Golem",
+              "level": 80,
+              "moves": [
+                "Thunder Punch",
+                "Hammer Arm",
+                "Stone Edge",
+                "Dig"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Kabutops",
+              "level": 80,
+              "moves": [
+                "Rock Slide",
+                "Superpower",
+                "X-Scissor",
+                "Aqua Tail"
+              ],
+              "ability": "Weak Armor",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Aerodactyl",
+              "level": 81,
+              "moves": [
+                "Sky Attack",
+                "Stone Edge",
+                "Double-Edge",
+                "Iron Tail"
+              ],
+              "ability": "Rock Head",
+              "heldItem": "Power Herb"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
         }
       ]
     }
