@@ -1,0 +1,98 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index db71d25..f44d5f8 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -65,2 +65,7 @@ img,svg,canvas{max-inline-size:100%}
+ @media(min-width:720px){.dex-result-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dex-result-stats{max-width:440px}.dex-matchups-mini{font-size:.68rem}.dex-matchups-mini .tag,.dex-matchups-mini .dex-match-unit>strong{font-size:.65rem}}
++.dex-match-labels{position:relative;min-width:0}.dex-match-labels>:is(.dex-match-expanded,.dex-match-readable){position:absolute;inset:0 0 auto;visibility:hidden}
++.dex-match-labels :is(.dex-match-expanded,.dex-match-readable) .tag{border:0;padding-inline:1px;line-height:calc(1.06em + 2px)}
++.dex-match-labels .dex-match-readable,.dex-match-labels .dex-match-readable .dex-match-unit{gap:1px}
++.dex-match-labels:is([data-dex-type-label-mode="full"],[data-dex-type-label-mode="readable"])>.dex-match-units:first-child{opacity:0}
++.dex-match-labels[data-dex-type-label-mode="full"]>.dex-match-expanded,.dex-match-labels[data-dex-type-label-mode="readable"]>.dex-match-readable{visibility:visible}
+ .tracker-dex-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 5px;margin-top:6px}.tracker-dex-filters select{width:100%;min-width:0;min-height:36px;padding:3px 4px;font-size:16px}.tracker-dex-filters .vfield{min-width:0;font-size:.72rem;gap:2px}.dexrow .dex-name-link{display:flex;align-items:center;gap:4px}.dex-name-link>span:last-child{min-width:0}.tracker-dex-icon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;overflow:hidden}.tracker-dex-icon img,.tracker-dex-icon canvas{width:24px;height:24px;object-fit:contain}.tracker-dex-icon [data-reference-icon]{margin:0!important;transform:scale(.8)}@media(max-width:350px){.dexrow .dex-name-link{padding-inline:1px}.tracker-dex-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 9857c9b..5c4ea3f 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -183,2 +183,25 @@ async function checkGenderAlignment(icons){
+    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
++   const chips=result.locator('[data-dex-type-label-mode]');
++   await chips.first().waitFor();
++   const labelFit=await result.evaluate(el=>{
++    const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
++    const before=shape(),rows=[...el.querySelectorAll('[data-dex-type-label-mode]')],modes=rows.map(row=>row.dataset.dexTypeLabelMode);
++    const labels=rows.flatMap(row=>{
++     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child'}[row.dataset.dexTypeLabelMode];
++     return [...row.querySelector(name).querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent);
++    });
++    const noClipping=rows.every(row=>{
++     const mode=row.dataset.dexTypeLabelMode;
++     const chosen=row.children[mode==='full'?1:mode==='readable'?2:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
++     return active.bottom<=box.bottom+.5&&chosen.scrollWidth<=chosen.clientWidth+1;
++    });
++    rows.forEach(row=>row.dataset.dexTypeLabelMode='compact');
++    const baseline=shape();
++    rows.forEach((row,i)=>row.dataset.dexTypeLabelMode=modes[i]);
++    return {before,baseline,labels,noClipping};
++   });
++   assert.deepEqual(labelFit.before,labelFit.baseline,'readable badges preserve card size and stat placement');
++   assert.equal(labelFit.noClipping,true);
++   if(width===390||width===1280)assert.ok(labelFit.labels.includes('Fire')&&labelFit.labels.includes('Water'),JSON.stringify(labelFit));
++
+    assert.match(await result.locator('[data-dex-result-ratios]').innerText(),/87.5%[\s\S]*12.5%/);
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index a0f4b4f..ef69c9b 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -149,3 +149,3 @@ function speciesTypeChips(types,compact=false){
+   const name=type[0].toUpperCase()+type.slice(1);
+-  return '<span class="tag dex-type-chip" data-dex-type="'+esc(type)+'"'+(color?' style="--dex-type-color:'+color+'"':'')+(compact?' title="'+esc(name)+'"':'')+'>'+esc(compact?(matchupAbbr[type]||name):name)+'</span>';
++  return '<span class="tag dex-type-chip" data-dex-type="'+esc(type)+'"'+(color?' style="--dex-type-color:'+color+'"':'')+(compact?' title="'+esc(name)+'" aria-label="'+esc(name)+'"':'')+'>'+esc(compact==='readable'?(matchupShortNames[type]||name):compact?(matchupAbbr[type]||name):name)+'</span>';
+  }).join('');
+@@ -166,2 +166,3 @@ function speciesStatSummary(p,ref){
+ const matchupAbbr={normal:'Nor',fighting:'Fgt',flying:'Fly',poison:'Psn',ground:'Grd',rock:'Rck',bug:'Bug',ghost:'Gho',steel:'Stl',fire:'Fir',water:'Wat',grass:'Grs',electric:'Ele',psychic:'Psy',ice:'Ice',dragon:'Drg',dark:'Drk'};
++const matchupShortNames={fighting:'Fight',flying:'Fly',ground:'Grnd',electric:'Elec',psychic:'Psych'};
+ function speciesMatchups(types,imported,compact=false){
+@@ -171,8 +172,13 @@ function speciesMatchups(types,imported,compact=false){
+   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
+- ].map(([short,label,mults])=>'<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b><span class="dex-match-units">'+
+-  (mults.map(mult=>{const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
++ ].map(([short,label,mults])=>{
++  const content=(abbreviate,visualOnly=false)=>mults.map(mult=>{
++   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
+    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
+-   const chips=speciesTypeChips(row.types,compact);
+-   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'"><strong>'+unit+'</strong>'+chips+'</span>';
+-  }).join('')||'<span class="dex-match-none">—</span>')+'</span></span>').join(''):'<span class="dex-match-none">Not available for listed types</span>';
++   return '<span class="dex-match-unit"'+(visualOnly?'':' data-dex-damage-multiplier="'+mult+'"')+'><strong>'+unit+'</strong>'+speciesTypeChips(row.types,abbreviate)+'</span>';
++  }).join('');
++  const base=content(compact),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
++  // The original row remains in flow as the height budget. Reveal full labels only where they fit it.
++  const text=compact&&base?'<span class="dex-match-labels">'+units+'<span class="dex-match-units dex-match-expanded" aria-hidden="true">'+content(false,true)+'</span><span class="dex-match-units dex-match-readable" aria-hidden="true">'+content('readable',true)+'</span></span>':units;
++  return '<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
++ }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
+  const title=imported?'Imported Pokémon types':'National reference types';
+@@ -539,2 +545,23 @@ document.addEventListener('scroll',e=>{
+ new MutationObserver(syncPopup).observe(document.getElementById('content'),{childList:true});
++const matchResults=document.getElementById('content');
++if(typeof ResizeObserver==='function'){
++ const selector='.dex-match-labels',watched=new Set();
++ const fit=new ResizeObserver(entries=>{
++  const rows=new Set(entries.map(e=>e.target.closest(selector)).filter(Boolean));
++  const modes=[...rows].map(row=>{
++   const [,full,readable]=row.children,box=row.getBoundingClientRect();
++   const fits=el=>box.width>0&&el.getBoundingClientRect().height<=box.height+.5&&el.scrollWidth<=el.clientWidth+1;
++   return [row,fits(full)?'full':fits(readable)?'readable':'compact'];
++  });
++  for(const [row,mode] of modes)if(mode!==row.dataset.dexTypeLabelMode)row.dataset.dexTypeLabelMode=mode;
++ });
++ const observe=()=>{
++  for(const row of watched)if(!matchResults.contains(row)){for(const n of [row,...row.children])fit.unobserve(n);watched.delete(row);}
++  for(const row of matchResults.querySelectorAll(selector))if(!watched.has(row)){watched.add(row);for(const n of [row,...row.children])fit.observe(n);}
++ };
++ new MutationObserver(records=>{
++  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))observe();
++ }).observe(matchResults,{childList:true,subtree:true});
++ observe();
++}
+ v5ReadPanels.add('Find Pokémon');rerender();
