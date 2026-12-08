@@ -3521,7 +3521,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gary&oldid=67093",
           "scaling": "Source lists level 100; lower-tier levels and current payout unverified. Source also lists 2,000 Battle Points.",
-          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster."
+          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 2",
@@ -3814,7 +3815,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gary&oldid=67093",
           "scaling": "Source lists level 100; lower-tier levels and current payout unverified. Source also lists 2,000 Battle Points.",
-          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster."
+          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 3",
@@ -4107,7 +4109,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gary&oldid=67093",
           "scaling": "Source lists level 100; lower-tier levels and current payout unverified. Source also lists 2,000 Battle Points.",
-          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster."
+          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster.",
+          "listedBattlePoints": 2000
         },
         {
           "stage": "Champion reference team 4",
@@ -4400,7 +4403,8 @@
           "listedReward": 66000,
           "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Gary&oldid=67093",
           "scaling": "Source lists level 100; lower-tier levels and current payout unverified. Source also lists 2,000 Battle Points.",
-          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster."
+          "rotation": "Source labels these starter-specific alternatives; choose original Kanto starter and actual team. Earlier opponent team number does not predict Champion roster.",
+          "listedBattlePoints": 2000
         }
       ]
     }
