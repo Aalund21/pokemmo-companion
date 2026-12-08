@@ -1,0 +1,77 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3580288..58acbbc 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -149,17 +149,29 @@ let groups=privateGuide.regions[guideRegion], all=guideAll(guideRegion), n=guide
+ content.innerHTML=`<div class="sticky"><div class="flex">${regions.map(r=>`<button data-guide-region="${r}" class="${r===guideRegion?'active':''}">${r}</button>`).join('')}</div></div><div class="card"><div class="spread"><h2>${guideRegion} walkthrough</h2><b>${n.join(' / ')}</b></div>${bar(...n)}<p><b>Next unchecked:</b> ${next?esc(next.title+' · Step '+next.id):'All walkthrough steps checked!'}</p>${next?'<button class="primary" id="resumeGuide">Resume next objective</button>':''}<p><small>Original database order • manual progress • <a href="${guideUrl}" target="_blank" rel="noopener">Open guide / screenshots</a></small></p></div><div class="card"><label>Walkthrough section<select id="guideSection" style="display:block;width:100%;margin:8px 0">${groups.map((a,i)=>`<option value="${i}" ${i===guideSection?'selected':''}>${i+1}. ${esc(a.title)} (${a.steps.filter(t=>p().checks[guideId(guideRegion,t)]).length}/${a.steps.length})</option>`).join('')}</select></label><div class="flex"><button data-guide-page="-1" ${guideSection===0?'disabled':''}>Previous</button><small>${guideSection+1} / ${groups.length}</small><button data-guide-page="1" ${guideSection===groups.length-1?'disabled':''}>Next</button></div><p><input id="guideSearch" type="search" placeholder="Search this region’s entire guide" value="${esc(guideQuery)}"></p><div class="flex">${[['all','All steps'],['unchecked','Unchecked'],['hidden','Hidden item hints']].map(([v,l])=>`<button data-guide-mode="${v}" class="${guideMode===v?'active':''}">${l}</button>`).join('')}</div></div><div class="card"><h2>${searching?'Matching steps':esc(g.title)}</h2><small>${searching?list.length+' results':gn+' / '+g.steps.length+' completed'}${guideMode==='hidden'?' · matches wording, not a complete item taxonomy':''}</small>${items||'<p>No matching steps.</p>'}</div>${!searching?`<div class="spread"><button data-guide-page="-1" ${guideSection===0?'disabled':''}>Previous section</button><button data-guide-page="1" ${guideSection===groups.length-1?'disabled':''}>Next section</button></div>`:''}<p class="muted">Text supplied by the original tracker database; one checkbox per original step, which may include several actions. Guide accuracy may vary with game updates.</p>`}
++// Cache only reference rows, never the active character's progress or filter results.
++let trackerDexCatalog=null;
++function trackerDexReference(){
++ const owner=state.current,species=v5Data('species'),meta=window.v5DexTrackerMeta;
++ const tiers=typeof V5ShinyTiers==='undefined'?null:V5ShinyTiers;
++ if(trackerDexCatalog?.owner===owner&&trackerDexCatalog.species===species&&trackerDexCatalog.meta===meta&&trackerDexCatalog.tiers===tiers)return trackerDexCatalog;
++ const rows=names.map((n,i)=>{
++  const id=i+1;
++  return {n,id,meta:meta(id),lowerName:n.toLowerCase(),number:String(id),generation:id<=151?1:id<=251?2:id<=386?3:id<=493?4:5,tier:tiers?.lookup(n)?.tier??null};
++ });
++ const eggs=[...new Set(rows.flatMap(x=>x.meta.groups))].sort((a,b)=>a.localeCompare(b));
++ return trackerDexCatalog={owner,species,meta,tiers,rows,eggs};
++}
+ // Keep the same native picker mounted when filters or text change.
+ function trackerDexModel(){
+- const u=V().ui,T=V5DexTypeFilter,rows=names.map((n,i)=>({n,id:i+1,meta:window.v5DexTrackerMeta(i+1)}));
+- const tierLookup=x=>typeof V5ShinyTiers==='undefined'?null:V5ShinyTiers.lookup(x.n)?.tier??null;
++ const u=V().ui,T=V5DexTypeFilter,{rows,eggs}=trackerDexReference(),dex=p().dex;
+  const typeOptions=[...T.types,'Fairy'],wanted=[...new Set([u.trackerTypeFirst,u.trackerTypeSecond].filter(t=>typeOptions.includes(t)))];
+- const eggs=[...new Set(rows.flatMap(x=>x.meta.groups))].sort((a,b)=>a.localeCompare(b));
++ const search=query.toLowerCase(),wantedTypes=wanted.map(t=>t.toLowerCase()),gen=+generation;
+  const egg=eggs.includes(u.trackerEggGroup)?u.trackerEggGroup:'';
+- const typeMatch=x=>wanted.every(t=>x.meta.types.includes(t.toLowerCase()));
+- const tierMatch=x=>!u.trackerTier||(u.trackerTier==='unlisted'?tierLookup(x)===null:String(tierLookup(x))===u.trackerTier);
+- const list=rows.filter(x=>{const g=x.id<=151?1:x.id<=251?2:x.id<=386?3:x.id<=493?4:5;return (generation==='all'||g===+generation)&&(!query||x.n.toLowerCase().includes(query.toLowerCase())||String(x.id).includes(query))&&(dexFilter==='all'||!p().dex[x.id]?.[dexFilter])&&typeMatch(x)&&tierMatch(x)&&(!egg||x.meta.groups.includes(egg))});
++ const typeMatch=x=>wantedTypes.every(t=>x.meta.types.includes(t));
++ const tierMatch=x=>!u.trackerTier||(u.trackerTier==='unlisted'?x.tier===null:String(x.tier)===u.trackerTier);
++ const list=rows.filter(x=>(generation==='all'||x.generation===gen)&&(!query||x.lowerName.includes(search)||x.number.includes(query))&&(dexFilter==='all'||!dex[x.id]?.[dexFilter])&&typeMatch(x)&&tierMatch(x)&&(!egg||x.meta.groups.includes(egg)));
+  const pages=Math.max(1,Math.ceil(list.length/50));page=Math.min(page,pages-1);
+- return {u,wanted,options:[['','Any type'],...typeOptions],rows,typeMatch,tierLookup,list,pages,egg,eggs};
++ return {u,wanted,options:[['','Any type'],...typeOptions],rows,typeMatch,list,pages,egg,eggs};
+ }
+-function trackerDexRows({wanted,rows,typeMatch,tierLookup,list,pages}=trackerDexModel()){
+- return `<div class="card"><div class="dexrow"><small>${list.length} species</small><small>Seen</small><small>OT</small><small>Shiny</small><small>Alpha</small></div>${!list.length?`<p role="status">${wanted.length&&!rows.some(typeMatch)?esc(wanted.join(' / ')+' is not listed in these references.'):'No Pokémon match these filters.'}</p>`:''}${list.slice(page*50,page*50+50).map(x=>`<div class="dexrow"><button type="button" class="dex-name-link" data-dex-reference="${x.id}" aria-label="View ${esc(x.n)} details" aria-describedby="dex-row-badges-${x.id}">${typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.n)}<span><small>#${String(x.id).padStart(3,'0')}${tierLookup(x)===null?'':' · Tier '+tierLookup(x)}</small><br>${esc(x.n)} <span aria-hidden="true">›</span>${window.v5DexTrackerBadges(x.meta,x.id)}</span></button>${['seen','ot','shiny','alpha'].map(k=>`<button aria-label="${esc(x.n)} ${k}" aria-pressed="${!!p().dex[x.id]?.[k]}" data-dex="${x.id}:${k}" class="${p().dex[x.id]?.[k]?'active':''}">${p().dex[x.id]?.[k]?'✓':'–'}</button>`).join('')}</div>`).join('')}<div class="spread" style="margin-top:12px"><button data-page="-1" ${page===0?'disabled':''}>Previous</button><small>${page+1} / ${pages}</small><button data-page="1" ${page>=pages-1?'disabled':''}>Next</button></div></div>`;
++function trackerDexRows({wanted,rows,typeMatch,list,pages}=trackerDexModel()){
++ return `<div class="card"><div class="dexrow"><small>${list.length} species</small><small>Seen</small><small>OT</small><small>Shiny</small><small>Alpha</small></div>${!list.length?`<p role="status">${wanted.length&&!rows.some(typeMatch)?esc(wanted.join(' / ')+' is not listed in these references.'):'No Pokémon match these filters.'}</p>`:''}${list.slice(page*50,page*50+50).map(x=>`<div class="dexrow"><button type="button" class="dex-name-link" data-dex-reference="${x.id}" aria-label="View ${esc(x.n)} details" aria-describedby="dex-row-badges-${x.id}">${typeof V5ArtUI==='undefined'?'':V5ArtUI.trackerIcon(x.id,x.n)}<span><small>#${String(x.id).padStart(3,'0')}${x.tier===null?'':' · Tier '+x.tier}</small><br>${esc(x.n)} <span aria-hidden="true">›</span>${window.v5DexTrackerBadges(x.meta,x.id)}</span></button>${['seen','ot','shiny','alpha'].map(k=>`<button aria-label="${esc(x.n)} ${k}" aria-pressed="${!!p().dex[x.id]?.[k]}" data-dex="${x.id}:${k}" class="${p().dex[x.id]?.[k]?'active':''}">${p().dex[x.id]?.[k]?'✓':'–'}</button>`).join('')}</div>`).join('')}<div class="spread" style="margin-top:12px"><button data-page="-1" ${page===0?'disabled':''}>Previous</button><small>${page+1} / ${pages}</small><button data-page="1" ${page>=pages-1?'disabled':''}>Next</button></div></div>`;
+ }
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index e91a000..28f7a43 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -36,3 +36,5 @@ async function checkGenderAlignment(icons){
+    await page.waitForFunction(()=>v5ReadState.status==='ready');
+-   await page.evaluate(()=>go('Adventure','Pokédex'));
++   await page.evaluate(()=>{const original=window.v5DexTrackerMeta;window.__trackerMetaLookups=0;window.v5DexTrackerMeta=id=>{window.__trackerMetaLookups++;return original(id)};go('Adventure','Pokédex')});
++   const firstMetaCount=await page.evaluate(()=>window.__trackerMetaLookups);
++   assert.equal(firstMetaCount,649);
+    const field=k=>page.locator('select[name="tracker'+k+'"]');
+@@ -61,2 +63,3 @@ async function checkGenderAlignment(icons){
+    await search.clear();
++   assert.equal(await page.evaluate(()=>window.__trackerMetaLookups),firstMetaCount,'Filters and keystrokes reuse the reference rows');
+    const list=page.locator('[data-dex-reference]');
+@@ -322,2 +325,18 @@ async function checkGenderAlignment(icons){
+    await checkGenderAlignment(page.locator('.breed-chart-detail .v5-gender-icon'));
++   const beforeProfile=await page.evaluate(()=>window.__trackerMetaLookups);
++   const profile=await page.evaluate(()=>{const name=state.current;state.profiles['Synthetic second character']=blank();switchLocalProfile('Synthetic second character');return name});
++   await page.waitForFunction(()=>v5ReadState.status==='ready'&&v5ReadState.owner==='Synthetic second character');
++   await page.evaluate(()=>{query='Bulbasaur';go('Adventure','Pokédex')});
++   const alternate=page.locator('[data-dex-reference="1"]');
++   assert.deepEqual(await alternate.locator('[data-dex-row-types] .dex-type-chip').allTextContents(),['Fire','Water'],'Official reference imports are intentionally shared');
++   assert.ok(await page.evaluate(()=>window.__trackerMetaLookups)>beforeProfile,'Changing active character invalidates reference rows');
++   const seen=page.getByRole('button',{name:'Bulbasaur seen',exact:true});
++   assert.equal(await seen.getAttribute('aria-pressed'),'false');
++   await seen.click();
++   assert.equal(await seen.getAttribute('aria-pressed'),'true','Progress changes are not cached with reference rows');
++   await page.evaluate(name=>switchLocalProfile(name),profile);
++   await page.waitForFunction(name=>v5ReadState.status==='ready'&&v5ReadState.owner===name&&v5Data('species')?.some(x=>x.id===1),profile);
++   await page.evaluate(()=>{query='Bulbasaur';go('Adventure','Pokédex')});
++   assert.deepEqual(await alternate.locator('[data-dex-row-types] .dex-type-chip').allTextContents(),['Fire','Water']);
++   assert.equal(await seen.getAttribute('aria-pressed'),'false','Second character progress stays isolated');
+    assert.deepEqual(errors,[]);
