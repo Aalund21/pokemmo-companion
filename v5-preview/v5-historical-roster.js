@@ -8,6 +8,19 @@ const V5HistoricalRoster=(()=>{
   if(!row||row.name!==trainer.name||(area.source?.revision??area.source?.url)!==row.revision||JSON.stringify(trainer.team.map(p=>[p?.species??null,p?.level??null]))!==JSON.stringify(row.team)||!trainer.team.some(p=>!p?.species))return null;
   return {composition:[...row.composition],sources:[...row.sources],limited:row.limited,status:'Historical roster lead — not current-game verified'};
  }
- return {lookup};
+ function evidence(area,trainer,stage){
+  if(stage!=='initial'||!area||!trainer||trainer.postStoryOnly||trainer.teamVariants?.length||trainer.battleGroup||trainer.partnerTeam?.length||trainer.battlePhases?.length||trainer.conditionalStoryRosters?.length)return null;
+  if(!Array.isArray(area.trainers)||area.trainers.filter(t=>t.id===trainer.id).length!==1)return null;
+  const inline=trainer.historicalRosterReference,base=lookup(area,trainer,stage);
+  if(!inline)return base?{...base,stageUnassigned:false,conflict:false}:null;
+  if(inline.stage!=='historical-unspecified'||inline.ordered!==false||!Array.isArray(inline.species)||!inline.species.length||inline.species.length>6||!inline.species.every(x=>typeof x==='string'&&x.trim())||typeof inline.source!=='string'||!/^https:\/\//.test(inline.source))return null;
+  const composition=inline.species.map(x=>x.trim()).sort((a,b)=>a.localeCompare(b));
+  const team=trainer.team;
+  if(!Array.isArray(team)||(!trainer.stageUnresolved&&(!team.some(p=>!p?.species)||team.length!==composition.length)))return null;
+  if(team.some(p=>p?.species)){const bag=[...composition];for(const p of team.filter(p=>p?.species)){const i=bag.indexOf(p.species);if(i<0)return null;bag.splice(i,1);}}
+  const conflict=!!base&&JSON.stringify([...base.composition].sort())!==JSON.stringify([...composition].sort());
+  return {composition:conflict?[]:composition,sources:[...new Set([inline.source,...(base?.sources||[])])],limited:base?.limited||false,stageUnassigned:trainer.stageUnresolved===true,conflict,verification:typeof inline.verification==='string'?inline.verification:null,status:'Historical roster lead — not current-game verified'};
+ }
+ return {lookup,evidence};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HistoricalRoster;
