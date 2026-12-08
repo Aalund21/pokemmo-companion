@@ -1,0 +1,121 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3580288..f14a602 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -417,4 +417,30 @@ function restoreNavigationFocus(previous){for(const id of ['nav','vsub']){const
+ render=function(){const previousNavigationFocus=captureNavigationFocus();if(lastContext!==state.current){restoreProfile();lastContext=state.current}if(['Guide','Regions','Pokédex'].includes(tab)){currentModule='Adventure';sub=tab}else if(tab==='Backup'){currentModule='Settings';sub='Backup'}else if(tab==='Goals'){currentModule='Adventure';sub='Collections'}else if(tab==='Home'||tab==='Dashboard'){currentModule='Dashboard';sub='Overview';tab='Dashboard'}$('v5SettingsHeader').hidden=currentModule!=='Settings';if(!['V4','Dashboard'].includes(tab)){originalRender()}else{profile.innerHTML=Object.keys(state.profiles).map(x=>`<option ${x===state.current?'selected':''}>${esc(x)}</option>`).join('');content.innerHTML=(renderers[sub]||dashboard)()}$('nav').innerHTML=Object.keys(moduleTabs).map((m,i)=>`<button data-vact="go" data-value="${m}" class="${currentModule===m?'active':''}"><span class="navsymbol">${['◴','▤','◇','◎','⚙'][i]}</span>${m}</button>`).join('');$('vsub').innerHTML=sectionNavigation(currentModule,sub);restoreNavigationFocus(previousNavigationFocus);remember();save();updateClocks()};
+-function updateClocks(){if(typeof V5RecoverySessionReview!=='undefined')V5RecoverySessionReview.expireVisible(document,Date.now(),kind=>document.dispatchEvent(new CustomEvent('v5-recovery-review-expired',{detail:kind})));document.querySelectorAll('[data-countdown]').forEach(el=>{let n=Number(el.dataset.countdown)-Date.now();el.textContent=n>0?duration(n):'00:00:00'});if($('gameClock'))$('gameClock').textContent=gameClock()}
+-let lastClockRefresh=0;setInterval(()=>{updateClocks();if(Date.now()-lastClockRefresh>15000&&['Routes','Overview'].includes(sub)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&document.querySelector('[data-countdown]')&&Array.from(document.querySelectorAll('[data-countdown]')).some(e=>Number(e.dataset.countdown)<Date.now())){lastClockRefresh=Date.now();rerender()}},1000);
++// Only repaint changed clock text and coalesce each mounted deadline into one refresh.
++function updateClocks(){
++ const now=Date.now();
++ if(typeof V5RecoverySessionReview!=='undefined')V5RecoverySessionReview.expireVisible(document,now,kind=>document.dispatchEvent(new CustomEvent('v5-recovery-review-expired',{detail:kind})));
++ let expired=null;
++ for(const el of document.querySelectorAll('[data-countdown]')){
++  const end=Number(el.dataset.countdown),remaining=end-now,text=remaining>0?duration(remaining):'00:00:00';
++  if(el.textContent!==text)el.textContent=text;
++  if(remaining<=0&&Number.isFinite(end)&&content.contains(el))(expired??=new Set()).add(end);
++ }
++ const clock=$('gameClock');
++ if(clock){const text=gameClock();if(clock.textContent!==text)clock.textContent=text}
++ return expired;
++}
++function canRefreshClocks(){return !document.activeElement?.matches('input,select,textarea,[contenteditable]:not([contenteditable="false"])')&&!document.querySelector('dialog[open]')}
++let lastClockRefresh=0,refreshedClockTargets=new Set();
++function tickClocks(){
++ if(document.hidden)return;
++ const expired=updateClocks();
++ if(!expired||!['Routes','Overview'].includes(sub)){refreshedClockTargets.clear();return}
++ for(const end of refreshedClockTargets)if(!expired.has(end))refreshedClockTargets.delete(end);
++ if([...expired].every(end=>refreshedClockTargets.has(end)))return;
++ const now=Date.now();
++ if(now-lastClockRefresh<=15000||!canRefreshClocks())return;
++ lastClockRefresh=now;refreshedClockTargets=expired;rerender();
++}
++setInterval(tickClocks,1000);
++document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClocks()});
+ function rerender(){let y=window.scrollY;render();window.scrollTo(0,y)}
+diff --git a/v5-preview/tests/local-world-clock-browser.cjs b/v5-preview/tests/local-world-clock-browser.cjs
+index 76cd985..5304b3b 100644
+--- a/v5-preview/tests/local-world-clock-browser.cjs
++++ b/v5-preview/tests/local-world-clock-browser.cjs
+@@ -18,3 +18,11 @@ const server=http.createServer((req,res)=>{
+    const page=await context.newPage();
++   await page.route('**/*',route=>new URL(route.request().url()).port===String(server.address().port)?route.continue():route.abort());
+    await page.clock.setFixedTime(new Date('2026-12-07T14:15:00Z'));
++   await page.addInitScript(()=>{
++    const original=window.setInterval;
++    window.setInterval=function(fn,ms,...args){
++     if(ms===1000&&(fn.name==='tickClocks'||String(fn).includes('lastClockRefresh'))){window.runSyntheticCountdownTick=fn;return 0}
++     return original.call(this,fn,ms,...args);
++    };
++   });
+    await page.goto('http://127.0.0.1:'+server.address().port);
+@@ -42,2 +50,37 @@ const server=http.createServer((req,res)=>{
+    assert.equal(await widget.locator('[data-countdown]').getAttribute('data-countdown'),String(Date.parse('2026-12-08T00:00:00Z')));
++   // An expired marker can stay mounted across renders (e.g. completed route/deadline cards).
++   // Check the real interval callback, but drive it at deterministic timestamps.
++   const start=Date.parse('2026-12-07T18:00:00Z');
++   await page.waitForFunction(()=>v5ReadState.status==='ready');
++   await page.evaluate((t)=>{
++    window.syntheticClocks={renders:0,ends:[t+1000,t+82000,t+124000]};
++    const fixture=()=>{document.getElementById('fixture-countdowns')?.remove();document.querySelectorAll('#content [data-countdown]').forEach(el=>el.removeAttribute('data-countdown'));const box=document.createElement('div');box.id='fixture-countdowns';box.innerHTML=window.syntheticClocks.ends.map(clockMarkup).join('');document.getElementById('content').append(box)};
++    const original=rerender;
++    rerender=function(){if(window.syntheticClocks.running)window.syntheticClocks.renders++;original();fixture()};
++    fixture();
++    window.driveSyntheticClock=fn=>{syntheticClocks.running=true;try{fn();return syntheticClocks.renders}finally{syntheticClocks.running=false}};
++   },start);
++   const tick=async ms=>{
++    await page.clock.setFixedTime(new Date(start+ms));
++    return page.evaluate(()=>driveSyntheticClock(runSyntheticCountdownTick));
++   };
++   const sameSecondWrites=await page.evaluate(()=>{
++    const box=document.getElementById('fixture-countdowns'),watcher=new MutationObserver(()=>{});
++    runSyntheticCountdownTick();watcher.observe(box,{subtree:true,childList:true,characterData:true});
++    runSyntheticCountdownTick();const writes=watcher.takeRecords().length;watcher.disconnect();return writes;
++   });
++   assert.equal(sameSecondWrites,0,'No DOM writes when countdown text has not changed');
++   assert.equal(await tick(1000),1,'First deadline refreshes on crossing');
++   for(const ms of [16000,32000,48000,64000,80000])assert.equal(await tick(ms),1,'A lingering zero is not a fresh expiration');
++   await page.evaluate(()=>{const el=document.createElement('input');el.id='clock-edit-fixture';document.getElementById('content').append(el);el.focus()});
++   assert.equal(await tick(83000),1,'Preserve focused input');
++   await page.evaluate(()=>document.activeElement.blur());
++   assert.equal(await tick(84000),2,'Refresh queued expiry once after editing');
++   await page.evaluate(()=>{const dialog=document.createElement('dialog');dialog.id='clock-dialog-fixture';document.getElementById('content').append(dialog);dialog.showModal()});
++   assert.equal(await tick(125000),2,'Do not refresh through an open Calendar-style dialog');
++   await page.evaluate(()=>document.getElementById('clock-dialog-fixture').close());
++   await page.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}));
++   assert.equal(await tick(126000),2,'Skip work while hidden');
++   assert.equal(await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});return driveSyntheticClock(()=>document.dispatchEvent(new Event('visibilitychange')))}),3,'Returning to the tab catches up once');
++   assert.equal(await tick(151000),3,'No follow-up re-render');
+    console.log(width+' px '+zone+' top clock passed across tabs and reset ('+size.height.toFixed(1)+' CSS px)');
+diff --git a/v5-preview/v5-roaming-calendar.js b/v5-preview/v5-roaming-calendar.js
+index 454177d..f1ead8f 100644
+--- a/v5-preview/v5-roaming-calendar.js
++++ b/v5-preview/v5-roaming-calendar.js
+@@ -78,3 +78,3 @@ if(typeof document!=='undefined'&&typeof updateClocks==='function'){
+  updateClocks=function(){
+-  oldUpdate.apply(this,arguments);
++  const expired=oldUpdate.apply(this,arguments);
+   const now=Date.now();let crossed=false;
+@@ -83,5 +83,7 @@ if(typeof document!=='undefined'&&typeof updateClocks==='function'){
+    if(end<=now)crossed=true;
+-   el.textContent=V5RoamingCalendar.remaining(end,now);
++   const text=V5RoamingCalendar.remaining(end,now);
++   if(el.textContent!==text)el.textContent=text;
+   }
+-  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))rerender();
++  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&canRefreshClocks()){rerender();return null}
++  return expired;
+  };
+diff --git a/v5-preview/v5-world-clock.js b/v5-preview/v5-world-clock.js
+index 81228ad..dad80c4 100644
+--- a/v5-preview/v5-world-clock.js
++++ b/v5-preview/v5-world-clock.js
+@@ -102,4 +102,5 @@ else{
+   if(nextGameDayCountdown&&nextGameDayCountdown.dataset.countdown!==target)nextGameDayCountdown.dataset.countdown=target;
+-  updateClocksBeforeWorldSeason();
++  const expired=updateClocksBeforeWorldSeason();
+   V5WorldClock.paint(appClock,now);
++  return expired;
+  };
