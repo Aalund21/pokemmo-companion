@@ -188,7 +188,7 @@ test('Route 6 samples retain five-member hordes, grass and fishing method distin
 
 test('Route 9 samples preserve conditional five-member hordes and night-only evidence',()=>{
  for(const [id,single,multi,count] of [[578,20,5,4],[569,10,2,2],[575,20,5,3],[510,15,3,3],[572,25,5,3],[89,10,2,2],[624,25,null,2],[302,10,3,2],[88,10,5,2]]){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 9');const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Route 9');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -378,7 +378,7 @@ test('Mt. Silver Cave rates keep endgame access conditions, distinct floors and 
 
 test('Petalburg Woods and Granite Cave matched encounter samples keep methods, floors and time restrictions',()=>{
  for(const [id,area,count,single,multi] of [[285,'Petalburg Woods',3,15,null],[266,'Petalburg Woods',3,20,100],[268,'Petalburg Woods',3,20,100],[276,'Petalburg Woods',1,5,null],[296,'Granite Cave',4,45,5],[63,'Granite Cave',2,15,2.5],[303,'Granite Cave',2,10,2.5]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[3]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -386,7 +386,7 @@ test('Petalburg Woods and Granite Cave matched encounter samples keep methods, f
  const silcoon=D.resultEncounterAreas(D.displayEncounterRows({id:266}));a.equal(silcoon.multi.rate.method,'Sweet Scent horde');a.equal(silcoon.multi.rate.time,'day');
  const cascoon=D.resultEncounterAreas(D.displayEncounterRows({id:268}));a.equal(cascoon.multi.rate.time,'night');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:296})).multi.rate.method,'Cave horde');
- a.ok(D.displayEncounterRows({id:303}).every(r=>r.condition_subarea==='B1F'));
+ a.ok(D.displayEncounterRows({id:303}).filter(r=>r.location_name==='Granite Cave').every(r=>r.condition_subarea==='B1F'));
 });
 
 test('Hoenn Meteor Falls, Fiery Path and Jagged Pass retain matching seasonal rows and ordinary horde pools',()=>{
@@ -423,4 +423,18 @@ test('Shoal Cave and Sky Pillar preserve matching floor and seasonal encounter w
  }
  const snorunt=D.displayEncounterRows({id:361});a.ok(snorunt.some(r=>r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='10%'));
  a.equal(D.resultEncounterAreas(snorunt).single.rate.time,'night');
+});
+
+test('Sky Pillar 2F additional records retain explicit night restrictions and preserve previous regions',()=>{
+ for(const [id,count,single,multi] of [[168,3,20,null],[344,4,25,null],[302,4,25,5],[303,4,20,2.5]]){
+  const all=D.displayEncounterRows({id,locations:[]}),rows=all.filter(r=>r.location_name==='Sky Pillar'),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>r.condition_subarea==='2F'&&D.publicEncounterSources(r).length===2));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.ok(D.displayEncounterRows({id:168}).every(r=>r.rarity_morning===null&&r.rarity_day===null));
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:302})).single.area,'Sky Pillar');
+ a.ok(D.displayEncounterRows({id:302}).some(r=>r.location_name==='Route 9'));
+ a.ok(D.displayEncounterRows({id:303}).some(r=>r.location_name==='Granite Cave'));
 });
