@@ -44,7 +44,7 @@ function toggleCompletion(records,r,now){
 function reportState(r,records,isFresh,now){
  const completion=completionState(records,r);
  const timing=Number.isFinite(r.expiresAt)&&r.expiresAt<=now?'expired':!isFresh?'stale':Number.isFinite(r.expiresAt)?'window':'unknown';
- return {completion,timing,history:timing==='expired'||(r.kind!=='alpha'&&completion==='done')};
+ return {completion,timing,history:timing==='expired'||(completion==='done'&&(r.kind!=='alpha'||timing==='stale'))};
 }
 function splitReports(rows,kind,records,isFresh,now){
  const live=[],history=[];
@@ -53,7 +53,7 @@ function splitReports(rows,kind,records,isFresh,now){
   (state.history?history:live).push({r,state});
  }
  const rank={window:0,unknown:1,stale:2,expired:3};
- live.sort((a,b)=>rank[a.state.timing]-rank[b.state.timing]||b.r.observedAt-a.r.observedAt);
+ live.sort((a,b)=>Number(a.state.completion==='done')-Number(b.state.completion==='done')||rank[a.state.timing]-rank[b.state.timing]||b.r.observedAt-a.r.observedAt);
  return {live,history};
 }
 // Use the existing exact-region area record. A reference connection is not a verified route to a spawn.
@@ -107,7 +107,7 @@ function reportGroup(rows,kind,title){
  const open=q.live.filter(x=>x.state.timing==='window'&&x.state.completion!=='done').length,uncertain=q.live.filter(x=>x.state.timing!=='window'&&x.state.completion!=='done').length;
  const swarmNote=kind==='swarm'?'<details class="discord-coverage"><summary>Feed coverage</summary><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></details>':'';
 
- return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past estimated windows':'Completed / past estimated windows')+' ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+ return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past or stale completed reports':'Completed / past estimated windows')+' ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
 }
 function panel(){
  queueRefresh();lastPaint=paintSignature();
