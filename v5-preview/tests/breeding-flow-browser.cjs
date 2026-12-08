@@ -38,7 +38,6 @@ async function assertFits(chart){
   a.deepEqual(colors,['#465365','#087c91','#147d52','#147d52'],'Everstone is cyan; HP Power Weight matches the HP cell');
   const last=await picker.locator('option').count(),node=await picker.elementHandle();
   a.equal(last,31);
-  a.deepEqual(await picker.locator('option').allTextContents(),Array.from({length:31},(_,i)=>'Step '+(i+1)));
   await picker.selectOption(String(last-1));
   await flow.getByText('Step 31 / 31',{exact:true}).waitFor();
   a.equal(await node.evaluate(el=>el.isConnected),true);
@@ -55,6 +54,8 @@ async function assertFits(chart){
   const lastNode=chart.getByRole('button',{name:'Step 31, final pairing',exact:true});
   await chart.waitFor();
   a.equal(await chart.locator('.breed-chart-board button').count(),31);
+  const visualSteps=await chart.locator('.breed-chart-board button .breed-chart-number').allTextContents();
+  a.deepEqual(await picker.locator('option').allTextContents(),visualSteps.map(step=>'Step '+step+' · Flowchart step '+step));
   a.equal(await chart.locator('.breed-chart-board path').count(),30);
   a.equal(await chart.getByRole('combobox').count(),0);
   a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
