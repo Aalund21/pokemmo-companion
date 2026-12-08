@@ -34,5 +34,5 @@ test('historical leads remain review aids and never reduce missing species count
 test('recorded group evidence is counted once per recorded encounter and not assigned to source trainers',()=>{
  const actual=require('../routes/unova-dragonspiral-tower.json'),x=audit([actual]);
  a.equal(x.total.recordedGroupBattles,7);a.equal(x.total.recordedGroupSlots,9);a.equal(x.recordedGroups.length,2);
- a.equal(x.total.missingSpecies,9);a.equal(x.recordedGroups[0].rows[0].candidates.length,3);
+ a.equal(x.total.missingSpecies,21);a.equal(x.rows.filter(r=>r.stageId==='initial').reduce((n,r)=>n+r.slots.filter(s=>s.missing.species).length,0),9);a.equal(x.rows.filter(r=>r.stageId!=='initial').reduce((n,r)=>n+r.slots.filter(s=>s.missing.species).length,0),12);a.equal(x.recordedGroups[0].rows[0].candidates.length,3);
 });
