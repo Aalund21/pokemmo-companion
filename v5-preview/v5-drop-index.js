@@ -2,13 +2,29 @@
  const norm=x=>typeof x==="string"?x.normalize("NFKC").trim().toLowerCase():"";
  function create(rows){
   const clean=rows.map((r,i)=>({...r,referenceId:String(i+1)}));
+  // Index only on first relationship lookup; catalog search does not need these maps.
+  let groups;
+  function buildGroups(){
+   const item=new Map(),species=new Map(),area=new Map();
+   const append=(map,key,row)=>{let list=map.get(key);if(!list){list=[];map.set(key,list);}list.push(row);};
+   for(const row of clean){
+    append(item,catalog.itemKey(row.item),row);
+    append(species,norm(row.species),row);
+    let region=area.get(row.region);if(!region){region=new Map();area.set(row.region,region);}
+    append(region,norm(row.area),row);
+   }
+   return {item,species,area};
+  }
   function search(filters={}){
-   return catalog.search(clean,filters).filter(r=>!filters.species||norm(r.species).includes(norm(filters.species)));
+   const species=norm(filters.species);
+   return catalog.search(clean,filters).filter(r=>!filters.species||norm(r.species).includes(species));
   }
   function related(row,field){
    if(!["item","species","area"].includes(field))throw Error("Unsupported reference dimension");
    if(!row[field])return [];
-   return clean.filter(r=>field==="item"?catalog.itemKey(r.item)===catalog.itemKey(row.item):field==="area"?r.region===row.region&&norm(r.area)===norm(row.area):norm(r.species)===norm(row.species)).map(r=>({...r,requires:r.requires&&[...r.requires]}));
+   groups??=buildGroups();
+   const matches=field==="item"?groups.item.get(catalog.itemKey(row.item)):field==="area"?groups.area.get(row.region)?.get(norm(row.area)):groups.species.get(norm(row.species));
+   return (matches||[]).map(r=>({...r,requires:r.requires&&[...r.requires]}));
   }
   function routeQuery(row){
    if(!catalog.canDraft(row))return null;
