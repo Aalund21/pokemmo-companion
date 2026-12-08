@@ -535,3 +535,15 @@ test('Mt. Coronet 4F north and south preserve distinct cave, fishing, Surf and R
  const zubat=D.resultEncounterAreas(rowsFor(41));a.equal(zubat.single.rate.percent,85);a.equal(zubat.single.rate.method,'Surf');a.equal(zubat.multi,null);
  a.ok(D.displayEncounterRows({id:147}).some(r=>r.location_name==="Dragon's Den"));a.ok(D.displayEncounterRows({id:42}).some(r=>r.condition_subarea==='2F'&&r.location_name==='Mt. Coronet'));
 });
+
+test('Mt. Coronet 5F and 6F keep distinct seasonal cave and five-member horde rates',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet'&&['5F','6F'].includes(r.condition_subarea));
+ const counts=[[35,2],[42,7],[67,3],[75,4],[215,4],[299,2],[308,5],[358,3],[437,8]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&['Cave','Cave horde'].includes(r.type)));a.deepEqual([...new Set(rows.map(r=>r.condition_subarea))],['5F','6F']);all.push(...rows);}
+ a.equal(all.filter(r=>r.condition_subarea==='5F').length,18);a.equal(all.filter(r=>r.condition_subarea==='6F').length,20);
+ const has=(id,floor,season,day,night)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.season===season&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x&&r.type==='Cave horde');
+ a.ok(has(437,'5F','Winter','5%','2.5%'));a.ok(has(308,'6F','Autumn','5%','2.5%'));a.ok(has(215,'5F','Winter',null,'2.5%'));a.ok(has(215,'6F','Autumn',null,'2.5%'));a.ok(has(358,'6F','Spring','1%','1%'));
+ a.ok(rowsFor(215).every(r=>r.rarity_morning===null&&r.rarity_day===null));a.ok(rowsFor(35).every(r=>r.rarity_morning===null&&r.rarity_day===null&&r.rarity_night==='10%'));
+ const best=D.resultEncounterAreas(rowsFor(437));a.equal(best.single.rate.percent,25);a.equal(best.multi.rate.percent,5);a.deepEqual(best.multi.hordes,[5]);
+ a.ok(D.displayEncounterRows({id:437}).some(r=>r.location_name==='Mt. Coronet'&&r.condition_subarea==='2F'));
+});
