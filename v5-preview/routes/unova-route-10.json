@@ -128,7 +128,8 @@
       "listedReward": 2184,
       "rematchListed": false,
       "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-10:karla",
@@ -150,7 +151,8 @@
       "listedReward": 2400,
       "rematchListed": false,
       "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-10:corey",
@@ -200,7 +202,8 @@
       "listedReward": 2240,
       "rematchListed": false,
       "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,452 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-10:chester",
@@ -222,7 +225,8 @@
       "listedReward": 2400,
       "rematchListed": false,
       "teamStatus": "Species not legible as text in source cards",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 4,950 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-10:rival-cheren",
