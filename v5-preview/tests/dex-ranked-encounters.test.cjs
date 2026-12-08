@@ -85,7 +85,7 @@ test('additional Kanto sample cards preserve single and multi windows without fi
 test('Hoenn card samples retain region, method, season and individual horde pool',()=>{
  const expected=[[261,"Route 101",50,100,"Autumn","Autumn",3,"Grass","Sweet Scent horde"],[263,"Route 101",45,100,"Winter","Winter",3,"Grass","Sweet Scent horde"],[265,"Route 101",50,100,"Summer","Spring",3,"Grass","Sweet Scent horde"],[270,"Route 102",20,50,"Spring","Spring",3,"Grass","Sweet Scent horde"],[273,"Route 102",20,50,"Spring","Spring",3,"Grass","Sweet Scent horde"],[280,"Route 102",5,33.33,"All year","Spring",3,"Grass","Sweet Scent horde"],[283,"Route 102",20,2.5,"Summer","Summer",5,"Surf","Surf horde"],[183,"Route 102",45,5,"Winter","Winter",5,"Surf","Surf horde"],[118,"Route 102",25,5,"Autumn","Autumn",5,"Surf","Surf horde"]];
  for(const [id,area,single,multi,sSeason,mSeason,horde,sMethod,mMethod] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.length,2);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Hoenn'&&r.location_name===area);a.equal(rows.length,2);
   const choice=D.resultEncounterAreas(rows);a.equal(choice.single.region,'Hoenn');a.equal(choice.multi.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.multi.area,area);
   a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.equal(choice.single.rate.season,sSeason);a.equal(choice.multi.rate.season,mSeason);a.equal(choice.single.rate.method,sMethod);a.equal(choice.multi.rate.method,mMethod);a.deepEqual(choice.multi.hordes,[horde]);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
@@ -254,7 +254,7 @@ test('Mt. Moon selected ordinary encounters retain floors, exact time windows an
 
 test('Rock Tunnel preserves exact floor, conditional rates and Rock Smash method',()=>{
  for(const [id,single,multi,count] of [[56,20,2.5,4],[66,15,2.5,4],[104,10,2.5,3],[111,10,5,4],[75,10,null,1]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==='Rock Tunnel'),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,'Rock Tunnel');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>['1F','B1F'].includes(r.condition_subarea)&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[3]);
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -272,7 +272,7 @@ test('Power Plant and Pokémon Tower retain exact season, floor and ordinary hor
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
  const haunter=D.resultEncounterAreas(D.displayEncounterRows({id:93}));a.equal(haunter.single.rate.season,'Autumn');a.equal(haunter.single.record.conditions.find(x=>x.key==='condition_subarea').value,'7F');
- const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
+ const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}).filter(r=>r.location_name==='Pokémon Tower'));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81}).filter(r=>r.location_name==='Power Plant')).multi.rate.season,'Winter');
 });
 
@@ -447,4 +447,19 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
  const rows=D.displayEncounterRows({id:308});a.ok(rows.some(r=>r.condition_subarea==='B2F'&&r.season==='Autumn / Winter'&&r.is_horde_5x&&r.rarity_day==='2.5%'));
+ });
+
+ test('Hoenn Victory Road remaining numeric encounter windows keep each method and floor distinct',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Hoenn'&&r.location_name==='Victory Road');
+ for(const [id,count,single,multi,method] of [[42,11,95,5,'Surf'],[302,8,25,2.5,'Cave'],[303,6,20,2.5,'Cave'],[75,1,90,null,'Rock Smash'],[76,1,10,null,'Rock Smash'],[339,2,80,null,'Super Rod'],[340,1,20,null,'Super Rod'],[118,4,50,null,'Old Rod'],[129,4,65,null,'Old Rod']]){
+  const rows=rowsFor(id),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.condition_subarea&&r.rarity_morning===r.rarity_day&&r.rarity_day===r.rarity_night));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal([297,305,294,308,42,302,303,75,76,339,340,118,129].flatMap(rowsFor).length,61);
+ a.equal(new Set([297,305,294,308,42,302,303,75,76,339,340,118,129].flatMap(id=>rowsFor(id).map(r=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_day])))).size,61);
+ a.equal(D.resultEncounterAreas(rowsFor(42)).multi.rate.method,'Surf horde');
+ a.ok(rowsFor(75).every(r=>r.condition_subarea==='B1F'));a.ok(rowsFor(339).every(r=>r.condition_subarea==='B2F'));
+ a.ok(D.displayEncounterRows({id:42}).some(r=>r.location_name==='Pokémon Tower'));a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Rock Tunnel'));a.ok(D.displayEncounterRows({id:118}).some(r=>r.location_name==='Route 102'));a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Lake of Rage'));
  });
