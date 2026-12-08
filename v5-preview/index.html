@@ -207,7 +207,25 @@ function status(a,s,now=Date.now()){let next=nextAt(a,s), gate=remainingWins(a,s
 function clockMarkup(t){return `<span class="countdown" data-countdown="${t}">${duration(t-Date.now())}</span>`}
 function actCard(a){let s=V().activity[a.id]||{},z=status(a,s);return `<article class="act"><div class="spread"><strong>${esc(a.name)}</strong>${pill(z.label,z.cl)}</div><div class="actclock">${z.next> Date.now()?clockMarkup(z.next):'—'}</div><div class="muted tiny">${z.next?`Next / reset: ${esc(timeText(z.next))}`:esc(a.frequency)}${z.gate?' • '+z.gate+' other wins remaining':''}</div><p class="tiny muted">${esc(a.note||'Custom activity')}${s.last?' · Last: '+esc(timeText(s.last)):''}</p><div class="flex">${btn('done','Log completion',a.id,'quiet')}${btn('setTimer','Set time',a.id,'quiet')}${a.url?L(a.url,'Guide'):''}${a.id.startsWith('custom:')?remove('customActivity',a.id):''}</div></article>`}
 function gameClock(){let min=Math.floor((Date.now()%(6*H))/15000),hh=Math.floor(min/60),mm=min%60;return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
-function upcoming(){let out=[];for(let a of activities()){let s=V().activity[a.id]||{},z=status(a,s);if(z.next>Date.now())out.push({name:a.name,at:z.next,kind:'Reset'})}for(let c of V().crops){for(let [i,h] of c.water.entries())if(!c.watered?.includes(i)&&!c.done)out.push({name:'Water '+c.name,at:c.start+h*H,kind:'Farm'});if(!c.done)out.push({name:'Harvest '+c.name,at:c.start+c.hours*H,kind:'Farm'})}for(let t of V().tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});return out.sort((a,b)=>a.at-b.at)}
+function upcoming(){
+ const out=[],seen=new Set(),profile=V(),now=Date.now();
+ function addTimer(event){if(!Number.isFinite(event.at)||seen.has(event.timerId))return;seen.add(event.timerId);out.push(event)}
+ for(const a of activities()){
+  const z=status(a,profile.activity[a.id]||{},now);
+  if(z.next>now){
+   const gym=typeof V5Rematch!=='undefined'&&V5Rematch.kind(a.id)==='gym'&&a.eligible!==false;
+   if(gym)addTimer({name:a.name,at:z.next,kind:'Reset',timerId:'gym-timer:'+a.id,timerLabel:a.name+' gym cooldown ends',timerCategory:'Gym rematch cooldown'+(z.gate>0?' · '+z.gate+' other wins still needed as of the last log':'')});
+   else out.push({name:a.name,at:z.next,kind:'Reset'});
+  }
+ }
+ for(const c of profile.crops){
+  if(c.done)continue;
+  for(const [i,h] of (Array.isArray(c.water)?c.water:[]).entries())if(!c.watered?.includes(i))addTimer({name:'Water '+c.name,at:c.start+h*H,kind:'Farm',timerId:'crop-timer:'+c.id+':water:'+i,timerCategory:'Berry watering checkpoint'});
+  addTimer({name:'Harvest '+c.name,at:c.start+c.hours*H,kind:'Farm',timerId:'crop-timer:'+c.id+':harvest',timerCategory:'Berry harvest checkpoint'});
+ }
+ for(const t of profile.tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});
+ return out.sort((a,b)=>a.at-b.at);
+}
 function dashboard(){let n=guideTotal(),a=activities().filter(x=>!x.region), timers=a.filter(x=>status(x,V().activity[x.id]||{}).next>Date.now()).length;return section('Command center','Your character, your goals, your next reset.')+grid([['Timers',timers+' running','Dashboard','Timers'],['Routes','Gym & trainer runs','Dashboard','Routes'],['To-do',V().tasks.filter(t=>!t.done).length+' open','Dashboard','To-do'],['Walkthrough',pct(...n)+'% complete','Adventure','Guide'],['Farming',V().crops.filter(c=>!c.done).length+' active crops','Workshop','Farming'],['Breeding',V().breeds.length+' projects','Workshop','Breeding'],['Sightings','Community sources','World','Sightings']].map(([n,t,m,s])=>`<button class="tile" data-vact="go" data-value="${m}|${s}"><strong>${n}</strong><small>${t}</small><span>→</span></button>`).join(''))+card('Coming up',upcoming().slice(0,6).map(eventRow).join('')||empty('Log a battle, crop or scheduled task to start.'))}
 // Temporary event windows must not be confused with personal completion clocks.
 function worldActivityRows(query=''){
