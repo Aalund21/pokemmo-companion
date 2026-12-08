@@ -1,0 +1,44 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3580288..ecb0412 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -234,8 +234,6 @@ function upcoming(){
+ }
+ function dashboard(){
+- const links=[['Routes','Dashboard','Routes'],['Walkthrough','Adventure','Guide'],['Farming','Workshop','Farming'],['Breeding','Workshop','Breeding']];
+  const deadlines=upcoming({includeManual:false,calendar:true}).filter(e=>['Farm','Farm care','Crop maturity inspection','Breeding estimate'].includes(e.kind));
+- return todos()+timers()+(deadlines.length?details('Farming & breeding deadlines',deadlines.slice(0,6).map(eventRow).join(''),'overview-crop-egg'):'')+
+- details('Quick links',grid(links.map(([label,m,t])=>btn('go',label,m+'|'+t)).join('')),'overview-links');
++ return todos()+timers()+(deadlines.length?details('Farming & breeding deadlines',deadlines.slice(0,6).map(eventRow).join(''),'overview-crop-egg'):'');
+ }
+ // Temporary event windows must not be confused with personal completion clocks.
+@@ -498,5 +496,4 @@ function libraryPanel41(){let v=V(),q=(v.ui.libraryQuery||'').toLowerCase(),kind
+ const ref41=reference;renderers.Reference=()=>ref41()+libraryPanel41()+card('More field guides',linkrow([['https://pokemmo.shoutwiki.com/wiki/EV_Training','EV training locations'],['https://pokemmo.shoutwiki.com/wiki/Horde','Horde encounters'],['https://mmobreeder.com/','Species, locations and moves'],['https://mmoshowdown.com/dex/','Competitive sets']]));
+ const market41=market;renderers.Market=()=>market41()+card('Market source policy','<p>Use personal completed transactions and manually observed quotes only. No third-party scraper feeds, shared account collection, live GTL polling or unofficial API integration. Future sources require documented permission and review.</p>');
+-const dash41=dashboard;renderers.Overview=()=>dash41()+card('Reminders',`${btn('go','Notification center','Settings|Notifications','primary')}<p class="muted">${notif41().enabled?'Reminders enabled for this trainer':'Reminders off'} · ${push41().connected?'Background service configured':'Calendar / foreground only'}</p>`);
+ document.addEventListener('submit',async e=>{let f=e.target,k=f.dataset.v41form;if(!k)return;e.preventDefault();let d=formData(f);try{if(k==='prefs'){let n=notif41();n.enabled=d.enabled;n.lead=clamp(num(d.lead,10),0,120);n.cats=Object.fromEntries(REM_CATS.map(k=>[k,!!d[k]]));}else if(k==='push'){let url=new URL(d.url);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw Error('Use an HTTPS service base URL');if(push41().connected&&(push41().url!==d.url||push41().token!==d.token))throw Error('Disconnect before changing server settings');setPush41({...push41(),url:d.url.replace(/\/$/,''),token:d.token})}else if(k==='set'){let r=parseSet41(d.set);V().importedSets??={};V().importedSets[r.species.toLowerCase()+'|'+d.role]=r;V().drafts.build={species:r.species,role:d.role,style:'Auto'}}else if(k==='library'){V().ui.libraryKind=d.kind;V().ui.libraryQuery=d.query}save();rerender();await syncReminders41()}catch(err){alert(err.message)}});
+ document.addEventListener('change',async e=>{if(e.target.id!=='lib41')return;try{let file=e.target.files[0];if(!file||file.size>12*1024*1024)throw Error('Choose a JSON file up to 12 MB');let a=normalizeLibrary41(JSON.parse(await file.text())),kind=V().ui.libraryKind||'Pokémon',next={...library41,[kind]:a};await storeLibrary41(kind,a);rerender()}catch(err){alert('Import failed: '+err.message)}});
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index 217fa21..1fef176 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -42,4 +42,8 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await timers.count(),1);
+   assert.equal(await content.getByRole('heading',{name:'Coming up',exact:true}).count(),0);
++  assert.equal(await content.getByText('Quick links',{exact:true}).count(),0);
++  assert.equal(await content.getByRole('heading',{name:'Reminders',exact:true}).count(),0);
++  assert.equal(await content.getByRole('button',{name:'Notification center',exact:true}).count(),0);
++  await page.evaluate(()=>{const n=notif41();n.enabled=true;n.lead=23;save()});
+   await tasks.getByText('Add a task',{exact:true}).click();
+   const task=tasks.locator('form[data-vform="task"]');
+@@ -79,4 +83,10 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await page.locator('#newProfile').isVisible(),true);
+   assert.equal(await page.locator('#saved').isVisible(),true);
++  const notifications=nav.locator('[data-value="Settings|Notifications"]');
++  if(!await notifications.isVisible())await nav.locator('details').filter({has:notifications}).locator('summary').click();
++  await notifications.click();
++  await content.getByRole('heading',{name:'Alert preferences',exact:true}).waitFor();
++  assert.equal(await content.getByRole('checkbox',{name:'Enable reminders for this trainer'}).isChecked(),true);
++  assert.equal(await content.getByLabel('Minutes before due time').inputValue(),'23');
+   await page.evaluate(()=>go('World','Sightings'));
+   assert.equal(await title.count(),0);
