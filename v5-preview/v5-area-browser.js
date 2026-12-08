@@ -13,7 +13,11 @@ function areaSearch(index,raw='',region=''){
  }).sort((a,b)=>a.rank-b.rank||natural.compare(a.area.name,b.area.name)||natural.compare(a.area.region,b.area.region)||natural.compare(a.area.id,b.area.id));
 }
 const makeIndex=areas=>areas.map(area=>({area,name:clean(area.name)}));
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex};return;}
+function trainerSearch(trainers,raw='',floor=''){
+ const words=clean(raw).split(' ').filter(Boolean);
+ return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w)));
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -49,7 +53,13 @@ function searchScreen(u){
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['exits','Exits & access']];
 let graph, assignCache;
-function areaRecords(r,kind){
+function trainerResults(r,u){
+ const all=r.trainers||[],trainers=trainerSearch(all,u.trainerQuery,u.trainerFloor),g=trainers.filter(gym),others=trainers.filter(t=>!gym(t));
+ return '<small role="status">'+trainers.length+' of '+all.length+' listed trainers</small>'+
+  (g.length?'<h3>Gym leaders</h3>'+g.map(t=>row(shortName(t),sectionNote(t),'trainer',t.id,'ab-exact')).join(''):'')+
+  (others.length?'<h3>Trainers</h3>'+others.map(t=>row(t.name,sectionNote(t),'trainer',t.id)).join(''):!g.length?'<p>No trainers match.</p>':'');
+}
+function areaRecords(r,kind,u){
  if(kind==='items')return '<h3>Items & gifts</h3>'+((r.items||[]).map(i=>'<div class="ab-list"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.kind].filter(Boolean).join(' · '))+'</small></div>').join('')||'<p>No items listed for this area.</p>');
  if(kind==='pokemon'){
   const species=v5Data('species');
@@ -66,15 +76,17 @@ function areaRecords(r,kind){
   }).join('');
   return '<h3>Exits & access</h3>'+(list||'<p>No exits listed for this area.</p>')+'<small>Listed links are references, not a guarantee you can cross now.</small>';
  }
- const trainers=r.trainers||[],g=trainers.filter(gym),others=trainers.filter(t=>!gym(t));
- return (g.length?'<h3>Gym leaders</h3>'+g.map(t=>row(shortName(t),sectionNote(t),'trainer',t.id,'ab-exact')).join(''):'')+
-  (others.length?'<h3>Trainers</h3>'+others.map(t=>row(t.name,sectionNote(t),'trainer',t.id)).join(''):!g.length?'<p>No trainers listed for this area.</p>':'<small>No other trainers listed for this area.</small>');
+ const trainers=r.trainers||[],floors=[...new Set(trainers.map(t=>t.floor).filter(Boolean))].sort(natural.compare);
+ if(!trainers.length)return '<p>No trainers listed for this area.</p>';
+ return '<div class="ab-query"><label for="ab-trainer-search">Find trainer</label><input id="ab-trainer-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.trainerQuery||'')+'" placeholder="Name or trainer class">'+
+  (floors.length>1?'<label for="ab-trainer-floor">Floor</label><select id="ab-trainer-floor">'+opt('','All floors',u.trainerFloor||'')+floors.map(f=>opt(f,f,u.trainerFloor||'')).join('')+'</select>':'')+
+  '</div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
 }
 function areaScreen(u,r){
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
   '<div class="ab-tabs" role="group" aria-label="Area sections">'+tabs.map(([v,label])=>'<button type="button" data-ab-action="tab" data-ab-value="'+v+'" aria-pressed="'+(u.tab===v||!u.tab&&v==='trainers')+'">'+label+'</button>').join('')+'</div>'+
-  areaRecords(r,u.tab||'trainers')+'<p>'+cmd('advanced','Full area reference','','ab-back')+'</p>';
+  areaRecords(r,u.tab||'trainers',u)+'<p>'+cmd('advanced','Full area reference','','ab-back')+'</p>';
 }
 function rosterGrid(team,lookup,expand){
  return '<div class="ab-team" data-count="'+team.length+'">'+team.map((s,i)=>'<article class="ab-slot"><button type="button" data-ab-action="slot" data-ab-value="'+i+'" aria-expanded="'+(expand===i)+'"><b>'+esc(s.species||'Unknown Pokémon')+'</b><small>'+esc(levels(s))+'</small></button>'+
@@ -119,20 +131,23 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- u.id=id;u.view='area';u.tab='trainers';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor=''}
+ u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
  if(!byId.get(u.id)?.trainers.some(t=>t.id===id))return;
  Object.assign(u,{trainer:id,stage:'initial',variant:null,slot:null,view:'trainer'});
 }
 document.addEventListener('input',e=>{
+ if(e.target.id==='ab-trainer-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.trainerQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);save();return}
  if(e.target.id!=='ab-search')return;
  const u=pstate();u.term=e.target.value.slice(0,100);u.limit=pageSize;drawResults();save();
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor'].includes(id))return;
  const u=pstate(),v=e.target.value;
+ if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;drawResults();}
  if(id==='ab-stage'){u.stage=v;u.variant=null;u.slot=null;draw('#ab-stage');}
  if(id==='ab-variant'){u.variant=Number(v);u.slot=null;draw('#ab-variant');}
