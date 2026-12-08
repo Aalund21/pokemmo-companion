@@ -151,7 +151,7 @@ test('Desert Resort examples preserve inside/outside, seasons, rates and horde s
 test('Chargestone Cave samples retain distinct floors and five-member horde rates',()=>{
  const expected=[[595,42.5,5,6],[597,25,5,3],[599,25,5,4],[525,15,3,3],[299,15,null,3],[602,10,2,4]];
  for(const [id,single,multi,count] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Chargestone Cave');const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Chargestone Cave');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>['1F','B1F','B2F'].includes(r.condition_subarea)&&r.location_name_full==='Chargestone Cave · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
   if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
@@ -499,4 +499,16 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  a.equal(D.resultEncounterAreas(rowsFor(74)).single.rate.method,'Rock Smash');a.ok(rowsFor(74).some(r=>r.type==='Rock Smash'&&r.condition_subarea==='1F'&&r.min_level===21&&r.max_level===22));
  a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:95}).some(r=>r.location_name==='Oreburgh Mine'));
  a.equal([436,74,95,41,443].flatMap(rowsFor).length,30);
+ });
+
+ test('Mt. Coronet 2F and 3F match published cave windows while keeping night-only rates unknown by day',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet');
+ for(const [id,count,single,multi] of [[437,7,25,5],[42,8,20,2.5],[67,4,15,2.5],[75,3,15,2.5],[308,3,20,2.5],[35,2,10,null],[215,2,5,null],[299,2,5,null],[358,2,5,null],[436,2,5,null]]){
+  const rows=rowsFor(id),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));a.deepEqual([...new Set(rows.map(r=>r.condition_subarea))],['2F','3F']);if(multi!==null){a.deepEqual(choice.multi.hordes,[5]);a.equal(choice.multi.rate.method,'Cave horde');}
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ for(const id of [35,215])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));
+ a.ok(rowsFor(437).some(r=>r.condition_subarea==='3F'&&r.season==='Winter'&&r.is_horde_5x&&r.rarity_day==='5%'));
+ a.ok(rowsFor(42).some(r=>r.condition_subarea==='2F'&&r.rarity_night==='20%'&&r.rarity_day==='15%'));
+ a.ok(D.displayEncounterRows({id:299}).some(r=>r.location_name==='Chargestone Cave'));a.ok(D.displayEncounterRows({id:436}).some(r=>r.location_name==='Wayward Cave'));
  });
