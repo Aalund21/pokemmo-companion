@@ -6,7 +6,7 @@ let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=f
 const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
 const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5!==false;
-const relevant=()=>['Overview','Timers','To-do','Sightings','Calendar'].includes(sub);
+const relevant=()=>['Overview','Sightings','Calendar'].includes(sub);
 const calendarDialogOpen=()=>sub==='Calendar'&&!!document.querySelector('.calendar-timeline-dialog[open]');
 const source='https://alpha.pokemmotools.org/';
 const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','components-format-unrecognized':'Components V2 received; report layout not recognized','trusted-no-embeds':'Trusted messages received without embeds — check Discord Message Content Intent or provider message format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Trusted notifications received · format validation pending'};
@@ -199,7 +199,7 @@ style.textContent=`
 html[data-theme=light] .discord-completed{background:#d7f5e2;color:#14613a}
 `;
 document.head.append(style);
-for(const name of ['Overview','Timers','To-do','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
+for(const name of ['Overview','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
 setInterval(()=>refresh(),120000);
 setInterval(()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
