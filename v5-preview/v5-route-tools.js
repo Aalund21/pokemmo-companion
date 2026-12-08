@@ -1373,7 +1373,7 @@ const trainerMoveFallback=new Map([
  ["Poison","Special",["Acid","Acid Spray","Clear Smog"]],
  ["Poison","Physical",["Poison Tail"]],
  ["Poison","Status",["Toxic Spikes"]],
- ["Psychic","Status",["Agility","Amnesia","Barrier","Cosmic Power","Heal Pulse","Healing Wish","Psycho Shift","Skill Swap","Trick Room"]],
+ ["Psychic","Status",["Agility","Amnesia","Barrier","Cosmic Power","Heal Pulse","Healing Wish","Psycho Shift","Skill Swap","Trick","Trick Room"]],
  ["Psychic","Special",["Dream Eater","Luster Purge","Mist Ball","Stored Power"]],
  ["Psychic","Physical",["Heart Stamp","Zen Headbutt"]],
  ["Water","Status",["Aqua Ring","Soak"]],
