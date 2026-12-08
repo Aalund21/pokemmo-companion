@@ -226,7 +226,8 @@ test('Giant Chasm and Dragonspiral Tower retain separate method, subarea, time a
 
 test('Viridian Forest additions preserve prior areas, seasonal rates and three-member horde pools',()=>{
  for(const [id,single,multi,count] of [[10,30,50,3],[11,10,null,2],[13,30,50,3],[14,10,null,2],[165,20,50,2],[167,20,33.33,2],[25,15,100,3],[43,25,50,3]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  // Retain the original Kanto sample set (including prior Route 1/Berry Forest records).
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Kanto'),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,'Viridian Forest');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null){a.deepEqual(choice.multi.hordes,[3]);a.equal(choice.multi.area,'Viridian Forest');}
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -289,7 +290,7 @@ test('rated encounter samples do not hide earlier unrated community horde leads'
 
 test('Mansion and Seafoam matching samples preserve floors, restricted times and ordinary horde rates',()=>{
  for(const [id,area,single,multi,count] of [[37,"Pokémon Mansion",30,null,4],[58,"Pokémon Mansion",30,2.5,4],[126,"Pokémon Mansion",10,2.5,3],[20,"Pokémon Mansion",20,5,3],[54,"Seafoam Islands",15,2.5,3],[55,"Seafoam Islands",20,3,4],[86,"Seafoam Islands",15,3,3],[87,"Seafoam Islands",10,2.5,2],[79,"Seafoam Islands",10,null,1],[80,"Seafoam Islands",10,null,1],[98,"Seafoam Islands",10,2.5,2],[99,"Seafoam Islands",5,2.5,2]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Kanto'&&r.location_name===area),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full===area+' · '+r.condition_subarea));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -512,3 +513,13 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  a.ok(rowsFor(42).some(r=>r.condition_subarea==='2F'&&r.rarity_night==='20%'&&r.rarity_day==='15%'));
  a.ok(D.displayEncounterRows({id:299}).some(r=>r.location_name==='Chargestone Cave'));a.ok(D.displayEncounterRows({id:436}).some(r=>r.location_name==='Wayward Cave'));
  });
+
+test('New regional samples coexist with earlier Kanto records and participate in global ranking',()=>{
+ const oddish=D.displayEncounterRows({id:43,locations:[]});
+ a.equal(oddish.length,5);a.equal(oddish.filter(r=>r.region_name==='Kanto').length,3);a.equal(oddish.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Eterna Forest').length,2);
+ const oddishBest=D.resultEncounterAreas(oddish);a.equal(oddishBest.single.area,'Viridian Forest');a.equal(oddishBest.single.rate.percent,25);a.equal(oddishBest.multi.rate.percent,50);
+ const psyduck=D.displayEncounterRows({id:54,locations:[]});a.equal(psyduck.length,10);a.equal(psyduck.filter(r=>r.region_name==='Kanto'&&r.location_name==='Seafoam Islands').length,3);a.equal(psyduck.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Ravaged Path').length,7);
+ const best=D.resultEncounterAreas(psyduck);a.equal(best.single.region,'Sinnoh');a.equal(best.single.area,'Ravaged Path');a.equal(best.single.rate.percent,65);a.equal(best.multi.rate.percent,100);a.equal(best.multi.rate.method,'Sweet Scent horde');a.deepEqual(best.multi.hordes,[3]);
+ const kanto=D.resultEncounterAreas(psyduck.filter(r=>r.region_name==='Kanto'));a.equal(kanto.single.area,'Seafoam Islands');a.equal(kanto.single.rate.percent,15);a.equal(kanto.multi.rate.percent,2.5);a.deepEqual(kanto.multi.hordes,[5]);
+ const imported=[{region_name:'Hoenn',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
+});
