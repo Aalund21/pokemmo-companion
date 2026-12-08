@@ -35,7 +35,11 @@ function areaConnections(graph,id){
 function accessLabel(e){
  return e.requires===null?'Field requirements unknown':e.requires.length?'Listed: '+e.requires.join(' + '):'No field move listed';
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel};return;}
+function npcSearch(rows,raw=''){
+ const words=clean(raw).split(' ').filter(Boolean);
+ return rows.filter(n=>words.every(w=>clean([n.name,n.kind,n.location,n.role,...(n.linked||[]).map(i=>i.name)].filter(Boolean).join(' ')).includes(w)));
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -69,7 +73,7 @@ function searchScreen(u){
  return (r?back('area',r.name):'')+title('Find an area')+
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
-const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['exits','Exits & access']];
+const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access']];
 let graph, assignCache;
 const trainerStatusOptions=[['all','All trainers'],['remaining','Not completed'],['done','Completed']];
 function trainerResults(r,u){
@@ -82,13 +86,31 @@ function trainerResults(r,u){
   (others.length?'<h3>Trainers</h3>'+others.map(entry).join(''):!g.length?'<p>No trainers match.</p>':'')+
   '<small>Manual area checklist; completion does not start rematch timers or identify the current battle rotation.</small>';
 }
+function rewardPrerequisites(r,i,checks){
+ const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks);
+ if(!rows.length)return '';
+ return '<details data-ab-reward-prereqs><summary>Gift prerequisites ('+rows.length+')</summary>'+
+ rows.map(x=>'<div class="ab-reward-link"><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area,x.reason,x.status].filter(Boolean).join(' · '))+'</small>'+cmd('prerequisite','Open prerequisite',JSON.stringify([i.id,x.key]))+'</div>').join('')+
+ '<small>Checklist status does not establish possession, story eligibility or redemption.</small></details>';
+}
+function npcResults(r,u){
+ const all=A.npcInteractionCards(r,V().routeChecksV5||{}),rows=npcSearch(all,u.npcQuery);
+ return '<small role="status">'+rows.length+' of '+all.length+' listed interactions</small>'+
+ (rows.map(n=>'<details class="ab-list" data-ab-npc><summary><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small></summary>'+
+ '<p>'+esc(n.role||'No interaction detail recorded')+'</p><small>'+esc(n.verification)+'</small>'+
+ (n.derived?'<small>Item-derived lead; individual NPC identity not verified.</small>':'')+
+ (n.source?L(n.source,'Source'):'')+
+ n.linked.map(i=>'<div class="ab-reward-link"><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.status,'Field access: '+i.fieldRequirements].filter(Boolean).join(' · '))+'</small>'+cmd('npc-item','Open collectible',JSON.stringify([n.id,i.id]))+'</div>').join('')+
+ (n.unresolved.length?'<small>Unresolved item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</details>').join('')||'<p>No NPC interactions match.</p>')+
+ '<small>Listed interactions are references, not automatic story unlocks or confirmed map positions.</small>';
+}
 function itemResults(r,u){
  const checks=V().routeChecksV5||{},all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all');
  return '<small role="status">'+rows.length+' of '+all.length+' listed items & gifts</small>'+
  (rows.map(({item:i,done,excluded,conflict,repeatable})=>{
   const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
   return '<div class="ab-list" data-ab-item-row><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind].filter(Boolean).join(' · '))+'</small>'+
-  '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div></div>';
+  '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div>'+rewardPrerequisites(r,i,checks)+'</div>';
  }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
 }
 const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved']];
@@ -108,6 +130,7 @@ function encounterResults(r,u,q=encounterData(r)){
  '<small>OT status is your existing Pokédex flag, not proof of catching in this area. Conditions are source-listed, not live encounter predictions.</small>';
 }
 function areaRecords(r,kind,u){
+ if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
   return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select></div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
@@ -184,7 +207,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -194,6 +217,7 @@ function trainer(u,id){
 function drawItems(r,u){const results=document.querySelector('[data-ab-item-results]');if(results)results.innerHTML=itemResults(r,u)}
 function drawEncounters(r,u){const results=document.querySelector('[data-ab-encounter-results]');if(results)results.innerHTML=encounterResults(r,u)}
 document.addEventListener('input',e=>{
+ if(e.target.id==='ab-npc-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.npcQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-npc-results]');if(results)results.innerHTML=npcResults(r,u);save();return}
  if(e.target.id==='ab-encounter-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.encounterQuery=e.target.value.slice(0,100);drawEncounters(r,u);save();return}
  if(e.target.id==='ab-item-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.itemQuery=e.target.value.slice(0,100);drawItems(r,u);save();return}
  if(e.target.id==='ab-trainer-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.trainerQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);save();return}
@@ -241,6 +265,15 @@ document.addEventListener('click',e=>{
   const n=(u.limit||pageSize);u.limit=n+pageSize;drawResults();save();
   document.querySelectorAll('[data-ab-results] [data-ab-action="open"]').item(n+(u.term?0:(u.recent||[]).filter(id=>byId.has(id)&&(!u.region||byId.get(id).region===u.region)).length))?.focus();return;
  }
+ if(k==='npc-item'||k==='prerequisite'){
+  const r=byId.get(u.id);if(!r||u.view!=='area')return;
+  let args;try{args=JSON.parse(v)}catch{return}
+  if(!Array.isArray(args)||args.length!==2||!args.every(x=>typeof x==='string'))return;
+  const checks=V().routeChecksV5||{};
+  const hit=k==='npc-item'&&u.tab==='npcs'?A.npcInteractionCards(r,checks).find(n=>n.id===args[0])?.linked.find(i=>i.id===args[1]):
+   k==='prerequisite'&&u.tab==='items'?A.npcRewardPrerequisites(rs,r.id,args[0],checks).find(x=>x.key===args[1]):null;
+  if(hit)window.v5OpenAreaCheckpoint?.(hit.key);return;
+ }
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
@@ -281,6 +314,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
 .ab .ab-trainer-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-trainer-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-trainer-progress{flex:none;max-width:86px;font-size:11px;padding:3px 6px;min-height:44px;margin:5px 0;white-space:normal}
 .ab [data-ab-encounter-row]{padding:4px 8px}.ab [data-ab-encounter-row]>.ab-row{border:0;margin:0;min-height:40px;padding:4px}.ab-encounter-details{font-size:12px;padding:4px}.ab-encounter-details small{margin-top:5px;overflow-wrap:anywhere}
 .ab .ab-item-progress{display:flex;align-items:center;justify-content:space-between;gap:6px}.ab .ab-item-progress button{min-height:36px;font-size:12px;padding:3px 8px}.ab .ab-collected{color:var(--ab-accent);font-weight:650}
