@@ -1,6 +1,7 @@
 /* Hosted dashboard and Discord feed regression. No external network or credentials. */
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const password='synthetic-world-feed-test-password',username='beta',alphaChannel='123456789012345678',swarmChannel='123456789012345679',alphaWebhook='123456789012345680',swarmWebhook='123456789012345681',alphaId='123456789012345682',swarmId='123456789012345683';
+const secondAlphaId='123456789012345686';
 const secondSwarmId='123456789012345684',pastSwarmId='123456789012345685';
 let reads=0;
 const discordConfig={token:'synthetic-only',shareMessageLinks:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
@@ -18,7 +19,7 @@ async function discordFetch(url){
   {type:10,content:'# **Lucario Swarm**'},
   {type:10,content:'**Region:** '+region+'\n**Location:** '+area+'\n**Despawns approximately:** <t:'+expires+':R>'}
  ]}]});
- const rows=alpha?[message]:[message,otherSwarm(secondSwarmId,'Johto','Dragon’s Den',expiry),
+ const rows=alpha?[message,{...message,id:secondAlphaId,timestamp:new Date(at-120000).toISOString()}]:[message,otherSwarm(secondSwarmId,'Johto','Dragon’s Den',expiry),
   otherSwarm(pastSwarmId,'Hoenn','Route 104',Math.floor((at-30000)/1000))];
  return new Response(JSON.stringify(rows));
 }
@@ -33,6 +34,9 @@ async function run(page,origin){
  // Automatic refresh on entry should populate reports without a manual click.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
  await alpha.waitFor();await swarm.waitFor();
+ const secondAlpha=page.locator('[data-discord-report="'+secondAlphaId+'"]');await secondAlpha.waitFor();
+ const alphaOrder=()=>page.locator('[data-discord-report]').evaluateAll(xs=>xs.map(x=>x.dataset.discordReport)).then(ids=>ids.filter(id=>[alphaId,secondAlphaId].includes(id)));
+ assert.deepEqual(await alphaOrder(),[alphaId,secondAlphaId]);
  const coverage=page.locator('[data-discord-swarm-coverage]');
  const secondSwarm=page.locator('[data-discord-report="'+secondSwarmId+'"]');
  const pastSwarm=page.locator('[data-discord-report="'+pastSwarmId+'"]');
@@ -75,8 +79,11 @@ async function run(page,origin){
  assert.equal(await alpha.isVisible(),true);
  assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
  assert.equal(await alpha.locator('[data-countdown]').count(),0);
+ assert.deepEqual(await alphaOrder(),[secondAlphaId,alphaId]);
+ assert.equal(await secondAlpha.locator('.discord-completed').count(),0);
  await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
  assert.equal(await alpha.locator('.discord-completed').count(),0);
+ assert.deepEqual(await alphaOrder(),[alphaId,secondAlphaId]);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
  await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
  await swarm.locator('[data-discord-hunt]').click();
@@ -96,7 +103,8 @@ async function run(page,origin){
  await swarm.waitFor();
  assert.equal(await alpha.isVisible(),true);
  assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
- assert.equal(await page.locator('[data-discord-report]').count(),4);
+ assert.equal(await page.locator('[data-discord-report]').count(),5);
+ assert.deepEqual(await alphaOrder(),[secondAlphaId,alphaId]);
  await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
  await alpha.getByRole('button',{name:'Mark done',exact:true}).waitFor();
  assert.match(await coverage.textContent(),/2 open estimated windows/);
