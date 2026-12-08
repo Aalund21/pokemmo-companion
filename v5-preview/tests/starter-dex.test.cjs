@@ -120,3 +120,20 @@ test('completion lookup reuses static evidence while always reading fresh charac
  const changed=new Map([[101,first],[103,unresolved]]);assert.deepEqual(get(changed,directory,dex),D.completionDirectory(changed,source,dex));assert.equal(reads,5);
  const noGifts=new Map();assert.deepEqual(get(I,noGifts,dex),D.completionDirectory(I,noGifts,dex));assert.deepEqual(get(I,noGifts,dex).rows.get(102).methods,['evolution']);
 });
+
+test('evolution acquisition graph reuse preserves live owned status, ambiguity and safe result isolation',()=>{
+ const get=D.createEvolutionAcquisitionLookup();
+ const first={id:91,name:'First',evolutions:[{id:92,name:'Second',type:'LEVEL',val:10},{id:92,name:'Second',type:'ITEM',val:11}],egg_groups:['Field']},second={id:92,name:'Second',evolutions:[]};
+ const all=[first,second],owned=[{object_id:'a',species_id:91,species_name:'First',location:'pc',form_id:0,level:9}],dex={91:{ot:true}};
+ let reads=0;const wrapped=first.evolutions;Object.defineProperty(first,'evolutions',{get(){reads++;return wrapped}});
+ const a=get(second,all,owned,dex);assert.equal(a.paths[0].ownedCount,1);assert.equal(a.paths[0].ot,true);const coldReads=reads;assert.ok(coldReads>0);
+ const expected=D.evolutionAcquisition(second,all,owned,dex);assert.deepEqual(a,expected);const initialReads=reads;
+ owned[0].shiny=true;dex[91].ot=false;
+ const b=get(second,all,owned,dex);assert.equal(b.paths[0].protectedCount,1);assert.equal(b.paths[0].ot,false);assert.equal(reads,initialReads);
+ a.paths[0].steps[0].methods[0].val=999;a.paths[0].steps[0].fromName='Corrupt';
+ const c=get(second,all,owned,dex,{consumedIds:['a']});assert.equal(c.paths[0].ownedCount,0);assert.equal(c.paths[0].steps[0].methods[0].val,10);assert.equal(c.paths[0].steps[0].fromName,'First');assert.equal(reads,initialReads);
+ assert.equal(get(second,[...all,{...second}],owned,dex).status,'unresolved');
+ assert.equal(get(null,all,owned,dex).status,'unresolved');
+ assert.equal(get(second,null,owned,dex).status,'unresolved');
+ assert.deepEqual(get(second,all,owned,dex),D.evolutionAcquisition(second,all,owned,dex));
+});

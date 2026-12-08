@@ -13,9 +13,10 @@ function completionIndex(I){
  return completionLookup(I,acquisitionCache.data,p().dex||{});
 }
 const completionLabels={ot:'OT marked',seen:'Seen; OT not marked',unmarked:'Not marked seen or OT',unresolved:'Tracker identity unresolved'};
+const evolutionAcquisitionLookup=D.createEvolutionAcquisitionLookup();
 function evolutionContext(x){
  const projects=V().drafts.savedBreedingPlansV5||[],optimizer=typeof V5Optimizer==='undefined'?null:V5Optimizer;
- return D.evolutionAcquisition(x.imported,v5Data('species'),v5Data('owned')?.records,p().dex||{},{consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])],protectedIds:V().protectedV5||[]},typeof V5EvolutionGuard==='undefined'?null:V5EvolutionGuard);
+ return evolutionAcquisitionLookup(x.imported,v5Data('species'),v5Data('owned')?.records,p().dex||{},{consumedIds:[...(optimizer?.consumedParents(projects).owned||[])],reservedIds:[...(optimizer?.reservationIndex(projects).owned||[])],protectedIds:V().protectedV5||[]},typeof V5EvolutionGuard==='undefined'?null:V5EvolutionGuard);
 }
 function acquisitionOverview(x,row,ev){
  const methods=D.acquisitionComparison(row,ev);

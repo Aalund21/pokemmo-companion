@@ -76,13 +76,10 @@ function search(index,{query='',generation='all',region='',method='',evidence='a
  return results;
 }
 // Imported directed relationships only. Never infer a national ID, form, or breeding outcome.
-function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
- const result={status:'unresolved',paths:[],roots:[],ownedSnapshot:Array.isArray(owned),truncated:false};
- if(!target||!Array.isArray(all)||all.length>20000)return result;
+function evolutionGraph(all){
  const byId=new Map(),duplicates=new Set(),byName=new Map();
  for(const p of all){if(!Number.isInteger(p?.id)||p.id<=0||typeof p.name!=='string'||!p.name.trim())continue;if(byId.has(p.id))duplicates.add(p.id);else byId.set(p.id,p);const k=norm(p.name);byName.set(k,(byName.get(k)||0)+1);}
  const unique=p=>p&&byId.get(p.id)===p&&!duplicates.has(p.id)&&byName.get(norm(p.name))===1;
- if(!unique(target))return result;
  const incoming=new Map();
  for(const p of byId.values())if(unique(p))for(const e of Array.isArray(p.evolutions)?p.evolutions:[]){
   const to=byId.get(e?.id);if(!unique(to)||p.id===to.id||e.name&&norm(e.name)!==norm(to.name))continue;
@@ -91,6 +88,13 @@ function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
   if(!row.methods.some(x=>JSON.stringify(x)===JSON.stringify(method)))row.methods.push(method);
   m.set(k,row);incoming.set(to.id,m);
  }
+ return {byId,unique,incoming};
+}
+function evolutionFromGraph(target,all,owned,dex={},options={},guard=null,graph){
+ const result={status:'unresolved',paths:[],roots:[],ownedSnapshot:Array.isArray(owned),truncated:false};
+ if(!target||!Array.isArray(all)||all.length>20000)return result;
+ const {byId,unique,incoming}=graph;
+ if(!unique(target))return result;
  const seen=new Set(),records=Array.isArray(owned)&&owned.length<=100000?owned:[],ids=new Set(),dup=new Set();
  for(const p of records){if(typeof p?.object_id!=='string'||!p.object_id)continue;if(ids.has(p.object_id))dup.add(p.object_id);ids.add(p.object_id);}
  const consumed=new Set(options.consumedIds||[]),reserved=new Set(options.reservedIds||[]),protectedIds=new Set(options.protectedIds||[]),byOwned=new Map();
@@ -104,12 +108,25 @@ function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
   if(!edges.length)roots.add(node.id);
   if(node.steps.length){
    const key=JSON.stringify(node.steps.map(s=>[s.from,s.to]));if(!seen.has(key)){seen.add(key);const candidates=byOwned.get(p.id)||[],warnings=node.steps.flatMap(s=>guards.filter(g=>norm(g.from)===norm(s.fromName)&&norm(g.to)===norm(s.toName)));
-    result.paths.push({id:p.id,name:p.name,steps:node.steps,owned:candidates.slice(0,20),ownedCount:candidates.length,protectedCount:candidates.filter(x=>x.protected).length,ot:dex?.[p.id]?.ot===true,locations:Array.isArray(p.locations)?p.locations.filter(l=>l?.location_name_full||l?.location_name).length:0,warnings});}
+    result.paths.push({id:p.id,name:p.name,steps:node.steps.map(s=>({...s,methods:s.methods.map(m=>({...m}))})),owned:candidates.slice(0,20),ownedCount:candidates.length,protectedCount:candidates.filter(x=>x.protected).length,ot:dex?.[p.id]?.ot===true,locations:Array.isArray(p.locations)?p.locations.filter(l=>l?.location_name_full||l?.location_name).length:0,warnings});}
   }
   for(const e of edges){if(node.visited.includes(e.from)){result.truncated=true;continue;}if(queue.length>=256||node.steps.length>=12){result.truncated=true;continue;}queue.push({id:e.from,steps:[e,...node.steps],visited:[...node.visited,e.from]});}
  }
  result.roots=[...roots].map(id=>{const p=byId.get(id),groups=Array.isArray(p.egg_groups)?p.egg_groups.filter(g=>typeof g==='string'&&g.trim()):[];return {id,name:p.name,groups,review:groups.length&&!groups.some(g=>['cannotbreed','ditto','undiscovered'].includes(norm(g)))?'preview-required':'special-case-or-unknown'};});
  result.paths.sort((a,b)=>Number(b.ownedCount>0)-Number(a.ownedCount>0)||a.steps.length-b.steps.length||a.name.localeCompare(b.name));result.status='reference-only';return result;
+}
+function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
+ const graph=target&&Array.isArray(all)&&all.length<=20000?evolutionGraph(all):null;
+ return evolutionFromGraph(target,all,owned,dex,options,guard,graph);
+}
+// Cache only reference identity and edges, never character-owned or tracker state.
+function createEvolutionAcquisitionLookup(){
+ let current=null;
+ return (target,all,owned,dex={},options={},guard=null)=>{
+  if(!target||!Array.isArray(all)||all.length>20000)return evolutionAcquisition(target,all,owned,dex,options,guard);
+  if(!current||current.all!==all)current={all,graph:evolutionGraph(all)};
+  return evolutionFromGraph(target,all,owned,dex,options,guard,current.graph);
+ };
 }
 // Completion is a character tracker status, not a claim of availability, capture or ownership.
 const acquisitionKey=x=>typeof x==='string'?x.normalize('NFKC').trim().toLowerCase().replace(/’/g,"'"):'';
@@ -411,5 +428,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });
