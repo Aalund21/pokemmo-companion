@@ -176,7 +176,7 @@ test('Mistralton Cave card samples keep floor-specific ordinary and five-member 
 test('Route 6 samples retain five-member hordes, grass and fishing method distinctions',()=>{
  const expected=[[585,30,5,2],[588,25,2.5,2],[590,20,3,2],[616,15,2.5,2],[541,15,5,3],[520,15,null,1],[582,15,null,1],[191,10,null,1],[77,5,null,1],[60,50,null,1],[61,20,null,1]];
  for(const [id,single,multi,count] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 6');const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Route 6');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -679,4 +679,9 @@ test('Sinnoh Route 213 preserves coastal grass and Surf pools, seasonal fishing 
  a.ok(rowsFor(441).every(r=>r.rarity_night===null));a.ok(rowsFor(279).every(r=>r.rarity_night===null));
  const shellos=D.resultEncounterAreas(rowsFor(422));a.equal(shellos.single.rate.percent,45);a.equal(shellos.multi.rate.percent,5);a.deepEqual(shellos.multi.hordes,[5]);a.ok(D.displayEncounterRows({id:422}).some(r=>r.location_name==='Lake Verity'));a.ok(D.displayEncounterRows({id:72}).some(r=>r.location_name==='Iron Island'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
+});
+
+test('Ponyta preserves Unova Route 6 and both added Sinnoh routes',()=>{
+ const rows=D.displayEncounterRows({id:77,locations:[]});for(const [region,area,count] of [['Unova','Route 6',1],['Sinnoh','Route 214',4],['Sinnoh','Route 215',4]])a.equal(rows.filter(r=>r.region_name===region&&r.location_name===area).length,count);
+ const best=D.resultEncounterAreas(rows);a.equal(best.single.area,'Route 214');a.equal(best.single.rate.percent,25);a.equal(best.multi.rate.percent,5);a.deepEqual(best.multi.hordes,[5]);
 });
