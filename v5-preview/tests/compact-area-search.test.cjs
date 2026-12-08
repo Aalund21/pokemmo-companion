@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -81,4 +81,10 @@ test('blocked notes retain exact prerequisite names and independent reasons',()=
  const rows=[{key:'a',reason:'Earlier action',requires:['x','y']},{key:'a',reason:'Earlier action',requires:['x','y']},{key:'a',reason:'Story fact pending',requires:[]},{key:'b',reason:'Different target',requires:['z']}];
  a.deepEqual(blockedNotes(rows,'a',k=>({x:'First fight',y:'Gift'}[k]||'Unresolved prerequisite')),['Earlier action · First fight · Gift','Story fact pending']);
  a.deepEqual(blockedNotes(rows,'c',k=>k),[]);
+});
+
+test('exit requirements never imply actual passage',()=>{
+ a.match(exitReviewLabel([]),/passage unverified/);
+ a.match(exitReviewLabel([{requirement:'Surf',available:true}]),/passage unverified/);
+ a.equal(exitReviewLabel([{requirement:'Surf',available:false,reason:'Badge not recorded'},{requirement:'Cut',available:true}]),'Surf: Badge not recorded');
 });
