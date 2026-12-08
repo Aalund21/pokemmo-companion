@@ -1,0 +1,317 @@
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 4ae67ef..3c2ff8c 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -98,4 +98,35 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await page.evaluate(()=>V().eventsV5.find(e=>e.name==='Calendar test appointment').start),Date.parse('2026-12-08T21:30:00Z'));
+   a.equal(await page.evaluate(()=>V().tasks.some(e=>e.name==='Calendar test appointment')),false);
++  await cal.getByRole('button',{name:'Weekly',exact:true}).click();
++  await add.click();
++  a.equal(await form.locator('[name=count]').isVisible(),false);
++  await form.getByText('Category:',{exact:false}).click();
++  await form.getByRole('radio',{name:'Farming',exact:true}).check();
++  a.equal(await form.locator('.calendar-category').evaluate(el=>el.open),false);
++  a.match(await form.locator('.calendar-category summary').innerText(),/Category: Farming/);
++  a.equal(await form.evaluate(el=>{
++   const d=el.closest('dialog').getBoundingClientRect(),start=el.elements.start.getBoundingClientRect(),cat=el.querySelector('.calendar-category').getBoundingClientRect();
++   return start.right<=d.right&&cat.right<=d.right&&start.bottom<cat.top;
++  }),true,'The category picker and date must stay inside the dialog without overlap');
++  const repeat=form.getByRole('combobox',{name:'Repeat',exact:true});
++  a.deepEqual(await repeat.locator('option').allTextContents(),['Does not repeat','Hourly','Daily','Weekly','Monthly']);
++  for(const [unit,name] of [['month','months'],['week','weeks'],['day','days'],['hour','hours']]){
++   await repeat.selectOption(unit);
++   await form.getByRole('spinbutton',{name:'Every ('+name+')',exact:true}).waitFor();
++  }
++  await form.getByText('Stop after a set number',{exact:true}).click();
++  await form.getByRole('spinbutton',{name:/Total times/}).waitFor();
++  await form.getByText('Stop after a set number',{exact:true}).click();
++  a.equal(await form.locator('[name=count]').isVisible(),false);
++  await form.locator('[name=repeatEvery]').fill('2');
++  await form.locator('[name=name]').fill('Water test crop');
++  await form.locator('[name=start]').fill('2026-12-08T12:00');
++  await form.getByRole('button',{name:'Add event',exact:true}).click();
++  await dialog.waitFor({state:'hidden'});
++  a.deepEqual(await page.evaluate(()=>{const r=V().eventsV5.find(e=>e.name==='Water test crop');return [r.category,r.repeatUnit,r.repeatEvery,Object.hasOwn(r,'count')];}),['Farming','hour',2,false]);
++  const recurring=cal.locator('[data-cal-track="personal"]').getByRole('button',{name:/Water test crop.*12:00/});
++  await recurring.first().click();
++  a.match(await dialog.innerText(),/6 occurrences that day: 12:00 PM, 2:00 PM, 4:00 PM/);
++  await tapBackdrop(page,dialog,width);
+   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+   a.match(await dialog.innerText(),/No new dates are assumed/);
+diff --git a/v5-preview/tests/planner-event-series.test.cjs b/v5-preview/tests/planner-event-series.test.cjs
+new file mode 100644
+index 0000000..480b4cf
+--- /dev/null
++++ b/v5-preview/tests/planner-event-series.test.cjs
+@@ -0,0 +1,46 @@
++const {test}=require('node:test');
++const assert=require('node:assert/strict');
++const {execFileSync}=require('node:child_process');
++const {eventSeries}=require('../v5-planner.js');
++const H=3600000,D=24*H;
++
++test('new units, optional end, finite count and legacy elapsed interval',()=>{
++ const start=new Date(2026,0,1,10,15).getTime();
++ assert.deepEqual(eventSeries({start,repeatUnit:'hour',repeatEvery:'2'},start+H,start+5*H),[start+2*H,start+4*H]);
++ assert.deepEqual(eventSeries({start,repeatUnit:'hour',repeatEvery:2,count:'2'},start,start+5*H),[start,start+2*H]);
++ assert.deepEqual(eventSeries({start,repeatUnit:'hour',repeatEvery:2,count:2},start+3*H,start+5*H),[]);
++ assert.deepEqual(eventSeries({start,intervalDays:2,count:3},start,start+5*D),[start,start+2*D,start+4*D]);
++ assert.deepEqual(eventSeries({start,intervalDays:0,count:3},start,start+5*D),[start]);
++});
++
++test('infinite recurrence skips old instances and bounds output to visible range',()=>{
++ const start=new Date(1980,0,1).getTime(),from=start+D*40000;
++ const series={start,repeatUnit:'hour',repeatEvery:1};
++ assert.deepEqual(eventSeries(series,from,from+10*H,3),[from,from+H,from+2*H]);
++ assert.equal(eventSeries(series,from,from+10000*H).length,4096);
++ assert.deepEqual(eventSeries({...series, repeatEvery:Number.MAX_SAFE_INTEGER},from,from+H),[]);
++ assert.deepEqual(eventSeries(series,from+1,from+H-1),[]);
++ for(const [field,bad] of [['repeatEvery',0],['repeatEvery',1.5],['repeatEvery',true],['count',0],['count',false],['repeatUnit','year']]) assert.throws(()=>eventSeries({...series,[field]:bad},start,start+H));
++ assert.deepEqual(eventSeries(series,start,Number.MAX_SAFE_INTEGER,1),[start]);
++});
++
++test('local-time daily/weekly/monthly semantics survive DST and restore original month-end day',()=>{
++ const fn=String.raw`
++ const assert=require('node:assert/strict');
++ const {eventSeries}=require(process.argv[1]);
++ const local=(y,m,d,h=9,min=40)=>new Date(y,m,d,h,min).getTime();
++ const eq=(start,repeatUnit,count,expected)=>assert.deepEqual(eventSeries({start,repeatUnit,repeatEvery:1,count},start,expected.at(-1)),expected);
++ eq(local(2026,2,7),'day',3,[local(2026,2,7),local(2026,2,8),local(2026,2,9)]);
++ eq(local(2026,10,1),'week',2,[local(2026,10,1),local(2026,10,8)]);
++ eq(local(2026,0,31),'month',4,[local(2026,0,31),local(2026,1,28),local(2026,2,31),local(2026,3,30)]);
++ eq(local(2028,0,31),'month',3,[local(2028,0,31),local(2028,1,29),local(2028,2,31)]);
++ const start=local(2026,2,7,2,30);
++ eq(start,'day',3,[start,local(2026,2,8,2,30),local(2026,2,9,2,30)]);
++ const monthly={start:local(2026,0,31),repeatUnit:'month',repeatEvery:2};
++ assert.deepEqual(eventSeries(monthly,local(2026,5,1),local(2026,9,1)),[local(2026,6,31),local(2026,8,30)]);
++ const hourly=local(2026,10,1,0,40);
++ const rows=eventSeries({start:hourly,repeatUnit:'hour',repeatEvery:1,count:4},hourly,hourly+4*3600000);
++ assert.deepEqual(rows.slice(1).map((v,i)=>v-rows[i]),[3600000,3600000,3600000]);
++ `;
++ execFileSync(process.execPath,['-e',fn,require.resolve('../v5-planner.js')],{env:{...process.env,TZ:'America/Chicago'}});
++});
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index f0b3dbe..21c1bef 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -3,5 +3,5 @@
+ 'use strict';
+ const C=V5CalendarTimeline,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
+-const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Event','Raid','Personal','Daily','Weekly','Monthly','Farming','Breeding','Training'];
++const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Personal','Event','Raid','Farming','Breeding','Training'],repeatUnits={hour:'Hourly',day:'Daily',week:'Weekly',month:'Monthly'};
+ const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
+ const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
+@@ -22,10 +22,17 @@ function kind(k){
+ }
+ function events(p){
+- const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming().filter(e=>e.kind!=='Manual event').map(e=>{
++ const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false}).map(e=>{
+   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
+   return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
+  });
+  for(const e of f.eventsV5||[])try{
+-  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:'personal',category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
++  const times=V5Planner.eventSeries(e,p.start,p.end-1);
++  const item={name:e.name,kind:'personal',category:e.category||'Manual event',manual:e.id,repeats:(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1)};
++  // Compact the hourly series in week/month views; list all exact times in the popup.
++  if(e.repeatUnit==='hour'&&p.mode!=='day'){
++   const byDay=new Map();
++   for(const at of times){const key=C.civil(new Date(at));if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(at);}
++   for(const slots of byDay.values())out.push({...item,at:slots[0],slots:slots.length>1?slots:null});
++  }else for(const at of times)out.push({...item,at});
+  }catch{}
+  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
+@@ -64,5 +71,5 @@ function lanes(p,rows){
+   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
+    const {x,width,row,anchor,span}=e.position;
+-   const badge=e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
++   const badge=e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+    return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
+@@ -83,5 +90,5 @@ function render(){
+   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
+   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
+-  nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</div></div>'+
++  '<span class="calendar-date-actions">'+nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</span></div></div>'+
+   '<small class="calendar-tip">Local time · '+(week?'tap a date for its day view':'swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view'))+'.</small>'+
+   '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
+@@ -127,7 +134,8 @@ function detail(trigger,e){
+   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
+   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
++ const times=e.slots?'<p>'+e.slots.length+' occurrences that day: '+e.slots.map(at=>esc(hour(at))).join(', ')+'</p>':'';
+  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
+  const remove=e.manual?nav(e.repeats?'Remove saved series':'Remove saved event','data-cal-remove',e.manual):'';
+- const win=dialog(trigger,eventName(e),head+summary+links+remove);
++ const win=dialog(trigger,eventName(e),head+summary+times+links+remove);
+  win.addEventListener('click',x=>{if(x.target.closest('[data-vact="go"]'))win.close()});
+ }
+@@ -139,20 +147,37 @@ function add(trigger){
+  const u=prefs(),stamp=u.day===nowDay()?dt(Date.now()):u.day+'T12:00',owner=V();
+  const d=dialog(trigger,'Add event','<form data-cal-add><label>Title<input name="name" required maxlength="100"></label>'+
+-  '<div class="calendar-form-grid"><label>Local start<input name="start" type="datetime-local" value="'+esc(stamp)+'" required></label>'+
+-  '<label>Category<select name="category" data-v5-native-select>'+categories.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label></div>'+
+-  '<details><summary>Repeat</summary><div class="calendar-form-grid"><label>Every N days<input name="interval" type="number" value="0" min="0" max="365" required></label>'+
+-  '<label>Occurrences<input name="count" type="number" value="1" min="1" max="366" required></label></div><small>Repeats use 24-hour intervals.</small></details><p role="alert" hidden></p><button type="submit" class="primary">Add event</button></form>');
+- d.querySelector('form').addEventListener('submit',e=>{
++  '<label class="calendar-start">Local start<input name="start" type="datetime-local" value="'+esc(stamp)+'" required></label>'+
++  '<details class="calendar-category"><summary aria-label="Event category">Category: <strong>Personal</strong></summary>'+
++  '<fieldset><legend class="calendar-sr-only">Event category</legend>'+categories.map((k,i)=>'<label><input type="radio" name="category" value="'+esc(k)+'"'+(!i?' checked':'')+'><span>'+esc(k)+'</span></label>').join('')+'</fieldset></details>'+
++  '<div class="calendar-repeat-grid"><label>Repeat<select name="repeatUnit" data-v5-native-select><option value="">Does not repeat</option>'+
++  Object.entries(repeatUnits).map(([unit,label])=>'<option value="'+unit+'">'+label+'</option>').join('')+'</select></label>'+
++  '<label data-cal-repeat-every hidden><span>Every (hours)</span><input name="repeatEvery" type="number" inputmode="numeric" value="1" min="1" max="365" required disabled></label></div>'+
++  '<label class="calendar-end-repeat" data-cal-end hidden><input name="limit" type="checkbox" disabled>Stop after a set number</label>'+
++  '<label data-cal-count hidden>Total times, including the first<input type="number" inputmode="numeric" name="count" value="4" min="1" max="366" required disabled><small>Example: repeat weekly 4 times, then stop.</small></label>'+
++  '<p role="alert" hidden></p><button type="submit" class="primary">Add event</button></form>');
++ const form=d.querySelector('form'),unit=form.elements.repeatUnit,every=form.querySelector('[data-cal-repeat-every]'),end=form.querySelector('[data-cal-end]'),count=form.querySelector('[data-cal-count]');
++ const updateRepeat=()=>{
++  const on=!!unit.value,limited=on&&form.elements.limit.checked;
++  every.hidden=end.hidden=!on;count.hidden=!limited;
++  form.elements.repeatEvery.disabled=form.elements.limit.disabled=!on;form.elements.count.disabled=!limited;
++  every.querySelector('span').textContent='Every ('+unit.value+'s)';
++ };
++ form.addEventListener('change',e=>{
++  if(e.target===unit||e.target===form.elements.limit)updateRepeat();
++  if(e.target.name==='category'){const category=form.querySelector('.calendar-category');category.querySelector('strong').textContent=e.target.value;category.open=false;category.querySelector('summary').focus({preventScroll:true});}
++ });
++ form.addEventListener('submit',e=>{
+   e.preventDefault();
+   if(V()!==owner)return;
+-  const data=formData(e.target);
++  const data=formData(form);
+   try{
+-   const name=cut(data.name,100).trim(),start=+new Date(data.start),intervalDays=Number(data.interval),count=Number(data.count);
++   const name=cut(data.name,100).trim(),start=+new Date(data.start),repeatUnit=data.repeatUnit;
+    if(!name||!categories.includes(data.category))throw Error('Enter an event title and category.');
+    const rows=owner.eventsV5??=[];if(rows.length>=500)throw Error('Maximum 500 saved calendar events.');
+-   V5Planner.eventSeries({start,intervalDays,count},0,Number.MAX_SAFE_INTEGER);
+-   rows.push({id:uid(),name,start,intervalDays,count,category:data.category});
++   const repeat=repeatUnit?{repeatUnit,repeatEvery:Number(data.repeatEvery),...(data.limit?{count:Number(data.count)}:{})}:{intervalDays:0,count:1};
++   V5Planner.eventSeries({start,...repeat},start,start);
++   rows.push({id:uid(),name,start,category:data.category,...repeat});
+    const day=C.civil(new Date(start));d.close();selectDate(day);
+-  }catch(err){const alert=e.target.querySelector('[role="alert"]');alert.hidden=false;alert.textContent=err.message;}
++  }catch(err){const alert=form.querySelector('[role="alert"]');alert.hidden=false;alert.textContent=err.message;}
+  });
+ }
+@@ -208,5 +233,20 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
+ .calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
+-.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-form-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:6px}.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
++@media(max-width:390px){.calendar-navigation{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;grid-template-areas:"prev title next" "actions actions actions"}.calendar-navigation>[data-cal-shift="-1"]{grid-area:prev}.calendar-navigation>strong{grid-area:title;text-align:center}.calendar-navigation>[data-cal-shift="1"]{grid-area:next}.calendar-date-actions{grid-area:actions}}
++.calendar-date-actions{display:flex;gap:4px;align-items:center}
++.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-timeline-dialog [hidden]{display:none!important}
++.calendar-timeline-dialog input,.calendar-timeline-dialog select{box-sizing:border-box;max-width:100%;margin:0}
++.calendar-start input{display:block;min-height:42px}.calendar-start input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
++.calendar-category{margin:0;padding:0;border:0;background:transparent}
++.calendar-category summary{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input);cursor:pointer;font-size:.86rem}
++.calendar-category fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-inline-size:0;margin:5px 0 0;padding:0;border:0}
++.calendar-category fieldset label{position:relative}.calendar-category input[type=radio]{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
++.calendar-category fieldset span{padding:7px 2px;text-align:center;border:1px solid var(--border);border-radius:6px;overflow-wrap:anywhere}
++.calendar-category input:checked+span{color:var(--accent);border-color:var(--accent)}.calendar-category input:focus-visible+span{outline:2px solid var(--text)}
++.calendar-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
++.calendar-repeat-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:6px}
++.calendar-repeat-grid>label:only-child,.calendar-repeat-grid:has([data-cal-repeat-every][hidden])>label:first-child{grid-column:1/-1}
++.calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
++.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
+ `;document.head.append(style);
+ renderers.Calendar=render;
+diff --git a/v5-preview/v5-farm-care-ui.js b/v5-preview/v5-farm-care-ui.js
+index 7d52372..484a838 100644
+--- a/v5-preview/v5-farm-care-ui.js
++++ b/v5-preview/v5-farm-care-ui.js
+@@ -12,5 +12,5 @@ function rankPanel(){let f=draft(),out='';if(f.run&&f.candidates.length)try{let
+ }
+ function events(now){let out=[];for(const b of batches()){if(b.done)continue;try{const r=A.inspect(b,settings(),now);if(!r.deadline)continue;let at=r.next??r.deadline;out.push({id:'care:'+b.id+':'+(b.observation?.at||b.start)+':'+r.state,at,name:(now>=r.mature?'Harvest / inspect ':'Check crop ')+b.name+' · '+(b.location||b.plots+' plots'),minutes:S.visitDurations(settings().duration,settings().durations)[now>=r.mature||r.state.startsWith('Growing — harvest')?'harvest':'water'],cat:now>=r.mature||r.state.startsWith('Growing — harvest')?'Harvest':'Watering'});}catch{}}return out}
+-const oldUpcoming=upcoming;upcoming=function(){return [...oldUpcoming(),...events(Date.now()).map(x=>({name:x.name,at:x.at,kind:'Farm care'}))].sort((a,b)=>a.at-b.at)};
++const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...events(Date.now()).map(x=>({name:x.name,at:x.at,kind:'Farm care'}))].sort((a,b)=>a.at-b.at)};
+ const oldSchedules=schedules41;schedules41=function(now=Date.now()){return [...oldSchedules(now),...events(now)].sort((a,b)=>a.at-b.at)};
+ function evidencePanel(){
+diff --git a/v5-preview/v5-optimizer-ui.js b/v5-preview/v5-optimizer-ui.js
+index ff72c90..7bd2b28 100644
+--- a/v5-preview/v5-optimizer-ui.js
++++ b/v5-preview/v5-optimizer-ui.js
+@@ -506,5 +506,5 @@ function refreshEggClocks(){
+ setInterval(()=>{refreshEggClocks();refreshEggReminders()},1000);document.addEventListener('visibilitychange',()=>{refreshEggClocks();refreshEggReminders()});
+ // Local schedule only; do not route these estimates into remote reminder synchronization.
+-if(typeof upcoming==='function'){const priorUpcoming=upcoming;upcoming=function(){return [...priorUpcoming(),...eggHatchEvents(V().drafts.eggHatchesV5||[],Date.now())].sort((a,b)=>a.at-b.at)}}
++if(typeof upcoming==='function'){const priorUpcoming=upcoming;upcoming=function(options){return [...priorUpcoming(options),...eggHatchEvents(V().drafts.eggHatchesV5||[],Date.now())].sort((a,b)=>a.at-b.at)}}
+ document.addEventListener('submit',e=>{if(!e.target.dataset.eggHatch)return;e.preventDefault();try{const f=formData(e.target),name=String(f.name||'').trim(),start=Date.parse(f.start),minutes=Number(f.minutes),list=V().drafts.eggHatchesV5??=[];if(!name||name.length>100||list.length>=50||start>Date.now()||f.minutes==='')throw Error('Enter an egg name, valid duration and start time not in the future; maximum 50 eggs.');let link={};if(f.projectStep){const [projectId,stepId]=JSON.parse(f.projectStep),p=projects().find(p=>p.id===projectId),row=p&&!p.closedForRecoveryV5&&V5Optimizer.stepProgress(p).rows.find(r=>r.id===stepId&&!r.record);if(!row)throw Error('Selected breeding step is no longer available');if(list.some(x=>x.projectId===projectId&&x.stepId===stepId&&!x.hatchedAt))throw Error('An active egg tracker already exists for this step');link={projectId,stepId}}const settings=incubationSettings(V().drafts.incubationSettingsV5),slot=Number(f.slot);if(!freeIncubators(list,settings).includes(slot))throw Error('Choose a currently free incubator slot');const now=Date.now(),active=settings.state==='eligible';if(!active&&now-start>60000)throw Error('Start a paused timer now instead of counting past uncertain time');const egg={id:uid(),name,start:active?start:now,minutes,readyAt:eggHatchEstimate(active?start:now,minutes),pausedMs:0,slot,bonusObserved:{flame:settings.flame,donator:settings.donator},...link};list.push(active?egg:{...eggHatchAction(egg,'pause',now),pauseReason:'game-state'});V().ui['detail:v5egg-hatch']=true;save();rerender()}catch(err){alert(err.message)}});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-egg-hatched],[data-egg-remove],[data-egg-toggle]');if(!b)return;const list=V().drafts.eggHatchesV5??=[],id=b.dataset.eggHatched??b.dataset.eggRemove??b.dataset.eggToggle,x=list.find(z=>z.id===id);if(!x)return;try{if(b.dataset.eggRemove!==undefined){if(!confirm('Remove this local egg tracker?'))return;V().drafts.eggHatchesV5=list.filter(z=>z.id!==id)}else{const action=b.dataset.eggHatched!==undefined?'hatched':x.pausedAt?'resume':'pause';if(action==='resume'&&x.pauseReason==='restore-review'&&!(x.observationV5?.at>=x.restoredAtV5))throw Error('Correct remaining time from the actual incubator after restoring before resuming');if(action==='resume'&&incubationSettings(V().drafts.incubationSettingsV5).state!=='eligible')throw Error('First confirm online incubation progress in the shared game-state control');if(action==='hatched'&&!confirm('Confirm this egg actually hatched in game? This does not complete a breeding step.'))return;V().drafts.eggHatchesV5=list.map(z=>z.id===id?{...eggHatchAction(z,action,Date.now()),pauseReason:action==='pause'?'manual':null}:z)}save();rerender()}catch(err){alert(err.message)}});
+diff --git a/v5-preview/v5-personal-events-ui.js b/v5-preview/v5-personal-events-ui.js
+index 661cdb3..83d017e 100644
+--- a/v5-preview/v5-personal-events-ui.js
++++ b/v5-preview/v5-personal-events-ui.js
+@@ -7,4 +7,4 @@ const prev=renderers['Reviewed events'];renderers['Reviewed events']=()=>prev()+
+ document.addEventListener('submit',e=>{const k=e.target.dataset.personalEvent;if(!k)return;e.preventDefault();try{const f=formData(e.target),d=log();if(k==='dex'){const r=A.dex(p().dex,d.dex,names,f);if(!r.applied)return alert('Already recorded');p().dex=r.dex;d.dex=r.history}else{const r=A.farm(batches(),d.farm,BERRIES,{...f,kind:k==='plant'?'plant':f.kind,newId:uid()});if(!r.applied)return alert('Already recorded');V().farmCareV5=r.batches;d.farm=r.history}save();rerender()}catch(err){alert(err.message)}});
+ const oldSchedules=schedules41;schedules41=function(now=Date.now()){const old=oldSchedules(now);const present=new Set(old.filter(e=>e.cat==='Harvest').map(e=>e.at+'|'+e.name));return [...old,...A.maturityReminders(batches(),now).filter(e=>!present.has(e.at+'|'+e.name))].sort((a,b)=>a.at-b.at)};
+-const oldUpcoming=upcoming;upcoming=function(){return [...oldUpcoming(),...A.maturityReminders(batches()).map(e=>({name:e.name,at:e.at,kind:'Crop maturity inspection'}))].sort((a,b)=>a.at-b.at)};
++const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...A.maturityReminders(batches()).map(e=>({name:e.name,at:e.at,kind:'Crop maturity inspection'}))].sort((a,b)=>a.at-b.at)};
+ })();
+diff --git a/v5-preview/v5-planner-ui.js b/v5-preview/v5-planner-ui.js
+index 778be9c..16a6693 100644
+--- a/v5-preview/v5-planner-ui.js
++++ b/v5-preview/v5-planner-ui.js
+@@ -86,5 +86,5 @@ function buildPanel(){
+ function farmPanel(){const f=draft('v5farm'),N=SEEDS.length;let out='';if(f.plots)try{const input={plots:f.plots,recipe:Array.from({length:N},(_,i)=>f['need'+i]),stock:Array.from({length:N},(_,i)=>f['stock'+i]),seedYield:Array.from({length:N},(_,i)=>f['yield'+i]),seedPrices:Array.from({length:N},(_,i)=>f['price'+i]),berryYield:f.berryYield,price:f.price,tool:f.tool,fee:f.fee,hours:f.hours,harvestForSeed:f.extract};const r=plan.farm(input);out='<p>'+ (r.sustainable?'Seed supply meets expected repeat demand.':'Seed purchases still required per cycle.')+'</p>'+SEEDS.map((s,i)=>'<div class="vrow"><b>'+esc(s)+'</b><small>Need '+r.needs[i]+' · Produced '+r.produced[i]+' · Buy next '+r.repeatBuy[i]+'</small></div>').join('')+'<p>First-cycle cash estimate: '+money(r.startCash)+' · Repeat-cycle cash: '+money(r.repeatCash)+' · Repeat-cycle daily equivalent: '+money(r.perDay)+'</p>';try{let x=plan.extractionOptions(input);const row=(label,o,key)=>o?'<div class="vrow"><div><b>'+esc(label)+'</b><small>Extract '+o.extract+' · sell '+o.sell+' · '+o.repeatBuy.reduce((a,b)=>a+b,0)+' seeds to buy next cycle</small><small>Repeat cash '+money(o.repeatCash)+'</small></div><button type="button" data-extract-choice="'+key+'">Use</button></div>':'<p>'+esc(label)+': impossible with the entered yields and recipe.</p>';out+='<h3>Compare selling and seed extraction</h3><p>Exact search over whole berries. Maximizes modeled repeat cash after next-cycle seed purchases; surplus seeds are not sold or valued. First-cycle costs are shown separately above. Expected yields are rounded down for the batch, not guaranteed.</p>'+row('Sell everything',x.sellAll,'sellAll')+row('Best repeat cash',x.optimal,'optimal')+row('Minimum extraction for seed self-sufficiency',x.selfSufficient,'selfSufficient')+'<p>Best modeled repeat-cash improvement: '+money(x.improvement)+(x.sustainabilityCost===null?'':' · Cash sacrificed for self-sufficiency: '+money(x.sustainabilityCost))+'</p>'}catch(e){out+=showErr(e)}}catch(e){out=showErr(e)}return details('Measured sustainable seed budget',(f.yieldEvidence?'<p>Yield reference: '+esc(f.yieldEvidence.berry)+' · '+f.yieldEvidence.cycles+' '+esc(f.yieldEvidence.sample||'successful harvests')+' · '+esc(f.yieldEvidence.mode)+' · '+f.yieldEvidence.value+' berries per plot. Verify recipe and price match this berry.</p>':'')+'<p>Enter the recipe and observed seed yield per extracted berry, including plain/very seeds separately. Compare selling all, maximum repeat cash and minimum self-sufficient extraction. Fractional yield is an expectation, not a guarantee. No live prices; estimates omit unentered costs and assume the same yield every cycle.</p>'+submit('v5farm',grid(nfield('plots','Plots',f.plots??10)+nfield('berryYield','Berries per plot',f.berryYield??5,'step="0.01"')+nfield('price','Sale price per berry',f.price??0)+nfield('tool','Extraction cost per berry',f.tool??0)+nfield('fee','Sales fee %',f.fee??0,'max="100" step="0.01"')+nfield('hours','Crop duration hours',f.hours??24,'min="1"')+nfield('extract','Berries reserved for extraction',f.extract??0))+SEEDS.map((s,i)=>'<h3>'+esc(s)+'</h3>'+grid(nfield('need'+i,'Recipe count',f['need'+i]??0,'max="3"')+nfield('stock'+i,'Current seeds',f['stock'+i]??0)+nfield('yield'+i,'Observed seeds per extraction',f['yield'+i]??0,'step="0.01"')+nfield('price'+i,'Price per seed',f['price'+i]??0))).join(''))+out,'v5farm-panel')}
+ const eventList=()=>V().eventsV5??=[];
+-const prevUpcoming=upcoming;upcoming=function(){const now=Date.now(),end=now+90*86400000,out=prevUpcoming();for(const x of eventList())try{for(const at of plan.eventSeries(x,now-86400000,end))out.push({name:x.name,at,kind:'Manual event',category:x.category});}catch{}return out.sort((a,b)=>a.at-b.at)};
++const prevUpcoming=upcoming;upcoming=function(options){const out=prevUpcoming(options);if(options?.includeManual===false)return out;const now=Date.now(),end=now+90*86400000;for(const x of eventList())try{for(const at of plan.eventSeries(x,now-86400000,end))out.push({name:x.name,at,kind:'Manual event',category:x.category});}catch{}return out.sort((a,b)=>a.at-b.at)};
+ function calendarPanel(){let x=eventList();return details('Scheduled events',submit('v5event',grid(field('name','Event name','','text','required maxlength="100"')+field('start','Start (local time)',dt(Date.now()),'datetime-local','required')+nfield('interval','Repeat every N days (0 = once)',0,'max="365"')+nfield('count','Occurrences',1,'min="1" max="366"')),'Add event')+'<p>Repeats are fixed 24-hour intervals, not local wall-clock times across daylight-saving changes. Manual events are not verified game schedules.</p>'+x.map(z=>'<div class="vrow"><span>'+esc(z.name)+'<small>'+esc(timeText(z.start))+'</small></span><button data-planner-remove="'+esc(z.id)+'">Remove</button></div>').join(''),'v5events-panel')}
+ for(const [k,panel] of [['Breeding',breedingPanel],['Pokémon',()=>partyReadinessPanel()+savedBuildPanel()+evGoalPanel()+storylinePanel()+investmentPanel()+buildPanel()+combatPanel()+trainingPanel()],['Farming',farmPanel],['Calendar',calendarPanel]]){const old=renderers[k];renderers[k]=()=>k==='Breeding'?old()+details('Owned-parent pairing search',panel(),'v5-owned-parent-search'):panel()+old()}
+diff --git a/v5-preview/v5-planner.js b/v5-preview/v5-planner.js
+index 446a05a..8a5f842 100644
+--- a/v5-preview/v5-planner.js
++++ b/v5-preview/v5-planner.js
+@@ -114,5 +114,51 @@ function extractionOptions(input){
+  return {harvest,sellAll,optimal,selfSufficient,improvement:optimal.repeatCash-sellAll.repeatCash,sustainabilityCost:selfSufficient?optimal.repeatCash-selfSufficient.repeatCash:null};
+ }
+-function eventSeries({start,intervalDays,count},from,to){start=Number(start);intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');if(!intervalDays)count=1;return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to)}
++function eventSeries({start,intervalDays,count,repeatUnit,repeatEvery},from,to,limit=4096){
++ start=Number(start);
++ if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');
++ limit=integer(limit,1,4096);
++ // Keep exact elapsed-day semantics for existing stored series.
++ if(repeatUnit===undefined){
++  intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);
++  if(!intervalDays)count=1;
++  return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to).slice(0,limit);
++ }
++ if(!['hour','day','week','month'].includes(repeatUnit))throw Error('Invalid recurrence unit');
++ const positive=v=>{if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+$/.test(v)))throw Error('Expected positive recurrence integer');return integer(v,1,Number.MAX_SAFE_INTEGER)};
++ repeatEvery=positive(repeatEvery);
++ count=count==null||count===''?Number.MAX_SAFE_INTEGER:positive(count);
++ if(!Number.isFinite(new Date(start).getTime()))throw Error('Invalid date');
++ const origin=new Date(start),year=origin.getFullYear(),month=origin.getMonth(),day=origin.getDate();
++ const localTime=[origin.getHours(),origin.getMinutes(),origin.getSeconds(),origin.getMilliseconds()];
++ function occurrence(i){
++  if(!i)return start;
++  const offset=i*repeatEvery;
++  if(repeatUnit==='hour'){const at=start+offset*3600000;return at<=8640000000000000?at:Infinity;}
++  let d=new Date(start);
++  if(repeatUnit==='month'){
++   const target=year*12+month+offset,y=Math.floor(target/12),m=target-y*12;
++   const leap=y%4===0&&(y%100!==0||y%400===0);
++   const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m];
++   d.setFullYear(y,m,Math.min(day,days));
++  }else d.setDate(day+offset*(repeatUnit==='week'?7:1));
++  d.setHours(...localTime);
++  return Number.isFinite(+d)?+d:Infinity;
++ }
++ // Exponential search then binary lower bound. Cost is logarithmic even if the
++ // series predates the requested range by many years; only project bounded rows.
++ let lo=0,hi=1;
++ if(start<from){
++  while(hi<count&&occurrence(hi)<from){lo=hi;hi=Math.min(count,hi*2)}
++  while(lo+1<hi){const mid=lo+Math.floor((hi-lo)/2);if(occurrence(mid)<from)lo=mid;else hi=mid}
++  lo=hi;
++ }
++ const result=[];
++ for(let i=lo;i<count&&i-lo<limit;i++){
++  const at=occurrence(i);
++  if(at>to)break;
++  if(at>=from&&at!==result[result.length-1])result.push(at);
++ }
++ return result;
++}
+ function timedEncounters(needed,options,{mult=1,singleSeconds=20,horde3Seconds=30,horde5Seconds=35,travelMinutes=5,region='',season=''}={}){
+  needed=integer(needed,0,252);mult=integer(mult,1,2);const timings={1:integer(singleSeconds,1,3600),3:integer(horde3Seconds,1,3600),5:integer(horde5Seconds,1,3600)},travel=integer(travelMinutes,0,240)*60;
