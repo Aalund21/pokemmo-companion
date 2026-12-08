@@ -220,6 +220,24 @@ async function workflow(page,origin){
  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
  const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
+ // Follow a real imported evolution link while a dialog is already open.
+ await page.evaluate(()=>v5OpenRequestedSpecies('Eevee'));
+ const eevee=page.getByRole('dialog',{name:'Eevee details'});
+ await eevee.waitFor();
+ const profile=eevee.locator('[data-dex-species-profile]');
+ await profile.evaluate(el=>{for(let d=el;d;d=d.parentElement.closest('details'))d.open=true;});
+ await profile.getByRole('button',{name:'View Pokémon',exact:true}).click();
+ const vaporeon=page.getByRole('dialog',{name:'Vaporeon details'});
+ await vaporeon.waitFor();
+ assert.equal(await page.locator('#starter-dex-popup').count(),1,'Evolution navigation must replace the prior dialog');
+ assert.equal(await page.locator('#starter-dex-detail').count(),1);
+ assert.match(await vaporeon.innerText(),/Vaporeon/);
+ await vaporeon.getByRole('button',{name:'Close Pokémon details'}).click();
+ assert.equal(await page.locator('#starter-dex-popup').count(),0);
+ const query=page.locator('form[data-starter-dex] [name=query]');
+ assert.equal(await query.inputValue(),'Eevee');
+ assert.equal(await query.evaluate(el=>document.activeElement===el),true);
+ assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5Data('owned')?.records.length===1);
  await page.evaluate(()=>go('Adventure','Find Pokémon'));
  assert.match(await itinerary.textContent(),/Route 1 · 1 assigned species/);

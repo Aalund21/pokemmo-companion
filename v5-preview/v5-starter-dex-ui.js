@@ -407,6 +407,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dex-art-va
 function revealSpecies(id){
  const I=index(),x=I.get(id),results=document.querySelector('[data-dex-live-results]')?.closest('.card');
  if(!x||!results||sub!=='Find Pokémon')return;
+ const previous=document.getElementById('starter-dex-popup');
+ if(previous?.open)previous.close();
+ previous?.remove();
  openSpecies={owner:state.current,id};prefs().selected=id;
  results.insertAdjacentHTML('afterend',popupMarkup(x,completionIndex(I).rows.get(id)));
  syncPopup();
