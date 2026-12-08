@@ -559,3 +559,15 @@ test('Mt. Coronet lower floors keep separate entrance levels, horde sizes, water
  a.ok(D.displayEncounterRows({id:436}).some(r=>r.location_name==='Wayward Cave'));a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:307,locations:imported}),imported);
 });
+
+test('Mt. Coronet centre and slopes preserve distinct grass, cave and Rock Smash rates',()=>{
+ const floors=['Centre','North Slope','South Slope'];const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Mt. Coronet'&&floors.includes(r.condition_subarea));
+ const counts=[[35,3],[42,6],[67,12],[75,4],[76,1],[215,6],[299,6],[308,11],[358,4],[437,8],[164,5],[359,4],[459,7],[460,6],[476,2]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows);}
+ a.deepEqual(floors.map(f=>all.filter(r=>r.condition_subarea===f).length),[21,32,32]);
+ const has=(id,floor,season,method,day,night,size)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.season===season&&r.type===method&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===(size===5));
+ a.ok(has(76,'Centre','All year','Rock Smash','10%','10%',0));a.ok(has(308,'Centre','Winter','Cave horde','5%','2.5%',5));a.ok(has(460,'North Slope','Winter','Tall Grass horde','5%','5%',5));a.ok(has(459,'South Slope','Winter','Tall Grass horde','5%','2.5%',5));a.ok(has(164,'South Slope','Summer','Tall Grass horde',null,'1.5%',5));a.ok(has(476,'South Slope','All year','Rock Smash','10%','10%',0));
+ for(const id of [35,215,164])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));
+ a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Rock Tunnel'));a.ok(D.displayEncounterRows({id:437}).some(r=>r.location_name==='Mt. Coronet'&&r.condition_subarea==='2F'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:459,locations:imported}),imported);
+});
