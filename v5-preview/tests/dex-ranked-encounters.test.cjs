@@ -413,3 +413,14 @@ test('Mt. Pyre and New Mauville agree across source tables, with distinct floors
  a.ok(duskull.some(r=>r.condition_subarea==='1F'&&r.season==='Spring / Autumn'&&r.is_horde_5x&&r.rarity_day==='5%'));
  for(const id of [81,100]){a.ok(D.displayEncounterRows({id}).some(r=>r.location_name==='Power Plant'));a.equal(D.resultEncounterAreas(D.displayEncounterRows({id})).single.area,'New Mauville');}
 });
+
+test('Shoal Cave and Sky Pillar preserve matching floor and seasonal encounter windows',()=>{
+ for(const [id,area,sub,count,single,multi] of [[361,'Shoal Cave','B2F',5,25,5],[362,'Shoal Cave','B2F',1,5,null],[363,'Shoal Cave','B2F',4,25,5],[364,'Shoal Cave','B2F',4,30,5],[354,'Sky Pillar','2F',3,20,2.5],[356,'Sky Pillar','2F',3,20,2.5]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>r.condition_subarea===sub&&D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const snorunt=D.displayEncounterRows({id:361});a.ok(snorunt.some(r=>r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='10%'));
+ a.equal(D.resultEncounterAreas(snorunt).single.rate.time,'night');
+});
