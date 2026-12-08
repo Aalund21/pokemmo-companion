@@ -53,7 +53,20 @@ const chargestone=['https://pikammo.fr/Pokemmo/en/locations/chargestone-cave','h
 const mistralton=['https://www.pikammo.fr/Pokemmo/en/locations/mistralton-cave','https://mmobreeder.com/locations/unova-mistralton-cave'];
 const unova6=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-6','https://mmobreeder.com/locations/unova-route-6'];
 const unova9=['https://pikammo.fr/Pokemmo/en/locations/unova-route-9','https://mmobreeder.com/locations/unova-route-9'];
+const victory=['https://pikammo.fr/Pokemmo/en/locations/victory-road','https://mmobreeder.com/locations/unova-victory-road'];
 const samples=Object.freeze({
+ // Selected matching Victory Road windows, 2026-12-08. RDC maps to 1F; outside pool explicitly separate.
+ // Both sites collapse some differently labeled cave pools; use only matching rows, never sum duplicates.
+ 611:Object.freeze([sample('Victory Road','Summer',42,44,["20%","20%","20%"],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Spring',40,41,["2%","2%","2%"],5,victory,'Unova','Tall Grass horde','Outside'),sample('Victory Road','Autumn',42,44,["10%","10%","15%"],0,victory,'Unova','Tall Grass','Outside')]),
+ 631:Object.freeze([sample('Victory Road','Summer',42,44,["40%","40%","50%"],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Summer',40,41,["3%","3%","3%"],5,victory,'Unova','Tall Grass horde','Outside')]),
+ 619:Object.freeze([sample('Victory Road','Winter',42,44,["35%","35%","45%"],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Winter',40,41,["5%","5%","5%"],5,victory,'Unova','Tall Grass horde','Outside'),sample('Victory Road','Spring',40,41,["3%","3%","3%"],5,victory,'Unova','Tall Grass horde','Outside')]),
+ 629:Object.freeze([sample('Victory Road','Autumn',42,44,["30%","30%","25%"],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Autumn',40,41,["3%","3%","3%"],5,victory,'Unova','Tall Grass horde','Outside')]),
+ 627:Object.freeze([sample('Victory Road','Spring',42,44,["20%","20%",null],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Winter',42,44,["15%","15%",null],0,victory,'Unova','Tall Grass','Outside')]),
+ 633:Object.freeze([sample('Victory Road','Summer',43,45,["25%","25%","25%"],0,victory,'Unova','Cave','1F'),sample('Victory Road','Summer',41,42,["1.5%","1.5%","1.5%"],5,victory,'Unova','Cave horde','1F'),sample('Victory Road','Winter',43,45,["10%","10%","10%"],0,victory,'Unova','Cave','1F')]),
+ 632:Object.freeze([sample('Victory Road','Spring',43,45,["20%","20%","20%"],0,victory,'Unova','Cave','1F'),sample('Victory Road','Spring',41,42,["2.5%","2.5%","2.5%"],5,victory,'Unova','Cave horde','1F')]),
+ 621:Object.freeze([sample('Victory Road','Summer',43,45,["10%","10%","10%"],0,victory,'Unova','Cave','1F'),sample('Victory Road','Summer',41,42,["2.5%","2.5%","2.5%"],5,victory,'Unova','Cave horde','1F')]),
+ 95:Object.freeze([sample('Victory Road','Winter',43,45,["15%","15%","15%"],0,victory,'Unova','Cave','1F'),sample('Victory Road','Winter',41,42,["2.5%","2.5%","2.5%"],5,victory,'Unova','Cave horde','1F')]),
+ 526:Object.freeze([sample('Victory Road','All year',45,47,["15%","15%","15%"],0,victory,'Unova','Rock Smash','Outside')]),
  // Selected matching Route 9 ordinary windows, 2026-12-08. Shaking Grass is the source habitat label, not a verified Phenomenon trigger.
  578:Object.freeze([sample('Route 9','Spring',35,37,["20%","20%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Spring',38,40,["20%","20%","10%"],0,unova9,'Unova','Shaking Grass'),sample('Route 9','Spring',36,37,["5%","5%","2%"],5,unova9,'Unova','Shaking Grass horde'),sample('Route 9','Winter',33,34,["5%","5%","5%"],5,unova9,'Unova','Tall Grass horde')]),
  569:Object.freeze([sample('Route 9','Spring',36,37,["10%","10%","10%"],0,unova9,'Unova','Tall Grass'),sample('Route 9','Autumn',36,37,["2%","2%","2%"],5,unova9,'Unova','Shaking Grass horde')]),

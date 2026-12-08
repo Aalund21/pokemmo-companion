@@ -197,3 +197,16 @@ test('Route 9 samples preserve conditional five-member hordes and night-only evi
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:575})).multi.rate.season,'Autumn');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:624})).hasMulti,false);
 });
+
+test('Victory Road samples preserve floor, outside, Rock Smash and five-member horde distinctions',()=>{
+ for(const [id,single,multi,count] of [[611,20,2,3],[631,50,3,2],[619,45,5,3],[629,30,3,2],[627,20,null,2],[633,25,1.5,3],[632,20,2.5,2],[621,10,2.5,2],[95,15,2.5,2],[526,15,null,1]]){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Victory Road');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>['1F','Outside'].includes(r.condition_subarea)&&r.location_name_full==='Victory Road · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal(D.displayEncounterRows({id:627})[0].rarity_night,null);
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:526})).single.rate.method,'Rock Smash');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:633})).single.record.conditions.find(x=>x.key==='condition_subarea').value,'1F');
+});
