@@ -438,3 +438,13 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  a.ok(D.displayEncounterRows({id:302}).some(r=>r.location_name==='Route 9'));
  a.ok(D.displayEncounterRows({id:303}).some(r=>r.location_name==='Granite Cave'));
 });
+
+ test('Hoenn Victory Road preserves matched floor-specific ordinary cave pools',()=>{
+ for(const [id,count,single,multi,floors] of [[297,5,30,5,2],[305,6,20,2.5,3],[294,5,25,5,2],[308,7,20,5,2]]){
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Hoenn'&&r.location_name==='Victory Road'),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,'Victory Road');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.equal(choice.multi.rate.method,'Cave horde');a.deepEqual(choice.multi.hordes,[5]);
+  a.equal(new Set(rows.map(r=>r.condition_subarea)).size,floors);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.rarity_morning===r.rarity_day&&r.rarity_day===r.rarity_night));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const rows=D.displayEncounterRows({id:308});a.ok(rows.some(r=>r.condition_subarea==='B2F'&&r.season==='Autumn / Winter'&&r.is_horde_5x&&r.rarity_day==='2.5%'));
+ });
