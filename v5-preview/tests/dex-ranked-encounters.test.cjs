@@ -71,7 +71,7 @@ test('reviewed Unova horde reference supplies six species without inventing rate
 });
 
 test('additional Kanto sample cards preserve single and multi windows without filling undocumented pools',()=>{
- const expected=[[25,"Route 1",5,null,1],[43,"Berry Forest",5,null,1],[44,"Berry Forest",30,null,1],[48,"Berry Forest",15,null,1],[49,"Berry Forest",15,2.5,2],[69,"Berry Forest",5,null,1],[70,"Berry Forest",30,2,2],[96,"Berry Forest",10,null,1],[97,"Berry Forest",15,2.5,2],[102,"Berry Forest",15,1,2],[161,"Route 1",15,33.33,2],[163,"Route 1",35,100,2]];
+ const expected=[[25,"Viridian Forest",15,100,3],[43,"Viridian Forest",25,50,3],[44,"Berry Forest",30,null,1],[48,"Berry Forest",15,null,1],[49,"Berry Forest",15,2.5,2],[69,"Berry Forest",5,null,1],[70,"Berry Forest",30,2,2],[96,"Berry Forest",10,null,1],[97,"Berry Forest",15,2.5,2],[102,"Berry Forest",15,1,2],[161,"Route 1",15,33.33,2],[163,"Route 1",35,100,2]];
  for(const [id,area,single,multi,count] of expected){
   const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.length,count);
   const result=D.resultEncounterAreas(rows);a.equal(result.single.area,area);a.equal(result.single.rate.percent,single);a.equal(result.multi?.rate?.percent??null,multi);a.equal(result.hasMulti,multi!==null);
@@ -222,4 +222,17 @@ test('Giant Chasm and Dragonspiral Tower retain separate method, subarea, time a
  const ditto=D.resultEncounterAreas(D.displayEncounterRows({id:132}));a.equal(ditto.single.rate.method,'Tall Grass');a.equal(ditto.multi.rate.method,'Shaking Grass horde');a.equal(ditto.multi.rate.season,'Autumn');
  const sneasel=D.resultEncounterAreas(D.displayEncounterRows({id:215}));a.equal(sneasel.single.rate.time,'night');a.equal(sneasel.multi.rate.time,'night');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:622})).single.record.conditions.find(x=>x.key==='condition_subarea').value,'2F');
+});
+
+test('Viridian Forest additions preserve prior areas, seasonal rates and three-member horde pools',()=>{
+ for(const [id,single,multi,count] of [[10,30,50,3],[11,10,null,2],[13,30,50,3],[14,10,null,2],[165,20,50,2],[167,20,33.33,2],[25,15,100,3],[43,25,50,3]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,'Viridian Forest');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null){a.deepEqual(choice.multi.hordes,[3]);a.equal(choice.multi.area,'Viridian Forest');}
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.ok(D.displayEncounterRows({id:25}).some(r=>r.location_name==='Route 1'));
+ a.ok(D.displayEncounterRows({id:43}).some(r=>r.location_name==='Berry Forest'));
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:165})).multi.rate.time,'morning');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:167})).multi.rate.time,'night');
 });

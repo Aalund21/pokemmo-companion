@@ -56,7 +56,15 @@ const unova9=['https://pikammo.fr/Pokemmo/en/locations/unova-route-9','https://m
 const victory=['https://pikammo.fr/Pokemmo/en/locations/victory-road','https://mmobreeder.com/locations/unova-victory-road'];
 const chasm=['https://pikammo.fr/Pokemmo/en/locations/giant-chasm','https://mmobreeder.com/locations/unova-giant-chasm'];
 const dragonspiral=['https://pikammo.fr/Pokemmo/en/locations/dragonspiral-tower','https://mmobreeder.com/locations/unova-dragonspiral-tower'];
+const viridian=['https://pikammo.fr/Pokemmo/en/locations/viridian-forest','https://mmobreeder.com/locations/kanto-viridian-forest'];
 const samples=Object.freeze({
+ // Matched Viridian Forest seasonal windows, reviewed 2026-12-08; no lure-only Bulbasaur rate inferred.
+ 10:Object.freeze([sample('Viridian Forest','Summer',5,7,["20%","30%","15%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Summer',3,5,["33.33%","50%","33.33%"],3,viridian,'Kanto','Sweet Scent horde'),sample('Viridian Forest','Autumn',3,5,["50%","50%","33.33%"],3,viridian,'Kanto','Sweet Scent horde')]),
+ 11:Object.freeze([sample('Viridian Forest','Summer',7,7,["10%","10%","10%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Winter',7,7,["10%","10%","5%"],0,viridian,'Kanto','Tall Grass')]),
+ 13:Object.freeze([sample('Viridian Forest','Summer',5,7,["20%","30%","15%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Summer',3,5,["33.33%","50%","33.33%"],3,viridian,'Kanto','Sweet Scent horde'),sample('Viridian Forest','Autumn',3,5,["50%","50%","33.33%"],3,viridian,'Kanto','Sweet Scent horde')]),
+ 14:Object.freeze([sample('Viridian Forest','Summer',7,7,["10%","10%","10%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Winter',7,7,["10%","10%","5%"],0,viridian,'Kanto','Tall Grass')]),
+ 165:Object.freeze([sample('Viridian Forest','Summer',5,7,["20%",null,null],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Spring',3,5,["50%",null,null],3,viridian,'Kanto','Sweet Scent horde')]),
+ 167:Object.freeze([sample('Viridian Forest','Summer',5,7,["5%",null,"20%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Summer',3,5,[null,null,"33.33%"],3,viridian,'Kanto','Sweet Scent horde')]),
  // Selected corroborated Giant Chasm and Dragonspiral Tower windows, 2026-12-08.
  // Match Golett 95%/5% pool by levels and rates: PikaMMO 1er = MMOBreeder 2F.
  132:Object.freeze([sample('Giant Chasm','Summer',54,56,["35%","35%","25%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Spring',54,56,["2.5%","2.5%","2.5%"],5,chasm,'Unova','Tall Grass horde','Forest'),sample('Giant Chasm','Autumn',57,59,["5%","5%","5%"],5,chasm,'Unova','Shaking Grass horde','Forest')]),
@@ -173,8 +181,8 @@ const samples=Object.freeze({
  17:Object.freeze([sample('Berry Forest','Autumn',43,45,['35%','40%',null],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,['5%','5%',null],5,sampleBerryForest)]),
  19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])]),
  // Additional paired community reference samples reviewed 2026-12-08. Partial pools only.
- 25:Object.freeze([sample('Route 1','All year',2,2,["5%","5%","5%"],0,sampleRoute1)]),
- 43:Object.freeze([sample('Berry Forest','All year',42,44,[null,null,"5%"],0,sampleBerryForest)]),
+ 25:Object.freeze([sample('Route 1','All year',2,2,["5%","5%","5%"],0,sampleRoute1),sample('Viridian Forest','Winter',5,7,["15%","15%","15%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Winter',3,5,["100%","100%","50%"],3,viridian,'Kanto','Sweet Scent horde')]),
+ 43:Object.freeze([sample('Berry Forest','All year',42,44,[null,null,"5%"],0,sampleBerryForest),sample('Viridian Forest','Spring',4,6,[null,null,"25%"],0,viridian,'Kanto','Tall Grass'),sample('Viridian Forest','Spring',3,5,[null,null,"50%"],3,viridian,'Kanto','Sweet Scent horde')]),
  44:Object.freeze([sample('Berry Forest','Spring',43,45,[null,null,"30%"],0,sampleBerryForest)]),
  48:Object.freeze([sample('Berry Forest','Summer',42,44,["5%",null,"15%"],0,sampleBerryForest)]),
  49:Object.freeze([sample('Berry Forest','Summer',44,45,[null,null,"15%"],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,[null,null,"2.5%"],5,sampleBerryForest)]),
