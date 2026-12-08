@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);
+const T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key);
 const button=(n,label='Plan walking & Fly')=>n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">'+esc(label)+'</button>':'<small>Exact regional area not linked; no route guessed.</small>';
 function wrap(tab,extra){
  const previous=renderers[tab];if(typeof previous!=='function')return;

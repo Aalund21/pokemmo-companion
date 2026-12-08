@@ -36,5 +36,18 @@ function makeTargetIndex(routes,key){
  }
  return {nodes:[...nodes.values()],resolve,grouped,encounters,acquisition,event};
 }
-const api={makeTargetIndex};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyTargets=api;
+// Only for the bundled, read-only route catalog. Custom/editable catalogs can rebuild explicitly.
+const sharedCatalogs=new WeakMap();
+function sharedTargetIndex(routes,key){
+ if(!Array.isArray(routes)||typeof key!=='function')throw Error('Invalid target catalog');
+ let keys=sharedCatalogs.get(routes);
+ if(!keys){keys=new WeakMap();sharedCatalogs.set(routes,keys);}
+ if(keys.has(key))return keys.get(key);
+ const index=makeTargetIndex(routes,key);
+ for(const node of index.nodes)Object.freeze(node);
+ Object.freeze(index.nodes);Object.freeze(index);
+ keys.set(key,index);
+ return index;
+}
+const api={makeTargetIndex,sharedTargetIndex};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyTargets=api;
 })(globalThis);

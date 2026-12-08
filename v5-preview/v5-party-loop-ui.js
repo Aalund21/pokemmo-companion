@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const tab='Party PP farming',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.partyLoopV5??={region:'Kanto',pools:[],sites:[],items:[],healers:[],origin:'',mode:'none',planned:false};
+const tab='Party PP farming',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.partyLoopV5??={region:'Kanto',pools:[],sites:[],items:[],healers:[],origin:'',mode:'none',planned:false};
 const modes=[['none','No recovery'],['centers','Centers only'],['field','Centers + confirmed field healers'],['items','Owned recovery items only']];
 const nf=(k,l,v,min,max,step=1)=>field(k,l,v??'','number','required min="'+min+'" max="'+max+'" step="'+step+'"'),num=(x,min,max,integer=false)=>{if(x===''||x==null||!Number.isFinite(+x)||+x<min||+x>max||integer&&!Number.isInteger(+x))throw Error('Enter a valid numeric value');return +x};
 const str=(x,max=100)=>{if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Enter a distinct short label');return x.trim()};

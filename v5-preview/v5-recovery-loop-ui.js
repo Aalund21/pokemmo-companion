@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const tab='Recovery farming loops',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.recoveryLoopV5??={region:'Kanto',sites:[],healers:[],mode:'none',origin:'',planned:false};
+const tab='Recovery farming loops',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.recoveryLoopV5??={region:'Kanto',sites:[],healers:[],mode:'none',origin:'',planned:false};
 const modes=[['none','No healing'],['centers','Pokémon Centers only'],['field','Centers and verified field healers'],['items','Owned consumables only']];
 const nf=(k,l,v,min,max,step=1)=>field(k,l,v??'','number','required min="'+min+'" max="'+max+'" step="'+step+'"'),num=(x,min,max)=>{if(x===''||x==null||!Number.isFinite(+x)||+x<min||+x>max)throw Error('Enter a valid numeric estimate');return +x};
 const costField=(k,l,v)=>field(k,l,v??'','number','min="0" max="1000000000" step="any"'),costNum=x=>x===''||x==null?null:num(x,0,1e9);

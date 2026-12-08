@@ -31,3 +31,23 @@ function run({routes,G,T,uiSource,indexSource}){
  return count;
 }
 test('shared navigation target links',()=>{const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');run({routes:new Function(read('v5-route-data.js')+'\nreturn V5Routes')(),G:require('../v5-path-graph.js'),T:require('../v5-fly-target-links.js'),uiSource:read('v5-fly-target-links-ui.js'),indexSource:read('index.html')})});
+
+test('shared bundled target catalogs build once per catalog and key without sharing caller state',()=>{
+ const assert=require('node:assert/strict'),T=require('../v5-fly-target-links.js');
+ const routes=[{region:'Johto',name:'Route 30',connections:[{name:'Route 31'}]},{region:'Kanto',name:'Route 30'}];
+ let calls=0;const key=(r,n)=>{calls++;return r+':'+n};
+ const catalog=T.sharedTargetIndex(routes,key),count=calls;
+ assert.equal(count,3);
+ for(let i=0;i<20;i++)assert.equal(T.sharedTargetIndex(routes,key),catalog);
+ assert.equal(calls,count,'reuse does not scan routes again');
+ assert.deepEqual(catalog.nodes,T.makeTargetIndex(routes,key).nodes);
+ assert.notEqual(catalog.resolve('Kanto','Route 30'),catalog.resolve('Johto','Route 30'));
+ assert.equal(catalog.resolve('Johto','Route 30 B1F'),null);
+ assert.throws(()=>{catalog.nodes.push({});},TypeError);
+ assert.throws(()=>{catalog.resolve('Johto','Route 30').area='wrong';},TypeError);
+ const found=catalog.grouped([{region:'Johto',area:'Route 31',note:'one'}]);found.matched[0].notes.push('private scratch');
+ assert.deepEqual(catalog.grouped([{region:'Johto',area:'Route 31',note:'one'}]).matched[0].notes,['one']);
+ assert.notEqual(T.sharedTargetIndex([...routes],key),catalog);
+ assert.notEqual(T.sharedTargetIndex(routes,(r,n)=>n+':'+r),catalog);
+ assert.notEqual(T.makeTargetIndex(routes,key),catalog);
+});

@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const tab='Multi-stop trips',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.multiStopV5??={region:'Kanto',origin:'',stops:[],planned:false};
+const tab='Multi-stop trips',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.multiStopV5??={region:'Kanto',origin:'',stops:[],planned:false};
 let cache=null;
 const tri=x=>x==='yes'?true:x==='no'?false:undefined;
 function context(){

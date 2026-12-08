@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const tab='Rock revisit timers',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
+const tab='Rock revisit timers',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
 const draft=()=>V().drafts.rockRevisitV5??={records:[],region:'Kanto'};
 function localTime(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19)}
 function access(){const rules=V().drafts.atlasRegionalAccessV5||{};return V5TilePath.regionalAccess(rules.records||[],p().checks||{},rules.flyMaps||[]).status}

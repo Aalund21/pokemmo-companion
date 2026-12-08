@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const tab='Timed trips',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
+const tab='Timed trips',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
 const draft=()=>V().drafts.timedTripV5??={region:'Kanto',origin:'',activities:[],minutesPerTransition:'',flyMinutes:'',planned:false,nextId:1};
 let cache=null;
 const number=(v,min,max)=>{if(v===''||v==null||!Number.isFinite(Number(v))||Number(v)<min||Number(v)>max)throw Error('Enter a valid minute estimate');return Number(v)};
