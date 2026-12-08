@@ -1,0 +1,172 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3580288..f1c7107 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -43,3 +43,9 @@ img,svg,canvas{max-inline-size:100%}
+ .dex-result-stats small{margin:0;line-height:1.05;font-size:clamp(.57rem,2.6vw,.7rem)}
+-.dex-result-training{display:grid;gap:1px;color:var(--muted);font-size:.71rem;line-height:1.24}.dex-result-training b{color:var(--text)}
++.dex-result-training{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1px 6px;align-items:baseline;color:var(--muted);font-size:.71rem;line-height:1.24}.dex-result-training b{color:var(--text)}
++.dex-result-pair{display:flex;align-items:baseline;min-width:0;white-space:nowrap;gap:3px}.dex-result-value{min-width:0;overflow:hidden;text-overflow:ellipsis}.dex-result-rate{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}.dex-result-pair:is([data-dex-result-single],[data-dex-result-multi]) .dex-result-value{color:var(--accent)}
++.dex-result-tier{display:block;width:max-content;margin-top:1px;max-width:100%;white-space:nowrap;color:#ffe0a9;background:#342c24;border:1px solid #66543a;border-radius:5px;padding:0 3px;font-size:.59rem;line-height:1.15}
++@media(max-width:350px){.dex-result-rich .dex-result-types .tag{padding-inline:1px}}
++@media(min-width:720px){.dex-result-heading>span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}.dex-result-heading>span:first-child>strong{flex:0 0 100%}.dex-result-tier{margin-top:3px}}
++.dex-result-stats>span[data-dex-result-stat]{color:var(--dex-result-stat)}.dex-result-stats>span[data-dex-result-stat] small{color:inherit}
++[data-dex-result-stat="hp"]{--dex-result-stat:#82dd9f}[data-dex-result-stat="attack"]{--dex-result-stat:#ff9b8a}[data-dex-result-stat="defense"]{--dex-result-stat:#ffce79}[data-dex-result-stat="sp_attack"]{--dex-result-stat:#96caff}[data-dex-result-stat="sp_defense"]{--dex-result-stat:#d6b7ff}[data-dex-result-stat="speed"]{--dex-result-stat:#7cddd9}
+ [data-dex-combat]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);align-items:start;gap:9px;margin:6px 0 12px;border-block:1px solid var(--border);padding:6px 0;text-align:left}
+diff --git a/v5-preview/tests/starter-dex.test.cjs b/v5-preview/tests/starter-dex.test.cjs
+index 79270a1..9e402d9 100644
+--- a/v5-preview/tests/starter-dex.test.cjs
++++ b/v5-preview/tests/starter-dex.test.cjs
+@@ -26 +26,11 @@ test('imported internal identity resolves by unique name; separate region and me
+ });
++test('compact encounter card separates listed single and horde probabilities, without guessing enum or unavailable rates',()=>{
++ const row=(where,rate,more={})=>({region_name:'Kanto',location_name:where,type:'Grass',rarity_day:rate,...more});
++ const r=D.resultEncounterAreas([row('Grass route','5%'),row('Horde route','60%',{is_horde_5x:true}),row('Enum route',99),row('Swarm route','100%',{is_swarm:true}),row('Never listed', '0%')]);
++ assert.equal(r.single.area,'Grass route');assert.equal(r.single.rate.percent,5);
++ assert.equal(r.multi.area,'Horde route');assert.equal(r.multi.rate.percent,60);assert.deepEqual(r.multi.hordes,[5]);
++ assert.equal(r.hasMulti,true);
++ const lead=D.resultEncounterAreas([row('No percentage',4,{is_horde_3x:true})]);
++ assert.deepEqual(lead,{single:null,multi:{area:'No percentage',region:'Kanto',rate:null},hasMulti:true});
++ assert.deepEqual(D.resultEncounterAreas([row('Unavailable','0%')]),{single:null,multi:null,hasMulti:false});
++});
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index e91a000..07b3717 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -3,3 +3,3 @@ const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright
+ const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
+-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
++const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
+ const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
+@@ -181,2 +181,11 @@ async function checkGenderAlignment(icons){
+    assert.match(await result.locator('[data-dex-result-evolution]').innerText(),/Ivysaur/);
++   assert.equal(await result.locator('[data-dex-result-tier]').innerText(),'✦ Shiny Tier 0');
++   assert.match(await result.locator('[data-dex-result-egg-odds]').innerText(),/Egg Shiny.*1 in 30,000/s);
++   const resultLayout=await result.evaluate(el=>{
++    const box=s=>el.querySelector(s).getBoundingClientRect(),style=s=>getComputedStyle(el.querySelector(s));
++    const aligned=(a,b)=>Math.abs(box(a).top-box(b).top)<1&&style(a).fontSize===style(b).fontSize&&style(a).fontWeight===style(b).fontWeight;
++    return {tierAbove:box('[data-dex-result-tier]').bottom<=box('[data-dex-result-stats]').top,pairs:aligned('[data-dex-result-ev] b','[data-dex-result-single] b')&&aligned('[data-dex-result-evolution] b','[data-dex-result-multi] b'),colors:new Set([...el.querySelectorAll('[data-dex-result-stat] b')].map(n=>getComputedStyle(n).color)).size,
++     fits:[...el.querySelectorAll('.dex-result-pair')].every(p=>p.scrollWidth<=p.clientWidth+1)};
++   });
++   assert.deepEqual(resultLayout,{tierAbove:true,pairs:true,colors:6,fits:true});
+    assert.equal(await result.locator('[data-dex-national-training]').count(),2);
+@@ -273,2 +282,6 @@ async function checkGenderAlignment(icons){
+    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
++   assert.match(await result.locator('[data-dex-result-single]').innerText(),/Best single.*Route 29.*32%/s);
++   assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Best multi.*Route 29.*25%/s);
++   assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
++   assert.equal(await result.locator('[data-dex-result-egg-odds]').count(),0);
+    assert.equal(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-national-training]').count(),0);
+@@ -308,2 +321,3 @@ async function checkGenderAlignment(icons){
+    assert.deepEqual(await damage(4).allTextContents(),['Rock']);
++   assert.equal(await page.locator('.dex-result-rich[data-starter-select="6"] [data-dex-result-egg-odds]').count(),0,'An evolved form is not the egg target');
+    assert.deepEqual(await damage(0).allTextContents(),['Ground']);
+diff --git a/v5-preview/v5-shiny-odds.js b/v5-preview/v5-shiny-odds.js
+index e64d2cf..ea9bec9 100644
+--- a/v5-preview/v5-shiny-odds.js
++++ b/v5-preview/v5-shiny-odds.js
+@@ -5,2 +5,3 @@ const V5ShinyOdds=(()=>{
+  const lock='https://support.pokemmo.com/knowledgebase/article/shiny-lock';
++ const eggSource='https://forums.pokemmo.com/index.php?/topic/116747-what-is-the-probability-of-getting-a-shiny-pokemon-by-breeding/&do=findComment&comment=1692992';
+  const secretSource='https://forums.pokemmo.com/index.php?/topic/146660-the-probability-of-secret-shiny-particles-pokemons-and-srif-for-secret-pokemons/page/2/';
+@@ -96,3 +97,5 @@ const V5ShinyOdds=(()=>{
+  }
+- return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,source:support};
++ // Staff confirms the standard unboosted rate for eligible eggs from non-Shiny parents.
++ const eggOdds=()=>({denominator:boosts.get('none')[1],source:eggSource});
++ return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,eggOdds,source:support};
+ })();
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 019304c..4291485 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -315,3 +315,3 @@ function detail(x,completionRow){
+  const advanced=setup+dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+- const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(!hasImportedTypes&&types.length?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, types, EV yields and Gen I–V evolution relationships are PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
++ const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(!hasImportedTypes&&types.length?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+(resultEggOdds(x,trackerSpeciesMeta(x.id,p).groups,resultEncounters(x).hasMulti)?'<li>'+L(V5ShinyOdds.eggOdds().source,'PokeMMO staff: baseline odds for eligible eggs')+'</li>':'')+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, types, EV yields and Gen I–V evolution relationships are PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
+   (art?'<li>Artwork © The Pokémon Company · PokéAPI. Appearance previews, including the illustrative Alpha aura, do not confirm obtainable forms.</li>':'')+'</ul></details>';
+@@ -404,3 +404,25 @@ function revealSpecies(id){const u=prefs();if(!index().has(id))return;u.selected
+ const resultArt=x=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),42,{captions:false}):'';
+-function resultTraining(x,p){
++const resultEncounterCache=new WeakMap();
++function resultEncounters(x){
++ if(!resultEncounterCache.has(x))resultEncounterCache.set(x,D.resultEncounterAreas(x.locations));
++ return resultEncounterCache.get(x);
++}
++let nationalEvolvedForms;
++function resultEggOdds(x,groups,hasMulti){
++ if(hasMulti||x.obtainable===false||typeof V5ShinyOdds==='undefined'||!groups?.some(g=>!['ditto','undiscovered','noeggsdiscovered','noeggsgroup','none','unknown'].includes(D.norm(g))))return null;
++ nationalEvolvedForms??=new Set(names.flatMap((_,i)=>V5DexNationalSummary.trainingReference(i+1)?.next||[]));
++ // A Pokémon with a known earlier form is not normally the one in the egg.
++ if(nationalEvolvedForms.has(x.id))return null;
++ return V5ShinyOdds.eggOdds();
++}
++function resultLocation(kind,spot,egg=null){
++ const label=egg?'Egg Shiny':spot&&!spot.rate?(kind==='single'?'Single area':'Multi area'):kind==='single'?'Best single':'Best multi';
++ const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
++ const extra=spot?.rate?' · '+spot.rate.percent+'%':'';
++ const title=egg?'Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
++  [spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season,spot.rate?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
++  'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
++ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span>';
++}
++function resultTraining(x,p,groups){
+  const ref=V5DexNationalSummary.trainingReference(x.id);
+@@ -416,4 +438,6 @@ function resultTraining(x,p){
+  const forms=evolutions.length?evolutions.join(' / '):importedEvos?(p.evolutions.length?'Names not loaded':'None listed'):ref?'None listed':'Not loaded';
+- return '<span class="dex-result-training"><span data-dex-result-ev title="'+(evImported?'PokeMMO import':'National reference')+'"><b>EV yield</b> '+esc(ev)+(!evImported&&ref?mark:'')+'</span>'+
+-  '<span data-dex-result-evolution title="'+(importedEvos?'PokeMMO import':'National reference; direct evolutions, Gen I–V only')+'"><b>Evolves to</b> '+esc(forms)+(!importedEvos&&ref?mark:'')+'</span></span>';
++ const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
++ const training=(kind,label,value,national,title)=>'<span class="dex-result-pair" data-dex-result-'+kind+' title="'+esc(title+' · '+value)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(value)+(national?mark:'')+'</span></span>';
++ return '<span class="dex-result-training">'+training('ev','EV yield',ev,!evImported&&ref,evImported?'PokeMMO import':'National reference')+resultLocation('single',places.single)+
++  training('evolution','Evolves to',forms,!importedEvos&&ref,importedEvos?'PokeMMO import':'National reference; direct evolutions, Gen I–V only')+resultLocation('multi',places.multi,egg)+'</span>';
+ }
+@@ -429,2 +453,4 @@ function resultPreview(x,suggestion=false){
+  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);
++ const tier=typeof V5ShinyTiers==='undefined'?null:V5ShinyTiers.lookup(x.name);
++ const tierTag='<span class="dex-result-tier" data-dex-result-tier title="Shiny Wars 2026 species tier; not encounter odds.">'+(tier?'✦ Shiny Tier '+tier.tier:'Shiny Tier —')+'</span>';
+  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
+@@ -432,5 +458,5 @@ function resultPreview(x,suggestion=false){
+   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+(meta.refGroups?'National reference':'PokeMMO import')+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
+-  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span></span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
+-  '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
+-  resultTraining(x,p)+'</span><span aria-hidden="true">›</span>';
++  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
++  '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
++  resultTraining(x,p,groups)+'</span><span aria-hidden="true">›</span>';
+ }
+diff --git a/v5-preview/v5-starter-dex.js b/v5-preview/v5-starter-dex.js
+index 2131c3c..bbcc561 100644
+--- a/v5-preview/v5-starter-dex.js
++++ b/v5-preview/v5-starter-dex.js
+@@ -141,2 +141,24 @@ function rankEncounterAreas(locations,region=''){
+ }
++// Keep conditional encounter pools separate. A row that advertises a horde is
++// not also proof of a single spawn; never multiply a listed rate by horde size.
++function resultEncounterAreas(locations){
++ const single=[],multi=[];
++ for(const row of Array.isArray(locations)?locations:[]){
++  if(!row||typeof row!=='object')continue;
++  const record=encounterConditionRecord(row),method=String(record.method??'').trim();
++  if(record.hordes.length||row.is_horde===true||/\bhordes?\b/i.test(method))multi.push(row);
++  else if(method&&!/horde|double|multi|swarm|alpha|phenomen|event|egg|gift|trade|fossil|static/i.test(method)&&!record.conditions.some(({key})=>/horde|swarm|alpha|phenomen|event/i.test(key)))single.push(row);
++ }
++ function pick(rows){
++  const ranked=rankEncounterAreas(rows);
++  for(const g of ranked){
++   const hit=g.rows.find(x=>x.best?.percent>0);
++   if(hit){const record=encounterConditionRecord(hit.row);return {area:g.area,region:g.region,rate:hit.best,record,hordes:record.hordes}}
++  }
++  // An unknown rate can be useful as a lead, but is not ranked above another area.
++  const unknown=ranked.flatMap(g=>g.rows.some(x=>!x.best)?[{area:g.area,region:g.region}]:[]);
++  return unknown.length===1?{...unknown[0],rate:null}:null;
++ }
++ return {single:pick(single),multi:pick(multi),hasMulti:multi.length>0};
++}
+ function encounterWindow(record,context={}){
+@@ -331,3 +353,3 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
+ function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
+-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
++return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+ });
+\ No newline at end of file
