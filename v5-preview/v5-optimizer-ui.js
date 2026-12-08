@@ -318,8 +318,8 @@ function breedingBudgetPanel(){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.breedingBudget)return;e.preventDefault();const f=formData(e.target),keys=['brace','stone','parent','natureParent','gender','finalGender'];try{for(let i=0;i<3;i++){const p=Object.fromEntries(keys.map(k=>[k,f[k+i]===''?NaN:Number(f[k+i])]));breedingBudgetScenario(6,true,p);}for(const k of keys)if(Number(f[k+0])>Number(f[k+1])||Number(f[k+1])>Number(f[k+2]))throw Error('Keep each low, typical and high price in ascending order');V().drafts.breedingBudgetV5=f;rerender()}catch(err){alert(err.message)}});
 // Reference-only egg move discovery, using imported PokeMMO learnsets.
-function eggDonorReview(reference,records,targetId,moveId,protectedIds=[]){
- const idx=V5Planner.familyIndex(reference),child=idx.by.get(V5Planner.breedingTarget(targetId,idx));
+function eggDonorReview(reference,records,targetId,moveId,protectedIds=[],idx=V5Planner.familyIndex(reference)){
+ const child=idx.by.get(V5Planner.breedingTarget(targetId,idx));
  if(!child||!child.moves?.some(m=>m.id===moveId&&m.type==='EGG'))throw Error('Choose an explicitly listed base offspring egg move');
  const groups=p=>(p.egg_groups||[]).filter(x=>!['cannot breed','ditto','genderless'].includes(x)),can=(p,g)=>Number.isInteger(p.gender_ratio)&&p.gender_ratio>=0&&p.gender_ratio<255&&(g===0?p.gender_ratio<254:p.gender_ratio>0);
  const available=records.filter(p=>p.form_id===0&&Array.isArray(p.moves)&&p.moves.some(m=>m.move_id===moveId)),rows=[];
@@ -334,14 +334,14 @@ function eggDonorReview(reference,records,targetId,moveId,protectedIds=[]){
  rows.sort((a,b)=>Number(b.owned.some(x=>!x.protected))-Number(a.owned.some(x=>!x.protected))||Number(b.listedNonEgg)-Number(a.listedNonEgg)||a.name.localeCompare(b.name));return {child,rows};
 }
 // Backward single-move search. Intermediate cross-family carriers must be male.
-function eggChainReview(reference,records,targetId,moveId,protectedIds=[],maxBreeds=4){
+function eggChainReview(reference,records,targetId,moveId,protectedIds=[],maxBreeds=4,idx=V5Planner.familyIndex(reference),firstReview=null){
  if(!Number.isInteger(maxBreeds)||maxBreeds<2||maxBreeds>5)throw Error('Choose two to five maximum pairings');
- const idx=V5Planner.familyIndex(reference),first=eggDonorReview(reference,records,targetId,moveId,protectedIds),cache=new Map([[first.child.id,first]]),queue=[{child:first.child,tail:[],seen:new Set([first.child.id])}],results=[],keys=new Set();
+ const first=firstReview||eggDonorReview(reference,records,targetId,moveId,protectedIds,idx),cache=new Map([[first.child.id,first]]),queue=[{child:first.child,tail:[],seen:new Set([first.child.id])}],results=[],keys=new Set();
  let visited=0,limited=false;
  while(queue.length){
   if(visited++>=250||results.length>=20){limited=true;break}
   const q=queue.shift();let review=cache.get(q.child.id);
-  if(!review){review=eggDonorReview(reference,records,q.child.id,moveId,protectedIds);cache.set(q.child.id,review)}
+  if(!review){review=eggDonorReview(reference,records,q.child.id,moveId,protectedIds,idx);cache.set(q.child.id,review)}
   for(const donor of review.rows){
    if(q.seen.has(donor.id))continue;
    // No female cross-family links, no assumed baby evolution or special-family paths.
@@ -352,7 +352,7 @@ function eggChainReview(reference,records,targetId,moveId,protectedIds=[],maxBre
     const key=steps.map(x=>x.donorId+':'+x.offspringId).join('|');
     if(!keys.has(key)){keys.add(key);results.push({steps,source:{id:donor.id,name:donor.name,owned,methods}});if(results.length>=20){limited=true;break}}
    }
-   const p=idx.by.get(donor.id),roots=idx.roots(donor.id);
+   const p=idx.by.get(donor.id);
    if(steps.length<maxBreeds&&V5Planner.breedingTarget(donor.id,idx)===donor.id&&p?.moves?.some(m=>m.id===moveId&&m.type==='EGG')){
     if(queue.length>=500){limited=true;continue}
     queue.push({child:p,tail:steps,seen:new Set([...q.seen,donor.id])});
@@ -372,7 +372,7 @@ function eggMovePanel(){
  if(!target)return details('Egg move donor finder','Import Pokédex Data with egg-move learnsets.','v5egg-donors');
  const by=new Map(moves.map(m=>[m.id,m.name])),child=idx.by.get(V5Planner.breedingTarget(target.id,idx)),opts=[...new Map(child.moves.filter(m=>m.type==='EGG').map(m=>[String(m.id),by.get(m.id)||m.name||'Move #'+m.id])).entries()];
  let out='';if(f.move&&String(target.id)===String(f.target))try{
- const pool=V5Optimizer.availableParents(v5Data('owned')?.records||[],[],projects()),q=eggDonorReview(ref,pool.records,target.id,Number(f.move),V().protectedV5||[]),chains=eggChainReview(ref,pool.records,target.id,Number(f.move),V().protectedV5||[],Number(f.maxBreeds||4));
+ const pool=V5Optimizer.availableParents(v5Data('owned')?.records||[],[],projects()),q=eggDonorReview(ref,pool.records,target.id,Number(f.move),V().protectedV5||[],idx),chains=eggChainReview(ref,pool.records,target.id,Number(f.move),V().protectedV5||[],Number(f.maxBreeds||4),idx,q);
  out='<p><b>'+esc(q.child.name)+' offspring · '+q.rows.length+' candidate donor species</b></p>'+q.rows.map(x=>'<details><summary>'+esc(x.name)+' · '+x.roles.map(g=>g===1?v5GenderIcon('female')+' female':v5GenderIcon('male')+' male').join(' / ')+'</summary><p>'+esc(x.methods.map(m=>m.type+(m.level===null?'':' '+m.level)).join(' / ')||'No matching learnset entry')+'</p><p>'+esc(x.eggOnly?'Egg-only acquisition — earlier donor chain may be needed.':x.listedNonEgg?'Non-egg learning method listed; verify access and learn the move before breeding.':'Acquisition method requires review.')+'</p>'+x.owned.map(o=>'<p>'+esc('Owned ID '+o.id+' · '+(o.gender===1?'Female':'Male')+' · '+(o.protected?'Protected — do not consume':'Known move in eligible inventory snapshot'))+'</p>').join('')+'</details>').join('')+eggChainPanel(chains);
  }catch(e){out='<p>'+esc(e.message)+'</p>'}
  return details('Egg move donor finder','<p>Both parents may pass an eligible egg move; the donor must actually know it. Reference-only candidates, not an executable breeding chain. Verify move inheritance in the daycare preview. Special families, multiple move ordering and tutor access are not guaranteed. Consumed and reserved individuals are excluded; protected individuals are marked.</p><form data-egg-donor="target">'+select('target','Target species',targets.map(p=>[String(p.id),p.name]),String(target.id))+'<button type="submit">Load egg moves</button></form><form data-egg-donor="move"><input type="hidden" name="target" value="'+target.id+'">'+select('move','Base offspring egg move',opts,f.move||opts[0][0])+select('maxBreeds','Maximum chain pairings',['2','3','4','5'],f.maxBreeds||'4')+'<button type="submit">Find compatible donors and chains</button></form>'+out+'<small>'+L('https://mmobreeder.com/egg-moves','Community egg-move reference')+'</small>','v5egg-donors');

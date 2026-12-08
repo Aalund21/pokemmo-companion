@@ -1,0 +1,21 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Planner=require('../v5-planner.js');
+const ui=fs.readFileSync(path.join(__dirname,'../v5-optimizer-ui.js'),'utf8');
+const start=ui.indexOf('function eggDonorReview('),end=ui.indexOf('function eggChainPanel(',start);
+const load=planner=>new Function('V5Planner',ui.slice(start,end)+';return {eggDonorReview,eggChainReview}')(planner);
+test('egg move chain search shares one family index and initial donor review per synchronous calculation',()=>{
+ let builds=0;
+ const api=load({...Planner,familyIndex(ref){builds++;return Planner.familyIndex(ref)}});
+ const species=(id,name,egg_groups,type)=>({id,name,egg_groups,gender_ratio:127,obtainable:true,evolutions:[],moves:[{id:999,type,level:10}]});
+ const ref=[species(1,'Synthetic target',['field'],'EGG'),species(2,'Synthetic bridge',['field','water'],'EGG'),species(3,'Synthetic source',['water'],'level')];
+ const records=[{object_id:'source',species_id:3,gender:0,form_id:0,location:'pc',moves:[{move_id:999}]}];
+ const direct=api.eggDonorReview(ref,records,1,999,[]);assert.equal(builds,1);
+ builds=0;
+ const standalone=api.eggChainReview(ref,records,1,999,[],4);assert.equal(builds,1);
+ assert.ok(standalone.rows.some(r=>r.steps.length===2&&r.source.id===3&&r.source.owned.length===1));
+ builds=0;const idx=Planner.familyIndex(ref);
+ const combined=api.eggChainReview(ref,records,1,999,[],4,idx,direct);assert.deepEqual(combined,standalone);assert.equal(builds,0);
+ const protectedResult=api.eggChainReview(ref,records,1,999,['source'],4);
+ assert.ok(protectedResult.rows.some(r=>r.source.id===3&&r.source.owned.length===0&&r.source.methods.length>0));
+ assert.equal(builds,1);
+ assert.throws(()=>api.eggChainReview(ref,records,1,999,[],6),/two to five/);
+});
