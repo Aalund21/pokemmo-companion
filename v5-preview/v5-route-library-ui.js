@@ -433,13 +433,10 @@ function rosterSectionMarkup(row,r,t,stageId){
  return '<h4>'+esc(row.label)+'</h4>'+(row.kind==='condition'?'<small>'+esc(Number.isInteger(row.listedReward)&&row.listedReward>=0?money(row.listedReward)+' listed for this condition':'Reward unknown for this condition')+'</small>':'')+(row.source?'<p>'+L(row.source,'Roster source')+'</p>':'')+(row.issue?'<p role="status">'+esc(row.issue)+'</p>':rosterCards(row.team,{routeId:r?.id,trainerId:t?.id,stageId,section:row}));
 }
 function historicalRosterDetails(r,t,battle){
- if(battle.battleStageId!=='initial')return '';
- const lead=t.historicalRosterReference;
- if(lead&&Array.isArray(lead.species)&&lead.species.length&&/^https:\/\//.test(lead.source||''))return details('Historical roster lead (unverified)','<p>'+esc(lead.verification||'Historical composition only; current roster and slot pairing unverified.')+'</p><p>'+esc(lead.species.join(' · '))+'</p>'+L(lead.source,'Historical source'),'v5-historical-roster-'+r.id+t.id);
  if(typeof V5HistoricalRoster==='undefined')return '';
- const q=V5HistoricalRoster.lookup(r,t,battle.battleStageId);
+ const q=V5HistoricalRoster.evidence(r,t,battle.battleStageId);
  if(!q)return '';
- return details('Historical roster lead (unverified)','<p>Older PokeMMO source. Pokémon composition only, not battle order or current patch confirmation. Not used for counters, completion or damage predictions.</p>'+(q.limited?'<p>Original source snapshot incomplete.</p>':'')+'<p>'+esc(q.composition.join(' · '))+'</p>'+q.sources.map(s=>L(s,'Historical source')).join(''),'v5-historical-roster-'+r.id+t.id);
+ return details('Historical roster lead (unverified)','<p>Older PokeMMO source. Pokémon composition only, not battle order or current patch confirmation. Not used for counters, completion or damage predictions.</p>'+(q.stageUnassigned?'<p>Battle stage unresolved; historical lead is not assigned to a first battle or rematch.</p>':'')+(q.limited?'<p>Original source snapshot incomplete.</p>':'')+(q.verification?'<p>'+esc(q.verification)+'</p>':'')+(q.conflict?'<p role="status">Historical sources conflict; composition withheld pending review.</p>':'<p>'+esc(q.composition.join(' · '))+'</p>')+q.sources.map(s=>L(s,'Historical source')).join(''),'v5-historical-roster-'+r.id+t.id);
 }
 function selectedVariantDetails(r,t,battle){
  const starter=selectedStarter(r.region,battle),rows=A.trainerRosterSections(t,battle.battleStageId),variants=rows.filter(x=>x.starter!==null);
