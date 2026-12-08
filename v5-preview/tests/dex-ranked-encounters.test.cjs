@@ -1497,3 +1497,29 @@ test('Undella Bay and Village Bridge preserve all matched numeric pools',()=>{
  a.ok(rows.some(([id,r])=>id===628&&r.location_name==='Village Bridge'&&r.type==='Shaking Grass horde'&&r.min_level===54&&r.max_level===54));
  a.ok(!rows.some(([id,r])=>id===627&&r.location_name==='Village Bridge'&&r.type==='Shaking Grass'));
 });
+
+test('Moor of Icirrus and Abundant Shrine preserve season-specific numeric encounter pools',()=>{
+ const manifest={'Moor of Icirrus':{'Tall Grass':11,'Tall Grass horde':7,'Surf':7,'Surf horde':3,'Super Rod':2},'Abundant Shrine':{'Tall Grass':29,'Shaking Grass':29,'Tall Grass horde':9,'Shaking Grass horde':9,'Surf':3,'Surf horde':4,'Super Rod':4}};
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ a.equal(rows.length,117);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,117);
+ for(const [area,methods] of Object.entries(manifest)){
+  const ar=rows.filter(([,r])=>r.location_name===area);
+  a.equal(ar.length,Object.values(methods).reduce((n,x)=>n+x,0));
+  for(const [method,count] of Object.entries(methods)){
+   const group=ar.filter(([,r])=>r.type===method);
+   a.equal(group.length,count,area+' '+method);
+   a.ok(group.every(([,r])=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===method.endsWith('horde')));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=group.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    const expected=area==='Moor of Icirrus'&&season==='Winter'&&method.startsWith('Tall Grass')?0:method==='Super Rod'?100:method.endsWith('horde')?5:95;
+    a.equal(sum,expected,area+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===87&&r.location_name==='Moor of Icirrus'&&r.type==='Surf horde'&&r.min_level===34&&r.max_level===34&&r.season==='Winter'));
+ a.ok(rows.some(([id,r])=>id===333&&r.location_name==='Abundant Shrine'&&r.type==='Tall Grass'&&r.rarity_night===null));
+ a.ok(rows.some(([id,r])=>id===437&&r.location_name==='Abundant Shrine'&&r.type==='Shaking Grass horde'&&r.min_level===50&&r.max_level===52));
+ a.ok(rows.some(([id,r])=>id===37&&r.location_name==='Abundant Shrine'&&r.type==='Shaking Grass'&&r.rarity_day===null&&r.rarity_night==='20%'));
+});
