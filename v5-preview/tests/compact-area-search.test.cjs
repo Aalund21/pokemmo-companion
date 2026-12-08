@@ -44,3 +44,10 @@ test('compact connections preserve directionality and distinct unknown access',(
  a.equal(accessLabel(cToA),'Field requirements unknown');
  a.equal(accessLabel(missing),'No field move listed');
 });
+
+test('trainer progress filters preserve name and floor constraints',()=>{
+ const rows=[{id:'a',name:'Lass Janice',floor:'1F',done:true},{id:'b',name:'Lass Sally',floor:'1F',done:false},{id:'c',name:'Lass Ann',floor:'2F',done:true}];
+ a.deepEqual(trainerSearch(rows,'lass','1F','done').map(t=>t.id),['a']);
+ a.deepEqual(trainerSearch(rows,'lass','1F','remaining').map(t=>t.id),['b']);
+ a.deepEqual(trainerSearch(rows,'ann','1F','all'),[]);
+});
