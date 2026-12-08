@@ -48,7 +48,15 @@ async function run(page,origin){
  assert.match(await alpha.locator('[data-official-art] img').getAttribute('src'),/\/168\.png$/);
  assert.match(await swarm.locator('[data-official-art] img').getAttribute('src'),/\/448\.png$/);
  assert.match(await alpha.innerText(),/Ilex Forest/);
- assert.match(await alpha.textContent(),/From Goldenrod/);
+ assert.match(await alpha.locator('[data-discord-spot]').innerText(),/From Goldenrod/);
+ assert.match(await alpha.locator('[data-discord-hm]').innerText(),/Reported HMs: None required/);
+ assert.match(await swarm.locator('[data-discord-hm]').innerText(),/Reported HMs: None required/);
+ const ironAccess=swarm.locator('.discord-access');
+ assert.match(await ironAccess.textContent(),/Canalave City · ship transport/);
+ assert.match(await ironAccess.textContent(),/exact unlock unknown/i);
+ assert.equal(await ironAccess.locator('a').isVisible(),false);
+ assert.match(await ironAccess.locator('a').getAttribute('href'),/Iron_Island$/);
+ assert.match(await secondSwarm.locator('[data-discord-hm]').innerText(),/Not reported/);
  assert.match(await swarm.innerText(),/Iron Island/);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
