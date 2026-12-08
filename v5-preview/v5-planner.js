@@ -113,7 +113,53 @@ function extractionOptions(input){
  const sellAll=summary({count:0}),optimal=summary(best),selfSufficient=summary(sustainable);
  return {harvest,sellAll,optimal,selfSufficient,improvement:optimal.repeatCash-sellAll.repeatCash,sustainabilityCost:selfSufficient?optimal.repeatCash-selfSufficient.repeatCash:null};
 }
-function eventSeries({start,intervalDays,count},from,to){start=Number(start);intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');if(!intervalDays)count=1;return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to)}
+function eventSeries({start,intervalDays,count,repeatUnit,repeatEvery},from,to,limit=4096){
+ start=Number(start);
+ if(!Number.isFinite(start)||start<=0||!Number.isFinite(from)||!Number.isFinite(to)||to<from)throw Error('Invalid date');
+ limit=integer(limit,1,4096);
+ // Keep exact elapsed-day semantics for existing stored series.
+ if(repeatUnit===undefined){
+  intervalDays=integer(intervalDays,0,365);count=integer(count,1,366);
+  if(!intervalDays)count=1;
+  return Array.from({length:count},(_,i)=>start+i*intervalDays*86400000).filter(t=>t>=from&&t<=to).slice(0,limit);
+ }
+ if(!['hour','day','week','month'].includes(repeatUnit))throw Error('Invalid recurrence unit');
+ const positive=v=>{if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+$/.test(v)))throw Error('Expected positive recurrence integer');return integer(v,1,Number.MAX_SAFE_INTEGER)};
+ repeatEvery=positive(repeatEvery);
+ count=count==null||count===''?Number.MAX_SAFE_INTEGER:positive(count);
+ if(!Number.isFinite(new Date(start).getTime()))throw Error('Invalid date');
+ const origin=new Date(start),year=origin.getFullYear(),month=origin.getMonth(),day=origin.getDate();
+ const localTime=[origin.getHours(),origin.getMinutes(),origin.getSeconds(),origin.getMilliseconds()];
+ function occurrence(i){
+  if(!i)return start;
+  const offset=i*repeatEvery;
+  if(repeatUnit==='hour'){const at=start+offset*3600000;return at<=8640000000000000?at:Infinity;}
+  let d=new Date(start);
+  if(repeatUnit==='month'){
+   const target=year*12+month+offset,y=Math.floor(target/12),m=target-y*12;
+   const leap=y%4===0&&(y%100!==0||y%400===0);
+   const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m];
+   d.setFullYear(y,m,Math.min(day,days));
+  }else d.setDate(day+offset*(repeatUnit==='week'?7:1));
+  d.setHours(...localTime);
+  return Number.isFinite(+d)?+d:Infinity;
+ }
+ // Exponential search then binary lower bound. Cost is logarithmic even if the
+ // series predates the requested range by many years; only project bounded rows.
+ let lo=0,hi=1;
+ if(start<from){
+  while(hi<count&&occurrence(hi)<from){lo=hi;hi=Math.min(count,hi*2)}
+  while(lo+1<hi){const mid=lo+Math.floor((hi-lo)/2);if(occurrence(mid)<from)lo=mid;else hi=mid}
+  lo=hi;
+ }
+ const result=[];
+ for(let i=lo;i<count&&i-lo<limit;i++){
+  const at=occurrence(i);
+  if(at>to)break;
+  if(at>=from&&at!==result[result.length-1])result.push(at);
+ }
+ return result;
+}
 function timedEncounters(needed,options,{mult=1,singleSeconds=20,horde3Seconds=30,horde5Seconds=35,travelMinutes=5,region='',season=''}={}){
  needed=integer(needed,0,252);mult=integer(mult,1,2);const timings={1:integer(singleSeconds,1,3600),3:integer(horde3Seconds,1,3600),5:integer(horde5Seconds,1,3600)},travel=integer(travelMinutes,0,240)*60;
  if(!Array.isArray(options)||options.length>100000)throw Error('Invalid encounter options');const groups=new Map();
