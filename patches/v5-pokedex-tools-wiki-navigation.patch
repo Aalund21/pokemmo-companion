@@ -1,0 +1,146 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index bee74c7..cc6ef67 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -8,2 +8,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ main,#content,.card,.detailbody,.vsub,.vsub-primary,.vsub-extra,.vgrid,.metricgrid,.activitygrid,.flex,.spread,.vrow,.vlinks,.teamline{min-inline-size:0;max-inline-size:100%}
++/* Five everyday Adventure destinations stay in one row on phones. */
++@media(max-width:500px){
++ #vsub .vsub-primary[data-task-nav="Adventure"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:100%;margin-inline:0}
++ #vsub .vsub-primary[data-task-nav="Adventure"] button{width:100%;min-width:0;padding-inline:2px;min-height:44px;font-size:clamp(.72rem,3.2vw,.83rem);white-space:nowrap}
++}
+ .card,.detailbody,.vheading{overflow-wrap:anywhere}
+@@ -330,3 +335,9 @@ const originalRender=render; let lastContext=null, restoring=false;
+ function remember(){if(!state?.profiles?.[state.current])return;let u=V().ui;Object.assign(u,{tab,currentModule,sub,region,guideRegion,guideSection,guideMode,guideQuery,dexFilter,query,generation,page});u.guidePositions??={};u.guidePositions[guideRegion]={guideSection,guideMode,guideQuery};}
+-function restoreProfile(){let u=V().ui;tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';if(currentModule==='Dashboard'&&['Timers','To-do','Calendar'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
++// Preserve historical links and saved views while changing their navigation home.
++function taskDestination(m,s){
++ if(m==='Adventure'&&['Linked reference','Official Dex','Advanced Dex','Encounters'].includes(s))return ['Settings',s];
++ if(m==='World'&&['Companion wiki','Find items & moves','Reference'].includes(s))return ['Adventure',s];
++ return [m,s];
++}
++function restoreProfile(){let u=V().ui;tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','To-do','Calendar'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
+ function positionKey(){return tab+'|'+(tab==='Guide'?guideRegion+'|'+guideSection:tab==='Regions'?region:sub)}
+@@ -335,3 +346,3 @@ let scrollTimer;window.addEventListener('scroll',()=>{if(restoring)return;clearT
+ function restoreScroll(){let y=V().ui.scrolls?.[positionKey()]||0;restoring=true;requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>{restoring=false})})}
+-function go(m,s){keepScroll();const moved=m==='Dashboard'&&['Timers','To-do','Calendar'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector(moved==='Calendar'?'#v5OverviewCalendar h2':'#overview-tasks h2');el?.focus({preventScroll:true});el?.scrollIntoView({block:'start'})}}
++function go(m,s){keepScroll();[m,s]=taskDestination(m,s);const moved=m==='Dashboard'&&['Timers','To-do','Calendar'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector(moved==='Calendar'?'#v5OverviewCalendar h2':'#overview-tasks h2');el?.focus({preventScroll:true});el?.scrollIntoView({block:'start'})}}
+ function goGuide(r){remember();guideRegion=r;let u=V().ui.guidePositions?.[r]||{};guideSection=u.guideSection||0;guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';currentModule='Adventure';sub='Guide';tab='Guide';render();restoreScroll()}
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index d23808e..4426b7a 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -35,3 +35,3 @@ async function workflow(page,origin){
+  const nav=page.locator('#vsub'),primary=nav.locator('[data-task-nav]');
+- assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
++ assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Wiki','Map','Hunting']);
+  assert.equal(await nav.getByText(/More tools/).count(),0);
+diff --git a/v5-preview/tests/task-navigation-browser.cjs b/v5-preview/tests/task-navigation-browser.cjs
+index ff5b59a..c769303 100644
+--- a/v5-preview/tests/task-navigation-browser.cjs
++++ b/v5-preview/tests/task-navigation-browser.cjs
+@@ -20,3 +20,3 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
+    await open('Adventure','Guide');
+-   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
++   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Wiki','Map','Hunting']);
+    assert.equal(await nav.getByText(/More tools/).count(),0);
+@@ -70,6 +70,43 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
+    assert.equal(await nav.locator('[data-value="Workshop|Farming"]').count(),1);
+-   await open('World','Companion wiki');
++   await open('Adventure','Pokédex');
++   assert.equal(await nav.getByText('Pokédex tools',{exact:true}).count(),0);
++   assert.equal(await nav.locator('[data-task-nav] [data-value="Adventure|Companion wiki"]').count(),1);
++   assert.equal(await nav.locator('[data-task-wiki]').count(),0);
++   const adventureRow=nav.locator('[data-task-nav] button');
++   assert.ok(await adventureRow.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top&&b.scrollWidth<=b.clientWidth+1)));
++   await pick('Adventure|Companion wiki');
+    await content.getByRole('button',{name:'Find items & moves',exact:true}).click();
+-   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Find items & moves');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Find items & moves');
++   await open('World','Companion wiki');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Companion wiki');
++   await open('World','Reference');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Reference');
++   await open('Settings','Character profile');
++   const shelf=nav.locator('[data-settings-dex-tools]');
++   await shelf.getByText('Pokédex tools',{exact:true}).click();
++   assert.deepEqual(await shelf.locator('button').allTextContents(),['Linked details','Imported reference','Advanced search','Encounter records']);
++   for(const route of ['Linked reference','Official Dex','Advanced Dex','Encounters']){
++    await pick('Settings|'+route);
++    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|'+route);
++    assert.equal(await shelf.locator('[data-value="Settings|'+route+'"]').getAttribute('aria-current'),'page');
++    assert.equal(await nav.locator('[data-value="Adventure|'+route+'"]').count(),0);
++   }
++   await open('Adventure','Encounters');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Encounters');
++   await page.addInitScript(()=>{
++    const desired=sessionStorage.getItem('legacyRouteFixture');
++    if(!desired)return;
++    sessionStorage.removeItem('legacyRouteFixture');
++    const [currentModule,sub]=desired.split('|'),key='mmo-companion-v5-preview',saved=JSON.parse(localStorage.getItem(key));
++    Object.assign(saved.profiles[saved.current].v4.ui,{currentModule,sub,tab:'V4'});
++    localStorage.setItem(key,JSON.stringify(saved));
++   });
++   await page.evaluate(()=>sessionStorage.setItem('legacyRouteFixture','Adventure|Linked reference'));
++   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Linked reference');
++   await page.evaluate(()=>sessionStorage.setItem('legacyRouteFixture','World|Companion wiki'));
++   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Companion wiki');
+    await open('World','Sightings');
++   assert.equal(await nav.locator('[data-value="World|Companion wiki"]').count(),0);
+    await content.getByRole('button',{name:'Open rotations',exact:true}).click();
+diff --git a/v5-preview/v5-task-navigation.js b/v5-preview/v5-task-navigation.js
+index 316f86e..2b3f6ef 100644
+--- a/v5-preview/v5-task-navigation.js
++++ b/v5-preview/v5-task-navigation.js
+@@ -4,2 +4,4 @@
+ const legacy=sectionNavigation;
++const dexTools=[['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']];
++const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library']]];
+ const groups={
+@@ -7,3 +9,4 @@ const groups={
+   ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
+-  ['Pokédex','Pokédex',[['Find Pokémon','Pokédex'],['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']],true],
++  ['Pokédex','Pokédex',[['Find Pokémon','Pokédex']]],
++  wikiGroup,
+   ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
+@@ -17,3 +20,2 @@ const groups={
+   ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts'],['Raid reference','Raids']]],
+-  ['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library']]],
+   ['Market','Market',[]],
+@@ -28,5 +30,11 @@ const moves={
+  'Rock revisit timers':['Workshop','Farming'],'Recovery farming loops':['Workshop','Farming'],'Party PP farming':['Workshop','Farming'],'Field healer review':['Workshop','Farming'],
+- 'Rotating encounters':['World','Sightings'],'Companion wiki':['World','Companion wiki'],'Find items & moves':['World','Companion wiki'],
++ 'Rotating encounters':['World','Sightings'],
+  'Hunter profile':['Settings','Character profile'],'Collections':['Settings','Character profile'],
+ };
++function place(from,to,key){
++ const ix=moduleTabs[from].indexOf(key);if(ix!==-1)moduleTabs[from].splice(ix,1);
++ if(typeof renderers[key]==='function')add(to,key);
++}
++for(const route of [wikiGroup[0],...wikiGroup[2].map(([id])=>id)])place('World','Adventure',route);
++for(const [route] of dexTools)place('Adventure','Settings',route);
+ function add(module,route){if(!moduleTabs[module].includes(route))moduleTabs[module].push(route);}
+@@ -44,3 +52,3 @@ if(typeof journal==='function')renderers['Hunt journal']=()=>journal().replace('
+ const wiki=renderers['Companion wiki'];
+-if(typeof wiki==='function')renderers['Companion wiki']=()=>card('Items & moves','<p>Search for a move or item, then open its acquisition details.</p>'+btn('go','Find items & moves','World|Find items & moves','primary'))+wiki();
++if(typeof wiki==='function')renderers['Companion wiki']=()=>card('Items & moves','<p>Search for a move or item, then open its acquisition details.</p>'+btn('go','Find items & moves','Adventure|Find items & moves','primary'))+wiki();
+ const sight=renderers.Sightings;
+@@ -54,3 +62,3 @@ function grouped(m,active){
+  const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
+- const primary='<div class="vsub-primary" data-task-nav>'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
++ const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
+  const dex=current?.[0]==='Pokédex';
+@@ -59,2 +67,5 @@ function grouped(m,active){
+  const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
++ const settingsDex=m==='Settings'?dexTools.filter(([id])=>pages.includes(id)):[];
++ settingsDex.forEach(([id])=>handled.add(id));
++ const toolShelf=settingsDex.length?'<details class="task-disclosure" data-settings-dex-tools '+(settingsDex.some(([id])=>id===active)?'open':'')+'><summary>Pokédex tools</summary><div class="vsub-extra" aria-label="Pokédex tools">'+settingsDex.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div></details>':'';
+  const other=pages.filter(r=>!handled.has(r));
+@@ -63,4 +74,3 @@ function grouped(m,active){
+  const migrated=moved?'<div class="vsub-extra">'+navButton(moved[0],moved[1],moved[0]+' → '+moved[1],null)+navButton(m,active,active,active)+'</div>':'';
+- const wikiLink=m==='Adventure'?'<div class="vsub-extra" data-task-wiki>'+navButton('World','Companion wiki','Wiki: items & moves',null)+'</div>':'';
+- return primary+subNav+migrated+rest+wikiLink;
++ return primary+subNav+migrated+toolShelf+rest;
+ }
