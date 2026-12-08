@@ -42,12 +42,12 @@ function collect(p,items){
  }
  return groups.sort((a,b)=>a.at-b.at||String(a.name).localeCompare(String(b.name)));
 }
-function place(p,items,minWidth=105){
+function place(p,items,minWidth=105,gap=4){
  const lanes=[],placed=[];
  for(const item of items){
   const anchor=position(p,item.at),last=item.until>item.at?position(p,item.until):anchor;
   const width=Math.min(p.width,Math.max(minWidth,last-anchor)),x=Math.max(0,Math.min(anchor,p.width-width));
-  let row=lanes.findIndex(end=>x>=end+4);
+  let row=lanes.findIndex(end=>x>=end+gap);
   if(row<0)row=lanes.length;
   lanes[row]=x+width;
   // Outputs below preserve the original date and distinguish minimum label width from a true span.
