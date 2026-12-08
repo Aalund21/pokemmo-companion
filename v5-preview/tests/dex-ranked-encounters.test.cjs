@@ -1311,3 +1311,28 @@ test('Unova Route 12 distinguishes ordinary and shaking grass evolution families
  for(const id of [12,15,192,407,416,521,587,628,630])a.equal(rowsFor(id).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:206,locations:imported}),imported);
 });
+
+test('Unova Route 10 and Badge Check Gates preserve separate matched encounter pools',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 10');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
+ a.equal(all.length,94);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.condition_subarea,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,94);
+ for(const [sub,total] of [['Route',48],['Badge Check Gates',46]]){
+  const area=all.filter(([,r])=>r.condition_subarea===sub);a.equal(area.length,total);
+  for(const [method,count,pool,h] of [['Tall Grass',17,95,0],['Shaking Grass',17,95,0],['Tall Grass horde',6,5,5],['Shaking Grass horde',6,5,5],['Rock Smash',sub==='Route'?2:0,sub==='Route'?100:0,0]]){
+   const rows=area.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,sub+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ const has=(id,sub,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.condition_subarea===sub&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ for(const sub of ['Route','Badge Check Gates']){
+  a.ok(has(507,sub,'Tall Grass','Winter',36,38,['30%','30%','35%']));
+  a.ok(has(591,sub,'Shaking Grass horde','Summer',39,39,['2.5%','2.5%','5%']));
+  a.ok(has(627,sub,'Shaking Grass horde','Summer',37,38,['2.5%','2.5%',null]));
+  a.ok(has(626,sub,'Shaking Grass horde','Winter',37,38,['5%','5%','5%']));
+ }
+ a.ok(has(525,'Route','Rock Smash','All year',39,41,['90%','90%','90%']));
+ for(const id of [22,105,198,334,359,430,472,508,531,587])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:626,locations:imported}),imported);
+});
