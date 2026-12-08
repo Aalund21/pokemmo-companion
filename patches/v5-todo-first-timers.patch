@@ -131,14 +131,14 @@ index 553a37e..adf9aa3 100644
 +  assert.equal(await elite.locator('[data-timer-more]').count(),0);
    assert.equal(await elite.locator('[data-timer-open]').count(),5);
 diff --git a/v5-preview/tests/dashboard-timer-grid-browser.cjs b/v5-preview/tests/dashboard-timer-grid-browser.cjs
-index 11ea0c3..f3a1d8f 100644
+index 11ea0c3..14db10b 100644
 --- a/v5-preview/tests/dashboard-timer-grid-browser.cjs
 +++ b/v5-preview/tests/dashboard-timer-grid-browser.cjs
 @@ -12,2 +12,3 @@ try{for(const width of [320,390,1280]){
    V().drafts.eventHubV5={reports:[],victories:[],raids:V5Events.addRaid([],{boss:'Synthetic raid',area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:24,captureHours:48},Date.now())};
 +  for(const boss of ['Second fixture','Third fixture'])V().drafts.eventHubV5.raids=V5Events.addRaid(V().drafts.eventHubV5.raids,{boss,area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:25,captureHours:49},Date.now());
    V().crops.push({id:'synthetic',name:'Leppa',start:Date.now()-3600000,hours:15,water:[2],watered:[],done:0});
-@@ -18,6 +19,17 @@ try{for(const width of [320,390,1280]){
+@@ -18,6 +19,18 @@ try{for(const width of [320,390,1280]){
   const raid=timer.locator('[data-activity-group="raids"]'),other=timer.locator('[data-activity-group="other"]'),battles=timer.locator('[data-activity-group="trainers"]');
 - await raid.locator('summary').click();await other.locator('summary').click();
 - a.equal(await raid.locator('[data-timer-open]').count(),2);a.equal(await battles.getByText(/Synthetic raid/).count(),0);
@@ -147,6 +147,7 @@ index 11ea0c3..f3a1d8f 100644
   a.match(await raid.innerText(),/Reward · Synthetic raid/);a.match(await raid.innerText(),/Recapture · Synthetic raid/);
 + const cropCooling=other.locator('[data-timer-cooling="other"]');
 + a.equal(await cropCooling.evaluate(el=>el.open),false);
++ await cropCooling.locator(':scope > summary').evaluate(el=>el.scrollIntoView({block:'center'}));
 + await cropCooling.locator(':scope > summary').click();
   a.match(await other.innerText(),/Water Leppa/);
 + const gymGroup=timer.locator('[data-activity-group="gyms"]'),league=timer.locator('[data-activity-group="elite"]');
@@ -158,12 +159,12 @@ index 11ea0c3..f3a1d8f 100644
 + a.ok(await gymGroup.locator('[data-timer-open]').evaluateAll(xs=>xs.every(x=>x.offsetHeight<=46)));
 +
   a.equal(await page.getByText('Farming & breeding deadlines',{exact:true}).count(),0);
-@@ -33,2 +45,4 @@ try{for(const width of [320,390,1280]){
+@@ -33,2 +46,4 @@ try{for(const width of [320,390,1280]){
   a.equal(await page.evaluate(()=>V().activity['gym:Kanto:0'].last),now);
 + a.equal(await gymGroup.locator('[data-timer-lane="left"] [data-timer-open="activity:gym:Kanto:0"]').count(),0);
 + a.equal(await gymGroup.locator('[data-timer-lane="running"] [data-timer-open="activity:gym:Kanto:0"]').count(),1);
   a.equal(await page.evaluate(()=>upcoming().filter(e=>e.timerId==='gym-timer:gym:Kanto:0').length),1);
-@@ -38,4 +52,11 @@ try{for(const width of [320,390,1280]){
+@@ -38,4 +53,11 @@ try{for(const width of [320,390,1280]){
   await dialog.getByRole('button',{name:'Close timer'}).click();
 + await search.fill('');
 + const gymCooling=gymGroup.locator('[data-timer-cooling="gyms"]');
