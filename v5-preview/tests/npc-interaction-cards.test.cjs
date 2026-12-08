@@ -2,7 +2,7 @@ const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
  const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>!n.derived);
- a.equal(cards.length,43);a.equal(cards.filter(n=>n.linked.length).length,11);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),16);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
+ a.equal(cards.length,93);a.equal(cards.filter(n=>n.linked.length).length,61);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),72);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
  a.equal(JSON.stringify(routes),before);
 });
 test('Juniper rewards retain source thresholds and existing item progress independently',()=>{
@@ -36,8 +36,9 @@ test('named NPC panel renders gift buttons and validates current-area identity b
 
 test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
  const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
- a.equal(cards.length,33);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),36);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
- const r=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(r).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);
+ a.equal(cards.length,25);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),27);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ const restored=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(restored).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);a.equal(oak.derived,false);a.ok(!R.npcInteractionCards(restored).some(n=>n.derived&&n.name==='Professor Oak'));
+ const r={...restored,npcs:[]};a.equal(R.npcInteractionCards(r).find(n=>n.name==='Professor Oak').derived,true);
  a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
  const changed={...r,items:r.items.map(i=>i.id==='oak-dex'?{...i,location:'Different NPC'}:i)};a.ok(!R.npcInteractionCards(changed).some(n=>n.name==='Professor Oak'));
  const explicit={...r,npcs:[{id:'reviewed',name:'Reviewed Oak',itemIds:['oak-dex']}]};a.ok(!R.npcInteractionCards(explicit).some(n=>n.derived&&n.name==='Professor Oak'));
@@ -49,7 +50,7 @@ test('alternative field paths remain alternatives rather than no field move list
 });
 
 test('four additional regional lead inventories resolve exact source-linked rewards without duplicate objectives',()=>{
- const before=JSON.stringify(routes),expected={"johto":[46,53,29],"hoenn":[59,64,28],"sinnoh":[56,65,33],"unova":[65,83,32]};
+ const before=JSON.stringify(routes),expected={"johto":[40,45,26],"hoenn":[49,53,23],"sinnoh":[45,53,30],"unova":[55,72,29]};
  for(const [region,counts] of Object.entries(expected)){
   const rr=routes.filter(r=>r.id.startsWith(region+':')),cards=rr.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
   a.equal(cards.length,counts[0]);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),counts[1]);a.equal(rr.filter(r=>R.npcInteractionCards(r).some(n=>n.derived)).length,counts[2]);

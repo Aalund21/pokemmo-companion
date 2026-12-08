@@ -54,11 +54,13 @@ async function workflow(page,origin){
  await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');assert.ok(await field('sitesEnabled').isChecked());
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].harvestEvidence.lostPlots),1);
  assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5[0].seeds[5]),2);
- const profile=page.getByRole('combobox',{name:'Character profile'}),original=await profile.inputValue();
+ const profile=page.locator('#profile'),original=await profile.inputValue();
+ assert.equal(await profile.isVisible(),false);await page.evaluate(()=>go('Settings','Character profile'));
+ assert.equal(await profile.isVisible(),true);
  await page.getByRole('button',{name:'+ Trainer',exact:true}).click();await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});
  assert.notEqual(await profile.inputValue(),original);assert.equal(await field('targetLocation').inputValue(),'');assert.equal(await field('sitesEnabled').isChecked(),false);
  assert.equal(await page.evaluate(()=>(V().farmCareV5||[]).length),0);assert.equal(await page.evaluate(()=>(V().farmSeedEvidenceV5||[]).length),0);
- await profile.selectOption(original);await page.evaluate(()=>go('Workshop','Farming'));assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
+ await page.evaluate(()=>go('Settings','Character profile'));await profile.selectOption(original);await page.evaluate(()=>go('Workshop','Farming'));assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),15);assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5.length),1);
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
 }
