@@ -53,7 +53,17 @@ function events(p,hidden){
   }else for(const at of times)out.push({...item,at});
  }catch{}
  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
- for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
+ // Unknown expiry is a point in time, not a reason to drop a saved sighting.
+ for(const r of hub.reports||[])if(Number.isFinite(r.observedAt)&&r.observedAt<=now){
+  const ends=[r.expiresAt,r.endedAt].filter(t=>Number.isFinite(t)&&t>=r.observedAt);
+  out.push({name:r.label,kind:'sighting',at:r.observedAt,until:ends.length?Math.min(...ends):undefined,category:r.kind,report:r});
+ }
+ for(const r of window.V5Rotations?.latest(f.drafts.rotationsObservedV5?.rows||[])||[]){
+  const site=V5Rotations.siteInfo(r.site);
+  if(site.historicalOnly||!Number.isFinite(r.at)||r.at>now)continue;
+  const report={id:JSON.stringify([r.site,r.area,r.slot,r.label,r.at]),region:site.region,area:r.area,site:site.name,slot:r.slot,resetAt:r.resetAt};
+  out.push({name:r.label,kind:'sighting',at:r.at,until:r.resetAt??undefined,category:'Rotation',report});
+ }
  const currentYear=String(new Date(now).getFullYear());
  return [...out,...seasonal.filter(e=>e.meta.start.slice(0,4)===currentYear),...(window.v5CalendarCommunityWindows?.()||[])];
 }
@@ -89,15 +99,25 @@ function lanes(p,rows){
  const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
  return byKind.map(([k,list])=>{
   // Size short events proportionally so every view retains a tappable label and fits its container.
-  const layout=C.place(p,list,p.width*.21,p.width*.007);
+  const layout=C.place(p,list,p.width*(k==='sighting'?.31:.21),p.width*.007);
   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
    const {x,width,row,anchor,span}=e.position;
-   const badge=e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
-   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+   const sighting=e.kind==='sighting';
+   const badge=sighting?(e.community&&e.current===false?'Last reported':e.category)+' · '+hour(e.at):
+    e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'"'+(sighting?' data-cal-sighting="'+sightingKind(e.category)+'"':'')+' style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
-    '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
+    '<span class="calendar-block-label"><b>'+esc(sighting?(e.report?.species||eventName(e)):eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
   }).join('')+'</div></section>';
  }).join('');
+}
+function roamerHeader(now){
+ if(typeof V5RoamingCalendar==='undefined')return '';
+ const {year,month}=V5RoamingCalendar.rotationAt(now);
+ return V5RoamingCalendar.calendarHeader(year,month,species=>{
+  const id=names.indexOf(species)+1;
+  return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
+ },now);
 }
 function render(){
  const u=prefs(),p=C.period(u.mode,u.day),owner=V();
@@ -113,7 +133,7 @@ function render(){
   const label=week?weekDay(t):daily?(p.end-t>=2*HOUR?'<span>'+esc(tickLabel(p,t))+'</span>':''):monthDay(t);
   return '<div class="calendar-tick"'+(start?' data-cal-day-start':'')+(major?' data-cal-major':'')+' style="left:'+axisOffset(p,C.position(p,t))+'">'+label+'</div>';
  }).join('');
- return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2 tabindex="-1">Calendar</h2>'+
+ return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><div class="calendar-title-row"><h2 tabindex="-1">Calendar</h2>'+roamerHeader(liveNow)+'</div>'+
   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
@@ -145,19 +165,42 @@ function dialog(trigger,title,body){
  el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true});else if(el.querySelector('[data-cal-manage]')&&onOverview())focusManage()},{once:true});
  document.body.append(el);el.showModal();return el;
 }
+const sightingKind=category=>({Alpha:'alpha',Swarm:'swarm',Phenomenon:'pheno',Rotation:'rotation'}[category]||'other');
+function sightingDetails(e){
+ const r=e.report||{},type=sightingKind(e.category),location=[r.region,r.site,r.area].filter(Boolean).join(' · ');
+ const rows=Array.isArray(r.sections)?r.sections.filter(x=>x.name!=='Legendary Roamers').map(x=>
+  '<div><dt>'+esc(x.name)+'</dt><dd>'+esc(x.undiscovered?'Undiscovered':x.value)+'</dd></div>').join(''):'';
+ const when=(label,at)=>'<div><dt>'+label+'</dt><dd>'+esc(timeText(at))+'</dd></div>';
+ const facts=(Number.isInteger(r.channel)?'<div><dt>Channel</dt><dd>'+esc(r.channel)+'</dd></div>':'')+
+  (r.slot&&r.slot!=='unknown'?'<div><dt>Slot</dt><dd>'+esc(r.slot)+'</dd></div>':'')+
+  (r.approach?'<div><dt>Reported approach</dt><dd>'+esc(r.approach)+'</dd></div>':'')+
+  (r.hm?'<div><dt>Reported HMs</dt><dd>'+esc(r.hm)+'</dd></div>':'');
+ const data=[r.ability?'Ability: '+r.ability:'',r.notes].filter(Boolean);
+ const extra=data.length||r.moves?.length?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
+  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+data.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'';
+ const normalized=x=>String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const matches=r.region&&r.area&&typeof V5Routes!=='undefined'?V5Routes.filter(a=>normalized(a.region)===normalized(r.region)&&normalized(a.name)===normalized(r.area)):[];
+ const areaId=matches.length===1&&typeof window.v5ShowLocalAreaImage==='function'?matches[0].id:null;
+ const map=areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'';
+ const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';
+ const link=e.community?window.v5CalendarCommunityReportLink?.(r)||'':'';
+ return {areaId,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+
+  (location?'<p class="cal-sighting-location">'+esc(location)+'</p>':'')+
+  '<p class="cal-sighting-status">'+esc(line)+'</p><dl class="cal-sighting-times">'+when('Observed',e.at)+
+  (Number.isFinite(r.endedAt)?when('Marked ended',r.endedAt):r.resetAt?when('Entered reset',r.resetAt):Number.isFinite(r.expiresAt)?when('Estimated end',r.expiresAt):'')+'</dl>'+
+  (facts||rows?'<dl class="cal-sighting-facts">'+facts+rows+'</dl>':'')+extra+map+(link?'<p class="cal-sighting-source">'+link+'</p>':'')+'</article>'};
+}
 function detail(trigger,e){
  const hide=nav(e.slots?'Hide these times from calendar':'Hide from calendar','data-cal-hide',e.key);
  const remove=e.manual?nav(e.repeats?'Delete series':'Delete event','data-cal-remove',e.manual,'danger'):'';
  const actions='<div class="calendar-manage-actions">'+hide+remove+'</div>';
  if(e.kind==='sighting'){
-  const report=e.report;
-  const observed='<p>Observed '+esc(timeText(e.at))+' · Estimated end '+esc(timeText(e.until))+'</p>';
-  const local='<p><b>'+esc([report.region,report.area].filter(Boolean).join(' · '))+'</b></p>'+
-   (Number.isInteger(report.channel)?'<p>Channel '+esc(report.channel)+'</p>':'')+
-   (Number.isFinite(report.spawnAt)?'<p>Recorded spawn '+esc(timeText(report.spawnAt))+'</p>':'');
-  const body=e.community?window.v5CalendarCommunityReportMarkup?.(report):local;
-  const win=dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
-   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>'+actions);
+  const body=sightingDetails(e);
+  const win=dialog(trigger,eventName(e),body.markup+actions);
+  if(body.areaId){
+   const map=win.querySelector('[data-cal-sighting-map]');
+   map.addEventListener('toggle',()=>{const target=map.querySelector('div');target.hidden=!map.open;if(map.open)window.v5ShowLocalAreaImage?.(body.areaId,target);else target.replaceChildren();});
+  }
   detailEntry.set(win,e);return;
  }
  const meta=e.meta;
@@ -292,6 +335,11 @@ document.addEventListener('click',e=>{
  if(x.calTool==='today'){selectDate(nowDay());return;}
  if(x.calTool==='archive'){archive(b);return;}
  if(x.calTool==='add'){add(b);return;}
+ if(x.calTool==='roamers'){
+  const {year,month}=V5RoamingCalendar.rotationAt(Date.now());
+  const through=V5RoamingCalendar.forMonth(year,month).through;
+  dialog(b,'Roaming legendaries','<p>Expected through <time datetime="'+through.iso+'">'+through.label+'</time>. Estimated rollover: midnight UTC on the 1st; exact game time unverified.</p>'+V5RoamingCalendar.panel(year,month,L));return;
+ }
  if(x.calTool==='date'){
   const d=dialog(b,'Jump to date','<form><label>Date<input name="date" type="date" min="1970-01-01" max="9998-12-31" value="'+esc(u.day)+'" required></label><button class="primary" type="submit">Go to date</button></form>');
   d.querySelector('form').addEventListener('submit',x=>{x.preventDefault();const day=formData(x.target).date;if(C.read(day)){d.close();selectDate(day);}});
@@ -300,6 +348,14 @@ document.addEventListener('click',e=>{
 const style=document.createElement('style');style.textContent=`
 .calendar-timeline{min-width:0;overflow:hidden}.calendar-timeline h2{margin:0}.calendar-toolbar{display:grid;gap:6px}.calendar-tools,.calendar-views,.calendar-navigation{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .calendar-toolbar button,.calendar-tick button{min-height:34px;padding:3px 7px;font-size:.8rem}.calendar-views button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}.calendar-navigation strong{font-size:.86rem;margin-inline:2px}.calendar-tip{display:block;margin:5px 0;color:var(--muted)}
+.calendar-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0}
+.calendar-toolbar .calendar-roamers{display:grid;justify-items:center;gap:2px;min-width:0;min-height:44px;max-width:100%;padding:3px 5px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;line-height:1.08}
+.calendar-roamer-pair{display:flex;align-items:center;justify-content:center;gap:5px}
+.calendar-roamer-entry{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;font-size:clamp(.61rem,2.9vw,.75rem)}
+.calendar-roamer-icon{display:grid;place-items:center;width:clamp(16px,5.6vw,22px);height:20px;overflow:hidden}
+.calendar-roamer-icon .tracker-dex-icon,.calendar-roamer-icon img,.calendar-roamer-icon canvas,.calendar-roamer-icon svg{width:100%;height:100%;object-fit:contain}
+.calendar-roamer-clock{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--muted);white-space:nowrap;font-size:clamp(.59rem,2.7vw,.7rem)}
+.calendar-roamer-clock strong{color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums}
 .calendar-scroll{overflow:clip;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input)}.calendar-axis{width:100%;position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
 .calendar-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--border);pointer-events:none;min-width:0}.calendar-tick>button,.calendar-tick>span{white-space:nowrap;display:inline-flex;align-items:center;min-height:34px;border:0;border-radius:0;padding:0 4px;color:var(--text);background:transparent;pointer-events:auto;font-size:.74rem}
 [data-calendar-view="day"] .calendar-tick:not([data-cal-day-start])>span{transform:translateX(-50%)}
@@ -342,6 +398,17 @@ const style=document.createElement('style');style.textContent=`
 .calendar-repeat-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:6px}
 .calendar-repeat-grid>label:only-child,.calendar-repeat-grid:has([data-cal-repeat-every][hidden])>label:first-child{grid-column:1/-1}
 .calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
+
+/* Sightings are readable without opening a separate page or implying an active window. */
+[data-cal-sighting="alpha"]{--sighting-ink:#914366}[data-cal-sighting="swarm"]{--sighting-ink:#53509a}[data-cal-sighting="pheno"]{--sighting-ink:#176965}[data-cal-sighting="rotation"]{--sighting-ink:#754963}
+.calendar-block[data-cal-sighting]{--block:var(--sighting-ink,#726080)}
+.cal-sighting-detail{min-width:0;margin:8px 0 0;border:1px solid var(--border);border-inline-start:3px solid var(--sighting-ink,#726080);border-radius:8px;padding:7px 9px;background:var(--input);overflow-wrap:anywhere}
+.cal-sighting-detail .calendar-event-kind,.cal-sighting-detail .cal-sighting-status{font-size:.74rem;margin:0 0 4px}.cal-sighting-detail .cal-sighting-status{color:var(--muted)}
+.cal-sighting-detail .cal-sighting-location{font-weight:750;font-size:.95rem;margin:0 0 4px}
+.cal-sighting-times,.cal-sighting-facts{display:grid;gap:4px;margin:6px 0}.cal-sighting-times{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cal-sighting-times>div,.cal-sighting-facts>div{padding:4px 6px;border:1px solid var(--border);border-radius:5px;min-width:0}
+.cal-sighting-detail dt{font-size:.7rem;color:var(--muted)}.cal-sighting-detail dd{margin:0;font-size:.8rem;line-height:1.25}
+.cal-sighting-extra{padding:5px 0;margin:0;border:0;background:transparent;font-size:.8rem}.cal-sighting-extra img{display:block;max-width:100%;max-height:190px;object-fit:contain}
 
 .calendar-season-this-year{margin-block:5px}.calendar-season-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 0;border-bottom:1px solid var(--border)}
 .calendar-season-row>div{min-width:0}.calendar-season-row b,.calendar-season-row small{display:block}.calendar-season-row small{font-size:.72rem;color:var(--muted)}

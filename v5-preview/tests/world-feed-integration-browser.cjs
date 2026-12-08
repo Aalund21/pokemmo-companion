@@ -30,7 +30,8 @@ async function run(page,origin){
  await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  await page.evaluate(()=>go('Dashboard','Timers'));
  assert.equal(await page.evaluate(()=>sub),'Overview');
- assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+ assert.deepEqual(await page.locator('[data-local-sighting-kind]').evaluateAll(xs=>xs.map(x=>x.dataset.localSightingKind)),['alpha','swarm','pheno','rotation']);
+ assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  const before=reads;
  await page.getByRole('button',{name:'All sightings',exact:true}).click();

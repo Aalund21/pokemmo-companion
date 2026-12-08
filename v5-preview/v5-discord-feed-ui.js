@@ -125,21 +125,26 @@ function phenoRow(r){
   '<small>'+esc((r.local?'Local observation · ':'Reported ')+timeText(r.observedAt)+(expires?' · estimated window ended':current?' · estimated window active':' · current status unverified'))+'</small>'+
   (current?clockMarkup(r.expiresAt):'')+reportLink(r)+'</article>';
 }
-function lastPheno(){
+const localKind={alpha:'Alpha',swarm:'Swarm',pheno:'Phenomenon'};
+function localSighting(kind){
  const pool=V().drafts.eventHubV5?.reports||[];
- const r=pool.filter(x=>x.kind==='Phenomenon'&&x.observedAt<=Date.now()).reduce((a,b)=>!a||b.observedAt>a.observedAt?b:a,null);
- return r?{...r,title:r.label,local:true}:null;
+ return pool.filter(x=>x.kind===localKind[kind]&&x.observedAt<=Date.now()).reduce((a,b)=>!a||b.observedAt>=a.observedAt?b:a,null);
+}
+function localReportTools(kind){
+ const rotation=kind==='rotation',name=localKind[kind],report=rotation?V5Rotations.latest(V().drafts.rotationsObservedV5?.rows||[])[0]:localSighting(kind);
+ const label=rotation?'Add rotation sighting':'Add '+name.toLowerCase()+' sighting';
+ const summary=!report?'':rotation?'<small><b>Latest local observation:</b> '+esc(report.label+' · '+V5Rotations.siteInfo(report.site).name+' · '+report.area+' · '+timeText(report.at))+'<br>'+esc(V5Rotations.status(report))+'</small>':
+  '<small><b>Latest local sighting:</b> '+esc(report.label+' · '+report.region+' · '+report.area+' · '+timeText(report.observedAt))+'<br>'+esc(V5Events.status(report))+'</small>'+(!report.endedAt&&report.expiresAt>Date.now()?clockMarkup(report.expiresAt):'');
+ const form=rotation?window.v5LocalRotationForm?.():window.v5LocalSightingForm?.(name);
+ return '<div data-local-sighting-kind="'+kind+'">'+summary+(form?details(label,'<p><small>Saved only for this character. Nothing is posted to the community feed.</small></p>'+form,'world-local-report-'+kind):'')+'</div>';
 }
 function reportGroup(rows,kind,title,newest){
  const matches=rows.filter(r=>r.kind===kind),overview=sub==='Overview';
- const header='<h3>'+title+'</h3>'+(!overview?'<small>'+esc(status(kind))+'</small>':'');
+ const header='<h3>'+title+'</h3>'+(!overview?'<small>'+esc(status(kind))+'</small>':'')+localReportTools(kind);
  const featured=body=>'<div data-discord-latest="'+kind+'">'+body+'</div>';
- if(kind==='pheno'){
-  const r=newest||lastPheno();
-  return header+(r?featured(phenoRow(r)):'<p><small>No location-bearing phenomenon report yet. The feed format still needs verification.</small></p>');
- }
- if(kind==='rotation')return header+(newest?featured(rotation(newest)):'<p><small>No accepted rotation report yet.</small></p>');
- if(overview)return header+(newest?featured(row(newest,true)):'<p><small>No accepted sighting yet.</small></p>');
+ if(kind==='pheno')return header+(newest?featured(phenoRow(newest)):'<p><small>No location-bearing community phenomenon report yet. The feed format still needs verification.</small></p>');
+ if(kind==='rotation')return header+(newest?featured(rotation(newest)):'<p><small>No accepted community rotation report yet.</small></p>');
+ if(overview)return header+(newest?featured(row(newest,true)):'<p><small>No accepted community sighting yet.</small></p>');
  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
  // Pin the latest only when the existing active list would otherwise hide it.
  const pinned=newest&&!q.live.some(e=>e.r.id===newest.id)?newest:null;
@@ -152,13 +157,20 @@ function reportGroup(rows,kind,title,newest){
 }
 window.v5CalendarCommunityWindows=()=>{
  queueRefresh();lastPaint=paintSignature();
- const now=Date.now();
- return opt()?(snapshot?.reports||[]).filter(r=>['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now).map(r=>({
-  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,
-  community:true,report:r,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon'
- })):[];
+ if(!opt())return [];
+ const now=Date.now(),newest=latest(),active=(snapshot?.reports||[]).filter(r=>
+  ['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now);
+ const rows=active.map(r=>[r,true]);
+ for(const [kind] of kinds){
+  const r=newest[kind];
+  // Only the latest in each category survives a stale or unknown window that is no longer in the feed.
+  if(r&&!active.some(x=>x.kind===kind&&x.id===r.id&&x.observedAt===r.observedAt))rows.push([r,isCurrent(r)&&r.expiresAt>now]);
+ }
+ const category={alpha:'Alpha',swarm:'Swarm',pheno:'Phenomenon',rotation:'Rotation'};
+ return rows.map(([r,current])=>({name:r.title||r.species||(r.kind==='rotation'?'Reported rotations':r.area),kind:'sighting',at:r.observedAt,
+  until:current?r.expiresAt:undefined,community:true,report:r,category:category[r.kind],current}));
 };
-window.v5CalendarCommunityReportMarkup=r=>r.kind==='pheno'?phenoRow(r):row(r,true,true);
+window.v5CalendarCommunityReportLink=reportLink;
 function panel(){
  queueRefresh();lastPaint=paintSignature();
  const rows=snapshot?.reports||[],recent=latest();

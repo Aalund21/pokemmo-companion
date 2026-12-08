@@ -34,7 +34,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
     {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Pokémon Tower',region:'Kanto',hm:'Surf',approach:'Enter from Lavender Town',moves:['Shadow Ball'],observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
     {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
     {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
-    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',observedAt:now-600000,expiresAt:now-1000}]}});
+    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',area:'Route 2',region:'Unova',observedAt:now-700000,expiresAt:now-1000},
+    {id:'123456789012345682',kind:'rotation',sections:[{name:'Trophy Garden',value:'Happiny'},{name:'Legendary Roamers',value:'Not a timeline entry'}],observedAt:now-300000,expiresAt:null}]}});
    return u.startsWith(origin+'/')?r.continue():r.abort();
   });
   await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
@@ -43,6 +44,8 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    V().tasks.push({id:'late-calendar-fixture',name:'Late evening check',cat:'Training',at:+new Date('2026-12-08T23:45:00'),done:false},
     {id:'next-calendar-fixture',name:'Next midnight check',cat:'Training',at:+new Date('2026-12-09T00:00:00'),done:false});
    V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',channel:3,observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
+   V().drafts.eventHubV5.reports.push({id:'unknown-end',kind:'Alpha',label:'Local Alpha without end',region:'Kanto',area:'Route 2',observedAt:Date.now()-120000,expiresAt:null});
+   V().drafts.rotationsObservedV5={rows:[{site:'johto-safari',area:'Savannah',label:'Local Safari fixture',slot:'unknown',at:Date.now()-180000,resetAt:null}],calc:{}};
    V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
    save();go('Dashboard','Calendar');
   });
@@ -78,13 +81,15 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    [/Fixture Alpha/,/Pokémon Tower[\s\S]*Enter from Lavender Town[\s\S]*Surf[\s\S]*Shadow Ball/],
    [/Fixture Swarm/,/Viridian Forest/],
    [/Fixture Dust Cloud/,/Route 4/],
-   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel 3/]
+   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel\s+3/]
   ]){
    const trigger=cal.getByRole('button',{name:event});
-   await trigger.click();
+   if(width<500)await trigger.tap();else await trigger.click();
+   if(event.source==='Fixture Alpha')await dialog.getByText('Report details',{exact:true}).click();
    a.match(await dialog.innerText(),detail);
    a.match(await dialog.innerText(),/Estimated end/);
    a.equal(await dialog.getByRole('button',{name:'Open Sightings'}).count(),0);
+   a.equal(await dialog.locator('.cal-sighting-detail').count(),1);
    a.equal(await page.evaluate(()=>sub),'Overview');
    a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
@@ -92,6 +97,17 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
    await tapBackdrop(page,dialog,width);
    a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
+  }
+  for(const [event,detail] of [
+   [/Local Alpha without end/,/Route 2[\s\S]*No end time reported/],
+   [/Local Safari fixture/,/Safari Zone · Savannah[\s\S]*No end time reported/],
+   [/Reported rotations/,/current status unverified[\s\S]*Trophy Garden[\s\S]*Happiny/]
+  ]){
+   const trigger=cal.getByRole('button',{name:event});
+   a.equal(await trigger.locator('.calendar-point').count(),1,'unknown end draws an observation point, not a duration');
+   if(width<500)await trigger.tap();else await trigger.click();
+   a.match(await dialog.innerText(),detail);a.doesNotMatch(await dialog.innerText(),/Not a timeline entry/);
+   await tapBackdrop(page,dialog,width);
   }
   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
@@ -197,7 +213,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.getByRole('button',{name:'Delete series',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:/Water test crop/}).count(),0);
   a.equal(await page.evaluate(()=>V().eventsV5.length),0);
-  a.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.length),1,'Calendar controls do not delete reports');
+  a.deepEqual(await page.evaluate(()=>V().drafts.eventHubV5.reports.map(x=>x.id)),['local','unknown-end'],'Calendar controls do not delete reports');
   await tapBackdrop(page,dialog,width);
   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
   a.match(await dialog.innerText(),/Seasonal dates · 2026/);
@@ -227,6 +243,10 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
   await cal.getByRole('button',{name:'Next period',exact:true}).click();
   a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
+  const monthlySighting=cal.getByRole('button',{name:/Local Alpha without end/});
+  if(width<500)await monthlySighting.tap();else await monthlySighting.click();
+  a.match(await dialog.innerText(),/Private observation[\s\S]*No end time reported/);
+  await tapBackdrop(page,dialog,width);
   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
   await dialog.getByRole('button',{name:'Past events in Wiki',exact:true}).click();
   await dialog.waitFor({state:'hidden'});

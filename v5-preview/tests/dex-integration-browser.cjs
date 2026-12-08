@@ -16,19 +16,16 @@ async function workflow(page,origin){
  assert.match(await page.locator('#content').innerText(),/No resources are uploaded to the host/);
  // Temporary activities first, with no invented timer in a clean profile.
  await page.evaluate(()=>go('Dashboard','Timers'));
- await page.locator('[data-vdetails="overview-timer-options"] > summary').click();
- await page.locator('[data-vdetails="overview-local-sightings"] > summary').click();
- // Native details toggle events are queued; wait for the persisted state before a redraw.
- await page.waitForFunction(()=>V().ui['detail:overview-timer-options']===true&&V().ui['detail:overview-local-sightings']===true);
- assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
- assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
+ assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
+ assert.deepEqual(await page.locator('[data-local-sighting-kind]').evaluateAll(xs=>xs.map(x=>x.dataset.localSightingKind)),['alpha','swarm','pheno','rotation']);
+ assert.equal(await page.locator('[data-local-sighting-kind] [data-countdown]').count(),0);
  assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);
  if(!await page.locator('[data-activity-group="raids"]').evaluate(el=>el.open))await page.locator('[data-activity-group="raids"] > summary').click();
  assert.match(await page.locator('[data-activity-group="raids"]').innerText(),/Live raid rotation is not connected/);
  await page.evaluate(()=>{V().drafts.eventHubV5={victories:[],raids:[],reports:[]};const now=Date.now();V().drafts.eventHubV5.reports=V5Events.addReport([],{kind:'Alpha',region:'Unova',label:'Synthetic Alpha',area:'Route 6',observedAt:now-60000,spawnAt:now-120000,durationMinutes:10,confirmed:true},now);rerender()});
- assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
- assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
- assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
+ assert.match(await page.locator('[data-local-sighting-kind="alpha"]').innerText(),/Synthetic Alpha/);
+ assert.equal(await page.locator('[data-local-sighting-kind="alpha"] [data-countdown]').count(),1);
+ assert.equal(await page.locator('[data-local-sighting-kind="swarm"] [data-countdown]').count(),0);
  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
  // Four primary tasks; optional routes appear in their relevant context.
  await page.evaluate(()=>go('Adventure','Guide'));

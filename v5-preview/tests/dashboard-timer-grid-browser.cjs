@@ -9,12 +9,19 @@ try{for(const width of [320,390,1280]){
  await page.waitForFunction(()=>v5ReadState.status==='ready');
  await page.evaluate(()=>{
   V().rematchRegions={Kanto:true};
+  if(innerWidth===320)V().ui.timerFilter='To do'; // Saved pre-update filter.
+  addTask('Existing personal task','Story',Date.now()+3600000);
   V().drafts.eventHubV5={reports:[],victories:[],raids:V5Events.addRaid([],{boss:'Synthetic raid',area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:24,captureHours:48},Date.now())};
   for(const boss of ['Second fixture','Third fixture'])V().drafts.eventHubV5.raids=V5Events.addRaid(V().drafts.eventHubV5.raids,{boss,area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:25,captureHours:49},Date.now());
   V().crops.push({id:'synthetic',name:'Leppa',start:Date.now()-3600000,hours:15,water:[2],watered:[],done:0});
   go('Dashboard','Timers');
  });
  const groups=page.locator('[data-activity-group]'),timer=page.locator('[data-vdetails="overview-timers"]');
+ const filters=timer.getByRole('group',{name:'Timer status'});
+ a.equal(await filters.getByRole('button',{name:'All',exact:true}).getAttribute('aria-pressed'),'true');
+ a.deepEqual(await filters.getByRole('button').allTextContents(),['All','Running']);
+ a.equal(await page.locator('#overview-tasks,#personal-tasks').count(),0);
+ a.ok(await page.evaluate(()=>upcoming().some(e=>e.name==='Existing personal task')));
  a.deepEqual(await groups.evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);
  const raid=timer.locator('[data-activity-group="raids"]'),other=timer.locator('[data-activity-group="other"]'),battles=timer.locator('[data-activity-group="trainers"]');
  if(!await raid.evaluate(x=>x.open))await raid.locator(':scope > summary').click();await other.locator(':scope > summary').click();
@@ -62,5 +69,12 @@ try{for(const width of [320,390,1280]){
  a.equal(await page.locator('[data-timer-lane="left"] [data-timer-open]').count(),0);
  await timer.locator('[data-timer-open="activity:gym:Kanto:0"]').click();
  await page.mouse.click(1,1);a.equal(await dialog.count(),0);
+ await page.evaluate(()=>go('Dashboard','To-do'));
+ a.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Personal tasks');
+ const tasks=page.getByRole('region',{name:/Personal tasks/});
+ const task=tasks.getByRole('checkbox',{name:/Existing personal task/});await task.waitFor();
+ await task.click();
+ await tasks.getByRole('button',{name:'Done',exact:true}).click();
+ a.equal(await task.isChecked(),true);
  a.deepEqual(errors,[]);await page.close();console.log('Separate Raids and compact timer grid passed at '+width+'px');
 }}finally{await b.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
