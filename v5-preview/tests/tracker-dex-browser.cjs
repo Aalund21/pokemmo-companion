@@ -105,7 +105,6 @@ async function checkGenderAlignment(icons){
    assert.deepEqual(layout,{left:true,right:true,overflow:false});
    assert.deepEqual(await artRow.locator('.dex-ratio-value').allTextContents(),['♂87.5% male','♀12.5% female']);
    await checkGenderAlignment(artRow.locator('.v5-gender-icon'));
-   await checkGenderAlignment(page.locator('.dex-result-ratios .v5-gender-icon'));
    assert.match(await artRow.locator('[data-dex-egg-groups]').innerText(),/Monster[\s\S]*Grass/);
    await artRow.locator('[data-dex-egg-art] img').waitFor();
    assert.equal(await cardTitle.locator('.v5-gender-icon').count(),0);
@@ -175,6 +174,13 @@ async function checkGenderAlignment(icons){
    assert.deepEqual(await stats.locator('dd').allTextContents(),['45','49','49','65','65','45']);
    assert.match(await stats.innerText(),/BST 318/);
    const result=page.locator('.dex-result-rich[data-starter-select="1"]');
+   const find=page.locator('form[data-starter-dex]'),popup=page.getByRole('dialog',{name:'Bulbasaur details'});
+   await popup.getByRole('button',{name:'Close Pokémon details'}).focus();
+   await page.keyboard.press('Escape');
+   await popup.waitFor({state:'hidden'});
+   assert.equal(await result.evaluate(el=>document.activeElement===el),true);
+   await result.scrollIntoViewIfNeeded();
+   await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
    assert.match(await result.locator('[data-dex-result-ratios]').innerText(),/87.5%[\s\S]*12.5%/);
    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
    assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
@@ -196,14 +202,11 @@ async function checkGenderAlignment(icons){
    assert.match(await page.locator('[data-dex-training-source]').innerText(),/not verified PokeMMO/);
    assert.equal(await result.locator('[data-dex-type-matchups]').count(),1);
    assert.doesNotMatch(await result.innerText(),/Gen 1|National reference|Tracker identity|No local encounter/);
-   const find=page.locator('form[data-starter-dex]');
    await find.locator('.dex-search-filters summary').click();
    const eggSearch=find.locator('select[name="eggGroup"]');
    await eggSearch.selectOption('Bug');
-   await find.getByRole('button',{name:'Search Pokémon',exact:true}).click();
    assert.match(await page.locator('.dex-result-count').innerText(),/^0 results/);
    await eggSearch.selectOption('Monster');
-   await find.getByRole('button',{name:'Search Pokémon',exact:true}).click();
    await result.waitFor();
    assert.match(await page.locator('.dex-result-count').innerText(),/^1 result/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
