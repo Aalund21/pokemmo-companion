@@ -3,6 +3,7 @@ const V5ShinyOdds=(()=>{
  'use strict';
  const support='https://support.pokemmo.com/knowledgebase/article/shiny-rate';
  const lock='https://support.pokemmo.com/knowledgebase/article/shiny-lock';
+ const eggSource='https://forums.pokemmo.com/index.php?/topic/116747-what-is-the-probability-of-getting-a-shiny-pokemon-by-breeding/&do=findComment&comment=1692992';
  const secretSource='https://forums.pokemmo.com/index.php?/topic/146660-the-probability-of-secret-shiny-particles-pokemons-and-srif-for-secret-pokemons/page/2/';
  const boosts=new Map([['none',['No boost',30000]],['donator',['Donator Status',27000]],['charm',['Personal Shiny Charm',27000]],['both',['Donator + personal charm',24000]],['other',['Linked charm / event / other',null]]]);
  const methods=new Map([['single','Natural single encounter'],['natural','Natural horde'],['sweet','Sweet Scent horde'],['other','Egg / swarm / lure / Alpha / legendary / other']]);
@@ -94,7 +95,9 @@ const V5ShinyOdds=(()=>{
   if(r.status!=='modeled')return '<p>'+r.why+'</p>';
   return '<p><b>'+(r.approximate?'About ':'')+'1 in '+num(r.denominator)+' per eligible target</b> · '+pct(r.battleChance)+' per qualifying battle.</p><p><b>'+pct(r.chance)+'</b> chance of at least one after '+num(r.checks)+' target checks.</p><ul>'+r.milestones.map(x=>'<li>'+Math.round(100*x.goal)+'% chance: '+num(x.battles)+' qualifying battles'+(x.hours===null?'':' · about '+num(Number(x.hours.toFixed(1)))+' hours at that pace')+'</li>').join('')+'</ul>';
  }
- return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,source:support};
+ // Staff confirms the standard unboosted rate for eligible eggs from non-Shiny parents.
+ const eggOdds=()=>({denominator:boosts.get('none')[1],source:eggSource});
+ return {rate,estimate,observedSample,spotEfficiency,mixedSpotEfficiency,compareSpots,badge,panel,render,eggOdds,source:support};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ShinyOdds;
 else{

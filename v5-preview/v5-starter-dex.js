@@ -139,6 +139,28 @@ function rankEncounterAreas(locations,region=''){
  const byRate=(a,b)=>(b.best?.percent??-1)-(a.best?.percent??-1);
  return [...areas.values()].map(a=>({...a,rows:a.rows.sort(byRate)})).sort((a,b)=>byRate(a,b)||a.area.localeCompare(b.area)||a.region.localeCompare(b.region));
 }
+// Keep conditional encounter pools separate. A row that advertises a horde is
+// not also proof of a single spawn; never multiply a listed rate by horde size.
+function resultEncounterAreas(locations){
+ const single=[],multi=[];
+ for(const row of Array.isArray(locations)?locations:[]){
+  if(!row||typeof row!=='object')continue;
+  const record=encounterConditionRecord(row),method=String(record.method??'').trim();
+  if(record.hordes.length||row.is_horde===true||/\bhordes?\b/i.test(method))multi.push(row);
+  else if(method&&!/horde|double|multi|swarm|alpha|phenomen|event|egg|gift|trade|fossil|static/i.test(method)&&!record.conditions.some(({key})=>/horde|swarm|alpha|phenomen|event/i.test(key)))single.push(row);
+ }
+ function pick(rows){
+  const ranked=rankEncounterAreas(rows);
+  for(const g of ranked){
+   const hit=g.rows.find(x=>x.best?.percent>0);
+   if(hit){const record=encounterConditionRecord(hit.row);return {area:g.area,region:g.region,rate:hit.best,record,hordes:record.hordes}}
+  }
+  // An unknown rate can be useful as a lead, but is not ranked above another area.
+  const unknown=ranked.flatMap(g=>g.rows.some(x=>!x.best)?[{area:g.area,region:g.region}]:[]);
+  return unknown.length===1?{...unknown[0],rate:null}:null;
+ }
+ return {single:pick(single),multi:pick(multi),hasMulti:multi.length>0};
+}
 function encounterWindow(record,context={}){
  const reasons=[],mismatch=[],review=[],season=String(context.season??'').trim().toLowerCase(),time=String(context.time??'').trim().toLowerCase(),validSeasons=['spring','summer','autumn','winter'],times=['morning','day','night'];
  const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
@@ -329,5 +351,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

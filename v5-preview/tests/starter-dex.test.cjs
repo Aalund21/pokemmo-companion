@@ -24,3 +24,13 @@ test('imported internal identity resolves by unique name; separate region and me
  assert.equal(D.build(names,[p,{...p,id:23456}],[]).get(25).imported,null);
  assert.equal(D.build(names,[p,{...p,name:'Raichu'}],[]).get(25).imported,null);
 });
+test('compact encounter card separates listed single and horde probabilities, without guessing enum or unavailable rates',()=>{
+ const row=(where,rate,more={})=>({region_name:'Kanto',location_name:where,type:'Grass',rarity_day:rate,...more});
+ const r=D.resultEncounterAreas([row('Grass route','5%'),row('Horde route','60%',{is_horde_5x:true}),row('Enum route',99),row('Swarm route','100%',{is_swarm:true}),row('Never listed', '0%')]);
+ assert.equal(r.single.area,'Grass route');assert.equal(r.single.rate.percent,5);
+ assert.equal(r.multi.area,'Horde route');assert.equal(r.multi.rate.percent,60);assert.deepEqual(r.multi.hordes,[5]);
+ assert.equal(r.hasMulti,true);
+ const lead=D.resultEncounterAreas([row('No percentage',4,{is_horde_3x:true})]);
+ assert.deepEqual(lead,{single:null,multi:{area:'No percentage',region:'Kanto',rate:null},hasMulti:true});
+ assert.deepEqual(D.resultEncounterAreas([row('Unavailable','0%')]),{single:null,multi:null,hasMulti:false});
+});

@@ -1,7 +1,7 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
 const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
+const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
 const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
 async function checkGenderAlignment(icons){
  const rows=await icons.evaluateAll(xs=>xs.map(icon=>{
@@ -179,6 +179,15 @@ async function checkGenderAlignment(icons){
    assert.deepEqual(await result.locator('[data-dex-result-stats] b').allTextContents(),['45','49','49','65','65','45']);
    assert.match(await result.locator('[data-dex-result-ev]').innerText(),/SpA \+1/);
    assert.match(await result.locator('[data-dex-result-evolution]').innerText(),/Ivysaur/);
+   assert.equal(await result.locator('[data-dex-result-tier]').innerText(),'✦ Shiny Tier 0');
+   assert.match(await result.locator('[data-dex-result-egg-odds]').innerText(),/Egg Shiny.*1 in 30,000/s);
+   const resultLayout=await result.evaluate(el=>{
+    const box=s=>el.querySelector(s).getBoundingClientRect(),style=s=>getComputedStyle(el.querySelector(s));
+    const aligned=(a,b)=>Math.abs(box(a).top-box(b).top)<1&&style(a).fontSize===style(b).fontSize&&style(a).fontWeight===style(b).fontWeight;
+    return {tierAbove:box('[data-dex-result-tier]').bottom<=box('[data-dex-result-stats]').top,pairs:aligned('[data-dex-result-ev] b','[data-dex-result-single] b')&&aligned('[data-dex-result-evolution] b','[data-dex-result-multi] b'),colors:new Set([...el.querySelectorAll('[data-dex-result-stat] b')].map(n=>getComputedStyle(n).color)).size,
+     fits:[...el.querySelectorAll('.dex-result-pair')].every(p=>p.scrollWidth<=p.clientWidth+1)};
+   });
+   assert.deepEqual(resultLayout,{tierAbove:true,pairs:true,colors:6,fits:true});
    assert.equal(await result.locator('[data-dex-national-training]').count(),2);
    assert.equal(await page.locator('[data-dex-training-source]').isVisible(),true);
    assert.match(await page.locator('[data-dex-training-source]').innerText(),/not verified PokeMMO/);
@@ -271,6 +280,10 @@ async function checkGenderAlignment(icons){
    assert.match(await breedingIdentity.innerText(),/Egg group[\s\S]*Field/);
    assert.equal(await page.locator('#starter-dex-detail .dex-title-heading .v5-gender-icon').count(),0);
    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
+   assert.match(await result.locator('[data-dex-result-single]').innerText(),/Best single.*Route 29.*32%/s);
+   assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Best multi.*Route 29.*25%/s);
+   assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
+   assert.equal(await result.locator('[data-dex-result-egg-odds]').count(),0);
    assert.equal(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-national-training]').count(),0);
    assert.doesNotMatch(await speciesProfile.innerText(),/Gender:|Egg groups:/);
    assert.match(await speciesProfile.innerText(),/No outgoing evolution listed in this export/);
@@ -306,6 +319,7 @@ async function checkGenderAlignment(icons){
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    await page.evaluate(()=>v5OpenRequestedSpecies('Charizard',true));
    assert.deepEqual(await damage(4).allTextContents(),['Rock']);
+   assert.equal(await page.locator('.dex-result-rich[data-starter-select="6"] [data-dex-result-egg-odds]').count(),0,'An evolved form is not the egg target');
    assert.deepEqual(await damage(0).allTextContents(),['Ground']);
    assert.equal(await page.locator('.dex-result-rich [data-dex-damage-multiplier="0"] [data-dex-type="ground"]').count(),1);
    await page.evaluate(()=>v5OpenRequestedSpecies('Magnemite',true));
