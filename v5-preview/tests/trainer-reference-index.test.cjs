@@ -22,3 +22,13 @@ test('roster gap filter targets only stages with unnamed species or unresolved r
  assert.deepEqual(index.search({...q,stage:'rematch:Later'}).map(r=>r.trainer.id),['later-gap']);
  assert.deepEqual(rows,A.trainerReferences([route],q));
 });
+
+test('coverage counts known slots, missing names and unresolved sections separately by stage',()=>{
+ const known={species:'Pikachu',level:12},unknown={species:' ',level:12};
+ const t={id:'coverage',name:'Coverage',team:[known,unknown],partnerTeam:[{species:null}],rematchStages:[{stage:'Later',team:[known],listedReward:1}]};
+ assert.deepEqual(A.trainerStageRosterCoverage(t,'initial'),{listed:1,missing:2,unresolved:0,applicable:true});
+ assert.deepEqual(A.trainerStageRosterCoverage(t,'rematch:Later'),{listed:1,missing:0,unresolved:0,applicable:true});
+ assert.deepEqual(A.trainerStageRosterCoverage({...t,team:[],partnerTeam:[known]},'initial'),{listed:1,missing:0,unresolved:1,applicable:true});
+ assert.deepEqual(A.trainerStageRosterCoverage({...t,postStoryOnly:true},'initial'),{listed:0,missing:0,unresolved:0,applicable:false});
+ assert.deepEqual(A.trainerStageRosterCoverage({...t,team:[known],partnerTeam:null,teamVariants:[{starter:'Grass',team:[known]},{starter:'Fire',team:[unknown]}]},'initial'),{listed:1,missing:1,unresolved:0,applicable:true});
+});
