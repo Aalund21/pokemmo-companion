@@ -265,7 +265,7 @@ test('Rock Tunnel preserves exact floor, conditional rates and Rock Smash method
 
 test('Power Plant and Pokémon Tower retain exact season, floor and ordinary horde windows',()=>{
  for(const [id,area,single,multi,count] of [[81,"Power Plant",15,2,2],[82,"Power Plant",5,null,1],[100,"Power Plant",15,2,3],[101,"Power Plant",5,null,1],[109,"Power Plant",10,2,3],[110,"Power Plant",5,null,1],[125,"Power Plant",5,1,2],[92,"Pokémon Tower",75,5,8],[93,"Pokémon Tower",15,2,5],[42,"Pokémon Tower",10,1,4]]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Kanto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[area==='Power Plant'?5:3]);
   if(area==='Pokémon Tower')a.ok(rows.every(r=>['3F','4F','5F','6F','7F'].includes(r.condition_subarea)));
@@ -297,4 +297,18 @@ test('Mansion and Seafoam matching samples preserve floors, restricted times and
  a.ok(D.displayEncounterRows({id:37}).every(r=>r.rarity_day===null&&r.rarity_morning===null));
  a.ok(D.displayEncounterRows({id:58}).every(r=>r.rarity_night===null));
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:87})).multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
+});
+
+test('matched Johto cave records keep distinct floors, seasons and conditional methods',()=>{
+ for(const [id,area,single,multi,count,size] of [[19,'Sprout Tower',95,5,16,3],[92,'Sprout Tower',65,3,16,3],[202,'Dark Cave',20,5,5,5],[216,'Dark Cave',5,null,2,null],[194,'Union Cave',40,2.5,9,5],[195,'Union Cave',25,2.5,5,5]]){
+  const all=D.displayEncounterRows({id,locations:[]}),rows=all.filter(r=>r.region_name==='Johto'&&r.location_name===area),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);if(size!==null)a.deepEqual(choice.multi.hordes,[size]);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.condition_subarea));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:19})).single.area,'Sprout Tower');
+ a.ok(D.displayEncounterRows({id:19}).some(r=>r.location_name==='Route 1'));
+ a.ok(D.displayEncounterRows({id:92}).some(r=>r.location_name==='Pokémon Tower'));
+ a.ok(D.displayEncounterRows({id:194}).every(r=>r.rarity_day===null&&r.rarity_morning===null));
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:194})).single.rate.method,'Surf');
 });

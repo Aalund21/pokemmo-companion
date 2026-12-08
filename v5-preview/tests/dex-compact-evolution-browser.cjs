@@ -39,7 +39,7 @@ const server=createServer();
   a.equal(await page.locator('#starter-dex-popup .dex-detail-evolution button').count(),await branches.count());
   await page.locator('[data-dex-popup-close]').click();
   await search.fill('rattata');
-  a.match(await row(result(19),'single').innerText(),/Rattata.*55%|Route 1.*55%/s);
+  a.match(await row(result(19),'single').innerText(),/Sprout Tower.*95%/s);
   await search.fill('basculin');
   const basculin=result(550),multi=row(basculin,'multi');
   a.match(await multi.innerText(),/Multi.*Route 1/s);
