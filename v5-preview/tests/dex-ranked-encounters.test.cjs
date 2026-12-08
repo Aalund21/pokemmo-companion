@@ -463,3 +463,14 @@ test('Sky Pillar 2F additional records retain explicit night restrictions and pr
  a.ok(rowsFor(75).every(r=>r.condition_subarea==='B1F'));a.ok(rowsFor(339).every(r=>r.condition_subarea==='B2F'));
  a.ok(D.displayEncounterRows({id:42}).some(r=>r.location_name==='Pokémon Tower'));a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Rock Tunnel'));a.ok(D.displayEncounterRows({id:118}).some(r=>r.location_name==='Route 102'));a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Lake of Rage'));
  });
+
+ test('Oreburgh Mine and Ravaged Path preserve matched numeric encounter windows and method-specific rates',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ for(const [area,id,count,single,multi,method] of [['Oreburgh Mine',74,8,100,100,'Rock Smash'],['Oreburgh Mine',41,7,25,100,'Cave'],['Oreburgh Mine',95,7,15,100,'Cave'],['Ravaged Path',74,4,100,50,'Rock Smash'],['Ravaged Path',41,6,50,50,'Cave'],['Ravaged Path',54,7,65,100,'Surf'],['Ravaged Path',42,3,10,2.5,'Surf'],['Ravaged Path',55,2,15,null,'Surf'],['Ravaged Path',129,2,100,null,'Old Rod'],['Ravaged Path',339,1,45,null,'Good Rod'],['Ravaged Path',130,1,55,null,'Super Rod'],['Ravaged Path',340,1,45,null,'Super Rod']]){
+  const rows=rowsFor(id,area),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  if(area==='Oreburgh Mine')a.deepEqual([...new Set(rows.map(r=>r.condition_subarea))],['RDC','Ss1']);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const psy=rowsFor(54,'Ravaged Path');a.ok(psy.some(r=>r.type==='Surf horde'&&r.is_horde_5x&&r.rarity_night==='3%'&&r.rarity_day==='2.5%'));a.ok(psy.some(r=>r.type==='Sweet Scent horde'&&r.is_horde_3x&&r.rarity_day==='100%'));
+ a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:54}).some(r=>r.location_name==='Seafoam Islands'));
+ });
