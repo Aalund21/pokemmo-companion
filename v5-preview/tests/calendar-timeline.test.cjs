@@ -1,0 +1,42 @@
+const test=require('node:test'),a=require('node:assert/strict');
+const C=require('../v5-calendar-timeline.js'),{history}=require('../v5-seasonal-calendar.js');
+test('calendar periods handle date entry, leap months, and month-boundary navigation',()=>{
+ a.equal(C.read('2026-02-29'),null);a.equal(C.civil(C.read('2024-02-29')),'2024-02-29');
+ a.equal(C.shift('2027-01-31','month',1),'2027-02-28');
+ a.equal(C.shift('2026-12-31','day',1),'2027-01-01');
+ a.equal(C.shift('2026-12-31','week',1),'2027-01-07');
+ const month=C.period('month','2024-02-29');a.equal(month.days,29);
+ const week=C.period('week','2026-12-31');a.equal(C.civil(new Date(week.start)),'2026-12-27');
+ a.equal(C.civil(new Date(week.end)),'2027-01-03');
+ a.equal(C.position(week,week.boundaries[5]),5*122);
+});
+test('DST week uses local calendar days and day timeline uses real elapsed time',()=>{
+ const old=process.env.TZ;process.env.TZ='America/Chicago';try{
+  const day=C.period('day','2026-03-08'),week=C.period('week','2026-03-08');
+  a.equal(day.end-day.start,23*3600000);
+  a.equal(C.position(week,+C.read('2026-03-09')),122);
+  a.equal(C.position(week,+C.read('2026-03-10')),244);
+  const fall=C.period('day','2026-11-01');
+  a.equal(fall.end-fall.start,25*3600000);
+ }finally{if(old===undefined)delete process.env.TZ;else process.env.TZ=old;}
+});
+test('only real overlaps are shown; grouped resets and date spans are laid out without overlap',()=>{
+ const p=C.period('month','2026-12-10'),a1=p.start+600,past=p.start-7200000;
+ const rows=C.collect(p,[{name:'Old point',kind:'personal',at:past},{name:'Crossing',kind:'seasonal',at:past,until:p.start+300},
+  {name:'First',kind:'reset',at:a1,grouped:true},{name:'Second',kind:'reset',at:a1,grouped:true},
+  {name:'Late',kind:'reset',at:p.end-600,grouped:true},{name:'Outside',kind:'reset',at:p.end,grouped:true}]);
+ a.deepEqual(rows.map(x=>x.name),['Crossing','First','Late']);a.equal(rows[1].entries.length,2);
+ const shown=C.place(p,rows);a.equal(shown.height,2);a.equal(shown.items[0].position.x,0);
+ a.equal(shown.items[1].position.span,0);
+ a.equal(shown.items[2].position.x+shown.items[2].position.width,p.width);
+ a.ok(shown.items.every(x=>x.position.width>0&&x.position.x>=0&&x.position.x+x.position.width<=p.width));
+});
+test('archived seasonal dates retain official links and do not extend gameplay into a claim-only window',()=>{
+ const rows=C.seasonal(history);
+ a.equal(rows.filter(e=>e.phase==='Event window').length,history.length);
+ a.equal(rows.filter(e=>e.phase==='Claim only').length,history.filter(e=>e.claimEnd).length);
+ const [main,claim]=rows.filter(e=>e.name.startsWith('Halloween 2026'));
+ a.equal(main.until,Date.parse('2026-11-13T23:59:00Z'));
+ a.equal(claim.at,main.until);a.equal(claim.until,Date.parse('2026-11-16T23:59:00Z'));
+ a.match(main.links[0][0],/forums\.pokemmo\.com\/.*201445/);
+});
