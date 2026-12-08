@@ -1,0 +1,28 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 5a18da2..fa4e3e7 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -285,5 +285,5 @@ function guidedBreedTemplate(r,f){
+   '<div data-guided-breed-flow><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
+   '<label class="breed-flow-picker"><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><select aria-label="Jump to breeding step" data-guided-breed-select data-v5-native-select>'+
+-   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+'</option>').join('')+'</select></label>'+
++   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+' · Flowchart step '+(j+1)+'</option>').join('')+'</select></label>'+
+   '<button type="button" data-guided-breed-shift="1" '+(i===pairs.length-1?'disabled':'')+'>Next</button></div>'+
+   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index a8ba3a9..b70208b 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -39,5 +39,4 @@ async function assertFits(chart){
+   const last=await picker.locator('option').count(),node=await picker.elementHandle();
+   a.equal(last,31);
+-  a.deepEqual(await picker.locator('option').allTextContents(),Array.from({length:31},(_,i)=>'Step '+(i+1)));
+   await picker.selectOption(String(last-1));
+   await flow.getByText('Step 31 / 31',{exact:true}).waitFor();
+@@ -56,4 +55,6 @@ async function assertFits(chart){
+   await chart.waitFor();
+   a.equal(await chart.locator('.breed-chart-board button').count(),31);
++  const visualSteps=await chart.locator('.breed-chart-board button .breed-chart-number').allTextContents();
++  a.deepEqual(await picker.locator('option').allTextContents(),visualSteps.map(step=>'Step '+step+' · Flowchart step '+step));
+   a.equal(await chart.locator('.breed-chart-board path').count(),30);
+   a.equal(await chart.getByRole('combobox').count(),0);
