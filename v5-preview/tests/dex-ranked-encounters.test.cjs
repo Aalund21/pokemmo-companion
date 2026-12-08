@@ -107,3 +107,17 @@ test('Johto and Sinnoh partial samples retain headbutt and grass methods, season
  }
  const kricketot=D.displayEncounterRows({id:401});a.ok(kricketot.every(r=>r.rarity_day===null));
 });
+
+test('Unova route 2 and 3 samples preserve exact source windows and missing rates',()=>{
+ const expected=[[39,"Route 2",10,50,"All year","Tall Grass","Winter","Sweet Scent horde"],[108,"Route 2",5,null,"All year","Tall Grass",null,null],[504,"Route 2",35,100,"Spring","Tall Grass","Spring","Sweet Scent horde"],[506,"Route 2",40,100,"Summer","Tall Grass","Summer","Sweet Scent horde"],[509,"Route 2",40,50,"Autumn","Tall Grass","Autumn","Sweet Scent horde"],[522,"Route 3",25,5,"Spring","Shaking Grass","Spring","Shaking Grass horde"],[406,"Route 3",10,2.5,"Spring","Shaking Grass","Spring","Shaking Grass horde"],[193,"Route 3",15,2.5,"Summer","Shaking Grass","Summer","Shaking Grass horde"],[519,"Route 3",25,2.5,"Autumn","Shaking Grass","Summer","Shaking Grass horde"]];
+ for(const [id,area,single,multi,season,method,mSeason,mMethod] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(choice.single.region,'Unova');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.season,season);a.equal(choice.single.rate.method,method);
+  a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);a.equal(choice.multi?.rate?.season??null,mSeason);a.equal(choice.multi?.rate?.method??null,mMethod);
+  if(multi!==null){a.equal(choice.multi.region,'Unova');a.deepEqual(choice.multi.hordes,[3]);}
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const purrloin=D.displayEncounterRows({id:509});a.equal(purrloin[1].rarity_morning,null);a.equal(purrloin[1].rarity_day,null);
+ const budew=D.displayEncounterRows({id:406});a.ok(budew.every(r=>r.rarity_night===null));
+});

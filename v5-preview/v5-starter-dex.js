@@ -45,7 +45,20 @@ const hoenn101=['https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-101','h
 const hoenn102=['https://pikammo.fr/Pokemmo/en/locations/hoenn-route-102','https://mmobreeder.com/locations/hoenn-route-102'];
 const johto29=['https://pikammo.fr/Pokemmo/en/locations/johto-route-29','https://mmobreeder.com/locations/johto-route-29'];
 const sinnoh201=['https://www.pikammo.fr/Pokemmo/en/locations/sinnoh-route-201','https://mmobreeder.com/locations/sinnoh-route-201'];
+const unova2=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-2','https://mmobreeder.com/locations/unova-route-2'];
+const unova3=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-3','https://mmobreeder.com/locations/unova-route-3'];
 const samples=Object.freeze({
+ // Selected matching Route 2 and Route 3 source windows, reviewed 2026-12-08.
+ // Shaking Grass is the source habitat label, not a verified Phenomenon trigger.
+ 39:Object.freeze([sample('Route 2','All year',4,6,["10%","10%","10%"],0,unova2,'Unova','Tall Grass'),sample('Route 2','Winter',2,3,["50%","50%","50%"],3,unova2,'Unova','Sweet Scent horde')]),
+ 108:Object.freeze([sample('Route 2','All year',4,4,["5%","5%","5%"],0,unova2,'Unova','Tall Grass')]),
+ 504:Object.freeze([sample('Route 2','Spring',4,6,["35%","35%","25%"],0,unova2,'Unova','Tall Grass'),sample('Route 2','Spring',2,3,["100%","100%","100%"],3,unova2,'Unova','Sweet Scent horde')]),
+ 506:Object.freeze([sample('Route 2','Summer',4,6,["40%","40%","30%"],0,unova2,'Unova','Tall Grass'),sample('Route 2','Summer',2,3,["100%","100%","50%"],3,unova2,'Unova','Sweet Scent horde')]),
+ 509:Object.freeze([sample('Route 2','Autumn',4,6,["10%","10%","40%"],0,unova2,'Unova','Tall Grass'),sample('Route 2','Autumn',2,3,[null,null,"50%"],3,unova2,'Unova','Sweet Scent horde')]),
+ 522:Object.freeze([sample('Route 3','Spring',10,13,["20%","20%","25%"],0,unova3,'Unova','Shaking Grass'),sample('Route 3','Spring',8,9,["2.5%","2.5%","5%"],3,unova3,'Unova','Shaking Grass horde')]),
+ 406:Object.freeze([sample('Route 3','Spring',10,13,["10%","10%",null],0,unova3,'Unova','Shaking Grass'),sample('Route 3','Spring',8,9,["2.5%","2.5%",null],3,unova3,'Unova','Shaking Grass horde')]),
+ 193:Object.freeze([sample('Route 3','Summer',9,12,["15%","15%",null],0,unova3,'Unova','Shaking Grass'),sample('Route 3','Summer',8,9,["2.5%","2.5%",null],3,unova3,'Unova','Shaking Grass horde')]),
+ 519:Object.freeze([sample('Route 3','Autumn',10,13,["25%","25%","10%"],0,unova3,'Unova','Shaking Grass'),sample('Route 3','Summer',8,9,["2.5%","2.5%",null],3,unova3,'Unova','Shaking Grass horde')]),
  // Johto and Sinnoh selected windows corroborated by paired public references, 2026-12-08.
  21:Object.freeze([sample('Route 29','Autumn',2,4,["10%","10%","15%"],0,johto29,'Johto','Headbutt')]),
  187:Object.freeze([sample('Route 29','Spring',3,3,["10%","10%",null],0,johto29,'Johto','Tall Grass'),sample('Route 29','Spring',2,2,["50%","100%",null],3,johto29,'Johto','Sweet Scent horde')]),
