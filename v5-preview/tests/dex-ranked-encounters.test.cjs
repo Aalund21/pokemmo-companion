@@ -601,7 +601,7 @@ test('Iron Island water records coexist with older lake and cave records and par
  const karp=D.displayEncounterRows({id:129,locations:[]});const best=D.resultEncounterAreas(karp).single;
  a.equal(best.rate.percent,100);a.equal(best.rate.method,'Old Rod');
  const maxima=karp.filter(r=>r.type==='Old Rod'&&r.rarity_day==='100%');a.ok(maxima.some(r=>r.region_name==='Johto'&&r.location_name==='Lake of Rage'));a.ok(maxima.some(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'));a.ok(maxima.some(r=>r.region_name===best.region&&r.location_name===best.area));
- const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,100);a.equal(gyara.single.area,'Victory Road');const route218=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Route 218'));a.equal(route218.single.rate.percent,75);const previous=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!['Route 218','Route 219','Victory Road','Canalave City'].includes(r.location_name)));a.equal(previous.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229'].includes(previous.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
+ const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,100);a.equal(gyara.single.area,'Victory Road');const route218=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Route 218'));a.equal(route218.single.rate.percent,75);const previous=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!['Route 218','Route 219','Victory Road','Canalave City'].includes(r.location_name)));a.equal(previous.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City'].includes(previous.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
  for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const shoal=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave'));a.equal(shoal.single.area,'Shoal Cave');a.equal(shoal.single.rate.percent,percent);const global=D.resultEncounterAreas(rows);a.equal(global.single.rate.percent,id===364?50:25);if(id===364)a.equal(global.single.area,'Route 230');else a.equal(global.single.area,'Shoal Cave');a.equal(global.multi.rate.percent,horde);}
 });
 
@@ -1109,4 +1109,25 @@ test('Trophy Garden preserves fixed numeric rates and does not normalize missing
  a.ok(has(220,'Tall Grass horde','Winter',25,26,['3%','3%','3%']));
  a.equal(rowsFor(428).length,0);a.equal(rowsFor(133).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:25,locations:imported}),imported);
+});
+
+test('Great Marsh Zones 1 and 2 keep fixed Safari pools and distinct zone identifiers',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Great Marsh');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,false);all.push([id,r]);}
+ a.equal(all.length,84);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,84);
+ for(const zone of ['Zone 1','Zone 2'])for(const [method,count,total] of [['Inside',24,80],['Surf',8,100],['Old Rod',1,100],['Good Rod',3,100],['Super Rod',6,100]]){
+  const rows=all.filter(([,r])=>r.condition_subarea===zone&&r.type===method);a.equal(rows.length,count);
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,total,zone+' '+method+' '+season+' '+time);
+  }
+ }
+ const has=(id,zone,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.condition_subarea===zone&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ for(const zone of ['Zone 1','Zone 2']){
+  a.ok(has(357,zone,'Inside','Spring / Summer',28,29,['25%','25%',null]));
+  a.ok(has(194,zone,'Surf','Spring / Summer / Autumn',31,32,[null,null,'50%']));
+  a.ok(has(318,zone,'Super Rod','Autumn',30,40,['60%','60%','60%']));
+  a.ok(has(130,zone,'Good Rod','All year',20,30,['5%','5%','5%']));
+ }
+ for(const id of [455,451,453,469,319])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:318,locations:imported}),imported);
 });
