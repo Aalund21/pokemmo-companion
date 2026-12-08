@@ -1,0 +1,284 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3818dc5..e628e02 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -95,11 +95,19 @@ img,svg,canvas{max-inline-size:100%}
+ [data-dashboard-roamers] .dashboard-roamer-context{margin:4px 0}.dashboard-roamer-footer{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}.dashboard-roamer-footer button{min-height:36px}
+ main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
+-.breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:94dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
+-.breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:0;position:static}
+-.breed-chart-dialog h2{margin:0;font-size:1rem}.breed-chart-dialog>p{font-size:.76rem;color:var(--muted);margin:2px 0 5px}
+-.breed-chart-board{position:relative;border-radius:8px;background:var(--input);overflow:hidden}.breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+-.breed-chart-board button{position:absolute;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),52px);height:25px;min-width:0;min-height:0;padding:0;border-radius:5px;font-size:clamp(.57rem,2.6vw,.78rem);line-height:1;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+-.breed-chart-board button[data-final-pairing]{border-color:var(--accent)}.breed-chart-board button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
+-.breed-chart-picker{display:flex;align-items:center;gap:7px;font-size:.78rem;margin:6px 0}.breed-chart-picker select{flex:1;min-width:0}.breed-chart-detail{max-height:42dvh;overflow:auto;border-top:1px solid var(--border);padding-top:4px}.breed-chart-detail>h3{font-size:.84rem;margin:0 0 4px}
++.breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:calc(100dvh - 12px);overflow:clip;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px}
++.breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:6px;background:none;border:0;padding:0;position:static}
++.breed-chart-dialog header button{min-height:34px;padding:3px 9px;font-size:.78rem}.breed-chart-dialog h2{margin:0;font-size:.96rem}.breed-chart-dialog>p{font-size:.69rem;line-height:1.18;color:var(--muted);margin:2px 0 5px}
++.breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
++.breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
++.breed-chart-board button{position:absolute;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),48px);height:min(22px,calc(var(--breed-chart-row) - 2px));min-width:0;min-height:0;padding:0;border:1px solid #ffffff40;border-radius:4px;background:var(--breed-chart-layer);color:#fff;font-size:min(clamp(.56rem,2.45vw,.76rem),var(--breed-chart-label));line-height:1;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
++.breed-chart-board button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #fff,0 0 0 1px var(--input);font-weight:bold;z-index:1}.breed-chart-board button:focus-visible{outline:2px solid var(--text);outline-offset:1px;z-index:2}
++.breed-chart-detail{min-width:0;border-top:1px solid var(--border);padding-top:2px}.breed-chart-stepbar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px}.breed-chart-stepbar h3{font-size:.81rem;margin:0}.breed-chart-stepbar button{min-width:30px;min-height:27px;padding:0 6px;line-height:1}
++.breed-chart-stepbar button[aria-disabled="true"]{opacity:.45}.breed-chart-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.breed-chart-tile{min-width:0;border:1px solid var(--border);border-radius:6px;background:var(--input);padding:4px;overflow-wrap:anywhere}
++.breed-chart-id{display:flex;gap:4px;align-items:center;min-width:0}.breed-chart-id>div{min-width:0}.breed-chart-id h4{margin:0;font-size:.72rem;line-height:1.08}.breed-chart-id small{font-size:.63rem;line-height:1.14}.breed-chart-id h4+small{display:block;color:var(--muted)}
++.breed-chart-art{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px dashed var(--border);border-radius:5px;color:var(--muted)}.breed-chart-art svg{width:14px;fill:currentColor;opacity:.8}
++.breed-chart-tile .breed-flow-stats{margin:3px 0;gap:1px}.breed-chart-tile .breed-flow-stats>span{padding:1px 0;line-height:1}.breed-chart-tile .breed-flow-stats>span small,.breed-chart-tile .breed-flow-stats>span b{display:block;white-space:nowrap}.breed-chart-tile .breed-flow-stats>span small{font-size:.53rem}.breed-chart-tile .breed-flow-stats>span b{font-size:.7rem}
++.breed-chart-meta{display:flex;gap:2px 4px;align-items:center;flex-wrap:wrap;font-size:.65rem;line-height:1.14}.breed-chart-meta .breed-flow-held{font-size:inherit}.breed-chart-meta button{min-height:20px;padding:0 2px;font-size:inherit;color:var(--accent);background:transparent;border:0;text-decoration:underline}
++.breed-chart-arrow{text-align:center;color:var(--accent);line-height:.95;font-size:.83rem}.breed-chart-note{margin:3px 0 0;color:var(--muted);font-size:.64rem;line-height:1.17}
++@media(max-height:470px) and (min-width:560px){.breed-chart-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.breed-chart-board{block-size:min(var(--breed-chart-height),calc(100dvh - 70px))}}
+ .breed-flow-shell h2{margin:0 0 5px}.breed-flow-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:5px;margin:4px 0 8px}
+ .breed-flow-nav button{min-height:42px;padding:4px 6px}.breed-flow-picker{display:grid;gap:2px;min-width:0;font-size:.76rem;color:var(--muted);font-weight:700;text-align:center}.breed-flow-picker select{width:100%;min-width:0;min-height:42px}
+@@ -236,6 +244,18 @@ function guidedBreedDesc(n,f){
+  return (n.gender==='Female'||n.gender==='Male'?v5GenderIcon(n.gender.toLowerCase())+' ':'')+esc(n.gender==='Any'?'Any gender':n.gender)+(n.nature?' · '+esc(f.nature):'');
+ }
+-function guidedBreedCard(r,f,i){
++function guidedBreedCard(r,f,i,fit=false){
+  const pair=r.pairs[i],by=new Map(r.nodes.map(n=>[n.id,n])),number=new Map(r.pairs.map((n,j)=>[n.id,j]));
++ const next=r.pairs.findIndex(p=>p.parents.includes(pair.id)),slot=next<0?-1:r.pairs[next].parents.indexOf(pair.id);
++ const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
++ if(fit){
++  const tile=n=>({name:esc(n.species),description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n)});
++  const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+step+'">'+label+'</button>';
++  const parents=pair.parents.map((id,j)=>{
++   const n=by.get(id),prior=number.get(id);
++   return {...tile(n),meta:(n.leaf?'<span>Starting parent</span>':jump(prior,'From #'+(prior+1)))+guidedBreedHeld(pair.items[j])};
++  });
++  const meta=next<0?'Keep the final offspring.':jump(next,'To #'+(next+1)+' · Parent '+(slot?'B':'A'))+guidedBreedHeld(r.pairs[next].items[slot]);
++  return V5BreedingChart.preview({parents,offspring:{...tile(pair),meta},note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
++ }
+  const parents=pair.parents.map((id,j)=>{
+   const n=by.get(id),prior=number.get(id);
+@@ -244,6 +264,4 @@ function guidedBreedCard(r,f,i){
+    '<small>'+guidedBreedDesc(n,f)+'</small>'+guidedBreedStatGrid(n)+'<small>Hold '+guidedBreedHeld(pair.items[j])+'</small></section>';
+  }).join('');
+- const next=r.pairs.findIndex(p=>p.parents.includes(pair.id)),slot=next<0?-1:r.pairs[next].parents.indexOf(pair.id);
+- const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
+  const handoff=next<0?'Keep the final offspring.':'Keep for <button class="breed-flow-dependency" type="button" data-guided-breed-step="'+next+'">Step '+(next+1)+' · Parent '+(slot?'B':'A')+'</button> with '+guidedBreedHeld(r.pairs[next].items[slot])+'.';
+  return '<div class="breed-flow-parents">'+parents+'</div><div class="breed-flow-join" aria-hidden="true"><span>↓</span></div>'+
+@@ -284,5 +302,5 @@ document.addEventListener('click',e=>{
+  if(!root||sub!=='Breeding')return;
+  const f=V().drafts.breed,r=breedEstimate(f);
+- V5BreedingChart.open(trigger,{nodes:r.pairs,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i)});
++ V5BreedingChart.open(trigger,{nodes:r.pairs,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i,true)});
+ });
+ document.addEventListener('click',e=>{
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 1085722..25eb026 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -1,4 +1,14 @@
+ const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromium';
++async function assertFits(chart){
++ const fit=await chart.evaluate(d=>{
++  const bounds=d.getBoundingClientRect(),detail=d.querySelector('.breed-chart-detail'),board=d.querySelector('.breed-chart-board');
++  const visible=el=>{const b=el.getBoundingClientRect();return b.x>=bounds.x-1&&b.y>=bounds.y-1&&b.right<=bounds.right+1&&b.bottom<=bounds.bottom+1};
++  return {inViewport:bounds.right<=innerWidth+.5&&bounds.bottom<=innerHeight+.5&&bounds.y>=-1,
++    noOverflow:[d,detail,board].every(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),
++    metrics:[d,detail,board].map(el=>[el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]),visible:[...d.querySelectorAll('.breed-chart-tile,.breed-chart-note,.breed-chart-board button')].every(visible)};
++ });
++ const {metrics,...checks}=fit;a.deepEqual(checks,{inViewport:true,noOverflow:true,visible:true},JSON.stringify(metrics));
++}
+ (async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+@@ -7,5 +17,5 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
+  const browser=await (engine==='webkit'?webkit:chromium).launch();
+  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
+-  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
++  const page=await browser.newPage({viewport:{width,height:width===320?568:width===390?650:844},isMobile:width<500,hasTouch:width<500});
+   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+@@ -46,4 +56,9 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
+   a.equal(await chart.locator('.breed-chart-board button').count(),31);
+   a.equal(await chart.locator('.breed-chart-board path').count(),30);
++  a.equal(await chart.getByRole('combobox').count(),0);
++  a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
++  const layerColors=await chart.locator('.breed-chart-board button').evaluateAll(buttons=>[...new Set(buttons.map(b=>getComputedStyle(b).backgroundColor))]);
++  a.equal(layerColors.length,5);
++  await assertFits(chart);
+   if(width>=500){
+    await lastNode.hover();
+@@ -73,6 +88,12 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
+   a.equal(await magnified.locator('[data-breed-stat]').count(),18);
+   a.match(await magnified.innerText(),/Keep the final offspring/);
+-  await chart.getByRole('combobox',{name:'Magnify step'}).selectOption('0');
++  await chart.getByRole('button',{name:'Previous step',exact:true}).click();
++  await magnified.getByRole('heading',{name:'Step 30 / 31',exact:true}).waitFor();
++  const firstStep=chart.getByRole('button',{name:'Step 1',exact:true});
++  await firstStep.focus();
+   await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
++  await firstStep.press('ArrowRight');
++  await magnified.getByRole('heading',{name:'Step 2 / 31',exact:true}).waitFor();
++  await assertFits(chart);
+   a.equal(await chart.evaluate(d=>d.getBoundingClientRect().right<=innerWidth),true);
+   if(width>=500)await page.keyboard.press('Escape');
+@@ -82,4 +103,19 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
+   a.equal(await picker.inputValue(),underlying);
+   a.equal(await page.evaluate(()=>sub),'Breeding');
++  if(width===320){
++   await page.evaluate(()=>{
++    const d=V().drafts.breed;Object.assign(d,{species:'Unfezant long-name fixture',nature:'Adamant',family:'same'});for(let i=0;i<6;i++)d['iv'+i]=true;rerender();
++   });
++   await trigger.click();
++   await chart.waitFor();
++   a.equal(await chart.locator('.breed-chart-board button').count(),63);
++   await chart.getByRole('button',{name:'Step 63, final pairing',exact:true}).focus();
++   await magnified.getByRole('heading',{name:'Step 63 / 63',exact:true}).waitFor();
++   await assertFits(chart);
++   await page.setViewportSize({width:740,height:360});
++   await assertFits(chart);
++   await chart.getByRole('button',{name:'Close',exact:true}).click();
++   await page.setViewportSize({width,height:568});
++  }
+   const target=page.getByText('Edit target & costs',{exact:true});
+   await target.click();
+@@ -103,5 +139,7 @@ const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromiu
+    await chart.waitFor();
+    a.equal(await chart.locator('.breed-chart-board button').count(),1);
+-   a.match(await magnified.innerText(),/Planned offspring · Fixture Bulbasaur/);
++   a.match(await magnified.innerText(),/Expected offspring Fixture Bulbasaur/);
++   a.equal(await magnified.locator('[data-breed-image-slot]').count(),3);
++   await assertFits(chart);
+    await chart.getByRole('button',{name:'Close',exact:true}).click();
+    await chart.waitFor({state:'hidden'});
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index b90f1d3..a0a53d8 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -2,5 +2,18 @@
+ const V5BreedingChart=(()=>{
+  const ns='http://www.w3.org/2000/svg';
++ const layers=['#137858','#345a94','#74429a','#855713','#9a3d60','#256775'];
+  let active;
++ // All label text is escaped by the caller. Art slots intentionally load no assets.
++ function preview({parents,offspring,note,status=''}) {
++  const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
++   '<span class="breed-chart-art" data-breed-image-slot aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l4-5 4 4 3-3 5 6H4z"/><circle cx="16.5" cy="7.5" r="2.2"/></svg></span>'+
++   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div></div>'+
++   p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
++  return '<div class="breed-chart-pairs">'+tile(parents[0],'Parent A','data-breed-parent="A"')+
++   tile(parents[1],'Parent B','data-breed-parent="B"')+'</div>'+
++   '<div class="breed-chart-arrow" aria-hidden="true">↓</div>'+
++   tile(offspring,'Expected offspring','data-breed-offspring')+
++   '<p class="breed-chart-note">'+(status?'<b>'+status+'</b> · ':'')+note+'</p>';
++ }
+  function open(trigger,{nodes,current,card}) {
+   if(!nodes.length||nodes.length>255||typeof HTMLDialogElement==='undefined')return;
+@@ -25,11 +38,15 @@ const V5BreedingChart=(()=>{
+   d.setAttribute('aria-labelledby','breed-chart-heading');
+   d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
+-   '<p>Start at the bottom; follow the lines up to the final pairing. Hover, tap, or press and hold a step to magnify it.</p>'+
+-   '<div class="breed-chart-board" aria-label="Breeding step diagram"></div>'+
+-   '<label class="breed-chart-picker">Magnify step <select aria-label="Magnify step" data-v5-native-select></select></label>'+
+-   '<section class="breed-chart-detail" aria-label="Magnified step"></section>';
+-  const close=d.querySelector('header button'),board=d.querySelector('.breed-chart-board'),sel=d.querySelector('select'),detail=d.querySelector('.breed-chart-detail');
+-  const height=(deepest+1)*33+6,position=p=>[(p.x+.5)*1000/slots,p.depth*33+19];
+-  board.style.height=height+'px';
++   '<p>Colors group pairing layers. Tap, hold, or hover a step; the final pair is at the top.</p>'+
++   '<div class="breed-chart-layout"><div class="breed-chart-board" role="group" aria-label="Breeding steps"></div>'+
++   '<section class="breed-chart-detail" aria-label="Magnified step"><div class="breed-chart-stepbar">'+
++   '<h3></h3><div><button type="button" data-breed-chart-shift="-1" aria-label="Previous step">‹</button> '+
++   '<button type="button" data-breed-chart-shift="1" aria-label="Next step">›</button></div></div><div data-breed-chart-preview></div></section></div>';
++  const close=d.querySelector('header button'),board=d.querySelector('.breed-chart-board'),detail=d.querySelector('.breed-chart-detail');
++  const heading=detail.querySelector('h3'),previewSlot=detail.querySelector('[data-breed-chart-preview]'),shifts=[...detail.querySelectorAll('[data-breed-chart-shift]')];
++  const count=deepest+1,height=count*28+4,position=p=>[(p.x+.5)*1000/slots,p.depth*28+16];
++  board.style.setProperty('--breed-chart-height',height+'px');
++  board.style.setProperty('--breed-chart-row',(100/count)+'%');
++  board.style.setProperty('--breed-chart-label',Math.min(100,66/slots)+'cqw');
+   board.style.setProperty('--breed-chart-node-width',Math.min(96,Math.floor(960/slots)/10)+'%');
+   const art=document.createElementNS(ns,'svg');
+@@ -38,5 +55,5 @@ const V5BreedingChart=(()=>{
+    const [x,y]=position(to),[a,b]=position(from);
+    const edge=document.createElementNS(ns,'path');
+-   edge.setAttribute('d','M '+a+' '+(b-10)+' V '+(y+16.5)+' H '+x+' V '+(y+10));art.append(edge);
++   edge.setAttribute('d','M '+a+' '+(b-9)+' V '+(y+14)+' H '+x+' V '+(y+9));art.append(edge);
+   }
+   const buttons=[];
+@@ -44,6 +61,9 @@ const V5BreedingChart=(()=>{
+   function show(i){
+    const node=nodes[i];if(!node||!buttons[i]||shown===i)return;
+-   buttons[shown]?.setAttribute('aria-pressed','false');buttons[i].setAttribute('aria-pressed','true');
+-   shown=i;sel.value=String(i);detail.innerHTML='<h3>Step '+(i+1)+' / '+nodes.length+'</h3>'+card(i);detail.scrollTop=0;
++   if(buttons[shown]){buttons[shown].setAttribute('aria-pressed','false');buttons[shown].tabIndex=-1;}
++   buttons[i].setAttribute('aria-pressed','true');buttons[i].tabIndex=0;
++   shown=i;heading.textContent='Step '+(i+1)+' / '+nodes.length;
++   for(const shift of shifts)shift.setAttribute('aria-disabled',(!buttons[i+Number(shift.dataset.breedChartShift)]).toString());
++   previewSlot.innerHTML=card(i);
+   }
+   function cancelPress(){if(press)clearTimeout(press.timer);press=null}
+@@ -51,5 +71,7 @@ const V5BreedingChart=(()=>{
+    const p=plotted.get(n.id);if(!p)continue;
+    const [x,y]=position(p),btn=document.createElement('button');
+-   btn.type='button';btn.textContent=String(i+1);btn.style.left=x/10+'%';btn.style.top=y+'px';
++   btn.type='button';btn.textContent=String(i+1);btn.style.left=x/10+'%';btn.style.top=(100*y/height)+'%';
++   btn.style.setProperty('--breed-chart-layer',layers[p.depth%layers.length]);
++   btn.dataset.breedChartLayer=p.depth;btn.tabIndex=-1;
+    btn.setAttribute('aria-label','Step '+(i+1)+(used.has(n.id)?'':', final pairing'));
+    btn.setAttribute('aria-pressed','false');
+@@ -64,10 +86,15 @@ const V5BreedingChart=(()=>{
+    },{signal});
+    btn.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
+-   board.append(btn);buttons[i]=btn;sel.add(new Option('Step '+(i+1)+(used.has(n.id)?'':' · Final pairing'),String(i)));
++   board.append(btn);buttons[i]=btn;
+   }
+   d.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancelPress()},{signal});
+   for(const type of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(type,cancelPress,{signal});
+-  sel.addEventListener('change',()=>show(Number(sel.value)),{signal});
++  board.addEventListener('keydown',e=>{
++   const next={ArrowRight:shown+1,ArrowDown:shown+1,ArrowLeft:shown-1,ArrowUp:shown-1,Home:0,End:buttons.length-1}[e.key];
++   if(next===undefined)return;e.preventDefault();buttons[next]?.focus({preventScroll:true});
++  },{signal});
+   detail.addEventListener('click',e=>{
++   const shift=e.target.closest('[data-breed-chart-shift]');
++   if(shift){show(shown+Number(shift.dataset.breedChartShift));return}
+    const jump=e.target.closest('[data-guided-breed-step]');if(!jump)return;
+    const target=buttons[Number(jump.dataset.guidedBreedStep)];
+@@ -80,9 +107,9 @@ const V5BreedingChart=(()=>{
+    if(active===d){active=null;if(trigger.isConnected)trigger.focus({preventScroll:true});}
+   },{once:true});
+-  show(buttons[current]?current:Number(sel.options[0].value));
++  show(buttons[current]?current:buttons.findIndex(Boolean));
+   document.body.append(d);d.showModal();
+   const content=document.getElementById('content');
+   if(content)observer.observe(content,{childList:true,subtree:true});
+  }
+- return {open};
++ return {open,preview};
+ })();
+diff --git a/v5-preview/v5-optimizer-ui.js b/v5-preview/v5-optimizer-ui.js
+index b0b4ef9..14be60e 100644
+--- a/v5-preview/v5-optimizer-ui.js
++++ b/v5-preview/v5-optimizer-ui.js
+@@ -114,5 +114,5 @@ function compactArtwork(node,held,incense=null){
+  return (pokemon||item)?'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px"><div style="max-width:68px;overflow-wrap:anywhere">'+pokemon+'</div>'+(item?'<div style="max-width:100%;overflow-wrap:anywhere">'+item+'</div>':'')+'</div>':'';
+ }
+-function compactPairCard(row,artwork=false,rows=[row]){
++function compactPairCard(row,artwork=false,rows=[row],fit=false){
+  const t=row.node;
+  const gender=p=>p.gender===1?'Female':p.gender===0?'Male':p.gender===null?'Any gender':'Genderless';
+@@ -120,4 +120,17 @@ function compactPairCard(row,artwork=false,rows=[row]){
+  const statCells=p=>breedShort.map((label,i)=>{const v=p.kind==='breed'?(p.guaranteed.includes(i)?31:null):p.ivs?.[i];return '<span data-breed-stat="'+i+'" style="--breed-ink:'+(v==null?neutralBreedColor:breedColors[i])+'"><small>'+label+'</small><b>'+(v==null?'?':esc(v))+'</b></span>'}).join('');
+  const statGrid=p=>'<div class="breed-flow-stats">'+statCells(p)+'</div>';
++ if(fit){
++  const tile=p=>({name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p)});
++  const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+(step-1)+'">'+label+'</button>';
++  const badge=(i,incense)=>'<span class="breed-flow-held" style="--breed-ink:'+heldColor(i)+'">'+esc(i===-3&&incense?incense:nameItem(i)||'Unknown item')+'</span>';
++  const parents=t.parents.map((p,i)=>{
++   const prior=rows.find(r=>r.id===row.id+'.'+i);
++   return {...tile(p),meta:(prior?jump(prior.number,'From #'+prior.number):'<span>'+esc(p.kind==='owned'?'Owned':'Market')+'</span>')+badge(t.items[i],t.incenseItem)};
++  });
++  const next=rows.find(r=>r.id===row.id.replace(/\.[01]$/,'')&&r.id!==row.id);
++  const slot=row.id.endsWith('.1')?1:0;
++  const meta=next?jump(next.number,'To #'+next.number+' · Parent '+(slot?'B':'A'))+badge(next.node.items[slot],next.node.incenseItem):'Keep the final offspring.';
++  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
++ }
+  const parents=t.parents.map((p,i)=>'<section class="breed-flow-node"><h3>Parent '+(i?'B':'A')+' · '+esc(p.kind==='breed'?p.species:p.name)+'</h3>'+
+   '<small>'+genderIcon(p)+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed'))+'</small>'+
+@@ -141,5 +154,5 @@ function compactTreePanel(t,p=null){
+    if(state.current!==owner)return;
+    const nodes=rows.map(({id,node})=>({id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[])}));
+-   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],art.checked,rows)});
++   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true)});
+   });
+   if(el.open)draw();
