@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const C=V5CalendarTimeline,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
-const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Event','Raid','Personal','Daily','Weekly','Monthly','Farming','Breeding','Training'];
+const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Personal','Event','Raid','Farming','Breeding','Training'],repeatUnits={hour:'Hourly',day:'Daily',week:'Weekly',month:'Monthly'};
 const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
 const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
 const shortDate=d=>fmt(d,{month:'short',day:'numeric'}),hour=d=>fmt(d,{hour:'numeric',minute:'2-digit',hour12:true});
@@ -21,12 +21,19 @@ function kind(k){
  return 'personal';
 }
 function events(p){
- const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming().filter(e=>e.kind!=='Manual event').map(e=>{
+ const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false}).map(e=>{
   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
   return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
  });
  for(const e of f.eventsV5||[])try{
-  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:'personal',category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
+  const times=V5Planner.eventSeries(e,p.start,p.end-1);
+  const item={name:e.name,kind:'personal',category:e.category||'Manual event',manual:e.id,repeats:(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1)};
+  // Compact the hourly series in week/month views; list all exact times in the popup.
+  if(e.repeatUnit==='hour'&&p.mode!=='day'){
+   const byDay=new Map();
+   for(const at of times){const key=C.civil(new Date(at));if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(at);}
+   for(const slots of byDay.values())out.push({...item,at:slots[0],slots:slots.length>1?slots:null});
+  }else for(const at of times)out.push({...item,at});
  }catch{}
  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
  for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
@@ -63,7 +70,7 @@ function lanes(p,rows){
   const layout=C.place(p,list,p.mode==='week'?154:105,p.mode==='week'?0:4);
   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
    const {x,width,row,anchor,span}=e.position;
-   const badge=e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+   const badge=e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
    return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
     '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
@@ -82,7 +89,7 @@ function render(){
   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
-  nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</div></div>'+
+  '<span class="calendar-date-actions">'+nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</span></div></div>'+
   '<small class="calendar-tip">Local time · '+(week?'tap a date for its day view':'swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view'))+'.</small>'+
   '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
    '<div class="calendar-ticks">'+ticks+'</div>'+
@@ -126,9 +133,10 @@ function detail(trigger,e){
  const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
+ const times=e.slots?'<p>'+e.slots.length+' occurrences that day: '+e.slots.map(at=>esc(hour(at))).join(', ')+'</p>':'';
  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
  const remove=e.manual?nav(e.repeats?'Remove saved series':'Remove saved event','data-cal-remove',e.manual):'';
- const win=dialog(trigger,eventName(e),head+summary+links+remove);
+ const win=dialog(trigger,eventName(e),head+summary+times+links+remove);
  win.addEventListener('click',x=>{if(x.target.closest('[data-vact="go"]'))win.close()});
 }
 function archive(trigger){
@@ -138,22 +146,39 @@ function archive(trigger){
 function add(trigger){
  const u=prefs(),stamp=u.day===nowDay()?dt(Date.now()):u.day+'T12:00',owner=V();
  const d=dialog(trigger,'Add event','<form data-cal-add><label>Title<input name="name" required maxlength="100"></label>'+
-  '<div class="calendar-form-grid"><label>Local start<input name="start" type="datetime-local" value="'+esc(stamp)+'" required></label>'+
-  '<label>Category<select name="category" data-v5-native-select>'+categories.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label></div>'+
-  '<details><summary>Repeat</summary><div class="calendar-form-grid"><label>Every N days<input name="interval" type="number" value="0" min="0" max="365" required></label>'+
-  '<label>Occurrences<input name="count" type="number" value="1" min="1" max="366" required></label></div><small>Repeats use 24-hour intervals.</small></details><p role="alert" hidden></p><button type="submit" class="primary">Add event</button></form>');
- d.querySelector('form').addEventListener('submit',e=>{
+  '<label class="calendar-start">Local start<input name="start" type="datetime-local" value="'+esc(stamp)+'" required></label>'+
+  '<details class="calendar-category"><summary aria-label="Event category">Category: <strong>Personal</strong></summary>'+
+  '<fieldset><legend class="calendar-sr-only">Event category</legend>'+categories.map((k,i)=>'<label><input type="radio" name="category" value="'+esc(k)+'"'+(!i?' checked':'')+'><span>'+esc(k)+'</span></label>').join('')+'</fieldset></details>'+
+  '<div class="calendar-repeat-grid"><label>Repeat<select name="repeatUnit" data-v5-native-select><option value="">Does not repeat</option>'+
+  Object.entries(repeatUnits).map(([unit,label])=>'<option value="'+unit+'">'+label+'</option>').join('')+'</select></label>'+
+  '<label data-cal-repeat-every hidden><span>Every (hours)</span><input name="repeatEvery" type="number" inputmode="numeric" value="1" min="1" max="365" required disabled></label></div>'+
+  '<label class="calendar-end-repeat" data-cal-end hidden><input name="limit" type="checkbox" disabled>Stop after a set number</label>'+
+  '<label data-cal-count hidden>Total times, including the first<input type="number" inputmode="numeric" name="count" value="4" min="1" max="366" required disabled><small>Example: repeat weekly 4 times, then stop.</small></label>'+
+  '<p role="alert" hidden></p><button type="submit" class="primary">Add event</button></form>');
+ const form=d.querySelector('form'),unit=form.elements.repeatUnit,every=form.querySelector('[data-cal-repeat-every]'),end=form.querySelector('[data-cal-end]'),count=form.querySelector('[data-cal-count]');
+ const updateRepeat=()=>{
+  const on=!!unit.value,limited=on&&form.elements.limit.checked;
+  every.hidden=end.hidden=!on;count.hidden=!limited;
+  form.elements.repeatEvery.disabled=form.elements.limit.disabled=!on;form.elements.count.disabled=!limited;
+  every.querySelector('span').textContent='Every ('+unit.value+'s)';
+ };
+ form.addEventListener('change',e=>{
+  if(e.target===unit||e.target===form.elements.limit)updateRepeat();
+  if(e.target.name==='category'){const category=form.querySelector('.calendar-category');category.querySelector('strong').textContent=e.target.value;category.open=false;category.querySelector('summary').focus({preventScroll:true});}
+ });
+ form.addEventListener('submit',e=>{
   e.preventDefault();
   if(V()!==owner)return;
-  const data=formData(e.target);
+  const data=formData(form);
   try{
-   const name=cut(data.name,100).trim(),start=+new Date(data.start),intervalDays=Number(data.interval),count=Number(data.count);
+   const name=cut(data.name,100).trim(),start=+new Date(data.start),repeatUnit=data.repeatUnit;
    if(!name||!categories.includes(data.category))throw Error('Enter an event title and category.');
    const rows=owner.eventsV5??=[];if(rows.length>=500)throw Error('Maximum 500 saved calendar events.');
-   V5Planner.eventSeries({start,intervalDays,count},0,Number.MAX_SAFE_INTEGER);
-   rows.push({id:uid(),name,start,intervalDays,count,category:data.category});
+   const repeat=repeatUnit?{repeatUnit,repeatEvery:Number(data.repeatEvery),...(data.limit?{count:Number(data.count)}:{})}:{intervalDays:0,count:1};
+   V5Planner.eventSeries({start,...repeat},start,start);
+   rows.push({id:uid(),name,start,category:data.category,...repeat});
    const day=C.civil(new Date(start));d.close();selectDate(day);
-  }catch(err){const alert=e.target.querySelector('[role="alert"]');alert.hidden=false;alert.textContent=err.message;}
+  }catch(err){const alert=form.querySelector('[role="alert"]');alert.hidden=false;alert.textContent=err.message;}
  });
 }
 function selectDate(day,mode){
@@ -207,7 +232,22 @@ const style=document.createElement('style');style.textContent=`
 .calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="sighting"]{--block:#994264}
 .calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
 .calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
-.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-form-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:6px}.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
+@media(max-width:390px){.calendar-navigation{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;grid-template-areas:"prev title next" "actions actions actions"}.calendar-navigation>[data-cal-shift="-1"]{grid-area:prev}.calendar-navigation>strong{grid-area:title;text-align:center}.calendar-navigation>[data-cal-shift="1"]{grid-area:next}.calendar-date-actions{grid-area:actions}}
+.calendar-date-actions{display:flex;gap:4px;align-items:center}
+.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-timeline-dialog [hidden]{display:none!important}
+.calendar-timeline-dialog input,.calendar-timeline-dialog select{box-sizing:border-box;max-width:100%;margin:0}
+.calendar-start input{display:block;min-height:42px}.calendar-start input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.calendar-category{margin:0;padding:0;border:0;background:transparent}
+.calendar-category summary{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input);cursor:pointer;font-size:.86rem}
+.calendar-category fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-inline-size:0;margin:5px 0 0;padding:0;border:0}
+.calendar-category fieldset label{position:relative}.calendar-category input[type=radio]{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.calendar-category fieldset span{padding:7px 2px;text-align:center;border:1px solid var(--border);border-radius:6px;overflow-wrap:anywhere}
+.calendar-category input:checked+span{color:var(--accent);border-color:var(--accent)}.calendar-category input:focus-visible+span{outline:2px solid var(--text)}
+.calendar-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.calendar-repeat-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:6px}
+.calendar-repeat-grid>label:only-child,.calendar-repeat-grid:has([data-cal-repeat-every][hidden])>label:first-child{grid-column:1/-1}
+.calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
+.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
 `;document.head.append(style);
 renderers.Calendar=render;
 })();
