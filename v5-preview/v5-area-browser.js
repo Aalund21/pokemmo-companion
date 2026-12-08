@@ -186,7 +186,7 @@ function areaRecords(r,kind,u){
   return '<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
    '<details data-ab-arrivals><summary>Recorded entrances ('+incoming.length+')</summary>'+(incoming.map(e=>entry(e,true)).join('')||'<p>No incoming connections recorded.</p>')+'</details>'+
    ((r.navigationNotes||[]).length?'<details><summary>Area navigation notes</summary>'+r.navigationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':'')+
-   '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed. Field access uses the departure region, not another region’s badges.</small><p>'+cmd('connection-plan','Review all approach routes and regional access')+'</p>';
+   '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed. Field access uses the departure region, not another region’s badges.</small><p>'+cmd('connection-plan','Review all approach routes and regional access')+'</p><p>'+cmd('fly-plan','Compare Fly and ground routes')+'</p>';
  }
  const trainers=r.trainers||[],floors=[...new Set(trainers.map(t=>t.floor).filter(Boolean))].sort(natural.compare);
  if(!trainers.length)return '<p>No trainers listed for this area.</p>';
@@ -395,6 +395,11 @@ document.addEventListener('click',e=>{
   save();go('Adventure','Map atlas');return;
  }
  if(k==='playthrough'){const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run)return;d.area=r.id;save();go('Adventure','Playthrough');return;}
+ if(k==='fly-plan'){const r=byId.get(u.id);if(!r||!V5WikiNavigation.destination(rs,r.id))return;
+  const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
+  Object.assign(atlas,{areaDestination:{id:r.id,returnMode:'compact',flyCompare:true},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+  V().ui.atlasCheckpointV5='';save();go('Adventure','Map atlas');return;
+ }
  if(k==='connection-plan'){const r=byId.get(u.id);if(!r)return;const old=V().drafts.pathGraphV5||{};V().drafts.pathGraphV5={...old,manual:Array.isArray(old.manual)?old.manual:[],includeManual:old.includeManual!==false,from:'',to:V5PathGraph.key(r.region,r.name),unlocked:[],zones:old.zones||[],wikiDestination:{id:r.id,kind:'workspace'}};save();go('Adventure','Map connections');return;}
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
