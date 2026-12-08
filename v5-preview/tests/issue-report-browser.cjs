@@ -1,6 +1,11 @@
-/* Run locally with Playwright Chromium and ffmpeg; creates fictional media only. */
+/* Run with Playwright Chromium; synthetic media only, no external media tool required. */
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {execFileSync}=require('node:child_process');
+// Original synthetic solid-blue 64x64 VP8 WebM, 1s, 2fps, 531 bytes.
+// Generated with ffmpeg -f lavfi -i color=c=blue:s=64x64:d=1:r=2 -an
+// -c:v libvpx -pix_fmt yuv420p -map_metadata -1 -fflags +bitexact
+// -flags:v +bitexact. ffprobe verified 1s duration, VP8 and dimensions.
+// Embedding avoids package downloads; the actual browser still decodes the video.
+const syntheticClip=Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAHjEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHGTbuMU6uEElTDZ1OsggETTbuMU6uEHFO7a1OsggHN7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBNgIRMYXZmV0GETGF2ZkSJiECPQAAAAAAAFlSua8iuAQAAAAAAAD/XgQFzxYgAAAAAAAAAAZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhB3NZQDgkLCBQLqBQJqBAlWwhFW5gQESVMNn0HNzzWPAi2PFiAAAAAAAAAABZ8iYRaOHRU5DT0RFUkSHi0xhdmMgbGlidnB4Z8ihRaOIRFVSQVRJT05Eh5MwMDowMDowMS4wMDAwMDAwMDAAH0O2deDngQCjw4EAAICQAwCdASpAAEAAAEcIhYWIhYSIAgICdaoD+AIG6EFcMdITAFVYAP7/TRL//FhX8WFfxYV/8WFf/PzO7cX85gCjloEB9ADRAQAFEKwAGAAYWC/0AAiOgAAcU7trkbuPs4EAt4r3gQHxggFo8IED','base64');
 const {chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
 
 function readStoredZip(buf){
@@ -67,7 +72,8 @@ async function workflow(page,origin,clip){
  const server=createServer(),tmp=await fs.mkdtemp(path.join(os.tmpdir(),'v5-report-fixture-')),clip=path.join(tmp,'fixture-video.webm');
  let browser;
  try{
-  execFileSync('ffmpeg',['-y','-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x64:d=1','-an','-c:v','libvpx','-pix_fmt','yuv420p',clip]);
+  assert.equal(syntheticClip.length,531);
+  await fs.writeFile(clip,syntheticClip);
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   browser=await chromium.launch();
   for(const [width,height] of [[390,844],[1280,900]]){
