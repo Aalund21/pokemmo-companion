@@ -724,5 +724,32 @@
     "trainers": "Source-listed battles; species unresolved where not visible; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:petalburg-city:wally-family",
+      "name": "Wally's family",
+      "location": "Wally's family after Norman's defeat",
+      "kind": "Gift / reward reference",
+      "role": "HM - Surf: Wally's family after Norman's defeat",
+      "itemIds": [
+        "wally-surf"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_City&oldid=66626",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:petalburg-city:gym-reward-norman-facade",
+      "name": "Leader Norman",
+      "location": "Gym (exact tile unverified)",
+      "kind": "Gym reward reference",
+      "role": "TM - Facade: Defeat Norman",
+      "itemIds": [
+        "norman-facade"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Petalburg_City&oldid=66626",
+      "verification": "Existing source-listed story gym reward; roster, payout, rematch eligibility and exact interaction not independently verified.",
+      "battleStage": "story"
+    }
+  ]
 }

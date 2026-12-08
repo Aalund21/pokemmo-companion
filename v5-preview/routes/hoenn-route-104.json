@@ -484,5 +484,55 @@
       "note": "North and south land sections are separated by the woods.",
       "requirementMode": "unresolved"
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-104:chesto-woman",
+      "name": "Woman east of Ivan",
+      "location": "Woman east of Ivan",
+      "kind": "Gift / reward reference",
+      "role": "Chesto Berry: Woman east of Ivan",
+      "itemIds": [
+        "north-chesto"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:route-104:bullet-seed-boy",
+      "name": "Boy south of flower shop",
+      "location": "Boy south of flower shop",
+      "kind": "Gift / reward reference",
+      "role": "TM - Bullet Seed: Boy south of flower shop",
+      "itemIds": [
+        "bullet-seed"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:route-104:flower-shop-girl",
+      "name": "Northernmost flower shop girl",
+      "location": "Northernmost girl inside flower shop",
+      "kind": "Gift / reward reference",
+      "role": "Wailmer Pail: Northernmost girl inside flower shop",
+      "itemIds": [
+        "wailmer-pail"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:route-104:white-herb-girl",
+      "name": "Girl outside flower shop",
+      "location": "Girl outside shop; speak to woman inside and earn Dynamo Badge",
+      "kind": "Gift / reward reference",
+      "role": "White Herb: Girl outside shop; speak to woman inside and earn Dynamo Badge",
+      "itemIds": [
+        "white-herb"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
   ]
 }

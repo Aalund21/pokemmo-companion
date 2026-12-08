@@ -101,5 +101,19 @@
     "trainers": "Source-listed battles; species unresolved where not visible",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-202:catching-guide",
+      "name": "Lucas or Dawn",
+      "location": "After Lucas or Dawn's catching demonstration",
+      "kind": "Gift / reward reference",
+      "role": "Poké Ball: After Lucas or Dawn's catching demonstration",
+      "itemIds": [
+        "tutorial-pokeballs"
+      ],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Sinnoh_Route_202&oldid=66639",
+      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    }
+  ]
 }
