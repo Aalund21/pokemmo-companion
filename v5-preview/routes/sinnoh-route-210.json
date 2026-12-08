@@ -258,7 +258,8 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "South"
+      "floor": "South",
+      "note": "Community post-story rerun guide reports 7,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-210:twins-teri-tia",
@@ -420,7 +421,8 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "floor": "Fog",
+      "note": "Community post-story rerun guide reports 4,800 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-210:double-team-zac-jen",
@@ -439,7 +441,8 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "floor": "Fog",
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-210:ace-trainer-ernest",
@@ -462,7 +465,8 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "floor": "Fog",
+      "note": "Community post-story rerun guide reports 4,896 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-210:ninja-boy-davido",
@@ -553,7 +557,8 @@
       "rematchListed": true,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Fog"
+      "floor": "Fog",
+      "note": "Community post-story rerun guide reports 6,240 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-210:dragon-tamer-patrick",
