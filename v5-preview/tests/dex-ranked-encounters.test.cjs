@@ -1391,3 +1391,24 @@ test('Consolidated ten-area Unova batch preserves numeric method, season and tim
  a.ok(has(536,'Icirrus City','Tall Grass','Spring',32,34,['25%','25%','40%']));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:592,locations:imported}),imported);
 });
+
+test('Celestial Tower keeps all numeric pools separate by encounter floor and season',()=>{
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&r.location_name==='Celestial Tower')rows.push([id,r]);
+ a.equal(rows.length,49);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,49);
+ for(const [floor,count] of [['2F',2],['3F',14],['4F',15],['Roof',18]]){
+  const group=rows.filter(([,r])=>r.condition_subarea===floor);a.equal(group.length,count);
+  for(const h of [false,true]){
+   const pool=group.filter(([,r])=>r.is_horde_5x===h);
+   a.ok(pool.every(([,r])=>!r.is_horde_3x&&r.min_level===(h?27:29)&&r.max_level===(h?28:31)&&D.publicEncounterSources(r).length===2));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=pool.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,h?5:95,floor+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===607&&r.condition_subarea==='2F'&&r.rarity_day==='95%'&&!r.is_horde_5x));
+ a.ok(rows.some(([id,r])=>id===200&&r.condition_subarea==='Roof'&&r.rarity_day===null&&r.rarity_night==='15%'&&!r.is_horde_5x));
+ a.ok(!rows.some(([id])=>[198,2000,358,425,426,430].includes(id)));
+});
