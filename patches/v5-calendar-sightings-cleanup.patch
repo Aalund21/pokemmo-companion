@@ -1,0 +1,648 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 32d466b..5e0a1fd 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -329,3 +329,3 @@ jobs:
+           failed=0
+-          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
++          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dashboard-sighting-entry-browser.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+             echo "::group::$file"
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index a091a5b..a346ad9 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -117,8 +117,2 @@ img,svg,canvas{max-inline-size:100%}
+ 
+-.dashboard-roamer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px;margin:7px 0}
+-.dashboard-roamer{display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;align-items:center;min-width:0;padding:6px;border:1px solid var(--border);border-radius:9px}
+-.dashboard-roamer b,.dashboard-roamer small{display:block;overflow-wrap:anywhere}.dashboard-roamer small{color:var(--muted)}
+-.dashboard-roamer-icon{display:grid;place-items:center;width:38px;height:38px;overflow:hidden}.dashboard-roamer-icon .tracker-dex-icon,.dashboard-roamer-icon img,.dashboard-roamer-icon canvas{width:36px;height:36px;object-fit:contain}
+-[data-dashboard-roamers] .dashboard-roamer-context{margin:4px 0}.dashboard-roamer-footer{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}.dashboard-roamer-footer button{min-height:36px}
+-main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
+ .breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:calc(100dvh - 12px);overflow:clip;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px}
+@@ -366,3 +360,3 @@ const L=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${
+ let currentModule='Dashboard', sub='Overview';
+-const moduleTabs={Dashboard:['Overview'],Adventure:['Guide','Regions','Pokédex','Collections'],Workshop:['Farming','Breeding','Pokémon','Teams'],World:['Sightings','Reference','Market'],Settings:['Backup','Preferences','Sources']};
++const moduleTabs={Dashboard:['Overview'],Adventure:['Guide','Regions','Pokédex','Collections'],Workshop:['Farming','Breeding','Pokémon','Teams'],World:['Sightings','Reference','Market'],Settings:['Backup','Preferences','Sources','Personal tasks']};
+ const originalRender=render; let lastContext=null, restoring=false;
+@@ -371,2 +365,3 @@ function remember(){if(!state?.profiles?.[state.current])return;let u=V().ui;Obj
+ function taskDestination(m,s){
++ if(m==='Dashboard'&&s==='To-do')return ['Settings','Personal tasks'];
+  if(m==='Adventure'&&['Linked reference','Official Dex','Advanced Dex','Encounters'].includes(s))return ['Settings',s];
+@@ -377,5 +372,5 @@ function prepareRaidTimers(u){
+  u['detail:overview-timers']=true;(u.timerGroupsOpen??={}).raids=true;
+- u.timerFilter='To do';u.timerRegion='';u.timerSearch='';
++ u.timerFilter='All';u.timerRegion='';u.timerSearch='';
+ }
+-function restoreProfile(){let u=V().ui;tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','To-do','Calendar','Raids'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;if(sub==='Raids')prepareRaidTimers(u);sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
++function restoreProfile(){let u=V().ui;if(u.timerFilter==='To do')u.timerFilter='All';tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','Calendar','Raids'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;if(sub==='Raids')prepareRaidTimers(u);sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
+ function positionKey(){return tab+'|'+(tab==='Guide'?guideRegion+'|'+guideSection:tab==='Regions'?region:sub)}
+@@ -384,3 +379,3 @@ let scrollTimer;window.addEventListener('scroll',()=>{if(restoring)return;clearT
+ function restoreScroll(){let y=V().ui.scrolls?.[positionKey()]||0;restoring=true;requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>{restoring=false})})}
+-function go(m,s){keepScroll();[m,s]=taskDestination(m,s);const moved=m==='Dashboard'&&['Timers','To-do','Calendar','Raids'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;if(s==='Raids')prepareRaidTimers(V().ui);s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Raids'?document.querySelector('[data-activity-group="raids"]>summary'):moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector(moved==='Calendar'?'#v5OverviewCalendar h2':'#overview-tasks h2');const focus=()=>{if(el?.isConnected){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}};if(moved==='Raids')requestAnimationFrame(()=>requestAnimationFrame(focus));else focus()}}
++function go(m,s){keepScroll();[m,s]=taskDestination(m,s);const moved=m==='Dashboard'&&['Timers','Calendar','Raids'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;if(s==='Raids')prepareRaidTimers(V().ui);s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Raids'?document.querySelector('[data-activity-group="raids"]>summary'):moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector('#v5OverviewCalendar h2');const focus=()=>{if(el?.isConnected){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}};if(moved==='Raids')requestAnimationFrame(()=>requestAnimationFrame(focus));else focus()}}
+ function goGuide(r){remember();guideRegion=r;let u=V().ui.guidePositions?.[r]||{};guideSection=u.guideSection||0;guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';currentModule='Adventure';sub='Guide';tab='Guide';render();restoreScroll()}
+@@ -416,11 +411,3 @@ function upcoming(){
+ }
+-function dashboard(){return todos()+timers()}
+-// Temporary event windows must not be confused with personal completion clocks.
+-function worldActivityRows(query=''){
+- const now=Date.now(),d=V().drafts.eventHubV5||{},rows=Array.isArray(d.reports)?d.reports:[];
+- return ['Alpha','Swarm','Phenomenon'].filter(kind=>[kind,kind==='Phenomenon'?'Phenomena':kind==='Swarm'?'Swarms':'Alphas'].some(n=>n.toLowerCase().includes(query))).map(kind=>{
+-  const current=rows.filter(r=>r.kind===kind&&!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now).sort((a,b)=>a.expiresAt-b.expiresAt),latest=rows.filter(r=>r.kind===kind&&r.observedAt<=now).sort((a,b)=>b.observedAt-a.observedAt)[0];
+-  return '<div class="vrow" data-world-activity="'+kind+'"><div><b>'+esc(kind==='Phenomenon'?'Phenomena':kind==='Swarm'?'Swarms':'Alphas')+'</b><small>'+ (current.length?current.length+' local reported window(s), not live verified':latest?'Last observation: '+esc(latest.label+' · '+latest.region+' · '+latest.area)+' · '+esc(typeof V5Events==='undefined'?'Local observation':V5Events.status(latest,now)):'No current sighting confirmed')+'</small>'+current.slice(0,3).map(r=>'<small>'+esc(r.label+' · '+r.region+' · '+r.area)+' · '+clockMarkup(r.expiresAt)+'</small>').join('')+'</div>'+btn('go','Sightings','World|Sightings')+'</div>';
+- }).join('');
+-}
++function dashboard(){return timers()}
+ const timerGroups=[['gyms','Gym rematches','◆'],['elite','Elite Four','♜'],['trainers','Other battles','⚔'],['raids','Raids','✦'],['other','Farming & custom','◈']];
+@@ -470,3 +457,3 @@ function timerCard(row){
+ const fullTimerGroups=new Set(['elite','raids']);
+-function dashboardTimerFilter(u){return ['All','Running'].includes(u.timerFilter)?u.timerFilter:'To do'}
++function dashboardTimerFilter(u){return u.timerFilter==='Running'?'Running':'All'}
+ function timerLane(rows,key,lane,u){
+@@ -488,3 +475,3 @@ function activityGroups(rows,query){
+   const open=!!query||filter==='Running'||(u.timerGroupsOpen?.[key]??(['gyms','elite','raids'].includes(key)));
+-  const unfold=fullTimerGroups.has(key)||filter==='All'||!!query||u.timerCoolingOpen?.[key]===true;
++  const unfold=fullTimerGroups.has(key)||!!query||u.timerCoolingOpen?.[key]===true;
+   const raidNote=key==='raids'?'<p class="timer-group-note">Live raid rotation is not connected. Personal reward and recapture clocks are separate.</p><div class="timer-group-links">'+btn('go','Record raid outcome','Settings|Reviewed events')+btn('go','Raid guide in Wiki','Adventure|Raid reference')+'</div>':'';
+@@ -512,3 +499,3 @@ function timers(){
+  const eligibility='<p><b>'+V().wins+' eligible wins logged</b> '+btn('win','+ Eligible trainer win','','quiet')+'</p><p class="muted tiny">Only count distinct other eligible trainers after a rematch. The app cannot verify victories or access.</p>'+L(V4_LINKS.rematch,'Official rematch rules');
+- return details('Timers · '+all.filter(r=>r.running).length+' running','<div class="timer-controls"><div class="timer-status-filters" role="group" aria-label="Timer status">'+['To do','All','Running'].map(x=>'<button type="button" data-timer-filter="'+x+'" aria-pressed="'+(filter===x)+'" class="'+(filter===x?'active':'')+'">'+x+'</button>').join('')+
++ return details('Timers · '+all.filter(r=>r.running).length+' running','<div class="timer-controls"><div class="timer-status-filters" role="group" aria-label="Timer status">'+['All','Running'].map(x=>'<button type="button" data-timer-filter="'+x+'" aria-pressed="'+(filter===x)+'" class="'+(filter===x?'active':'')+'">'+x+'</button>').join('')+
+   '</div><select data-timer-region aria-label="Timer region"><option value="">All regions</option>'+regions.map(r=>'<option '+(u.timerRegion===r?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
+@@ -517,3 +504,3 @@ function timers(){
+   '<p class="timer-grid-note">Cooldowns are estimates. Tap a card for actions.</p>'+
+-  details('Timer options',eligibility+btn('go','Open rematch routes','Dashboard|Routes')+details('Your recorded sightings',worldActivityRows(),'overview-local-sightings'),'overview-timer-options')+
++  details('Timer options',eligibility+btn('go','Open rematch routes','Dashboard|Routes'),'overview-timer-options')+
+   (row?timerDialog(row):''),'overview-timers');
+@@ -560,3 +547,3 @@ document.addEventListener('toggle',e=>{
+  if(z.dataset.timerCooling){
+-  if(dashboardTimerFilter(u)!=='To do'||fullTimerGroups.has(z.dataset.timerCooling))return;
++  if(fullTimerGroups.has(z.dataset.timerCooling))return;
+   (u.timerCoolingOpen??={})[z.dataset.timerCooling]=z.open;
+@@ -577,3 +564,3 @@ function todos(){
+  const add=details('Add a task',form('task',grid(field('name','Task','','text','required')+select('cat','Category',['Personal','Story','Farming','Breeding','Training','Raid','Daily','Weekly','Monthly','Event','Money'],'Personal')+field('at','Due date (optional)','','datetime-local')),'Add task'),'overview-add-task');
+- return '<section class="card" id="overview-tasks" aria-labelledby="overview-tasks-title"><h2 tabindex="-1" id="overview-tasks-title" style="scroll-margin-top:5rem">To-do · '+count+' open</h2>'+filters+list+add+'</section>';
++ return '<section class="card" id="personal-tasks" aria-labelledby="personal-tasks-title"><h2 id="personal-tasks-title">Personal tasks · '+count+' open</h2>'+filters+list+add+'</section>';
+ }
+@@ -768,3 +755,3 @@ function preferences(){let u=V().ui;return section('Preferences','Each trainer k
+ function sources(){return section('Sources & limitations','Unofficial personal companion · no game-client integration.')+card('References',Object.entries(V4_LINKS).map(([k,u])=>`<p>${L(u,k)}</p>`).join('')+`<p>${L('https://tenno.tools/','Tenno Tools inspiration')} · ${L('https://docs.tenno.tools/api/','Worldstate API concept')}</p>`)+card('What is local?',`<p>Characters, progress, logs and settings remain in browser storage. Private walkthrough is not published. Reset rules and reference tables are snapshots, not guaranteed current. Optional Alpha report feed, encrypted backup and push service are opt-in. The service must be deployed separately. No automatic game synchronization. Optional PokeAPI data is mainline-only.</p>`)}
+-const renderers={Overview:dashboard,Calendar:calendar,Farming:farming,Breeding:breeding,'Pokémon':pokemon,Teams:team,Sightings:sightings,Reference:reference,Market:market,Collections:collections,Preferences:preferences,Sources:sources};
++const renderers={Overview:dashboard,'Personal tasks':todos,Calendar:calendar,Farming:farming,Breeding:breeding,'Pokémon':pokemon,Teams:team,Sightings:sightings,Reference:reference,Market:market,Collections:collections,Preferences:preferences,Sources:sources};
+ // Keep frequently used tools visible; preserve every registered page in More tools.
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index d1a1459..4c6948e 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -36,3 +36,4 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+     {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
+-    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',observedAt:now-600000,expiresAt:now-1000}]}});
++    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',area:'Route 2',region:'Unova',observedAt:now-700000,expiresAt:now-1000},
++    {id:'123456789012345682',kind:'rotation',sections:[{name:'Trophy Garden',value:'Happiny'},{name:'Legendary Roamers',value:'Not a timeline entry'}],observedAt:now-300000,expiresAt:null}]}});
+    return u.startsWith(origin+'/')?r.continue():r.abort();
+@@ -45,2 +46,4 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',channel:3,observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
++   V().drafts.eventHubV5.reports.push({id:'unknown-end',kind:'Alpha',label:'Local Alpha without end',region:'Kanto',area:'Route 2',observedAt:Date.now()-120000,expiresAt:null});
++   V().drafts.rotationsObservedV5={rows:[{site:'johto-safari',area:'Savannah',label:'Local Safari fixture',slot:'unknown',at:Date.now()-180000,resetAt:null}],calc:{}};
+    V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
+@@ -80,6 +83,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    [/Fixture Dust Cloud/,/Route 4/],
+-   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel 3/]
++   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel\s+3/]
+   ]){
+    const trigger=cal.getByRole('button',{name:event});
+-   await trigger.click();
++   if(width<500)await trigger.tap();else await trigger.click();
++   if(event.source==='Fixture Alpha')await dialog.getByText('Report details',{exact:true}).click();
+    a.match(await dialog.innerText(),detail);
+@@ -87,2 +91,3 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    a.equal(await dialog.getByRole('button',{name:'Open Sightings'}).count(),0);
++   a.equal(await dialog.locator('.cal-sighting-detail').count(),1);
+    a.equal(await page.evaluate(()=>sub),'Overview');
+@@ -95,2 +100,13 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   }
++  for(const [event,detail] of [
++   [/Local Alpha without end/,/Route 2[\s\S]*No end time reported/],
++   [/Local Safari fixture/,/Safari Zone · Savannah[\s\S]*No end time reported/],
++   [/Reported rotations/,/current status unverified[\s\S]*Trophy Garden[\s\S]*Happiny/]
++  ]){
++   const trigger=cal.getByRole('button',{name:event});
++   a.equal(await trigger.locator('.calendar-point').count(),1,'unknown end draws an observation point, not a duration');
++   if(width<500)await trigger.tap();else await trigger.click();
++   a.match(await dialog.innerText(),detail);a.doesNotMatch(await dialog.innerText(),/Not a timeline entry/);
++   await tapBackdrop(page,dialog,width);
++  }
+   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
+@@ -199,3 +215,3 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.equal(await page.evaluate(()=>V().eventsV5.length),0);
+-  a.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.length),1,'Calendar controls do not delete reports');
++  a.deepEqual(await page.evaluate(()=>V().drafts.eventHubV5.reports.map(x=>x.id)),['local','unknown-end'],'Calendar controls do not delete reports');
+   await tapBackdrop(page,dialog,width);
+@@ -229,2 +245,6 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
++  const monthlySighting=cal.getByRole('button',{name:/Local Alpha without end/});
++  if(width<500)await monthlySighting.tap();else await monthlySighting.click();
++  a.match(await dialog.innerText(),/Private observation[\s\S]*No end time reported/);
++  await tapBackdrop(page,dialog,width);
+   await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index adf9aa3..deeeb9b 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -21,3 +21,3 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   await page.waitForFunction(()=>v5ReadState.status==='ready');
+-  const content=page.locator('#content'),roam=content.locator('[data-dashboard-roamers]');
++  const content=page.locator('#content'),roam=page.locator('.calendar-title-row [data-dashboard-roamers]');
+   const calendar=page.getByRole('region',{name:'Calendar',exact:true}),title=page.getByRole('heading',{name:'MMO Companion',exact:true});
+@@ -32,11 +32,23 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await roam.getAttribute('data-dashboard-roamers'),'2026-12');
+-  assert.deepEqual(await roam.locator('[data-roamer-region] b').allTextContents(),['Articuno · Kanto','Raikou · Johto']);
+-  assert.deepEqual(await roam.locator('time').evaluateAll(xs=>xs.map(x=>x.dateTime)),['2026-12-31','2026-12-31']);
++  assert.equal(await content.locator('[data-dashboard-roamers]').count(),0,'No separate card below Calendar');
++  assert.deepEqual(await roam.locator('[data-roamer-region] b').allTextContents(),['Articuno','Raikou']);
++  const bounds=await roam.boundingBox(),heading=await calendar.getByRole('heading',{name:'Calendar',exact:true}).boundingBox();
++  assert.ok(bounds.x>heading.x&&Math.abs(bounds.y-heading.y)<2&&bounds.x+bounds.width<=width&&bounds.height<=55,'Roamers sit in the compact top-right header');
++  assert.equal(await calendar.locator('[data-cal-event]').filter({hasText:/Articuno|Raikou/}).count(),0,'Roamers are not timeline events');
++  await roam.click();
++  const rotation=page.getByRole('dialog',{name:'Roaming legendaries'});
++  assert.match(await rotation.innerText(),/exact game time unverified/i);
++  assert.match(await rotation.innerText(),/one of the three Kanto birds/i);
++  assert.equal(await rotation.locator('time').getAttribute('datetime'),'2026-12-31');
++  await rotation.getByRole('button',{name:'Close',exact:true}).click();
++  assert.equal(await roam.evaluate(x=>document.activeElement===x),true);
++  await calendar.getByRole('button',{name:'Next period'}).click();
++  assert.equal(await roam.getAttribute('data-dashboard-roamers'),'2026-12','Changing the planner date does not change the current guide');
++  await calendar.getByRole('button',{name:'Today',exact:true}).click();
+   for(const id of [144,243])await roam.locator('img[src$="/'+id+'.png"]').waitFor();
+-  assert.deepEqual(await roam.locator('[data-roamer-rollover]').allTextContents(),['0d 07h 00m 00s','0d 07h 00m 00s']);
++  assert.deepEqual(await roam.locator('[data-roamer-rollover]').allTextContents(),['0d 07h 00m 00s']);
+   assert.doesNotMatch(await content.innerText(),/Set up your local reference library|Gameplay reference — resume reviewed context|v5 development preview|Continue adventure/);
+-  assert.match(await roam.innerText(),/exact game time unverified/i);
+-  const nav=page.locator('#vsub'),tasks=content.getByRole('region',{name:/To-do/}),timers=content.locator('[data-vdetails="overview-timers"]');
++  const nav=page.locator('#vsub'),timers=content.locator('[data-vdetails="overview-timers"]');
+   assert.equal(await nav.locator('[data-value="Dashboard|To-do"],[data-value="Dashboard|Timers"]').count(),0);
+-  assert.equal(await content.locator('#overview-tasks').count(),1);
++  assert.equal(await content.locator('#overview-tasks,#personal-tasks').count(),0);
+   assert.equal(await timers.count(),1);
+@@ -47,10 +59,2 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   await page.evaluate(()=>{const n=notif41();n.enabled=true;n.lead=23;save()});
+-  await tasks.getByText('Add a task',{exact:true}).click();
+-  const task=tasks.locator('form[data-vform="task"]');
+-  await task.locator('[name="name"]').fill('Synthetic daily task');
+-  await task.getByRole('button',{name:'Add task',exact:true}).click();
+-  const item=tasks.getByRole('checkbox',{name:/Synthetic daily task/});await item.waitFor();
+-  assert.equal(await content.getByRole('checkbox',{name:/Synthetic daily task/}).count(),1);
+-  await item.click();assert.equal(await item.count(),0);
+-  await tasks.getByRole('button',{name:'Done',exact:true}).click();await item.waitFor();
+   await timers.locator(':scope > summary').click();
+@@ -65,3 +69,3 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await page.evaluate(()=>V().activity.legend.override),now.valueOf()+7200000);
+-  assert.equal(await roam.locator('[data-roamer-rollover]').count(),2,'The main roamer cards are unchanged');
++  assert.equal(await roam.locator('[data-roamer-rollover]').count(),1,'The shared roamer countdown is unchanged');
+   await timers.getByRole('searchbox',{name:'Find an activity'}).fill('');
+@@ -118,3 +122,3 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await page.evaluate(()=>sub),'Overview');
+-  await item.waitFor();await timer.locator('[data-countdown]').waitFor();
++  await timer.locator('[data-countdown]').waitFor();
+   await content.getByRole('button',{name:'Refresh now',exact:true}).click();
+@@ -159,7 +163,8 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   await page.evaluate(()=>updateClocks());
+-  assert.deepEqual(await roam.locator('[data-roamer-rollover]').allTextContents(),['0d 00h 00m 01s','0d 00h 00m 01s']);
++  assert.deepEqual(await roam.locator('[data-roamer-rollover]').allTextContents(),['0d 00h 00m 01s']);
+   await page.clock.setFixedTime(new Date('2027-01-01T00:00:00Z'));
+   await page.evaluate(()=>updateClocks());
+-  assert.deepEqual(await roam.locator('[data-roamer-region] b').allTextContents(),['Zapdos · Kanto','Entei · Johto']);
+-  assert.deepEqual(await roam.locator('time').evaluateAll(xs=>xs.map(x=>x.dateTime)),['2027-01-31','2027-01-31']);
++  assert.deepEqual(await roam.locator('[data-roamer-region] b').allTextContents(),['Zapdos','Entei']);
++  assert.equal(await roam.getAttribute('data-dashboard-roamers'),'2027-01');
++  assert.equal(await roam.getAttribute('aria-label'),'Roaming legendaries: Zapdos in Kanto and Entei in Johto');
+   assert.equal(await roam.locator('img').count(),0,'Artwork opt-out keeps names and dates without remote sprites');
+diff --git a/v5-preview/tests/dashboard-sighting-entry-browser.cjs b/v5-preview/tests/dashboard-sighting-entry-browser.cjs
+new file mode 100644
+index 0000000..2624950
+--- /dev/null
++++ b/v5-preview/tests/dashboard-sighting-entry-browser.cjs
+@@ -0,0 +1,51 @@
++/* Dashboard entry points reuse validated, character-local report storage. */
++const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const server=createServer();
++(async()=>{
++ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++ const origin='http://127.0.0.1:'+server.address().port,engine=process.env.V5_SIGHTING_ENGINE==='webkit'?webkit:chromium;
++ const browser=await engine.launch();
++ try{
++ for(const width of [320,390,1280]){
++  const page=await browser.newPage({viewport:{width,height:760},isMobile:width<500,hasTouch:width<500});
++  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url())});
++  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
++  await page.goto(origin);
++  await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
++  await page.evaluate(()=>{V().ui.discordFeedEnabledV5=false;go('Dashboard','Overview')});
++  assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
++  for(const [group,kind] of [['alpha','Alpha'],['swarm','Swarm'],['pheno','Phenomenon']]){
++   const scope=page.locator('[data-local-sighting-kind="'+group+'"]');
++   await scope.getByText('Add '+kind.toLowerCase()+' sighting',{exact:true}).click();
++   const form=scope.locator('form');
++   assert.equal(await form.locator('[name=kind]').inputValue(),kind);
++   assert.equal(await form.locator('[name=spawnAt]').isVisible(),false);
++   await form.locator('[name=label]').fill('Synthetic '+kind);
++   await form.locator('[name=area]').fill('Route 6');
++   await form.locator('[name=confirmed]').check();
++   await form.getByRole('button',{name:'Save local sighting'}).click();
++   await scope.getByText(/Latest local sighting/).waitFor();
++   assert.match(await scope.innerText(),new RegExp('Synthetic '+kind));
++   assert.match(await scope.innerText(),/Expiry unknown/);
++  }
++  const scope=page.locator('[data-local-sighting-kind=rotation]');
++  await scope.getByText('Add rotation sighting',{exact:true}).click();
++  const form=scope.locator('form');
++  await form.locator('[name=site]').selectOption('hoenn-altering-cave');
++  await form.locator('[name=label]').fill('Synthetic rotation');
++  await form.locator('[name=area]').fill('Entrance');
++  await form.locator('[name=confirmed]').check();
++  await form.getByRole('button',{name:'Save observation'}).click();
++  await scope.getByText(/Latest local observation/).waitFor();
++  assert.match(await scope.innerText(),/Synthetic rotation/);
++  assert.match(await scope.innerText(),/Reset unknown/);
++  assert.deepEqual(await page.evaluate(()=>V().drafts.eventHubV5.reports.map(r=>[r.kind,r.expiresAt])),[['Alpha',null],['Swarm',null],['Phenomenon',null]]);
++  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows[0].site),'hoenn-altering-cave');
++  await page.reload();await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
++  await scope.getByText(/Latest local observation/).waitFor();
++  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
++  await page.close();console.log('Dashboard sighting entry passed at '+width+'px');
++ }
++ }finally{await browser.close();server.close()}
++})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+diff --git a/v5-preview/tests/dashboard-timer-grid-browser.cjs b/v5-preview/tests/dashboard-timer-grid-browser.cjs
+index 14db10b..6e209bc 100644
+--- a/v5-preview/tests/dashboard-timer-grid-browser.cjs
++++ b/v5-preview/tests/dashboard-timer-grid-browser.cjs
+@@ -11,2 +11,4 @@ try{for(const width of [320,390,1280]){
+   V().rematchRegions={Kanto:true};
++  if(innerWidth===320)V().ui.timerFilter='To do'; // Saved pre-update filter.
++  addTask('Existing personal task','Story',Date.now()+3600000);
+   V().drafts.eventHubV5={reports:[],victories:[],raids:V5Events.addRaid([],{boss:'Synthetic raid',area:'Fixture Den',region:'Kanto',at:Date.now()-60000,confirmed:true,rewardHours:24,captureHours:48},Date.now())};
+@@ -17,2 +19,7 @@ try{for(const width of [320,390,1280]){
+  const groups=page.locator('[data-activity-group]'),timer=page.locator('[data-vdetails="overview-timers"]');
++ const filters=timer.getByRole('group',{name:'Timer status'});
++ a.equal(await filters.getByRole('button',{name:'All',exact:true}).getAttribute('aria-pressed'),'true');
++ a.deepEqual(await filters.getByRole('button').allTextContents(),['All','Running']);
++ a.equal(await page.locator('#overview-tasks,#personal-tasks').count(),0);
++ a.ok(await page.evaluate(()=>upcoming().some(e=>e.name==='Existing personal task')));
+  a.deepEqual(await groups.evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);
+@@ -64,2 +71,9 @@ try{for(const width of [320,390,1280]){
+  await page.mouse.click(1,1);a.equal(await dialog.count(),0);
++ await page.evaluate(()=>go('Dashboard','To-do'));
++ a.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Personal tasks');
++ const tasks=page.getByRole('region',{name:/Personal tasks/});
++ const task=tasks.getByRole('checkbox',{name:/Existing personal task/});await task.waitFor();
++ await task.click();
++ await tasks.getByRole('button',{name:'Done',exact:true}).click();
++ a.equal(await task.isChecked(),true);
+  a.deepEqual(errors,[]);await page.close();console.log('Separate Raids and compact timer grid passed at '+width+'px');
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index 4426b7a..c0b3000 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -18,8 +18,5 @@ async function workflow(page,origin){
+  await page.evaluate(()=>go('Dashboard','Timers'));
+- await page.locator('[data-vdetails="overview-timer-options"] > summary').click();
+- await page.locator('[data-vdetails="overview-local-sightings"] > summary').click();
+- // Native details toggle events are queued; wait for the persisted state before a redraw.
+- await page.waitForFunction(()=>V().ui['detail:overview-timer-options']===true&&V().ui['detail:overview-local-sightings']===true);
+- assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
+- assert.equal(await page.locator('[data-world-activity] [data-countdown]').count(),0);
++ assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
++ assert.deepEqual(await page.locator('[data-local-sighting-kind]').evaluateAll(xs=>xs.map(x=>x.dataset.localSightingKind)),['alpha','swarm','pheno','rotation']);
++ assert.equal(await page.locator('[data-local-sighting-kind] [data-countdown]').count(),0);
+  assert.deepEqual(await page.locator('[data-activity-group]').evaluateAll(xs=>xs.map(x=>x.dataset.activityGroup)),['gyms','elite','trainers','raids','other']);
+@@ -28,5 +25,5 @@ async function workflow(page,origin){
+  await page.evaluate(()=>{V().drafts.eventHubV5={victories:[],raids:[],reports:[]};const now=Date.now();V().drafts.eventHubV5.reports=V5Events.addReport([],{kind:'Alpha',region:'Unova',label:'Synthetic Alpha',area:'Route 6',observedAt:now-60000,spawnAt:now-120000,durationMinutes:10,confirmed:true},now);rerender()});
+- assert.match(await page.locator('[data-world-activity="Alpha"]').innerText(),/Synthetic Alpha/);
+- assert.equal(await page.locator('[data-world-activity="Alpha"] [data-countdown]').count(),1);
+- assert.equal(await page.locator('[data-world-activity="Swarm"] [data-countdown]').count(),0);
++ assert.match(await page.locator('[data-local-sighting-kind="alpha"]').innerText(),/Synthetic Alpha/);
++ assert.equal(await page.locator('[data-local-sighting-kind="alpha"] [data-countdown]').count(),1);
++ assert.equal(await page.locator('[data-local-sighting-kind="swarm"] [data-countdown]').count(),0);
+  await page.evaluate(()=>{delete V().drafts.eventHubV5;save()});
+diff --git a/v5-preview/tests/roaming-calendar.test.cjs b/v5-preview/tests/roaming-calendar.test.cjs
+index bb1785e..4a6ac23 100644
+--- a/v5-preview/tests/roaming-calendar.test.cjs
++++ b/v5-preview/tests/roaming-calendar.test.cjs
+@@ -34,3 +34,3 @@ test('calendar follows the displayed month and leaves timed schedules and profil
+ });
+-test('Dashboard retains expected dates and labels the live UTC countdown as an estimate',()=>{
++test('Dashboard header shows the expected species with one estimated UTC countdown',()=>{
+  for(const [y,m,last] of [[2026,12,31],[2027,1,31],[2028,2,29],[2100,2,28],[2026,4,30]]){
+@@ -40,8 +40,9 @@ test('Dashboard retains expected dates and labels the live UTC countdown as an e
+   const seen=[];
+-  const html=A.dashboard(y,m,s=>{seen.push(s);return '<synthetic-icon/>'},'<calendar-link/>',Date.UTC(y,m-1,last,23,58,59));
++  const html=A.calendarHeader(y,m,s=>{seen.push(s);return '<synthetic-icon/>'},Date.UTC(y,m-1,last,23,58,59));
+   assert.deepEqual(seen,v.rows.map(r=>r.species));
+-  assert.equal(html.split('datetime="'+v.through.iso+'"').length,3);
+-  assert.match(html,/Estimated rollover: midnight UTC on the 1st; exact game time unverified/);
++  assert.ok(html.includes('data-dashboard-roamers="'+v.key+'"'));
++  assert.ok(html.includes(v.rows.map(x=>x.species+' in '+x.region).join(' and ')));
++  assert.match(html,/Est[.] reset/);
+   assert.match(html,/0d 00h 01m 01s/);
+-  assert.equal(html.split('data-roamer-rollover=').length,3);
++  assert.equal(html.split('data-roamer-rollover=').length,2);
+  }
+diff --git a/v5-preview/tests/world-feed-integration-browser.cjs b/v5-preview/tests/world-feed-integration-browser.cjs
+index 1b0f2ff..5f5073f 100644
+--- a/v5-preview/tests/world-feed-integration-browser.cjs
++++ b/v5-preview/tests/world-feed-integration-browser.cjs
+@@ -32,3 +32,4 @@ async function run(page,origin){
+  assert.equal(await page.evaluate(()=>sub),'Overview');
+- assert.deepEqual(await page.locator('[data-world-activity]').evaluateAll(xs=>xs.map(x=>x.dataset.worldActivity)),['Alpha','Swarm','Phenomenon']);
++ assert.deepEqual(await page.locator('[data-local-sighting-kind]').evaluateAll(xs=>xs.map(x=>x.dataset.localSightingKind)),['alpha','swarm','pheno','rotation']);
++ assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
+  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index 0272d0c..a8ced67 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -55,3 +55,13 @@ function events(p,hidden){
+  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
+- for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
++ // Unknown expiry is a point in time, not a reason to drop a saved sighting.
++ for(const r of hub.reports||[])if(Number.isFinite(r.observedAt)&&r.observedAt<=now){
++  const ends=[r.expiresAt,r.endedAt].filter(t=>Number.isFinite(t)&&t>=r.observedAt);
++  out.push({name:r.label,kind:'sighting',at:r.observedAt,until:ends.length?Math.min(...ends):undefined,category:r.kind,report:r});
++ }
++ for(const r of window.V5Rotations?.latest(f.drafts.rotationsObservedV5?.rows||[])||[]){
++  const site=V5Rotations.siteInfo(r.site);
++  if(site.historicalOnly||!Number.isFinite(r.at)||r.at>now)continue;
++  const report={id:JSON.stringify([r.site,r.area,r.slot,r.label,r.at]),region:site.region,area:r.area,site:site.name,slot:r.slot,resetAt:r.resetAt};
++  out.push({name:r.label,kind:'sighting',at:r.at,until:r.resetAt??undefined,category:'Rotation',report});
++ }
+  const currentYear=String(new Date(now).getFullYear());
+@@ -91,9 +101,11 @@ function lanes(p,rows){
+   // Size short events proportionally so every view retains a tappable label and fits its container.
+-  const layout=C.place(p,list,p.width*.21,p.width*.007);
++  const layout=C.place(p,list,p.width*(k==='sighting'?.31:.21),p.width*.007);
+   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
+    const {x,width,row,anchor,span}=e.position;
+-   const badge=e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+-   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
++   const sighting=e.kind==='sighting';
++   const badge=sighting?(e.community&&e.current===false?'Last reported':e.category)+' · '+hour(e.at):
++    e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
++   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'"'+(sighting?' data-cal-sighting="'+sightingKind(e.category)+'"':'')+' style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
+-    '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
++    '<span class="calendar-block-label"><b>'+esc(sighting?(e.report?.species||eventName(e)):eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
+   }).join('')+'</div></section>';
+@@ -101,2 +113,10 @@ function lanes(p,rows){
+ }
++function roamerHeader(now){
++ if(typeof V5RoamingCalendar==='undefined')return '';
++ const {year,month}=V5RoamingCalendar.rotationAt(now);
++ return V5RoamingCalendar.calendarHeader(year,month,species=>{
++  const id=names.indexOf(species)+1;
++  return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
++ },now);
++}
+ function render(){
+@@ -115,3 +135,3 @@ function render(){
+  }).join('');
+- return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2 tabindex="-1">Calendar</h2>'+
++ return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><div class="calendar-title-row"><h2 tabindex="-1">Calendar</h2>'+roamerHeader(liveNow)+'</div>'+
+   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
+@@ -147,2 +167,27 @@ function dialog(trigger,title,body){
+ }
++const sightingKind=category=>({Alpha:'alpha',Swarm:'swarm',Phenomenon:'pheno',Rotation:'rotation'}[category]||'other');
++function sightingDetails(e){
++ const r=e.report||{},type=sightingKind(e.category),location=[r.region,r.site,r.area].filter(Boolean).join(' · ');
++ const rows=Array.isArray(r.sections)?r.sections.filter(x=>x.name!=='Legendary Roamers').map(x=>
++  '<div><dt>'+esc(x.name)+'</dt><dd>'+esc(x.undiscovered?'Undiscovered':x.value)+'</dd></div>').join(''):'';
++ const when=(label,at)=>'<div><dt>'+label+'</dt><dd>'+esc(timeText(at))+'</dd></div>';
++ const facts=(Number.isInteger(r.channel)?'<div><dt>Channel</dt><dd>'+esc(r.channel)+'</dd></div>':'')+
++  (r.slot&&r.slot!=='unknown'?'<div><dt>Slot</dt><dd>'+esc(r.slot)+'</dd></div>':'')+
++  (r.approach?'<div><dt>Reported approach</dt><dd>'+esc(r.approach)+'</dd></div>':'')+
++  (r.hm?'<div><dt>Reported HMs</dt><dd>'+esc(r.hm)+'</dd></div>':'');
++ const data=[r.ability?'Ability: '+r.ability:'',r.notes].filter(Boolean);
++ const extra=data.length||r.moves?.length?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
++  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+data.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'';
++ const normalized=x=>String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
++ const matches=r.region&&r.area&&typeof V5Routes!=='undefined'?V5Routes.filter(a=>normalized(a.region)===normalized(r.region)&&normalized(a.name)===normalized(r.area)):[];
++ const areaId=matches.length===1&&typeof window.v5ShowLocalAreaImage==='function'?matches[0].id:null;
++ const map=areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'';
++ const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';
++ const link=e.community?window.v5CalendarCommunityReportLink?.(r)||'':'';
++ return {areaId,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+
++  (location?'<p class="cal-sighting-location">'+esc(location)+'</p>':'')+
++  '<p class="cal-sighting-status">'+esc(line)+'</p><dl class="cal-sighting-times">'+when('Observed',e.at)+
++  (Number.isFinite(r.endedAt)?when('Marked ended',r.endedAt):r.resetAt?when('Entered reset',r.resetAt):Number.isFinite(r.expiresAt)?when('Estimated end',r.expiresAt):'')+'</dl>'+
++  (facts||rows?'<dl class="cal-sighting-facts">'+facts+rows+'</dl>':'')+extra+map+(link?'<p class="cal-sighting-source">'+link+'</p>':'')+'</article>'};
++}
+ function detail(trigger,e){
+@@ -152,10 +197,8 @@ function detail(trigger,e){
+  if(e.kind==='sighting'){
+-  const report=e.report;
+-  const observed='<p>Observed '+esc(timeText(e.at))+' · Estimated end '+esc(timeText(e.until))+'</p>';
+-  const local='<p><b>'+esc([report.region,report.area].filter(Boolean).join(' · '))+'</b></p>'+
+-   (Number.isInteger(report.channel)?'<p>Channel '+esc(report.channel)+'</p>':'')+
+-   (Number.isFinite(report.spawnAt)?'<p>Recorded spawn '+esc(timeText(report.spawnAt))+'</p>':'');
+-  const body=e.community?window.v5CalendarCommunityReportMarkup?.(report):local;
+-  const win=dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
+-   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>'+actions);
++  const body=sightingDetails(e);
++  const win=dialog(trigger,eventName(e),body.markup+actions);
++  if(body.areaId){
++   const map=win.querySelector('[data-cal-sighting-map]');
++   map.addEventListener('toggle',()=>{const target=map.querySelector('div');target.hidden=!map.open;if(map.open)window.v5ShowLocalAreaImage?.(body.areaId,target);else target.replaceChildren();});
++  }
+   detailEntry.set(win,e);return;
+@@ -294,2 +337,7 @@ document.addEventListener('click',e=>{
+  if(x.calTool==='add'){add(b);return;}
++ if(x.calTool==='roamers'){
++  const {year,month}=V5RoamingCalendar.rotationAt(Date.now());
++  const through=V5RoamingCalendar.forMonth(year,month).through;
++  dialog(b,'Roaming legendaries','<p>Expected through <time datetime="'+through.iso+'">'+through.label+'</time>. Estimated rollover: midnight UTC on the 1st; exact game time unverified.</p>'+V5RoamingCalendar.panel(year,month,L));return;
++ }
+  if(x.calTool==='date'){
+@@ -302,2 +350,10 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-toolbar button,.calendar-tick button{min-height:34px;padding:3px 7px;font-size:.8rem}.calendar-views button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}.calendar-navigation strong{font-size:.86rem;margin-inline:2px}.calendar-tip{display:block;margin:5px 0;color:var(--muted)}
++.calendar-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0}
++.calendar-toolbar .calendar-roamers{display:grid;justify-items:center;gap:2px;min-width:0;min-height:44px;max-width:100%;padding:3px 5px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;line-height:1.08}
++.calendar-roamer-pair{display:flex;align-items:center;justify-content:center;gap:5px}
++.calendar-roamer-entry{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;font-size:clamp(.61rem,2.9vw,.75rem)}
++.calendar-roamer-icon{display:grid;place-items:center;width:clamp(16px,5.6vw,22px);height:20px;overflow:hidden}
++.calendar-roamer-icon .tracker-dex-icon,.calendar-roamer-icon img,.calendar-roamer-icon canvas,.calendar-roamer-icon svg{width:100%;height:100%;object-fit:contain}
++.calendar-roamer-clock{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--muted);white-space:nowrap;font-size:clamp(.59rem,2.7vw,.7rem)}
++.calendar-roamer-clock strong{color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums}
+ .calendar-scroll{overflow:clip;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input)}.calendar-axis{width:100%;position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
+@@ -345,2 +401,13 @@ const style=document.createElement('style');style.textContent=`
+ 
++/* Sightings are readable without opening a separate page or implying an active window. */
++[data-cal-sighting="alpha"]{--sighting-ink:#914366}[data-cal-sighting="swarm"]{--sighting-ink:#53509a}[data-cal-sighting="pheno"]{--sighting-ink:#176965}[data-cal-sighting="rotation"]{--sighting-ink:#754963}
++.calendar-block[data-cal-sighting]{--block:var(--sighting-ink,#726080)}
++.cal-sighting-detail{min-width:0;margin:8px 0 0;border:1px solid var(--border);border-inline-start:3px solid var(--sighting-ink,#726080);border-radius:8px;padding:7px 9px;background:var(--input);overflow-wrap:anywhere}
++.cal-sighting-detail .calendar-event-kind,.cal-sighting-detail .cal-sighting-status{font-size:.74rem;margin:0 0 4px}.cal-sighting-detail .cal-sighting-status{color:var(--muted)}
++.cal-sighting-detail .cal-sighting-location{font-weight:750;font-size:.95rem;margin:0 0 4px}
++.cal-sighting-times,.cal-sighting-facts{display:grid;gap:4px;margin:6px 0}.cal-sighting-times{grid-template-columns:repeat(2,minmax(0,1fr))}
++.cal-sighting-times>div,.cal-sighting-facts>div{padding:4px 6px;border:1px solid var(--border);border-radius:5px;min-width:0}
++.cal-sighting-detail dt{font-size:.7rem;color:var(--muted)}.cal-sighting-detail dd{margin:0;font-size:.8rem;line-height:1.25}
++.cal-sighting-extra{padding:5px 0;margin:0;border:0;background:transparent;font-size:.8rem}.cal-sighting-extra img{display:block;max-width:100%;max-height:190px;object-fit:contain}
++
+ .calendar-season-this-year{margin-block:5px}.calendar-season-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 0;border-bottom:1px solid var(--border)}
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index 2d27d7a..4ed2ff0 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -127,6 +127,14 @@ function phenoRow(r){
+ }
+-function lastPheno(){
++const localKind={alpha:'Alpha',swarm:'Swarm',pheno:'Phenomenon'};
++function localSighting(kind){
+  const pool=V().drafts.eventHubV5?.reports||[];
+- const r=pool.filter(x=>x.kind==='Phenomenon'&&x.observedAt<=Date.now()).reduce((a,b)=>!a||b.observedAt>a.observedAt?b:a,null);
+- return r?{...r,title:r.label,local:true}:null;
++ return pool.filter(x=>x.kind===localKind[kind]&&x.observedAt<=Date.now()).reduce((a,b)=>!a||b.observedAt>=a.observedAt?b:a,null);
++}
++function localReportTools(kind){
++ const rotation=kind==='rotation',name=localKind[kind],report=rotation?V5Rotations.latest(V().drafts.rotationsObservedV5?.rows||[])[0]:localSighting(kind);
++ const label=rotation?'Add rotation sighting':'Add '+name.toLowerCase()+' sighting';
++ const summary=!report?'':rotation?'<small><b>Latest local observation:</b> '+esc(report.label+' · '+V5Rotations.siteInfo(report.site).name+' · '+report.area+' · '+timeText(report.at))+'<br>'+esc(V5Rotations.status(report))+'</small>':
++  '<small><b>Latest local sighting:</b> '+esc(report.label+' · '+report.region+' · '+report.area+' · '+timeText(report.observedAt))+'<br>'+esc(V5Events.status(report))+'</small>'+(!report.endedAt&&report.expiresAt>Date.now()?clockMarkup(report.expiresAt):'');
++ const form=rotation?window.v5LocalRotationForm?.():window.v5LocalSightingForm?.(name);
++ return '<div data-local-sighting-kind="'+kind+'">'+summary+(form?details(label,'<p><small>Saved only for this character. Nothing is posted to the community feed.</small></p>'+form,'world-local-report-'+kind):'')+'</div>';
+ }
+@@ -134,10 +142,7 @@ function reportGroup(rows,kind,title,newest){
+  const matches=rows.filter(r=>r.kind===kind),overview=sub==='Overview';
+- const header='<h3>'+title+'</h3>'+(!overview?'<small>'+esc(status(kind))+'</small>':'');
++ const header='<h3>'+title+'</h3>'+(!overview?'<small>'+esc(status(kind))+'</small>':'')+localReportTools(kind);
+  const featured=body=>'<div data-discord-latest="'+kind+'">'+body+'</div>';
+- if(kind==='pheno'){
+-  const r=newest||lastPheno();
+-  return header+(r?featured(phenoRow(r)):'<p><small>No location-bearing phenomenon report yet. The feed format still needs verification.</small></p>');
+- }
+- if(kind==='rotation')return header+(newest?featured(rotation(newest)):'<p><small>No accepted rotation report yet.</small></p>');
+- if(overview)return header+(newest?featured(row(newest,true)):'<p><small>No accepted sighting yet.</small></p>');
++ if(kind==='pheno')return header+(newest?featured(phenoRow(newest)):'<p><small>No location-bearing community phenomenon report yet. The feed format still needs verification.</small></p>');
++ if(kind==='rotation')return header+(newest?featured(rotation(newest)):'<p><small>No accepted community rotation report yet.</small></p>');
++ if(overview)return header+(newest?featured(row(newest,true)):'<p><small>No accepted community sighting yet.</small></p>');
+  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
+@@ -154,9 +159,16 @@ window.v5CalendarCommunityWindows=()=>{
+  queueRefresh();lastPaint=paintSignature();
+- const now=Date.now();
+- return opt()?(snapshot?.reports||[]).filter(r=>['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now).map(r=>({
+-  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,
+-  community:true,report:r,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon'
+- })):[];
++ if(!opt())return [];
++ const now=Date.now(),newest=latest(),active=(snapshot?.reports||[]).filter(r=>
++  ['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now);
++ const rows=active.map(r=>[r,true]);
++ for(const [kind] of kinds){
++  const r=newest[kind];
++  // Only the latest in each category survives a stale or unknown window that is no longer in the feed.
++  if(r&&!active.some(x=>x.kind===kind&&x.id===r.id&&x.observedAt===r.observedAt))rows.push([r,isCurrent(r)&&r.expiresAt>now]);
++ }
++ const category={alpha:'Alpha',swarm:'Swarm',pheno:'Phenomenon',rotation:'Rotation'};
++ return rows.map(([r,current])=>({name:r.title||r.species||(r.kind==='rotation'?'Reported rotations':r.area),kind:'sighting',at:r.observedAt,
++  until:current?r.expiresAt:undefined,community:true,report:r,category:category[r.kind],current}));
+ };
+-window.v5CalendarCommunityReportMarkup=r=>r.kind==='pheno'?phenoRow(r):row(r,true,true);
++window.v5CalendarCommunityReportLink=reportLink;
+ function panel(){
+diff --git a/v5-preview/v5-events-ui.js b/v5-preview/v5-events-ui.js
+index abbac9f..167ed2a 100644
+--- a/v5-preview/v5-events-ui.js
++++ b/v5-preview/v5-events-ui.js
+@@ -5,2 +5,13 @@ const formE=(k,body,label)=>'<form data-event-hub="'+k+'">'+body+'<button type="
+ 
++function sightingForm(kind){
++ const fixed=['Alpha','Swarm','Phenomenon'].includes(kind);
++ const when=at('observedAt','Observed at',dt(Date.now()));
++ const extra=numE('channel','Channel (optional)',999)+at('spawnAt','Known spawn time (optional)')+numE('durationMinutes','Verified duration in minutes (optional)',1440);
++ return formE('report',(fixed?'<input type="hidden" name="kind" value="'+kind+'">':'')+
++  grid((fixed?'':select('kind','Event type',A.TYPES,'Alpha'))+field('label',kind==='Phenomenon'?'Phenomenon / Pokémon':fixed?'Pokémon':'Species / phenomenon','','text','maxlength="100" required')+
++  select('region','Region',A.REGIONS,'Unova')+field('area','Exact location','','text','maxlength="120" required')+when+(fixed?'':extra))+
++  (fixed?'<details><summary>Channel and spawn timing (optional)</summary>'+grid(extra)+'</details>':'')+
++  confirmField('I reviewed this sighting and any timing I entered'),fixed?'Save local sighting':'Save local report');
++}
++window.v5LocalSightingForm=kind=>sightingForm(kind);
+ function alphaPanel(){const a=A.alphaCycle(draft().reports),utc=t=>new Date(t).toISOString().slice(11,16)+' UTC';return details('Alpha cycle — historical reference','<p>One spawn per six-hour in-game day and 75-minute duration were documented historically. Current cycle shown as local time converted from UTC; no spawn prediction or automatic alert.</p><p>'+esc(utc(a.start)+' – '+utc(a.end))+' · '+fmt(a.start)+' – '+fmt(a.end)+'</p><p>Historical latest possible start: '+fmt(a.latestStart)+' · '+esc(a.phase)+'</p><p>'+a.observations+' local callouts this cycle · '+a.knownSpawnReports+' with explicit spawn times · '+a.distinctKnownSpawns+' distinct reported spawn identities.</p>'+(a.conflict?'<p>Conflicting reported identities; inspect in-game before relying on any.</p>':'')+(a.latest?'<p>Latest local observation: '+(typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(a.latest.label):'')+esc(a.latest.label+' · '+a.latest.region+' · '+a.latest.area)+' · '+fmt(a.latest.observedAt)+' · '+esc(A.status(a.latest))+'</p>':'')+'<p>'+esc(a.notice)+'</p>'+L('https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/','Historical official changelog'),'v5alpha-cycle')}
+@@ -10,3 +21,3 @@ details('Trainer / gym victories ('+d.victories.length+')','<p>Use only a confir
+ details('Raid outcomes ('+d.raids.length+')','<p>Reward and recapture intervals are separate and optional. Enter an interval only if verified for this specific raid and outcome. Unknown intervals create no reminders. A new outcome replaces the earlier reminder assumptions for that boss/location; this is not a guarantee of eligibility.</p>'+formE('raid',grid(field('boss','Raid boss','','text','maxlength="100" required')+select('region','Region',A.REGIONS,'Unova')+field('area','Raid location','','text','maxlength="120" required')+at('at','Actual outcome time',dt(Date.now()))+numE('rewardHours','Verified reward interval (hours; optional)',8760)+numE('captureHours','Verified recapture interval (hours; optional)',8760))+confirmField('I verified this personal raid outcome and any entered intervals'),'Record raid outcome')+d.raids.slice(-20).reverse().map(r=>'<p>'+esc(r.boss+' · '+r.region+' · '+r.area)+'<br>Rewards: '+fmt(r.rewardAt)+' · Recapture: '+fmt(r.captureAt)+'</p>').join(''),'v5review-raid')+
+-details('Local sighting reports ('+d.reports.length+')','<p>Record sightings without publishing to other players. Observation time is not spawn time. Estimated expiration is calculated only if a spawn time and duration are both explicitly known. Channel may be left unknown.</p>'+formE('report',grid(select('kind','Event type',A.TYPES,'Alpha')+field('label','Species / phenomenon','','text','maxlength="100" required')+select('region','Region',A.REGIONS,'Unova')+field('area','Exact location','','text','maxlength="120" required')+numE('channel','Channel (optional)',999)+at('observedAt','Observed at',dt(Date.now()))+at('spawnAt','Known spawn time (optional)')+numE('durationMinutes','Verified duration in minutes (optional)',1440))+confirmField('I reviewed the sighting and any entered timing'),'Save local report')+d.reports.slice(-30).reverse().map(r=>'<div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+(r.channel===null?' · channel unknown':' · CH '+r.channel))+'</small><small>'+esc(A.status(r))+' · '+fmt(r.expiresAt)+'</small></div>'+(r.endedAt?'':'<button type="button" data-event-end="'+esc(r.id)+'">Mark ended</button>')+'</div>').join('')+'<button type="button" id="v5-event-export">Export reviewed activity events</button>','v5review-report')}
++details('Local sighting reports ('+d.reports.length+')','<p>Record sightings without publishing to other players. Observation time is not spawn time. Estimated expiration is calculated only if a spawn time and duration are both explicitly known. Channel may be left unknown.</p>'+sightingForm()+d.reports.slice(-30).reverse().map(r=>'<div class="vrow"><div><b>'+esc(r.kind+' · '+r.label)+'</b><small>'+esc(r.region+' · '+r.area+(r.channel===null?' · channel unknown':' · CH '+r.channel))+'</small><small>'+esc(A.status(r))+' · '+fmt(r.expiresAt)+'</small></div>'+(r.endedAt?'':'<button type="button" data-event-end="'+esc(r.id)+'">Mark ended</button>')+'</div>').join('')+'<button type="button" id="v5-event-export">Export reviewed activity events</button>','v5review-report')}
+ document.addEventListener('submit',e=>{const k=e.target.dataset.eventHub;if(!k)return;e.preventDefault();try{const f=formData(e.target),d=draft();if(k==='victory'){const r=A.victory(V().activity,activities(),d.victories,f);if(!r.applied){alert(r.reason);return}V().activity=r.records;d.victories=r.events}else if(k==='raid')d.raids=A.addRaid(d.raids,f);else if(k==='report')d.reports=A.addReport(d.reports,f);save();rerender()}catch(err){alert(err.message)}});
+diff --git a/v5-preview/v5-roaming-calendar.js b/v5-preview/v5-roaming-calendar.js
+index f1ead8f..ab9b500 100644
+--- a/v5-preview/v5-roaming-calendar.js
++++ b/v5-preview/v5-roaming-calendar.js
+@@ -43,9 +43,9 @@ function panel(year,month,L){
+ }
+-function dashboard(year,month,icons,openCalendar,now=Date.now()){
++function calendarHeader(year,month,icons,now=Date.now()){
+  const v=forMonth(year,month),until=boundaryEstimate(year,month);
+- return '<div data-dashboard-roamers="'+v.key+'"><p class="dashboard-roamer-context"><small>Expected '+v.label+' rotation</small></p><div class="dashboard-roamer-grid">'+
+-  v.rows.map(x=>'<div class="dashboard-roamer" data-roamer-region="'+x.region+'"><span class="dashboard-roamer-icon" aria-hidden="true">'+icons(x.species)+'</span><div><b>'+x.species+' · '+x.region+'</b><small>Expected through <time datetime="'+v.through.iso+'">'+v.through.label+'</time></small></div>'+(until!==null?'<span class="dashboard-roamer-timer" data-roamer-rollover="'+until+'" title="Estimated: midnight UTC on the first of the month">'+remaining(until,now)+'</span>':'')+'</div>').join('')+'</div>'+
+-  '<div class="dashboard-roamer-footer"><small>One per region. Estimated rollover: midnight UTC on the 1st; exact game time unverified.</small>'+openCalendar+'</div></div>';
++ return '<button type="button" class="calendar-roamers" data-dashboard-roamers="'+v.key+'" data-cal-tool="roamers" aria-haspopup="dialog" aria-label="Roaming legendaries: '+v.rows.map(x=>x.species+' in '+x.region).join(' and ')+'">'+
++  '<span class="calendar-roamer-pair">'+v.rows.map(x=>'<span class="calendar-roamer-entry" data-roamer-region="'+x.region+'"><span class="calendar-roamer-icon" aria-hidden="true">'+icons(x.species)+'</span><b>'+x.species+'</b></span>').join('')+'</span>'+
++  (until!==null?'<span class="calendar-roamer-clock"><span>Est. reset</span> <strong data-roamer-rollover="'+until+'" title="Estimated: midnight UTC on the first of the month">'+remaining(until,now)+'</strong></span>':'')+'</button>';
+ }
+-return {forMonth,panel,dashboard,boundaryEstimate,remaining,rotationAt,estimateSource};
++return {forMonth,panel,calendarHeader,boundaryEstimate,remaining,rotationAt,estimateSource};
+ })();
+@@ -62,17 +62,5 @@ if(typeof renderers!=='undefined'&&typeof renderers.Calendar==='function'){
+ 
+-// Scoped to the Dashboard overview. Community reports and the calendar remain separate.
+-if(typeof renderers!=='undefined'&&typeof renderers.Overview==='function'&&typeof btn==='function'){
+- const previousOverview=renderers.Overview;
+- renderers.Overview=function(){
+-  const now=Date.now(),rotation=V5RoamingCalendar.rotationAt(now);
+-  const icon=species=>{
+-   const id=names.indexOf(species)+1;
+-   return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
+-  };
+-  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,'',now))+previousOverview.apply(this,arguments);
+- };
+-}
+-
+ if(typeof document!=='undefined'&&typeof updateClocks==='function'){
+  const oldUpdate=updateClocks;
++ let refreshingRotation=false;
+  updateClocks=function(){
+@@ -86,8 +74,12 @@ if(typeof document!=='undefined'&&typeof updateClocks==='function'){
+   }
+-  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&canRefreshClocks()){rerender();return null}
++  // The calendar is a sibling of #content and is replaced after the main render
++  // calls updateClocks again. Do not recursively refresh that preceding header.
++  if(crossed&&!refreshingRotation&&typeof sub!=='undefined'&&sub==='Overview'&&canRefreshClocks()){
++   refreshingRotation=true;
++   try{rerender()}finally{refreshingRotation=false}
++   return null;
++  }
+   return expired;
+  };
+- const style=document.createElement('style');
+- style.textContent='.dashboard-roamer{grid-template-columns:38px minmax(0,1fr) auto}.dashboard-roamer-timer{margin-inline-start:auto;flex:none;color:var(--accent);font-size:clamp(.63rem,2.45vw,.8rem);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}';
+- document.head.append(style);
++
+ }
+diff --git a/v5-preview/v5-rotations-observed-ui.js b/v5-preview/v5-rotations-observed-ui.js
+index 370fa34..a6757d6 100644
+--- a/v5-preview/v5-rotations-observed-ui.js
++++ b/v5-preview/v5-rotations-observed-ui.js
+@@ -4,4 +4,14 @@ const A=V5Rotations,draft=()=>V().drafts.rotationsObservedV5??={rows:[],calc:{ba
+ const siteLabel=id=>{const s=A.siteInfo(id);return s.region?s.name+' · '+s.region:s.name};
++function observationForm(compact=false){
++ const opts=select('slot','Slot (Great Marsh only, if verified)',[['unknown','Unknown'],['1','Slot 1'],['2','Slot 2']],'unknown')+
++  field('resetAt','Verified next reset (optional)','','datetime-local');
++ return fP('observe',grid(select('site','Location',A.sites.map(x=>[x.id,siteLabel(x.id)]),'great-marsh')+
++  field('area','Exact area / floor','','text','required maxlength="120"')+field('label','Species / encounter type / item','','text','required maxlength="120"')+
++  field('at','Observed time',dt(Date.now()),'datetime-local','required')+(compact?'':opts))+
++  (compact?'<details><summary>Slot and reset (optional)</summary>'+grid(opts)+'</details>':'')+
++  '<label class="check"><input type="checkbox" name="confirmed" required>Confirmed this observation and any reset</label>','Save observation');
++}
++window.v5LocalRotationForm=()=>observationForm(true);
+ function panel(){const d=draft(),c=d.calc;let result=null;try{result=A.chance(c)}catch{}return section('Rotating encounters','Reviewed observations, not live server data.')+
+-card('Record Safari and other rotations','<p>Use a Great Marsh slot only when directly observed. Unknown slots may be stale and are not evidence of simultaneous availability. No universal reset time is assumed. Choose the exact region for Altering Cave; older notes with no region remain historical and do not create reminders.</p>'+fP('observe',grid(select('site','Location',A.sites.map(x=>[x.id,siteLabel(x.id)]),'great-marsh')+field('area','Exact area / floor','','text','required maxlength="120"')+field('label','Species / encounter type / item','','text','required maxlength="120"')+select('slot','Slot (Great Marsh only, if verified)',[['unknown','Unknown'],['1','Slot 1'],['2','Slot 2']],'unknown')+field('at','Observed time',dt(Date.now()),'datetime-local','required')+field('resetAt','Verified next reset (optional)','','datetime-local'))+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed this observation and any reset</label>','Save observation')+'<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+(typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(r.label):'')+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+'<button id="v5-rotation-export" type="button">Export observed rotations</button>')+
++card('Record Safari and other rotations','<p>Use a Great Marsh slot only when directly observed. Unknown slots may be stale and are not evidence of simultaneous availability. No universal reset time is assumed. Choose the exact region for Altering Cave; older notes with no region remain historical and do not create reminders.</p>'+observationForm()+'<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+(typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(r.label):'')+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+'<button id="v5-rotation-export" type="button">Export observed rotations</button>')+
+ card('What can change','<p>The official encounter update added semi-random daily spawns in Trophy Garden and Great Marsh, updated random encounters in the Johto Safari Zone, and made Altering Cave’s elemental encounters and Pickup contents change by day. It also enabled wild encounters on Sky Pillar '+esc(A.patchReference.skyPillarFloors.join(' and '))+'. Sweet Scent can have its own encounter table; do not use walking encounter rates for it. Check the exact floor and current Wild Locations in your in-game Pokédex. A regional note is not a live sighting, a reset prediction, or a guaranteed spawn.</p><p><a href="'+esc(A.patchReference.source)+'" target="_blank" rel="noopener noreferrer">Official Shiny Wars 2026 encounter update</a></p>')+
