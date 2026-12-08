@@ -1,0 +1,232 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3580288..f08043d 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -128,2 +128,11 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .breed-target-ivs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.breed-target-ivs label{background:var(--breed-ink);color:white;padding:4px;border-radius:5px;font-size:.8rem}
++
++.breed-card-step{box-sizing:border-box;width:26px;grid-template-rows:9px 4px 7px;min-width:0;font-size:.62rem}
++.breed-flow-head{display:flex;gap:4px;align-items:start;min-width:0}.breed-flow-head>div{flex:1;min-width:0}
++.breed-flow-art{width:32px;height:32px}.breed-chart-art [data-official-art],.breed-chart-art .tracker-dex-icon,.breed-chart-art img,.breed-chart-art canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
++.breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon svg{width:13px}
++.breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
++.breed-flow-stock-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}
++.breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
++.breed-chart-id h4 .breed-flow-group{display:none}.breed-chart-id h4 small{color:var(--muted)}.breed-chart-id>div{flex:1}
+ @media(max-width:350px){.breed-flow-parents{gap:4px}.breed-flow-node{padding:4px}.breed-flow-stats{gap:1px}.breed-flow-stats>span small{font-size:.51rem}.breed-flow-nav button{font-size:.75rem}}
+@@ -291,26 +300,62 @@ function guidedBreedDesc(n,f){
+ }
++function guidedBreedView(r){
++ const nodes=new Map(r.nodes.map(n=>[n.id,n])),use=new Map(),produced=new Map();
++ r.pairs.forEach((p,i)=>{produced.set(p.id,i);p.parents.forEach((id,j)=>use.set(id,{i,j,item:p.items[j]}))});
++ const chart=r.pairs.map(p=>{const item=use.get(p.id)?.item;return {...p,perfect:p.stats,held:V5BreedingChart.heldSignal(item,BR.indexOf(item))}});
++ const key=n=>String(n||'').normalize('NFC').trim().toLowerCase().replace(/’/g,"'");
++ const target=names.findIndex(n=>key(n)===key(r.sp))+1,ref=v5Data('species')||[],canonical=ref.filter(x=>key(x.name)===key(r.sp));
++ let root=target;
++ const seen=new Set();
++ for(let prev;root>0&&!seen.has(root)&&(prev=V5DexNationalSummary.trainingReference(root)?.previous);root=prev)seen.add(root);
++ const refGroups=canonical.length===1?canonical[0].egg_groups:null;
++ const groups=(refGroups?.length?refGroups.map(V5DexNationalSummary.eggGroupName):V5DexNationalSummary.breedingReference(target)?.eggGroups||[]).filter(x=>x&&!/ditto|undiscovered|cannot breed|genderless/i.test(x));
++ const manual=V().inventory,assigned=new Map(),assignedIds=new Set([...nodes.values()].map(n=>n.owned).filter(Boolean)),matches=new Map();
++ if(assignedIds.size)for(const x of v5Data('owned')?.records||[])if(assignedIds.has(x.object_id))matches.set(x.object_id,matches.has(x.object_id)?null:x);
++ for(const n of nodes.values())if(n.owned){
++  const m=manual.find(x=>x.id===n.owned),match=matches.get(n.owned);
++  assigned.set(n.id,{manual:m,record:match&&key(match.species_name)===key(m?.species||n.species)?match:null});
++ }
++ return {nodes,use,produced,chart,groups,assigned,target,root};
++}
++function guidedBreedIdentity(n,view,j,offspring=false){
++ const owned=view.assigned.get(n.id),record=owned?.record;
++ const flexible=!offspring&&j===1&&n.leaf&&!n.owned,derived=offspring||!n.leaf;
++ const id=derived?(view.root||view.target):view.target;
++ const species=owned?.manual?.species||names[id-1]||n.species;
++ const group=view.groups.join(' / ');
++ const label=flexible?'Compatible male':owned?.manual?.nickname||species+(owned?'':' family');
++ return {label,species,flexible,group,owned,record};
++}
++function guidedBreedArt(w,fit){
++ const local=w.record?V5ArtUI.ownedSprite(w.record):'';
++ const known=!!w.record&&w.record.form_id===0&&!w.record.secret_shiny;
++ const appearance=known?(w.record.shiny?(w.record.alpha?'shiny-alpha':'shiny'):w.record.alpha?'alpha':'normal'):'normal';
++ const ref=V5ArtworkSources.officialReference(w.species,names,appearance);
++ const art=local||(known&&appearance!=='normal'&&V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(ref,42,{captions:false}):'')||(ref?V5ArtUI.trackerIcon(ref.id,ref.name):V5ReferenceIcons.icon('species'));
++ const title=w.flexible?'Example species: '+w.species+'; verify egg-group compatibility':local?w.species+' · reviewed local artwork':w.species+' · species reference';
++ return '<span class="breed-chart-art'+(fit?'':' breed-flow-art')+'" data-breed-image-slot data-breed-art-kind="'+(local?'import':w.flexible?'example':'species')+'" title="'+esc(title)+'" aria-hidden="true">'+art+'</span>';
++}
+ function guidedBreedCard(r,f,i,fit=false){
+- const pair=r.pairs[i],by=new Map(r.nodes.map(n=>[n.id,n])),number=new Map(r.pairs.map((n,j)=>[n.id,j]));
+- const next=r.pairs.findIndex(p=>p.parents.includes(pair.id)),slot=next<0?-1:r.pairs[next].parents.indexOf(pair.id);
++ const view=guidedBreedView(r),pair=r.pairs[i],next=view.use.get(pair.id);
+  const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
+- if(fit){
+-  const tile=n=>({name:esc(n.species),description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n)});
+-  const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+step+'">'+label+'</button>';
+-  const parents=pair.parents.map((id,j)=>{
+-   const n=by.get(id),prior=number.get(id);
+-   return {...tile(n),meta:(n.leaf?'<span>Starting parent</span>':jump(prior,'From #'+(prior+1)))+guidedBreedHeld(pair.items[j])};
+-  });
+-  const meta=next<0?'Keep the final offspring.':jump(next,'To #'+(next+1)+' · Parent '+(slot?'B':'A'))+guidedBreedHeld(r.pairs[next].items[slot]);
+-  return V5BreedingChart.preview({parents,offspring:{...tile(pair),meta},note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
+- }
+- const parents=pair.parents.map((id,j)=>{
+-  const n=by.get(id),prior=number.get(id);
+-  return '<section class="breed-flow-node" data-breed-parent="'+(j?'B':'A')+'"><h3>Parent '+(j?'B':'A')+' <small>'+esc(id)+'</small></h3>'+
+-   (n.leaf?'<small>Starting parent</small>':'<button class="breed-flow-dependency" type="button" data-guided-breed-step="'+prior+'">Use offspring from Step '+(prior+1)+'</button>')+
+-   '<small>'+guidedBreedDesc(n,f)+'</small>'+guidedBreedStatGrid(n)+'<small>Hold '+guidedBreedHeld(pair.items[j])+'</small></section>';
+- }).join('');
+- const handoff=next<0?'Keep the final offspring.':'Keep for <button class="breed-flow-dependency" type="button" data-guided-breed-step="'+next+'">Step '+(next+1)+' · Parent '+(slot?'B':'A')+'</button> with '+guidedBreedHeld(r.pairs[next].items[slot])+'.';
++ const reference=(step,relation)=>V5BreedingChart.referenceTile(view.chart[step],step,relation);
++ const jump=(step,label)=>'<button class="breed-flow-dependency" type="button" data-guided-breed-step="'+step+'">'+label+'</button>';
++ const participants=pair.parents.map((id,j)=>{
++  const n=view.nodes.get(id),prior=view.produced.get(id),w=guidedBreedIdentity(n,view,j);
++  const meta=n.owned?'<span>Owned parent</span>':prior===undefined?'<span>Starting parent</span>':jump(prior,fit?'From #'+(prior+1):'Use offspring from Step '+(prior+1));
++  const name=esc(w.label)+(w.flexible&&w.group?' <small class="breed-flow-group">'+esc(w.group)+'</small>':'');
++  return {name,description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n),art:guidedBreedArt(w,fit),
++   step:reference(prior??i,prior===undefined?'Used in':'Produced in'),meta:meta+(fit?'':'<span>Hold</span>')+guidedBreedHeld(pair.items[j])};
++ });
++ const end=guidedBreedIdentity(pair,view,0,true),slot=next?(next.j?'B':'A'):'';
++ const hop=!next?'Keep the final offspring.':fit?jump(next.i,'To #'+(next.i+1)+' · Parent '+slot)+guidedBreedHeld(next.item):
++  'Keep for '+jump(next.i,'Step '+(next.i+1)+' · Parent '+slot)+' with '+guidedBreedHeld(next.item)+'.';
++ const offspring={name:esc(end.label),description:guidedBreedDesc(pair,f),stats:guidedBreedStatGrid(pair),art:guidedBreedArt(end,fit),step:reference(i,'Produced in'),meta:hop};
++ if(fit)return V5BreedingChart.preview({parents:participants,offspring,note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
++ const header=(name,x)=>'<div class="breed-flow-head"><div><h3>'+name+'</h3><small>'+x.name+'</small></div>'+x.step+x.art+'</div>';
++ const parents=participants.map((x,j)=>'<section class="breed-flow-node" data-breed-parent="'+(j?'B':'A')+'">'+header('Parent '+(j?'B':'A'),x)+
++  '<small>'+x.description+'</small>'+x.stats+'<div class="breed-flow-card-meta">'+x.meta+'</div></section>').join('');
+  return '<div class="breed-flow-parents">'+parents+'</div><div class="breed-flow-join" aria-hidden="true"><span>↓</span></div>'+
+-  '<section class="breed-flow-node breed-flow-offspring" data-breed-offspring><h3>Expected offspring <small>'+esc(pair.id)+'</small></h3><small>'+guidedBreedDesc(pair,f)+'</small>'+
+-  guidedBreedStatGrid(pair)+'<div class="breed-flow-handoff">'+handoff+'</div></section>'+
++  '<section class="breed-flow-node breed-flow-offspring" data-breed-offspring>'+header('Expected offspring',offspring)+'<small>'+offspring.description+'</small>'+
++  offspring.stats+'<div class="breed-flow-handoff">'+hop+'</div></section>'+
+   '<p class="breed-flow-note">Both parents are consumed. Verify the daycare preview and actual hatch. Held items: '+money(itemCost)+' this step.</p>';
+@@ -321,3 +366,11 @@ function guidedBreedTemplate(r,f){
+  const i=u.signature===signature&&Number.isInteger(u.step)?Math.max(0,Math.min(pairs.length-1,u.step)):0;
+- const parents=details('Starting parents ('+r.leaves.length+')',r.leaves.map(n=>'<div class="breed-flow-stock"><b>'+esc(n.id)+'</b> <small>'+guidedBreedDesc(n,f)+'</small>'+guidedBreedStatGrid(n)+'</div>').join(''),'guided-breed-parents');
++ const view=guidedBreedView(r);
++ const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+r.leaves.map(n=>{
++  const used=view.use.get(n.id),w=guidedBreedIdentity(n,view,used?.j??0);
++  const role=used?'Parent '+(used.j?'B':'A'):'No pairing needed';
++  const identity=w.flexible?(w.group?w.group+' egg group':'Match Parent A’s egg group'):w.species+' family';
++  const tile=used?V5BreedingChart.referenceTile(view.chart[used.i],used.i,'Used in'):'';
++  return '<div class="breed-flow-stock"><div class="breed-flow-stock-head">'+tile+'<small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
++   (used?'<div class="breed-flow-stock-item"><small>Hold</small> '+guidedBreedHeld(used.item)+'</div>':'')+'</div>'+guidedBreedStatGrid(n)+'</div>';
++ }).join('')+'</div>','guided-breed-parents');
+  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
+@@ -328,3 +381,3 @@ function guidedBreedTemplate(r,f){
+   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
+-  '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Use the breedable base family and verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
++  '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Parent A must carry the target family; an unassigned starting Parent B is an egg-group-compatible male, not a required exact species. Species art is a reference until the actual parent or hatch is known. Verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
+ }
+@@ -348,4 +401,3 @@ document.addEventListener('click',e=>{
+  const f=V().drafts.breed,r=breedEstimate(f);
+- const held=new Map(r.pairs.flatMap(pair=>pair.parents.map((id,j)=>[id,pair.items[j]])));
+- const nodes=r.pairs.map(pair=>({...pair,perfect:pair.stats,held:V5BreedingChart.heldSignal(held.get(pair.id),BR.indexOf(held.get(pair.id)))}));
++ const nodes=guidedBreedView(r).chart;
+  const current=Number(root.dataset.guidedBreedFlow);
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 4d0d0e7..f53cc86 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -19,3 +19,8 @@ async function assertFits(chart){
+   const page=await browser.newPage({viewport:{width,height:width===320?568:width===390?650:844},isMobile:width<500,hasTouch:width<500});
+-  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
++  await page.route('**/*',r=>{
++   const u=r.request().url();
++   if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+\.png$/.test(u))
++    return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="17" cy="17" r="16"/></svg>'});
++   return u.startsWith(origin+'/')?r.continue():r.abort();
++  });
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+@@ -45,2 +50,15 @@ async function assertFits(chart){
+   a.equal(await page.evaluate(()=>V().drafts.breed.nature),'Adamant');
++  const breeding=page.locator('[data-guided-breed-flow]');
++  a.match(await breeding.locator('[data-breed-parent="A"]').innerText(),/Breloom family/);
++  a.match(await breeding.locator('[data-breed-parent="B"]').innerText(),/Compatible male/);
++  a.match(await breeding.locator('[data-breed-offspring]').innerText(),/Shroomish family/);
++  a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
++  await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
++  await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
++  const stock=page.locator('[data-breed-starting-list]');
++  a.equal(await stock.locator('[data-breed-reference-step]').count(),32);
++  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),2);
++  a.match(await stock.locator('.breed-flow-stock').first().textContent(),/Parent A[\s\S]*Breloom family[\s\S]*Everstone/);
++  a.match(await stock.locator('.breed-flow-stock').nth(1).textContent(),/Parent B[\s\S]*Power Weight/);
++  a.doesNotMatch(await breeding.innerText(),/\bB\d+\b/);
+   // Restore the original default fixture before exercising the rest of the chart suite.
+@@ -91,2 +109,8 @@ async function assertFits(chart){
+   a.deepEqual(choiceTiles,chartTiles,'The picker uses the same numbered chart tiles, IV colors and held-item chips');
++  const miniatures=await magnified.locator('[data-breed-reference-step]').all();
++  a.equal(miniatures.length,3);
++  for(const tile of miniatures){
++   const step=Number(await tile.getAttribute('data-breed-reference-step'));
++   a.deepEqual(await tile.evaluate(visualTokens),chartTiles[step-1]);
++  }
+   a.equal(await chart.locator('.breed-chart-board path').count(),30);
+@@ -201,2 +225,22 @@ async function assertFits(chart){
+   }
++  if(width===1280){
++   await page.evaluate(()=>{
++    const f=V().drafts.breed;Object.assign(f,{species:'Breloom',nature:'Adamant',family:'same'});
++    V().inventory.push({id:'matched-for-art',species:'Breloom',nickname:'Synthetic assigned parent',gender:'Female',nature:'Adamant'});
++    v5Owner=state.current;
++    v5Loaded.owned={data:{records:[{object_id:'matched-for-art',species_id:286,species_name:'Breloom',form_id:0,shiny:true}]}};
++    rerender();
++   });
++   const assigned=flow.locator('[data-breed-parent="A"]');
++   a.match(await assigned.innerText(),/Synthetic assigned parent/);
++   await assigned.locator('[data-breed-image-slot]').scrollIntoViewIfNeeded();
++   await assigned.locator('img[src$="/shiny/286.png"]').waitFor();
++   a.equal(await flow.locator('[data-breed-parent="B"] [data-art-variant="shiny"]').count(),0);
++   await trigger.click();await chart.waitFor();
++   a.match(await magnified.locator('[data-breed-parent="A"]').innerText(),/Synthetic assigned parent/);
++   await magnified.locator('[data-breed-parent="A"] img[src$="/shiny/286.png"]').waitFor();
++   await chart.getByRole('button',{name:'Close',exact:true}).click();
++   await page.evaluate(()=>{V().ui.externalArtworkV5=false;rerender()});
++   a.equal(await assigned.locator('[data-art-variant="shiny"]').count(),0);
++  }
+   a.deepEqual(errors,[]);
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index c2bb09d..774e07d 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -14,7 +14,7 @@ const V5BreedingChart=(()=>{
+  let active;
+- // All label text is escaped by the caller. Art slots intentionally load no assets.
++ // The caller provides escaped text and artwork through the existing artwork pipeline.
+  function preview({parents,offspring,note,status=''}) {
+   const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
+-   '<span class="breed-chart-art" data-breed-image-slot aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l4-5 4 4 3-3 5 6H4z"/><circle cx="16.5" cy="7.5" r="2.2"/></svg></span>'+
+-   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div></div>'+
++   (p.art||'')+
++   '<div><h4>'+role+' <small>'+p.name+'</small></h4><small>'+p.description+'</small></div>'+(p.step||'')+'</div>'+
+    p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
+@@ -130,2 +130,10 @@ const V5BreedingChart=(()=>{
+  }
++ function referenceTile(node,i,relation=''){
++  if(!node||!Number.isInteger(i)||i<0)return '';
++  const el=document.createElement('span');el.className='breed-picker-tile breed-card-step';
++  el.dataset.breedReferenceStep=String(i+1);el.setAttribute('role','img');
++  const description=stepTile(el,node,i);
++  el.setAttribute('aria-label',(relation?relation+' ':'')+'Step '+(i+1)+'. '+description);
++  return el.outerHTML;
++ }
+  function mount(trigger,d,controller){
+@@ -177,3 +185,3 @@ const V5BreedingChart=(()=>{
+ 
+- return {open,picker,preview,heldSignal};
++ return {open,picker,preview,heldSignal,referenceTile};
+ })();
+diff --git a/v5-preview/v5-optimizer-ui.js b/v5-preview/v5-optimizer-ui.js
+index 7bd2b28..3c7c316 100644
+--- a/v5-preview/v5-optimizer-ui.js
++++ b/v5-preview/v5-optimizer-ui.js
+@@ -122,3 +122,9 @@ function compactPairCard(row,artwork=false,rows=[row],fit=false){
+  if(fit){
+-  const tile=p=>({name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p)});
++  const refs=v5Data('species')||[],owned=v5Data('owned')?.records||[];
++  const tile=p=>{
++   const matches=p.kind==='owned'?owned.filter(x=>x.object_id===p.id):[];
++   const record=matches.length===1&&matches[0].species_id===p.speciesId?matches[0]:null;
++   const species=record?.species_name||refs.find(x=>x.id===p.speciesId)?.name||p.species||p.name;
++   return {name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p),art:guidedBreedArt({species,record},true)};
++  };
+   const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+(step-1)+'">'+label+'</button>';
