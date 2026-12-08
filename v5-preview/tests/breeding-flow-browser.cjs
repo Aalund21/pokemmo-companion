@@ -50,58 +50,62 @@ async function assertFits(chart){
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const underlying=await picker.inputValue(),trigger=flow.getByRole('button',{name:'Entire flowchart'});
   await trigger.click();
-  const chart=page.getByRole('dialog',{name:'Entire breeding flowchart'}),magnified=chart.getByRole('region',{name:'Magnified step'});
+  const chart=page.getByRole('dialog',{name:'Entire breeding flowchart'}),magnified=chart.getByRole('region',{name:'Selected step'});
   const lastNode=chart.getByRole('button',{name:'Step 31, final pairing',exact:true});
   await chart.waitFor();
   a.equal(await chart.locator('.breed-chart-board button').count(),31);
   a.equal(await chart.locator('.breed-chart-board path').count(),30);
   a.equal(await chart.getByRole('combobox').count(),0);
   a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
-  const layerColors=await chart.locator('.breed-chart-board button').evaluateAll(buttons=>[...new Set(buttons.map(b=>getComputedStyle(b).backgroundColor))]);
-  a.equal(layerColors.length,5);
   await assertFits(chart);
-  if(width>=500){
-   await lastNode.hover();
-   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
-  }else if(engine==='webkit'){
-   // Real Playwright touch tap plus a synthetic PointerEvent hold; WebKit has no CDP touch-hold API.
-   const first=chart.getByRole('button',{name:'Step 1',exact:true});
-   await first.tap();
-   await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
-   const press={pointerType:'touch',pointerId:1,isPrimary:true,clientX:20,clientY:20,bubbles:true};
-   await lastNode.dispatchEvent('pointerdown',press);
-   await lastNode.dispatchEvent('pointermove',{...press,clientX:45});
-   await page.waitForTimeout(500);
-   a.equal(await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).count(),1,'Scrolling must cancel the hold');
-   await lastNode.dispatchEvent('pointerup',press);
-   await lastNode.dispatchEvent('pointerdown',press);
-   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
-   await lastNode.dispatchEvent('pointerup',press);
-  }else{
-   // Inspect before releasing: a click-on-release fallback cannot satisfy this assertion.
-   const session=await page.context().newCDPSession(page),loc=await lastNode.boundingBox();
-   const sendTouch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
-   await sendTouch('touchStart',[{x:loc.x+loc.width/2,y:loc.y+loc.height/2}]);
-   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
-   await sendTouch('touchEnd',[]);await session.detach();
+  const lastHeading=magnified.getByRole('heading',{name:'Step 31 / 31',exact:true});
+  if(width>=500)await lastNode.hover();
+  else {
+   const hold={pointerType:'touch',pointerId:1,isPrimary:true,clientX:16,clientY:16,bubbles:true};
+   await lastNode.dispatchEvent('pointerdown',hold);
+   await page.waitForTimeout(465);
+   await lastNode.dispatchEvent('pointercancel',hold);
   }
+  a.equal(await lastHeading.count(),0,'Hover and hold no longer select a step');
+  if(width<500)await lastNode.tap();else await lastNode.click();
+  await lastHeading.waitFor();
   a.equal(await magnified.locator('[data-breed-stat]').count(),18);
   a.match(await magnified.innerText(),/Keep the final offspring/);
+  a.equal(await lastNode.locator('[data-breed-chart-held]').count(),0,'Final offspring is not held for another pairing');
   await chart.getByRole('button',{name:'Previous step',exact:true}).click();
   await magnified.getByRole('heading',{name:'Step 30 / 31',exact:true}).waitFor();
   const firstStep=chart.getByRole('button',{name:'Step 1',exact:true});
   await firstStep.focus();
-  await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
   await firstStep.press('ArrowRight');
+  await magnified.getByRole('heading',{name:'Step 30 / 31',exact:true}).waitFor();
+  await page.keyboard.press('Enter');
   await magnified.getByRole('heading',{name:'Step 2 / 31',exact:true}).waitFor();
+  for(const step of [6,31]){
+   const node=chart.getByRole('button',{name:step===31?'Step 31, final pairing':'Step '+step,exact:true});
+   await node.click();
+   const expected=await magnified.locator('[data-breed-offspring] [data-breed-stat]').evaluateAll(xs=>xs.filter(x=>x.querySelector('b').textContent==='31').map(x=>[x.querySelector('small').textContent,getComputedStyle(x).backgroundColor]));
+   const actual=await node.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>[x.dataset.breedChartIv,getComputedStyle(x).backgroundColor]));
+   a.deepEqual(actual,expected);
+   if(step===6){
+    const held=node.locator('[data-breed-chart-held]');
+    const outgoing=magnified.locator('[data-breed-offspring] .breed-flow-held');
+    a.equal(await held.getAttribute('data-breed-chart-held'),await outgoing.textContent());
+    a.equal(await held.evaluate(x=>getComputedStyle(x).backgroundColor),await outgoing.evaluate(x=>getComputedStyle(x).backgroundColor));
+   }
+  }
   await assertFits(chart);
   a.equal(await chart.evaluate(d=>d.getBoundingClientRect().right<=innerWidth),true);
-  if(width>=500)await page.keyboard.press('Escape');
-  else await chart.getByRole('button',{name:'Close',exact:true}).click();
+  const box=await chart.boundingBox(),x=box.x+box.width/2,y=box.y-3;
+  a.ok(y>=0);
+  if(width<500)await page.touchscreen.tap(x,y);
+  else await page.mouse.click(x,y);
   await chart.waitFor({state:'hidden'});
   a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
   a.equal(await picker.inputValue(),underlying);
   a.equal(await page.evaluate(()=>sub),'Breeding');
+  if(width===1280){
+   await trigger.click();await chart.waitFor();await page.keyboard.press('Escape');await chart.waitFor({state:'hidden'});
+  }
   if(width===320){
    await page.evaluate(()=>{
     const d=V().drafts.breed;Object.assign(d,{species:'Unfezant long-name fixture',nature:'Adamant',family:'same'});for(let i=0;i<6;i++)d['iv'+i]=true;rerender();
@@ -109,7 +113,7 @@ async function assertFits(chart){
    await trigger.click();
    await chart.waitFor();
    a.equal(await chart.locator('.breed-chart-board button').count(),63);
-   await chart.getByRole('button',{name:'Step 63, final pairing',exact:true}).focus();
+   await chart.getByRole('button',{name:'Step 63, final pairing',exact:true}).click();
    await magnified.getByRole('heading',{name:'Step 63 / 63',exact:true}).waitFor();
    await assertFits(chart);
    await page.setViewportSize({width:740,height:360});
@@ -138,6 +142,7 @@ async function assertFits(chart){
    await inventory.click();
    await chart.waitFor();
    a.equal(await chart.locator('.breed-chart-board button').count(),1);
+   a.deepEqual(await chart.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),['HP','Atk']);
    a.match(await magnified.innerText(),/Expected offspring Fixture Bulbasaur/);
    a.equal(await magnified.locator('[data-breed-image-slot]').count(),3);
    await assertFits(chart);
