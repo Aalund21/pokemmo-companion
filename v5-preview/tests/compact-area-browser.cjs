@@ -189,6 +189,14 @@ const server=createServer();
   await runPanel.getByRole('button',{name:'Open playthrough for this area',exact:true}).click();
   await p.getByText('Area objectives — Mt. Moon',{exact:true}).waitFor();
   a.equal(await p.evaluate(()=>V().drafts.challengeV5.area),'kanto:mt-moon');
+  // A synthetic saved deferral whose exact objective needs review must remain visible, not counted complete.
+  await p.evaluate(()=>{const d=V().drafts.challengeV5;d.run={...d.run,deferrals:[{routeId:'kanto:pewter-city',key:JSON.stringify(['kanto:pewter-city','items','synthetic-missing-id']),name:'Synthetic return objective',reason:'Access pending',trigger:'Confirm field access',at:Date.now()}]};save();window.v5OpenCompactArea('kanto:mt-moon')});
+  const returns=runPanel.locator('[data-ab-run-return]');
+  await returns.locator('summary').click();
+  a.match(await returns.innerText(),/Reference needs review/);
+  a.match(await returns.innerText(),/Return when: Confirm field access/);
+  await returns.getByRole('button',{name:'Review return area',exact:true}).click();
+  await root.getByRole('heading',{name:'Pewter City',exact:true}).waitFor();
   a.deepEqual(errors,[]);
   console.log('Compact area '+(onWebKit?'WebKit':'Chromium')+' passed '+width+' px',JSON.stringify(viewport));
   await p.close();
