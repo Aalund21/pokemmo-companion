@@ -1,0 +1,202 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 3e1f716..a71f955 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -53,4 +53,11 @@ jobs:
+         run: node tests/calendar-timeline-browser.cjs
+ 
++      - name: Verify gym and berry timers flow into Calendar
++        if: hashFiles('v5-preview/tests/calendar-timers-browser.cjs') != ''
++        working-directory: v5-preview
++        env:
++          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
++        run: node tests/calendar-timers-browser.cjs
++
+       - name: Run local browser smoke tests
+         working-directory: v5-preview
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index cdcb990..c4b565b 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -203,5 +203,23 @@ function clockMarkup(t){return `<span class="countdown" data-countdown="${t}">${
+ function actCard(a){let s=V().activity[a.id]||{},z=status(a,s);return `<article class="act"><div class="spread"><strong>${esc(a.name)}</strong>${pill(z.label,z.cl)}</div><div class="actclock">${z.next> Date.now()?clockMarkup(z.next):'—'}</div><div class="muted tiny">${z.next?`Next / reset: ${esc(timeText(z.next))}`:esc(a.frequency)}${z.gate?' • '+z.gate+' other wins remaining':''}</div><p class="tiny muted">${esc(a.note||'Custom activity')}${s.last?' · Last: '+esc(timeText(s.last)):''}</p><div class="flex">${btn('done','Log completion',a.id,'quiet')}${btn('setTimer','Set time',a.id,'quiet')}${a.url?L(a.url,'Guide'):''}${a.id.startsWith('custom:')?remove('customActivity',a.id):''}</div></article>`}
+ function gameClock(){let min=Math.floor((Date.now()%(6*H))/15000),hh=Math.floor(min/60),mm=min%60;return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
+-function upcoming(){let out=[];for(let a of activities()){let s=V().activity[a.id]||{},z=status(a,s);if(z.next>Date.now())out.push({name:a.name,at:z.next,kind:'Reset'})}for(let c of V().crops){for(let [i,h] of c.water.entries())if(!c.watered?.includes(i)&&!c.done)out.push({name:'Water '+c.name,at:c.start+h*H,kind:'Farm'});if(!c.done)out.push({name:'Harvest '+c.name,at:c.start+c.hours*H,kind:'Farm'})}for(let t of V().tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});return out.sort((a,b)=>a.at-b.at)}
++function upcoming(){
++ const out=[],seen=new Set(),profile=V(),now=Date.now();
++ function addTimer(event){if(!Number.isFinite(event.at)||seen.has(event.timerId))return;seen.add(event.timerId);out.push(event)}
++ for(const a of activities()){
++  const z=status(a,profile.activity[a.id]||{},now);
++  if(z.next>now){
++   const gym=typeof V5Rematch!=='undefined'&&V5Rematch.kind(a.id)==='gym'&&a.eligible!==false;
++   if(gym)addTimer({name:a.name,at:z.next,kind:'Reset',timerId:'gym-timer:'+a.id,timerLabel:a.name+' gym cooldown ends',timerCategory:'Gym rematch cooldown'+(z.gate>0?' · '+z.gate+' other wins still needed as of the last log':'')});
++   else out.push({name:a.name,at:z.next,kind:'Reset'});
++  }
++ }
++ for(const c of profile.crops){
++  if(c.done)continue;
++  for(const [i,h] of (Array.isArray(c.water)?c.water:[]).entries())if(!c.watered?.includes(i))addTimer({name:'Water '+c.name,at:c.start+h*H,kind:'Farm',timerId:'crop-timer:'+c.id+':water:'+i,timerCategory:'Berry watering checkpoint'});
++  addTimer({name:'Harvest '+c.name,at:c.start+c.hours*H,kind:'Farm',timerId:'crop-timer:'+c.id+':harvest',timerCategory:'Berry harvest checkpoint'});
++ }
++ for(const t of profile.tasks)if(t.at&&!t.done)out.push({name:t.name,at:t.at,kind:t.cat,minutes:t.minutes});
++ return out.sort((a,b)=>a.at-b.at);
++}
+ function dashboard(){let n=guideTotal(),a=activities().filter(x=>!x.region), timers=a.filter(x=>status(x,V().activity[x.id]||{}).next>Date.now()).length;return section('Command center','Your character, your goals, your next reset.')+grid([['Timers',timers+' running','Dashboard','Timers'],['Routes','Gym & trainer runs','Dashboard','Routes'],['To-do',V().tasks.filter(t=>!t.done).length+' open','Dashboard','To-do'],['Walkthrough',pct(...n)+'% complete','Adventure','Guide'],['Farming',V().crops.filter(c=>!c.done).length+' active crops','Workshop','Farming'],['Breeding',V().breeds.length+' projects','Workshop','Breeding'],['Sightings','Community sources','World','Sightings']].map(([n,t,m,s])=>`<button class="tile" data-vact="go" data-value="${m}|${s}"><strong>${n}</strong><small>${t}</small><span>→</span></button>`).join(''))+card('Coming up',upcoming().slice(0,6).map(eventRow).join('')||empty('Log a battle, crop or scheduled task to start.'))}
+ // Temporary event windows must not be confused with personal completion clocks.
+diff --git a/v5-preview/tests/calendar-timers-browser.cjs b/v5-preview/tests/calendar-timers-browser.cjs
+new file mode 100644
+index 0000000..fee4bf4
+--- /dev/null
++++ b/v5-preview/tests/calendar-timers-browser.cjs
+@@ -0,0 +1,83 @@
++/* Synthetic character data only; no game or Discord access. */
++const a=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const password='synthetic-calendar-timers',server=createServer({password}),now=Date.parse('2026-12-08T17:00:00Z');
++(async()=>{
++ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++ const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch();
++ try{for(const width of [390,1280]){
++  const page=await browser.newPage({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}}),errors=[];
++  page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date(now));
++  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
++  await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
++  const go=(m,s)=>page.evaluate(([m,s])=>window.go(m,s),[m,s]);
++  const clickDialog=(button,value)=>{page.once('dialog',d=>value===undefined?d.accept():d.accept(value));return button.click()};
++  const cal=page.getByRole('region',{name:'Calendar'}),gym=cal.getByRole('button',{name:/Brock.*gym cooldown ends/});
++  const water=cal.getByRole('button',{name:/Water Leppa/}),harvest=cal.getByRole('button',{name:/Harvest Leppa/});
++  await go('Dashboard','Routes');
++  const unlock=page.locator('form[data-v5rematch="regions"]');
++  await unlock.locator('[name="Kanto"]').check();await unlock.getByRole('button',{name:'Save regional unlocks'}).click();
++  const route=page.locator('form[data-vform="route"]');
++  await route.locator('[name="region"]').selectOption('Kanto');
++  await route.locator('[name="kind"]').selectOption('gym');await route.getByRole('button',{name:'Update route'}).click();
++  const win=page.locator('#content [data-vact="done"][data-value="gym:Kanto:0"]');
++  const setTime=page.locator('#content [data-vact="setTimer"][data-value="gym:Kanto:0"]');
++  await clickDialog(win);
++  await go('Dashboard','Calendar');await gym.waitFor();a.equal(await gym.count(),1);
++  const original=await gym.getAttribute('aria-label');
++  await page.evaluate(()=>{
++   const e=upcoming().find(e=>e.timerId==='gym-timer:gym:Kanto:0');
++   V().ui.calendarTimelineV5.hiddenEntries=[{name:e.name,at:e.at,keys:[JSON.stringify(['reset',e.name,'Reset',e.at])]}];
++   save();rerender();
++  });
++  a.equal(await gym.count(),0,'Preserve legacy hidden timer entries');
++  await cal.getByRole('button',{name:'Manage',exact:true}).click();
++  await page.getByRole('dialog').getByRole('button',{name:'Restore',exact:true}).click();
++  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
++  await gym.waitFor();
++  await go('Dashboard','Routes');await clickDialog(setTime,'2026-12-10 11:00');
++  await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original);
++  await go('Dashboard','Routes');await clickDialog(setTime,'');
++  await go('Dashboard','Calendar');a.equal(await gym.getAttribute('aria-label'),original);
++  await page.clock.setFixedTime(new Date(now+3600000));
++  await go('Dashboard','Routes');await clickDialog(win);
++  await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original);a.equal(await gym.count(),1);
++
++  await go('Workshop','Farming');
++  await clickDialog(page.locator('#content [data-vact="plant"]'));
++  await go('Dashboard','Calendar');await water.first().waitFor();await harvest.waitFor();
++  const waterCount=await water.count();a.equal(await harvest.count(),1);
++  await go('Workshop','Farming');await page.locator('#content [data-vact="water"]').first().click();
++  await go('Dashboard','Calendar');a.equal(await water.count(),waterCount-1);
++  await go('Workshop','Farming');await clickDialog(page.locator('#content [data-vact="harvest"]'),'25');
++  await go('Dashboard','Calendar');a.equal(await water.count(),0);a.equal(await harvest.count(),0);
++  await go('Workshop','Farming');
++  const actual=page.locator('form[data-farm-care="plant"]');
++  await actual.locator('xpath=ancestor::details[1]/summary').click();
++  await actual.locator('[name="name"]').fill('Cheri actual');
++  await actual.locator('[name="location"]').fill('Fixture bed');
++  await actual.getByRole('button',{name:'Log actual planting'}).click();
++  const maturity=cal.getByRole('button',{name:/Inspect maturity: Cheri actual/});
++  const check=cal.getByRole('button',{name:/Check crop Cheri actual/});
++  await go('Dashboard','Calendar');await maturity.waitFor();a.equal(await maturity.count(),1);a.equal(await check.count(),0);
++  await maturity.click();
++  a.match(await page.getByRole('dialog').innerText(),/Estimated maturity · no watering deadline recorded/);
++  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
++  await go('Workshop','Farming');
++  const inspect=page.locator('form[data-farm-care="observe"]');
++  if(!await inspect.isVisible())await actual.locator('xpath=ancestor::details[1]/summary').click();
++  await inspect.getByRole('button',{name:'Log inspection'}).click();
++  await go('Dashboard','Calendar');await check.waitFor();a.equal(await check.count(),1);a.equal(await maturity.count(),0);
++  await go('Workshop','Farming');
++  if(!await inspect.isVisible())await actual.locator('xpath=ancestor::details[1]/summary').click();
++  await clickDialog(page.getByRole('button',{name:'Close / lost crop',exact:true}));
++  await go('Dashboard','Calendar');a.equal(await check.count(),0);a.equal(await maturity.count(),0);
++  const oldProfile=await page.locator('#profile').inputValue();
++  await clickDialog(page.locator('#newProfile'),'Timer isolation');
++  await go('Dashboard','Calendar');a.equal(await gym.count(),0);
++  await page.locator('#profile').selectOption(oldProfile);await go('Dashboard','Calendar');await gym.waitFor();
++  await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
++  await go('Dashboard','Calendar');await gym.waitFor();a.equal(await harvest.count(),0);
++  a.deepEqual(errors,[]);console.log('Gym and crop Calendar workflows passed at '+width+'px');
++  await page.close();
++ }}finally{await browser.close();server.close()}
++})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index 1ae55d0..8b8c55d 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -25,4 +25,5 @@ function kind(k){
+ function visibilityKey(e,at=e.at){
+  if(e.manual)return JSON.stringify(['manual',e.manual,at]);
++ if(e.timerId)return JSON.stringify(['timer',e.timerId,at]);
+  if(e.kind==='sighting')return JSON.stringify([e.kind,!!e.community,e.report?.id??e.name,at]);
+  return JSON.stringify([e.kind,e.name,e.category??'',at]);
+@@ -34,7 +35,10 @@ function visibilityKeys(e){
+ function repeating(e){return !!(e.repeatUnit||e.intervalDays>0)&&(e.count==null||e.count>1);}
+ function events(p,hidden){
+- const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false}).map(e=>{
++ const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming({includeManual:false,calendar:true}).filter(e=>{
++  // Preserve hides from before the calendar had per-timer identity.
++  return !e.timerId||!hidden.has(visibilityKey({kind:kind(e.kind),name:e.name,category:e.kind},e.at));
++ }).map(e=>{
+   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
+-  return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
++  return {...e,name:e.timerLabel||e.name,kind:group,category:e.timerCategory||e.kind,until,grouped:group==='reset'&&!e.timerId};
+  });
+  for(const e of f.eventsV5||[])try{
+diff --git a/v5-preview/v5-farm-care-ui.js b/v5-preview/v5-farm-care-ui.js
+index 484a838..0e08b96 100644
+--- a/v5-preview/v5-farm-care-ui.js
++++ b/v5-preview/v5-farm-care-ui.js
+@@ -12,5 +12,29 @@ function rankPanel(){let f=draft(),out='';if(f.run&&f.candidates.length)try{let
+ }
+ function events(now){let out=[];for(const b of batches()){if(b.done)continue;try{const r=A.inspect(b,settings(),now);if(!r.deadline)continue;let at=r.next??r.deadline;out.push({id:'care:'+b.id+':'+(b.observation?.at||b.start)+':'+r.state,at,name:(now>=r.mature?'Harvest / inspect ':'Check crop ')+b.name+' · '+(b.location||b.plots+' plots'),minutes:S.visitDurations(settings().duration,settings().durations)[now>=r.mature||r.state.startsWith('Growing — harvest')?'harvest':'water'],cat:now>=r.mature||r.state.startsWith('Growing — harvest')?'Harvest':'Watering'});}catch{}}return out}
+-const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...events(Date.now()).map(x=>({name:x.name,at:x.at,kind:'Farm care'}))].sort((a,b)=>a.at-b.at)};
++function calendarCare(now){
++ const rows=[];
++ for(const b of batches()){
++  if(b.done)continue;
++  try{
++   const r=A.inspect(b,settings(),now),where=b.location||b.plots+' plots';
++   if(r.deadline===null){
++    // Planting starts the maturity estimate, not a predicted watering timer.
++    rows.push({name:'Inspect maturity: '+b.name+' · '+where,at:r.mature,kind:'Crop maturity inspection',timerId:'crop-care:'+b.id+':maturity',timerCategory:'Estimated maturity · no watering deadline recorded'});
++    continue;
++   }
++   const harvest=now>=r.mature||r.deadline>=r.mature&&b.observation;
++   rows.push({
++    name:(now>=r.mature?'Harvest / inspect ':'Check crop ')+b.name+' · '+where,at:r.next??r.deadline,kind:'Farm care',
++    timerId:'crop-care:'+b.id+':'+(harvest?'harvest':'check'),
++    timerCategory:harvest?'Estimated harvest plan · confirm in game':'Crop inspection · based on your logged check'
++   });
++  }catch{}
++ }
++ return rows;
++}
++const oldUpcoming=upcoming;upcoming=function(options){
++ const now=Date.now(),care=options?.calendar?calendarCare(now):events(now).map(x=>({name:x.name,at:x.at,kind:'Farm care'}));
++ return [...oldUpcoming(options),...care].sort((a,b)=>a.at-b.at);
++};
+ const oldSchedules=schedules41;schedules41=function(now=Date.now()){return [...oldSchedules(now),...events(now)].sort((a,b)=>a.at-b.at)};
+ function evidencePanel(){
+diff --git a/v5-preview/v5-personal-events-ui.js b/v5-preview/v5-personal-events-ui.js
+index 83d017e..f2f78ff 100644
+--- a/v5-preview/v5-personal-events-ui.js
++++ b/v5-preview/v5-personal-events-ui.js
+@@ -7,4 +7,4 @@ const prev=renderers['Reviewed events'];renderers['Reviewed events']=()=>prev()+
+ document.addEventListener('submit',e=>{const k=e.target.dataset.personalEvent;if(!k)return;e.preventDefault();try{const f=formData(e.target),d=log();if(k==='dex'){const r=A.dex(p().dex,d.dex,names,f);if(!r.applied)return alert('Already recorded');p().dex=r.dex;d.dex=r.history}else{const r=A.farm(batches(),d.farm,BERRIES,{...f,kind:k==='plant'?'plant':f.kind,newId:uid()});if(!r.applied)return alert('Already recorded');V().farmCareV5=r.batches;d.farm=r.history}save();rerender()}catch(err){alert(err.message)}});
+ const oldSchedules=schedules41;schedules41=function(now=Date.now()){const old=oldSchedules(now);const present=new Set(old.filter(e=>e.cat==='Harvest').map(e=>e.at+'|'+e.name));return [...old,...A.maturityReminders(batches(),now).filter(e=>!present.has(e.at+'|'+e.name))].sort((a,b)=>a.at-b.at)};
+-const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...A.maturityReminders(batches()).map(e=>({name:e.name,at:e.at,kind:'Crop maturity inspection'}))].sort((a,b)=>a.at-b.at)};
++const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...(options?.calendar?[]:A.maturityReminders(batches()).map(e=>({name:e.name,at:e.at,kind:'Crop maturity inspection'})))].sort((a,b)=>a.at-b.at)};
+ })();
