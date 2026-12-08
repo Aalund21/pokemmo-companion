@@ -614,7 +614,7 @@ test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf h
  const has=(id,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(399,'Winter','Sweet Scent horde',2,2,'100%','100%',3));a.ok(has(404,'Autumn','Tall Grass horde',32,33,'5%','2.5%',5));a.ok(has(426,'Autumn','Tall Grass horde',32,33,null,'2.5%',5));a.ok(has(54,'All year','Surf',34,35,'85%','85%',0));a.ok(has(54,'All year','Surf horde',32,33,'5%','5%',5));a.ok(has(119,'All year','Good Rod',33,33,'5%','5%',0));
  a.ok(rowsFor(401).every(r=>r.rarity_day===null));a.ok(rowsFor(397).every(r=>r.rarity_night===null));a.equal(rowsFor(130).length,1);
- const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.ok(['Ravaged Path','Oreburgh Gate'].includes(global.multi.area));a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.ok(['Ravaged Path','Oreburgh Gate'].includes(global.multi.area));a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
  a.ok(D.displayEncounterRows({id:399}).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).some(r=>r.location_name==='Granite Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
@@ -628,7 +628,7 @@ test('Lake Valor and Lake Acuity retain separate grouped seasons, restricted tim
  a.ok(has(400,'Lake Valor','Winter','Tall Grass',41,43,'45%','15%',false));a.ok(has(93,'Lake Valor','Summer / Autumn','Tall Grass horde',37,38,null,'2.5%',true));a.ok(has(55,'Lake Valor','All year','Surf',41,43,'55%','55%',false));a.ok(has(459,'Lake Acuity','Spring','Tall Grass',36,38,'45%','15%',false));a.ok(has(64,'Lake Acuity','Winter','Tall Grass horde',34,35,'5%','2.5%',true));a.ok(has(215,'Lake Acuity','Autumn / Winter','Tall Grass horde',34,35,null,'2.5%',true));a.ok(has(86,'Lake Acuity','Winter','Surf',37,38,'10%','10%',false));a.ok(has(54,'Lake Acuity','Winter','Surf',36,37,'75%','75%',false));
  for(const area of ['Lake Valor','Lake Acuity']){a.ok(has(129,area,'All year','Old Rod',5,10,'100%','100%',false));a.ok(has(130,area,'All year','Super Rod',30,40,'65%','65%',false));}
  for(const id of [92,93,164])a.ok(rowsFor(id,'Lake Valor').every(r=>r.rarity_day===null&&r.rarity_morning===null));for(const id of [215,361,164])a.ok(rowsFor(id,'Lake Acuity').every(r=>r.rarity_day===null&&r.rarity_morning===null));
- const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
+ const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:64,locations:imported}),imported);
 });
 
@@ -1174,4 +1174,23 @@ test('Sinnoh League, Sendoff Spring and Resort Area preserve numeric water and s
  a.ok(has(55,'Resort Area','Surf horde','All year',49,50,['5%','5%','5%']));
  a.equal(rowsFor(131,'Pokémon League').length,0);a.equal(rowsFor(398,'Sendoff Spring').length,0);a.equal(rowsFor(298,'Resort Area').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:129,locations:imported}),imported);
+});
+
+test('Celestic Town and Honey Tree preserve matched numeric and time-specific pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ for(const [area,total,methods] of [['Celestic Town',15,[['Surf',2,95],['Surf horde',1,5],['Old Rod',1,100],['Good Rod',3,100],['Super Rod',8,100]]],['Honey Tree',9,[['Honey Tree',9,90]]]]){
+  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Surf horde');all.push([id,r]);}
+  a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
+  for(const [method,count,pool] of methods){const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,area+' '+method+' '+season+' '+time);
+  }}
+ }
+ const has=(id,area,method,season,lo,hi,rates)=>rowsFor(id,area).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(342,'Celestic Town','Super Rod','Autumn',30,40,['20%','20%','20%']));
+ a.ok(has(54,'Celestic Town','Surf horde','All year',29,30,['5%','5%','5%']));
+ a.ok(has(415,'Honey Tree','Honey Tree','All year',15,20,['30%','30%','30%']));
+ a.ok(has(266,'Honey Tree','Honey Tree','All year',15,20,['5%','10%',null]));
+ a.ok(has(268,'Honey Tree','Honey Tree','All year',15,20,['5%',null,'10%']));
+ a.equal(rowsFor(147,'Celestic Town').length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:415,locations:imported}),imported);
 });
