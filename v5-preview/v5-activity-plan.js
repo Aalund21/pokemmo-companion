@@ -62,6 +62,17 @@ function calendarTasks(result,tasks,{now=Date.now(),idFactory}={}){
  return {tasks:[...tasks,...created],created,skipped};
 }
 
+// Build a local union of half-open reserved intervals. Touching intervals can
+// merge safely; fractional timestamps are preserved, not rounded to minutes.
+function reservationIndex(blocked){
+ const sorted=blocked.map(b=>({start:b.start,end:b.end})).sort((a,b)=>a.start-b.start),merged=[];
+ for(const b of sorted){const last=merged[merged.length-1];if(last&&b.start<=last.end)last.end=Math.max(last.end,b.end);else merged.push(b);}
+ return (start,end)=>{
+  let lo=0,hi=merged.length;
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(merged[mid].end<=start)lo=mid+1;else hi=mid;}
+  return lo<merged.length&&merged[lo].start<end;
+ };
+}
 function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,blocked=[],travel=null},R,S){
  start=num(start,1,8e15);hours=num(hours,1,168);const end=start+hours*H,w=S.availability(week),policy=travelPolicy(travel);
  if(!Array.isArray(candidates)||candidates.length>200||new Set(candidates.map(x=>x.id)).size!==candidates.length)throw Error('Invalid or duplicate activity candidates');
@@ -69,7 +80,8 @@ function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,
  const pool=candidates.map(x=>{if(typeof x.id!=='string'||!x.id||typeof x.name!=='string')throw Error('Invalid activity');let minutes=num(x.minutes,1,720),reward=num(x.reward,0,1e9),cost=num(x.cost,0,1e9);if(!Number.isInteger(minutes))throw Error('Enter whole minutes');const maxRuns=num(x.maxRuns??1,1,20);if(!Number.isInteger(maxRuns))throw Error('Use whole run limits');const rule=recurrence(x.recurrence);if(rule&&R.kind(x.id))throw Error('Individual rematches use recorded rules, not custom resets');if(maxRuns>1&&!R.kind(x.id)&&x.repeatable!==true&&!rule)throw Error('Activity is not confirmed repeatable');const adjusted=rewardEstimate(x);return {...x,priority:x.priority===true,recurrence:rule,minutes,reward:adjusted.reward,cost:adjusted.cost,maxRuns,net:adjusted.net,bonus:adjusted.extra,boostCost:adjusted.boostCost}});
  const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),nextReady=new Map(),rows=[];let previous={region:policy?.origin||'',id:null};
  function eligible(x,t){if(R.kind(x.id))return R.evaluate(x,copied,eligibleIds,completedRegions,t).ready;return x.manual===true&&Number.isFinite(x.readyAt)&&(nextReady.get(x.id)??x.readyAt)<=t}
- function fits(minutes,t){let until=t+minutes*M;if(until>end||blocked.some(b=>t<b.end&&until>b.start))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
+ const overlapsReservation=reservationIndex(blocked);
+ function fits(minutes,t){let until=t+minutes*M;if(until>end||overlapsReservation(t,until))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
  // Stop scanning time slots once every requested run is scheduled (including an empty pool).
  let remaining=pool.reduce((n,x)=>n+x.maxRuns,0),t=Math.ceil(start/M)*M;
  while(t<end&&remaining>0){

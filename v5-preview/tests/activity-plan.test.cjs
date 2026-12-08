@@ -93,3 +93,15 @@ test('weekly activity plans stop scanning when requested runs are exhausted',()=
  const absent=A.plan({...base,hours:1,candidates:[{...manual,manual:false}]},R,S);
  a.equal(absent.rows.length,0);a.equal(absent.omitted[0].requested,2);a.equal(absent.omitted[0].reason,'Manual availability not confirmed');
 });
+
+test('activity reservation index preserves exact half-open overlap rules and avoids repeated source scans',()=>{
+ const a=require('node:assert/strict'),M=60000,start=new Date(2026,10,2,8).getTime();
+ const base={start,hours:2,week:Array(7).fill('00:00-24:00'),candidates:[{id:'payday',name:'Pay Day',minutes:10,reward:100,cost:0,manual:true,repeatable:true,maxRuns:12,readyAt:start}],records:{},eligibleIds:[],completedRegions:{}};
+ const reservations=[{start:start+40*M,end:start+50*M},{start:start+10*M,end:start+20*M},{start:start+15*M,end:start+18*M},{start:start+20*M,end:start+30*M},{start:start+60*M+1,end:start+70*M-1}];
+ const snapshot=JSON.stringify(reservations),r=A.plan({...base,blocked:reservations},R,S);
+ a.deepEqual(r.rows.map(x=>(x.start-start)/M),[0,30,50,70,80,90,100,110]);
+ a.equal(JSON.stringify(reservations),snapshot);
+ let reads=0;const distant=Array.from({length:100},(_,i)=>({get start(){reads++;return start+(200+i*2)*M},get end(){reads++;return start+(201+i*2)*M}}));
+ a.deepEqual(A.plan({...base,blocked:distant},R,S),A.plan(base,R,S));
+ a.ok(reads<=600,'reservation field reads should be linear, got '+reads);
+});
