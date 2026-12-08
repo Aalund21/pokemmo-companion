@@ -212,10 +212,423 @@
       "listedReward": 2880,
       "rematchListed": true,
       "gymActivityId": "gym:Sinnoh:3",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Separate historical community rematch teams; current rotation unverified.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://www.pikammo.fr/Pokemmo/en/npcs/maylene",
-      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown."
+      "note": "Only moves and items listed by the source are included; blank item fields and unlisted moves remain unknown.",
+      "rematchStages": [
+        {
+          "stage": "Community rematch reference 1",
+          "team": [
+            {
+              "species": "Lucario",
+              "level": 86,
+              "moves": [
+                "Shadow Ball",
+                "Dragon Pulse",
+                "Aura Sphere",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Machamp",
+              "level": 85,
+              "moves": [
+                "Thunder Punch",
+                "Close Combat",
+                "Bullet Punch",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Throh",
+              "level": 83,
+              "moves": [
+                "Rock Slide",
+                "Storm Throw",
+                "Wide Guard",
+                "Endure"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Empoleon",
+              "level": 84,
+              "moves": [
+                "Ice Beam",
+                "Hydro Pump",
+                "Grass Knot",
+                "Endure"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Hitmonlee",
+              "level": 83,
+              "moves": [
+                "Rock Slide",
+                "Reversal",
+                "Wide Guard",
+                "Endure"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Mienshao",
+              "level": 84,
+              "moves": [
+                "Fake Out",
+                "High Jump Kick",
+                "Acrobatics",
+                "Endure"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Salac Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 2",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": 85,
+              "moves": [
+                "Rock Slide",
+                "Sucker Punch",
+                "Close Combat",
+                "Endure"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Wobbuffet",
+              "level": 84,
+              "moves": [
+                "Counter",
+                "Mirror Coat",
+                "Destiny Bond",
+                "Encore"
+              ],
+              "ability": "Shadow Tag",
+              "heldItem": "Ganlon Berry"
+            },
+            {
+              "species": "Heracross",
+              "level": 83,
+              "moves": [
+                "Rock Slide",
+                "Reversal",
+                "Megahorn",
+                "Endure"
+              ],
+              "ability": "Swarm",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Machamp",
+              "level": 83,
+              "moves": [
+                "Bullet Punch",
+                "Stone Edge",
+                "Dynamic Punch",
+                "Endure"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Toxicroak",
+              "level": null,
+              "moves": [
+                "Fake Out",
+                "Poison Jab",
+                "Focus Blast",
+                "Endure"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 86,
+              "moves": [
+                "Close Combat",
+                "Shadow Ball",
+                "Hidden Power",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Salac Berry",
+              "hiddenPowerType": "Ice"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 3",
+          "team": [
+            {
+              "species": "Medicham",
+              "level": 84,
+              "moves": [
+                "Zen Headbutt",
+                "Ice Punch",
+                "Reversal",
+                "Endure"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Mienshao",
+              "level": 84,
+              "moves": [
+                "Fake Out",
+                "High Jump Kick",
+                "Acrobatics",
+                "Endure"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Sawk",
+              "level": 83,
+              "moves": [
+                "Pain Split",
+                "Rock Slide",
+                "Reversal",
+                "Endure"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Hitmonchan",
+              "level": 83,
+              "moves": [
+                "Mach Punch",
+                "Drain Punch",
+                "Thunder Punch",
+                "Endure"
+              ],
+              "ability": "Iron Fist",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Infernape",
+              "level": 85,
+              "moves": [
+                "Endeavor",
+                "Close Combat",
+                "Heat Wave",
+                "Endure"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Petaya Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 86,
+              "moves": [
+                "Close Combat",
+                "Crunch",
+                "Extreme Speed",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Liechi Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 4",
+          "team": [
+            {
+              "species": "Hitmontop",
+              "level": 83,
+              "moves": [
+                "Fake Out",
+                "Sucker Punch",
+                "Close Combat",
+                "Endure"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Toxicroak",
+              "level": 83,
+              "moves": [
+                "Fake Out",
+                "Sludge Bomb",
+                "Focus Blast",
+                "Endure"
+              ],
+              "ability": "Dry Skin",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Blaziken",
+              "level": 84,
+              "moves": [
+                "Endure",
+                "Thunder Punch",
+                "Overheat",
+                "Reversal"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Gallade",
+              "level": 85,
+              "moves": [
+                "Ice Punch",
+                "Close Combat",
+                "Destiny Bond",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Breloom",
+              "level": 84,
+              "moves": [
+                "Mach Punch",
+                "Thunder Punch",
+                "Bullet Seed",
+                "Endure"
+              ],
+              "ability": "Technician",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 86,
+              "moves": [
+                "Reversal",
+                "Dragon Pulse",
+                "Dark Pulse",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Salac Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 5",
+          "team": [
+            {
+              "species": "Breloom",
+              "level": 85,
+              "moves": [
+                "Mach Punch",
+                "Bullet Seed",
+                "Spore",
+                "Endure"
+              ],
+              "ability": "Technician",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Infernape",
+              "level": 84,
+              "moves": [
+                "Endeavor",
+                "Close Combat",
+                "Heat Wave",
+                "Endure"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Medicham",
+              "level": 84,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Reversal",
+                "Endure"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Dragonite",
+              "level": 83,
+              "moves": [
+                "Dragon Claw",
+                "Extreme Speed",
+                "Endure",
+                "Fire Punch"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Machamp",
+              "level": 83,
+              "moves": [
+                "Bullet Punch",
+                "Dynamic Punch",
+                "Ice Punch",
+                "Endure"
+              ],
+              "ability": "No Guard",
+              "heldItem": "Liechi Berry"
+            },
+            {
+              "species": "Lucario",
+              "level": 86,
+              "moves": [
+                "Crunch",
+                "Ice Punch",
+                "Reversal",
+                "Endure"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Salac Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        }
+      ]
     }
   ],
   "navigationNotes": [
