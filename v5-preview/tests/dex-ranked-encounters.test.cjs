@@ -1000,3 +1000,26 @@ test('Oreburgh Gate preserves separate 1F and B1F encounter pools and three-memb
  a.equal(rowsFor(111).length,0);a.equal(rowsFor(86).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
+
+test('Snowpoint Temple keeps all six floors, exact time windows and distinct rock and horde methods',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Snowpoint Temple');
+ const expected=[['1F',24,6,0],['B1F',24,7,0],['B2F',24,7,2],['B3F',24,7,0],['B4F',21,6,0],['B5F',21,4,0]],all=[];
+ for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Cave horde');all.push([id,r]);}
+ a.equal(all.length,177);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,177);
+ for(const [floor,cave,horde,rock] of expected)for(const [method,count] of [['Cave',cave],['Cave horde',horde],['Rock Smash',rock]]){
+  const rows=all.filter(([,r])=>r.condition_subarea===floor&&r.type===method);a.equal(rows.length,count);
+  if(count&&method!=='Cave horde')for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+   a.equal(sum,method==='Rock Smash'?100:95,floor+' '+method+' '+season+' '+time);
+  }
+ }
+ const has=(id,floor,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(437,'B1F','Cave horde','Winter',48,49,['2.5%','2.5%','1.25%']));
+ a.ok(has(215,'B3F','Cave horde','Spring / Autumn',50,51,[null,null,'2.5%']));
+ a.ok(has(281,'B2F','Cave','All year',52,54,['10%','10%','5%']));
+ a.ok(has(281,'B4F','Cave','All year',52,53,['15%','15%','5%']));
+ a.ok(has(76,'B2F','Rock Smash','All year',57,58,['10%','10%','10%']));
+ a.ok(has(362,'B5F','Cave horde','Spring / Summer / Autumn',51,52,[null,null,'2.5%']));
+ a.equal(rowsFor(475).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:281,locations:imported}),imported);
+});
