@@ -60,7 +60,9 @@ function render(year, month, {esc, link}) {
     link(official,'Official PokeMMO news')+' · '+link(index,'Community archive index')+'</p>';
 }
 
-if (typeof module === 'object' && module.exports) module.exports = Object.freeze({ history, forMonth, render, watch });
+const api=Object.freeze({history,forMonth,render,watch,checked});
+if (typeof module === 'object' && module.exports) module.exports=api;
+else globalThis.V5SeasonalCalendar=api;
 if (typeof renderers !== 'undefined' && typeof renderers.Calendar === 'function') {
   const previous = renderers.Calendar;
   renderers.Calendar = function () {
