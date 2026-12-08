@@ -42,7 +42,12 @@ test('area collection filtering evaluates each candidate encounter once and pres
  const q={pokemon:[{id:1,name:'Sample One',seen:true,ot:false,rows:[grass,surf,winter]},{id:2,name:'Sample Two',seen:true,ot:true,rows:[grass]},{id:null,name:'Sample Unknown',seen:false,ot:false,rows:[grass]}],
  items:[{item:{id:'a',kind:'hidden',floor:'2F'},done:false,excluded:false},{item:{id:'b',kind:'hidden',floor:'2F'},done:true},{item:{id:'c',kind:'hidden'},done:false},{item:{id:'d',kind:'gift',floor:'2F'},done:false}]};
  const options={dex:'missing',query:'  SAMPLE  ',method:'Grass',season:'Summer',horde:'5',condition:'weather',items:'hidden',itemStatus:'remaining',itemFloor:'2F',itemAccess:'met',readiness:{rows:[{item:{id:'a'},status:'met'}]}};
+ // Method filter reads each of three rows once. The sole passing row is also
+ // inspected by encounterTags for the weather condition (one additional read).
  const result=A.filterAreaCollection(q,options);
+ assert.equal(reads,4);
+ reads=0;
+ assert.deepEqual(A.filterAreaCollection(q,{...options,condition:'all'}).pokemon.map(p=>p.id),[1]);
  assert.equal(reads,3);
  assert.deepEqual(result.pokemon.map(p=>p.id),[1]);assert.deepEqual(result.pokemon[0].rows,[grass]);
  assert.notEqual(result.pokemon[0],q.pokemon[0]);assert.notEqual(result.pokemon[0].rows,q.pokemon[0].rows);
