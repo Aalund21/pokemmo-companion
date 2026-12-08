@@ -1443,3 +1443,30 @@ test('Four Unova locations preserve cross-checked numeric pools and seasonal lev
  a.ok(rows.some(([id,r])=>id===525&&r.location_name==='Trial Chamber'&&r.season==='Spring'&&r.min_level===45&&r.max_level===47));
  a.ok(rows.some(([id,r])=>id===447&&r.location_name==='Trial Chamber'&&r.rarity_night===null));
 });
+
+test('Wellspring floors, Dreamyard Sweet Scent and Lostlorn water retain distinct numeric pools',()=>{
+ const manifest=[
+ ['Wellspring Cave','1F',[['Cave',95,0],['Cave horde',5,3],['Surf',95,0],['Surf horde',5,5],['Super Rod',100,0],['Rock Smash',100,0]]],
+ ['Wellspring Cave','B1F',[['Cave',95,0],['Cave horde',5,5],['Surf',95,0],['Surf horde',5,5],['Super Rod',100,0],['Rock Smash',100,0]]],
+ ['Dreamyard',null,[['Tall Grass',100,0],['Rock Smash',100,0],['Sweet Scent horde',100,3]]],
+ ['Lostlorn Forest',null,[['Surf',95,0],['Surf horde',5,5],['Super Rod',100,0]]]
+ ];
+ const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(m=>m[0]===r.location_name)&&D.publicEncounterSources(r).length===2)rows.push([id,r]);
+ a.equal(rows.length,75);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,75);
+ for(const [area,floor,methods] of manifest){
+  const group=rows.filter(([,r])=>r.location_name===area&&(r.condition_subarea??null)===floor);
+  for(const [method,expected,h] of methods){
+   const pool=group.filter(([,r])=>r.type===method);a.ok(pool.length>0);
+   a.ok(pool.every(([,r])=>r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=pool.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,expected,area+' '+floor+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===524&&r.location_name==='Wellspring Cave'&&r.condition_subarea==='1F'&&r.is_horde_3x&&r.min_level===8));
+ a.ok(rows.some(([id,r])=>id===525&&r.location_name==='Wellspring Cave'&&r.condition_subarea==='B1F'&&r.is_horde_5x&&r.min_level===29));
+ a.ok(rows.some(([id,r])=>id===517&&r.location_name==='Dreamyard'&&r.type==='Sweet Scent horde'&&r.rarity_day==='100%'));
+ a.ok(rows.some(([id,r])=>id===118&&r.location_name==='Lostlorn Forest'&&r.season==='Autumn'&&r.rarity_night==='60%'));
+});
