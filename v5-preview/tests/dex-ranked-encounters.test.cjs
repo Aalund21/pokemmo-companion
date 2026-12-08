@@ -69,3 +69,15 @@ test('reviewed Unova horde reference supplies six species without inventing rate
  a.deepEqual(D.publicEncounterSources({...druddigon[0]}),[]);
  a.deepEqual(D.displayEncounterRows({name:'Unknown synthetic species'}),[]);
 });
+
+test('additional Kanto sample cards preserve single and multi windows without filling undocumented pools',()=>{
+ const expected=[[25,"Route 1",5,null,1],[43,"Berry Forest",5,null,1],[44,"Berry Forest",30,null,1],[48,"Berry Forest",15,null,1],[49,"Berry Forest",15,2.5,2],[69,"Berry Forest",5,null,1],[70,"Berry Forest",30,2,2],[96,"Berry Forest",10,null,1],[97,"Berry Forest",15,2.5,2],[102,"Berry Forest",15,1,2],[161,"Route 1",15,33.33,2],[163,"Route 1",35,100,2]];
+ for(const [id,area,single,multi,count] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.length,count);
+  const result=D.resultEncounterAreas(rows);a.equal(result.single.area,area);a.equal(result.single.rate.percent,single);a.equal(result.multi?.rate?.percent??null,multi);a.equal(result.hasMulti,multi!==null);
+  a.ok(rows.every(r=>r.region_name==='Kanto'&&D.publicEncounterSources(r).length===2));
+  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const sentret=D.resultEncounterAreas(D.displayEncounterRows({id:161}));a.deepEqual(sentret.multi.hordes,[3]);a.equal(sentret.multi.rate.season,'Spring');a.equal(sentret.multi.rate.time,'morning');
+ const hypno=D.resultEncounterAreas(D.displayEncounterRows({id:97}));a.deepEqual(hypno.multi.hordes,[5]);a.equal(hypno.multi.rate.time,'night');
+});

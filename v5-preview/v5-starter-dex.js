@@ -44,7 +44,20 @@ const sample=(area,season,min,max,rarity,horde,sources)=>Object.freeze({region_n
 const samples=Object.freeze({
  16:Object.freeze([sample('Route 1','Summer',2,5,['40%','50%','10%'],0,sampleRoute1),sample('Route 1','Autumn',2,3,['100%','100%',null],3,sampleRoute1)]),
  17:Object.freeze([sample('Berry Forest','Autumn',43,45,['35%','40%',null],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,['5%','5%',null],5,sampleBerryForest)]),
- 19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])])
+ 19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])]),
+ // Additional paired community reference samples reviewed 2026-12-08. Partial pools only.
+ 25:Object.freeze([sample('Route 1','All year',2,2,["5%","5%","5%"],0,sampleRoute1)]),
+ 43:Object.freeze([sample('Berry Forest','All year',42,44,[null,null,"5%"],0,sampleBerryForest)]),
+ 44:Object.freeze([sample('Berry Forest','Spring',43,45,[null,null,"30%"],0,sampleBerryForest)]),
+ 48:Object.freeze([sample('Berry Forest','Summer',42,44,["5%",null,"15%"],0,sampleBerryForest)]),
+ 49:Object.freeze([sample('Berry Forest','Summer',44,45,[null,null,"15%"],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,[null,null,"2.5%"],5,sampleBerryForest)]),
+ 69:Object.freeze([sample('Berry Forest','All year',42,44,["5%","5%",null],0,sampleBerryForest)]),
+ 70:Object.freeze([sample('Berry Forest','Spring',43,45,["30%","30%",null],0,sampleBerryForest),sample('Berry Forest','Spring',41,43,["2%","2%",null],5,sampleBerryForest)]),
+ 96:Object.freeze([sample('Berry Forest','Winter',42,44,[null,null,"10%"],0,sampleBerryForest)]),
+ 97:Object.freeze([sample('Berry Forest','Autumn',44,45,[null,null,"15%"],0,sampleBerryForest),sample('Berry Forest','Autumn',41,43,[null,null,"2.5%"],5,sampleBerryForest)]),
+ 102:Object.freeze([sample('Berry Forest','Spring',43,45,["15%","15%","15%"],0,sampleBerryForest),sample('Berry Forest','Spring',41,43,["1%","1%","1%"],5,sampleBerryForest)]),
+ 161:Object.freeze([sample('Route 1','All year',2,4,["15%","5%",null],0,sampleRoute1),sample('Route 1','Spring',2,3,["33.33%",null,null],3,sampleRoute1)]),
+ 163:Object.freeze([sample('Route 1','All year',2,5,[null,null,"35%"],0,sampleRoute1),sample('Route 1','Autumn',2,3,[null,null,"100%"],3,sampleRoute1)])
 });
 // Reuse the existing reviewed horde reference, without manufacturing rarity or levels.
 const unovaAreas={'unova:route-1':'Route 1','unova:celestial-tower':'Celestial Tower','unova:dragonspiral-tower':'Dragonspiral Tower','unova:route-10':'Route 10'};
