@@ -1,0 +1,166 @@
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 02098e3..5eab92e 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -6,4 +6,10 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+  const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
+  const now=Date.parse('2026-12-08T17:00:00Z');
++ async function tapBackdrop(page,dialog,width){
++  const box=await dialog.boundingBox(),x=box.x+box.width/2,y=box.y/2;
++  a.ok(y>0,'Expected a visible backdrop above the dialog');
++  if(width<500)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
++  await dialog.waitFor({state:'hidden'});
++ }
+  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
+   const context=await browser.newContext({viewport:{width,height:780},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}});
+@@ -34,5 +40,17 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
+   const scroll=cal.locator('[data-cal-scroll]');
+-  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),width<500);
++  a.equal(await scroll.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true);
++  const weeklyDays=cal.locator('.calendar-tick button[data-cal-day]');
++  a.equal(await weeklyDays.count(),7);
++  a.deepEqual(await weeklyDays.evaluateAll(xs=>xs.map(x=>x.dataset.calDay)),[
++   '2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'
++  ]);
++  a.equal(await scroll.evaluate(el=>{
++   const r=el.getBoundingClientRect();
++   return [...el.querySelectorAll('.calendar-tick button,.calendar-block')].every(b=>{
++    const x=b.getBoundingClientRect();return x.width>0&&x.left>=r.left-1&&x.right<=r.right+1;
++   });
++  }),true,'All seven date buttons and event blocks must fit without horizontal scrolling');
++  a.doesNotMatch(await cal.locator('.calendar-tip').innerText(),/swipe/i);
+   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
+@@ -41,11 +59,20 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await dialog.innerText(),/Exact rollover time is unverified/);
+   a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
+-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+-  await cal.getByRole('button',{name:'Daily',exact:true}).click();
++  await dialog.locator('.calendar-event-kind').click();
++  a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
++  await tapBackdrop(page,dialog,width);
++  a.equal(await roster.evaluate(el=>document.activeElement===el),true);
++  await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
++  a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
+   a.equal(await cal.locator('.calendar-tick').count(),8);
++  if(width<500)a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+   await cal.getByRole('button',{name:/Route prep/}).click();
+   a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
+   await dialog.getByRole('button',{name:'Close',exact:true}).click();
+-  await cal.getByRole('button',{name:'+ Add event',exact:true}).click();
++  const add=cal.getByRole('button',{name:'+ Add event',exact:true});
++  await add.click();
++  await tapBackdrop(page,dialog,width);
++  a.equal(await add.evaluate(el=>document.activeElement===el),true);
++  await add.click();
+   const form=dialog.locator('form[data-cal-add]');
+   a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+diff --git a/v5-preview/tests/calendar-timeline.test.cjs b/v5-preview/tests/calendar-timeline.test.cjs
+index 6234862..b8d3788 100644
+--- a/v5-preview/tests/calendar-timeline.test.cjs
++++ b/v5-preview/tests/calendar-timeline.test.cjs
+@@ -41,2 +41,10 @@ test('archived seasonal dates retain official links and do not extend gameplay i
+  a.match(main.links[0][0],/forums\.pokemmo\.com\/.*201445/);
+ });
++
++test('week can show adjacent intervals on the same lane across a month boundary',()=>{
++ const p=C.period('week','2026-12-02'),between=+C.read('2026-12-01');
++ const list=C.collect(p,[{kind:'roamer',name:'First rotation',at:p.start,until:between},{kind:'roamer',name:'Next rotation',at:between,until:p.end}]);
++ const layout=C.place(p,list,154,0);
++ a.equal(layout.height,1);
++ a.equal(layout.items[0].position.x+layout.items[0].position.width,layout.items[1].position.x);
++});
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index a058085..c5355a3 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -61,13 +61,19 @@ function rangeText(e){
+ }
+ function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
++const axisOffset=(p,x)=>p.mode==='week'?(100*x/p.width).toFixed(6)+'%':x.toFixed(2)+'px';
++function weekDay(at){
++ const d=new Date(at),date=C.civil(d),today=date===nowDay();
++ return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(today?' aria-current="date"':'')+'><span>'+esc(fmt(d,{weekday:'short'}))+'</span><b>'+esc(fmt(d,{day:'numeric'}))+'</b></button>';
++}
+ function lanes(p,rows){
+  const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
+  return byKind.map(([k,list])=>{
+-  const layout=C.place(p,list);
++  // Fitted week keeps the same time positions with a readable minimum event label.
++  const layout=C.place(p,list,p.mode==='week'?154:105,p.mode==='week'?0:4);
+   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
+    const {x,width,row,anchor,span}=e.position;
+    const badge=e.kind==='roamer'?'Expected rotation':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+-   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+x.toFixed(2)+'px;width:'+width.toFixed(2)+'px;top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
+-    (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+Math.max(0,Math.min(width-5,anchor-x)).toFixed(2)+'px"></i>':'')+
++   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
++    (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
+     '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
+   }).join('')+'</div></section>';
+@@ -78,17 +84,17 @@ function render(){
+  const old=cache.get(owner),frame=state.current+'|'+p.mode+'|'+p.iso;
+  const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
+- const origin=C.position(p,+C.read(u.day)),offset=old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
++ const origin=C.position(p,+C.read(u.day)),week=p.mode==='week',offset=week?0:old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
+  cache.set(owner,{frame,scroll:offset,rows});
+  queueMicrotask(()=>{const scroller=document.querySelector('[data-cal-scroll]');if(sub==='Calendar'&&scroller?.dataset.calScroll===frame)scroller.scrollLeft=offset});
+- const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+C.position(p,t).toFixed(2)+'px">'+(p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
+- return '<section class="card calendar-timeline" aria-label="Calendar"><div class="calendar-toolbar"><h2>Calendar</h2>'+
++ const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+axisOffset(p,C.position(p,t))+'">'+(week?weekDay(t):p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
++ return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><h2>Calendar</h2>'+
+   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
+   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
+   '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
+   nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</div></div>'+
+-  '<small class="calendar-tip">Local time · swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view')+'.</small>'+
+-  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" tabindex="0" aria-label="Scrollable calendar timeline"><div class="calendar-axis" style="width:'+p.width+'px">'+
++  '<small class="calendar-tip">Local time · '+(week?'tap a date for its day view':'swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view'))+'.</small>'+
++  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" '+(week?'role="group" aria-label="Weekly calendar timeline"':'tabindex="0" aria-label="Scrollable calendar timeline"')+'><div class="calendar-axis" style="width:'+(week?'100%':p.width+'px')+'">'+
+    '<div class="calendar-ticks">'+ticks+'</div>'+
+-   (nowMark!==null?'<span class="calendar-now" style="left:'+nowMark.toFixed(2)+'px" aria-hidden="true"></span>':'')+
++   (nowMark!==null?'<span class="calendar-now" style="left:'+axisOffset(p,nowMark)+'" aria-hidden="true"></span>':'')+
+    (lanes(p,rows)||'<p class="calendar-no-items">No dated events in this period.</p>')+
+   '</div></div></section>';
+@@ -100,4 +106,14 @@ function dialog(trigger,title,body){
+  const el=document.createElement('dialog');modal=el;el.className='calendar-timeline-dialog';el.setAttribute('aria-labelledby','calendar-dialog-title');
+  el.innerHTML='<header><h3 id="calendar-dialog-title">'+esc(title)+'</h3><button type="button" data-cal-close autofocus>Close</button></header>'+body;
++ // Dismiss on a tap that starts and ends on the backdrop, not on a drag from the dialog.
++ const outside=e=>{
++  if(e.target!==el)return false;
++  const r=el.getBoundingClientRect();
++  return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
++ };
++ let backdropPressed=false;
++ el.addEventListener('pointerdown',e=>{backdropPressed=outside(e)});
++ el.addEventListener('pointercancel',()=>{backdropPressed=false});
++ el.addEventListener('click',e=>{if(backdropPressed&&outside(e))el.close();backdropPressed=false;});
+  el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true})},{once:true});
+  document.body.append(el);el.showModal();return el;
+@@ -181,4 +197,9 @@ const style=document.createElement('style');style.textContent=`
+ .calendar-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input);scrollbar-color:var(--muted) var(--input)}.calendar-axis{position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
+ .calendar-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--border);pointer-events:none;min-width:0}.calendar-tick>button,.calendar-tick>span{white-space:nowrap;display:inline-flex;align-items:center;min-height:34px;border:0;border-radius:0;padding:0 4px;color:var(--text);background:transparent;pointer-events:auto;font-size:.74rem}
++[data-calendar-view="week"] .calendar-scroll{overflow-x:clip}
++[data-calendar-view="week"] .calendar-tick{width:calc(100% / 7)}
++[data-calendar-view="week"] .calendar-tick button{display:grid;place-content:center;gap:0;width:100%;min-width:0;padding:2px 0;font-size:clamp(.64rem,2.55vw,.78rem);line-height:1.15;touch-action:manipulation;text-align:center}
++[data-calendar-view="week"] .calendar-tick button[aria-current="date"]{color:var(--accent);background:var(--panel)}
++[data-calendar-view="week"] .calendar-block-label{position:static}
+ .calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{position:sticky;left:4px;display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
+ .calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
+diff --git a/v5-preview/v5-calendar-timeline.js b/v5-preview/v5-calendar-timeline.js
+index dbbc52c..08b475e 100644
+--- a/v5-preview/v5-calendar-timeline.js
++++ b/v5-preview/v5-calendar-timeline.js
+@@ -43,10 +43,10 @@ function collect(p,items){
+  return groups.sort((a,b)=>a.at-b.at||String(a.name).localeCompare(String(b.name)));
+ }
+-function place(p,items,minWidth=105){
++function place(p,items,minWidth=105,gap=4){
+  const lanes=[],placed=[];
+  for(const item of items){
+   const anchor=position(p,item.at),last=item.until>item.at?position(p,item.until):anchor;
+   const width=Math.min(p.width,Math.max(minWidth,last-anchor)),x=Math.max(0,Math.min(anchor,p.width-width));
+-  let row=lanes.findIndex(end=>x>=end+4);
++  let row=lanes.findIndex(end=>x>=end+gap);
+   if(row<0)row=lanes.length;
+   lanes[row]=x+width;
