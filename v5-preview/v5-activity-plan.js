@@ -70,13 +70,14 @@ function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,
  const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),nextReady=new Map(),rows=[];let previous={region:policy?.origin||'',id:null};
  function eligible(x,t){if(R.kind(x.id))return R.evaluate(x,copied,eligibleIds,completedRegions,t).ready;return x.manual===true&&Number.isFinite(x.readyAt)&&(nextReady.get(x.id)??x.readyAt)<=t}
  function fits(minutes,t){let until=t+minutes*M;if(until>end||blocked.some(b=>t<b.end&&until>b.start))return false;for(let a=t;a<until;a+=M)if(!S.active(a,w))return false;return true}
- let t=Math.ceil(start/M)*M;
- while(t<end){
+ // Stop scanning time slots once every requested run is scheduled (including an empty pool).
+ let remaining=pool.reduce((n,x)=>n+x.maxRuns,0),t=Math.ceil(start/M)*M;
+ while(t<end&&remaining>0){
   if(!S.active(t,w)){t+=M;continue}
   const ready=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).flatMap(x=>{const leg=transition(policy,previous,x);if(!leg)return [];const minutes=x.minutes+leg.minutes,net=x.net-leg.cost,battleStart=t+leg.minutes*M;if(net<=0&&!x.priority||!eligible(x,battleStart)||!fits(minutes,t))return [];return [{x,leg,minutes,net,battleStart}]}).sort((a,b)=>Number(b.x.priority)-Number(a.x.priority)||b.net/b.minutes-a.net/a.minutes||b.net-a.net||a.x.id.localeCompare(b.x.id));
   if(!ready.length){t+=M;continue}
   const {x,leg,minutes,net,battleStart}=ready[0],finish=t+minutes*M;rows.push({id:x.id,name:x.name,region:x.region||'',fromRegion:previous.region,start:t,activityStart:battleStart,end:finish,minutes,activityMinutes:x.minutes,travelMinutes:leg.minutes,travelCost:leg.cost,reward:x.reward,cost:x.cost+leg.cost,net,bonus:x.bonus,boostCost:x.boostCost,individual:!!R.kind(x.id),priority:x.priority});previous={id:x.id,region:x.region||''};
-  used.set(x.id,(used.get(x.id)||0)+1);if(R.kind(x.id))copied[x.id]={...copied[x.id],last:finish,override:0};else if(x.recurrence)nextReady.set(x.id,resetAfter(x.recurrence,finish));t=finish;
+  remaining--;used.set(x.id,(used.get(x.id)||0)+1);if(R.kind(x.id))copied[x.id]={...copied[x.id],last:finish,override:0};else if(x.recurrence)nextReady.set(x.id,resetAfter(x.recurrence,finish));t=finish;
  }
  const minutes=rows.reduce((a,b)=>a+b.minutes,0),net=rows.reduce((a,b)=>a+b.net,0);
  const omitted=pool.filter(x=>(used.get(x.id)||0)<x.maxRuns).map(x=>({id:x.id,name:x.name,scheduled:used.get(x.id)||0,requested:x.maxRuns,reason:policy&&!x.region?'Region missing — set activity region':x.net<=0&&!x.priority?'Nonpositive estimated net':R.kind(x.id)&&R.evaluate(x,copied,eligibleIds,completedRegions,end).locked?'Regional unlock unconfirmed':R.kind(x.id)&&!R.evaluate(x,copied,eligibleIds,completedRegions,end).ready?'Recorded rematch gate or cooldown not satisfied':!R.kind(x.id)&&(!x.manual||x.readyAt>end)?'Manual availability not confirmed':x.recurrence&&nextReady.get(x.id)>=end?'Next modeled reset outside planning window':'No suitable free slot in this heuristic itinerary'}));

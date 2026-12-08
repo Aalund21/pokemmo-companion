@@ -76,3 +76,20 @@ test('forecast reservations preserve per-visit durations with legacy fallback',(
 test('income efficiency comparison keeps forecast and activity rates distinct',()=>{const c=[{id:'a',name:'Gym',minutes:20,reward:5000,cost:1000},{id:'b',name:'Pay Day',minutes:60,reward:9000,cost:0}],farm={reason:null,activeMinutes:30,net:10000,netPerActiveHour:20000,cashPerActiveHour:22000};const rows=A.compareEfficiency(c,farm);if(rows.map(x=>x.id).join(',')!=='farm-rotation,a,b'||rows[1].perHour!==12000||rows[0].cashPerHour!==22000||A.compareEfficiency(c,{...farm,reason:'Overlap'}).length!==2)throw Error('Comparison mismatch')});
 
 test('weekly simulation preserves total run limits and rematch cooldowns across days',()=>{const M=60000,H=60*M,start=new Date(2026,10,2,23,50).getTime(),ids=Array.from({length:6},(_,i)=>'npc:'+i),records=Object.fromEntries(ids.map((id,i)=>[id,{last:start-20*H+i*M}])),helpers=Array.from({length:5},(_,i)=>'npc:h'+i);for(const id of helpers)records[id]={last:start-10*H};const original=JSON.stringify(records),candidates=ids.map(id=>({id,name:id,minutes:15,reward:100,cost:0,maxRuns:3})),week=Array(7).fill('00:00-24:00'),r=A.plan({start,hours:48,week,candidates,records,eligibleIds:[...ids,...helpers],completedRegions:{}},R,S);if(r.rows.length!==18||JSON.stringify(records)!==original)throw Error('Weekly runs or isolation incorrect');for(const id of ids){const rows=r.rows.filter(x=>x.id===id);if(rows.some((x,i)=>i&&x.start-rows[i-1].end<6*H))throw Error('Cooldown lost across day')}const days=A.dailySummary(r);if(days.reduce((n,d)=>n+d.minutes,0)!==r.minutes||days.reduce((n,d)=>n+d.net,0)!==r.net||days.reduce((n,d)=>n+d.completed,0)!==18||days[0].minutes!==10||days[0].completed!==0)throw Error('Daily allocation incorrect')});
+
+test('weekly activity plans stop scanning when requested runs are exhausted',()=>{
+ const a=require('node:assert/strict'),start=new Date(2026,10,2,8).getTime(),M=60000;
+ let reads=0;const counted={...S,active(...args){reads++;return S.active(...args)}};
+ const base={start,hours:168,week:Array(7).fill('00:00-24:00'),candidates:[],records:{},eligibleIds:[],completedRegions:{}};
+ const empty=A.plan(base,R,counted);
+ a.equal(reads,0);a.deepEqual(empty.rows,[]);a.deepEqual(empty.omitted,[]);a.equal(empty.end,start+168*60*M);
+ const manual={id:'payday',name:'Pay Day',minutes:10,reward:100,cost:0,manual:true,readyAt:start,maxRuns:2,repeatable:true};
+ const scheduled=A.plan({...base,candidates:[manual]},R,counted);
+ a.deepEqual(scheduled.rows.map(x=>x.start),[start,start+10*M]);a.equal(scheduled.net,200);a.deepEqual(scheduled.omitted,[]);
+ a.equal(reads,22);
+ reads=0;
+ const delayed=A.plan({...base,candidates:[{...manual,readyAt:start+120*M,maxRuns:1}]},R,counted);
+ a.equal(delayed.rows[0].start,start+120*M);a.equal(reads,131);
+ const absent=A.plan({...base,hours:1,candidates:[{...manual,manual:false}]},R,S);
+ a.equal(absent.rows.length,0);a.equal(absent.omitted[0].requested,2);a.equal(absent.omitted[0].reason,'Manual availability not confirmed');
+});
