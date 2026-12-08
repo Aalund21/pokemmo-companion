@@ -69,7 +69,7 @@ if(typeof renderers!=='undefined'&&typeof renderers.Overview==='function'&&typeo
    const id=names.indexOf(species)+1;
    return id&&typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(id,species):V5ReferenceIcons.icon('species');
   };
-  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,btn('go','View calendar','Dashboard|Calendar'),now))+previousOverview.apply(this,arguments);
+  return card('Roaming legendaries',V5RoamingCalendar.dashboard(rotation.year,rotation.month,icon,'',now))+previousOverview.apply(this,arguments);
  };
 }
 
