@@ -71,6 +71,33 @@ async function run(page,origin){
  assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
  assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
  assert.equal(await secondSwarm.getByRole('link',{name:/Original illustration/}).count(),0);
+ const preview=spot.getByRole('button',{name:'Preview local map',exact:true}),local=spot.locator('.discord-local-map');
+ await preview.click();
+ await local.getByText('No linked local map image for this area in this browser.').waitFor();
+ await spot.getByRole('button',{name:'Hide local map'}).click();
+ assert.equal(await local.isVisible(),false);
+ // Seed a synthetic image in the existing local atlas, plus an unrelated profile's image.
+ const seed=async action=>page.evaluate(async action=>{
+  const d=await new Promise((resolve,reject)=>{const r=indexedDB.open('mmo-atlas-v5-preview',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('maps',{keyPath:'id'});s.createIndex('owner','owner')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  try{await new Promise((resolve,reject)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+   if(action==='clear'){s.delete('synthetic-inline-map');s.delete('synthetic-other-map');s.delete('synthetic-second-map');return}
+   const c=document.createElement('canvas');c.width=4;c.height=4;const png=Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]),v=>v.charCodeAt(0));
+   const row={id:'synthetic-inline-map',owner:state.current,region:'Sinnoh',title:'Iron Island',floor:'1F',visualReference:{routeId:'sinnoh:iron-island'},blob:new Blob([png],{type:'image/png'})};
+   if(action==='multiple')s.put({...row,id:'synthetic-second-map',floor:'B1F'});else{s.put(row);s.put({...row,id:'synthetic-other-map',owner:state.current+'-other'})}
+  })}finally{d.close()}
+ },action);
+ await seed('one');
+ await preview.click();
+ await local.locator('img').waitFor();
+ await page.waitForFunction(()=>{const i=document.querySelector('[data-discord-report="123456789012345683"] .discord-local-map img');return i?.complete&&i.naturalWidth===4});
+ assert.match(await local.innerText(),/Exact encounter tile not verified/);
+ await spot.getByRole('button',{name:'Hide local map'}).click();
+ await seed('multiple');
+ await preview.click();
+ await local.getByText(/Multiple linked map sections/).waitFor();
+ assert.equal(await local.locator('img').count(),0);
+ await spot.getByRole('button',{name:'Hide local map'}).click();
+ await seed('clear');
  await spot.getByRole('button',{name:'Area map',exact:true}).click();
  await page.locator('[data-atlas-area-return="sinnoh:iron-island"]').waitFor();
  assert.equal(await page.evaluate(()=>sub),'Map atlas');
