@@ -52,12 +52,29 @@ async function assertFits(chart){
   a.match(await breeding.locator('[data-breed-parent="A"]').innerText(),/Breloom family/);
   a.match(await breeding.locator('[data-breed-parent="B"]').innerText(),/Compatible male/);
   a.match(await breeding.locator('[data-breed-offspring]').innerText(),/Shroomish family/);
+  a.equal(await breeding.locator('[data-breed-parent] .breed-card-step').count(),0);
+  a.equal(await breeding.locator('[data-breed-offspring] .breed-card-step').count(),1);
+  const assertPortraits=async(root,min)=>a.ok(await root.locator('[data-breed-image-slot]').evaluateAll((elements,min)=>elements.length===3&&elements.every(el=>{
+   const {width,height}=el.getBoundingClientRect(),s=getComputedStyle(el);
+   return width>=min&&height>=min&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px';
+  }),min),'all three sprite slots are larger and frameless');
+  await assertPortraits(breeding,40);
   a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
   await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
   await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
   const stock=page.locator('[data-breed-starting-list]');
-  a.equal(await stock.locator('[data-breed-reference-step]').count(),32);
-  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),2);
+  a.equal(await stock.locator('.breed-flow-stock').count(),32);
+  a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),1);
+  a.equal(await stock.locator('[data-breed-reference-step="1"] .breed-flow-stock').count(),2);
+  a.equal(await stock.locator('.breed-chart-iv-pips').count(),0);
+  await page.getByText('Starting parents (32)',{exact:true}).click();
+  const outcome=stock.locator('[data-breed-reference-step="1"] [data-breed-stock-outcome]');
+  a.equal(await outcome.innerText(),'Expected offspring: Adamant · 31 HP IV');
+  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').allTextContents();
+  a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
+  a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
+  a.equal(await stock.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await page.getByText('Starting parents (32)',{exact:true}).click();
   a.match(await stock.locator('.breed-flow-stock').first().textContent(),/Parent A[\s\S]*Breloom family[\s\S]*Everstone/);
   a.match(await stock.locator('.breed-flow-stock').nth(1).textContent(),/Parent B[\s\S]*Power Weight/);
   a.doesNotMatch(await breeding.innerText(),/\bB\d+\b/);
@@ -108,7 +125,10 @@ async function assertFits(chart){
   const chartTiles=await Promise.all(await chart.locator('.breed-chart-board button').all().then(items=>items.map(item=>item.evaluate(visualTokens))));
   a.deepEqual(choiceTiles,chartTiles,'The picker uses the same numbered chart tiles, IV colors and held-item chips');
   const miniatures=await magnified.locator('[data-breed-reference-step]').all();
-  a.equal(miniatures.length,3);
+  a.equal(miniatures.length,1);
+  a.equal(await magnified.locator('[data-breed-parent] .breed-card-step').count(),0);
+  a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
+  await assertPortraits(magnified,27);
   for(const tile of miniatures){
    const step=Number(await tile.getAttribute('data-breed-reference-step'));
    a.deepEqual(await tile.evaluate(visualTokens),chartTiles[step-1]);
@@ -216,7 +236,8 @@ async function assertFits(chart){
    await inventory.click();
    await chart.waitFor();
    a.equal(await chart.locator('.breed-chart-board button').count(),1);
-   a.deepEqual(await chart.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),['HP','Atk']);
+   a.deepEqual(await chart.locator('.breed-chart-board [data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),['HP','Atk']);
+   a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
    a.match(await magnified.innerText(),/Expected offspring Fixture Bulbasaur/);
    a.equal(await magnified.locator('[data-breed-image-slot]').count(),3);
    await assertFits(chart);

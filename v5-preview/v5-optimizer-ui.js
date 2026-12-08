@@ -113,7 +113,7 @@ function compactArtwork(node,held,incense=null){
  const name=held===-3?incense:nameItem(held),item=Number.isInteger(held)&&held!==-1&&name?V5ArtUI.areaItem({name}):'';
  return (pokemon||item)?'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px"><div style="max-width:68px;overflow-wrap:anywhere">'+pokemon+'</div>'+(item?'<div style="max-width:100%;overflow-wrap:anywhere">'+item+'</div>':'')+'</div>':'';
 }
-function compactPairCard(row,artwork=false,rows=[row],fit=false){
+function compactPairCard(row,artwork=false,rows=[row],fit=false,step=''){
  const t=row.node;
  const gender=p=>p.gender===1?'Female':p.gender===0?'Male':p.gender===null?'Any gender':'Genderless';
  const genderIcon=p=>p.gender===1?v5GenderIcon('female')+' ':p.gender===0?v5GenderIcon('male')+' ':'';
@@ -136,7 +136,7 @@ function compactPairCard(row,artwork=false,rows=[row],fit=false){
   const next=rows.find(r=>r.id===row.id.replace(/\.[01]$/,'')&&r.id!==row.id);
   const slot=row.id.endsWith('.1')?1:0;
   const meta=next?jump(next.number,'To #'+next.number+' · Parent '+(slot?'B':'A'))+badge(next.node.items[slot],next.node.incenseItem):'Keep the final offspring.';
-  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
+  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta,step},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
  }
  const parents=t.parents.map((p,i)=>'<section class="breed-flow-node"><h3>Parent '+(i?'B':'A')+' · '+esc(p.kind==='breed'?p.species:p.name)+'</h3>'+
   '<small>'+genderIcon(p)+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed'))+'</small>'+
@@ -164,7 +164,7 @@ function compactTreePanel(t,p=null){
     const hold=item===undefined||item===-1?null:V5BreedingChart.heldSignal(item===-3?downstream.incenseItem:nameItem(item),item);
     return {id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[]),perfect:node.guaranteed,held:hold};
    });
-   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true)});
+   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true,V5BreedingChart.referenceTile(nodes[i],i,'Produced in'))});
   });
   if(el.open)draw();
  });

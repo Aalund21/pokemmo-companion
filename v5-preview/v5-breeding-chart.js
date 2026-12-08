@@ -14,14 +14,14 @@ const V5BreedingChart=(()=>{
  let active;
  // The caller provides escaped text and artwork through the existing artwork pipeline.
  function preview({parents,offspring,note,status=''}) {
-  const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
+  const tile=(p,role,attr,result=false)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
    (p.art||'')+
-   '<div><h4>'+role+' <small>'+p.name+'</small></h4></div>'+(p.step||'')+'</div><small class="breed-chart-description">'+p.description+'</small>'+
+   '<div><h4>'+role+' <small>'+p.name+'</small></h4></div>'+(result?(p.step||''):'')+'</div><small class="breed-chart-description">'+p.description+'</small>'+
    p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
   return '<div class="breed-chart-pairs">'+tile(parents[0],'Parent A','data-breed-parent="A"')+
    tile(parents[1],'Parent B','data-breed-parent="B"')+'</div>'+
    '<div class="breed-chart-arrow" aria-hidden="true">↓</div>'+
-   tile(offspring,'Expected offspring','data-breed-offspring')+
+   tile(offspring,'Expected offspring','data-breed-offspring',true)+
    '<p class="breed-chart-note">'+(status?'<b>'+status+'</b> · ':'')+note+'</p>';
  }
  function open(trigger,{nodes,current,card}) {

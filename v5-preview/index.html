@@ -128,7 +128,7 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .breed-chart-detail{min-width:0;border-top:1px solid var(--border);padding-top:2px}.breed-chart-stepbar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px}.breed-chart-stepbar h3{font-size:.81rem;margin:0}.breed-chart-stepbar button{min-width:30px;min-height:27px;padding:0 6px;line-height:1}
 .breed-chart-stepbar button[aria-disabled="true"]{opacity:.45}.breed-chart-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.breed-chart-tile{min-width:0;border:1px solid var(--border);border-radius:6px;background:var(--input);padding:4px;overflow-wrap:anywhere}
 .breed-chart-id{display:flex;gap:4px;align-items:center;min-width:0}.breed-chart-id>div{min-width:0}.breed-chart-id h4{margin:0;font-size:.72rem;line-height:1.08}.breed-chart-id small{font-size:.63rem;line-height:1.14}.breed-chart-description{display:block;min-width:0;font-size:.63rem;line-height:1.14;color:var(--muted)}
-.breed-chart-art{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px dashed var(--border);border-radius:5px;color:var(--muted)}.breed-chart-art svg{width:14px;fill:currentColor;opacity:.8}
+.breed-chart-art{display:grid;place-items:center;flex:none;width:30px;height:27px;color:var(--muted)}.breed-chart-art svg{width:17px;fill:currentColor;opacity:.8}
 .breed-chart-tile .breed-flow-stats{margin:3px 0;gap:1px}.breed-chart-tile .breed-flow-stats>span{padding:1px 0;line-height:1}.breed-chart-tile .breed-flow-stats>span small,.breed-chart-tile .breed-flow-stats>span b{display:block;white-space:nowrap}.breed-chart-tile .breed-flow-stats>span small{font-size:.53rem}.breed-chart-tile .breed-flow-stats>span b{font-size:.7rem}
 .breed-chart-meta{display:flex;gap:2px 4px;align-items:center;flex-wrap:wrap;font-size:.65rem;line-height:1.14}.breed-chart-meta .breed-flow-held{font-size:inherit}.breed-chart-meta button{min-height:20px;padding:0 2px;font-size:inherit;color:var(--accent);background:transparent;border:0;text-decoration:underline}
 .breed-chart-arrow{text-align:center;color:var(--accent);line-height:.95;font-size:.83rem}.breed-chart-note{margin:3px 0 0;color:var(--muted);font-size:.64rem;line-height:1.17}
@@ -146,10 +146,10 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 
 .breed-card-step{box-sizing:border-box;width:26px;grid-template-rows:9px 4px 7px;min-width:0;font-size:.62rem}
 .breed-flow-head{display:flex;gap:4px;align-items:start;min-width:0}.breed-flow-head>div{flex:1;min-width:0}
-.breed-flow-art{width:32px;height:32px}.breed-chart-art [data-official-art],.breed-chart-art .tracker-dex-icon,.breed-chart-art img,.breed-chart-art canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
-.breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon svg{width:13px}
+.breed-flow-art{width:44px;height:40px}.breed-chart-art [data-official-art],.breed-chart-art .tracker-dex-icon,.breed-chart-art img,.breed-chart-art canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon :is(img,canvas){width:100%;height:100%}.breed-chart-art .tracker-dex-icon svg{width:18px}
 .breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
-.breed-flow-stock-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}
+.breed-flow-stock-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-pair+.breed-stock-pair{margin-top:7px}.breed-stock-pair-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;padding:4px 5px;border-radius:5px;background:var(--input);font-size:.77rem}.breed-stock-pair-head>b{white-space:nowrap}.breed-stock-pair-head small{font-size:inherit;min-width:0;text-align:end;overflow-wrap:anywhere}.breed-stock-pair-head strong{color:var(--text);font-weight:650}
 .breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
 .breed-chart-id h4 .breed-flow-group{display:none}.breed-chart-id h4 small{color:var(--muted)}.breed-chart-id>div{flex:1}
 @media(max-width:350px){.breed-flow-parents{gap:4px}.breed-flow-node{padding:4px}.breed-flow-stats{gap:1px}.breed-flow-stats>span small{font-size:.51rem}.breed-flow-nav button{font-size:.75rem}}
@@ -374,14 +374,14 @@ function guidedBreedCard(r,f,i,fit=false){
   const meta=n.owned?'<span>Owned parent</span>':prior===undefined?'<span>Starting parent</span>':jump(prior,fit?'From #'+(prior+1):'Use offspring from Step '+(prior+1));
   const name=esc(w.label)+(w.flexible&&w.group?' <small class="breed-flow-group">'+esc(w.group)+'</small>':'');
   return {name,description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n),art:guidedBreedArt(w,fit),
-   step:reference(prior??i,prior===undefined?'Used in':'Produced in'),meta:meta+(fit?'':'<span>Hold</span>')+guidedBreedHeld(pair.items[j])};
+   meta:meta+(fit?'':'<span>Hold</span>')+guidedBreedHeld(pair.items[j])};
  });
  const end=guidedBreedIdentity(pair,view,0,true),slot=next?(next.j?'B':'A'):'';
  const hop=!next?'Keep the final offspring.':fit?jump(next.i,'To #'+(next.i+1)+' · Parent '+slot)+guidedBreedHeld(next.item):
   'Keep for '+jump(next.i,'Step '+(next.i+1)+' · Parent '+slot)+' with '+guidedBreedHeld(next.item)+'.';
  const offspring={name:esc(end.label),description:guidedBreedDesc(pair,f),stats:guidedBreedStatGrid(pair),art:guidedBreedArt(end,fit),step:reference(i,'Produced in'),meta:hop};
  if(fit)return V5BreedingChart.preview({parents:participants,offspring,note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
- const header=(name,x)=>'<div class="breed-flow-head"><div><h3>'+name+'</h3><small>'+x.name+'</small></div>'+x.step+x.art+'</div>';
+ const header=(name,x)=>'<div class="breed-flow-head">'+x.art+'<div><h3>'+name+'</h3><small>'+x.name+'</small></div>'+(x.step||'')+'</div>';
  const parents=participants.map((x,j)=>'<section class="breed-flow-node" data-breed-parent="'+(j?'B':'A')+'">'+header('Parent '+(j?'B':'A'),x)+
   '<small>'+x.description+'</small>'+x.stats+'<div class="breed-flow-card-meta">'+x.meta+'</div></section>').join('');
  return '<div class="breed-flow-parents">'+parents+'</div><div class="breed-flow-join" aria-hidden="true"><span>↓</span></div>'+
@@ -394,14 +394,29 @@ function guidedBreedTemplate(r,f){
  const pairs=r.pairs,signature=guidedBreedSignature(r,f),u=V().ui.guidedBreedV5||{};
  const i=u.signature===signature&&Number.isInteger(u.step)?Math.max(0,Math.min(pairs.length-1,u.step)):0;
  const view=guidedBreedView(r);
- const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+r.leaves.map(n=>{
-  const used=view.use.get(n.id),w=guidedBreedIdentity(n,view,used?.j??0);
+ const groups=new Map();
+ for(const n of r.leaves){
+  const used=view.use.get(n.id),step=used?.i??-1;
+  if(!groups.has(step))groups.set(step,[]);
+  groups.get(step).push({n,used});
+ }
+ const parentRow=({n,used})=>{
+  const w=guidedBreedIdentity(n,view,used?.j??0);
   const role=used?'Parent '+(used.j?'B':'A'):'No pairing needed';
   const identity=w.flexible?(w.group?w.group+' egg group':'Match Parent A’s egg group'):w.species+' family';
-  const tile=used?V5BreedingChart.referenceTile(view.chart[used.i],used.i,'Used in'):'';
-  return '<div class="breed-flow-stock"><div class="breed-flow-stock-head">'+tile+'<small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
+  return '<div class="breed-flow-stock"><div class="breed-flow-stock-head"><small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
    (used?'<div class="breed-flow-stock-item"><small>Hold</small> '+guidedBreedHeld(used.item)+'</div>':'')+'</div>'+guidedBreedStatGrid(n)+'</div>';
- }).join('')+'</div>','guided-breed-parents');
+ };
+ const parentGroups=[...groups].map(([step,entries])=>{
+  const rows=entries.map(parentRow).join(''),pair=pairs[step];
+  if(!pair)return rows;
+  const ivs=pair.stats.map(key=>ST[key]).filter(Boolean);
+  const stats=ivs.length===1?'31 '+ivs[0]+' IV':ivs.length?'31 IVs in '+ivs.join(', '):'';
+  const output=[pair.nature?f.nature:'',stats].filter(Boolean).join(' · ')||'Nature and IVs not guaranteed';
+  return '<section class="breed-stock-pair" data-breed-reference-step="'+(step+1)+'"><div class="breed-stock-pair-head"><b>Step '+(step+1)+'</b>'+
+   '<small data-breed-stock-outcome>Expected offspring: <strong>'+esc(output)+'</strong></small></div>'+rows+'</section>';
+ }).join('');
+ const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+parentGroups+'</div>','guided-breed-parents');
  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
  return card('Guided breeding · '+pairs.length+' pairings',
   '<div data-guided-breed-flow="'+i+'"><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
