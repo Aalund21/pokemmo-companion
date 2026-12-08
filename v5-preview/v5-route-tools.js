@@ -1156,16 +1156,17 @@ function npcCoverage(routes){
  return out;
 }
 function observedRosterGroups(route){
- const byId=new Map((route.trainers||[]).map(t=>[t.id,t])),groups=[];
+ const byId=new Map(),duplicates=new Set(),groups=[];
+ for(const t of route.trainers||[]){if(byId.has(t.id))duplicates.add(t.id);else byId.set(t.id,t);}for(const id of duplicates)byId.delete(id);
  const clean=x=>String(x??'').trim().toLowerCase(),levels=t=>(t||[]).map(p=>p.level).sort((a,b)=>a-b);
  for(const [index,g] of (route.gameplayEvidence?.battleGroups||[]).entries()){
- const ids=[...new Set(g.sourceIds||[])],trainers=ids.map(id=>byId.get(id)).filter(t=>t&&clean(t.floor)===clean(g.floor)&&!t.stageUnresolved&&!t.teamVariants?.length);
+ const ids=[...new Set(g.sourceIds||[])],trainers=ids.map(id=>byId.get(id)).filter(t=>t&&clean(t.floor)===clean(g.floor)&&!t.stageUnresolved&&!t.postStoryOnly&&!t.teamVariants?.length&&!t.battlePhases?.length&&!t.partnerTeam?.length&&!t.conditionalStoryRosters?.length&&Array.isArray(t.team)&&t.team.length>0&&t.team.every(p=>p&&Number.isInteger(p.level)&&p.level>=1&&p.level<=100));
  const rows=(g.battles||[]).map(b=>{
  const valid=Array.isArray(b.team)&&b.team.length>0&&b.team.every(x=>typeof x.species==='string'&&x.species.trim()&&Number.isInteger(x.level)&&x.level>=1&&x.level<=100);
  const candidates=valid?trainers.filter(t=>t.team.length===b.team.length&&JSON.stringify(levels(t.team))===JSON.stringify(levels(b.team))).filter(t=>{const bag=b.team.map(x=>JSON.stringify([clean(x.species),x.level]));for(const p of t.team.filter(x=>x.species)){const i=bag.indexOf(JSON.stringify([clean(p.species),p.level]));if(i<0)return false;bag.splice(i,1)}return true}).map(t=>t.id):[];
- return {order:b.order,team:b.team||[],clip:b.clip,start:b.start,end:b.end,reward:b.reward??null,rewardEvidence:b.rewardEvidence,candidates,valid};
+ return {order:b.order,team:b.team||[],clip:b.clip,start:b.start,end:b.end,reward:Number.isInteger(b.reward)&&b.reward>=0?b.reward:null,rewardEvidence:typeof b.rewardEvidence==='string'&&b.rewardEvidence.trim()?b.rewardEvidence.trim():null,candidates,valid};
  });
- const usable=rows.length>0&&rows.every(b=>b.valid&&b.candidates.length>0),complete=usable&&rows.length===ids.length&&trainers.length===ids.length&&new Set(rows.map(b=>b.order)).size===rows.length;
+ const usable=rows.length>0&&rows.every(b=>b.valid&&b.candidates.length>0),complete=usable&&ids.length===(g.sourceIds||[]).length&&rows.length===ids.length&&trainers.length===ids.length&&new Set(rows.map(b=>b.order)).size===rows.length;
  // Candidate assignments are not proof of individual trainer identity. Require a full matching before describing group coverage.
  let perfect=false;
  if(complete&&rows.length<=64){const assigned=new Map();function augment(i,seen){for(const id of rows[i].candidates){if(seen.has(id))continue;seen.add(id);if(!assigned.has(id)||augment(assigned.get(id),seen)){assigned.set(id,i);return true}}return false}perfect=rows.every((_,i)=>augment(i,new Set()));}
