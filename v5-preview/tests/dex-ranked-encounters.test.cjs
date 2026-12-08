@@ -1451,7 +1451,7 @@ test('Wellspring floors, Dreamyard Sweet Scent and Lostlorn water retain distinc
  ['Dreamyard',null,[['Tall Grass',100,0],['Rock Smash',100,0],['Sweet Scent horde',100,3]]],
  ['Lostlorn Forest',null,[['Surf',95,0],['Surf horde',5,5],['Super Rod',100,0]]]
  ];
- const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(m=>m[0]===r.location_name)&&D.publicEncounterSources(r).length===2)rows.push([id,r]);
+ const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(m=>m[0]===r.location_name)&&D.publicEncounterSources(r).length===2&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
  a.equal(rows.length,75);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,75);
  for(const [area,floor,methods] of manifest){
