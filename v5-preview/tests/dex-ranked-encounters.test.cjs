@@ -1249,3 +1249,22 @@ test('Unova Routes 1 and 4 preserve separate methods, horde sizes and seasonal r
  a.equal(rowsFor(508,'Route 1').length,0);a.equal(rowsFor(338,'Route 4').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:550,locations:imported}),imported);
 });
+
+test('Unova Route 5 retains separate grass and shaking grass horde sizes and seasonal rates',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 5');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
+ a.equal(all.length,39);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,39);
+ for(const [method,count,pool,h] of [['Tall Grass',13,95,0],['Shaking Grass',13,95,0],['Tall Grass horde',7,5,3],['Shaking Grass horde',6,5,5]]){
+  const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,method+' '+season+' '+time);
+  }
+ }
+ const has=(id,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(510,'Tall Grass horde','Spring',20,21,[null,null,'3%']));
+ a.ok(has(574,'Shaking Grass horde','Autumn / Winter',22,23,['2%','2%','3%']));
+ a.ok(has(77,'Tall Grass','Summer',22,23,['15%','15%','15%']));
+ a.ok(has(77,'Shaking Grass','Summer',24,26,['15%','15%','15%']));
+ for(const id of [132,425,531,573,587])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:574,locations:imported}),imported);
+});
