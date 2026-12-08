@@ -458,9 +458,424 @@
       "listedReward": 4440,
       "rematchListed": true,
       "gymActivityId": "gym:Sinnoh:4",
-      "teamStatus": "Community first-battle listing; current gameplay verification pending. Rematch teams not included.",
+      "teamStatus": "Community first-battle listing; current gameplay verification pending. Separate historical community rematch teams; current rotation unverified.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
-      "source": "https://pokemmo.shoutwiki.com/wiki/Crasher_Wake"
+      "source": "https://pokemmo.shoutwiki.com/wiki/Crasher_Wake",
+      "rematchStages": [
+        {
+          "stage": "Community rematch reference 1",
+          "team": [
+            {
+              "species": "Politoed",
+              "level": 85,
+              "moves": [
+                "Weather Ball",
+                "Ice Beam",
+                "Focus Blast",
+                "Hydro Pump"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Ludicolo",
+              "level": 84,
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Giga Drain",
+                "Focus Blast"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Armaldo",
+              "level": 84,
+              "moves": [
+                "X-Scissor",
+                "Superpower",
+                "Rock Slide",
+                "Aqua Tail"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Kingdra",
+              "level": 86,
+              "moves": [
+                "Draco Meteor",
+                "Muddy Water",
+                "Brine",
+                "Ice Beam"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "White Herb"
+            },
+            {
+              "species": "Huntail",
+              "level": 84,
+              "moves": [
+                "Brine",
+                "Ice Beam",
+                "Crunch",
+                "Super Fang"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Floatzel",
+              "level": 87,
+              "moves": [
+                "Ice Beam",
+                "Brine",
+                "Low Kick",
+                "Me First"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 2",
+          "team": [
+            {
+              "species": "Sharpedo",
+              "level": 85,
+              "moves": [
+                "Super Fang",
+                "Earthquake",
+                "Brine",
+                "Ice Beam"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Mantine",
+              "level": 85,
+              "moves": [
+                "Brine",
+                "Hidden Power",
+                "Mirror Coat",
+                "Wide Guard"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Wacan Berry",
+              "hiddenPowerType": "Electric"
+            },
+            {
+              "species": "Bibarel",
+              "level": 84,
+              "moves": [
+                "Return",
+                "Superpower",
+                "Waterfall",
+                "Super Fang"
+              ],
+              "ability": "Simple",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Gastrodon",
+              "level": 84,
+              "moves": [
+                "Muddy Water",
+                "Ice Beam",
+                "Brine",
+                "Earth Power"
+              ],
+              "ability": "Sand Force",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Suicune",
+              "level": 86,
+              "moves": [
+                "Brine",
+                "Helping Hand",
+                "Icy Wind",
+                "Snarl"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Floatzel",
+              "level": 87,
+              "moves": [
+                "Natural Gift",
+                "Brine",
+                "Ice Beam",
+                "Focus Blast"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Rindo Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 3",
+          "team": [
+            {
+              "species": "Sharpedo",
+              "level": 85,
+              "moves": [
+                "Ice Beam",
+                "Close Combat",
+                "Brine",
+                "Crunch"
+              ],
+              "ability": "Speed Boost",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Gyarados",
+              "level": 86,
+              "moves": [
+                "Waterfall",
+                "Ice Fang",
+                "Fire Blast",
+                "Power Whip"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Walrein",
+              "level": 86,
+              "moves": [
+                "Brine",
+                "Blizzard",
+                "Super Fang",
+                "Rock Slide"
+              ],
+              "ability": "Thick Fat",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Quagsire",
+              "level": 84,
+              "moves": [
+                "Muddy Water",
+                "Earth Power",
+                "Ice Beam",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Sitrus Berry"
+            },
+            {
+              "species": "Azumarill",
+              "level": 85,
+              "moves": [
+                "Ice Punch",
+                "Aqua Jet",
+                "Waterfall",
+                "Superpower"
+              ],
+              "ability": "Huge Power",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Floatzel",
+              "level": 87,
+              "moves": [
+                "Brine",
+                "Focus Blast",
+                "Hidden Power",
+                "Ice Punch"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb",
+              "hiddenPowerType": "Electric"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 4",
+          "team": [
+            {
+              "species": "Gyarados",
+              "level": 85,
+              "moves": [
+                "Ice Fang",
+                "Waterfall",
+                "Fire Blast",
+                "Power Whip"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Fire Gem"
+            },
+            {
+              "species": "Swampert",
+              "level": 85,
+              "moves": [
+                "Ice Punch",
+                "Waterfall",
+                "Earthquake",
+                "Rock Slide"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 85,
+              "moves": [
+                "Waterfall",
+                "Ice Punch",
+                "Crunch",
+                "Superpower"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Samurott",
+              "level": 84,
+              "moves": [
+                "Brine",
+                "Megahorn",
+                "Sacred Sword",
+                "Ice Beam"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Empoleon",
+              "level": 85,
+              "moves": [
+                "Ice Beam",
+                "Brine",
+                "Flash Cannon",
+                "Roost"
+              ],
+              "ability": "Torrent",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Floatzel",
+              "level": 87,
+              "moves": [
+                "Brine",
+                "Ice Punch",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Life Orb",
+              "hiddenPowerType": "Electric"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Community rematch reference 5",
+          "team": [
+            {
+              "species": "Pelipper",
+              "level": 86,
+              "moves": [
+                "Ice Beam",
+                "Hurricane",
+                "Brine",
+                "U-turn"
+              ],
+              "ability": "Drizzle",
+              "heldItem": "Macho Brace"
+            },
+            {
+              "species": "Poliwrath",
+              "level": 84,
+              "moves": [
+                "Waterfall",
+                "Ice Punch",
+                "Rock Slide",
+                "Close Combat"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Water Gem"
+            },
+            {
+              "species": "Scizor",
+              "level": 85,
+              "moves": [
+                "Bullet Punch",
+                "Close Combat",
+                "Bug Bite",
+                "Thief"
+              ],
+              "ability": "Technician",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Beartic",
+              "level": 84,
+              "moves": [
+                "Icicle Crash",
+                "Aqua Jet",
+                "Assurance",
+                "Superpower"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Dark Gem"
+            },
+            {
+              "species": "Lumineon",
+              "level": 84,
+              "moves": [
+                "Brine",
+                "Blizzard",
+                "Tailwind",
+                "Roost"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Ice Gem"
+            },
+            {
+              "species": "Floatzel",
+              "level": 87,
+              "moves": [
+                "Natural Gift",
+                "Low Kick",
+                "Ice Punch",
+                "Brine"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Wacan Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Levels are source-reported snapshots, not fixed or guaranteed for the player; exact scaling unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        }
+      ]
     }
   ],
   "navigationNotes": [
