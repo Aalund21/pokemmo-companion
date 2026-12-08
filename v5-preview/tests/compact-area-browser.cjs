@@ -198,6 +198,18 @@ const server=createServer();
   a.match(await requiredItem.innerText(),/Story required/);
   await requirement.selectOption('optional');
   a.equal(await root.locator('[data-ab-item-row].ab-class-required').count(),0);
+  await p.evaluate(()=>window.v5OpenCompactArea('kanto:pokemon-tower'));
+  await root.getByRole('button',{name:'Items & gifts',exact:true}).click();
+  const itemSearchBox=root.getByRole('searchbox',{name:'Find item or gift'}),itemSearchNode=await itemSearchBox.elementHandle();
+  await itemSearchBox.fill('defog first floor');
+  const defog=root.locator('[data-ab-item-row]').filter({has:p.getByText('HM - Defog',{exact:true})});
+  await defog.waitFor();
+  await root.getByLabel('Recorded floor',{exact:true}).selectOption('1F');
+  await defog.waitFor();
+  a.equal(await itemSearchNode.evaluate(x=>x.isConnected),true);
+  await p.evaluate(()=>window.v5OpenCompactArea('kanto:mt-moon'));
+  await root.getByRole('button',{name:'Items & gifts',exact:true}).click();
+  a.equal(await root.getByRole('searchbox',{name:'Find item or gift'}).inputValue(),'');
   // The active run is a separate verified evidence context, not the area checkboxes.
   await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'compact-fixture-run',name:'Synthetic run',at:Date.now()-60000,mode:'story'}),area:''};save();window.v5OpenCompactArea('kanto:mt-moon')});
   const runPanel=root.locator('[data-ab-run-panel]');
