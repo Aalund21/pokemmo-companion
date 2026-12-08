@@ -1,7 +1,7 @@
 /* Unified horizontal calendar for the current character; reuse reviewed references and existing timers. */
 (function(){
 'use strict';
-const C=V5CalendarTimeline,labels={seasonal:'Seasonal',roamer:'Roaming legendaries',sighting:'Reported encounters',raid:'Raid reminders',reset:'Cooldown resets',farming:'Farming',breeding:'Breeding',personal:'Personal events'};
+const C=V5CalendarTimeline,labels={sighting:'Reported encounters',reset:'Cooldown resets',personal:'Personal events',raid:'Raid reminders',farming:'Farming',breeding:'Breeding',seasonal:'Seasonal'};
 const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Event','Raid','Personal','Daily','Weekly','Monthly','Farming','Breeding','Training'];
 const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
 const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
@@ -20,25 +20,17 @@ function kind(k){
  if(/breeding|incuba|egg hatch/i.test(k))return 'breeding';
  return 'personal';
 }
-function roamers(p){
- const rows=[];
- for(let d=new Date(new Date(p.start).getFullYear(),new Date(p.start).getMonth(),1);+d<p.end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
-  const next=new Date(d.getFullYear(),d.getMonth()+1,1),v=V5RoamingCalendar.forMonth(d.getFullYear(),d.getMonth()+1);
-  for(const r of v.rows)rows.push({kind:'roamer',name:r.species+' · '+r.region,at:+d,until:+next,dateOnly:true,meta:{...r,through:v.through.label,label:v.label},links:v.sources.map((u,i)=>[u,i?'Roaming FAQ':'Legendary guide'])});
- }
- return rows;
-}
 function events(p){
  const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming().filter(e=>e.kind!=='Manual event').map(e=>{
   const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
   return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
  });
  for(const e of f.eventsV5||[])try{
-  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:kind(e.category||'Event'),category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
+  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:'personal',category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
  }catch{}
  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
- for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,region:r.region,area:r.area});
- return [...out,...seasonal,...roamers(p),...(window.v5CalendarCommunityWindows?.()||[])];
+ for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
+ return [...out,...seasonal,...(window.v5CalendarCommunityWindows?.()||[])];
 }
 const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
 function label(p){
@@ -56,7 +48,6 @@ function rangeText(e){
   if(e.phase==='Claim only')return e.meta.claim||'Claim only; event gameplay has ended.';
   return e.meta.start+' to '+e.meta.end+(e.meta.time?' at '+e.meta.time+' UTC':' · exact times not listed');
  }
- if(e.kind==='roamer')return e.meta.label+' · expected through '+e.meta.through;
  return timeText(e.at)+(e.until>e.at?' to '+timeText(e.until):'');
 }
 function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
@@ -72,7 +63,7 @@ function lanes(p,rows){
   const layout=C.place(p,list,p.mode==='week'?154:105,p.mode==='week'?0:4);
   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
    const {x,width,row,anchor,span}=e.position;
-   const badge=e.kind==='roamer'?'Expected rotation':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+   const badge=e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
    return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
     '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
@@ -119,11 +110,20 @@ function dialog(trigger,title,body){
  document.body.append(el);el.showModal();return el;
 }
 function detail(trigger,e){
+ if(e.kind==='sighting'){
+  const report=e.report;
+  const observed='<p>Observed '+esc(timeText(e.at))+' · Estimated end '+esc(timeText(e.until))+'</p>';
+  const local='<p><b>'+esc([report.region,report.area].filter(Boolean).join(' · '))+'</b></p>'+
+   (Number.isInteger(report.channel)?'<p>Channel '+esc(report.channel)+'</p>':'')+
+   (Number.isFinite(report.spawnAt)?'<p>Recorded spawn '+esc(timeText(report.spawnAt))+'</p>':'');
+  const body=e.community?window.v5CalendarCommunityReportMarkup?.(report):local;
+  dialog(trigger,eventName(e),'<p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Local observation'))+'</p>'+
+   observed+(body||local)+'<p><small>Reported window, not confirmed game availability.</small></p>');
+  return;
+ }
  const meta=e.meta;
  const head='<p class="calendar-event-kind">'+esc(labels[e.kind]+(e.category||e.phase?' · '+(e.category||e.phase):''))+'</p><p><b>'+esc(rangeText(e))+'</b></p>';
  const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
-  e.kind==='roamer'?'<p>'+esc(meta.unlock)+'. One of the three per region this month, and only one catch per character in this region. Exact rollover time is unverified.</p>':
-  e.kind==='sighting'?'<p>'+esc([e.region,e.area].filter(Boolean).join(' · '))+'</p><p>Reported window, not confirmed game availability.</p>'+btn('go','Open Sightings','World|Sightings'):
   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
@@ -204,7 +204,7 @@ const style=document.createElement('style');style.textContent=`
 .calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{position:sticky;left:4px;display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
 .calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
 .calendar-block-label{position:sticky;left:5px;display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
-.calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="roamer"]{--block:#1e6982}.calendar-track[data-cal-track="sighting"]{--block:#994264}
+.calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="sighting"]{--block:#994264}
 .calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
 .calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
 .calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-form-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:6px}.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
