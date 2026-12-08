@@ -36,7 +36,7 @@ test('coverage counts known slots, missing names and unresolved sections separat
  test('Roxanne community postgame reference preserves story team and uncertain scaled levels',()=>{
  const t=routes.find(r=>r.id==='hoenn:rustboro-city').trainers.find(t=>t.id==='npc:hoenn:rustboro-city:gym-leader-roxanne');
  assert.deepEqual(t.team.map(p=>[p.species,p.level]),[['Aron',12],['Geodude',12],['Nosepass',15]]);
- const stages=A.battleStages(t);assert.equal(stages.length,2);const s=stages[1];
+ const stages=A.battleStages(t);assert.equal(stages.length,6);const s=stages[1];
  assert.equal(s.source,'https://pikammo.fr/Pokemmo/en/npcs/roxanne');assert.match(s.rotation,/not verified/);assert.equal(s.listedReward,5304);
  assert.deepEqual(s.team.map(p=>[p.species,p.level,p.levelRange.min,p.levelRange.max]),[['Gigalith',null,49,81],['Steelix',null,49,81],['Carracosta',null,50,82],['Rampardos',null,48,80],['Probopass',null,51,83],['Bastiodon',null,48,80]]);
  assert.ok(s.team.every(p=>!Object.hasOwn(p,'heldItem')));assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);
@@ -45,4 +45,8 @@ test('coverage counts known slots, missing names and unresolved sections separat
 test('Sinnoh community rematch references retain separate story teams and uncertain historical snapshots',()=>{
  for(const id of ["npc:sinnoh:veilstone-city:gym-leader-maylene","npc:sinnoh:pastoria-city:gym-leader-crasher-wake"]){const t=routes.flatMap(r=>r.trainers).find(t=>t.id===id);assert.equal(t.team.length,4);assert.equal(t.rematchStages.length,5);assert.ok(t.rematchStages.every(s=>s.team.length===6&&s.listedReward===null&&s.format==='doubles'&&/Historical community/.test(s.rotation)&&/not fixed/.test(s.scaling)));for(const s of A.battleStages(t).slice(1))assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);}
  const maylene=routes.flatMap(r=>r.trainers).find(t=>t.id==='npc:sinnoh:veilstone-city:gym-leader-maylene');assert.equal(maylene.rematchStages[1].team.find(p=>p.species==='Toxicroak').level,null);
+});
+
+test('Roxanne five distinct rematch compositions retain the earlier stable stage and separate source conflict',()=>{
+ const t=routes.flatMap(r=>r.trainers).find(t=>t.id==='npc:hoenn:rustboro-city:gym-leader-roxanne');assert.equal(t.rematchStages.length,5);assert.equal(new Set(t.rematchStages.map(s=>s.team.map(p=>p.species).sort().join('|'))).size,5);assert.match(t.rematchStages[0].rotation,/differ between sources/);assert.equal(t.rematchStages[0].stage,'Postgame reference (rotation unconfirmed)');for(const s of t.rematchStages.slice(1)){assert.equal(s.listedReward,null);assert.equal(s.team.length,6);assert.ok(s.team.every(p=>p.moves.length===4&&p.ability&&p.heldItem));}
 });
