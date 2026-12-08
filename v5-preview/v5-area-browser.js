@@ -13,15 +13,15 @@ function areaSearch(index,raw='',region=''){
  }).sort((a,b)=>a.rank-b.rank||natural.compare(a.area.name,b.area.name)||natural.compare(a.area.region,b.area.region)||natural.compare(a.area.id,b.area.id));
 }
 const makeIndex=areas=>areas.map(area=>({area,name:clean(area.name)}));
-function trainerSearch(trainers,raw='',floor='',status='all'){
+function trainerSearch(trainers,raw='',floor='',status='all',classification='all'){
  const words=clean(raw).split(' ').filter(Boolean);
  return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w))&&
- (status==='all'||status==='remaining'&&t.done!==true||status==='done'&&t.done===true));
+ (status==='all'||status==='remaining'&&t.done!==true||status==='done'&&t.done===true)&&(classification==='all'||t.classification===classification));
 }
-function itemSearch(rows,raw='',status='all'){
+function itemSearch(rows,raw='',status='all',classification='all'){
  const words=clean(raw).split(' ').filter(Boolean);
- return rows.filter(({item,done,excluded,conflict})=>words.every(w=>clean(item.name).includes(w))&&
- (status==='all'||status==='remaining'&&!done&&!excluded&&!conflict||status==='done'&&done&&!conflict||status==='review'&&(conflict||excluded)));
+ return rows.filter(({item,done,excluded,conflict,classification:kind})=>words.every(w=>clean(item.name).includes(w))&&
+ (status==='all'||status==='remaining'&&!done&&!excluded&&!conflict||status==='done'&&done&&!conflict||status==='review'&&(conflict||excluded))&&(classification==='all'||kind===classification));
 }
 function encounterSummary(e,tags=[]){
  const min=Number.isInteger(e.levelMin)?e.levelMin:null,max=Number.isInteger(e.levelMax)?e.levelMax:null;
@@ -78,11 +78,16 @@ function searchScreen(u){
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access']];
 let graph, assignCache;
+const objectiveOptions=[['all','All classifications'],['required','Story required'],['optional','Optional'],['unknown','Needs review']];
+const objectiveRecords=()=>V().drafts.challengeV5?.run?.classifications||[];
+function objectiveTag(r,kind,x,records){return V5Challenge.objectiveClass(r,kind,x,records)}
+const classLabel=c=>({required:'Story required',optional:'Optional',unknown:'Requirement unknown'})[c]||'Requirement unknown';
+const objectiveFilter=(kind,value)=>'<label for="ab-'+kind+'-classification">Story requirement</label><select id="ab-'+kind+'-classification">'+objectiveOptions.map(([v,l])=>opt(v,l,value||'all')).join('')+'</select>';
 const trainerStatusOptions=[['all','All trainers'],['remaining','Not completed'],['done','Completed']];
 function trainerResults(r,u){
- const checks=V().routeChecksV5||{},all=(r.trainers||[]).map(t=>({...t,done:A.completion(r,'trainers',t,checks).done})),
-  trainers=trainerSearch(all,u.trainerQuery,u.trainerFloor,u.trainerStatus||'all'),g=trainers.filter(gym),others=trainers.filter(t=>!gym(t)),done=all.filter(t=>t.done).length;
- const entry=t=>'<div class="ab-trainer-entry">'+row(gym(t)?shortName(t):t.name,sectionNote(t),'trainer',t.id,gym(t)?'ab-exact':'')+
+ const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.trainers||[]).map(t=>({...t,done:A.completion(r,'trainers',t,checks).done,classification:objectiveTag(r,'trainers',t,records)})),
+  trainers=trainerSearch(all,u.trainerQuery,u.trainerFloor,u.trainerStatus||'all',u.trainerClass||'all'),g=trainers.filter(gym),others=trainers.filter(t=>!gym(t)),done=all.filter(t=>t.done).length;
+ const entry=t=>'<div class="ab-trainer-entry">'+row(gym(t)?shortName(t):t.name,sectionNote(t)+' · '+classLabel(t.classification),'trainer',t.id,(gym(t)?'ab-exact ':'')+'ab-class-'+t.classification)+
   '<button type="button" class="ab-trainer-progress '+(t.done?'ab-collected':'')+'" data-ab-trainer-progress="'+esc(t.id)+'" aria-label="'+esc((t.done?'Undo completion: ':'Mark completed: ')+t.name)+'">'+(t.done?'✓ Done · Undo':'Mark done')+'</button></div>';
  return '<small role="status" data-ab-trainer-count>'+trainers.length+' of '+all.length+' listed trainers · '+done+' completed · '+(all.length-done)+' remaining</small>'+
   (g.length?'<h3>Gym leaders</h3>'+g.map(entry).join(''):'')+
@@ -108,11 +113,11 @@ function npcResults(r,u){
  '<small>Listed interactions are references, not automatic story unlocks or confirmed map positions.</small>';
 }
 function itemResults(r,u){
- const checks=V().routeChecksV5||{},all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all');
+ const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks),classification:objectiveTag(r,'items',item,records)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all',u.itemClass||'all');
  return '<small role="status">'+rows.length+' of '+all.length+' listed items & gifts</small>'+
- (rows.map(({item:i,done,excluded,conflict,repeatable})=>{
+ (rows.map(({item:i,done,excluded,conflict,repeatable,classification})=>{
   const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
-  return '<div class="ab-list" data-ab-item-row><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind].filter(Boolean).join(' · '))+'</small>'+
+  return '<div class="ab-list ab-class-'+classification+'" data-ab-item-row><b>'+esc(i.name)+'</b><small>'+esc([i.location,i.floor,i.kind,classLabel(classification)].filter(Boolean).join(' · '))+'</small>'+
   '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div>'+rewardPrerequisites(r,i,checks)+'</div>';
  }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
 }
@@ -136,7 +141,7 @@ function areaRecords(r,kind,u){
  if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
-  return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select></div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
+  return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select>'+objectiveFilter('item',u.itemClass)+'</div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
  }
  if(kind==='pokemon'){
   const q=encounterData(r),methods=encounterMethods(q);
@@ -159,13 +164,13 @@ function areaRecords(r,kind,u){
  if(!trainers.length)return '<p>No trainers listed for this area.</p>';
  return '<div class="ab-query"><label for="ab-trainer-search">Find trainer</label><input id="ab-trainer-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.trainerQuery||'')+'" placeholder="Name or trainer class">'+
   (floors.length>1?'<label for="ab-trainer-floor">Floor</label><select id="ab-trainer-floor">'+opt('','All floors',u.trainerFloor||'')+floors.map(f=>opt(f,f,u.trainerFloor||'')).join('')+'</select>':'')+
-  '<label for="ab-trainer-status">Battle checklist</label><select id="ab-trainer-status">'+trainerStatusOptions.map(([v,l])=>opt(v,l,u.trainerStatus||'all')).join('')+'</select></div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
+  '<label for="ab-trainer-status">Battle checklist</label><select id="ab-trainer-status">'+trainerStatusOptions.map(([v,l])=>opt(v,l,u.trainerStatus||'all')).join('')+'</select>'+objectiveFilter('trainer',u.trainerClass)+'</div><div data-ab-trainer-results>'+trainerResults(r,u)+'</div>';
 }
 function areaProgress(r){
  const t=A.completionSummary([r],V().routeChecksV5||{});
  return '<div class="ab-area-progress" aria-label="Listed area checklist progress">'+progressRows(t).filter(x=>x.kind!=='repeatable'||x.total).map(x=>'<div data-ab-progress-kind="'+x.kind+'"><small>'+esc(x.label)+'</small><b class="'+(x.total>0&&x.done===x.total?'ab-collected':'')+'">'+(x.total?x.done+' / '+x.total:'None listed')+'</b>'+(x.total?'<progress aria-label="'+esc(x.label)+'" max="'+x.total+'" value="'+x.done+'"></progress>':'')+'</div>').join('')+'</div>'+
  (t.choiceConflicts?'<small role="alert">'+t.choiceConflicts+' conflicting alternative reward group(s) — review items.</small>':'')+
- '<small>Listed checklist only; alternative rewards count once. Not proof of story completion or full area coverage.</small>';
+ '<small>Listed checklist only; alternative rewards count once. Story labels use the existing challenge reference and active-run reviews. Unknown is not optional.</small>';
 }
 function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
@@ -218,7 +223,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -237,13 +242,18 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-trainer-classification','ab-item-classification','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
  const u=pstate(),v=e.target.value;
  if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
   if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(encounterData(r)).includes(v)?v:'';
   if(id==='ab-encounter-dex')u.encounterDex=dexOptions.some(x=>x[0]===v)?v:'all';
   if(id==='ab-encounter-condition')u.encounterCondition=conditionOptions.some(x=>x[0]===v)?v:'all';
   drawEncounters(r,u);
+ }
+ if(id==='ab-trainer-classification'||id==='ab-item-classification'){
+  const r=byId.get(u.id);if(!r)return;const vClass=objectiveOptions.some(x=>x[0]===v)?v:'all';
+  if(id==='ab-item-classification'){u.itemClass=vClass;drawItems(r,u)}
+  else{u.trainerClass=vClass;const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  }
  if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
  if(id==='ab-trainer-status'){const r=byId.get(u.id);if(!r)return;u.trainerStatus=trainerStatusOptions.some(x=>x[0]===v)?v:'all';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
@@ -325,6 +335,7 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
+.ab .ab-class-required{border-inline-start:3px solid #e78787}.ab .ab-class-optional{border-inline-start:3px solid #dfbf67}.ab .ab-class-unknown{border-inline-start:3px dashed var(--ab-muted)}
 .ab .ab-area-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:6px 0}.ab .ab-area-progress>div{border:1px solid var(--ab-edge);border-radius:8px;padding:5px;display:grid;gap:3px;min-width:0}.ab .ab-area-progress small{font-size:11px}.ab .ab-area-progress b{font-size:13px}.ab .ab-area-progress progress{width:100%;height:6px;accent-color:#4caa80}
 .ab [data-ab-npc]>summary{cursor:pointer;min-height:40px}.ab [data-ab-npc]>summary small{display:block}.ab .ab-reward-link{border-top:1px solid var(--ab-edge);padding:7px 0;margin-top:6px}.ab [data-ab-reward-prereqs]{margin-top:7px;font-size:12px}
 .ab .ab-trainer-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-trainer-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-trainer-progress{flex:none;max-width:86px;font-size:11px;padding:3px 6px;min-height:44px;margin:5px 0;white-space:normal}
