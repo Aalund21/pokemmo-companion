@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -50,4 +50,11 @@ test('trainer progress filters preserve name and floor constraints',()=>{
  a.deepEqual(trainerSearch(rows,'lass','1F','done').map(t=>t.id),['a']);
  a.deepEqual(trainerSearch(rows,'lass','1F','remaining').map(t=>t.id),['b']);
  a.deepEqual(trainerSearch(rows,'ann','1F','all'),[]);
+});
+
+test('NPC search finds linked gift names and service text without inventing identities',()=>{
+ const rows=[{id:'a',name:'Professor',kind:'Gift',location:'Lab',role:'Talk to receive',linked:[{name:'Everstone'}]},{id:'b',name:'Clerk',kind:'Shop',location:'Mart'}];
+ a.deepEqual(npcSearch(rows,'everstone lab').map(x=>x.id),['a']);
+ a.deepEqual(npcSearch(rows,'shop').map(x=>x.id),['b']);
+ a.deepEqual(npcSearch(rows,'unknown'),[]);
 });
