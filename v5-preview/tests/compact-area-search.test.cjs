@@ -63,3 +63,11 @@ test('area progress keeps repeatables separate and retains unknown empty totals'
  a.deepEqual(progressRows({trainers:4,trainersDone:1,itemObjectives:3,itemObjectivesDone:2,repeatable:1,repeatableCollected:0}).map(({kind,done,total})=>[kind,done,total]),[['trainers',1,4],['items',2,3],['repeatable',0,1]]);
  a.equal(progressRows({trainers:0,trainersDone:0,itemObjectives:0,itemObjectivesDone:0,repeatable:0,repeatableCollected:0})[0].total,0);
 });
+
+test('required-only filters never silently treat unknown objectives as optional',()=>{
+ const trainers=[{id:'a',name:'Lass A',classification:'required'},{id:'b',name:'Lass B',classification:'optional'},{id:'c',name:'Lass C',classification:'unknown'}];
+ a.deepEqual(trainerSearch(trainers,'lass','','remaining','required').map(x=>x.id),['a']);
+ a.deepEqual(trainerSearch(trainers,'','','all','optional').map(x=>x.id),['b']);
+ const items=trainers.map(x=>({item:{name:x.name},classification:x.classification}));
+ a.deepEqual(itemSearch(items,'','remaining','unknown').map(x=>x.item.name),['Lass C']);
+});
