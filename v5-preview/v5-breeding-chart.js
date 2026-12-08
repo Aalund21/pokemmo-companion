@@ -1,7 +1,14 @@
 // Same-page overview shared by the template and inventory plans. Does not change the plan.
 const V5BreedingChart=(()=>{
  const ns='http://www.w3.org/2000/svg';
- const layers=['#137858','#345a94','#74429a','#855713','#9a3d60','#256775'];
+ const labels=['HP','Atk','Def','SpA','SpD','Spe'];
+ const statColors=['#147d52','#aa3939','#a85b22','#7951a0','#947016','#23649c'];
+ function heldSignal(name,stat){
+  if(typeof name!=='string'||!name.trim()||/^(?:none|no item|final result)$/i.test(name.trim()))return null;
+  if(Number.isInteger(stat)&&stat>=0&&stat<labels.length)return {name,code:labels[stat],ink:statColors[stat]};
+  if(name==='Everstone')return {name,code:'E',ink:'#087c91'};
+  return {name,code:name==='Light Ball'?'LB':/incense/i.test(name)?'Inc':'•',ink:'#465365'};
+ }
  let active;
  // All label text is escaped by the caller. Art slots intentionally load no assets.
  function preview({parents,offspring,note,status=''}) {
@@ -37,14 +44,14 @@ const V5BreedingChart=(()=>{
   const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog';
   d.setAttribute('aria-labelledby','breed-chart-heading');
   d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
-   '<p>Colors group pairing layers. Tap, hold, or hover a step; the final pair is at the top.</p>'+
+   '<p>Tap a step. Colored ticks mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
    '<div class="breed-chart-layout"><div class="breed-chart-board" role="group" aria-label="Breeding steps"></div>'+
-   '<section class="breed-chart-detail" aria-label="Magnified step"><div class="breed-chart-stepbar">'+
+   '<section class="breed-chart-detail" aria-label="Selected step"><div class="breed-chart-stepbar">'+
    '<h3></h3><div><button type="button" data-breed-chart-shift="-1" aria-label="Previous step">‹</button> '+
    '<button type="button" data-breed-chart-shift="1" aria-label="Next step">›</button></div></div><div data-breed-chart-preview></div></section></div>';
   const close=d.querySelector('header button'),board=d.querySelector('.breed-chart-board'),detail=d.querySelector('.breed-chart-detail');
   const heading=detail.querySelector('h3'),previewSlot=detail.querySelector('[data-breed-chart-preview]'),shifts=[...detail.querySelectorAll('[data-breed-chart-shift]')];
-  const count=deepest+1,height=count*28+4,position=p=>[(p.x+.5)*1000/slots,p.depth*28+16];
+  const count=deepest+1,height=count*34+4,position=p=>[(p.x+.5)*1000/slots,p.depth*34+19];
   board.style.setProperty('--breed-chart-height',height+'px');
   board.style.setProperty('--breed-chart-row',(100/count)+'%');
   board.style.setProperty('--breed-chart-label',Math.min(100,66/slots)+'cqw');
@@ -54,43 +61,55 @@ const V5BreedingChart=(()=>{
   for(const [to,from] of edges){
    const [x,y]=position(to),[a,b]=position(from);
    const edge=document.createElementNS(ns,'path');
-   edge.setAttribute('d','M '+a+' '+(b-9)+' V '+(y+14)+' H '+x+' V '+(y+9));art.append(edge);
+   edge.setAttribute('d','M '+a+' '+(b-12)+' V '+(y+17)+' H '+x+' V '+(y+12));art.append(edge);
   }
   const buttons=[];
-  let shown=-1,press=null;
+  let shown=-1,tabStop=-1;
+  function focusStop(i){
+   if(!buttons[i]||i===tabStop)return;
+   if(buttons[tabStop])buttons[tabStop].tabIndex=-1;
+   buttons[i].tabIndex=0;tabStop=i;
+  }
   function show(i){
-   const node=nodes[i];if(!node||!buttons[i]||shown===i)return;
-   if(buttons[shown]){buttons[shown].setAttribute('aria-pressed','false');buttons[shown].tabIndex=-1;}
-   buttons[i].setAttribute('aria-pressed','true');buttons[i].tabIndex=0;
+   const node=nodes[i];if(!node||!buttons[i])return;
+   focusStop(i);
+   if(shown===i)return;
+   if(buttons[shown])buttons[shown].setAttribute('aria-pressed','false');
+   buttons[i].setAttribute('aria-pressed','true');
    shown=i;heading.textContent='Step '+(i+1)+' / '+nodes.length;
    for(const shift of shifts)shift.setAttribute('aria-disabled',(!buttons[i+Number(shift.dataset.breedChartShift)]).toString());
    previewSlot.innerHTML=card(i);
   }
-  function cancelPress(){if(press)clearTimeout(press.timer);press=null}
   for(const [i,n] of nodes.entries()){
    const p=plotted.get(n.id);if(!p)continue;
    const [x,y]=position(p),btn=document.createElement('button');
-   btn.type='button';btn.textContent=String(i+1);btn.style.left=x/10+'%';btn.style.top=(100*y/height)+'%';
-   btn.style.setProperty('--breed-chart-layer',layers[p.depth%layers.length]);
-   btn.dataset.breedChartLayer=p.depth;btn.tabIndex=-1;
+   btn.type='button';btn.style.left=x/10+'%';btn.style.top=(100*y/height)+'%';
+   btn.dataset.breedChartStep=i;btn.tabIndex=-1;
+   const perfect=new Set(Array.isArray(n.perfect)?n.perfect:[]),full=labels.filter((_,j)=>perfect.has(j));
+   const number=document.createElement('span');number.className='breed-chart-number';number.textContent=String(i+1);
+   const pips=document.createElement('span');pips.className='breed-chart-iv-pips';pips.setAttribute('aria-hidden','true');
+   for(const [j,label] of labels.entries()){
+    const pip=document.createElement('i');pip.dataset.breedChartIv=label;
+    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-ink',statColors[j]);}
+    pips.append(pip);
+   }
+   const held=document.createElement('span');held.className='breed-chart-next-item';held.setAttribute('aria-hidden','true');
+   if(n.held){
+    held.dataset.breedChartHeld=n.held.name;
+    held.style.setProperty('--breed-chart-ink',n.held.ink);held.textContent=n.held.code;
+   }
+   btn.append(number,pips,held);
    btn.setAttribute('aria-label','Step '+(i+1)+(used.has(n.id)?'':', final pairing'));
+   btn.setAttribute('aria-description',(full.length?'31 IVs: '+full.join(', '):'No guaranteed 31 IV shown')+(n.held?'. Holds '+n.held.name+' in its next pairing.':'. No next held item.'));
    btn.setAttribute('aria-pressed','false');
-   if(!used.has(n.id))btn.dataset.finalPairing='';
-   btn.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(i)},{signal});
-   btn.addEventListener('focus',()=>show(i),{signal});
+   btn.addEventListener('focus',()=>focusStop(i),{signal});
    btn.addEventListener('click',()=>show(i),{signal});
-   btn.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'||!e.isPrimary)return;
-    cancelPress();
-    press={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{press=null;show(i)},420)};
-   },{signal});
-   btn.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
    board.append(btn);buttons[i]=btn;
   }
-  d.addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancelPress()},{signal});
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])d.addEventListener(type,cancelPress,{signal});
   board.addEventListener('keydown',e=>{
-   const next={ArrowRight:shown+1,ArrowDown:shown+1,ArrowLeft:shown-1,ArrowUp:shown-1,Home:0,End:buttons.length-1}[e.key];
+   const i=Number(e.target.dataset.breedChartStep);
+   if(!Number.isInteger(i))return;
+   const next={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:buttons.length-1}[e.key];
    if(next===undefined)return;e.preventDefault();buttons[next]?.focus({preventScroll:true});
   },{signal});
   detail.addEventListener('click',e=>{
@@ -98,12 +117,21 @@ const V5BreedingChart=(()=>{
    if(shift){show(shown+Number(shift.dataset.breedChartShift));return}
    const jump=e.target.closest('[data-guided-breed-step]');if(!jump)return;
    const target=buttons[Number(jump.dataset.guidedBreedStep)];
-   if(target){e.stopPropagation();target.focus({preventScroll:true});}
+   if(target){e.stopPropagation();show(Number(jump.dataset.guidedBreedStep));target.focus({preventScroll:true});}
   },{signal});
   close.addEventListener('click',()=>d.close(),{signal});
+  const outside=e=>{
+   if(e.target!==d)return false;
+   const r=d.getBoundingClientRect();
+   return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  };
+  let outsidePress=false;
+  d.addEventListener('pointerdown',e=>{outsidePress=outside(e)},{signal});
+  d.addEventListener('pointercancel',()=>{outsidePress=false},{signal});
+  d.addEventListener('click',e=>{if(outsidePress&&outside(e))d.close();outsidePress=false},{signal});
   const observer=new MutationObserver(()=>{if(!trigger.isConnected)d.close()});
   d.addEventListener('close',()=>{
-   cancelPress();controller.abort();observer.disconnect();d.remove();
+   controller.abort();observer.disconnect();d.remove();
    if(active===d){active=null;if(trigger.isConnected)trigger.focus({preventScroll:true});}
   },{once:true});
   show(buttons[current]?current:buttons.findIndex(Boolean));
@@ -111,5 +139,5 @@ const V5BreedingChart=(()=>{
   const content=document.getElementById('content');
   if(content)observer.observe(content,{childList:true,subtree:true});
  }
- return {open,preview};
+ return {open,preview,heldSignal};
 })();
