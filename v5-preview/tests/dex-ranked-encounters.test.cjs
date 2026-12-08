@@ -121,3 +121,16 @@ test('Unova route 2 and 3 samples preserve exact source windows and missing rate
  const purrloin=D.displayEncounterRows({id:509});a.equal(purrloin[1].rarity_morning,null);a.equal(purrloin[1].rarity_day,null);
  const budew=D.displayEncounterRows({id:406});a.ok(budew.every(r=>r.rarity_night===null));
 });
+
+test('Pinwheel Forest published samples retain inside/outside and exact habitat',()=>{
+ const expected=[[543,"Inside",50,5,"Autumn","Tall Grass","Autumn","Tall Grass horde"],[540,"Inside",30,3,"Summer","Tall Grass","Summer","Tall Grass horde"],[546,"Inside",20,3,"Spring","Tall Grass","Spring","Tall Grass horde"],[548,"Inside",20,2.5,"Spring","Tall Grass","Spring","Tall Grass horde"],[532,"Outside",50,5,"Autumn","Tall Grass","Autumn","Tall Grass horde"],[535,"Outside",35,5,"Spring","Tall Grass","Spring","Shaking Grass horde"],[453,"Outside",15,null,"Spring","Tall Grass",null,null],[538,"Outside",10,null,"Winter","Tall Grass",null,null],[287,"Inside",7.5,null,"Autumn","Tall Grass",null,null],[511,"Inside",7.5,null,"Spring","Tall Grass",null,null],[513,"Inside",7.5,null,"Summer","Tall Grass",null,null],[515,"Inside",7.5,null,"Winter","Tall Grass",null,null]];
+ for(const [id,sub,single,multi,season,method,mSeason,mMethod] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Pinwheel Forest');a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.season,season);a.equal(choice.single.rate.method,method);
+  a.ok(rows.every(r=>r.location_name_full==='Pinwheel Forest · '+sub&&r.condition_subarea===sub&&D.publicEncounterSources(r).length===2));
+  a.ok(choice.single.record.conditions.some(x=>x.key==='condition_subarea'&&x.value===sub));
+  a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);a.equal(choice.multi?.rate?.season??null,mSeason);a.equal(choice.multi?.rate?.method??null,mMethod);
+  if(multi!==null){a.deepEqual(choice.multi.hordes,[3]);a.ok(choice.multi.record.conditions.some(x=>x.key==='condition_subarea'&&x.value===sub));}
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+});

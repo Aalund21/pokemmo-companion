@@ -39,7 +39,7 @@ function evolutionNames(evolutions,byId){
 const sampleRoute1=['https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-1','https://mmobreeder.com/locations/kanto-route-1'];
 const sampleBerryForest=['https://pikammo.fr/Pokemmo/en/locations/berry-forest','https://mmobreeder.com/locations/kanto-berry-forest'];
 const summerHordes='https://forums.pokemmo.com/index.php?%2Ftopic%2F200701-the-ultimate-2026-all-hordes-kanto-summer-edition%2F=&comment=2244350&do=findComment';
-const sample=(area,season,min,max,rarity,horde,sources,region='Kanto',method=horde===3?'Sweet Scent horde':horde===5?'Grass horde':'Grass')=>Object.freeze({region_name:region,location_name:area,season,min_level:min,max_level:max,
+const sample=(area,season,min,max,rarity,horde,sources,region='Kanto',method=horde===3?'Sweet Scent horde':horde===5?'Grass horde':'Grass',subarea=null)=>Object.freeze({region_name:region,location_name:area,...(subarea?{location_name_full:area+' · '+subarea,condition_subarea:subarea}:{}),season,min_level:min,max_level:max,
  type:method,is_horde_3x:horde===3,is_horde_5x:horde===5,rarity_morning:rarity[0],rarity_day:rarity[1],rarity_night:rarity[2],referenceSources:Object.freeze(sources)});
 const hoenn101=['https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-101','https://mmobreeder.com/locations/hoenn-route-101'];
 const hoenn102=['https://pikammo.fr/Pokemmo/en/locations/hoenn-route-102','https://mmobreeder.com/locations/hoenn-route-102'];
@@ -47,7 +47,21 @@ const johto29=['https://pikammo.fr/Pokemmo/en/locations/johto-route-29','https:/
 const sinnoh201=['https://www.pikammo.fr/Pokemmo/en/locations/sinnoh-route-201','https://mmobreeder.com/locations/sinnoh-route-201'];
 const unova2=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-2','https://mmobreeder.com/locations/unova-route-2'];
 const unova3=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-3','https://mmobreeder.com/locations/unova-route-3'];
+const pinwheel=['https://pikammo.fr/Pokemmo/en/locations/pinwheel-forest','https://mmobreeder.com/locations/unova-pinwheel-forest'];
 const samples=Object.freeze({
+ // Selected corroborated Pinwheel Forest windows; source habitat labels, not verified triggers.
+ 543:Object.freeze([sample('Pinwheel Forest','Autumn',16,17,["20%","20%","50%"],0,pinwheel,'Unova','Tall Grass','Inside'),sample('Pinwheel Forest','Autumn',13,14,["5%","5%","5%"],3,pinwheel,'Unova','Tall Grass horde','Inside')]),
+ 540:Object.freeze([sample('Pinwheel Forest','Summer',15,16,["30%","30%","15%"],0,pinwheel,'Unova','Tall Grass','Inside'),sample('Pinwheel Forest','Summer',13,14,["3%","3%","2%"],3,pinwheel,'Unova','Tall Grass horde','Inside')]),
+ 546:Object.freeze([sample('Pinwheel Forest','Spring',15,16,["20%","20%","20%"],0,pinwheel,'Unova','Tall Grass','Inside'),sample('Pinwheel Forest','Spring',13,14,["2.5%","2.5%","3%"],3,pinwheel,'Unova','Tall Grass horde','Inside')]),
+ 548:Object.freeze([sample('Pinwheel Forest','Spring',15,16,["20%","20%","10%"],0,pinwheel,'Unova','Tall Grass','Inside'),sample('Pinwheel Forest','Spring',13,14,["2.5%","2.5%","2%"],3,pinwheel,'Unova','Tall Grass horde','Inside')]),
+ 532:Object.freeze([sample('Pinwheel Forest','Autumn',13,14,["30%","30%","50%"],0,pinwheel,'Unova','Tall Grass','Outside'),sample('Pinwheel Forest','Autumn',10,11,["2.5%","2.5%","5%"],3,pinwheel,'Unova','Tall Grass horde','Outside')]),
+ 535:Object.freeze([sample('Pinwheel Forest','Spring',12,15,["20%","20%","35%"],0,pinwheel,'Unova','Tall Grass','Outside'),sample('Pinwheel Forest','Spring',12,13,["2.5%","2.5%","5%"],3,pinwheel,'Unova','Shaking Grass horde','Outside')]),
+ 453:Object.freeze([sample('Pinwheel Forest','Spring',13,15,["10%","10%","15%"],0,pinwheel,'Unova','Tall Grass','Outside')]),
+ 538:Object.freeze([sample('Pinwheel Forest','Winter',11,12,["10%","10%","10%"],0,pinwheel,'Unova','Tall Grass','Outside')]),
+ 287:Object.freeze([sample('Pinwheel Forest','Autumn',15,17,["7.5%","7.5%","7.5%"],0,pinwheel,'Unova','Tall Grass','Inside')]),
+ 511:Object.freeze([sample('Pinwheel Forest','Spring',15,17,["7.5%","7.5%","7.5%"],0,pinwheel,'Unova','Tall Grass','Inside')]),
+ 513:Object.freeze([sample('Pinwheel Forest','Summer',15,17,["7.5%","7.5%","7.5%"],0,pinwheel,'Unova','Tall Grass','Inside')]),
+ 515:Object.freeze([sample('Pinwheel Forest','Winter',15,17,["7.5%","7.5%","7.5%"],0,pinwheel,'Unova','Tall Grass','Inside')]),
  // Selected matching Route 2 and Route 3 source windows, reviewed 2026-12-08.
  // Shaking Grass is the source habitat label, not a verified Phenomenon trigger.
  39:Object.freeze([sample('Route 2','All year',4,6,["10%","10%","10%"],0,unova2,'Unova','Tall Grass'),sample('Route 2','Winter',2,3,["50%","50%","50%"],3,unova2,'Unova','Sweet Scent horde')]),
