@@ -99,7 +99,7 @@ const server=createServer();
   await encounterSearch.fill(fixture.name);
   a.equal(await encounterInput.evaluate(x=>x.isConnected),true);
   await root.getByLabel('Condition',{exact:true}).selectOption('lure');
-  const encounter=root.locator('[data-ab-encounter-row]').filter({has:root.getByText(fixture.name,{exact:true})}).first();
+  const encounter=root.locator('[data-ab-encounter-row]').filter({has:p.getByText(fixture.name,{exact:true})}).first();
   await encounter.waitFor();
   await encounter.locator('summary').click();
   a.match(await encounter.innerText(),/Area source — lure reference/);
