@@ -1,0 +1,281 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 4994d87..ad0d267 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -329,3 +329,3 @@ jobs:
+           failed=0
+-          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
++          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+             echo "::group::$file"
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 0d44d72..4c3f61e 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -365,6 +365,10 @@ function taskDestination(m,s){
+  if(m==='Adventure'&&['Linked reference','Official Dex','Advanced Dex','Encounters'].includes(s))return ['Settings',s];
+- if(m==='World'&&['Companion wiki','Find items & moves','Reference'].includes(s))return ['Adventure',s];
++ if(m==='World'&&['Companion wiki','Find items & moves','Reference','Raid reference'].includes(s))return ['Adventure',s];
+  return [m,s];
+ }
+-function restoreProfile(){let u=V().ui;tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','To-do','Calendar'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
++function prepareRaidTimers(u){
++ u['detail:overview-timers']=true;(u.timerGroupsOpen??={}).raids=true;
++ u.timerFilter='To do';u.timerRegion='';u.timerSearch='';
++}
++function restoreProfile(){let u=V().ui;tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','To-do','Calendar','Raids'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;if(sub==='Raids')prepareRaidTimers(u);sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
+ function positionKey(){return tab+'|'+(tab==='Guide'?guideRegion+'|'+guideSection:tab==='Regions'?region:sub)}
+@@ -373,3 +377,3 @@ let scrollTimer;window.addEventListener('scroll',()=>{if(restoring)return;clearT
+ function restoreScroll(){let y=V().ui.scrolls?.[positionKey()]||0;restoring=true;requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>{restoring=false})})}
+-function go(m,s){keepScroll();[m,s]=taskDestination(m,s);const moved=m==='Dashboard'&&['Timers','To-do','Calendar'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector(moved==='Calendar'?'#v5OverviewCalendar h2':'#overview-tasks h2');el?.focus({preventScroll:true});el?.scrollIntoView({block:'start'})}}
++function go(m,s){keepScroll();[m,s]=taskDestination(m,s);const moved=m==='Dashboard'&&['Timers','To-do','Calendar','Raids'].includes(s)?s:null;if(moved){if(s==='Timers')V().ui['detail:overview-timers']=true;if(s==='Raids')prepareRaidTimers(V().ui);s='Overview'}currentModule=m;sub=m==='Adventure'&&s==='Pokédex'?'Find Pokémon':s||moduleTabs[m][0];tab=['Guide','Regions','Pokédex','Backup'].includes(sub)?sub:'V4';if(m==='Dashboard'&&sub==='Overview')tab='Dashboard';render();restoreScroll();if(moved){const el=moved==='Raids'?document.querySelector('[data-activity-group="raids"]>summary'):moved==='Timers'?document.querySelector('[data-vdetails="overview-timers"]>summary'):document.querySelector(moved==='Calendar'?'#v5OverviewCalendar h2':'#overview-tasks h2');const focus=()=>{if(el?.isConnected){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}};if(moved==='Raids')requestAnimationFrame(()=>requestAnimationFrame(focus));else focus()}}
+ function goGuide(r){remember();guideRegion=r;let u=V().ui.guidePositions?.[r]||{};guideSection=u.guideSection||0;guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';currentModule='Adventure';sub='Guide';tab='Guide';render();restoreScroll()}
+@@ -434,4 +438,6 @@ function timerRows(now=Date.now()){
+   if(group==='raids'&&!s.last&&!s.override)continue;
+-  const region=a.region||(group==='elite'?a.id.slice(3):group==='raids'&&a.id.startsWith('raid41:')?a.note?.split(' · ')[0]:'')||'';
+-  rows.push({key:'activity:'+a.id,name:a.name,region:regions.includes(region)?region:'',group,a,s,z,running:z.cl==='waiting'&&z.next>now,ready:z.cl==='ready'});
++  const boss=group==='raids'&&a.id.startsWith('raid41:')?a.id.slice(7):null;
++  const raid=!boss||typeof V5RaidReference==='undefined'?null:V5RaidReference.rows.find(r=>r.boss===boss);
++  const region=raid?.region||a.region||(group==='elite'?a.id.slice(3):'')||'';
++  rows.push({key:'activity:'+a.id,name:a.name,boss,region:regions.includes(region)?region:'',group,a,s,z,running:z.cl==='waiting'&&z.next>now,ready:z.cl==='ready'});
+  }
+@@ -439,3 +445,3 @@ function timerRows(now=Date.now()){
+   for(const r of V5Events.raidReminders(profile.drafts.eventHubV5?.raids||[])){
+-   rows.push({key:r.id,name:r.boss+' · '+(r.eligibility==='rewardAt'?'Reward':'Recapture'),display:(r.eligibility==='rewardAt'?'Reward':'Recapture')+' · '+r.boss,region:r.region,group:'raids',deadline:r.at,running:r.at>now,ready:r.at<=now,
++   rows.push({key:r.id,name:r.boss+' · '+(r.eligibility==='rewardAt'?'Reward':'Recapture'),display:(r.eligibility==='rewardAt'?'Reward':'Recapture')+' · '+r.boss,boss:r.boss,region:r.region,group:'raids',deadline:r.at,running:r.at>now,ready:r.at<=now,
+     note:(r.eligibility==='rewardAt'?'Reward eligibility':'Recapture eligibility')+' · '+r.area+' · Confirm in game'});
+@@ -476,3 +482,3 @@ function activityGroups(rows,query){
+   const unfold=fullTimerGroups.has(key)||filter==='All'||!!query||u.timerCoolingOpen?.[key]===true;
+-  const raidNote=key==='raids'?'<p class="timer-group-note">Live raid rotation is not connected. Personal reward and recapture clocks are separate.</p><div class="timer-group-links">'+btn('go','Record raid outcome','Settings|Reviewed events')+btn('go','Raid reference','World|Raid reference')+'</div>':'';
++  const raidNote=key==='raids'?'<p class="timer-group-note">Live raid rotation is not connected. Personal reward and recapture clocks are separate.</p><div class="timer-group-links">'+btn('go','Record raid outcome','Settings|Reviewed events')+btn('go','Raid guide in Wiki','Adventure|Raid reference')+'</div>':'';
+   const cooldown=running.length?'<details class="timer-cooling" data-timer-cooling="'+key+'" '+(unfold?'open':'')+'><summary><span aria-hidden="true">◷</span><b>Cooling down ('+running.length+')</b><small>Next '+clockMarkup(end(running[0]))+'</small><span class="timer-group-arrow" aria-hidden="true">›</span></summary>'+timerLane(running,key,'running',u)+'</details>':'';
+@@ -486,9 +492,11 @@ let openTimer=null;
+ function timerDialog(row){
+- const {name,region,a,s,z,running,deadline,note,target,group}=row,title=timerGroups.find(g=>g[0]===group)?.[1]||'Timers',end=deadline||(running?z?.next:0);
++ const {name,boss,region,a,s,z,running,deadline,note,target,group}=row,title=timerGroups.find(g=>g[0]===group)?.[1]||'Timers',end=deadline||(running?z?.next:0);
+  const actions=a?(z.locked?btn('go','Review regional unlocks','Dashboard|Routes'):btn('done',coolingDown(a,s,Date.now(),z)?'Restart cooldown':'Log completion',a.id,'primary'))+
+-  (a.url?L(a.url,'Guide'):'')+(a.id.startsWith('custom:')?remove('customActivity',a.id):''):
++  (a.url&&group!=='raids'?L(a.url,'Guide'):'')+(a.id.startsWith('custom:')?remove('customActivity',a.id):''):
+   target?btn('go',group==='other'?'Open '+(target.endsWith('Breeding')?'Breeding':'Farming'):'Review timer',target):btn('go','Review raid records','Settings|Reviewed events');
++ const guide=group==='raids'?(window.v5RaidWikiLink?.(boss)||btn('go','Raid guide in Wiki','Adventure|Raid reference')):'';
++ const timerNote=group==='raids'&&a?'Personal raid record. Verify reset and eligibility in game.':a?.note||note;
+  return '<dialog id="overview-timer-popup" aria-labelledby="overview-timer-name"><button type="button" data-timer-close class="timer-popup-close" aria-label="Close timer" autofocus>×</button><small>'+esc(title+(region?' · '+region:''))+'</small><h3 id="overview-timer-name">'+esc(name)+'</h3><div class="timer-popup-clock">'+(running?clockMarkup(end):esc(deadline?(group==='raids'?'Check in game':'Due'):z.label))+'</div>'+
+   (end?'<p>Estimated time: '+esc(timeText(end))+'</p>':'')+(z?.gate?'<p>'+z.gate+' other eligible wins remaining.</p>':'')+
+-  (a?.note||note?'<p>'+esc(a?.note||note)+'</p>':'')+(s?.last?'<p>Last logged: '+esc(timeText(s.last))+'</p>':'')+'<div class="timer-popup-actions">'+actions+'</div></dialog>';
++  (timerNote?'<p>'+esc(timerNote)+'</p>':'')+(s?.last?'<p>Last logged: '+esc(timeText(s.last))+'</p>':'')+'<div class="timer-popup-actions">'+actions+guide+'</div></dialog>';
+ }
+@@ -754,3 +762,3 @@ const renderers={Overview:dashboard,Calendar:calendar,Farming:farming,Breeding:b
+ function sectionNavigation(m,active){
+- const pages=[...new Set(moduleTabs[m]||[])],preferred={Dashboard:['Overview','Routes','Raids'],Adventure:['Route library','Guide','Pokédex'],Workshop:['Breeding','Pokémon','Farming'],World:['Sightings','Market','Reference'],Settings:['Preferences','Game exports','Backup']}[m]||[];
++ const pages=[...new Set(moduleTabs[m]||[])],preferred={Dashboard:['Overview','Routes'],Adventure:['Route library','Guide','Pokédex'],Workshop:['Breeding','Pokémon','Farming'],World:['Sightings','Market','Reference'],Settings:['Preferences','Game exports','Backup']}[m]||[];
+  const main=preferred.filter(s=>pages.includes(s));
+@@ -759,11 +767,4 @@ function sectionNavigation(m,active){
+  const rest=pages.filter(s=>!main.includes(s)&&!(m==='Dashboard'&&s==='Reviewed events')),button=s=>btn('go',s,m+'|'+s,active===s?'active':'');
+- return '<div class="vsub-primary">'+main.map(button).join('')+'</div>'+(rest.length?'<details class="vsub-more"><summary>More tools ('+rest.length+')</summary><label class="vsub-search-label">Find a tool<input type="search" data-vsub-search placeholder="Type a tool name" autocomplete="off"></label><small data-vsub-search-status role="status"></small><div class="vsub-extra">'+rest.map(button).join('')+'</div></details>':'');
+-}
+-document.addEventListener('input',e=>{
+- const field=e.target;if(!field.matches('[data-vsub-search]'))return;
+- const menu=field.closest('.vsub-more');if(!menu)return;
+- const terms=field.value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().split(/\s+/).filter(Boolean);
+- let count=0;for(const button of menu.querySelectorAll('.vsub-extra button')){const name=button.textContent.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();button.hidden=!terms.every(t=>name.includes(t));if(!button.hidden)count++}
+- menu.querySelector('[data-vsub-search-status]').textContent=terms.length?(count?count+' matching tools':'No matching tools'):'';
+-});
++ return '<div class="vsub-primary">'+main.map(button).join('')+'</div>'+(rest.length?'<details class="vsub-more"><summary>More tools ('+rest.length+')</summary><div class="vsub-extra">'+rest.map(button).join('')+'</div></details>':'');
++}
+ function captureNavigationFocus(){const el=document.activeElement;for(const id of ['nav','vsub']){const root=$(id);if(root&&el?.matches('button[data-vact="go"]')&&root.contains(el))return {id,value:el.dataset.value};}return null;}
+@@ -849,4 +850,2 @@ const RAID41=[['Heatran','Sinnoh','Stark Mountain','5★','Confirm OT Dex and pa
+ const act41=activities;activities=function(){return [...act41(),...RAID41.map(([name,r,loc])=>({id:'raid41:'+name,name:name+' raid',frequency:'Raid-specific',mode:'manual',hours:0,note:r+' · '+loc+' · verify reset in game',url:'https://www.pikammo.fr/Pokemmo/en/guide/raids'}))]};
+-function raids41(){let v=V();return section('Raid operations','Independent boss preparation and reset clocks. No guessed reset dates.')+RAID41.map(([name,r,loc,diff,tip])=>{let id='raid41:'+name,a=activities().find(x=>x.id===id),s=v.activity[id]||{};return details(name+' · '+diff,`<p>${esc(r)} · ${esc(loc)}</p><p>${esc(tip)}</p>${actCard(a)}${btn('raidTask41','Add preparation tasks',name,'primary')}<p>${L('https://www.pikammo.fr/Pokemmo/en/guide/raids','Current raid guide and linked strategies')}</p>`,id)}).join('')+card('Seasonal raids & events',L(V4_LINKS.events,'Official event announcements')+' · '+btn('go','Add event to to-do','Dashboard|To-do'))}
+-moduleTabs.Dashboard.push('Raids');renderers.Raids=raids41;
+ // Reminder engine. Stable IDs prevent duplicates. All characters have independent opt-in categories.
+diff --git a/v5-preview/tests/browser-smoke.cjs b/v5-preview/tests/browser-smoke.cjs
+index 4b4fac2..46f3fa7 100644
+--- a/v5-preview/tests/browser-smoke.cjs
++++ b/v5-preview/tests/browser-smoke.cjs
+@@ -477,2 +477,3 @@ async function pokemonWorkflow(page){
+  await page.evaluate(()=>go('World','Raid reference'));
++ await page.locator('[data-vdetails="raid-unlock-wiki"] > summary').click();
+  assert.equal(await page.locator('form[data-raid-reference]').count(),7);
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 3e1e238..d1a1459 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -216,3 +216,9 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
+-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
++  await dialog.getByRole('button',{name:'Full event guide in Wiki',exact:true}).click();
++  await dialog.waitFor({state:'hidden'});
++  const halloweenWiki=page.locator('[data-season-edition]').filter({hasText:'Halloween 2026'});
++  await halloweenWiki.locator('p').first().waitFor();
++  a.match(await halloweenWiki.innerText(),/Pumpking/);
++  a.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Seasonal event archive');
++  await page.evaluate(()=>go('Dashboard','Calendar'));
+   await cal.getByRole('button',{name:/Halloween 2026 · claim only/}).click();
+diff --git a/v5-preview/tests/raid-wiki-navigation-browser.cjs b/v5-preview/tests/raid-wiki-navigation-browser.cjs
+new file mode 100644
+index 0000000..7b07a70
+--- /dev/null
++++ b/v5-preview/tests/raid-wiki-navigation-browser.cjs
+@@ -0,0 +1,51 @@
++/* Synthetic timer data only; Wiki layout, no game or Internet access. */
++const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const server=createServer(),engine=process.env.V5_RAID_WIKI_ENGINE==='webkit'?webkit:chromium,now=Date.parse('2026-12-08T17:00:00Z');
++(async()=>{
++ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,b=await engine.launch();
++ try{for(const width of [320,390,1280]){
++  const p=await b.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
++  const errors=[];p.on('pageerror',x=>errors.push(x.message));p.setDefaultTimeout(8000);
++  await p.clock.setFixedTime(new Date(now));await p.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());await p.goto(origin);
++  await p.waitForFunction(()=>v5ReadState.status==='ready');
++  await p.evaluate(()=>{
++   V().activity['raid41:Cresselia']={last:Date.now()-2000};
++   V().drafts.eventHubV5={reports:[],victories:[],raids:[]};
++   for(const boss of ['Heatran','Synthetic raid'])V().drafts.eventHubV5.raids=V5Events.addRaid(V().drafts.eventHubV5.raids,{boss,region:'Sinnoh',area:'Synthetic den',at:Date.now()-60000,rewardHours:24,captureHours:48,confirmed:true},Date.now());
++   go('Dashboard','Raids');
++  });
++  const go=(m,s)=>p.evaluate(([m,s])=>window.go(m,s),[m,s]),ctx=p.locator('#content'),nav=p.locator('#vsub'),raid=ctx.locator('[data-activity-group="raids"]'),dialog=p.locator('#overview-timer-popup');
++  a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
++  a.equal(await nav.locator('[data-vsub-search]').count(),0);
++  a.equal(await nav.locator('[data-value="Dashboard|Raids"]').count(),0);
++  a.equal(await nav.locator('[data-value="Dashboard|Activity plan"]').count(),1);
++  a.equal(await ctx.getByText('Raid operations',{exact:true}).count(),0);
++  a.equal(await raid.getByRole('button',{name:'Raid guide in Wiki',exact:true}).count(),1);
++  a.equal(await raid.locator('[data-timer-open]').count(),5);
++  const snapshot=await p.evaluate(()=>JSON.stringify([V().activity,V().drafts.eventHubV5]));
++  await raid.getByRole('button',{name:/Heatran · Reward/}).click();
++  await dialog.getByRole('button',{name:'Raid guide in Wiki'}).click();
++  a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
++  a.equal(await ctx.locator('[data-raid-guide="heatran"]').evaluate(x=>x.open),true);
++  a.match(await ctx.locator('[data-raid-guide="heatran"]').innerText(),/Stark Mountain/);
++  a.equal(await ctx.locator('[data-vact="done"]').count(),0);
++  a.equal(await ctx.locator('[data-raid-guide="heatran"] [data-vact="raidTask41"]').count(),1);
++  a.equal(await nav.locator('[data-value="Adventure|Raid reference"]').getAttribute('aria-current'),'page');
++  await ctx.getByRole('button',{name:'Raid timers',exact:true}).click();
++  a.equal(await raid.evaluate(x=>x.open),true);
++  await raid.getByRole('button',{name:/Cresselia raid/}).click();
++  await dialog.getByRole('button',{name:'Raid guide in Wiki'}).click();
++  a.match(await ctx.locator('[data-raid-guide="cresselia"]').innerText(),/Fullmoon Island/);
++  a.doesNotMatch(await ctx.locator('[data-raid-guide="cresselia"]').innerText(),/Anville Town/);
++  await go('Dashboard','Raids');
++  await raid.getByRole('button',{name:/Synthetic raid · Reward/}).click();
++  a.equal(await dialog.locator('[data-raid-wiki]').count(),0);
++  await dialog.getByRole('button',{name:'Raid guide in Wiki'}).click();
++  a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
++  await go('World','Raid reference');a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
++  await go('World','Sightings');a.equal(await nav.locator('[data-value="World|Raid reference"]').count(),0);
++  a.equal(await p.evaluate(()=>JSON.stringify([V().activity,V().drafts.eventHubV5])),snapshot);
++  a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));a.deepEqual(errors,[]);
++  await p.close();console.log('Raid Wiki and timer navigation passed at '+width+'px');
++ }}finally{await b.close();server.close()}
++})().catch(e=>{console.error(e);process.exitCode=1});
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index 9fe3adc..0272d0c 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -165,3 +165,3 @@ function detail(trigger,e){
+  const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
+-  e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
++  e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+(window.v5RaidWikiLink?.(e.boss)||btn('go','Raid guide in Wiki','Adventure|Raid reference')):
+   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
+@@ -169,3 +169,4 @@ function detail(trigger,e){
+  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
+- const win=dialog(trigger,eventName(e),head+summary+times+links+actions);
++ const seasonalWiki=e.kind==='seasonal'&&meta?'<div class="calendar-event-links">'+nav('Full event guide in Wiki','data-season-wiki',V5SeasonalCalendar.editionKey(meta))+'</div>':'';
++ const win=dialog(trigger,eventName(e),head+summary+times+links+seasonalWiki+actions);
+  detailEntry.set(win,e);
+diff --git a/v5-preview/v5-raid-reference-ui.js b/v5-preview/v5-raid-reference-ui.js
+index e77c0fa..d5f29fc 100644
+--- a/v5-preview/v5-raid-reference-ui.js
++++ b/v5-preview/v5-raid-reference-ui.js
+@@ -3,5 +3,37 @@
+ const A=V5RaidReference,draft=()=>V().drafts.raidReferencesV5??={},ck=(k,label,on)=>'<label class="check"><input type="checkbox" name="'+k+'" '+(on?'checked':'')+'>'+label+'</label>';
+-function panel(){const d=draft();return section('Raid reference','Six permanent raid reference leads, not an exhaustive live raid list.')+card('Unlock review','<form data-raid-reference="mt">'+ck('mtSilver','I personally unlocked Mt. Silver',d.mtSilver)+'<button>Save unlock</button></form><p>Unknown timers remain unknown. Record actual outcomes and independently verified intervals in Reviewed events.</p>'+btn('go','Record raid outcome','Dashboard|Reviewed events'))+A.rows.map(r=>{const s=A.readiness(r,d),x=d[r.id]||{};return card(esc(r.boss+' · '+r.region),'<p>'+esc(r.area)+' · '+esc(s.location)+'</p><p>'+esc(s.access)+' · '+esc(s.reward)+' · '+esc(s.capture)+'</p><p>'+esc(r.notes)+'</p>'+L(r.source,'Community reference')+(r.extra?' · '+L(r.extra,'Additional source'):'')+'<form data-raid-reference="'+r.id+'">'+ck('location','Verified location',x.location)+ck('access','Personally verified access',x.access)+ck('reward','Verified reward rule',x.reward)+ck('capture','Verified recapture rule',x.capture)+'<button>Save review</button></form>')}).join('')}
+-document.addEventListener('submit',e=>{const id=e.target.dataset.raidReference;if(!id)return;e.preventDefault();const f=formData(e.target),d=draft();if(id==='mt')d.mtSilver=f.mtSilver===true;else if(A.rows.some(r=>r.id===id))d[id]=Object.fromEntries(['location','access','reward','capture'].map(k=>[k,f[k]===true]));save();rerender()});
+-moduleTabs.World.push('Raid reference');renderers['Raid reference']=panel;
++let focusBoss=null;
++const expected=key=>A.rows.find(r=>r.id===key);
++const bossMatch=boss=>typeof boss==='string'?A.rows.find(r=>r.boss.toLowerCase()===boss.trim().toLowerCase()):null;
++window.v5RaidWikiLink=function(boss){
++ const row=bossMatch(boss);
++ return row?'<button type="button" data-raid-wiki="'+esc(row.id)+'">Raid guide in Wiki</button>':btn('go','Raid guide in Wiki','Adventure|Raid reference');
++};
++function panel(){
++ const d=draft(),active=focusBoss?.owner===state.current?focusBoss.id:null;
++ return section('Raid reference','Permanent boss guides and historical strategies. No live raid rotation or assumed eligibility.')+
++  '<div class="flex">'+btn('go','Raid timers','Dashboard|Raids')+btn('go','Record raid outcome','Settings|Reviewed events')+'</div>'+
++  details('Unlock review','<form data-raid-reference="mt">'+ck('mtSilver','I personally unlocked Mt. Silver',d.mtSilver)+'<button>Save unlock</button></form><p>Record actual outcomes and verified intervals in Reviewed events. Unknown reset dates stay unknown.</p>','raid-unlock-wiki')+
++  A.rows.map(r=>{
++   const z=A.readiness(r,d),x=d[r.id]||{},prep=RAID41.find(entry=>entry[0]===r.boss);
++   return '<details class="card" data-raid-guide="'+esc(r.id)+'" data-vdetails="wiki-raid-'+esc(r.id)+'" '+(active===r.id||V().ui['detail:wiki-raid-'+r.id]?'open':'')+'><summary>'+esc(r.boss+' · '+r.region)+'</summary><div class="detailbody">'+
++    '<p>'+esc(r.area)+' · '+esc(z.location)+'</p><p>'+esc(z.access)+' · '+esc(z.reward)+' · '+esc(z.capture)+'</p><p>'+esc(r.notes)+'</p>'+
++    (prep?'<p><b>Preparation:</b> '+esc(prep[4])+'</p>'+btn('raidTask41','Add preparation tasks',r.boss):'')+
++    '<p>'+L(r.source,'Community reference')+(r.extra?' · '+L(r.extra,'Official patch notes'):'')+
++    ' · '+L('https://www.pikammo.fr/Pokemmo/en/guide/raids','Community raid strategies')+'</p>'+
++    '<form data-raid-reference="'+esc(r.id)+'">'+ck('location','Verified location',x.location)+ck('access','Personally verified access',x.access)+ck('reward','Verified reward rule',x.reward)+ck('capture','Verified recapture rule',x.capture)+'<button>Save review</button></form></div></details>';
++  }).join('');
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-raid-wiki]'),r=b&&expected(b.dataset.raidWiki);if(!r)return;
++ b.closest('dialog')?.close();focusBoss={owner:state.current,id:r.id};
++ go('Adventure','Raid reference');
++ requestAnimationFrame(()=>requestAnimationFrame(()=>{
++  if(focusBoss?.owner!==state.current||sub!=='Raid reference')return;
++  const el=[...content.querySelectorAll('[data-raid-guide]')].find(x=>x.dataset.raidGuide===r.id);
++  const summary=el?.querySelector('summary');summary?.focus({preventScroll:true});summary?.scrollIntoView({block:'start'});
++  focusBoss=null;
++ }));
++});
++document.addEventListener('submit',e=>{const id=e.target.dataset.raidReference;if(!id)return;e.preventDefault();const f=formData(e.target),d=draft();if(id==='mt')d.mtSilver=f.mtSilver===true;else if(expected(id))d[id]=Object.fromEntries(['location','access','reward','capture'].map(k=>[k,f[k]===true]));save();rerender()});
++moduleTabs.Adventure.push('Raid reference');renderers['Raid reference']=panel;
+ })();
+diff --git a/v5-preview/v5-seasonal-calendar.js b/v5-preview/v5-seasonal-calendar.js
+index 93406d0..85e14a9 100644
+--- a/v5-preview/v5-seasonal-calendar.js
++++ b/v5-preview/v5-seasonal-calendar.js
+@@ -61,2 +61,3 @@ function editionBody(e,{esc,link}){
+ }
++const editionKey=e=>e.start+'|'+e.source;
+ function wikiArchive({esc,link}){
+@@ -64,4 +65,4 @@ function wikiArchive({esc,link}){
+   return '<p>Past editions and official dates. These do not predict future events or create Calendar entries.</p>'+
+-    years.map(year=>'<details><summary>'+year+'</summary>'+history.filter(e=>e.start.startsWith(year+'-')).map(e=>
+-      '<details><summary>'+esc(e.name)+'</summary>'+editionBody(e,{esc,link})+'</details>').join('')+'</details>').join('')+
++    years.map(year=>'<details data-season-year="'+year+'"><summary>'+year+'</summary>'+history.filter(e=>e.start.startsWith(year+'-')).map(e=>
++      '<details data-season-edition="'+esc(editionKey(e))+'"><summary>'+esc(e.name)+'</summary>'+editionBody(e,{esc,link})+'</details>').join('')+'</details>').join('')+
+     '<p>'+link(index,'Community event archive index')+'</p>';
+@@ -87,3 +88,3 @@ function render(year, month, {esc, link}) {
+ 
+-const api=Object.freeze({history,forMonth,render,watch,checked,currentHolidays,dateRange,wikiArchive});
++const api=Object.freeze({history,forMonth,render,watch,checked,currentHolidays,dateRange,wikiArchive,editionKey});
+ if (typeof module === 'object' && module.exports) module.exports=api;
+@@ -95,3 +96,16 @@ if (typeof renderers!=='undefined' && typeof moduleTabs!=='undefined') {
+     card('Dated editions',wikiArchive({esc,link:L}))+
+-    btn('go','Historical raid and quest guides','World|Raid reference')+' '+btn('go','Back to Wiki','Adventure|Companion wiki');
++    btn('go','Historical raid and quest guides','Adventure|Raid reference')+' '+btn('go','Back to Wiki','Adventure|Companion wiki');
++  if(typeof document!=='undefined')document.addEventListener('click',e=>{
++    const b=e.target.closest('[data-season-wiki]'),edition=b&&history.find(x=>editionKey(x)===b.dataset.seasonWiki);
++    if(!edition)return;
++    b.closest('dialog')?.close();go('Adventure',page);
++    requestAnimationFrame(()=>requestAnimationFrame(()=>{
++      if(currentModule!=='Adventure'||sub!==page)return;
++      const row=[...content.querySelectorAll('[data-season-edition]')].find(x=>x.dataset.seasonEdition===editionKey(edition));
++      if(!row)return;
++      row.closest('[data-season-year]').open=true;row.open=true;
++      const summary=row.querySelector(':scope > summary');summary.focus({preventScroll:true});summary.scrollIntoView({block:'start'});
++    }));
++  });
++
+ }
+diff --git a/v5-preview/v5-task-navigation.js b/v5-preview/v5-task-navigation.js
+index e2d9892..1b69557 100644
+--- a/v5-preview/v5-task-navigation.js
++++ b/v5-preview/v5-task-navigation.js
+@@ -5,3 +5,3 @@ const legacy=sectionNavigation;
+ const dexTools=[['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']];
+-const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive']]];
++const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive'],['Raid reference','Raid guides']]];
+ const groups={
+@@ -19,3 +19,3 @@ const groups={
+  World:[
+-  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts'],['Raid reference','Raids']]],
++  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts']]],
+   ['Market','Market',[]],
