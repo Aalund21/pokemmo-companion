@@ -614,7 +614,7 @@ test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf h
  const has=(id,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(399,'Winter','Sweet Scent horde',2,2,'100%','100%',3));a.ok(has(404,'Autumn','Tall Grass horde',32,33,'5%','2.5%',5));a.ok(has(426,'Autumn','Tall Grass horde',32,33,null,'2.5%',5));a.ok(has(54,'All year','Surf',34,35,'85%','85%',0));a.ok(has(54,'All year','Surf horde',32,33,'5%','5%',5));a.ok(has(119,'All year','Good Rod',33,33,'5%','5%',0));
  a.ok(rowsFor(401).every(r=>r.rarity_day===null));a.ok(rowsFor(397).every(r=>r.rarity_night===null));a.equal(rowsFor(130).length,1);
- const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.equal(global.multi.area,'Ravaged Path');a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.ok(['Ravaged Path','Oreburgh Gate'].includes(global.multi.area));a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
  a.ok(D.displayEncounterRows({id:399}).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).some(r=>r.location_name==='Granite Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
@@ -977,4 +977,26 @@ test('Stark Mountain keeps four distinct subareas and Maniac Tunnel does not mer
  a.ok(has(41,'Maniac Tunnel',null,'Cave horde','Spring / Autumn',22,23,['1.5%','1.5%','1.5%']));
  a.equal(rowsFor(464,'Stark Mountain').length,0);a.equal(rowsFor(51,'Maniac Tunnel').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:449,locations:imported}),imported);
+});
+
+test('Oreburgh Gate preserves separate 1F and B1F encounter pools and three-member methods',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Oreburgh Gate');
+ const expected=[['1F','Cave',6],['1F','Rock Smash',1],['1F','Sweet Scent horde',4],['B1F','Cave',6],['B1F','Cave horde',6],['B1F','Surf',8],['B1F','Surf horde',5],['B1F','Old Rod',1],['B1F','Good Rod',2],['B1F','Super Rod',2],['B1F','Rock Smash',1]];
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,['Cave horde','Sweet Scent horde'].includes(r.type));a.equal(r.is_horde_5x,r.type==='Surf horde');all.push([id,r]);}
+ a.equal(all.length,42);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,42);
+ for(const [sub,method,count] of expected){
+  const rows=all.filter(([,r])=>r.condition_subarea===sub&&r.type===method);a.equal(rows.length,count);
+  if(!method.endsWith(' horde')||method==='Sweet Scent horde')for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+   a.equal(sum,sub==='B1F'&&['Cave','Surf'].includes(method)?95:100,sub+' '+method+' '+season+' '+time);
+  }
+ }
+ const has=(id,sub,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.condition_subarea===sub&&r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(54,'1F','Sweet Scent horde','Spring',4,5,['100%','100%','100%']));
+ a.ok(has(54,'B1F','Cave horde','Spring / Autumn',7,8,['2.5%','2.5%','3%']));
+ a.ok(has(54,'B1F','Surf','Winter',31,33,['55%','55%','60%']));
+ a.ok(has(54,'B1F','Surf horde','Summer / Autumn',29,30,['2.5%','2.5%','3%']));
+ a.ok(has(340,'B1F','Super Rod','All year',30,40,['45%','45%','45%']));
+ a.equal(rowsFor(111).length,0);a.equal(rowsFor(86).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
