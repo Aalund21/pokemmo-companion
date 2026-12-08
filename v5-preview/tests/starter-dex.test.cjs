@@ -137,3 +137,15 @@ test('evolution acquisition graph reuse preserves live owned status, ambiguity a
  assert.equal(get(second,null,owned,dex).status,'unresolved');
  assert.deepEqual(get(second,all,owned,dex),D.evolutionAcquisition(second,all,owned,dex));
 });
+
+test('learnset and linked species maps reuse the current reference snapshot without changing ID behavior',()=>{
+ let builds=0;const lookup=D.createReferenceMapLookup(rows=>{builds++;return new Map(rows.map(m=>[m.id,m]))});
+ const moves=[{id:1,name:'First'},{id:1,name:'Last'},{id:2,name:'Other'}];
+ const first=lookup(moves);assert.deepEqual(first,new Map(moves.map(m=>[m.id,m])));assert.equal(first.get(1).name,'Last');
+ for(let i=0;i<20;i++)assert.equal(lookup(moves),first);assert.equal(builds,1);
+ const updated=[{id:1,name:'Updated'}];assert.equal(lookup(updated).get(1).name,'Updated');assert.equal(lookup(updated).has(2),false);assert.equal(builds,2);
+ assert.equal(lookup([]).size,0);assert.equal(builds,3);
+ const species=D.createReferenceMapLookup(I=>new Map([...I.values()].filter(x=>x.imported).map(x=>[x.imported.id,x])));
+ const index=new Map([[1,{id:1,imported:{id:9001}}],[2,{id:2,imported:null}]]);const linked=species(index);
+ assert.equal(linked.get(9001).id,1);assert.equal(linked.size,1);assert.equal(species(index),linked);assert.equal(species(new Map()).size,0);
+});

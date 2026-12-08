@@ -187,11 +187,13 @@ function importedCombatSummary(p){
  const ev=V5DexDetail.summary(p).stats.filter(s=>Number.isFinite(s.ev)&&s.ev>0);
  return '<div data-dex-combat-summary><p><b>Abilities:</b> '+abilities+'</p><p><b>EV yields:</b> '+(ev.length?ev.map(s=>esc(statLabels[s.key]+' +'+s.ev)).join(' · '):'No positive yield listed')+'</p></div>';
 }
+const profileTargets=D.createReferenceMapLookup(I=>new Map([...I.values()].filter(x=>x.imported).map(x=>[x.imported.id,x])));
+const learnsetCatalog=D.createReferenceMapLookup(moves=>new Map(moves.map(m=>[m.id,m])));
 function importedSpeciesProfile(p){
  if(!p||typeof V5DexDetail==='undefined'||typeof V5Reference==='undefined')return '';
  const tiers=Array.isArray(p.tiers)?p.tiers:[];
  const I=detailReference();
- const targets=new Map([...index().values()].filter(x=>x.imported).map(x=>[x.imported.id,x]));
+ const targets=profileTargets(index());
  const evolutions=Array.isArray(p.evolutions)?p.evolutions:[],rows=evolutions.map(e=>{
   const target=targets.get(e.id),name=target?.name||I.sp.get(e.id)?.name||e.name||'#'+e.id;
   return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-starter-select="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
@@ -203,7 +205,7 @@ function importedLearnset(p,id){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(!p||typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const entries=Array.isArray(p.moves)?p.moves:[],catalog=new Map((v5Data('moves')||[]).map(m=>[m.id,m]));
+ const entries=Array.isArray(p.moves)?p.moves:[],catalog=learnsetCatalog(v5Data('moves')||empty);
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.type)?m.type:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(V5DexDetail.moveDetails(m,catalog.get(m.id)));}
