@@ -1,10 +1,11 @@
-const a=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
-const server=createServer();
+const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromium';
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch();
- try{for(const width of [320,390,1280]){
+ a.ok(['chromium','webkit'].includes(engine));
+ const browser=await (engine==='webkit'?webkit:chromium).launch();
+ try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -47,6 +48,20 @@ const server=createServer();
   if(width>=500){
    await lastNode.hover();
    await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
+  }else if(engine==='webkit'){
+   // Real Playwright touch tap plus a synthetic PointerEvent hold; WebKit has no CDP touch-hold API.
+   const first=chart.getByRole('button',{name:'Step 1',exact:true});
+   await first.tap();
+   await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).waitFor();
+   const press={pointerType:'touch',pointerId:1,isPrimary:true,clientX:20,clientY:20,bubbles:true};
+   await lastNode.dispatchEvent('pointerdown',press);
+   await lastNode.dispatchEvent('pointermove',{...press,clientX:45});
+   await page.waitForTimeout(500);
+   a.equal(await magnified.getByRole('heading',{name:'Step 1 / 31',exact:true}).count(),1,'Scrolling must cancel the hold');
+   await lastNode.dispatchEvent('pointerup',press);
+   await lastNode.dispatchEvent('pointerdown',press);
+   await magnified.getByRole('heading',{name:'Step 31 / 31',exact:true}).waitFor();
+   await lastNode.dispatchEvent('pointerup',press);
   }else{
    // Inspect before releasing: a click-on-release fallback cannot satisfy this assertion.
    const session=await page.context().newCDPSession(page),loc=await lastNode.boundingBox();
@@ -92,7 +107,7 @@ const server=createServer();
    await chart.waitFor({state:'hidden'});
   }
   a.deepEqual(errors,[]);
-  console.log('Breeding flow passed '+width+'px');
+  console.log('Breeding flow '+engine+' passed '+width+'px');
   await page.close();
  }}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
