@@ -84,12 +84,14 @@ async function workflow(page,origin){
  await visible('Slot 1 · Pikachu · Eligible');
 
  const profile=page.getByRole('combobox',{name:'Character profile'});
+ const settings=()=>page.locator('#nav').getByRole('button',{name:/Settings/}).click();
+ await settings();
  const original=await profile.inputValue();
  await page.getByRole('button',{name:'+ Trainer',exact:true}).click();
+ assert.notEqual(await profile.inputValue(),original);
  await open('Playthrough');
  await form('new').waitFor();
- assert.notEqual(await profile.inputValue(),original);
- await profile.selectOption(original);
+ await settings();await profile.selectOption(original);
  await open('Playthrough');
  await visible('Exception: coverage · Synthetic waiver on Kanto Route 1');
  assert.equal(await form('rules').locator('[name=mode]').inputValue(),'collector');

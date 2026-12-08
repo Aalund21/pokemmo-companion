@@ -7,7 +7,15 @@ try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://12
 x=await browser.newContext({viewport:{width:1280,height:900}});y=await browser.newContext({viewport:{width:390,height:844}});
 const pc=await x.newPage(),phone=await y.newPage(),errors=[],outside=[];
 for(const c of [x,y])await c.route('**/*',route=>{if(!route.request().url().startsWith(origin+'/')){outside.push(route.request().url());return route.abort()}return route.continue()});
-for(const p of [pc,phone]){p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/test');}
+for(const p of [pc,phone]){
+ const failed=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('requestfailed',r=>{const u=new URL(r.url());if(u.origin===origin)failed.push(u.pathname)});
+ p.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&r.status()>=400)failed.push(u.pathname+' HTTP '+r.status())});
+ await p.goto(origin+'/test',{waitUntil:'load'});
+ try{await p.waitForFunction(()=>typeof window.createTestClient==='function'&&typeof document.querySelector('#attach')?.onclick==='function'&&typeof window.V5SyncClient?.localClient==='function');}
+ catch(e){throw Error('Disposable sync harness scripts not ready; local resource failures: '+failed.join(', ')+'; page error count: '+errors.length,{cause:e})}
+}
 const wait=async(p,text)=>{try{return await p.waitForFunction(t=>document.querySelector('#status')?.textContent.includes(t),text)}catch(e){const status=await p.locator('#status').textContent().catch(()=>null);const safeStatus=String(status||'Unavailable').replace(/[A-Za-z0-9_-]{24,}/g,'[redacted]');throw Error('Disposable sync harness expected status: '+text+'; observed: '+safeStatus.slice(0,160)+'; page error count: '+errors.length,{cause:e})}};
 await pc.locator('#token').fill(seed.token);await pc.locator('#attach').click();await wait(pc,'Connected test device');a.equal(await pc.locator('#token').inputValue(),'');
 await pc.locator('#invite').click();await wait(pc,'Test invitation generated');const code=await pc.locator('#invitation').textContent();
