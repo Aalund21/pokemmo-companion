@@ -5,6 +5,12 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
  const now=Date.parse('2026-12-08T17:00:00Z');
+ async function tapBackdrop(page,dialog,width){
+  const box=await dialog.boundingBox(),x=box.x+box.width/2,y=box.y/2;
+  a.ok(y>0,'Expected a visible backdrop above the dialog');
+  if(width<500)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+  await dialog.waitFor({state:'hidden'});
+ }
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const context=await browser.newContext({viewport:{width,height:780},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}});
   const page=await context.newPage(),errors=[];
@@ -33,20 +39,41 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.equal(await cal.getByRole('button',{name:/Stale fixture/}).count(),0);
   for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
   const scroll=cal.locator('[data-cal-scroll]');
-  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),width<500);
+  a.equal(await scroll.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true);
+  const weeklyDays=cal.locator('.calendar-tick button[data-cal-day]');
+  a.equal(await weeklyDays.count(),7);
+  a.deepEqual(await weeklyDays.evaluateAll(xs=>xs.map(x=>x.dataset.calDay)),[
+   '2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'
+  ]);
+  a.equal(await scroll.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return [...el.querySelectorAll('.calendar-tick button,.calendar-block')].every(b=>{
+    const x=b.getBoundingClientRect();return x.width>0&&x.left>=r.left-1&&x.right<=r.right+1;
+   });
+  }),true,'All seven date buttons and event blocks must fit without horizontal scrolling');
+  a.doesNotMatch(await cal.locator('.calendar-tip').innerText(),/swipe/i);
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
   await roster.click();
   const dialog=page.getByRole('dialog');
   a.match(await dialog.innerText(),/Exact rollover time is unverified/);
   a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
-  await cal.getByRole('button',{name:'Daily',exact:true}).click();
+  await dialog.locator('.calendar-event-kind').click();
+  a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
+  await tapBackdrop(page,dialog,width);
+  a.equal(await roster.evaluate(el=>document.activeElement===el),true);
+  await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
+  a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),8);
+  if(width<500)a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
   await cal.getByRole('button',{name:/Route prep/}).click();
   a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
-  await cal.getByRole('button',{name:'+ Add event',exact:true}).click();
+  const add=cal.getByRole('button',{name:'+ Add event',exact:true});
+  await add.click();
+  await tapBackdrop(page,dialog,width);
+  a.equal(await add.evaluate(el=>document.activeElement===el),true);
+  await add.click();
   const form=dialog.locator('form[data-cal-add]');
   a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   a.equal(await form.getByRole('link').count(),0);
