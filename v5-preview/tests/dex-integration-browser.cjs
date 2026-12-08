@@ -33,7 +33,7 @@ async function workflow(page,origin){
  // Four primary tasks; optional routes appear in their relevant context.
  await page.evaluate(()=>go('Adventure','Guide'));
  const nav=page.locator('#vsub'),primary=nav.locator('[data-task-nav]');
- assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
+ assert.deepEqual(await primary.getByRole('button').allTextContents(),['Guide','Pokédex','Wiki','Map','Hunting']);
  assert.equal(await nav.getByText(/More tools/).count(),0);
  assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
  await primary.getByRole('button',{name:'Map',exact:true}).click();

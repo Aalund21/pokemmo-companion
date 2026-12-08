@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const open=async (m,s)=>page.evaluate(([m,s])=>go(m,s),[m,s]);
    const pick=async(route)=>nav.locator('[data-value="'+route+'"]').click();
    await open('Adventure','Guide');
-   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Map','Hunting']);
+   assert.deepEqual(await nav.locator('[data-task-nav] button').allTextContents(),['Guide','Pokédex','Wiki','Map','Hunting']);
    assert.equal(await nav.getByText(/More tools/).count(),0);
    await pick('Adventure|Map');
    assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
@@ -68,10 +68,47 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await open('Adventure','Rock revisit timers');
    assert.equal(await page.evaluate(()=>sub),'Rock revisit timers','Legacy tool URL/state still resolves');
    assert.equal(await nav.locator('[data-value="Workshop|Farming"]').count(),1);
-   await open('World','Companion wiki');
+   await open('Adventure','Pokédex');
+   assert.equal(await nav.getByText('Pokédex tools',{exact:true}).count(),0);
+   assert.equal(await nav.locator('[data-task-nav] [data-value="Adventure|Companion wiki"]').count(),1);
+   assert.equal(await nav.locator('[data-task-wiki]').count(),0);
+   const adventureRow=nav.locator('[data-task-nav] button');
+   assert.ok(await adventureRow.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top&&b.scrollWidth<=b.clientWidth+1)));
+   await pick('Adventure|Companion wiki');
    await content.getByRole('button',{name:'Find items & moves',exact:true}).click();
-   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Find items & moves');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Find items & moves');
+   await open('World','Companion wiki');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Companion wiki');
+   await open('World','Reference');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Reference');
+   await open('Settings','Character profile');
+   const shelf=nav.locator('[data-settings-dex-tools]');
+   await shelf.getByText('Pokédex tools',{exact:true}).click();
+   assert.deepEqual(await shelf.locator('button').allTextContents(),['Linked details','Imported reference','Advanced search','Encounter records']);
+   for(const route of ['Linked reference','Official Dex','Advanced Dex','Encounters']){
+    await pick('Settings|'+route);
+    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|'+route);
+    assert.equal(await shelf.locator('[data-value="Settings|'+route+'"]').getAttribute('aria-current'),'page');
+    assert.equal(await nav.locator('[data-value="Adventure|'+route+'"]').count(),0);
+   }
+   await open('Adventure','Encounters');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Encounters');
+   await page.addInitScript(()=>{
+    const desired=sessionStorage.getItem('legacyRouteFixture');
+    if(!desired)return;
+    sessionStorage.removeItem('legacyRouteFixture');
+    const [currentModule,sub]=desired.split('|'),key='mmo-companion-v5-preview',saved=JSON.parse(localStorage.getItem(key));
+    Object.assign(saved.profiles[saved.current].v4.ui,{currentModule,sub,tab:'V4'});
+    localStorage.setItem(key,JSON.stringify(saved));
+   });
+   await page.evaluate(()=>sessionStorage.setItem('legacyRouteFixture','Adventure|Linked reference'));
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Linked reference');
+   await page.evaluate(()=>sessionStorage.setItem('legacyRouteFixture','World|Companion wiki'));
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Companion wiki');
    await open('World','Sightings');
+   assert.equal(await nav.locator('[data-value="World|Companion wiki"]').count(),0);
    await content.getByRole('button',{name:'Open rotations',exact:true}).click();
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Rotating encounters');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
