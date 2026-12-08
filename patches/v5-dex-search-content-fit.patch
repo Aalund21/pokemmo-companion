@@ -1,5 +1,5 @@
 diff --git a/v5-preview/index.html b/v5-preview/index.html
-index a346ad9..669cd5f 100644
+index a346ad9..ac430de 100644
 --- a/v5-preview/index.html
 +++ b/v5-preview/index.html
 @@ -171,5 +171,12 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
@@ -26,7 +26,7 @@ index a346ad9..669cd5f 100644
 -.dex-result-rich .dex-match-labels .dex-match-unit{flex:none}
 +.dex-result-rich .dex-matchups-mini{gap:0}
 +.dex-result-rich .dex-match-line{line-height:1.15;min-height:12px;grid-template-columns:3.75em minmax(0,1fr);column-gap:2px}
-+.dex-result-rich .dex-match-labels{height:22px;overflow:hidden}
++.dex-result-rich .dex-match-labels{height:24px;overflow:hidden}
 +.dex-result-rich .dex-match-line:last-child .dex-match-labels{height:12px}
 +.dex-result-rich .dex-match-labels .dex-match-units{flex-wrap:wrap;align-content:flex-start;gap:1px 2px}
 +.dex-result-rich .dex-match-labels .dex-match-unit{display:contents}
