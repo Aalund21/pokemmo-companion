@@ -1,0 +1,102 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index f44d5f8..a35019d 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -130,3 +130,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .breed-chart-id{display:flex;gap:4px;align-items:center;min-width:0}.breed-chart-id>div{min-width:0}.breed-chart-id h4{margin:0;font-size:.72rem;line-height:1.08}.breed-chart-id small{font-size:.63rem;line-height:1.14}.breed-chart-description{display:block;min-width:0;font-size:.63rem;line-height:1.14;color:var(--muted)}
+-.breed-chart-art{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px dashed var(--border);border-radius:5px;color:var(--muted)}.breed-chart-art svg{width:14px;fill:currentColor;opacity:.8}
++.breed-chart-art{display:grid;place-items:center;flex:none;width:30px;height:27px;color:var(--muted)}.breed-chart-art svg{width:17px;fill:currentColor;opacity:.8}
+ .breed-chart-tile .breed-flow-stats{margin:3px 0;gap:1px}.breed-chart-tile .breed-flow-stats>span{padding:1px 0;line-height:1}.breed-chart-tile .breed-flow-stats>span small,.breed-chart-tile .breed-flow-stats>span b{display:block;white-space:nowrap}.breed-chart-tile .breed-flow-stats>span small{font-size:.53rem}.breed-chart-tile .breed-flow-stats>span b{font-size:.7rem}
+@@ -148,6 +148,6 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .breed-flow-head{display:flex;gap:4px;align-items:start;min-width:0}.breed-flow-head>div{flex:1;min-width:0}
+-.breed-flow-art{width:32px;height:32px}.breed-chart-art [data-official-art],.breed-chart-art .tracker-dex-icon,.breed-chart-art img,.breed-chart-art canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
+-.breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon svg{width:13px}
++.breed-flow-art{width:44px;height:40px}.breed-chart-art [data-official-art],.breed-chart-art .tracker-dex-icon,.breed-chart-art img,.breed-chart-art canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
++.breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon :is(img,canvas){width:100%;height:100%}.breed-chart-art .tracker-dex-icon svg{width:18px}
+ .breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
+-.breed-flow-stock-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}
++.breed-flow-stock-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-step{display:block;color:var(--muted);white-space:nowrap}
+ .breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
+@@ -376,3 +376,3 @@ function guidedBreedCard(r,f,i,fit=false){
+   return {name,description:guidedBreedDesc(n,f),stats:guidedBreedStatGrid(n),art:guidedBreedArt(w,fit),
+-   step:reference(prior??i,prior===undefined?'Used in':'Produced in'),meta:meta+(fit?'':'<span>Hold</span>')+guidedBreedHeld(pair.items[j])};
++   meta:meta+(fit?'':'<span>Hold</span>')+guidedBreedHeld(pair.items[j])};
+  });
+@@ -383,3 +383,3 @@ function guidedBreedCard(r,f,i,fit=false){
+  if(fit)return V5BreedingChart.preview({parents:participants,offspring,note:'Held items: '+money(itemCost)+' · Parents consumed. Check daycare preview.'});
+- const header=(name,x)=>'<div class="breed-flow-head"><div><h3>'+name+'</h3><small>'+x.name+'</small></div>'+x.step+x.art+'</div>';
++ const header=(name,x)=>'<div class="breed-flow-head">'+x.art+'<div><h3>'+name+'</h3><small>'+x.name+'</small></div>'+(x.step||'')+'</div>';
+  const parents=participants.map((x,j)=>'<section class="breed-flow-node" data-breed-parent="'+(j?'B':'A')+'">'+header('Parent '+(j?'B':'A'),x)+
+@@ -400,3 +400,3 @@ function guidedBreedTemplate(r,f){
+   const identity=w.flexible?(w.group?w.group+' egg group':'Match Parent A’s egg group'):w.species+' family';
+-  const tile=used?V5BreedingChart.referenceTile(view.chart[used.i],used.i,'Used in'):'';
++  const tile=used?'<small class="breed-stock-step" data-breed-reference-step="'+(used.i+1)+'">Step '+(used.i+1)+'</small>':'';
+   return '<div class="breed-flow-stock"><div class="breed-flow-stock-head">'+tile+'<small>'+esc(role)+' · '+guidedBreedDesc(n,f)+'<br>'+esc(identity)+'</small>'+
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index ad2069b..75575d8 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -54,2 +54,9 @@ async function assertFits(chart){
+   a.match(await breeding.locator('[data-breed-offspring]').innerText(),/Shroomish family/);
++  a.equal(await breeding.locator('[data-breed-parent] .breed-card-step').count(),0);
++  a.equal(await breeding.locator('[data-breed-offspring] .breed-card-step').count(),1);
++  const assertPortraits=async(root,min)=>a.ok(await root.locator('[data-breed-image-slot]').evaluateAll((elements,min)=>elements.length===3&&elements.every(el=>{
++   const {width,height}=el.getBoundingClientRect(),s=getComputedStyle(el);
++   return width>=min&&height>=min&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px';
++  }),min),'all three sprite slots are larger and frameless');
++  await assertPortraits(breeding,40);
+   a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
+@@ -60,2 +67,3 @@ async function assertFits(chart){
+   a.equal(await stock.locator('[data-breed-reference-step="1"]').count(),2);
++  a.equal(await stock.locator('.breed-chart-iv-pips').count(),0);
+   a.match(await stock.locator('.breed-flow-stock').first().textContent(),/Parent A[\s\S]*Breloom family[\s\S]*Everstone/);
+@@ -110,3 +118,6 @@ async function assertFits(chart){
+   const miniatures=await magnified.locator('[data-breed-reference-step]').all();
+-  a.equal(miniatures.length,3);
++  a.equal(miniatures.length,1);
++  a.equal(await magnified.locator('[data-breed-parent] .breed-card-step').count(),0);
++  a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
++  await assertPortraits(magnified,27);
+   for(const tile of miniatures){
+@@ -218,3 +229,4 @@ async function assertFits(chart){
+    a.equal(await chart.locator('.breed-chart-board button').count(),1);
+-   a.deepEqual(await chart.locator('[data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),['HP','Atk']);
++   a.deepEqual(await chart.locator('.breed-chart-board [data-breed-chart-iv][data-perfect]').evaluateAll(xs=>xs.map(x=>x.dataset.breedChartIv)),['HP','Atk']);
++   a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
+    a.match(await magnified.innerText(),/Expected offspring Fixture Bulbasaur/);
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index 43a4eb7..28d2147 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -16,5 +16,5 @@ const V5BreedingChart=(()=>{
+  function preview({parents,offspring,note,status=''}) {
+-  const tile=(p,role,attr)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
++  const tile=(p,role,attr,result=false)=>'<section class="breed-chart-tile" '+attr+'><div class="breed-chart-id">'+
+    (p.art||'')+
+-   '<div><h4>'+role+' <small>'+p.name+'</small></h4></div>'+(p.step||'')+'</div><small class="breed-chart-description">'+p.description+'</small>'+
++   '<div><h4>'+role+' <small>'+p.name+'</small></h4></div>'+(result?(p.step||''):'')+'</div><small class="breed-chart-description">'+p.description+'</small>'+
+    p.stats+'<div class="breed-chart-meta">'+(p.meta||'')+'</div></section>';
+@@ -23,3 +23,3 @@ const V5BreedingChart=(()=>{
+    '<div class="breed-chart-arrow" aria-hidden="true">↓</div>'+
+-   tile(offspring,'Expected offspring','data-breed-offspring')+
++   tile(offspring,'Expected offspring','data-breed-offspring',true)+
+    '<p class="breed-chart-note">'+(status?'<b>'+status+'</b> · ':'')+note+'</p>';
+diff --git a/v5-preview/v5-optimizer-ui.js b/v5-preview/v5-optimizer-ui.js
+index 3c7c316..e7d74ea 100644
+--- a/v5-preview/v5-optimizer-ui.js
++++ b/v5-preview/v5-optimizer-ui.js
+@@ -115,3 +115,3 @@ function compactArtwork(node,held,incense=null){
+ }
+-function compactPairCard(row,artwork=false,rows=[row],fit=false){
++function compactPairCard(row,artwork=false,rows=[row],fit=false,step=''){
+  const t=row.node;
+@@ -138,3 +138,3 @@ function compactPairCard(row,artwork=false,rows=[row],fit=false){
+   const meta=next?jump(next.number,'To #'+next.number+' · Parent '+(slot?'B':'A'))+badge(next.node.items[slot],next.node.incenseItem):'Keep the final offspring.';
+-  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
++  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta,step},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
+  }
+@@ -166,3 +166,3 @@ function compactTreePanel(t,p=null){
+    });
+-   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true)});
++   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true,V5BreedingChart.referenceTile(nodes[i],i,'Produced in'))});
+   });
