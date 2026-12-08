@@ -18,3 +18,9 @@ test('duplicate identities, invalid stages, and rematch coverage are distinguish
  const x=audit([r('area',[t('dup',[]),t('dup',[]),t('bad',[],{rematchStages:[{stage:'',team:[],listedReward:null}]}),t('listed',[],{rematchListed:true}),t('unknown',[],{})])]);
  a.equal(x.issues.length,2);a.equal(x.total.stageErrors,1);a.equal(x.total.listedRematchWithoutStages,1);a.equal(x.total.unknownRematchStatus,1);a.equal(x.total.unresolvedSections,2);a.throws(()=>audit([r('a',[]),r('a',[])]),/Duplicate area/);
 });
+
+
+test('unassigned amounts remain distinct from verified first-stage rewards and preserve original caveat',()=>{
+ const x=audit([r('area',[t('unassigned',[mon(null,18)],{stageUnresolved:true,listedReward:400,rewardStatus:'Source-listed payout; actual battle stage unverified',rematchListed:true,rematchStages:[{stage:'Later',team:[mon('Pikachu',25)],listedReward:500}]}),t('missing',[],{stageUnresolved:true}),t('first',[mon(null,9)],{listedReward:0,rewardStatus:'Source-listed initial payout'})])]);
+ a.equal(x.total.unassignedBattleStages,2);a.equal(x.total.unassignedRewardAmounts,1);a.equal(x.total.unknownRewards,1);const u=x.rows.find(r=>r.trainerId==='unassigned'&&r.stageId==='initial');a.equal(u.listedReward,400);a.equal(u.rewardScope,'unassigned source stage');a.equal(u.stageUnassigned,true);a.equal(u.originalRewardStatus,'Source-listed payout; actual battle stage unverified');a.match(u.rewardStatus,/stage unassigned/);const later=x.rows.find(r=>r.trainerId==='unassigned'&&r.stageId==='rematch:Later');a.equal(later.originalRewardStatus,null);a.equal(later.stageUnassigned,false);a.equal(later.rewardScope,'battle stage');a.equal(x.rows.find(r=>r.trainerId==='first').listedReward,0);
+});
