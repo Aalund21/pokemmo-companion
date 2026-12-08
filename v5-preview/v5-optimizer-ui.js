@@ -113,12 +113,25 @@ function compactArtwork(node,held,incense=null){
  const name=held===-3?incense:nameItem(held),item=Number.isInteger(held)&&held!==-1&&name?V5ArtUI.areaItem({name}):'';
  return (pokemon||item)?'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px"><div style="max-width:68px;overflow-wrap:anywhere">'+pokemon+'</div>'+(item?'<div style="max-width:100%;overflow-wrap:anywhere">'+item+'</div>':'')+'</div>':'';
 }
-function compactPairCard(row,artwork=false,rows=[row]){
+function compactPairCard(row,artwork=false,rows=[row],fit=false){
  const t=row.node;
  const gender=p=>p.gender===1?'Female':p.gender===0?'Male':p.gender===null?'Any gender':'Genderless';
  const genderIcon=p=>p.gender===1?v5GenderIcon('female')+' ':p.gender===0?v5GenderIcon('male')+' ':'';
  const statCells=p=>breedShort.map((label,i)=>{const v=p.kind==='breed'?(p.guaranteed.includes(i)?31:null):p.ivs?.[i];return '<span data-breed-stat="'+i+'" style="--breed-ink:'+(v==null?neutralBreedColor:breedColors[i])+'"><small>'+label+'</small><b>'+(v==null?'?':esc(v))+'</b></span>'}).join('');
  const statGrid=p=>'<div class="breed-flow-stats">'+statCells(p)+'</div>';
+ if(fit){
+  const tile=p=>({name:esc(p.kind==='breed'?p.species:p.name),description:genderIcon(p)+esc(gender(p)+(p.nature?' · '+p.nature:'')),stats:statGrid(p)});
+  const jump=(step,label)=>'<button type="button" data-guided-breed-step="'+(step-1)+'">'+label+'</button>';
+  const badge=(i,incense)=>'<span class="breed-flow-held" style="--breed-ink:'+heldColor(i)+'">'+esc(i===-3&&incense?incense:nameItem(i)||'Unknown item')+'</span>';
+  const parents=t.parents.map((p,i)=>{
+   const prior=rows.find(r=>r.id===row.id+'.'+i);
+   return {...tile(p),meta:(prior?jump(prior.number,'From #'+prior.number):'<span>'+esc(p.kind==='owned'?'Owned':'Market')+'</span>')+badge(t.items[i],t.incenseItem)};
+  });
+  const next=rows.find(r=>r.id===row.id.replace(/\.[01]$/,'')&&r.id!==row.id);
+  const slot=row.id.endsWith('.1')?1:0;
+  const meta=next?jump(next.number,'To #'+next.number+' · Parent '+(slot?'B':'A'))+badge(next.node.items[slot],next.node.incenseItem):'Keep the final offspring.';
+  return V5BreedingChart.preview({parents,offspring:{...tile(t),meta},note:'Branch total '+money(t.cost)+' · Review daycare before breeding',status:esc(row.status)});
+ }
  const parents=t.parents.map((p,i)=>'<section class="breed-flow-node"><h3>Parent '+(i?'B':'A')+' · '+esc(p.kind==='breed'?p.species:p.name)+'</h3>'+
   '<small>'+genderIcon(p)+esc(gender(p)+' · '+(p.nature||'Nature not guaranteed'))+'</small>'+
   '<small>'+esc(p.kind==='breed'?'Prior offspring':p.kind==='owned'?'Owned':'Market')+'</small>'+statGrid(p)+'<small>Hold '+heldBadge(t.items[i],t.incenseItem)+'</small>'+(artwork?compactArtwork(p,t.items[i],t.incenseItem):'')+'</section>').join('');
@@ -140,7 +153,7 @@ function compactTreePanel(t,p=null){
   trigger?.addEventListener('click',()=>{
    if(state.current!==owner)return;
    const nodes=rows.map(({id,node})=>({id,parents:node.parents.flatMap((p,i)=>p.kind==='breed'?[id+'.'+i]:[])}));
-   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],art.checked,rows)});
+   V5BreedingChart.open(trigger,{nodes,current:Number(sel.value),card:i=>compactPairCard(rows[i],false,rows,true)});
   });
   if(el.open)draw();
  });
