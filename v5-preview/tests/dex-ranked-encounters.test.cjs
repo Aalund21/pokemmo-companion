@@ -854,3 +854,24 @@ test('Route 224 preserves 56 matched numeric encounter windows and unquantified 
  }
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:423,locations:imported}),imported);
 });
+
+test('Route 225 retains matching grass, Surf, horde and fishing windows with seasonal pool totals',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 225');
+ const counts=[[20,4],[22,4],[315,4],[354,4],[435,4],[67,5],[75,3],[19,2],[21,1],[55,3],[61,5],[54,2],[129,3],[339,2],[60,2],[130,2],[340,2]],all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===r.type.endsWith(' horde')));all.push(...rows.map(r=>[id,r]));}
+ a.equal(all.length,52);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,52);
+ for(const [method,n] of [['Tall Grass',24],['Tall Grass horde',7],['Surf',6],['Surf horde',2],['Old Rod',1],['Good Rod',6],['Super Rod',6]])a.equal(all.filter(([,r])=>r.type===method).length,n);
+ const has=(id,season,method,min,max,morning,day,night)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night);
+ a.ok(has(67,'Autumn / Winter','Tall Grass horde',48,49,'5%','5%','2.5%'));
+ a.ok(has(20,'Summer','Tall Grass horde',48,49,'2.5%','2.5%','3%'));
+ a.ok(has(354,'Spring','Tall Grass horde',48,49,null,null,'5%'));
+ a.ok(has(55,'Autumn / Winter','Surf horde',48,49,'5%','5%','5%'));
+ a.ok(has(339,'Winter','Good Rod',20,30,'35%','35%','30%'));
+ a.ok(has(130,'Winter','Super Rod',30,40,'60%','60%','55%'));
+ a.equal(rowsFor(143).length,0);a.equal(rowsFor(342).length,0);
+ for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night'])for(const method of ['Tall Grass','Surf','Old Rod','Good Rod','Super Rod']){
+  const total=all.filter(([,r])=>r.type===method&&(r.season==='All year'||r.season.split(' / ').includes(season))).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+  a.equal(total,['Tall Grass','Surf'].includes(method)?95:100,season+' '+time+' '+method);
+ }
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:61,locations:imported}),imported);
+});
