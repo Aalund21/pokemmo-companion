@@ -43,7 +43,16 @@ const sample=(area,season,min,max,rarity,horde,sources,region='Kanto',method=hor
  type:method,is_horde_3x:horde===3,is_horde_5x:horde===5,rarity_morning:rarity[0],rarity_day:rarity[1],rarity_night:rarity[2],referenceSources:Object.freeze(sources)});
 const hoenn101=['https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-101','https://mmobreeder.com/locations/hoenn-route-101'];
 const hoenn102=['https://pikammo.fr/Pokemmo/en/locations/hoenn-route-102','https://mmobreeder.com/locations/hoenn-route-102'];
+const johto29=['https://pikammo.fr/Pokemmo/en/locations/johto-route-29','https://mmobreeder.com/locations/johto-route-29'];
+const sinnoh201=['https://www.pikammo.fr/Pokemmo/en/locations/sinnoh-route-201','https://mmobreeder.com/locations/sinnoh-route-201'];
 const samples=Object.freeze({
+ // Johto and Sinnoh selected windows corroborated by paired public references, 2026-12-08.
+ 21:Object.freeze([sample('Route 29','Autumn',2,4,["10%","10%","15%"],0,johto29,'Johto','Headbutt')]),
+ 187:Object.freeze([sample('Route 29','Spring',3,3,["10%","10%",null],0,johto29,'Johto','Tall Grass'),sample('Route 29','Spring',2,2,["50%","100%",null],3,johto29,'Johto','Sweet Scent horde')]),
+ 204:Object.freeze([sample('Route 29','Summer',2,4,["40%","40%","40%"],0,johto29,'Johto','Headbutt')]),
+ 396:Object.freeze([sample('Route 201','Spring',2,3,["50%","50%","10%"],0,sinnoh201,'Sinnoh','Tall Grass'),sample('Route 201','Spring',2,2,["50%","50%",null],3,sinnoh201,'Sinnoh','Sweet Scent horde')]),
+ 399:Object.freeze([sample('Route 201','Winter',2,4,["75%","75%","75%"],0,sinnoh201,'Sinnoh','Tall Grass'),sample('Route 201','Winter',2,2,["100%","100%","100%"],3,sinnoh201,'Sinnoh','Sweet Scent horde')]),
+ 401:Object.freeze([sample('Route 201','Summer',3,3,["15%",null,"50%"],0,sinnoh201,'Sinnoh','Tall Grass'),sample('Route 201','Summer',2,2,["33.33%",null,"50%"],3,sinnoh201,'Sinnoh','Sweet Scent horde')]),
  // Hoenn paired community reference examples reviewed 2026-12-08; selected windows only.
  261:Object.freeze([sample('Route 101','Autumn',2,3,["40%","40%","50%"],0,hoenn101,'Hoenn','Grass'),sample('Route 101','Autumn',2,2,["100%","100%","100%"],3,hoenn101,'Hoenn','Sweet Scent horde')]),
  263:Object.freeze([sample('Route 101','Winter',2,3,["40%","40%","45%"],0,hoenn101,'Hoenn','Grass'),sample('Route 101','Winter',2,2,["100%","100%","100%"],3,hoenn101,'Hoenn','Sweet Scent horde')]),

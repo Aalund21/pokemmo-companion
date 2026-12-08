@@ -94,3 +94,16 @@ test('Hoenn card samples retain region, method, season and individual horde pool
  const ralts=D.displayEncounterRows({id:280});a.equal(ralts[1].rarity_night,null);
  const surskit=D.resultEncounterAreas(D.displayEncounterRows({id:283}));a.equal(surskit.multi.rate.time,'night');
 });
+
+test('Johto and Sinnoh partial samples retain headbutt and grass methods, seasonal horde windows and unknown rates',()=>{
+ const expected=[[21,"Johto","Route 29",15,null,"Autumn","Headbutt",null],[187,"Johto","Route 29",10,100,"Spring","Tall Grass","Spring"],[204,"Johto","Route 29",40,null,"Summer","Headbutt",null],[396,"Sinnoh","Route 201",50,50,"Spring","Tall Grass","Spring"],[399,"Sinnoh","Route 201",75,100,"Winter","Tall Grass","Winter"],[401,"Sinnoh","Route 201",50,50,"Summer","Tall Grass","Summer"]];
+ for(const [id,region,area,single,multi,season,method,mSeason] of expected){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(choice.single.region,region);a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.season,season);a.equal(choice.single.rate.method,method);
+  a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);a.equal(choice.multi?.rate?.season??null,mSeason);
+  if(multi!==null){a.equal(choice.multi.region,region);a.deepEqual(choice.multi.hordes,[3]);}
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const kricketot=D.displayEncounterRows({id:401});a.ok(kricketot.every(r=>r.rarity_day===null));
+});
