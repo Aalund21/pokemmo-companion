@@ -54,7 +54,8 @@ function events(p,hidden){
  }catch{}
  for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
  for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,report:r});
- return [...out,...seasonal,...(window.v5CalendarCommunityWindows?.()||[])];
+ const currentYear=String(new Date(now).getFullYear());
+ return [...out,...seasonal.filter(e=>e.meta.start.slice(0,4)===currentYear),...(window.v5CalendarCommunityWindows?.()||[])];
 }
 const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
 function label(p){
@@ -198,8 +199,14 @@ function refreshManage(){
 }
 function focusManage(){document.querySelector('[data-cal-tool="manage"]')?.focus({preventScroll:true});}
 function archive(trigger){
- dialog(trigger,'Seasonal dates','<p>These are the dated events in the reference archive. No new dates are assumed for Halloween, Lunar New Year or the Holiday Special.</p><div class="calendar-season-picks">'+
-  history.map(e=>nav(e.name,'data-cal-archive',e.start)).join('')+'</div>');
+ const year=new Date().getFullYear(),S=V5SeasonalCalendar;
+ const rows=S.currentHolidays(year).map(group=>group.editions.length?group.editions.map(e=>
+  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>'+esc(S.dateRange(e))+'</small></div>'+
+  '<button type="button" data-cal-archive="'+esc(e.start)+'" aria-label="'+esc(e.name)+'">View</button></div>').join(''):
+  '<div class="calendar-season-row"><div><b>'+esc(group.label)+'</b><small>No confirmed date in this reference.</small></div><span class="calendar-season-tba">TBA</span></div>').join('');
+ const d=dialog(trigger,'Seasonal dates · '+year,'<div class="calendar-season-this-year">'+rows+'</div>'+
+  '<p class="calendar-event-kind">TBA entries are not scheduled.</p>'+btn('go','Past events in Wiki','Adventure|Seasonal event archive'));
+ d.addEventListener('click',e=>{if(e.target.closest('[data-vact="go"]'))d.close()});
 }
 function add(trigger){
  const u=prefs(),stamp=u.day===nowDay()?dt(Date.now()):u.day+'T12:00',owner=V();
@@ -334,7 +341,12 @@ const style=document.createElement('style');style.textContent=`
 .calendar-repeat-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:6px}
 .calendar-repeat-grid>label:only-child,.calendar-repeat-grid:has([data-cal-repeat-every][hidden])>label:first-child{grid-column:1/-1}
 .calendar-timeline-dialog .calendar-end-repeat{display:flex;align-items:center;gap:6px}.calendar-end-repeat input{width:auto;min-height:0}
-.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
+
+.calendar-season-this-year{margin-block:5px}.calendar-season-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 0;border-bottom:1px solid var(--border)}
+.calendar-season-row>div{min-width:0}.calendar-season-row b,.calendar-season-row small{display:block}.calendar-season-row small{font-size:.72rem;color:var(--muted)}
+.calendar-season-row button,.calendar-season-tba{flex:none;white-space:nowrap;min-height:36px;font-size:.76rem;padding:4px 6px}
+.calendar-season-tba{display:grid;place-items:center;color:var(--muted);font-weight:700}
+
 `;document.head.append(style);
 const host=document.getElementById('v5OverviewCalendar');
 const previousRender=window.render;

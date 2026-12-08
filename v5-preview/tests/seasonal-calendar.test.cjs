@@ -48,14 +48,23 @@ test('the unannounced watch is an editorial list, never a scheduled action', () 
   assert.doesNotMatch(watch,/\b2027\b|<button|<form|data-vact|\.ics/);
 });
 
-test('the browser loader appends to an existing Calendar wrapper without changing state or scheduling',()=>{
-  const ui=Object.freeze({year:2026,month:10}), calls=[];
-  const state=Object.freeze({ui,tasks:Object.freeze(['existing'])});
-  const renderers={Calendar(...args){ calls.push(args); return 'old schedule + other calendar wrapper'; }};
-  vm.runInNewContext(fs.readFileSync(file,'utf8'), {renderers,V:()=>state,card:(title,body)=>title+body,esc,L:link,btn:(act,name,target)=>act+name+target});
-  assert.match(renderers.Calendar(123),/^old schedule \+ other calendar wrapperSeasonal events/);
-  assert.match(renderers.Calendar(),/goOpen Raid referenceWorld\|Raid reference/);
-  assert.deepEqual(calls,[[123],[]]);
+test('current holidays do not reuse prior year dates or assume an anniversary recurs',()=>{
+  const rows=reference.currentHolidays(2026);
+  assert.deepEqual(rows.map(x=>[x.label,x.editions.map(e=>e.name)]),[
+    ['Lunar New Year',['Lunar New Year 2026']],['Halloween',['Halloween 2026']],['Holiday Special',[]],
+  ]);
+  assert.ok(reference.currentHolidays(2027).every(r=>r.editions.length===0));
+  const announced={name:'Holiday Special 2027',start:'2027-12-23',end:'2028-01-03'};
+  assert.deepEqual(reference.currentHolidays(2027,[announced])[2].editions,[announced]);
+});
+test('the browser loader registers the historical Wiki view without appending it to Calendar',()=>{
+  const renderers={Calendar(){return 'Existing Calendar';}},moduleTabs={Adventure:[]};
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{renderers,moduleTabs,section:(t,b)=>t+b,card:(t,b)=>t+b,esc,L:link,btn:(act,name,target)=>act+name+target});
+  assert.deepEqual(moduleTabs.Adventure,['Seasonal event archive']);
+  assert.equal(renderers.Calendar(),'Existing Calendar');
+  const wiki=renderers['Seasonal event archive']();
+  assert.match(wiki,/Christmas 2025.*194932-changelog-xmas-2025/);
+  assert.match(wiki,/10th Anniversary 2022/);
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const loader='<script src="v5-seasonal-calendar.js"></script>';
   assert.equal(html.split(loader).length,2);
