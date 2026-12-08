@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -70,4 +70,9 @@ test('required-only filters never silently treat unknown objectives as optional'
  a.deepEqual(trainerSearch(trainers,'','','all','optional').map(x=>x.id),['b']);
  const items=trainers.map(x=>({item:{name:x.name},classification:x.classification}));
  a.deepEqual(itemSearch(items,'','remaining','unknown').map(x=>x.item.name),['Lass C']);
+});
+
+test('run focus prioritizes required and unresolved objectives without treating deferred or optional skips as completed',()=>{
+ const rows=[{key:'o',state:'selected',classification:'optional'},{key:'u',state:'classification-review'},{key:'r',state:'access-review',required:true},{key:'d',state:'done',required:true},{key:'s',state:'skipped-optional'},{key:'a',state:'alternative-excluded'},{key:'later',state:'deferred'},{key:'c',state:'choice-conflict',required:true}];
+ a.deepEqual(pendingRunRows(rows).map(x=>x.key),['r','c','u','o']);
 });
