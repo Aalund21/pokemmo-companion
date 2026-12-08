@@ -315,7 +315,7 @@ test('matched Johto cave records keep distinct floors, seasons and conditional m
 
 test('Ilex and Burned Tower matching rows distinguish Headbutt, Rock Smash and cave hordes',()=>{
  for(const [id,area,single,multi,count,method] of [[190,'Ilex Forest',40,null,4,'Headbutt'],[12,'Ilex Forest',25,null,4,'Headbutt'],[218,'Burned Tower',40,null,8,'Rock Smash'],[240,'Burned Tower',20,2.5,5,'Cave']]){
-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area),choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Johto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
   a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
   if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
@@ -387,4 +387,15 @@ test('Petalburg Woods and Granite Cave matched encounter samples keep methods, f
  const cascoon=D.resultEncounterAreas(D.displayEncounterRows({id:268}));a.equal(cascoon.multi.rate.time,'night');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:296})).multi.rate.method,'Cave horde');
  a.ok(D.displayEncounterRows({id:303}).every(r=>r.condition_subarea==='B1F'));
+});
+
+test('Hoenn Meteor Falls, Fiery Path and Jagged Pass retain matching seasonal rows and ordinary horde pools',()=>{
+ for(const [id,area,count,single,multi,size] of [[371,'Meteor Falls',3,35,null,null],[322,'Fiery Path',3,35,2.5,3],[322,'Jagged Pass',4,60,2.5,5],[324,'Fiery Path',4,20,2.5,3],[325,'Jagged Pass',5,30,5,5],[218,'Fiery Path',4,15,2.5,3]]){
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);if(size!==null)a.deepEqual(choice.multi.hordes,[size]);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:322})).single.area,'Jagged Pass');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:371})).single.record.conditions.find(c=>c.key==='condition_subarea').value,'Back Room');
+ a.ok(D.displayEncounterRows({id:218}).some(r=>r.location_name==='Burned Tower'));
 });
