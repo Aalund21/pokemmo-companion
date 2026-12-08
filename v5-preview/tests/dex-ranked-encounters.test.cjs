@@ -1470,3 +1470,30 @@ test('Wellspring floors, Dreamyard Sweet Scent and Lostlorn water retain distinc
  a.ok(rows.some(([id,r])=>id===517&&r.location_name==='Dreamyard'&&r.type==='Sweet Scent horde'&&r.rarity_day==='100%'));
  a.ok(rows.some(([id,r])=>id===118&&r.location_name==='Lostlorn Forest'&&r.season==='Autumn'&&r.rarity_night==='60%'));
 });
+
+test('Undella Bay and Village Bridge preserve all matched numeric pools',()=>{
+ const manifest={'Undella Bay':{'Rock Smash':1,'Super Rod':8,'Surf':19,'Surf horde':7},'Village Bridge':{'Surf':4,'Surf horde':5,'Super Rod':4,'Tall Grass':18,'Tall Grass horde':7,'Shaking Grass':18,'Shaking Grass horde':6}};
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ a.equal(rows.length,97);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,97);
+ for(const [area,methods] of Object.entries(manifest)){
+  const ar=rows.filter(([,r])=>r.location_name===area);
+  a.equal(ar.length,Object.values(methods).reduce((n,x)=>n+x,0));
+  for(const [method,count] of Object.entries(methods)){
+   const group=ar.filter(([,r])=>r.type===method);
+   a.equal(group.length,count);
+   a.ok(group.every(([,r])=>D.publicEncounterSources(r).length===2&&r.is_horde_3x===false&&r.is_horde_5x===method.endsWith('horde')));
+   for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+    const sum=group.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+    a.equal(sum,method==='Rock Smash'||method==='Super Rod'?100:method.endsWith('horde')?5:95,area+' '+method+' '+season+' '+time);
+   }
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===364&&r.location_name==='Undella Bay'&&r.type==='Surf'&&r.season==='Winter'&&r.rarity_night==='30%'));
+ a.ok(rows.some(([id,r])=>id===120&&r.location_name==='Undella Bay'&&r.type==='Surf horde'&&r.season==='Summer'&&r.rarity_day===null&&r.rarity_night==='1%'));
+ a.ok(rows.some(([id,r])=>id===558&&r.location_name==='Undella Bay'&&r.type==='Rock Smash'&&r.min_level===57&&r.max_level===59));
+ a.ok(rows.some(([id,r])=>id===627&&r.location_name==='Village Bridge'&&r.type==='Tall Grass'));
+ a.ok(rows.some(([id,r])=>id===628&&r.location_name==='Village Bridge'&&r.type==='Shaking Grass horde'&&r.min_level===54&&r.max_level===54));
+ a.ok(!rows.some(([id,r])=>id===627&&r.location_name==='Village Bridge'&&r.type==='Shaking Grass'));
+});
