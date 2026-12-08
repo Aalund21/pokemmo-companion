@@ -520,9 +520,16 @@ function encounterWindow(record,context={}){
  const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
  const label=v=>typeof v==='string'?v:JSON.stringify(v);
  if(!record)return {status:'review',reasons:['Exact condition record unavailable']};
- const s=seasonKey(record.season);
- if(validSeasons.includes(s)){if(!validSeasons.includes(season))review.push('Select planned in-game season: '+s);else if(s!==season)mismatch.push('Listed season '+s+' differs from selected '+season);else reasons.push('Listed season matches '+season);}
- else if(s&&!['all','any','none','all seasons'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
+ const s=seasonKey(record.season),allowed=s.split(/\s*[/,;]\s*/).map(seasonKey);
+ // Interpret only fully recognized lists; ambiguous prose remains a review requirement.
+ if(s&&allowed.every(v=>validSeasons.includes(v))){
+  const window=[...new Set(allowed)].join(' / ');
+  if(new Set(allowed).size<validSeasons.length){
+   if(!validSeasons.includes(season))review.push('Select planned in-game season: '+window);
+   else if(!allowed.includes(season))mismatch.push('Listed season '+window+' differs from selected '+season);
+   else reasons.push('Listed season matches '+season);
+  }
+ }else if(s&&!['all','any','none','all seasons','all year','year-round','year round'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
  // Rarity encodings are export-specific. Only explicit percentage strings are interpreted;
  // raw numeric/enum values are preserved and never treated as guaranteed spawn or absence.
  const rarity=record.rarity||{};

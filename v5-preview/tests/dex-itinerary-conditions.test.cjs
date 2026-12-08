@@ -26,3 +26,14 @@ test('window filters preserve alternatives, pending totals and excluded conditio
  const unknown=D.regionalCompletionItinerary(I,c,T,{region:'Kanto',window:{mode:'reviewed-only'}});a.equal(unknown.counts.assigned,0);a.equal(unknown.counts.pending,1);
  a.equal(JSON.stringify([...c.rows]),before);
 });
+
+test('year-round and explicit season lists do not trigger spurious season review',()=>{
+ for(const season of ['All year','All seasons','Year-round','Year round','Spring / Summer / Autumn / Winter'])a.equal(D.encounterWindow(rec({season}),{}).status,'no-listed-conflict');
+ const r=rec({season:'Spring / Summer / Fall'});
+ a.equal(D.encounterWindow(r,{season:'summer'}).status,'no-listed-conflict');
+ a.equal(D.encounterWindow(r,{season:'autumn'}).status,'no-listed-conflict');
+ a.equal(D.encounterWindow(r,{season:'winter'}).status,'mismatch');
+ a.equal(D.encounterWindow(r,{}).status,'review');
+ a.equal(D.encounterWindow(rec({season:'Winter or unknown'}),{season:'summer'}).status,'review');
+ a.equal(D.encounterWindow(rec({season:'All year',rarity_night:'0%'}),{time:'night'}).status,'mismatch');
+});
