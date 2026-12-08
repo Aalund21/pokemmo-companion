@@ -18,9 +18,9 @@ function trainerSearch(trainers,raw='',floor='',status='all',classification='all
  return trainers.filter(t=>(!floor||t.floor===floor)&&words.every(w=>clean(t.name).includes(w))&&
  (status==='all'||status==='remaining'&&t.done!==true||status==='done'&&t.done===true)&&(classification==='all'||t.classification===classification));
 }
-function itemSearch(rows,raw='',status='all',classification='all'){
+function itemSearch(rows,raw='',status='all',classification='all',floor=''){
  const words=clean(raw).split(' ').filter(Boolean);
- return rows.filter(({item,done,excluded,conflict,classification:kind})=>words.every(w=>clean(item.name).includes(w))&&
+ return rows.filter(({item,done,excluded,conflict,classification:kind})=>(!floor||item.floor===floor)&&words.every(w=>clean([item.name,item.location,item.floor,item.kind].filter(Boolean).join(' ')).includes(w))&&
  (status==='all'||status==='remaining'&&!done&&!excluded&&!conflict||status==='done'&&done&&!conflict||status==='review'&&(conflict||excluded))&&(classification==='all'||kind===classification));
 }
 function encounterSummary(e,tags=[]){
@@ -131,7 +131,7 @@ function npcResults(r,u){
  '<small>Listed interactions are references, not automatic story unlocks or confirmed map positions.</small>';
 }
 function itemResults(r,u){
- const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks),classification:objectiveTag(r,'items',item,records)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all',u.itemClass||'all');
+ const checks=V().routeChecksV5||{},records=objectiveRecords(),all=(r.items||[]).map(item=>({item,...A.completion(r,'items',item,checks),classification:objectiveTag(r,'items',item,records)})),rows=itemSearch(all,u.itemQuery,u.itemStatus||'all',u.itemClass||'all',u.itemFloor||'');
  return '<small role="status">'+rows.length+' of '+all.length+' listed items & gifts</small>'+
  (rows.map(({item:i,done,excluded,conflict,repeatable,classification})=>{
   const status=conflict?'Review conflicting choices':excluded?'Other choice selected':done?(repeatable?'Collected at least once':'Collected'):'Not marked collected';
@@ -195,7 +195,8 @@ function areaRecords(r,kind,u){
  if(kind==='npcs')return '<div class="ab-query"><label for="ab-npc-search">Find NPC or service</label><input id="ab-npc-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.npcQuery||'')+'" placeholder="Name, service or gift"></div><div data-ab-npc-results>'+npcResults(r,u)+'</div>';
  if(kind==='items'){
   if(!(r.items||[]).length)return '<p>No items listed for this area.</p>';
-  return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Item name"><label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select>'+objectiveFilter('item',u.itemClass)+'</div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
+  const floors=[...new Set(r.items.map(i=>i.floor).filter(f=>typeof f==='string'&&f.trim()))].sort(natural.compare);
+  return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Name, location or kind">'+(floors.length?'<label for="ab-item-floor">Recorded floor</label><select id="ab-item-floor">'+opt('','All floors',u.itemFloor||'')+floors.map(f=>opt(f,f,u.itemFloor||'')).join('')+'</select>':'')+'<label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select>'+objectiveFilter('item',u.itemClass)+'</div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
  }
  if(kind==='pokemon'){
   const q=encounterData(r),methods=encounterMethods(q);
@@ -324,7 +325,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
@@ -344,7 +345,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-trainer-classification','ab-item-classification','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
+ if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-item-floor','ab-trainer-classification','ab-item-classification','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
  const u=pstate(),v=e.target.value;
  if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
   if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(encounterData(r)).includes(v)?v:'';
@@ -357,6 +358,7 @@ document.addEventListener('change',e=>{
   if(id==='ab-item-classification'){u.itemClass=vClass;drawItems(r,u)}
   else{u.trainerClass=vClass;const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  }
+ if(id==='ab-item-floor'){const r=byId.get(u.id);if(!r)return;u.itemFloor=(r.items||[]).some(i=>i.floor===v)?v:'';drawItems(r,u)}
  if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
  if(id==='ab-trainer-status'){const r=byId.get(u.id);if(!r)return;u.trainerStatus=trainerStatusOptions.some(x=>x[0]===v)?v:'all';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
