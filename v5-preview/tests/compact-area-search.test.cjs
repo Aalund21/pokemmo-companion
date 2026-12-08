@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -20,4 +20,12 @@ test('trainer name tokens and floor filters combine without inventing locations'
  a.deepEqual(trainerSearch(rows,'LASS','B1F').map(t=>t.id),['b']);
  a.deepEqual(trainerSearch(rows,'lass').map(t=>t.id),['b','c']);
  a.deepEqual(trainerSearch(rows,'brock','B1F'),[]);
+});
+
+test('item filters retain independent completion and alternative-choice states',()=>{
+ const rows=[{item:{name:'TM - Rock Tomb'},done:true},{item:{name:'Moon Stone'},done:false},{item:{name:'Helix Fossil'},excluded:true},{item:{name:'Dome Fossil'},done:true,conflict:true}];
+ a.deepEqual(itemSearch(rows,'rock tm','done').map(x=>x.item.name),['TM - Rock Tomb']);
+ a.deepEqual(itemSearch(rows,'','remaining').map(x=>x.item.name),['Moon Stone']);
+ a.deepEqual(itemSearch(rows,'fossil','review').map(x=>x.item.name),['Helix Fossil','Dome Fossil']);
+ a.equal(itemSearch(rows,'','done').length,1);
 });
