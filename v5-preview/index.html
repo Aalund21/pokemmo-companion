@@ -221,13 +221,22 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .timer-group-icon{color:var(--accent);width:14px;flex:none;text-align:center}.timer-group[data-activity-group="raids"] .timer-group-icon{color:#f4c186}
 .timer-group-arrow{color:var(--muted)}.timer-group[open] .timer-group-arrow{transform:rotate(90deg)}
 .timer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 6px 6px}
-.timer-mini{position:relative;display:grid;align-content:center;gap:2px;min-width:0;min-height:64px;text-align:start;padding:5px 16px 5px 7px;background:var(--panel);border:1px solid var(--border);border-radius:7px}
+.timer-mini{position:relative;display:grid;align-content:center;gap:1px;min-width:0;min-height:44px;text-align:start;padding:3px 15px 3px 6px;background:var(--panel);border:1px solid var(--border);border-radius:7px}
 .timer-mini :is(strong,small,.timer-mini-status){display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.16}
-.timer-mini strong{font-size:.78rem}.timer-mini small{font-size:.66rem}.timer-mini-status{font-size:.84rem;font-weight:700}
-.timer-mini-status.running,.timer-popup-clock .countdown{color:#9edbfa}.timer-mini-status.ready{color:var(--accent)}.timer-mini-status.neutral{color:var(--muted)}
+.timer-mini strong{font-size:.76rem}.timer-mini-status{font-size:.67rem;font-weight:600}
+.timer-mini-status.running,.timer-popup-clock .countdown{color:#9edbfa}.timer-mini-status.ready{color:var(--accent)}.timer-mini-status.review{color:#f3ce96}[data-theme="light"] .timer-mini-status.review{color:#744313}.timer-mini-status.neutral{color:var(--muted)}
 [data-theme="light"] .timer-mini-status.running,[data-theme="light"] .timer-popup-clock .countdown{color:#175477}
 .timer-card-arrow{position:absolute;right:5px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.timer-more{margin:0 6px 6px;width:calc(100% - 12px);min-height:34px;padding:4px;font-size:.73rem}
+
+.timer-more{margin:0 6px 3px;width:auto;min-height:29px;padding:2px 4px;font-size:.7rem;background:transparent;color:var(--accent);border:0}
+.timer-cooling{border:0;border-top:1px solid var(--border);margin:0;padding:0;background:var(--bg);border-radius:0}
+.timer-cooling>summary{list-style:none;display:flex;align-items:center;gap:5px;min-height:33px;padding:4px 7px;font-size:.72rem;color:var(--muted)}
+.timer-cooling>summary::-webkit-details-marker{display:none}
+.timer-cooling>summary small{margin-inline-start:auto;white-space:nowrap}
+.timer-cooling[open]>summary .timer-group-arrow{transform:rotate(90deg)}
+/* The next reset remains visible when the timer tiles are folded away. */
+.timer-cooling[open]>summary small{visibility:hidden}
+
 .timer-group-note,.timer-grid-note{font-size:.71rem;color:var(--muted);margin:5px 7px 7px}
 .timer-group-links{display:flex;flex-wrap:wrap;padding:0 7px 7px;gap:5px}
 #overview-timer-popup{width:min(390px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)}
@@ -365,9 +374,6 @@ function worldActivityRows(query=''){
   return '<div class="vrow" data-world-activity="'+kind+'"><div><b>'+esc(kind==='Phenomenon'?'Phenomena':kind==='Swarm'?'Swarms':'Alphas')+'</b><small>'+ (current.length?current.length+' local reported window(s), not live verified':latest?'Last observation: '+esc(latest.label+' · '+latest.region+' · '+latest.area)+' · '+esc(typeof V5Events==='undefined'?'Local observation':V5Events.status(latest,now)):'No current sighting confirmed')+'</small>'+current.slice(0,3).map(r=>'<small>'+esc(r.label+' · '+r.region+' · '+r.area)+' · '+clockMarkup(r.expiresAt)+'</small>').join('')+'</div>'+btn('go','Sightings','World|Sightings')+'</div>';
  }).join('');
 }
-const timerTimeOnly=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});
-const timerDateOnly=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
-function compactTimerTime(t){const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'Today':timerDateOnly.format(d))+' · '+timerTimeOnly.format(d)}
 const timerGroups=[['gyms','Gym rematches','◆'],['elite','Elite Four','♜'],['trainers','Other battles','⚔'],['raids','Raids','✦'],['other','Farming & custom','◈']];
 function timerGroup(a){
  if(['raid','eventraid'].includes(a.id)||/^raid(?:41)?:/.test(a.id))return 'raids';
@@ -405,24 +411,37 @@ function timerRows(now=Date.now()){
  return rows;
 }
 function timerCard(row){
- const {name,region,a,z,running,ready,deadline,note,group}=row,end=deadline||(running?z?.next:0);
- const label=running?'Cooling down':deadline?(group==='raids'?'Check in game':'Due'):z.locked?'Region locked':z.ready?'Ready':z.label.startsWith('Not logged')?'Not logged':z.label;
- const secondary=running?compactTimerTime(end):z?.locked?'Elite Four not confirmed':z?.gate>0?z.gate+' other wins required':region||a?.frequency||note||'';
- return '<button type="button" class="timer-mini" data-timer-open="'+esc(row.key)+'" aria-haspopup="dialog" aria-label="'+esc(name+(region?' · '+region:'')+' · '+label)+'" title="'+esc(name)+'"><strong>'+esc(row.display||name)+'</strong><span class="timer-mini-status '+(running?'running':ready?'ready':'neutral')+'">'+(running?clockMarkup(end):esc(label))+'</span><small title="'+esc(secondary)+'">'+esc(secondary)+'</small><span class="timer-card-arrow" aria-hidden="true">›</span></button>';
+ const {name,region,z,running,ready,deadline,group}=row,end=deadline||(running?z?.next:0);
+ const label=running?'Cooling down':deadline?(group==='raids'?'Check in game':'Due'):z.locked?'Region locked':z.ready?'Ready':z.label.startsWith('Not logged')?'Check in game':z.label;
+ const tone=running?'running':ready&&label!=='Check in game'?'ready':label==='Check in game'?'review':'neutral';
+ return '<button type="button" class="timer-mini" data-timer-open="'+esc(row.key)+'" aria-haspopup="dialog" aria-label="'+esc(name+(region?' · '+region:'')+' · '+label)+'" title="'+esc(name)+'"><strong>'+esc(row.display||name)+'</strong><span class="timer-mini-status '+tone+'">'+(running?clockMarkup(end):esc(label+(region?' · '+region:'')))+'</span><span class="timer-card-arrow" aria-hidden="true">›</span></button>';
+}
+const fullTimerGroups=new Set(['elite','raids']);
+function dashboardTimerFilter(u){return ['All','Running'].includes(u.timerFilter)?u.timerFilter:'To do'}
+function timerLane(rows,key,lane,u){
+ if(!rows.length)return '';
+ const pageKey=lane==='running'?key+':running':key,complete=fullTimerGroups.has(key);
+ const limit=complete?rows.length:Math.max(4,Number(u.timerLimits?.[pageKey])||4);
+ const more=rows.length-limit>0?'<button type="button" class="timer-more" data-timer-more="'+key+'" data-timer-page="'+pageKey+'">Show '+Math.min(rows.length-limit,12)+' more ›</button>':'';
+ return '<div class="timer-lane" data-timer-lane="'+lane+'"><div class="timer-grid">'+rows.slice(0,limit).map(timerCard).join('')+'</div>'+more+'</div>';
 }
 function activityGroups(rows,query){
- const u=V().ui,filter=u.timerFilter==='Due'?'Ready':['All','Running','Ready'].includes(u.timerFilter)?u.timerFilter:'All',region=regions.includes(u.timerRegion)?u.timerRegion:'';
- const visible=rows.filter(r=>(!region||r.region===region)&&(filter==='All'||(filter==='Running'?r.running:r.ready))&&(!query||[r.name,r.region,r.a?.location,r.note].filter(Boolean).join(' ').toLowerCase().includes(query)));
- const rank=r=>r.running?0:r.ready?1:r.z?.locked?3:2;
+ const u=V().ui,filter=dashboardTimerFilter(u),region=regions.includes(u.timerRegion)?u.timerRegion:'';
+ const visible=rows.filter(r=>(!region||r.region===region)&&(filter!=='Running'||r.running)&&(!query||[r.name,r.region,r.a?.location,r.note].filter(Boolean).join(' ').toLowerCase().includes(query)));
+ const rank=r=>r.ready?0:r.z?.locked?2:1, end=r=>r.deadline||r.z?.next||0;
  return timerGroups.map(([key,title,icon])=>{
-  const matching=visible.filter(r=>r.group===key).sort((a,b)=>rank(a)-rank(b)||(a.running&&b.running?(a.deadline||a.z?.next)-(b.deadline||b.z?.next):0)||a.name.localeCompare(b.name));
-  if(!matching.length&&(key!=='raids'||query||filter!=='All'||region))return '';
-  const pageSize=Math.min(500,Math.max(4,Number(u.timerLimits?.[key])||4)),running=matching.filter(r=>r.running).length;
-  const open=!!query||(u.timerGroupsOpen?.[key]??(['gyms','elite'].includes(key)));
+  const matching=visible.filter(r=>r.group===key);
+  if(!matching.length&&(key!=='raids'||query||filter==='Running'||region))return '';
+  const left=matching.filter(r=>!r.running).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  const running=matching.filter(r=>r.running).sort((a,b)=>end(a)-end(b)||a.name.localeCompare(b.name));
+  const open=!!query||filter==='Running'||(u.timerGroupsOpen?.[key]??(['gyms','elite','raids'].includes(key)));
+  const unfold=fullTimerGroups.has(key)||filter==='All'||!!query||u.timerCoolingOpen?.[key]===true;
   const raidNote=key==='raids'?'<p class="timer-group-note">Live raid rotation is not connected. Personal reward and recapture clocks are separate.</p><div class="timer-group-links">'+btn('go','Record raid outcome','Settings|Reviewed events')+btn('go','Raid reference','World|Raid reference')+'</div>':'';
-  return '<details class="timer-group" data-activity-group="'+key+'" '+(open?'open':'')+'><summary><span class="timer-group-icon" aria-hidden="true">'+icon+'</span><strong>'+title+'</strong><small>'+matching.length+' timers'+(running?' · '+running+' running':'')+'</small><span class="timer-group-arrow" aria-hidden="true">›</span></summary>'+
-   (matching.length?'<div class="timer-grid">'+matching.slice(0,pageSize).map(timerCard).join('')+'</div>':'')+
-   (matching.length>pageSize&&pageSize<500?'<button type="button" class="timer-more" data-timer-more="'+key+'">Show '+Math.min(matching.length,500,pageSize+12)+' of '+matching.length+' ›</button>':'')+raidNote+'</details>';
+  const cooldown=running.length?'<details class="timer-cooling" data-timer-cooling="'+key+'" '+(unfold?'open':'')+'><summary><span aria-hidden="true">◷</span><b>Cooling down ('+running.length+')</b><small>Next '+clockMarkup(end(running[0]))+'</small><span class="timer-group-arrow" aria-hidden="true">›</span></summary>'+timerLane(running,key,'running',u)+'</details>':'';
+  return '<details class="timer-group" data-activity-group="'+key+'" '+(open?'open':'')+'><summary><span class="timer-group-icon" aria-hidden="true">'+icon+'</span><strong>'+title+'</strong><small>'+
+   (filter==='Running'?running.length+' cooling':left.length+' left'+(!open&&running.length?' · '+running.length+' cooling':''))+
+   '</small><span class="timer-group-arrow" aria-hidden="true">›</span></summary>'+
+   (filter==='Running'?timerLane(running,key,'running',u):(timerLane(left,key,'left',u)||(running.length?'<p class="timer-group-note">Nothing left in this group.</p>':''))+cooldown)+raidNote+'</details>';
  }).join('');
 }
 let openTimer=null;
@@ -436,9 +455,9 @@ function timerDialog(row){
   (a?.note||note?'<p>'+esc(a?.note||note)+'</p>':'')+(s?.last?'<p>Last logged: '+esc(timeText(s.last))+'</p>':'')+'<div class="timer-popup-actions">'+actions+'</div></dialog>';
 }
 function timers(){
- const u=V().ui,all=timerRows(),filter=u.timerFilter==='Due'?'Ready':u.timerFilter||'All',q=String(u.timerSearch||'').trim().toLowerCase(),row=openTimer?.owner===state.current&&all.find(r=>r.key===openTimer.key);
+ const u=V().ui,all=timerRows(),filter=dashboardTimerFilter(u),q=String(u.timerSearch||'').trim().toLowerCase(),row=openTimer?.owner===state.current&&all.find(r=>r.key===openTimer.key);
  const eligibility='<p><b>'+V().wins+' eligible wins logged</b> '+btn('win','+ Eligible trainer win','','quiet')+'</p><p class="muted tiny">Only count distinct other eligible trainers after a rematch. The app cannot verify victories or access.</p>'+L(V4_LINKS.rematch,'Official rematch rules');
- return details('Timers · '+all.filter(r=>r.running).length+' running','<div class="timer-controls"><div class="timer-status-filters" role="group" aria-label="Timer status">'+['All','Running','Ready'].map(x=>'<button type="button" data-timer-filter="'+x+'" aria-pressed="'+(filter===x)+'" class="'+(filter===x?'active':'')+'">'+x+'</button>').join('')+
+ return details('Timers · '+all.filter(r=>r.running).length+' running','<div class="timer-controls"><div class="timer-status-filters" role="group" aria-label="Timer status">'+['To do','All','Running'].map(x=>'<button type="button" data-timer-filter="'+x+'" aria-pressed="'+(filter===x)+'" class="'+(filter===x?'active':'')+'">'+x+'</button>').join('')+
   '</div><select data-timer-region aria-label="Timer region"><option value="">All regions</option>'+regions.map(r=>'<option '+(u.timerRegion===r?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
   '<input type="search" aria-label="Find an activity" id="timerSearch" value="'+esc(u.timerSearch||'')+'" placeholder="Find an activity"></div>'+
   (activityGroups(all,q)||empty('No matching personal activities.'))+
@@ -454,7 +473,9 @@ function syncTimerDialog(){
 }
 function closeTimerDialog(){
  if(!openTimer)return;const {key}=openTimer;openTimer=null;const dialog=$('overview-timer-popup');dialog?.close();dialog?.remove();
- [...content.querySelectorAll('[data-timer-open]')].find(b=>b.dataset.timerOpen===key)?.focus({preventScroll:true});
+ const opener=[...content.querySelectorAll('[data-timer-open]')].find(b=>b.dataset.timerOpen===key);
+ const fallback=opener?.closest('details.timer-cooling:not([open])')?.querySelector('summary');
+ (fallback||opener||content.querySelector('[data-timer-filter][aria-pressed="true"]'))?.focus({preventScroll:true});
 }
 let onTimerBackdrop=false;
 function timerBackdrop(e){const d=$('overview-timer-popup');if(!d||e.target!==d)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom}
@@ -470,18 +491,27 @@ document.addEventListener('click',e=>{
  }
  else if(b.dataset.timerFilter){V().ui.timerFilter=b.dataset.timerFilter;rerender();content.querySelector('[data-timer-filter="'+b.dataset.timerFilter+'"]')?.focus({preventScroll:true})}
  else if(b.dataset.timerMore){
-  const key=b.dataset.timerMore,u=V().ui,group=b.closest('.timer-group'),oldCount=group.querySelectorAll('[data-timer-open]').length;
-  (u.timerLimits??={})[key]=Math.min(500,oldCount+12);(u.timerGroupsOpen??={})[key]=true;rerender();
+  const key=b.dataset.timerMore,u=V().ui,lane=b.closest('[data-timer-lane]'),which=lane.dataset.timerLane,oldCount=lane.querySelectorAll('[data-timer-open]').length;
+  (u.timerLimits??={})[b.dataset.timerPage]=oldCount+12;(u.timerGroupsOpen??={})[key]=true;
+  if(which==='running')(u.timerCoolingOpen??={})[key]=true;
+  rerender();
   const next=[...content.querySelectorAll('.timer-group')].find(el=>el.dataset.activityGroup===key);
-  next?.querySelectorAll('[data-timer-open]')[oldCount]?.focus({preventScroll:true});
+  next?.querySelector('[data-timer-lane="'+which+'"]')?.querySelectorAll('[data-timer-open]')[oldCount]?.focus({preventScroll:true});
  }
 });
 document.addEventListener('change',e=>{if(e.target.matches('[data-timer-region]')&&content.contains(e.target)){
  V().ui.timerRegion=e.target.value;rerender();
 }});
 document.addEventListener('toggle',e=>{
- const z=e.target;if(!z.matches?.('details.timer-group')||!z.isConnected||String(V().ui.timerSearch||'').trim())return;
- (V().ui.timerGroupsOpen??={})[z.dataset.activityGroup]=z.open;save();
+ const z=e.target,u=V().ui;if(!z.matches?.('details.timer-group,details.timer-cooling')||!z.isConnected||String(u.timerSearch||'').trim())return;
+ if(z.dataset.timerCooling){
+  if(dashboardTimerFilter(u)!=='To do'||fullTimerGroups.has(z.dataset.timerCooling))return;
+  (u.timerCoolingOpen??={})[z.dataset.timerCooling]=z.open;
+ }else{
+  if(dashboardTimerFilter(u)==='Running')return;
+  (u.timerGroupsOpen??={})[z.dataset.activityGroup]=z.open;
+ }
+ save();
 },true);
 new MutationObserver(syncTimerDialog).observe(content,{childList:true});
 function eventRow(e){return `<div class="vrow"><div><strong>${esc(e.name)}</strong><small>${esc(e.kind)} · ${esc(timeText(e.at))}${Number.isFinite(e.minutes)?' · '+esc(e.minutes)+' min':''}</small></div>${e.at>Date.now()?clockMarkup(e.at):pill('Due','ready')}</div>`}
