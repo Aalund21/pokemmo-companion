@@ -275,7 +275,7 @@
       "listedReward": 1152,
       "rematchListed": true,
       "gymActivityId": "gym:Unova:0",
-      "teamStatus": "Community first-battle reference; select the applicable story condition. Current gameplay verification pending. Nine source-listed rematch teams for Chili and Cress; Cilan and Cress team 3 unreviewed.",
+      "teamStatus": "Community first-battle reference; select the applicable story condition. Fifteen source-listed rematch compositions across Chili, Cress and Cilan; current gameplay verification pending.",
       "rewardStatus": "Source-listed first-battle reward; verify in game",
       "source": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
       "teamVariants": [
@@ -381,7 +381,7 @@
         }
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Striaton_City",
-      "note": "One gym battle based on the original Unova starter. Cilan source lists only some moves; blank items unknown. Separate rematch timers for each leader; story badge remains one battle. Cress team 3 absent from reviewed source; Slowking team 1 held item unknown; questionable Golduck Petal Dance omitted pending confirmation. Cilan full roster source inaccessible.",
+      "note": "One gym battle based on the original Unova starter. Cilan story source lists only some moves; blank items unknown. Separate rematch timers for each leader; story badge remains one battle. Cilan five rematch teams and Cress team 3 are historical community snapshots. Slowking team 1 held item unknown; questionable Golduck Petal Dance omitted pending confirmation.",
       "rematchStages": [
         {
           "stage": "Chili gym rotation team 1",
@@ -944,6 +944,421 @@
           ]
         },
         {
+          "stage": "Cilan gym rotation team 1",
+          "team": [
+            {
+              "species": "Simisage",
+              "level": 83,
+              "moves": [
+                "Seed Bomb",
+                "Crunch",
+                "Rock Slide",
+                "Superpower"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Coba Berry"
+            },
+            {
+              "species": "Leavanny",
+              "level": 81,
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Shadow Claw",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Kebia Berry"
+            },
+            {
+              "species": "Stoutland",
+              "level": 80,
+              "moves": [
+                "Retaliate",
+                "Superpower",
+                "Crunch",
+                "Ice Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Sceptile",
+              "level": 82,
+              "moves": [
+                "Giga Drain",
+                "Focus Blast",
+                "Hidden Power",
+                "Dragon Pulse"
+              ],
+              "ability": "Unburden",
+              "heldItem": "Occa Berry",
+              "hiddenPowerType": "Rock"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": 81,
+              "moves": [
+                "Power Whip",
+                "Gyro Ball",
+                "Leech Seed",
+                "Stealth Rock"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Breloom",
+              "level": 80,
+              "moves": [
+                "Mach Punch",
+                "Bullet Seed",
+                "Rock Slide",
+                "Spore"
+              ],
+              "ability": "Technician"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Cilan gym rotation team 2",
+          "team": [
+            {
+              "species": "Breloom",
+              "level": 81,
+              "moves": [
+                "Bullet Seed",
+                "Mach Punch",
+                "Stone Edge",
+                "Spore"
+              ],
+              "ability": "Technician",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Maractus",
+              "level": 80,
+              "moves": [
+                "Giga Drain",
+                "Hidden Power",
+                "Sucker Punch",
+                "Spikes"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Coba Berry",
+              "hiddenPowerType": "Ice"
+            },
+            {
+              "species": "Meganium",
+              "level": 81,
+              "moves": [
+                "Giga Drain",
+                "Ancient Power",
+                "Reflect",
+                "Light Screen"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Kebia Berry"
+            },
+            {
+              "species": "Stunfisk",
+              "level": 80,
+              "moves": [
+                "Thunderbolt",
+                "Earth Power",
+                "Muddy Water",
+                "Electroweb"
+              ],
+              "ability": "Static",
+              "heldItem": "Shuca Berry"
+            },
+            {
+              "species": "Ferrothorn",
+              "level": 82,
+              "moves": [
+                "Power Whip",
+                "Gyro Ball",
+                "Curse",
+                "Ingrain"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Simisage",
+              "level": 83,
+              "moves": [
+                "Leaf Storm",
+                "Crunch",
+                "Rock Slide",
+                "Low Kick"
+              ],
+              "ability": "Overgrow"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Cilan gym rotation team 3",
+          "team": [
+            {
+              "species": "Whimsicott",
+              "level": 80,
+              "moves": [
+                "Giga Drain",
+                "Hidden Power",
+                "Hurricane",
+                "Sunny Day"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Occa Berry",
+              "hiddenPowerType": "Fire"
+            },
+            {
+              "species": "Lilligant",
+              "level": 81,
+              "moves": [
+                "Solar Beam",
+                "Hidden Power",
+                "Giga Drain",
+                "Growth"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Yache Berry",
+              "hiddenPowerType": "Fire"
+            },
+            {
+              "species": "Sawsbuck",
+              "level": 81,
+              "moves": [
+                "Horn Leech",
+                "Double-Edge",
+                "Jump Kick",
+                "Megahorn"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Kebia Berry"
+            },
+            {
+              "species": "Venusaur",
+              "level": 82,
+              "moves": [
+                "Solar Beam",
+                "Hidden Power",
+                "Sludge Bomb",
+                "Sleep Powder"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Coba Berry",
+              "hiddenPowerType": "Rock"
+            },
+            {
+              "species": "Leafeon",
+              "level": 80,
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Retaliate",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Simisage",
+              "level": 83,
+              "moves": [
+                "Solar Beam",
+                "Hidden Power",
+                "Low Kick",
+                "Nasty Plot"
+              ],
+              "ability": "Overgrow",
+              "hiddenPowerType": "Rock"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Cilan gym rotation team 4",
+          "team": [
+            {
+              "species": "Serperior",
+              "level": 82,
+              "moves": [
+                "Leaf Storm",
+                "Dragon Pulse",
+                "Hidden Power",
+                "Glare"
+              ],
+              "ability": "Contrary",
+              "heldItem": "Occa Berry",
+              "hiddenPowerType": "Fire"
+            },
+            {
+              "species": "Amoonguss",
+              "level": 81,
+              "moves": [
+                "Giga Drain",
+                "Foul Play",
+                "Spore",
+                "Rage Powder"
+              ],
+              "ability": "Effect Spore",
+              "heldItem": "Coba Berry"
+            },
+            {
+              "species": "Stoutland",
+              "level": 80,
+              "moves": [
+                "Return",
+                "Crunch",
+                "Ice Fang",
+                "Aerial Ace"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Lilligant",
+              "level": 81,
+              "moves": [
+                "Petal Dance",
+                "Quiver Dance",
+                "Sleep Powder",
+                "Hidden Power"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Lum Berry",
+              "hiddenPowerType": "Rock"
+            },
+            {
+              "species": "Carnivine",
+              "level": 80,
+              "moves": [
+                "Power Whip",
+                "Crunch",
+                "Return",
+                "Sleep Powder"
+              ],
+              "ability": "Levitate"
+            },
+            {
+              "species": "Simisage",
+              "level": 83,
+              "moves": [
+                "Rock Slide",
+                "Seed Bomb",
+                "Low Kick",
+                "Crunch"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Kebia Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
+          "stage": "Cilan gym rotation team 5",
+          "team": [
+            {
+              "species": "Ferrothorn",
+              "level": 81,
+              "moves": [
+                "Power Whip",
+                "Gyro Ball",
+                "Thunder Wave",
+                "Spikes"
+              ],
+              "ability": "Iron Barbs",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Crustle",
+              "level": 80,
+              "moves": [
+                "Stone Edge",
+                "X-Scissor",
+                "Wide Guard",
+                "Stealth Rock"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Babiri Berry"
+            },
+            {
+              "species": "Torterra",
+              "level": 81,
+              "moves": [
+                "Wood Hammer",
+                "Rock Slide",
+                "Light Screen",
+                "Reflect"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Occa Berry"
+            },
+            {
+              "species": "Jumpluff",
+              "level": 80,
+              "moves": [
+                "Giga Drain",
+                "Aromatherapy",
+                "Sleep Powder",
+                "Helping Hand"
+              ],
+              "ability": "Infiltrator",
+              "heldItem": "Coba Berry"
+            },
+            {
+              "species": "Mow Rotom",
+              "level": 82,
+              "moves": [
+                "Leaf Storm",
+                "Volt Switch",
+                "Hidden Power",
+                "Will-O-Wisp"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Kebia Berry",
+              "hiddenPowerType": "Ice"
+            },
+            {
+              "species": "Simisage",
+              "level": 83,
+              "moves": [
+                "Leaf Storm",
+                "Rock Slide",
+                "Superpower",
+                "Crunch"
+              ],
+              "ability": "Overgrow",
+              "heldItem": "Yache Berry"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
+        },
+        {
           "stage": "Cress gym rotation team 1",
           "team": [
             {
@@ -1166,6 +1581,87 @@
               "quantity": 2
             }
           ]
+        },
+        {
+          "stage": "Cress gym rotation team 3",
+          "team": [
+            {
+              "species": "Stoutland",
+              "level": 80,
+              "moves": [
+                "Return",
+                "Crunch",
+                "Thunder Fang",
+                "Fire Fang"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Chople Berry"
+            },
+            {
+              "species": "Gyarados",
+              "level": 81,
+              "moves": [
+                "Aqua Tail",
+                "Power Whip",
+                "Ice Fang",
+                "Thunder Wave"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Wacan Berry"
+            },
+            {
+              "species": "Feraligatr",
+              "level": 82,
+              "moves": [
+                "Waterfall",
+                "Ice Punch",
+                "Crunch",
+                "Dragon Dance"
+              ],
+              "ability": "Sheer Force",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Vaporeon",
+              "level": 81,
+              "moves": [
+                "Scald",
+                "Icy Wind",
+                "Reflect",
+                "Helping Hand"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Floatzel",
+              "level": 80,
+              "moves": [
+                "Aqua Tail",
+                "Ice Punch",
+                "Crunch",
+                "Low Kick"
+              ],
+              "ability": "Water Veil",
+              "heldItem": "Rindo Berry"
+            },
+            {
+              "species": "Simipour",
+              "level": 83,
+              "moves": [
+                "Scald",
+                "Ice Beam",
+                "Grass Knot",
+                "Nasty Plot"
+              ],
+              "ability": "Torrent"
+            }
+          ],
+          "listedReward": null,
+          "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F188737-how-to-re-invent-the-wheel-by-your-own-gym-rematch-teams-dump-in-pokepaste-format%2F=",
+          "format": "doubles",
+          "scaling": "Historical source-reported levels are snapshots; exact current scaling and payout unverified",
+          "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
         },
         {
           "stage": "Cress gym rotation team 4",
