@@ -224,7 +224,8 @@
       "listedReward": 3240,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Community post-story rerun guide reports 5,220 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-rodolfo",
@@ -242,7 +243,8 @@
       "listedReward": 3584,
       "rematchListed": true,
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-quinn",
@@ -260,7 +262,8 @@
       "listedReward": 3584,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-225:ace-trainer-deanna",
