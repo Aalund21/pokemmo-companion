@@ -1,5 +1,19 @@
 const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const server=createServer(),engine=process.env.V5_BREEDING_TEST_ENGINE||'chromium';
+async function assertPairRows(root){
+ const aligned=await root.locator('[data-breed-parent]').evaluateAll(parents=>
+  parents.length===2&&[0,1,2,3].every(i=>Math.abs(parents[0].children[i].getBoundingClientRect().top-parents[1].children[i].getBoundingClientRect().top)<1));
+ a.ok(aligned,'parent headings, descriptions, IVs and item rows align');
+}
+async function assertOutcomesFit(stock){
+ const issues=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>{
+  const row=el.parentElement, label=el.previousElementSibling;
+  return {text:el.textContent,clipped:el.scrollWidth>el.clientWidth+1,
+   wrapped:el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1,
+   extraHeight:row.clientHeight>label.offsetHeight+9};
+ }).filter(x=>x.clipped||x.wrapped||x.extraHeight));
+ a.deepEqual(issues,[],'summary fits without growing the step header');
+}
 async function assertFits(chart){
  const fit=await chart.evaluate(d=>{
   const bounds=d.getBoundingClientRect(),detail=d.querySelector('.breed-chart-detail'),board=d.querySelector('.breed-chart-board');
@@ -59,6 +73,7 @@ async function assertFits(chart){
    return width>=min&&height>=min&&s.borderTopWidth==='0px'&&s.borderLeftWidth==='0px';
   }),min),'all three sprite slots are larger and frameless');
   await assertPortraits(breeding,40);
+  await assertPairRows(breeding);
   a.equal(await breeding.locator('[data-breed-parent="B"] [data-breed-art-kind]').getAttribute('data-breed-art-kind'),'example');
   await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
   await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
@@ -69,8 +84,10 @@ async function assertFits(chart){
   a.equal(await stock.locator('.breed-chart-iv-pips').count(),0);
   await page.getByText('Starting parents (32)',{exact:true}).click();
   const outcome=stock.locator('[data-breed-reference-step="1"] [data-breed-stock-outcome]');
-  a.equal(await outcome.innerText(),'Expected offspring: Adamant · 31 HP IV');
-  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').allTextContents();
+  a.equal(await outcome.innerText(),'Offspring: Adamant · 31 HP IV');
+  a.equal(await outcome.getAttribute('title'),'Expected offspring: Adamant · 31 HP IV');
+  await assertOutcomesFit(stock);
+  const allOutcomes=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>el.title));
   a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
   a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
   a.equal(await stock.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
@@ -129,6 +146,7 @@ async function assertFits(chart){
   a.equal(await magnified.locator('[data-breed-parent] .breed-card-step').count(),0);
   a.equal(await magnified.locator('[data-breed-offspring] .breed-card-step').count(),1);
   await assertPortraits(magnified,27);
+  await assertPairRows(magnified);
   for(const tile of miniatures){
    const step=Number(await tile.getAttribute('data-breed-reference-step'));
    a.deepEqual(await tile.evaluate(visualTokens),chartTiles[step-1]);
@@ -204,6 +222,10 @@ async function assertFits(chart){
    await page.evaluate(()=>{
     const d=V().drafts.breed;Object.assign(d,{species:'Unfezant long-name fixture',nature:'Adamant',family:'same'});for(let i=0;i<6;i++)d['iv'+i]=true;rerender();
    });
+   await assertPairRows(flow);
+   await page.getByText('Starting parents (64)',{exact:true}).click();
+   await assertOutcomesFit(stock);
+   await page.getByText('Starting parents (64)',{exact:true}).click();
    await trigger.click();
    await chart.waitFor();
    a.equal(await chart.locator('.breed-chart-board button').count(),63);

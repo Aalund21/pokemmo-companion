@@ -162,6 +162,13 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .breed-chart-art .tracker-dex-icon{width:100%;height:100%;min-width:0}.breed-chart-art .tracker-dex-icon :is(img,canvas){width:100%;height:100%}.breed-chart-art .tracker-dex-icon svg{width:18px}
 .breed-flow-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:.72rem}
 .breed-flow-stock-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}.breed-flow-stock-item{text-align:right;max-width:105px}.breed-stock-pair+.breed-stock-pair{margin-top:7px}.breed-stock-pair-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;padding:4px 5px;border-radius:5px;background:var(--input);font-size:.77rem}.breed-stock-pair-head>b{white-space:nowrap}.breed-stock-pair-head small{font-size:inherit;min-width:0;text-align:end;overflow-wrap:anywhere}.breed-stock-pair-head strong{color:var(--text);font-weight:650}
+/* Pair the content rows as well as the two card edges. Longer names and
+   descriptions take a shared row, not space out of the neighboring card. */
+:is(.breed-flow-parents,.breed-chart-pairs){row-gap:0}
+:is(.breed-flow-parents,.breed-chart-pairs)>[data-breed-parent]{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-items:start}
+.breed-chart-pairs .breed-chart-id{align-items:start}
+.breed-chart-pairs .breed-chart-id h4>small{display:block}
+.breed-stock-pair-head [data-breed-stock-outcome]{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.625rem,2.85vw,.77rem);line-height:1.2}
 .breed-flow-group{display:block;font-weight:400;color:var(--muted)}.breed-chart-id .breed-card-step{margin-inline-start:auto}
 .breed-chart-id h4 .breed-flow-group{display:none}.breed-chart-id h4 small{color:var(--muted)}.breed-chart-id>div{flex:1}
 @media(max-width:350px){.breed-flow-parents{gap:4px}.breed-flow-node{padding:4px}.breed-flow-stats{gap:1px}.breed-flow-stats>span small{font-size:.51rem}.breed-flow-nav button{font-size:.75rem}}
@@ -679,8 +686,10 @@ function guidedBreedTemplate(r,f){
   const ivs=pair.stats.map(key=>ST[key]).filter(Boolean);
   const stats=ivs.length===1?'31 '+ivs[0]+' IV':ivs.length?'31 IVs in '+ivs.join(', '):'';
   const output=[pair.nature?f.nature:'',stats].filter(Boolean).join(' · ')||'Nature and IVs not guaranteed';
+  const quickStats=ivs.length===6?'6×31 IVs':ivs.length?'31 '+ivs.join('/')+' IV':'';
+  const quickOutput=[pair.nature?f.nature:'',quickStats].filter(Boolean).join(' · ')||'No guaranteed traits';
   return '<section class="breed-stock-pair" data-breed-reference-step="'+(step+1)+'"><div class="breed-stock-pair-head"><b>Step '+(step+1)+'</b>'+
-   '<small data-breed-stock-outcome>Expected offspring: <strong>'+esc(output)+'</strong></small></div>'+rows+'</section>';
+   '<small data-breed-stock-outcome title="'+esc('Expected offspring: '+output)+'">Offspring: <strong>'+esc(quickOutput)+'</strong></small></div>'+rows+'</section>';
  }).join('');
  const parents=details('Starting parents ('+r.leaves.length+')','<div data-breed-starting-list>'+parentGroups+'</div>','guided-breed-parents');
  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
