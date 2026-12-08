@@ -273,7 +273,7 @@ test('Power Plant and Pokémon Tower retain exact season, floor and ordinary hor
  }
  const haunter=D.resultEncounterAreas(D.displayEncounterRows({id:93}));a.equal(haunter.single.rate.season,'Autumn');a.equal(haunter.single.record.conditions.find(x=>x.key==='condition_subarea').value,'7F');
  const golbat=D.resultEncounterAreas(D.displayEncounterRows({id:42}));a.equal(golbat.single.rate.time,'night');a.equal(golbat.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'6F');
- a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81})).multi.rate.season,'Winter');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:81}).filter(r=>r.location_name==='Power Plant')).multi.rate.season,'Winter');
 });
 
 test('rated encounter samples do not hide earlier unrated community horde leads',()=>{
@@ -398,4 +398,18 @@ test('Hoenn Meteor Falls, Fiery Path and Jagged Pass retain matching seasonal ro
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:322})).single.area,'Jagged Pass');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:371})).single.record.conditions.find(c=>c.key==='condition_subarea').value,'Back Room');
  a.ok(D.displayEncounterRows({id:218}).some(r=>r.location_name==='Burned Tower'));
+});
+
+test('Mt. Pyre and New Mauville agree across source tables, with distinct floors and seasonal horde pools',()=>{
+ for(const [id,area,count,single,multi] of [[353,'Mt. Pyre',16,60,5],[355,'Mt. Pyre',16,35,5],[81,'New Mauville',6,50,5],[100,'New Mauville',6,50,5]]){
+  const all=D.displayEncounterRows({id,locations:[]}),rows=all.filter(r=>r.location_name===area),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[5]);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.condition_subarea));
+  a.equal(new Set(rows.map(r=>r.condition_subarea)).size,area==='Mt. Pyre'?6:2);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const shuppet=D.displayEncounterRows({id:353}),duskull=D.displayEncounterRows({id:355});
+ a.ok(shuppet.some(r=>r.condition_subarea==='6F'&&r.season==='Spring / Autumn'&&r.is_horde_5x&&r.rarity_day==='5%'));
+ a.ok(duskull.some(r=>r.condition_subarea==='1F'&&r.season==='Spring / Autumn'&&r.is_horde_5x&&r.rarity_day==='5%'));
+ for(const id of [81,100]){a.ok(D.displayEncounterRows({id}).some(r=>r.location_name==='Power Plant'));a.equal(D.resultEncounterAreas(D.displayEncounterRows({id})).single.area,'New Mauville');}
 });
