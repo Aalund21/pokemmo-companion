@@ -284,7 +284,7 @@ function guidedBreedTemplate(r,f){
  return card('Guided breeding · '+pairs.length+' pairings',
   '<div data-guided-breed-flow><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
   '<label class="breed-flow-picker"><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><select aria-label="Jump to breeding step" data-guided-breed-select data-v5-native-select>'+
-   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+'</option>').join('')+'</select></label>'+
+   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+' · Flowchart step '+(j+1)+'</option>').join('')+'</select></label>'+
   '<button type="button" data-guided-breed-shift="1" '+(i===pairs.length-1?'disabled':'')+'>Next</button></div>'+
   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
   '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Use the breedable base family and verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
