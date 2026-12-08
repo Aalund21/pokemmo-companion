@@ -312,3 +312,16 @@ test('matched Johto cave records keep distinct floors, seasons and conditional m
  a.ok(D.displayEncounterRows({id:194}).every(r=>r.rarity_day===null&&r.rarity_morning===null));
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:194})).single.rate.method,'Surf');
 });
+
+test('Ilex and Burned Tower matching rows distinguish Headbutt, Rock Smash and cave hordes',()=>{
+ for(const [id,area,single,multi,count,method] of [[190,'Ilex Forest',40,null,4,'Headbutt'],[12,'Ilex Forest',25,null,4,'Headbutt'],[218,'Burned Tower',40,null,8,'Rock Smash'],[240,'Burned Tower',20,2.5,5,'Cave']]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Johto');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const slugma=D.resultEncounterAreas(D.displayEncounterRows({id:218}));a.equal(slugma.single.rate.season,'Summer');a.equal(slugma.single.record.conditions.find(x=>x.key==='condition_subarea').value,'Ss1');
+ const magby=D.resultEncounterAreas(D.displayEncounterRows({id:240}));a.equal(magby.multi.rate.season,'Summer');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:12})).single.rate.time,'night');
+});
