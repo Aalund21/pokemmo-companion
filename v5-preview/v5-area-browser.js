@@ -28,7 +28,13 @@ function encounterSummary(e,tags=[]){
  const conditions=(e.conditions||[]).filter(c=>['string','number','boolean'].includes(typeof c.value)&&c.value!==false&&c.value!==0&&String(c.value).trim()).map(c=>String(c.key).replace(/_/g,' ')+': '+c.value);
  return [e.method||'Method unknown',level,e.location,e.hordes?.length?'Hordes ×'+e.hordes.join(' / ×'):'',tags.includes('season')?e.season:'',...conditions,e.source].filter(Boolean).join(' · ');
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary};return;}
+function areaConnections(graph,id){
+ return {out:graph.edges.filter(e=>e.from===id),incoming:graph.edges.filter(e=>e.to===id&&e.from!==id)};
+}
+function accessLabel(e){
+ return e.requires===null?'Field requirements unknown':e.requires.length?'Listed: '+e.requires.join(' + '):'No field move listed';
+}
+if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -106,13 +112,16 @@ function areaRecords(r,kind,u){
   return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
  if(kind==='exits'){
-  const g=graph??=A.connections(rs);
-  const list=g.edges.filter(e=>e.from===r.id).map(e=>{
-   const to=g.byId.get(e.to);
-   const note=[e.direction,e.requires===null?'Requirements unknown':e.requires.length?'Listed: '+e.requires.join(', '):'No field move listed'].filter(Boolean).join(' · ');
-   return to?row(to.name,note,'open',to.id):'<div class="ab-list"><b>'+esc(e.name)+'</b><small>'+esc(note)+'</small></div>';
-  }).join('');
-  return '<h3>Exits & access</h3>'+(list||'<p>No exits listed for this area.</p>')+'<small>Listed links are references, not a guarantee you can cross now.</small>';
+  const g=graph??=A.connections(rs),{out,incoming}=areaConnections(g,r.id);
+  const entry=(e,arriving)=>{
+   const neighbor=g.byId.get(arriving?e.from:e.to),name=neighbor?.name||e.name,region=neighbor?.region||e.region;
+   const note=[region!==r.region?region:'',arriving?'From that area: '+e.direction:'Exit: '+e.direction,accessLabel(e),!neighbor?e.status:''].filter(Boolean).join(' · ');
+   return neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>';
+  };
+  return '<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
+   '<details data-ab-arrivals><summary>Recorded entrances ('+incoming.length+')</summary>'+(incoming.map(e=>entry(e,true)).join('')||'<p>No incoming connections recorded.</p>')+'</details>'+
+   ((r.navigationNotes||[]).length?'<details><summary>Area navigation notes</summary>'+r.navigationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':'')+
+   '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed.</small>';
  }
  const trainers=r.trainers||[],floors=[...new Set(trainers.map(t=>t.floor).filter(Boolean))].sort(natural.compare);
  if(!trainers.length)return '<p>No trainers listed for this area.</p>';
