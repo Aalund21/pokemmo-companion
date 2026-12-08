@@ -32,3 +32,12 @@ test('coverage counts known slots, missing names and unresolved sections separat
  assert.deepEqual(A.trainerStageRosterCoverage({...t,postStoryOnly:true},'initial'),{listed:0,missing:0,unresolved:0,applicable:false});
  assert.deepEqual(A.trainerStageRosterCoverage({...t,team:[known],partnerTeam:null,teamVariants:[{starter:'Grass',team:[known]},{starter:'Fire',team:[unknown]}]},'initial'),{listed:1,missing:1,unresolved:0,applicable:true});
 });
+
+ test('Roxanne community postgame reference preserves story team and uncertain scaled levels',()=>{
+ const t=routes.find(r=>r.id==='hoenn:rustboro-city').trainers.find(t=>t.id==='npc:hoenn:rustboro-city:gym-leader-roxanne');
+ assert.deepEqual(t.team.map(p=>[p.species,p.level]),[['Aron',12],['Geodude',12],['Nosepass',15]]);
+ const stages=A.battleStages(t);assert.equal(stages.length,2);const s=stages[1];
+ assert.equal(s.source,'https://pikammo.fr/Pokemmo/en/npcs/roxanne');assert.match(s.rotation,/not verified/);assert.equal(s.listedReward,5304);
+ assert.deepEqual(s.team.map(p=>[p.species,p.level,p.levelRange.min,p.levelRange.max]),[['Gigalith',null,49,81],['Steelix',null,49,81],['Carracosta',null,50,82],['Rampardos',null,48,80],['Probopass',null,51,83],['Bastiodon',null,48,80]]);
+ assert.ok(s.team.every(p=>!Object.hasOwn(p,'heldItem')));assert.equal(A.trainerStageRosterCoverage(t,s.id).listed,6);
+ });
