@@ -54,7 +54,24 @@ const mistralton=['https://www.pikammo.fr/Pokemmo/en/locations/mistralton-cave',
 const unova6=['https://www.pikammo.fr/Pokemmo/en/locations/unova-route-6','https://mmobreeder.com/locations/unova-route-6'];
 const unova9=['https://pikammo.fr/Pokemmo/en/locations/unova-route-9','https://mmobreeder.com/locations/unova-route-9'];
 const victory=['https://pikammo.fr/Pokemmo/en/locations/victory-road','https://mmobreeder.com/locations/unova-victory-road'];
+const chasm=['https://pikammo.fr/Pokemmo/en/locations/giant-chasm','https://mmobreeder.com/locations/unova-giant-chasm'];
+const dragonspiral=['https://pikammo.fr/Pokemmo/en/locations/dragonspiral-tower','https://mmobreeder.com/locations/unova-dragonspiral-tower'];
 const samples=Object.freeze({
+ // Selected corroborated Giant Chasm and Dragonspiral Tower windows, 2026-12-08.
+ // Match Golett 95%/5% pool by levels and rates: PikaMMO 1er = MMOBreeder 2F.
+ 132:Object.freeze([sample('Giant Chasm','Summer',54,56,["35%","35%","25%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Spring',54,56,["2.5%","2.5%","2.5%"],5,chasm,'Unova','Tall Grass horde','Forest'),sample('Giant Chasm','Autumn',57,59,["5%","5%","5%"],5,chasm,'Unova','Shaking Grass horde','Forest')]),
+ 337:Object.freeze([sample('Giant Chasm','Summer',55,56,[null,null,"35%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Autumn',54,56,[null,null,"5%"],5,chasm,'Unova','Tall Grass horde','Forest')]),
+ 338:Object.freeze([sample('Giant Chasm','Summer',55,56,["35%","35%",null],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Autumn',54,56,["5%","5%",null],5,chasm,'Unova','Tall Grass horde','Forest')]),
+ 221:Object.freeze([sample('Giant Chasm','Winter',54,56,["42.5%","42.5%","42.5%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Summer',54,56,["5%","5%","5%"],5,chasm,'Unova','Tall Grass horde','Forest'),sample('Giant Chasm','Winter',54,56,["25%","25%","20%"],0,chasm,'Unova','Cave','Cave')]),
+ 215:Object.freeze([sample('Giant Chasm','Autumn',55,56,[null,null,"20%"],0,chasm,'Unova','Cave','Cave'),sample('Giant Chasm','Autumn',52,53,[null,null,"1%"],5,chasm,'Unova','Cave horde','Cave')]),
+ 225:Object.freeze([sample('Giant Chasm','Winter',54,56,["20%","20%","15%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','Winter',54,56,["1%","1%","1%"],5,chasm,'Unova','Tall Grass horde','Forest')]),
+ 375:Object.freeze([sample('Giant Chasm','All year',54,56,["2.5%","2.5%","2.5%"],0,chasm,'Unova','Tall Grass','Forest'),sample('Giant Chasm','All year',57,59,["2.5%","2.5%","2.5%"],0,chasm,'Unova','Shaking Grass','Forest')]),
+ 35:Object.freeze([sample('Giant Chasm','All year',54,56,[null,null,"10%"],0,chasm,'Unova','Tall Grass','Forest')]),
+ 583:Object.freeze([sample('Giant Chasm','Winter',54,56,["20%","20%","15%"],0,chasm,'Unova','Cave','Cave'),sample('Giant Chasm','Spring',52,53,["2.5%","2.5%","2.5%"],5,chasm,'Unova','Cave horde','Cave')]),
+ 124:Object.freeze([sample('Giant Chasm','Spring',54,56,["5%","5%","5%"],0,chasm,'Unova','Cave','Cave')]),
+ 622:Object.freeze([sample('Dragonspiral Tower','All year',34,36,["95%","95%","95%"],0,dragonspiral,'Unova','Inside','2F'),sample('Dragonspiral Tower','All year',32,33,["5%","5%","5%"],5,dragonspiral,'Unova','Inside horde','2F')]),
+ 614:Object.freeze([sample('Dragonspiral Tower','Winter',37,38,["10%","10%","10%"],0,dragonspiral,'Unova','Shaking Grass','Entrance'),sample('Dragonspiral Tower','Winter',37,37,["2.5%","2.5%","2.5%"],5,dragonspiral,'Unova','Shaking Grass horde','Entrance')]),
+ 586:Object.freeze([sample('Dragonspiral Tower','All year',36,38,["30%","30%","40%"],0,dragonspiral,'Unova','Shaking Grass','Entrance'),sample('Dragonspiral Tower','Spring',34,35,["2.5%","2.5%","5%"],5,dragonspiral,'Unova','Shaking Grass horde','Entrance')]),
  // Selected matching Victory Road windows, 2026-12-08. RDC maps to 1F; outside pool explicitly separate.
  // Both sites collapse some differently labeled cave pools; use only matching rows, never sum duplicates.
  611:Object.freeze([sample('Victory Road','Summer',42,44,["20%","20%","20%"],0,victory,'Unova','Tall Grass','Outside'),sample('Victory Road','Spring',40,41,["2%","2%","2%"],5,victory,'Unova','Tall Grass horde','Outside'),sample('Victory Road','Autumn',42,44,["10%","10%","15%"],0,victory,'Unova','Tall Grass','Outside')]),

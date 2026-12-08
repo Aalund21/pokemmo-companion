@@ -210,3 +210,16 @@ test('Victory Road samples preserve floor, outside, Rock Smash and five-member h
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:526})).single.rate.method,'Rock Smash');
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:633})).single.record.conditions.find(x=>x.key==='condition_subarea').value,'1F');
 });
+
+test('Giant Chasm and Dragonspiral Tower retain separate method, subarea, time and horde windows',()=>{
+ for(const [id,area,single,multi,count] of [[132,"Giant Chasm",35,5,3],[337,"Giant Chasm",35,5,2],[338,"Giant Chasm",35,5,2],[221,"Giant Chasm",42.5,5,3],[215,"Giant Chasm",20,1,2],[225,"Giant Chasm",20,1,2],[375,"Giant Chasm",2.5,null,2],[35,"Giant Chasm",10,null,1],[583,"Giant Chasm",20,2.5,2],[124,"Giant Chasm",5,null,1],[622,"Dragonspiral Tower",95,5,2],[614,"Dragonspiral Tower",10,2.5,2],[586,"Dragonspiral Tower",40,5,2]]){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>r.location_name_full===area+' · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  if(multi!==null)a.deepEqual(choice.multi.hordes,[5]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const ditto=D.resultEncounterAreas(D.displayEncounterRows({id:132}));a.equal(ditto.single.rate.method,'Tall Grass');a.equal(ditto.multi.rate.method,'Shaking Grass horde');a.equal(ditto.multi.rate.season,'Autumn');
+ const sneasel=D.resultEncounterAreas(D.displayEncounterRows({id:215}));a.equal(sneasel.single.rate.time,'night');a.equal(sneasel.multi.rate.time,'night');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:622})).single.record.conditions.find(x=>x.key==='condition_subarea').value,'2F');
+});
