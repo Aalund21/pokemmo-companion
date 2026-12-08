@@ -1451,7 +1451,7 @@ test('Wellspring floors, Dreamyard Sweet Scent and Lostlorn water retain distinc
  ['Dreamyard',null,[['Tall Grass',100,0],['Rock Smash',100,0],['Sweet Scent horde',100,3]]],
  ['Lostlorn Forest',null,[['Surf',95,0],['Surf horde',5,5],['Super Rod',100,0]]]
  ];
- const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(m=>m[0]===r.location_name)&&D.publicEncounterSources(r).length===2&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(m=>m[0]===r.location_name&&m[1]===(r.condition_subarea??null)&&m[2].some(([method])=>method===r.type))&&D.publicEncounterSources(r).length===2&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
  a.equal(rows.length,75);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,75);
  for(const [area,floor,methods] of manifest){
@@ -1535,9 +1535,8 @@ test('Cave floor batches preserve distinct verified pools, not duplicate room ro
  ["Relic Castle","1F",{"Cave":10,"Rock Smash":1}],
  ["Relic Castle","B1F",{"Rock Smash":1}]
  ];
- const areas=new Set(manifest.map(m=>m[0]));
  const rows=[];
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&areas.has(r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(([area,floor,methods])=>area===r.location_name&&floor===r.condition_subarea&&Object.hasOwn(methods,r.type))&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
  a.equal(rows.length,117);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,117);
  for(const [area,floor,methods] of manifest){
@@ -1585,4 +1584,27 @@ test('Unova bridge phenomenon leads remain visible but cannot win numeric encoun
  a.ok(rows.filter(r=>r.location_name==='Marvelous Bridge').every(r=>D.publicEncounterSources(r).length===1&&/Single-source/.test(r.condition_phenomenon)));
  a.ok(D.rankEncounterAreas(rows).every(r=>r.best===null));
  const picks=D.resultEncounterAreas(rows);a.equal(picks.single,null);a.equal(picks.multi,null);
+});
+
+
+test('Unova closeout preserves verified forest and cave pools without merging level bands',()=>{
+ const manifest=[
+ ['Dreamyard','Ground level','Shaking Grass',24,0],['Dreamyard','Ground level','Shaking Grass horde',5,5],
+ ['Dreamyard','B1F','Shaking Grass',21,0],['Dreamyard','B1F','Shaking Grass horde',8,5],
+ ['Lostlorn Forest',null,'Tall Grass',26,0],['Lostlorn Forest',null,'Shaking Grass',26,0],['Lostlorn Forest',null,'Tall Grass horde',6,3],['Lostlorn Forest',null,'Shaking Grass horde',10,5],
+ ['Twist Mountain','Tunnel','Cave',18,0],
+ ...[['B1F',23,24],['B1F',52,54],['B2F',36,38],['B2F',52,54],['B3F',36,38],['B3F',52,54],['B4F',36,38],['B5F',36,38]].map(([f,lo,hi])=>['Relic Castle',f+' · levels '+lo+'–'+hi+' (room unverified)','Cave',10,0]),
+ ...['B2F','B3F','B4F','B5F'].map(f=>['Relic Castle',f,'Rock Smash',1,0])
+ ];
+ const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(([area,floor,method])=>area===r.location_name&&floor===(r.condition_subarea??null)&&method===r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\\d+(?:\\.\\d+)?%$/.test(v)))rows.push([id,r]);
+ a.equal(rows.length,228);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,228);
+ for(const [area,floor,method,count,h] of manifest){
+ const pool=rows.filter(([,r])=>r.location_name===area&&(r.condition_subarea??null)===floor&&r.type===method);a.equal(pool.length,count,area+' '+floor+' '+method);
+ a.ok(pool.every(([,r])=>D.publicEncounterSources(r).length===2&&r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));
+ for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+ const sum=pool.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+ a.equal(sum,method==='Rock Smash'?100:h?5:95,area+' '+floor+' '+method+' '+season+' '+time);
+ }
+ }
 });
