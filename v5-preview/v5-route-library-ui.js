@@ -415,12 +415,17 @@ function recordingRosterQueue(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-record-roster-open],[data-record-roster-remove],[data-record-roster-export]');if(!b)return;if(b.dataset.recordRosterOpen){const [area,trainer]=JSON.parse(b.dataset.recordRosterOpen);V().ui.importedSpriteScanV5={area,trainer,kind:'trainer-pokemon',query:''};go('Adventure','Video review');return}const d=V().drafts.rosterRecordingV5||[];if(b.dataset.recordRosterExport){downloadText('pokemmo-reviewed-roster-observations.json',JSON.stringify(d,null,2),'application/json');return}if(confirm('Remove this reviewed observation?')){V().drafts.rosterRecordingV5=d.filter(x=>JSON.stringify(x)!==b.dataset.recordRosterRemove);save();rerender()}});
 
+function observedGroupRewardMarkup(b){
+ const amount=Number.isInteger(b.reward)&&b.reward>=0?money(b.reward)+' · Recorded/source-listed reward':'Reward amount not recorded';
+ const evidence=typeof b.rewardEvidence==='string'&&b.rewardEvidence.trim()?b.rewardEvidence.trim():'Reward evidence not recorded';
+ return '<p><b>'+esc(amount)+'</b><br><small>'+esc(evidence+' · Not assigned to an individual NPC or a guaranteed current payout.')+'</small></p>';
+}
 function observedGroupPrep(r,trainer=null){
  const groups=A.observedRosterGroups(r).filter(g=>!trainer||g.sourceIds.includes(trainer.id));if(!groups.length)return '';
  const s=v5Data('species')||[],m=v5Data('moves')||[],slots=V().drafts.coverageV5?.slots||[],show=v=>v===null?'Unknown':v+'×';
  return details('Preserved gameplay battle groups','<p>These are actual previously recorded teams, ordered by encounter in the recording, not assigned to individual NPCs. They do not change trainer completion, establish mandatory walking order, or guarantee the current game version.</p>'+groups.map(g=>'<h4>'+esc(g.floor+' · '+g.label)+'</h4><p>'+esc(g.groupCoverage+' · '+g.rows.length+' observed battles · '+g.observedSlots+' observed Pokémon slots')+'</p>'+g.rows.filter(b=>!trainer||b.candidates.includes(trainer.id)).map(b=>{
  const q=b.valid?V5TeamTools.trainerPreparation({team:b.team,teamVariants:[]},'',slots,s,m):null;
- return '<details><summary>'+esc('Observed battle '+b.order+' · '+b.team.map(p=>(p.species||'?')+' Lv '+(p.level??'?')).join(' / '))+'</summary><p>'+esc(b.clip+' · '+b.start+'–'+b.end+'s · '+b.candidates.length+' compatible source NPCs')+'</p>'+rosterCards(b.team)+(q?'<p>'+q.known+' resolved matchup slots · '+q.unknown+' unresolved · '+q.teamSize+' planned Pokémon</p>'+q.rows.map(x=>'<div class="vrow"><div><b>'+esc((x.name||'Unknown opponent')+' Lv '+(x.level??'?'))+'</b>'+x.members.map(y=>'<small>'+esc(y.name+' · best selected move '+show(y.bestHit)+' · opposing species-type multiplier '+show(y.incoming))+'</small>').join('')+'</div></div>').join(''):'<p>Incomplete recorded team; no matchup calculation.</p>')+'</details>';
+ return '<details><summary>'+esc('Observed battle '+b.order+' · '+b.team.map(p=>(p.species||'?')+' Lv '+(p.level??'?')).join(' / '))+'</summary><p>'+esc(b.clip+' · '+b.start+'–'+b.end+'s · '+b.candidates.length+' compatible source NPCs')+'</p>'+observedGroupRewardMarkup(b)+rosterCards(b.team)+(q?'<p>'+q.known+' resolved matchup slots · '+q.unknown+' unresolved · '+q.teamSize+' planned Pokémon</p>'+q.rows.map(x=>'<div class="vrow"><div><b>'+esc((x.name||'Unknown opponent')+' Lv '+(x.level??'?'))+'</b>'+x.members.map(y=>'<small>'+esc(y.name+' · best selected move '+show(y.bestHit)+' · opposing species-type multiplier '+show(y.incoming))+'</small>').join('')+'</div></div>').join(''):'<p>Incomplete recorded team; no matchup calculation.</p>')+'</details>';
  }).join('')).join('')+btn('go','Edit planned team','Workshop|Team coverage'),'v5-observed-group-'+r.id+(trainer?.id||''));
 }
 
