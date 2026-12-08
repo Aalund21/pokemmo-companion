@@ -1402,7 +1402,7 @@ const trainerMoveFallback=new Map([
  ["Fighting","Special",["Final Gambit","Vacuum Wave"]],
  ["Ghost","Status",["Confuse Ray","Grudge"]],
  ["Ghost","Physical",["Lick","Shadow Punch"]],
- ["Grass","Status",["Cotton Guard","Grass Whistle","Spore"]],
+ ["Grass","Status",["Aromatherapy","Cotton Guard","Grass Whistle","Ingrain","Spore"]],
  ["Grass","Special",["Grass Pledge","Leaf Storm"]],
  ["Grass","Physical",["Horn Leech"]],
  ["Flying","Status",["Defog","Tailwind"]],
