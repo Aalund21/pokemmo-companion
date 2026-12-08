@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -28,4 +28,10 @@ test('item filters retain independent completion and alternative-choice states',
  a.deepEqual(itemSearch(rows,'','remaining').map(x=>x.item.name),['Moon Stone']);
  a.deepEqual(itemSearch(rows,'fossil','review').map(x=>x.item.name),['Helix Fossil','Dome Fossil']);
  a.equal(itemSearch(rows,'','done').length,1);
+});
+
+test('compact encounter details preserve known ranges, hordes and uncertainty',()=>{
+ a.equal(encounterSummary({method:'grass',levelMin:5,levelMax:10,location:'Route 1',hordes:[3,5],season:'Summer',source:'Imported Pokédex',conditions:[{key:'weather',value:'rain'}]},['season']),'grass · Lv 5–10 · Route 1 · Hordes ×3 / ×5 · Summer · weather: rain · Imported Pokédex');
+ a.equal(encounterSummary({levelMin:7,conditions:[{key:'lure',value:false}]}),'Method unknown · Min Lv 7');
+ a.equal(encounterSummary({}),'Method unknown · Level unknown');
 });
