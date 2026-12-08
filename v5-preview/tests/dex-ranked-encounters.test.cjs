@@ -1213,3 +1213,19 @@ test('Pastoria City and unfinished Ruin Maniac Cave preserve distinct matched po
  a.equal(rowsFor(51,'Ruin Maniac Cave').length,0);a.equal(rowsFor(318,'Pastoria City').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:449,locations:imported}),imported);
 });
+
+test('Turnback Cave preserves matched level bands without assigning unverified room identities',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Turnback Cave');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.ok(r.condition_subarea.startsWith('Unverified room ('));a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,false);all.push([id,r]);}
+ a.equal(all.length,60);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.condition_subarea,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,60);
+ for(let i=0;i<4;i++)for(const [method,sub,count,total] of [['Inside','Unverified room (inside level band '+(51+i)+'–'+(53+i)+')',10,95],['Rock Smash','Unverified room (rock level band '+(55+i)+'–'+(57+i)+')',5,100]]){
+  const rows=all.filter(([,r])=>r.type===method&&r.condition_subarea===sub);a.equal(rows.length,count);
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,total,sub+' '+season+' '+time);
+  }
+ }
+ a.ok(rowsFor(442).some(r=>r.type==='Rock Smash'&&r.min_level===59&&r.max_level===60&&r.season==='Autumn'&&r.rarity_day==='12.5%'));
+ a.ok(rowsFor(356).some(r=>r.type==='Inside'&&r.min_level===54&&r.max_level===56&&r.season==='Autumn'&&r.rarity_day===null&&r.rarity_night==='20%'));
+ a.equal(rowsFor(477).length,0);a.equal(rowsFor(201).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:442,locations:imported}),imported);
+});
