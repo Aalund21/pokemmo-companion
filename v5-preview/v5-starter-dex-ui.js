@@ -202,7 +202,7 @@ function importedSpeciesProfile(p){
  const targets=profileTargets(index());
  const evolutions=Array.isArray(p.evolutions)?p.evolutions:[],rows=evolutions.map(e=>{
   const target=targets.get(e.id),name=target?.name||I.sp.get(e.id)?.name||e.name||'#'+e.id;
-  return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-starter-select="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
+  return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc(V5Reference.evolutionText(e,I))+'</small></div>'+(target?'<button type="button" data-dex-result-evolution-target="'+esc(target.id)+'">View Pokémon</button>':'')+'</div>';
  }).join('');
  const held=Array.isArray(p.held_items)?p.held_items:[];
  return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
@@ -233,12 +233,13 @@ function encounterRequirements(l){
   (review.length?'<small>'+esc(review.join(' · '))+'</small>':'');
 }
 function rankedEncounterRows(x,region){
- const ranked=D.rankEncounterAreas(x.locations,region),hints=x.hints.filter(l=>!region||l.region===region);
+ const ranked=D.rankEncounterAreas(D.displayEncounterRows(x),region),hints=x.hints.filter(l=>!region||l.region===region);
  const groups=ranked.map(g=>{
   const rate=g.best?'Best listed: '+g.best.percent+'%'+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
   const rows=g.rows.map(({row:l})=>{
+   const publicSources=D.publicEncounterSources(l);
    const specific=l.location_name_full&&l.location_name_full!==g.area?'<small><b>'+esc(l.location_name_full)+'</b></small>':'';
-   return '<div class="vrow" data-dex-encounter-row><div>'+specific+encounterRequirements(l)+'</div>'+encounterNav(l)+'</div>';
+   return '<div class="vrow" data-dex-encounter-row><div>'+specific+encounterRequirements(l)+(publicSources.length?'<small>Published PokeMMO reference: '+publicSources.map((u,i)=>L(u,'Source '+(i+1))).join(' · ')+'</small>':'')+'</div>'+encounterNav(l)+'</div>';
   }).join('');
   return '<section class="dex-ranked-area" data-dex-ranked-area><h4>'+esc((g.region||'Unknown region')+' · '+g.area)+'</h4><small>'+esc(rate)+'</small>'+rows+'</section>';
  }).join('');
@@ -410,22 +411,22 @@ document.addEventListener('click',e=>{
  save();rerender();
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dex-art-variant]');if(!b||!['normal','shiny','alpha','shiny-alpha'].includes(b.dataset.dexArtVariant))return;prefs().artVariant=b.dataset.dexArtVariant;save();rerender();syncPopup();const group=document.querySelector('[data-dex-appearance]');if(group)group.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})});
-function revealSpecies(id){
+function revealSpecies(id,opener=null){
  const I=index(),x=I.get(id),results=document.querySelector('[data-dex-live-results]')?.closest('.card');
  if(!x||!results||sub!=='Find Pokémon')return;
  const previous=document.getElementById('starter-dex-popup');
  if(previous?.open)previous.close();
  previous?.remove();
- openSpecies={owner:state.current,id};prefs().selected=id;
+ openSpecies={owner:state.current,id,opener:opener||openSpecies?.opener};prefs().selected=id;
  results.insertAdjacentHTML('afterend',popupMarkup(x,completionIndex(I).rows.get(id)));
  syncPopup();
 }
 function dismissSpecies(){
  if(!openSpecies)return;
- const {id}=openSpecies;openSpecies=null;prefs().selected=null;
+ const {id,opener}=openSpecies;openSpecies=null;prefs().selected=null;
  const dialog=document.getElementById('starter-dex-popup');
  dialog?.close();dialog?.remove();
- (document.querySelector('[data-starter-select="'+id+'"]')||document.querySelector('[data-starter-dex] [name="query"]'))?.focus({preventScroll:true});
+ (opener?.isConnected?opener:document.querySelector('[data-starter-select="'+id+'"] [data-starter-card-open]')||document.querySelector('[data-starter-dex] [name="query"]'))?.focus({preventScroll:true});
 }
 let backdropDown=false;
 document.addEventListener('pointerdown',e=>{backdropDown=isDexBackdrop(e)});
@@ -441,7 +442,7 @@ document.addEventListener('click',e=>{
 const resultArt=x=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),42,{captions:false}):'';
 const resultEncounterCache=new WeakMap();
 function resultEncounters(x){
- if(!resultEncounterCache.has(x))resultEncounterCache.set(x,D.resultEncounterAreas(x.locations));
+ if(!resultEncounterCache.has(x))resultEncounterCache.set(x,D.resultEncounterAreas(D.displayEncounterRows(x)));
  return resultEncounterCache.get(x);
 }
 let nationalEvolvedForms;
@@ -453,28 +454,34 @@ function resultEggOdds(x,groups,hasMulti){
  return V5ShinyOdds.eggOdds();
 }
 function resultLocation(kind,spot,egg=null){
- const label=egg?'Egg Shiny':spot&&!spot.rate?(kind==='single'?'Single area':'Multi area'):kind==='single'?'Best single':'Best multi';
+ const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
  const extra=spot?.rate?' · '+spot.rate.percent+'%':'';
  const title=egg?'Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
   [spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season,spot.rate?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
- return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span>';
+ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(name)+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
+}
+let compactEvolutionIndex=null,compactEvolutions;
+function resultEvolution(x,mark){
+ const I=index();
+ if(compactEvolutionIndex!==I){compactEvolutionIndex=I;compactEvolutions=D.resultEvolutionLookup(I,evolutionLookup(),V5DexNationalSummary.trainingReference);}
+ const row=compactEvolutions.get(x.id);
+ const forms=row.forms.map(e=>e.id&&e.id!==x.id?'<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+e.id+'" aria-haspopup="dialog">'+esc(e.name)+'</button>':esc(e.name)).join(' / ');
+ return '<span class="dex-result-pair" data-dex-result-evolution><b>'+row.label+'</b><span class="dex-result-value">'+(forms||(row.unresolved?'Names not loaded':'None listed'))+(row.fallback?mark:'')+'</span></span>';
 }
 function resultTraining(x,p,groups){
  const ref=V5DexNationalSummary.trainingReference(x.id);
  const yields=dexBaseStats.map(([,k])=>p?.yields?.['ev_'+k]);
  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
  const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[dexCompactStats[i]+' +'+n]:[]);
- const importedEvos=Array.isArray(p?.evolutions),evolutions=importedEvos?
-  D.evolutionNames(p.evolutions,evolutionLookup()):(ref?.next||[]).map(id=>names[id-1]).filter(Boolean);
  const mark='<sup data-dex-national-training aria-label="National reference">*</sup>';
  const ev=evList.length?evList.join(' · '):evImported?'None listed':ref?'None':'Not loaded';
- const forms=evolutions.length?evolutions.join(' / '):importedEvos?(p.evolutions.length?'Names not loaded':'None listed'):ref?'None listed':'Not loaded';
+
  const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
  const training=(kind,label,value,national,title)=>'<span class="dex-result-pair" data-dex-result-'+kind+' title="'+esc(title+' · '+value)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(value)+(national?mark:'')+'</span></span>';
  return '<span class="dex-result-training">'+training('ev','EV yield',ev,!evImported&&ref,evImported?'PokeMMO import':'National reference')+resultLocation('single',places.single)+
-  training('evolution','Evolves to',forms,!importedEvos&&ref,importedEvos?'PokeMMO import':'National reference; direct evolutions, Gen I–V only')+resultLocation('multi',places.multi,egg)+'</span>';
+  resultEvolution(x,mark)+resultLocation('multi',places.multi,egg)+'</span>';
 }
 function resultPreview(x){
  const p=x.imported,ref=V5DexNationalSummary.get(x.id),meta=window.v5DexTrackerMeta(x.id),art=resultArt(x),types=speciesTypeChips(meta.types);
@@ -497,7 +504,7 @@ const searchReferenceOptions=D.createSearchReferenceOptions();
 function eggGroupOptions(I){return searchReferenceOptions(I,window.v5DexTrackerMeta).eggGroups;}
 function resultList(I,u,completion){
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
- const rows=page.rows.map(y=>'<button type="button" class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'">'+resultPreview(y)+'</button>').join('');
+ const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');
  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
  (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+rows+
  '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. Artwork © The Pokémon Company · PokéAPI.</p></details>'+
@@ -529,7 +536,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('compositionend',e=>{if(e.target.form?.matches('[data-starter-dex]'))updateSearch(e.target.form)});
 document.addEventListener('change',e=>{if(e.target.form?.matches('[data-starter-dex]')){updateSearch(e.target.form);save()}});
 document.addEventListener('submit',e=>{if(e.target.matches('[data-starter-dex]')){e.preventDefault();updateSearch(e.target);save()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-starter-select],[data-starter-page],[data-starter-full],[data-starter-breed]');if(!b)return;const u=prefs();if(b.dataset.starterBreed!==undefined){const x=index().get(Number(b.dataset.starterBreed)),g=V5BreedingAbilityReference.goal(x?.imported,b.dataset.breedAbility);if(!g)return;V().drafts.breed={...(V().drafts.breed||{}),species:x.name,ability:g.name};V().drafts.starterAbilityGoalV5={species:x.name,ability:g.name,kind:g.kind};save();go('Workshop','Breeding');return}if(b.dataset.starterFull!==undefined){const id=Number(b.dataset.starterFull);if(![...index().values()].some(x=>x.imported?.id===id))return;Object.assign(V().ui.referenceV5??={}, {kind:'species',q:'',page:0,filter:'all',selected:id,spFilter:'all',spQuery:''});save();go('Adventure','Linked reference');return}if(b.dataset.starterSelect!==undefined){const id=Number(b.dataset.starterSelect);revealSpecies(id)}else{u.page=Math.max(0,Number(b.dataset.starterPage)||0);save();refreshResults();document.querySelector('[data-dex-live-results] .dex-result-card')?.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-starter-card-open],[data-dex-result-evolution-target],[data-starter-page],[data-starter-full],[data-starter-breed]');if(!b)return;const u=prefs();if(b.dataset.starterBreed!==undefined){const x=index().get(Number(b.dataset.starterBreed)),g=V5BreedingAbilityReference.goal(x?.imported,b.dataset.breedAbility);if(!g)return;V().drafts.breed={...(V().drafts.breed||{}),species:x.name,ability:g.name};V().drafts.starterAbilityGoalV5={species:x.name,ability:g.name,kind:g.kind};save();go('Workshop','Breeding');return}if(b.dataset.starterFull!==undefined){const id=Number(b.dataset.starterFull);if(![...index().values()].some(x=>x.imported?.id===id))return;Object.assign(V().ui.referenceV5??={}, {kind:'species',q:'',page:0,filter:'all',selected:id,spFilter:'all',spQuery:''});save();go('Adventure','Linked reference');return}if(b.dataset.starterCardOpen!==undefined||b.dataset.dexResultEvolutionTarget!==undefined){revealSpecies(Number(b.dataset.starterCardOpen??b.dataset.dexResultEvolutionTarget),b)}else{u.page=Math.max(0,Number(b.dataset.starterPage)||0);save();refreshResults();document.querySelector('[data-dex-live-results] [data-starter-card-open]')?.focus({preventScroll:true})}});
 moduleTabs.Adventure.push('Find Pokémon');renderers['Find Pokémon']=panel;
 const original=renderers['Official Dex'];renderers['Official Dex']=()=>card('New trainer?','<p>Search every national Pokémon without importing data or seeing it in game.</p>'+btn('go','Find Pokémon and locations','Adventure|Find Pokémon','primary'))+original();
 const breedingOriginal=renderers.Breeding;renderers.Breeding=()=>{const g=V().drafts.starterAbilityGoalV5,f=V().drafts.breed;if(!g||g.species!==f?.species||g.ability!==f?.ability)return breedingOriginal();return card('Selected Pokédex ability goal','<p>'+esc(g.species+' · '+g.ability)+'</p><p>'+esc(g.kind==='ordinary'?'Review active ability in daycare and ability-switch options.':'Hidden or unresolved ability slot: check unlock and inheritance separately. The advanced optimizer supports non-Alpha HA access with individually approved parents. Review the target and daycare preview; do not select Alpha just for HA.')+'</p><p>This is a reference goal, not a guaranteed breeding result.</p>')+breedingOriginal()};

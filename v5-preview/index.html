@@ -36,6 +36,13 @@ img,svg,canvas{max-inline-size:100%}
 .dex-result-card,.v5-lookup-results button.dex-result-card{display:grid;grid-template-columns:minmax(36px,52px) minmax(0,1fr) 12px;align-items:center;gap:8px;padding:8px 10px}.dex-result-art{display:flex;align-items:center;justify-content:center;min-width:0}.dex-result-art:empty{display:none}.dex-result-card:has(.dex-result-art:empty){grid-template-columns:minmax(0,1fr) 12px}.dex-result-art img{max-width:100%;height:auto}.dex-result-art [data-official-art] small{display:none}.dex-result-info{min-width:0;overflow-wrap:anywhere}.dex-result-info strong{display:block}.dex-result-info small{font-size:12px;line-height:1.35;margin-top:3px}.dex-result-types{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.dex-result-types .tag{text-transform:capitalize;font-size:11px;padding:2px 6px}
 .dex-result-card.dex-result-rich{grid-template-columns:minmax(48px,clamp(48px,16vw,84px)) minmax(0,1fr) 8px;gap:5px;padding:7px}
 .dex-result-rich .dex-result-side{display:grid;justify-items:center;align-content:center;text-align:center;gap:2px;min-width:0;font-size:.66rem;line-height:1.15}
+.dex-result-rich[data-starter-select]{position:relative;width:100%;min-width:0;margin:4px 0;text-align:left;color:var(--text);background:var(--input);border:1px solid var(--border);border-radius:10px}
+.dex-result-rich>[data-starter-card-open]{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;background:transparent;z-index:1}
+.dex-result-rich:has([data-starter-card-open]:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.dex-result-rich .dex-evolution-link{position:relative;z-index:2;color:var(--accent);background:none;border:0;border-radius:2px;min-height:0;padding:0;display:inline;font:inherit;text-decoration:underline;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.dex-result-training .dex-result-pair{display:block}.dex-result-training [data-dex-result-evolution],.dex-result-training :is([data-dex-result-single],[data-dex-result-multi]){white-space:normal;overflow-wrap:anywhere}
+.dex-result-training .dex-result-pair>b{margin-inline-end:3px}.dex-result-training :is([data-dex-result-evolution],[data-dex-result-single],[data-dex-result-multi]) .dex-result-value{overflow:visible;text-overflow:clip}.dex-result-rate{white-space:nowrap}
+.dex-result-training sup[data-dex-national-training]{vertical-align:baseline;position:relative;top:-.45em;line-height:0;font-size:.72em}
 .dex-result-ratios{display:grid;white-space:nowrap;justify-items:start;font-variant-numeric:tabular-nums}.dex-result-ratios .v5-gender-icon{margin-inline-end:1px}
 .dex-result-eggs{display:grid;justify-items:center;overflow-wrap:anywhere}.dex-result-eggs [data-dex-egg-art]{height:17px;width:17px;overflow:hidden;display:block;position:relative}
 .dex-result-eggs [data-dex-egg-art] img{position:absolute;width:23px;height:23px;max-width:none;left:50%;top:40%;transform:translate(-50%,-50%)}
@@ -45,7 +52,7 @@ img,svg,canvas{max-inline-size:100%}
 .dex-result-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;font-variant-numeric:tabular-nums}
 .dex-result-stats>span{background:var(--panel);text-align:center;border-radius:3px;min-width:0;padding:1px 0;font-size:.75rem;line-height:1.12}
 .dex-result-stats small{margin:0;line-height:1.05;font-size:clamp(.57rem,2.6vw,.7rem)}
-.dex-result-training{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1px 6px;align-items:baseline;color:var(--muted);font-size:.71rem;line-height:1.24}.dex-result-training b{color:var(--text)}
+.dex-result-training{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 6px;align-items:start;color:var(--muted);font-size:.71rem;line-height:1.24}.dex-result-training b{color:var(--text)}
 .dex-result-pair{display:flex;align-items:baseline;min-width:0;white-space:nowrap;gap:3px}.dex-result-value{min-width:0;overflow:hidden;text-overflow:ellipsis}.dex-result-rate{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}.dex-result-pair:is([data-dex-result-single],[data-dex-result-multi]) .dex-result-value{color:var(--accent)}
 .dex-result-tier{display:block;width:max-content;margin-top:1px;max-width:100%;white-space:nowrap;color:#ffe0a9;background:#342c24;border:1px solid #66543a;border-radius:5px;padding:0 3px;font-size:.59rem;line-height:1.15}
 @media(max-width:350px){.dex-result-rich .dex-result-types .tag{padding-inline:1px}}

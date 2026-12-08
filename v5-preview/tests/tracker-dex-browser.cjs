@@ -178,7 +178,7 @@ async function checkGenderAlignment(icons){
    await popup.getByRole('button',{name:'Close Pokémon details'}).focus();
    await page.keyboard.press('Escape');
    await popup.waitFor({state:'hidden'});
-   assert.equal(await result.evaluate(el=>document.activeElement===el),true);
+   assert.equal(await result.locator('[data-starter-card-open]').evaluate(el=>document.activeElement===el),true);
    await result.scrollIntoViewIfNeeded();
    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
    const chips=result.locator('[data-dex-type-label-mode]');
@@ -309,8 +309,8 @@ async function checkGenderAlignment(icons){
    assert.match(await breedingIdentity.innerText(),/Egg group[\s\S]*Field/);
    assert.equal(await page.locator('#starter-dex-detail .dex-title-heading .v5-gender-icon').count(),0);
    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
-   assert.match(await result.locator('[data-dex-result-single]').innerText(),/Best single.*Route 29.*32%/s);
-   assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Best multi.*Route 29.*25%/s);
+   assert.match(await result.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
+   assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
    assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
    assert.equal(await result.locator('[data-dex-result-egg-odds]').count(),0);
    assert.equal(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-national-training]').count(),0);

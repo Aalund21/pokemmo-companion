@@ -34,6 +34,48 @@ function evolutionNames(evolutions,byId){
   return [p?p.name:e?.name].filter(n=>typeof n==='string'&&n.trim());
  }))];
 }
+// Reviewed public PokeMMO samples. Do not feed these partial readings into routing,
+// challenge coverage, or official import state. Rates are per listed encounter pool.
+const sampleRoute1=['https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-1','https://mmobreeder.com/locations/kanto-route-1'];
+const sampleBerryForest=['https://pikammo.fr/Pokemmo/en/locations/berry-forest','https://mmobreeder.com/locations/kanto-berry-forest'];
+const summerHordes='https://forums.pokemmo.com/index.php?%2Ftopic%2F200701-the-ultimate-2026-all-hordes-kanto-summer-edition%2F=&comment=2244350&do=findComment';
+const sample=(area,season,min,max,rarity,horde,sources)=>Object.freeze({region_name:'Kanto',location_name:area,season,min_level:min,max_level:max,
+ type:horde===3?'Sweet Scent horde':horde===5?'Grass horde':'Grass',is_horde_3x:horde===3,is_horde_5x:horde===5,rarity_morning:rarity[0],rarity_day:rarity[1],rarity_night:rarity[2],referenceSources:Object.freeze(sources)});
+const samples=Object.freeze({
+ 16:Object.freeze([sample('Route 1','Summer',2,5,['40%','50%','10%'],0,sampleRoute1),sample('Route 1','Autumn',2,3,['100%','100%',null],3,sampleRoute1)]),
+ 17:Object.freeze([sample('Berry Forest','Autumn',43,45,['35%','40%',null],0,sampleBerryForest),sample('Berry Forest','Summer',41,43,['5%','5%',null],5,sampleBerryForest)]),
+ 19:Object.freeze([sample('Route 1','Winter',2,4,['50%','50%','55%'],0,sampleRoute1),sample('Route 1','Summer',2,3,['50%','50%','100%'],3,[...sampleRoute1,summerHordes])])
+});
+const publishedSamples=new Set(Object.values(samples).flat());
+function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
+function displayEncounterRows(x){
+ return x.locations?.length?x.locations:samples[x.id]||[];
+}
+// Use exact names to link imports; national numbers are not internal form IDs.
+function resultEvolutionLookup(index,importedById,reference){
+ const idsByName=new Map([...index.values()].map(x=>[norm(x.name),x.id]));
+ const parents=new Map(),byId=new Map();
+ for(const x of index.values()){
+  const imported=Array.isArray(x.imported?.evolutions),national=reference(x.id);
+  const outgoing=imported?evolutionNames(x.imported.evolutions,importedById).map(name=>({name,id:idsByName.get(norm(name))||null})):
+   (national?.next||[]).flatMap(id=>index.has(id)?[{name:index.get(id).name,id}]:[]);
+  byId.set(x.id,{imported,national,outgoing,unresolved:imported&&x.imported.evolutions.length>0&&!outgoing.length});
+  if(imported)for(const e of outgoing)if(e.id&&e.id!==x.id){
+   if(!parents.has(e.id))parents.set(e.id,[]);
+   parents.get(e.id).push({id:x.id,name:x.name});
+  }
+ }
+ for(const [id,row] of byId){
+  if(row.outgoing.length||row.unresolved){row.label='Evolves to';row.forms=row.outgoing;row.fallback=!row.imported&&!!row.national;continue;}
+  const verified=parents.get(id),prior=row.national?.previous,previous=index.get(prior);
+  const source=byId.get(prior);
+  const national=previous&&!source?.imported?[{id:prior,name:previous.name}]:[];
+  row.forms=verified||national;
+  row.label=row.forms.length?'Evolved from':'Evolution';
+  row.fallback=!!(!verified&&national.length);
+ }
+ return byId;
+}
 // Reference-only snapshot for detail panels. Preserve the existing first-ID
 // behavior for species names; never cache owned records or completion state.
 function createDetailReferenceLookup(build){
@@ -437,5 +479,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

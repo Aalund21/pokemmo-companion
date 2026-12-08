@@ -1,0 +1,42 @@
+const a=require('node:assert/strict'),{chromium}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const server=createServer();
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const url='http://127.0.0.1:'+server.address().port,b=await chromium.launch();
+ try{for(const width of [320,390,1280]){
+  const page=await b.newPage({viewport:{width,height:812},isMobile:width<500,hasTouch:width<500});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
+  await page.goto(url+'/');await page.waitForFunction(()=>v5ReadState.status==='ready');
+  await page.evaluate(()=>go('Adventure','Find Pokémon'));
+  const search=page.locator('[data-starter-dex] [name=query]');
+  const result=id=>page.locator('[data-starter-select="'+id+'"]'),row=(card,type)=>card.locator('[data-dex-result-'+type+']');
+  await search.fill('pidge');
+  const pidgey=result(16),pidgeot=result(18),next=row(pidgey,'evolution').getByRole('button',{name:'Pidgeotto',exact:true});
+  a.match(await row(pidgey,'single').innerText(),/Single.*Route 1.*50%/s);
+  a.match(await row(pidgey,'multi').innerText(),/Multi.*Route 1.*100%/s);
+  a.match(await row(pidgey,'multi').getAttribute('title'),/Autumn.*Sweet Scent.*3×/);
+  a.match(await row(result(17),'single').innerText(),/Single.*Berry Forest.*40%/s);
+  a.match(await row(result(17),'multi').innerText(),/Multi.*Berry Forest.*5%/s);
+  a.match(await row(pidgeot,'evolution').innerText(),/Evolved from.*Pidgeotto/s);
+  a.equal(await row(pidgeot,'evolution').getByRole('button',{name:'Pidgeotto',exact:true}).count(),1);
+  const popup=page.getByRole('dialog',{name:'Pidgeotto details'});
+  if(width<500)await next.tap();else await next.press('Enter');
+  await popup.waitFor();
+  await popup.getByText('Where to find it',{exact:true}).click();
+  a.match(await popup.locator('[data-dex-ranked-results]').innerText(),/Berry Forest/);
+  a.equal(await popup.getByRole('link',{name:/^Source 1/}).count(),2);
+  await popup.getByRole('button',{name:'Close Pokémon details'}).click();
+  a.equal(await search.inputValue(),'pidge');
+  a.equal(await next.evaluate(el=>document.activeElement===el),true,'closing returns to the evolution link');
+  await row(pidgeot,'evolution').getByRole('button',{name:'Pidgeotto',exact:true}).click();
+  await popup.waitFor();await popup.getByRole('button',{name:'Close Pokémon details'}).click();
+  await search.fill('eevee');const branches=row(result(133),'evolution').locator('button');
+  a.ok(await branches.count()>=5);
+  a.ok(await branches.evaluateAll(xs=>xs.every(el=>el.scrollWidth<=el.clientWidth+1&&el.closest('.dex-result-pair').scrollWidth<=el.closest('.dex-result-pair').clientWidth+1)));
+  await search.fill('rattata');
+  a.match(await row(result(19),'single').innerText(),/Rattata.*55%|Route 1.*55%/s);
+  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  a.deepEqual(errors,[]);await page.close();console.log('Compact evolution and sourced rates passed at '+width+'px');
+ }}finally{await b.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});

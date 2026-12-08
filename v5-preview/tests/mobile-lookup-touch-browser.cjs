@@ -22,7 +22,7 @@ async function run(browser,origin,width){
   await result.waitFor();assert.equal(await query.evaluate(el=>document.activeElement===el),true);
   assert.equal(await popup.count(),0,'a single match must not open detail while typing');
   assert.ok(await page.evaluate(()=>document.querySelector('form[data-starter-dex]').closest('.card').nextElementSibling.querySelector('[data-dex-live-results]')));
-  assert.match(await result.innerText(),/normal/i);assert.equal(await result.locator('[data-official-art="143"]').count(),1);
+  const snorlax=page.locator('[data-starter-select="143"]');assert.match(await snorlax.innerText(),/normal/i);assert.equal(await snorlax.locator('[data-official-art="143"]').count(),1);
   await result.tap();
   await popup.locator('[data-official-art="143"]').getByText('Artwork unavailable',{exact:true}).waitFor();
   assert.equal(await popup.getAttribute('aria-label'),'Snorlax details');
