@@ -3,6 +3,8 @@ const V5BreedingChart=(()=>{
  const ns='http://www.w3.org/2000/svg';
  const labels=['HP','Atk','Def','SpA','SpD','Spe'];
  const statColors=['#147d52','#aa3939','#a85b22','#7951a0','#947016','#23649c'];
+ // Brighter plot colors keep 31-IV dots distinct without reducing held-chip text contrast.
+ const pipColors=['#39ee98','#ff646f','#ff9a49','#cb94ff','#ffdf50','#59bbff'];
  function heldSignal(name,stat){
   if(typeof name!=='string'||!name.trim()||/^(?:none|no item|final result)$/i.test(name.trim()))return null;
   if(Number.isInteger(stat)&&stat>=0&&stat<labels.length)return {name,code:labels[stat],ink:statColors[stat]};
@@ -44,7 +46,7 @@ const V5BreedingChart=(()=>{
   const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog';
   d.setAttribute('aria-labelledby','breed-chart-heading');
   d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
-   '<p>Tap a step. Colored ticks mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
+   '<p>Tap a step. Bright dots mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
    '<div class="breed-chart-layout"><div class="breed-chart-board" role="group" aria-label="Breeding steps"></div>'+
    '<section class="breed-chart-detail" aria-label="Selected step"><div class="breed-chart-stepbar">'+
    '<h3></h3><div><button type="button" data-breed-chart-shift="-1" aria-label="Previous step">‹</button> '+
@@ -90,7 +92,7 @@ const V5BreedingChart=(()=>{
    const pips=document.createElement('span');pips.className='breed-chart-iv-pips';pips.setAttribute('aria-hidden','true');
    for(const [j,label] of labels.entries()){
     const pip=document.createElement('i');pip.dataset.breedChartIv=label;
-    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-ink',statColors[j]);}
+    if(perfect.has(j)){pip.dataset.perfect='';pip.style.setProperty('--breed-chart-pip',pipColors[j]);pip.style.setProperty('--breed-chart-pip-light',statColors[j]);}
     pips.append(pip);
    }
    const held=document.createElement('span');held.className='breed-chart-next-item';held.setAttribute('aria-hidden','true');
