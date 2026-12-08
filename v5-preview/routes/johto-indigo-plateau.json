@@ -2751,6 +2751,168 @@
           "source": "https://pokemmo.shoutwiki.com/wiki/Karen",
           "scaling": "Source lists level 100; lower-tier levels and current eligibility unverified.",
           "rotation": "Independent team selection per Elite Four opponent; team numbers do not carry across the run. Partial reference coverage."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Excadrill",
+              "level": 100,
+              "moves": [
+                "X-Scissor",
+                "Rock Slide",
+                "Earthquake",
+                "Swords Dance"
+              ],
+              "ability": "Sand Rush",
+              "heldItem": "Air Balloon"
+            },
+            {
+              "species": "Tyranitar",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Crunch",
+                "Earthquake",
+                "Pursuit"
+              ],
+              "ability": "Sand Stream",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Power Whip",
+                "Earthquake",
+                "Waterfall",
+                "Ice Fang"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Slowbro",
+              "level": 100,
+              "moves": [
+                "Scald",
+                "Flamethrower",
+                "Calm Mind",
+                "Slack Off"
+              ],
+              "ability": "Regenerator",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Victreebel",
+              "level": 100,
+              "moves": [
+                "Poison Jab",
+                "Leaf Blade",
+                "Swords Dance",
+                "Hidden Power"
+              ],
+              "ability": "Gluttony",
+              "heldItem": "Salac Berry"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Flamethrower",
+                "Hidden Power",
+                "Nasty Plot",
+                "Dark Pulse"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Karen&oldid=69304",
+          "scaling": "Source lists level 100; actual levels and current payout unverified.",
+          "rotation": "Community reference; team selection is independent per opponent. Current availability unverified."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Rhyperior",
+              "level": 100,
+              "moves": [
+                "Stone Edge",
+                "Earthquake",
+                "Avalanche",
+                "Megahorn"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Assault Gear"
+            },
+            {
+              "species": "Sableye",
+              "level": 100,
+              "moves": [
+                "Foul Play",
+                "Will-O-Wisp",
+                "Recover",
+                "Metal Burst"
+              ],
+              "ability": "Prankster",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Leafeon",
+              "level": 100,
+              "moves": [
+                "Leaf Blade",
+                "X-Scissor",
+                "Double Kick",
+                "Swords Dance"
+              ],
+              "ability": "Chlorophyll",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Gyarados",
+              "level": 100,
+              "moves": [
+                "Ice Fang",
+                "Power Whip",
+                "Waterfall",
+                "Dragon Dance"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Quagsire",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Scald",
+                "Earthquake",
+                "Recover"
+              ],
+              "ability": "Water Absorb",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Pursuit",
+                "Flamethrower",
+                "Hidden Power",
+                "Sucker Punch"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Karen&oldid=69304",
+          "scaling": "Source lists level 100; actual levels and current payout unverified.",
+          "rotation": "Community reference; team selection is independent per opponent. Current availability unverified."
         }
       ],
       "note": "Individual rematch payout is not the regional completion reward. Wiki lists two Full Restores for the first battle; rematch trainer items not established."
