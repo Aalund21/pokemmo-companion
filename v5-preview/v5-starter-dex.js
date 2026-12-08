@@ -47,6 +47,20 @@ function createDetailReferenceLookup(build){
   return current.I;
  };
 }
+// Derive reference-only filter options once per current national/import index.
+// A new import replaces the index and therefore invalidates the options.
+function createSearchReferenceOptions(){
+ let current=null;
+ return (index,meta)=>{
+  if(!current||current.index!==index){
+   const coverageCounts=Object.freeze(coverage(index));
+   const eggGroups=new Set();
+   for(const x of index.values())for(const group of meta(x.id).groups)eggGroups.add(group);
+   current={index,options:Object.freeze({coverage:coverageCounts,eggGroups:Object.freeze([...eggGroups].sort((a,b)=>a.localeCompare(b)))})};
+  }
+  return current.options;
+ };
+}
 function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
  const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q),id=numeric?Number(q.replace(/^#/,'')):null;
  const genFilter=generation==='all'?null:Number(generation),regionKey=region?norm(region):'',methodKey=method?norm(method):'';
@@ -380,5 +394,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

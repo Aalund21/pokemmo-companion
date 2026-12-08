@@ -85,3 +85,20 @@ test('detail reference lookup reuses only the current snapshot and keeps prior f
  assert.equal(builds,5);
  assert.throws(()=>get(species,[{id:7,name:'One'},{id:7,name:'Two'}],moves),/Invalid or duplicate reference ID/);
 });
+
+test('Find Pokémon reference filter options are reused, immutable, and refreshed on reference change',()=>{
+ const get=D.createSearchReferenceOptions();
+ const row=(id,locations=[],hints=[],imported=null)=>({id,locations,hints,imported});
+ const a=new Map([[1,row(1)],[2,row(2,[{location_name:'Route'}],[],{id:2})],[3,row(3)]]);
+ let calls=0;const meta=id=>{calls++;return {groups:id===1?['Field','Grass']:id===2?['Grass']:['Water 1','Field']}};
+ const before=get(a,meta);
+ assert.deepEqual(before.eggGroups,['Field','Grass','Water 1']);
+ assert.deepEqual(before.coverage,D.coverage(a));
+ for(let i=0;i<10;i++)assert.equal(get(a,meta),before);
+ assert.equal(calls,3);
+ assert.ok(Object.isFrozen(before)&&Object.isFrozen(before.eggGroups)&&Object.isFrozen(before.coverage));
+ const b=new Map([[1,row(1,[],[{area:'Other'}])]]);
+ const after=get(b,id=>({groups:['Mineral']}));
+ assert.deepEqual(after.eggGroups,['Mineral']);assert.deepEqual(after.coverage,D.coverage(b));
+ assert.notEqual(after,before);assert.deepEqual(before.eggGroups,['Field','Grass','Water 1']);
+});
