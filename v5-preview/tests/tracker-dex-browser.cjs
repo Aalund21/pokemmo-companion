@@ -3,6 +3,17 @@ const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
 const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'}],tiers:[]};
 const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
+async function checkGenderAlignment(icons){
+ const rows=await icons.evaluateAll(xs=>xs.map(icon=>{
+  const text=icon.nextSibling;
+  if(text?.nodeType!==Node.TEXT_NODE||!text.textContent.trim())return null;
+  const range=document.createRange();range.selectNode(text);
+  const label=range.getBoundingClientRect(),mark=icon.querySelector('svg').getBoundingClientRect();
+  return {label:text.textContent.trim(),offset:mark.top+mark.height/2-label.top-label.height/2,visible:mark.width>0&&mark.height>0};
+ }).filter(Boolean));
+ assert.ok(rows.length>0);
+ for(const row of rows)assert.ok(row.visible&&row.offset>=-3&&row.offset<=.5,'Gender icon must be centered or slightly above '+JSON.stringify(row));
+}
 (async()=>{
  let browser;
  try {
@@ -90,6 +101,8 @@ const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
    });
    assert.deepEqual(layout,{left:true,right:true,overflow:false});
    assert.deepEqual(await artRow.locator('.dex-ratio-value').allTextContents(),['♂87.5% male','♀12.5% female']);
+   await checkGenderAlignment(artRow.locator('.v5-gender-icon'));
+   await checkGenderAlignment(page.locator('.dex-result-ratios .v5-gender-icon'));
    assert.match(await artRow.locator('[data-dex-egg-groups]').innerText(),/Monster[\s\S]*Grass/);
    await artRow.locator('[data-dex-egg-art] img').waitFor();
    assert.equal(await cardTitle.locator('.v5-gender-icon').count(),0);
@@ -303,6 +316,10 @@ const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
    assert.equal(await pane.locator('[data-dex-ratios] .v5-gender-icon').textContent(),'♂');
    await page.evaluate(()=>v5OpenRequestedSpecies('Kangaskhan',true));
    assert.equal(await pane.locator('[data-dex-ratios] .v5-gender-icon').textContent(),'♀');
+   await page.evaluate(()=>go('Workshop','Breeding'));
+   await checkGenderAlignment(page.locator('[data-guided-breed-card] .v5-gender-icon'));
+   await page.getByRole('button',{name:'Entire flowchart',exact:true}).click();
+   await checkGenderAlignment(page.locator('.breed-chart-detail .v5-gender-icon'));
    assert.deepEqual(errors,[]);
    console.log('Tracker dex '+engine+' passed at '+width+' px');
    await context.close();
