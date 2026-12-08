@@ -1091,3 +1091,22 @@ test('Eterna City preserves eight matching year-round water encounters and disti
  a.equal(rowsFor(284).length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
+
+test('Trophy Garden preserves fixed numeric rates and does not normalize missing daily rotations',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Trophy Garden');
+ const counts={25:5,402:5,315:5,397:5,220:2,172:1},all=[];
+ for(let id=1;id<=649;id++){const rows=rowsFor(id);a.equal(rows.length,counts[id]||0);for(const r of rows){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Tall Grass horde');all.push([id,r]);}}
+ a.equal(all.length,23);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,23);
+ a.equal(all.filter(([,r])=>r.type==='Tall Grass').length,16);a.equal(all.filter(([,r])=>r.type==='Tall Grass horde').length,7);
+ for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+  const sum=all.filter(([,r])=>r.type==='Tall Grass'&&(r.season==='All year'||r.season.split(' / ').includes(season))).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,85,season+' '+time);
+ }
+ const has=(id,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(25,'Tall Grass','Winter',27,29,['40%','40%','50%']));
+ a.ok(has(402,'Tall Grass','Spring / Autumn',28,30,['10%',null,'45%']));
+ a.ok(has(402,'Tall Grass horde','Spring / Summer',25,26,['2%',null,'5%']));
+ a.ok(has(315,'Tall Grass horde','Spring',25,26,['3%','5%',null]));
+ a.ok(has(220,'Tall Grass horde','Winter',25,26,['3%','3%','3%']));
+ a.equal(rowsFor(428).length,0);a.equal(rowsFor(133).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:25,locations:imported}),imported);
+});
