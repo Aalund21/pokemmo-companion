@@ -7,3 +7,8 @@ Both [PikaMMO](https://pikammo.fr/Pokemmo/en/locations/lac-v-erit-e) and [MMOBre
 Route 223 is added after this scan, with both source tables matching after grouping equivalent seasons. Its ordinary Surf cells total 95%, not including the separate horde method. Lure-only Lapras remains unranked. This does not assert complete Sinnoh coverage.
 
 No game access or private exports used. No live beta deployment.
+
+## Trophy Garden (fixed versus rotating)
+
+- Both [PikaMMO](https://pikammo.fr/Pokemmo/en/locations/trophy-garden) and [MMOBreeder](https://mmobreeder.com/locations/sinnoh-trophy-garden) agree on 16 numeric ordinary-grass and seven numeric five-member-horde windows after grouping equivalent seasons. Every one of the 12 fixed ordinary season/time sums is 85%. The horde windows are separate; do not normalize or assign the remaining ordinary probability to species.
+- The [official Shiny Wars 2026 changelog](https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/) confirms semi-random daily spawns in Trophy Garden and Great Marsh, but does not specify Trophy Garden's exact rotating probabilities or roster. Fixed numeric records are included; rotation allocation and Lopunny's lure-only numeric rate remain unresolved. This is partial coverage, not a completed encounter pool.
