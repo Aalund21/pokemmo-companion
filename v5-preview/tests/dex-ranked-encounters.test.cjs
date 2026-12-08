@@ -1362,7 +1362,7 @@ test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=
 test('Consolidated ten-area Unova batch preserves numeric method, season and time pools',()=>{
  const manifest=[["Route 13",10,[["Rock Smash",1,100,0,false],["Super Rod",9,100,0,false]]],["Route 14",11,[["Rock Smash",1,100,0,false],["Super Rod",4,100,0,false],["Surf",2,95,0,false],["Surf horde",4,5,5,false]]],["Route 15",2,[["Rock Smash",2,100,0,false]]],["Route 16",38,[["Tall Grass",12,95,0,false],["Shaking Grass",12,95,0,false],["Tall Grass horde",7,5,3,false],["Shaking Grass horde",7,5,5,false]]],["Route 17",8,[["Surf",3,95,0,false],["Surf horde",3,5,5,false],["Super Rod",2,100,0,false]]],["Route 18",17,[["Rock Smash",2,100,0,false],["Surf",3,95,0,false],["Surf horde",1,5,5,false],["Super Rod",11,100,0,false]]],["Striaton City",11,[["Surf",4,95,0,false],["Surf horde",3,5,5,false],["Super Rod",4,100,0,false]]],["Driftveil City",11,[["Surf",1,95,0,false],["Surf horde",1,5,5,false],["Super Rod",9,100,0,false]]],["Cold Storage",30,[["Tall Grass",10,95,0,false],["Shaking Grass",10,95,0,false],["Tall Grass horde",4,5,5,false],["Shaking Grass horde",6,5,5,false]]],["Icirrus City",24,[["Tall Grass",11,95,0,true],["Tall Grass horde",6,5,5,true],["Surf",3,95,0,false],["Surf horde",2,5,5,false],["Super Rod",2,100,0,false]]]];
  const areas=new Map(manifest.map(([area])=>[area,[]]));
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)&&manifest.find(m=>m[0]===r.location_name)[2].some(m=>m[0]===r.type)){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
  let total=0;
  for(const [area,count,methods] of manifest){
   const all=areas.get(area);a.equal(all.length,count,area);total+=all.length;
@@ -1557,4 +1557,32 @@ test('Cave floor batches preserve distinct verified pools, not duplicate room ro
  a.ok(rows.some(([id,r])=>id===615&&r.location_name==='Twist Mountain'&&r.condition_subarea==='Cold Room'&&r.type==='Cave horde'&&r.rarity_day==='2%'));
  a.ok(rows.some(([id,r])=>id===562&&r.location_name==='Relic Castle'&&r.condition_subarea==='1F'&&r.season==='Winter'&&r.rarity_night==='80%'));
  a.ok(!rows.some(([,r])=>r.location_name==='Relic Castle'&&r.type==='Cave horde'));
+});
+
+test('Unova routes 13, 14, 15 and 18 now include every listed numeric grass and water method',()=>{
+ const manifest={'Route 13':{'Tall Grass':24,'Shaking Grass':24,'Tall Grass horde':8,'Shaking Grass horde':9,'Surf':13,'Surf horde':8},'Route 14':{'Tall Grass':22,'Shaking Grass':22,'Tall Grass horde':8,'Shaking Grass horde':9},'Route 15':{'Tall Grass':25,'Shaking Grass':25,'Tall Grass horde':6,'Shaking Grass horde':8},'Route 18':{'Tall Grass':20,'Shaking Grass':20,'Tall Grass horde':6,'Shaking Grass horde':6}};
+ const rows=[];
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name)&&Object.hasOwn(manifest[r.location_name],r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+ a.equal(rows.length,263);
+ a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,263);
+ for(const [area,methods] of Object.entries(manifest))for(const [method,count] of Object.entries(methods)){
+  const pool=rows.filter(([,r])=>r.location_name===area&&r.type===method);a.equal(pool.length,count,area+' '+method);
+  a.ok(pool.every(([,r])=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===method.endsWith('horde')));
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=pool.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
+   a.equal(sum,method.endsWith('horde')?5:95,area+' '+method+' '+season+' '+time);
+  }
+ }
+ a.ok(rows.some(([id,r])=>id===558&&r.location_name==='Route 18'&&r.type==='Shaking Grass horde'&&r.min_level===34&&r.max_level===34));
+ a.ok(rows.some(([id,r])=>id===426&&r.location_name==='Route 13'&&r.season==='Autumn'&&r.rarity_night==='27.5%'));
+ a.ok(rows.some(([id,r])=>id===620&&r.location_name==='Route 14'&&r.type==='Shaking Grass'));
+});
+test('Unova bridge phenomenon leads remain visible but cannot win numeric encounter rankings',()=>{
+ const rows=[278,580,279,581].flatMap(id=>D.displayEncounterRows({id,locations:[]})).filter(r=>['Driftveil Drawbridge','Marvelous Bridge'].includes(r.location_name));
+ a.equal(rows.length,5);
+ a.ok(rows.every(r=>r.rarity_morning===null&&r.rarity_day===null&&r.rarity_night===null&&r.condition_phenomenon&&/phenomenon/i.test(r.type)));
+ a.ok(rows.filter(r=>r.location_name==='Driftveil Drawbridge').every(r=>D.publicEncounterSources(r).length===2));
+ a.ok(rows.filter(r=>r.location_name==='Marvelous Bridge').every(r=>D.publicEncounterSources(r).length===1&&/Single-source/.test(r.condition_phenomenon)));
+ a.ok(D.rankEncounterAreas(rows).every(r=>r.best===null));
+ const picks=D.resultEncounterAreas(rows);a.equal(picks.single,null);a.equal(picks.multi,null);
 });
