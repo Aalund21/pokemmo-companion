@@ -93,3 +93,12 @@ test('encounter coverage counts only listed records and keeps unknowns separate'
  a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
  a.equal(encounterCoverage({imported:true,pokemon:[]}).species,0);
 });
+
+test('collectible search combines recorded location, kind, floor and checklist without assigning unknown floors',()=>{
+ const rows=[{item:{name:'HM - Defog',floor:'1F',location:'Item ball on first floor',kind:'item'},done:false,classification:'unknown'},{item:{name:'Rare Candy',floor:'2F',location:'Item ball',kind:'item'},done:true,classification:'optional'},{item:{name:'Potion',location:'Item ball',kind:'item'},done:false}];
+ a.deepEqual(itemSearch(rows,'defog first','remaining','unknown','1F').map(x=>x.item.name),['HM - Defog']);
+ a.deepEqual(itemSearch(rows,'item ball','all','all','2F').map(x=>x.item.name),['Rare Candy']);
+ a.equal(itemSearch(rows,'potion','all','all','1F').length,0);
+ a.equal(itemSearch(rows,'potion').length,1);
+ a.equal(itemSearch(rows,'defog','done','all','1F').length,0);
+});
