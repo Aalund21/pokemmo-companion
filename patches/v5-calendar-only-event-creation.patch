@@ -10,10 +10,16 @@ index f78dc64..1863a5c 100644
  function eventRow(e){return `<div class="vrow"><div><strong>${esc(e.name)}</strong><small>${esc(e.kind)} · ${esc(timeText(e.at))}${Number.isFinite(e.minutes)?' · '+esc(e.minutes)+' min':''}</small></div>${e.at>Date.now()?clockMarkup(e.at):pill('Due','ready')}</div>`}
  function taskRow(t){return `<div class="vrow"><label class="flex tasklabel"><input type="checkbox" data-vcheck="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.name)}<small>${esc(t.cat)}${t.at?' · '+esc(timeText(t.at)):''}${Number.isFinite(t.minutes)?' · '+esc(t.minutes)+' min':''}</small></span></label>${remove('tasks',t.id)}</div>`}
 diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
-index f0defa0..69740c2 100644
+index f0defa0..922c7fe 100644
 --- a/v5-preview/tests/dashboard-roamers-browser.cjs
 +++ b/v5-preview/tests/dashboard-roamers-browser.cjs
-@@ -66,8 +66,18 @@ const password='synthetic-dashboard-only',server=createServer({password});
+@@ -55,4 +55,5 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   await tasks.getByRole('button',{name:'Done',exact:true}).click();await item.waitFor();
+   await timers.locator(':scope > summary').click();
++  await page.waitForFunction(()=>V().ui['detail:overview-timers']===true);
+   const summary=await timers.locator(':scope > summary').textContent();
+   await page.evaluate(()=>{V().activity.legend={override:Date.now()+7200000};rerender()});
+@@ -66,8 +67,18 @@ const password='synthetic-dashboard-only',server=createServer({password});
    await timers.getByRole('searchbox',{name:'Find an activity'}).fill('');
  
 -  await timers.getByText('Add an activity',{exact:true}).click();
