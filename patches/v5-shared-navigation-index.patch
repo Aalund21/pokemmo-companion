@@ -1,0 +1,158 @@
+diff --git a/v5-preview/tests/dex-gift-fossil-acquisition.test.cjs b/v5-preview/tests/dex-gift-fossil-acquisition.test.cjs
+index b821cdc..cbf94ee 100644
+--- a/v5-preview/tests/dex-gift-fossil-acquisition.test.cjs
++++ b/v5-preview/tests/dex-gift-fossil-acquisition.test.cjs
+@@ -19,3 +19,3 @@ test('fossil UI navigation rejects unconfirmed stations and wrong selection',()=
+  const ui=read('v5-starter-dex-ui.js'),st=ui.indexOf('function otherAcquisitionPanel'),en=ui.indexOf('function evolutionPlanningPanel',st);let listener;const opened=[],x={id:138,name:'Omanyte'};
+- const view=new Function('V5RouteTools','V5Routes','V5Fossils','V5FossilRevivalEvidence','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(st,en)+';return otherAcquisitionPanel;')(R,rs,F,E,{makeTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:138}),()=>new Map([[138,x]]),{v5OpenAreaReference:a=>opened.push(a),v5OpenAreaCheckpoint:a=>opened.push(a)});
++ const view=new Function('V5RouteTools','V5Routes','V5Fossils','V5FossilRevivalEvidence','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(st,en)+';return otherAcquisitionPanel;')(R,rs,F,E,{sharedTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:138}),()=>new Map([[138,x]]),{v5OpenAreaReference:a=>opened.push(a),v5OpenAreaCheckpoint:a=>opened.push(a)});
+  const body=view(x);a.ok(body.includes('Helix Fossil'));a.ok(body.includes('Johto revival station remains unconfirmed'));a.ok(body.includes('Alternative choice'));
+diff --git a/v5-preview/tests/dex-npc-trade-navigation.test.cjs b/v5-preview/tests/dex-npc-trade-navigation.test.cjs
+index cbf88e1..f42ff06 100644
+--- a/v5-preview/tests/dex-npc-trade-navigation.test.cjs
++++ b/v5-preview/tests/dex-npc-trade-navigation.test.cjs
+@@ -22,3 +22,3 @@ test('trade detail validates selected species and exact reference before opening
+  const x={id:83,name:'Farfetch’d',imported:{id:9001}};
+- const panel=new Function('V5RouteTools','V5Routes','p','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(start,end)+';return tradeAcquisitionPanel;')(R,rs,()=>({dex:{9001:{seen:true}}}),{makeTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:83}),()=>new Map([[83,x]]),{v5OpenAreaReference:id=>opened.push(id)});
++ const panel=new Function('V5RouteTools','V5Routes','p','V5FlyTargets','V5PathGraph','details','esc','L','document','sub','prefs','index','window',ui.slice(start,end)+';return tradeAcquisitionPanel;')(R,rs,()=>({dex:{9001:{seen:true}}}),{sharedTargetIndex:()=>({resolve:(r,a)=>({id:r+'|'+a})})},{key:()=>{}},(t,b)=>t+b,String,(u,t)=>t,{addEventListener:(_,fn)=>listener=fn},'Find Pokémon',()=>({selected:83}),()=>new Map([[83,x]]),{v5OpenAreaReference:id=>opened.push(id)});
+  const html=panel(x);a.ok(html.includes('Seen marked'));a.ok(html.includes('Plan walking'));a.ok(html.includes('Spearow'));a.ok(html.includes('does not establish OT credit'));
+diff --git a/v5-preview/tests/fly-target-links.test.cjs b/v5-preview/tests/fly-target-links.test.cjs
+index 20b50eb..d1db0b1 100644
+--- a/v5-preview/tests/fly-target-links.test.cjs
++++ b/v5-preview/tests/fly-target-links.test.cjs
+@@ -33 +33,21 @@ function run({routes,G,T,uiSource,indexSource}){
+ test('shared navigation target links',()=>{const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');run({routes:new Function(read('v5-route-data.js')+'\nreturn V5Routes')(),G:require('../v5-path-graph.js'),T:require('../v5-fly-target-links.js'),uiSource:read('v5-fly-target-links-ui.js'),indexSource:read('index.html')})});
++
++test('shared bundled target catalogs build once per catalog and key without sharing caller state',()=>{
++ const assert=require('node:assert/strict'),T=require('../v5-fly-target-links.js');
++ const routes=[{region:'Johto',name:'Route 30',connections:[{name:'Route 31'}]},{region:'Kanto',name:'Route 30'}];
++ let calls=0;const key=(r,n)=>{calls++;return r+':'+n};
++ const catalog=T.sharedTargetIndex(routes,key),count=calls;
++ assert.equal(count,3);
++ for(let i=0;i<20;i++)assert.equal(T.sharedTargetIndex(routes,key),catalog);
++ assert.equal(calls,count,'reuse does not scan routes again');
++ assert.deepEqual(catalog.nodes,T.makeTargetIndex(routes,key).nodes);
++ assert.notEqual(catalog.resolve('Kanto','Route 30'),catalog.resolve('Johto','Route 30'));
++ assert.equal(catalog.resolve('Johto','Route 30 B1F'),null);
++ assert.throws(()=>{catalog.nodes.push({});},TypeError);
++ assert.throws(()=>{catalog.resolve('Johto','Route 30').area='wrong';},TypeError);
++ const found=catalog.grouped([{region:'Johto',area:'Route 31',note:'one'}]);found.matched[0].notes.push('private scratch');
++ assert.deepEqual(catalog.grouped([{region:'Johto',area:'Route 31',note:'one'}]).matched[0].notes,['one']);
++ assert.notEqual(T.sharedTargetIndex([...routes],key),catalog);
++ assert.notEqual(T.sharedTargetIndex(routes,(r,n)=>n+':'+r),catalog);
++ assert.notEqual(T.makeTargetIndex(routes,key),catalog);
++});
+diff --git a/v5-preview/v5-fly-target-links-ui.js b/v5-preview/v5-fly-target-links-ui.js
+index cb70d24..27658b9 100644
+--- a/v5-preview/v5-fly-target-links-ui.js
++++ b/v5-preview/v5-fly-target-links-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);
++const T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key);
+ const button=(n,label='Plan walking & Fly')=>n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">'+esc(label)+'</button>':'<small>Exact regional area not linked; no route guessed.</small>';
+diff --git a/v5-preview/v5-fly-target-links.js b/v5-preview/v5-fly-target-links.js
+index 6786c87..ffc75a1 100644
+--- a/v5-preview/v5-fly-target-links.js
++++ b/v5-preview/v5-fly-target-links.js
+@@ -38,3 +38,16 @@ function makeTargetIndex(routes,key){
+ }
+-const api={makeTargetIndex};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyTargets=api;
++// Only for the bundled, read-only route catalog. Custom/editable catalogs can rebuild explicitly.
++const sharedCatalogs=new WeakMap();
++function sharedTargetIndex(routes,key){
++ if(!Array.isArray(routes)||typeof key!=='function')throw Error('Invalid target catalog');
++ let keys=sharedCatalogs.get(routes);
++ if(!keys){keys=new WeakMap();sharedCatalogs.set(routes,keys);}
++ if(keys.has(key))return keys.get(key);
++ const index=makeTargetIndex(routes,key);
++ for(const node of index.nodes)Object.freeze(node);
++ Object.freeze(index.nodes);Object.freeze(index);
++ keys.set(key,index);
++ return index;
++}
++const api={makeTargetIndex,sharedTargetIndex};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5FlyTargets=api;
+ })(globalThis);
+diff --git a/v5-preview/v5-multi-stop-ui.js b/v5-preview/v5-multi-stop-ui.js
+index 13557f1..95e863c 100644
+--- a/v5-preview/v5-multi-stop-ui.js
++++ b/v5-preview/v5-multi-stop-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const tab='Multi-stop trips',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.multiStopV5??={region:'Kanto',origin:'',stops:[],planned:false};
++const tab='Multi-stop trips',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.multiStopV5??={region:'Kanto',origin:'',stops:[],planned:false};
+ let cache=null;
+diff --git a/v5-preview/v5-party-loop-ui.js b/v5-preview/v5-party-loop-ui.js
+index 08c4c45..08d8c6b 100644
+--- a/v5-preview/v5-party-loop-ui.js
++++ b/v5-preview/v5-party-loop-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const tab='Party PP farming',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.partyLoopV5??={region:'Kanto',pools:[],sites:[],items:[],healers:[],origin:'',mode:'none',planned:false};
++const tab='Party PP farming',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.partyLoopV5??={region:'Kanto',pools:[],sites:[],items:[],healers:[],origin:'',mode:'none',planned:false};
+ const modes=[['none','No recovery'],['centers','Centers only'],['field','Centers + confirmed field healers'],['items','Owned recovery items only']];
+diff --git a/v5-preview/v5-recovery-loop-ui.js b/v5-preview/v5-recovery-loop-ui.js
+index 73ca2c3..7c61604 100644
+--- a/v5-preview/v5-recovery-loop-ui.js
++++ b/v5-preview/v5-recovery-loop-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const tab='Recovery farming loops',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.recoveryLoopV5??={region:'Kanto',sites:[],healers:[],mode:'none',origin:'',planned:false};
++const tab='Recovery farming loops',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n])),draft=()=>V().drafts.recoveryLoopV5??={region:'Kanto',sites:[],healers:[],mode:'none',origin:'',planned:false};
+ const modes=[['none','No healing'],['centers','Pokémon Centers only'],['field','Centers and verified field healers'],['items','Owned consumables only']];
+diff --git a/v5-preview/v5-rock-revisit-ui.js b/v5-preview/v5-rock-revisit-ui.js
+index c8c3373..1400b7a 100644
+--- a/v5-preview/v5-rock-revisit-ui.js
++++ b/v5-preview/v5-rock-revisit-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const tab='Rock revisit timers',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
++const tab='Rock revisit timers',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
+ const draft=()=>V().drafts.rockRevisitV5??={records:[],region:'Kanto'};
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 019304c..16b8eaa 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -21,3 +21,3 @@ function dexTravelTargets(x,row,ev){
+  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return [];
+- return D.acquisitionTravelTargets(x,row,ev,index(),V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key));
++ return D.acquisitionTravelTargets(x,row,ev,index(),V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key));
+ }
+@@ -32,3 +32,3 @@ function dexTravelPanel(x,row,ev){
+  const saved=queue.filter(q=>q.speciesId===x.id);
+- return details('Acquisition travel and revisit planning ('+rows.length+')','<p>Saved starting area is a manual reference, not live position. Travel access never confirms encounter timing, NPC availability or exact tiles.</p>'+btn('go','Set starting area and Fly access','Adventure|Walking & Fly')+(context?.from?'<p>Saved origin: '+esc(context.region+' · '+(V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key).nodes.find(n=>n.id===context.from)?.area||'Unresolved'))+'</p>':'<p>No starting area saved.</p>')+(list||'<p>No exact acquisition areas in local references.</p>')+'<p>Page '+(page.index+1)+' / '+page.pages+'</p><button type="button" data-dex-travel-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button> <button type="button" data-dex-travel-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button>'+(selected?'<h3>'+esc(selected.region+' · '+selected.area)+'</h3>'+review+'<form data-dex-revisit="1">'+field('reason','Return condition or reason','','text','required maxlength="240"')+'<button type="submit">Save return-later reminder</button></form>':'')+'<h3>Saved return-later reminders</h3>'+saved.map(q=>{const t=rows.find(t=>t.key===q.target&&t.target);return '<div class="vrow"><div><b>'+esc(t?t.region+' · '+t.area:'Reference no longer resolved')+'</b><small>'+esc(q.reason)+'</small></div><button type="button" data-dex-revisit-remove="'+esc(JSON.stringify([x.id,q.target]))+'">Remove</button></div>';}).join('')+'<small>Advisory reminders only; do not change story gates, OT or challenge obligations.</small>','dex-travel-'+x.id);
++ return details('Acquisition travel and revisit planning ('+rows.length+')','<p>Saved starting area is a manual reference, not live position. Travel access never confirms encounter timing, NPC availability or exact tiles.</p>'+btn('go','Set starting area and Fly access','Adventure|Walking & Fly')+(context?.from?'<p>Saved origin: '+esc(context.region+' · '+(V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key).nodes.find(n=>n.id===context.from)?.area||'Unresolved'))+'</p>':'<p>No starting area saved.</p>')+(list||'<p>No exact acquisition areas in local references.</p>')+'<p>Page '+(page.index+1)+' / '+page.pages+'</p><button type="button" data-dex-travel-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button> <button type="button" data-dex-travel-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button>'+(selected?'<h3>'+esc(selected.region+' · '+selected.area)+'</h3>'+review+'<form data-dex-revisit="1">'+field('reason','Return condition or reason','','text','required maxlength="240"')+'<button type="submit">Save return-later reminder</button></form>':'')+'<h3>Saved return-later reminders</h3>'+saved.map(q=>{const t=rows.find(t=>t.key===q.target&&t.target);return '<div class="vrow"><div><b>'+esc(t?t.region+' · '+t.area:'Reference no longer resolved')+'</b><small>'+esc(q.reason)+'</small></div><button type="button" data-dex-revisit-remove="'+esc(JSON.stringify([x.id,q.target]))+'">Remove</button></div>';}).join('')+'<small>Advisory reminders only; do not change story gates, OT or challenge obligations.</small>','dex-travel-'+x.id);
+ }
+@@ -77,7 +77,5 @@ function abilityItemsPanel(x){
+ document.addEventListener('submit',e=>{const id=Number(e.target.dataset.abilityItems);if(!id||!index().has(id))return;e.preventDefault();const f=formData(e.target),u=prefs();(u.abilityItems??={})[id]={...f,donorConfirmed:f.donorConfirmed===true,breedReviewed:f.breedReviewed===true};save();rerender()});
+-let navigationTargets=null;
+ function encounterNav(l){
+  if(!globalThis.V5FlyNavigation||typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined')return '';
+- navigationTargets??=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);
+- const n=navigationTargets.resolve(l.region_name,l.location_name_full||l.location_name);
++ const n=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key).resolve(l.region_name,l.location_name_full||l.location_name);
+  return n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">Plan walking &amp; Fly (area only)</button>':'<small>Exact regional area/floor not linked; no navigation guessed.</small>';
+@@ -89,3 +87,3 @@ function tradeAcquisitionPanel(x){
+  const labels={'ot-recorded':'OT marked in your tracker','seen-recorded':'Seen marked; OT not marked','not-marked':'Neither seen nor OT marked','unresolved':'Tracker identity unresolved; import unique species details'};
+- const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key):null;
++ const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key):null;
+  return details('NPC trade acquisition references ('+rows.length+')','<p>'+esc(labels[state])+'</p><p>Separate from wild encounters. Receiving a Pokémon in an NPC trade does not establish OT credit or checklist completion; verify the actual Pokédex result in game.</p>'+rows.map(q=>{
+@@ -106,3 +104,3 @@ function otherAcquisitionPanel(x){
+  if(!gifts.length&&!fossil)return '';
+- const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key):null;
++ const targets=typeof V5FlyTargets!=='undefined'&&typeof V5PathGraph!=='undefined'?V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key):null;
+  const buttons=(q,kind,id)=>{const n=targets?.resolve(q.region,q.area);return '<button type="button" data-starter-other-acquisition="'+esc(JSON.stringify([x.id,kind,id,q.areaId]))+'">'+(q.itemKey?'Open collectible reference':'Open area')+'</button>'+(n?'<button type="button" data-fly-route-target="'+esc(n.id)+'">Plan walking &amp; Fly</button>':'');};
+@@ -334,3 +332,3 @@ function regionalItineraryData(I,completion,region){
+  if(typeof V5FlyTargets==='undefined'||typeof V5PathGraph==='undefined'||typeof V5Routes==='undefined')return null;
+- const u=prefs(),origin=globalThis.V5FlyNavigation?.reviewContext?.(),targets=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key);
++ const u=prefs(),origin=globalThis.V5FlyNavigation?.reviewContext?.(),targets=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key);
+  return D.regionalCompletionItinerary(I,completion,targets,{region,origin:origin?.region===region?origin.from:'',revisits:u.acquisitionRevisit||[],window:u.itinerary?.window||{}});
+diff --git a/v5-preview/v5-timed-trip-ui.js b/v5-preview/v5-timed-trip-ui.js
+index 93a1fb7..b99d2de 100644
+--- a/v5-preview/v5-timed-trip-ui.js
++++ b/v5-preview/v5-timed-trip-ui.js
+@@ -2,3 +2,3 @@
+ 'use strict';
+-const tab='Timed trips',T=V5FlyTargets.makeTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
++const tab='Timed trips',T=V5FlyTargets.sharedTargetIndex(V5Routes,V5PathGraph.key),by=new Map(T.nodes.map(n=>[n.id,n]));
+ const draft=()=>V().drafts.timedTripV5??={region:'Kanto',origin:'',activities:[],minutesPerTransition:'',flyMinutes:'',planned:false,nextId:1};
