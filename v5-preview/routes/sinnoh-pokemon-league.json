@@ -1836,7 +1836,7 @@
       ],
       "listedReward": 0,
       "rematchListed": true,
-      "teamStatus": "Initial species and levels retained; moves, abilities and held items match PikaMMO community reference. Two partial level-100 rematch rosters; missing fields and further configurations remain unknown. Gameplay verification pending.",
+      "teamStatus": "Initial roster retained. Eight wiki-listed rematch compositions plus one distinct partial PikaMMO observation; older overlapping label preserved. Some listed moves incomplete; current gameplay verification pending.",
       "rewardStatus": "Source-listed initial payout",
       "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
       "rematchStages": [
@@ -1896,61 +1896,652 @@
           "listedReward": null,
           "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
           "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
-          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+          "rotation": "Distinct partial PikaMMO observation, not matched to any of the eight wiki teams; historical reference only, availability unverified."
         },
         {
           "stage": "Partial reference — Team 2",
           "team": [
             {
-              "species": "Magmortar",
-              "level": 100
-            },
-            {
-              "species": "Cacturne",
-              "level": 100,
-              "moves": [
-                "Seed Bomb"
-              ],
-              "heldItem": "Life Orb"
-            },
-            {
-              "species": "Bronzong",
-              "level": 100,
-              "moves": [
-                "Gyro Ball"
-              ]
-            },
-            {
-              "species": "Rotom",
+              "species": "Heat Rotom",
               "level": 100,
               "moves": [
                 "Volt Switch",
-                "Hidden Power"
+                "Overheat",
+                "Trick"
               ],
+              "ability": "Levitate",
               "heldItem": "Choice Scarf"
             },
             {
               "species": "Infernape",
               "level": 100,
               "moves": [
-                "Close Combat"
+                "Thunder Punch",
+                "Close Combat",
+                "Fire Blast",
+                "Hidden Power"
               ],
               "ability": "Iron Fist",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Cacturne",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Sucker Punch",
+                "Seed Bomb",
+                "Swords Dance"
+              ],
+              "ability": "Water Absorb",
               "heldItem": "Life Orb"
             },
             {
               "species": "Drifblim",
               "level": 100,
               "moves": [
-                "Acrobatics"
+                "Acrobatics",
+                "Hidden Power",
+                "Destiny Bond",
+                "Will-O-Wisp"
               ],
+              "ability": "Unburden",
               "heldItem": "Flying Gem"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Rest",
+                "Stealth Rock",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Focus Blast",
+                "Flamethrower"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
             }
           ],
-          "listedReward": null,
-          "source": "https://www.pikammo.fr/Pokemmo/en/npcs/flint",
-          "scaling": "Source lists level 100; lower-tier levels and payout not established in this source.",
-          "rotation": "Partial community observations; source labels retained, no inferred team number or selection sequence."
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki Team 1; previous PikaMMO label was Team 2, retained as stable stage identifier. Species composition matches with Rotom form specified by wiki; move observations differ. Independent opponent selection; current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 2",
+          "team": [
+            {
+              "species": "Houndoom",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Sucker Punch",
+                "Thunder Fang"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Ninetales",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Solar Beam",
+                "Psyshock"
+              ],
+              "ability": "Drought",
+              "heldItem": "Heat Rock"
+            },
+            {
+              "species": "Ludicolo",
+              "level": 100,
+              "moves": [
+                "Leech Seed",
+                "Synthesis",
+                "Giga Drain",
+                "Scald"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Medicham",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Zen Headbutt",
+                "High Jump Kick"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Calm Mind",
+                "Rest",
+                "Flash Cannon",
+                "Psyshock"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Thunderbolt",
+                "Focus Blast",
+                "Flamethrower",
+                "Hidden Power"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 2; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 3",
+          "team": [
+            {
+              "species": "Rapidash",
+              "level": 100,
+              "moves": [
+                "Low Kick",
+                "Drill Run",
+                "Flare Blitz",
+                "Wild Charge"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Conkeldurr",
+              "level": 100,
+              "moves": [
+                "Drain Punch",
+                "Payback",
+                "Facade",
+                "Mach Punch"
+              ],
+              "ability": "Guts",
+              "heldItem": "Flame Orb"
+            },
+            {
+              "species": "Ludicolo",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Leech Seed",
+                "Giga Drain",
+                "Scald"
+              ],
+              "ability": "Swift Swim",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Fire Fang",
+                "Dragon Claw",
+                "Earthquake",
+                "Thunder Fang"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Stealth Rock",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Focus Blast",
+                "Counter"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 3; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 4",
+          "team": [
+            {
+              "species": "Bouffalant",
+              "level": 100,
+              "moves": [
+                "Megahorn",
+                "Wild Charge",
+                "Head Charge",
+                "Earthquake"
+              ],
+              "ability": "Reckless",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Camerupt",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Stone Edge",
+                "Hidden Power",
+                "Earthquake"
+              ],
+              "ability": "Solid Rock",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Aqua Tail",
+                "Roost",
+                "Fire Punch"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Expert Belt"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Toxic",
+                "Stealth Rock",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Drain Punch",
+                "Hidden Power",
+                "Energy Ball"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Choice Scarf"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 4; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 5",
+          "team": [
+            {
+              "species": "Charizard",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Hidden Power",
+                "Air Slash",
+                "Focus Blast"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Lopunny",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Ice Punch",
+                "Return",
+                "High Jump Kick"
+              ],
+              "ability": "Cute Charm",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Entei",
+              "level": 100,
+              "moves": [
+                "Bulldoze",
+                "Stone Edge",
+                "Sacred Fire",
+                "Extreme Speed"
+              ],
+              "ability": "Inner Focus",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Dragon Tail",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Rocky Helmet"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Sucker Punch",
+                "Endeavor",
+                "Energy Ball",
+                "Hidden Power"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Cross Chop",
+                "Thunderbolt",
+                "Hidden Power"
+              ],
+              "ability": "Vital Spirit",
+              "heldItem": "Expert Belt"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 5; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 6",
+          "team": [
+            {
+              "species": "Flareon",
+              "level": 100,
+              "moves": [
+                "Flare Blitz",
+                "Flame Charge",
+                "Facade",
+                "Superpower"
+              ],
+              "ability": "Guts",
+              "heldItem": "Toxic Orb"
+            },
+            {
+              "species": "Lucario",
+              "level": 100,
+              "moves": [
+                "Shadow Ball",
+                "Dragon Pulse",
+                "Vacuum Wave",
+                "Aura Sphere"
+              ],
+              "ability": "Steadfast",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Haxorus",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Close Combat",
+                "Dragon Dance",
+                "Shadow Claw"
+              ],
+              "ability": "Mold Breaker",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Draco Meteor",
+                "Dragon Claw",
+                "Fire Blast",
+                "Earthquake"
+              ],
+              "ability": "Moxie",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Rest",
+                "Toxic",
+                "Stealth Rock",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Chesto Berry"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Focus Blast",
+                "Hidden Power"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 6; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 7",
+          "team": [
+            {
+              "species": "Arcanine",
+              "level": 100,
+              "moves": [
+                "Close Combat",
+                "Flare Blitz",
+                "Wild Charge",
+                "Extreme Speed"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Dragonite",
+              "level": 100,
+              "moves": [
+                "Dragon Claw",
+                "Roost",
+                "Fire Punch",
+                "Dragon Dance"
+              ],
+              "ability": "Multiscale",
+              "heldItem": "Leftovers"
+            },
+            {
+              "species": "Blaziken",
+              "level": 100,
+              "moves": [
+                "Thunder Punch",
+                "Close Combat",
+                "Flare Blitz",
+                "U-Turn"
+              ],
+              "ability": "Blaze",
+              "heldItem": "Choice Scarf"
+            },
+            {
+              "species": "Bronzong",
+              "level": 100,
+              "moves": [
+                "Zen Headbutt",
+                "Rock Slide",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Levitate",
+              "heldItem": "Choice Band"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Leech Seed",
+                "Spikes",
+                "Giga Drain",
+                "Hidden Power"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Thunderbolt",
+                "Focus Blast",
+                "Flamethrower"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Life Orb"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 7; independent opponent selection, current validity unverified."
+        },
+        {
+          "stage": "Elite Four reference team 8",
+          "team": [
+            {
+              "species": "Typhlosion",
+              "level": 100,
+              "moves": [
+                "Hidden Power",
+                "Focus Blast",
+                "Flamethrower",
+                "Eruption"
+              ],
+              "ability": "Flash Fire",
+              "heldItem": "Choice Specs"
+            },
+            {
+              "species": "Medicham",
+              "level": 100,
+              "moves": [
+                "Fake Out",
+                "Zen Headbutt",
+                "Ice Punch",
+                "High Jump Kick"
+              ],
+              "ability": "Pure Power",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Salamence",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Roost",
+                "Dragon Pulse",
+                "Hydro Pump"
+              ],
+              "ability": "Intimidate",
+              "heldItem": "Life Orb"
+            },
+            {
+              "species": "Steelix",
+              "level": 100,
+              "moves": [
+                "Aqua Tail",
+                "Stone Edge",
+                "Earthquake",
+                "Gyro Ball"
+              ],
+              "ability": "Sturdy",
+              "heldItem": "Metal Coat"
+            },
+            {
+              "species": "Maractus",
+              "level": 100,
+              "moves": [
+                "Endeavor",
+                "Energy Ball",
+                "Hidden Power",
+                "Sucker Punch"
+              ],
+              "ability": "Storm Drain",
+              "heldItem": "Focus Sash"
+            },
+            {
+              "species": "Magmortar",
+              "level": 100,
+              "moves": [
+                "Fire Blast",
+                "Thunderbolt",
+                "Focus Blast",
+                "Counter"
+              ],
+              "ability": "Flame Body",
+              "heldItem": "Focus Sash"
+            }
+          ],
+          "listedReward": 0,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Flint&oldid=67102",
+          "scaling": "Wiki lists level 100; lower tiers and current payout unverified.",
+          "rotation": "Wiki reference team 8; independent opponent selection, current validity unverified."
         }
       ]
     },
