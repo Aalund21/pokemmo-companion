@@ -1,0 +1,90 @@
+diff --git a/v5-preview/tests/farming-mobile-browser.cjs b/v5-preview/tests/farming-mobile-browser.cjs
+index b1bec65..c81b0d1 100644
+--- a/v5-preview/tests/farming-mobile-browser.cjs
++++ b/v5-preview/tests/farming-mobile-browser.cjs
+@@ -55,9 +55,17 @@ async function workflow(page,origin){
+  assert.equal(await page.evaluate(()=>V().farmCareV5[0].harvestEvidence.lostPlots),1);
+  assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5[0].seeds[5]),2);
+- const profile=page.getByRole('combobox',{name:'Character profile'}),original=await profile.inputValue();
+- await page.getByRole('button',{name:'+ Trainer',exact:true}).click();await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});
+- assert.notEqual(await profile.inputValue(),original);assert.equal(await field('targetLocation').inputValue(),'');assert.equal(await field('sitesEnabled').isChecked(),false);
++ const profile=page.getByRole('combobox',{name:'Character profile'});
++ const settings=()=>page.locator('#nav').getByRole('button',{name:/Settings/}).click();
++ assert.equal(await profile.count(),0,'Profile picker is not shown in Farming');
++ await settings();
++ const original=await profile.inputValue();
++ await page.getByRole('button',{name:'+ Trainer',exact:true}).click();
++ assert.notEqual(await profile.inputValue(),original);
++ await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});
++ assert.equal(await field('targetLocation').inputValue(),'');assert.equal(await field('sitesEnabled').isChecked(),false);
+  assert.equal(await page.evaluate(()=>(V().farmCareV5||[]).length),0);assert.equal(await page.evaluate(()=>(V().farmSeedEvidenceV5||[]).length),0);
+- await profile.selectOption(original);await page.evaluate(()=>go('Workshop','Farming'));assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
++ await settings();await profile.selectOption(original);
++ assert.equal(await page.evaluate(()=>currentModule),'Settings');
++ await page.evaluate(()=>go('Workshop','Farming'));assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
+  assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),15);assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5.length),1);
+  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+diff --git a/v5-preview/tests/hunt-journal-browser.cjs b/v5-preview/tests/hunt-journal-browser.cjs
+index c939771..e1f271c 100644
+--- a/v5-preview/tests/hunt-journal-browser.cjs
++++ b/v5-preview/tests/hunt-journal-browser.cjs
+@@ -60,5 +60,7 @@ const server=createServer();
+    }
+    const content=()=>page.locator('#content').innerText();
+-   const profile=page.getByLabel('Character profile');
++   const profile=page.getByRole('combobox',{name:'Character profile'});
++   const settings=()=>page.locator('#nav').getByRole('button',{name:/Settings/}).click();
++   const switchProfile=async name=>{await settings();await profile.selectOption(name);};
+    await start('Synthetic Pikachu','horde5');
+    assert.match(await content(),/Active hunting time: 00:00:00 · Not measured/);
+@@ -107,4 +109,5 @@ const server=createServer();
+    assert.match(await content(),/Synthetic Pikachu/);
+    await button('Open Hunt Journal').click();
++   await settings();
+    page.once('dialog',dialog=>dialog.accept('Synthetic Trainer B'));
+    await button('+ Trainer').click();
+@@ -126,5 +129,5 @@ const server=createServer();
+    assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+    await button('Open Hunt Journal').click();
+-   await profile.selectOption('Trainer 1');
++   await switchProfile('Trainer 1');await open();
+    assert.match(await content(),/Synthetic Pikachu/);
+    assert.doesNotMatch(await content(),/Synthetic Eevee/);
+@@ -146,15 +149,15 @@ const server=createServer();
+    await button('Delete hunt').click();
+    assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+-   await profile.selectOption('Synthetic Trainer B');
++   await switchProfile('Synthetic Trainer B');await open();
+    assert.match(await content(),/Synthetic Eevee/);
+    assert.doesNotMatch(await content(),/Synthetic Pikachu/);
+    await button('View hunter profile').click();
+    assert.equal(await metric('Hunts recorded'),'1');
+-   await profile.selectOption('Trainer 1');
++   await switchProfile('Trainer 1');
+    await page.evaluate(()=>go('Adventure','Hunter profile'));
+    assert.equal(await metric('Hunts recorded'),'0');
+    assert.equal(await metric('Pokémon encountered (including eggs)'),'0');
+    assert.equal(await metric('Measured time at last refresh'),'Not measured');
+-   await profile.selectOption('Synthetic Trainer B');
++   await switchProfile('Synthetic Trainer B');
+    await page.evaluate(()=>go('Adventure','Hunter profile'));
+    assert.equal(await metric('Hatched'),'1');
+diff --git a/v5-preview/tests/playthrough-browser.cjs b/v5-preview/tests/playthrough-browser.cjs
+index e3ab3e4..509fe9d 100644
+--- a/v5-preview/tests/playthrough-browser.cjs
++++ b/v5-preview/tests/playthrough-browser.cjs
+@@ -85,10 +85,12 @@ async function workflow(page,origin){
+ 
+  const profile=page.getByRole('combobox',{name:'Character profile'});
++ const settings=()=>page.locator('#nav').getByRole('button',{name:/Settings/}).click();
++ await settings();
+  const original=await profile.inputValue();
+  await page.getByRole('button',{name:'+ Trainer',exact:true}).click();
++ assert.notEqual(await profile.inputValue(),original);
+  await open('Playthrough');
+  await form('new').waitFor();
+- assert.notEqual(await profile.inputValue(),original);
+- await profile.selectOption(original);
++ await settings();await profile.selectOption(original);
+  await open('Playthrough');
+  await visible('Exception: coverage · Synthetic waiver on Kanto Route 1');
