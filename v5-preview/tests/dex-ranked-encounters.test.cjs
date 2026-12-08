@@ -1290,3 +1290,24 @@ test('Unova Routes 7 and 8 preserve separate grass, water, horde and seasonal wi
  a.equal(rowsFor(531,'Route 7').length,0);a.equal(rowsFor(537,'Route 8').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:618,locations:imported}),imported);
 });
+
+test('Unova Route 12 distinguishes ordinary and shaking grass evolution families and hordes',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 12');
+ const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
+ a.equal(all.length,70);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,70);
+ for(const [method,count,pool,h] of [['Tall Grass',28,95,0],['Shaking Grass',28,95,0],['Tall Grass horde',7,5,5],['Shaking Grass horde',7,5,5]]){
+  const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
+  for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+   const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,method+' '+season+' '+time);
+  }
+ }
+ const has=(id,method,season,lo,hi,rates)=>rowsFor(id).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
+ a.ok(has(206,'Tall Grass','Winter',53,55,['40%','40%','45%']));
+ a.ok(has(10,'Tall Grass','Summer / Autumn',52,54,['10%','10%','15%']));
+ a.ok(has(11,'Shaking Grass','Summer / Autumn',54,56,['10%','10%','15%']));
+ a.ok(has(541,'Shaking Grass horde','Spring',52,53,['2.5%','2.5%','5%']));
+ a.ok(has(315,'Shaking Grass horde','Spring',52,53,['2.5%','2.5%',null]));
+ a.ok(rowsFor(10).every(r=>r.type.startsWith('Tall Grass')));a.ok(rowsFor(11).every(r=>r.type.startsWith('Shaking Grass')));
+ for(const id of [12,15,192,407,416,521,587,628,630])a.equal(rowsFor(id).length,0);
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:206,locations:imported}),imported);
+});
