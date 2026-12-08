@@ -100,7 +100,8 @@ else{
  updateClocks=function(){
   const now=Date.now(),target=String(V5WorldClock.nextGameDayAt(now));
   if(nextGameDayCountdown&&nextGameDayCountdown.dataset.countdown!==target)nextGameDayCountdown.dataset.countdown=target;
-  updateClocksBeforeWorldSeason();
+  const expired=updateClocksBeforeWorldSeason();
   V5WorldClock.paint(appClock,now);
+  return expired;
  };
 }

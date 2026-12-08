@@ -2,6 +2,12 @@
 
 Status: tested policy prototype on PR #31; no public endpoint, automated GitHub publication, server, or live game integration exists yet.
 
+## Manual GitHub handoff for beta reviewers
+
+The contextual report can be saved locally as before or opened in a separate “Prepare GitHub issue” dialog. Existing reports can also be prepared individually from Settings → Problem reports. The reviewer writes a new public-safe title and summary alongside an exact preview; the local notes are not copied. Only that reviewed text plus the app-generated build, page, target, stable feature, position and category are carried to GitHub. Edits invalidate the previous privacy confirmation. No report ID, player name, timestamp, screenshot, video, imported file, chat log, or local profile is sent by this handoff.
+
+Opening the [prefilled GitHub draft](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query) is an explicit navigation to the project’s issue form, not issue creation. The GitHub account must have access to file an issue; only the user's separate GitHub submission creates it. Long reports get a manual title/body copy route. No server credentials or intake service are used, and the local app does not claim anything was sent. This handoff is not a substitute for the authenticated private intake and moderation flow below.
+
 ## Workflow
 
 1. Player selects a feature or an entire page, reviews the contextual report, saves it locally, and chooses to submit when an approved private endpoint exists.

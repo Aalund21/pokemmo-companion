@@ -473,8 +473,34 @@ document.addEventListener('input',e=>{
 function captureNavigationFocus(){const el=document.activeElement;for(const id of ['nav','vsub']){const root=$(id);if(root&&el?.matches('button[data-vact="go"]')&&root.contains(el))return {id,value:el.dataset.value};}return null;}
 function restoreNavigationFocus(previous){for(const id of ['nav','vsub']){const root=$(id);if(!root)continue;const buttons=Array.from(root.querySelectorAll('button[data-vact="go"]'));for(const button of buttons){if(button.classList.contains('active'))button.setAttribute('aria-current',id==='nav'?'true':'page');else button.removeAttribute('aria-current');}if(previous?.id!==id)continue;const target=buttons.find(b=>!b.disabled&&!b.closest('details:not([open])')&&b.dataset.value===previous.value)||buttons.find(b=>!b.disabled&&b.classList.contains('active'));if(target&&document.activeElement!==target&&(document.activeElement===document.body||!document.activeElement))target.focus({preventScroll:true});}}
 render=function(){const previousNavigationFocus=captureNavigationFocus();if(lastContext!==state.current){restoreProfile();lastContext=state.current}if(['Guide','Regions','Pokédex'].includes(tab)){currentModule='Adventure';sub=tab}else if(tab==='Backup'){currentModule='Settings';sub='Backup'}else if(tab==='Goals'){currentModule='Adventure';sub='Collections'}else if(tab==='Home'||tab==='Dashboard'){currentModule='Dashboard';sub='Overview';tab='Dashboard'}$('v5SettingsHeader').hidden=currentModule!=='Settings';if(!['V4','Dashboard'].includes(tab)){originalRender()}else{profile.innerHTML=Object.keys(state.profiles).map(x=>`<option ${x===state.current?'selected':''}>${esc(x)}</option>`).join('');content.innerHTML=(renderers[sub]||dashboard)()}$('nav').innerHTML=Object.keys(moduleTabs).map((m,i)=>`<button data-vact="go" data-value="${m}" class="${currentModule===m?'active':''}"><span class="navsymbol">${['◴','▤','◇','◎','⚙'][i]}</span>${m}</button>`).join('');$('vsub').innerHTML=sectionNavigation(currentModule,sub);restoreNavigationFocus(previousNavigationFocus);remember();save();updateClocks()};
-function updateClocks(){if(typeof V5RecoverySessionReview!=='undefined')V5RecoverySessionReview.expireVisible(document,Date.now(),kind=>document.dispatchEvent(new CustomEvent('v5-recovery-review-expired',{detail:kind})));document.querySelectorAll('[data-countdown]').forEach(el=>{let n=Number(el.dataset.countdown)-Date.now();el.textContent=n>0?duration(n):'00:00:00'});if($('gameClock'))$('gameClock').textContent=gameClock()}
-let lastClockRefresh=0;setInterval(()=>{updateClocks();if(Date.now()-lastClockRefresh>15000&&['Routes','Overview'].includes(sub)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&document.querySelector('[data-countdown]')&&Array.from(document.querySelectorAll('[data-countdown]')).some(e=>Number(e.dataset.countdown)<Date.now())){lastClockRefresh=Date.now();rerender()}},1000);
+// Only repaint changed clock text and coalesce each mounted deadline into one refresh.
+function updateClocks(){
+ const now=Date.now();
+ if(typeof V5RecoverySessionReview!=='undefined')V5RecoverySessionReview.expireVisible(document,now,kind=>document.dispatchEvent(new CustomEvent('v5-recovery-review-expired',{detail:kind})));
+ let expired=null;
+ for(const el of document.querySelectorAll('[data-countdown]')){
+  const end=Number(el.dataset.countdown),remaining=end-now,text=remaining>0?duration(remaining):'00:00:00';
+  if(el.textContent!==text)el.textContent=text;
+  if(remaining<=0&&Number.isFinite(end)&&content.contains(el))(expired??=new Set()).add(end);
+ }
+ const clock=$('gameClock');
+ if(clock){const text=gameClock();if(clock.textContent!==text)clock.textContent=text}
+ return expired;
+}
+function canRefreshClocks(){return !document.activeElement?.matches('input,select,textarea,[contenteditable]:not([contenteditable="false"])')&&!document.querySelector('dialog[open]')}
+let lastClockRefresh=0,refreshedClockTargets=new Set();
+function tickClocks(){
+ if(document.hidden)return;
+ const expired=updateClocks();
+ if(!expired||!['Routes','Overview'].includes(sub)){refreshedClockTargets.clear();return}
+ for(const end of refreshedClockTargets)if(!expired.has(end))refreshedClockTargets.delete(end);
+ if([...expired].every(end=>refreshedClockTargets.has(end)))return;
+ const now=Date.now();
+ if(now-lastClockRefresh<=15000||!canRefreshClocks())return;
+ lastClockRefresh=now;refreshedClockTargets=expired;rerender();
+}
+setInterval(tickClocks,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClocks()});
 function rerender(){let y=window.scrollY;render();window.scrollTo(0,y)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dex-reference]");if(!b)return;const id=Number(b.dataset.dexReference);if(!Number.isInteger(id)||id<1||id>names.length)return;window.v5OpenRequestedSpecies?.(names[id-1],true)});
 function formData(f){let o=Object.fromEntries(new FormData(f));for(let x of f.querySelectorAll('input[type=checkbox]'))o[x.name]=x.checked;return o}

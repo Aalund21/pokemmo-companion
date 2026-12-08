@@ -44,5 +44,28 @@ function exportReport(row){
  if(!row||!label(row.id,120)||!label(row.build,40)||!Number.isSafeInteger(row.at)||row.at<=0||!categories.includes(row.category)||!description(row.description)||typeof row.component!=='string'||row.component&&!label(row.component,120))throw Error('Invalid report');
  return {format:'pokemmo-v5-context-feedback-v1',report:{id:row.id,build:row.build,at:row.at,target:context(row.target),component:row.component,category:row.category,description:row.description}};
 }
-return {categories,kinds,features,context,create,exportReport};
+const githubIssues='https://github.com/Aalund21/pokemmo-companion/issues/new';
+function githubDraft(row,{title,summary}={}){
+ const {report}=exportReport(row);
+ if(!label(title,100)||!description(summary)||summary.length>1200)throw Error('Enter a title and a short, non-private description for GitHub.');
+ // Quote user-written report text as plain Markdown, not commands, images, or mentions.
+ const quote=v=>v.replace(/[\\`*_{}\[\]()#+\-.!|~<>]/g,'\\$&').replace(/@/g,'&#64;');
+ const t=report.target,build=/^\d{1,8}(?:\.\d{1,8}){1,4}$/.test(report.build)?report.build:'Unspecified';
+ const body=[
+  '### Companion report', '',
+  '- Build: '+build,
+  '- Page: '+quote(t.module+' → '+t.page),
+  '- Target: '+t.kind,
+  ...(t.feature?['- Feature: '+t.feature]:[]),
+  ...(t.path.length?['- Position: '+t.path.join(' / ')]:[]),
+  '- Category: '+report.category,
+  '', '### What happened and what should happen instead?', '',
+  ...summary.trim().split(/\r?\n/).map(x=>'> '+quote(x))
+ ].join('\n');
+ const cleanTitle=title.trim().replace(/@/g,'＠');
+ const draft=githubIssues+'?'+new URLSearchParams({title:cleanTitle,body});
+ // Do not silently truncate longer (especially multilingual) reports.
+ return {title:cleanTitle,body,url:draft.length<=3800?draft:null};
+}
+return {categories,kinds,features,context,create,exportReport,githubIssues,githubDraft};
 });

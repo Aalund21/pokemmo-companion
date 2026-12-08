@@ -38,3 +38,24 @@ test('stable feature identifiers are fixed and cannot contain private values',()
  assert.throws(()=>A.context({...target,feature:'playthrough-clock'}));
  assert.ok(A.features.every(x=>Object.isFrozen(x)));
 });
+
+test('GitHub draft includes only the newly reviewed summary and approved structural context',()=>{
+ const row={id:'private-id',at:555,build:'0.316',component:'secret local label',category:'Layout or controls',
+  target:{module:'Workshop',page:'Breeding',kind:'control',path:[3,1,0,0,4,1]},
+  description:'private original description',files:['private-example.png'],player:'private player'};
+ const draft=A.githubDraft(row,{title:'List egg moves',summary:'The list is missing.\n![hidden](https://example.invalid/image) @dev'});
+ const url=new URL(draft.url);
+ assert.equal(url.origin,'https://github.com');
+ assert.equal(url.pathname,'/Aalund21/pokemmo-companion/issues/new');
+ assert.deepEqual([...url.searchParams.keys()],['title','body']);
+ assert.equal(url.searchParams.get('body'),draft.body);
+ assert.match(draft.body,/Build: 0\.316/);
+ assert.match(draft.body,/Workshop → Breeding/);
+ assert.match(draft.body,/3 \/ 1 \/ 0 \/ 0 \/ 4 \/ 1/);
+ for(const key of ['private-id','555','secret local label','private original description','private-example','private player','@dev','![hidden]'])assert.ok(!draft.body.includes(key),key);
+ assert.throws(()=>A.githubDraft(row,{title:' ',summary:'text'}),/Enter a title/);
+ assert.throws(()=>A.githubDraft(row,{title:'Report',summary:'a'.repeat(1201)}),/Enter a title/);
+ const large=A.githubDraft(row,{title:'Report',summary:'🧪'.repeat(550)});
+ assert.equal(large.url,null);
+ assert.ok(large.body.includes('🧪'.repeat(550)),'Unprefillable reports retain their full reviewed body');
+});

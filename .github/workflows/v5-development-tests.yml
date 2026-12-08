@@ -59,6 +59,13 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/calendar-timers-browser.cjs
 
+      - name: Verify reviewed contextual report GitHub handoff
+        if: hashFiles('v5-preview/tests/context-report-github-browser.cjs') != ''
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/context-report-github-browser.cjs
+
       - name: Run local browser smoke tests
         working-directory: v5-preview
         env:

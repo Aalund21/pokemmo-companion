@@ -76,14 +76,16 @@ if(typeof renderers!=='undefined'&&typeof renderers.Overview==='function'&&typeo
 if(typeof document!=='undefined'&&typeof updateClocks==='function'){
  const oldUpdate=updateClocks;
  updateClocks=function(){
-  oldUpdate.apply(this,arguments);
+  const expired=oldUpdate.apply(this,arguments);
   const now=Date.now();let crossed=false;
   for(const el of document.querySelectorAll('[data-roamer-rollover]')){
    const end=Number(el.dataset.roamerRollover);
    if(end<=now)crossed=true;
-   el.textContent=V5RoamingCalendar.remaining(end,now);
+   const text=V5RoamingCalendar.remaining(end,now);
+   if(el.textContent!==text)el.textContent=text;
   }
-  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))rerender();
+  if(crossed&&typeof sub!=='undefined'&&sub==='Overview'&&canRefreshClocks()){rerender();return null}
+  return expired;
  };
  const style=document.createElement('style');
  style.textContent='.dashboard-roamer{grid-template-columns:38px minmax(0,1fr) auto}.dashboard-roamer-timer{margin-inline-start:auto;flex:none;color:var(--accent);font-size:clamp(.63rem,2.45vw,.8rem);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}';
