@@ -1,0 +1,20 @@
+const test=require('node:test'),a=require('node:assert/strict'),{audit}=require('../tools/trainer-stage-audit.cjs');
+const mon=(species,level,more={})=>({species,level,...more});
+const t=(id,team,extra={})=>({id,name:id,team,listedReward:null,...extra});
+const r=(id,trainers)=>({id,region:'Unova',name:id,source:{revision:'https://example.test/rev'},trainers});
+test('initial and rematch stages stay separate and only initial receives mandatory classification',()=>{
+ const x=audit([r('area',[t('trainer',[mon(null,12)],{listedReward:0,rematchListed:true,rematchStages:[{stage:'Later',team:[mon('Pikachu',null,{heldItem:null,ability:'Static',moves:['Growl']})],listedReward:null}]})])],{objectives:[{classification:'mandatory',kind:'battle',areaId:'area',targets:[['trainers','trainer']]}]});
+ a.equal(x.total.trainers,1);a.equal(x.total.stages,2);a.equal(x.total.missingSpecies,1);a.equal(x.total.missingLevels,1);a.equal(x.total.missingHeldItem,1);a.equal(x.total.unknownRewards,1);a.equal(x.rows[0].listedReward,0);a.equal(x.rows[0].mandatory,true);a.equal(x.rows[1].mandatory,false);a.equal(x.rows[1].rewardStatus,'Not recorded');
+});
+test('post-story opponents do not acquire a fictitious initial battle and partner rewards are not attributed',()=>{
+ const x=audit([r('area',[t('post',[],{postStoryOnly:true,rematchListed:true,rematchStages:[{stage:'Later',team:[mon('Pikachu',12)],listedReward:3}]}),t('pair',[mon('Patrat',9)],{partnerTeam:[mon('Pikachu',9)],listedReward:10})])]);
+ a.equal(x.total.stages,2);a.equal(x.total.sections,3);a.equal(x.total.unknownRewards,0);const p=x.rows.find(r=>r.kind==='partner');a.equal(p.listedReward,null);a.equal(p.rewardScope,'not separately attributed');
+});
+test('conditional and starter variants retain their individual roster and source scope',()=>{
+ const x=audit([r('area',[t('conditional',[],{conditionalStoryRosters:[{id:'a',label:'Condition',opponent:'Opponent',source:'https://example.test/condition',listedReward:25,team:[mon('Pikachu',9)]}]}),t('variant',[mon(null,9)],{teamVariants:[{starter:'Fire',species:['Patrat']},{starter:'Water',team:[mon(null,10)]}]})])]);
+ a.equal(x.total.sections,3);a.equal(x.total.missingSpecies,1);a.equal(x.rows.find(r=>r.kind==='condition').source,'https://example.test/condition');a.equal(x.rows.find(r=>r.kind==='condition').listedReward,25);a.equal(x.rows.find(r=>r.starter==='Fire').slots[0].species,'Patrat');
+});
+test('duplicate identities, invalid stages, and rematch coverage are distinguishable',()=>{
+ const x=audit([r('area',[t('dup',[]),t('dup',[]),t('bad',[],{rematchStages:[{stage:'',team:[],listedReward:null}]}),t('listed',[],{rematchListed:true}),t('unknown',[],{})])]);
+ a.equal(x.issues.length,2);a.equal(x.total.stageErrors,1);a.equal(x.total.listedRematchWithoutStages,1);a.equal(x.total.unknownRematchStatus,1);a.equal(x.total.unresolvedSections,2);a.throws(()=>audit([r('a',[]),r('a',[])]),/Duplicate area/);
+});
