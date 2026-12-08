@@ -375,3 +375,16 @@ test('Mt. Silver Cave rates keep endgame access conditions, distinct floors and 
  }
  a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:246})).multi.record.conditions.find(c=>c.key==='condition_subarea').value,'North Room');
 });
+
+test('Petalburg Woods and Granite Cave matched encounter samples keep methods, floors and time restrictions',()=>{
+ for(const [id,area,count,single,multi] of [[285,'Petalburg Woods',3,15,null],[266,'Petalburg Woods',3,20,100],[268,'Petalburg Woods',3,20,100],[276,'Petalburg Woods',1,5,null],[296,'Granite Cave',4,45,5],[63,'Granite Cave',2,15,2.5],[303,'Granite Cave',2,10,2.5]]){
+  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,count);a.equal(choice.single.region,'Hoenn');a.equal(choice.single.area,area);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);
+  a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null)a.deepEqual(choice.multi.hordes,[3]);
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const silcoon=D.resultEncounterAreas(D.displayEncounterRows({id:266}));a.equal(silcoon.multi.rate.method,'Sweet Scent horde');a.equal(silcoon.multi.rate.time,'day');
+ const cascoon=D.resultEncounterAreas(D.displayEncounterRows({id:268}));a.equal(cascoon.multi.rate.time,'night');
+ a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:296})).multi.rate.method,'Cave horde');
+ a.ok(D.displayEncounterRows({id:303}).every(r=>r.condition_subarea==='B1F'));
+});
