@@ -100,7 +100,8 @@
       "listedReward": 3584,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-229:ace-trainer-dana",
@@ -118,7 +119,8 @@
       "listedReward": 3584,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "note": "Community post-story rerun guide reports 5,472 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-229:ace-trainer-sandra",
