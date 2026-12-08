@@ -340,7 +340,8 @@
       "listedReward": 5100,
       "rematchListed": true,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-13:socialite-marian",
@@ -358,7 +359,8 @@
       "listedReward": 5100,
       "rematchListed": true,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Community post-story rerun guide reports 8,100 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:unova:route-13:black-belt-benjamin",
