@@ -160,3 +160,15 @@ test('Chargestone Cave samples retain distinct floors and five-member horde rate
  const tynamo=D.resultEncounterAreas(D.displayEncounterRows({id:602}));a.equal(tynamo.single.record.conditions.find(x=>x.key==='condition_subarea').value,'B2F');a.equal(tynamo.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B2F');
  const klink=D.resultEncounterAreas(D.displayEncounterRows({id:599}));a.equal(klink.multi.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
 });
+
+test('Mistralton Cave card samples keep floor-specific ordinary and five-member horde rates',()=>{
+ for(const [id,single,multi,sub] of [[304,20,5,'2F'],[527,40,3,'1F'],[610,30,null,null]]){
+  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
+  a.equal(rows.length,3);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Mistralton Cave');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+  a.ok(rows.every(r=>['1F','2F'].includes(r.condition_subarea)&&r.location_name_full==='Mistralton Cave · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
+  if(multi!==null){a.deepEqual(choice.multi.hordes,[5]);a.equal(choice.multi.record.conditions.find(x=>x.key==='condition_subarea').value,sub);}
+  const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
+ }
+ const woobat=D.resultEncounterAreas(D.displayEncounterRows({id:527}));a.equal(woobat.single.rate.time,'night');
+ const aron=D.resultEncounterAreas(D.displayEncounterRows({id:304}));a.equal(aron.multi.rate.season,'Autumn');
+});
