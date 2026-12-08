@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -12,4 +12,12 @@ test('normalizes accents, supports case-insensitive partial area search, and res
  a.equal(areaSearch(i,'POKEMON tow','Kanto')[0].area.name,'Pokémon Tower');
  a.equal(areaSearch(i,'tower','Unova').length,0);
  a.equal(areaSearch(i,'','Sinnoh').length,0);
+});
+
+test('trainer name tokens and floor filters combine without inventing locations',()=>{
+ const rows=[{id:'a',name:'Gym Leader Brock',floor:'1F'},{id:'b',name:'Lass Janice',floor:'B1F'},{id:'c',name:'Lass Sally'}];
+ a.deepEqual(trainerSearch(rows,'brock gym').map(t=>t.id),['a']);
+ a.deepEqual(trainerSearch(rows,'LASS','B1F').map(t=>t.id),['b']);
+ a.deepEqual(trainerSearch(rows,'lass').map(t=>t.id),['b','c']);
+ a.deepEqual(trainerSearch(rows,'brock','B1F'),[]);
 });
