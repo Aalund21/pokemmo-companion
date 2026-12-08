@@ -22,8 +22,31 @@ async function assertFits(chart){
   await page.goto(origin);
   await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(()=>go('Workshop','Breeding'));
+  const setup=page.locator('form[data-vform="breed"]'),setupToggle=page.getByText('Edit target & costs',{exact:true});
+  await setupToggle.click();
+  const targetInput=setup.getByRole('textbox',{name:'Pokémon family / target'});
+  const suggestions=setup.locator('.v5-lookup-results');
+  a.equal(await targetInput.getAttribute('list'),null);
+  await targetInput.fill('Brelo');
+  const match=suggestions.getByRole('button',{name:'Breloom',exact:true});
+  await match.waitFor();
+  a.equal(await targetInput.inputValue(),'Brelo','Typing never commits a suggestion');
+  if(width<500)await match.tap();else await match.click();
+  a.equal(await targetInput.inputValue(),'Breloom');
+  a.equal(await suggestions.isVisible(),false);
+  a.equal(await page.evaluate(()=>V().breeds.length),0,'Selecting a suggestion does not save a plan');
+  const nature=setup.getByRole('combobox',{name:'Desired nature'});
+  a.equal(await setup.getByRole('searchbox',{name:'Search Desired nature'}).count(),0);
+  a.equal(await nature.locator('option[value="Adamant"]').textContent(),'Adamant (+10% Attack, −10% Sp. Atk)');
+  a.match(await nature.locator('option[value="Hardy"]').textContent(),/Neutral|No stat change/i);
+  await nature.selectOption('Adamant');
+  await setup.getByRole('button',{name:'Generate pairing plan',exact:true}).click();
+  a.equal(await page.evaluate(()=>V().drafts.breed.species),'Breloom');
+  a.equal(await page.evaluate(()=>V().drafts.breed.nature),'Adamant');
+  // Restore the original default fixture before exercising the rest of the chart suite.
+  await page.evaluate(()=>{V().drafts.breed.species='Garchomp';V().drafts.breed.nature='Jolly';V().ui['detail:compact-breed-setup']=false;rerender()});
   const flow=page.locator('[data-guided-breed-flow]');
-  const picker=flow.getByRole('combobox',{name:'Jump to breeding step'});
+  const picker=flow.getByRole('button',{name:'Jump to breeding step'});
   await flow.getByText('Step 1 / 31',{exact:true}).waitFor();
   a.equal(await page.getByRole('button',{name:'View',exact:true}).count(),0);
   a.equal(await flow.locator('[data-v5-option-search]').count(),0,'The step picker needs no second search box');
@@ -36,26 +59,36 @@ async function assertFits(chart){
    root.querySelector('[data-breed-parent="B"] [data-breed-stat="0"]').style.getPropertyValue('--breed-ink'),
    root.querySelector('[data-breed-parent="B"] .breed-flow-held').style.getPropertyValue('--breed-ink')]);
   a.deepEqual(colors,['#465365','#087c91','#147d52','#147d52'],'Everstone is cyan; HP Power Weight matches the HP cell');
-  const last=await picker.locator('option').count(),node=await picker.elementHandle();
+  const node=await picker.elementHandle();
+  if(width<500)await picker.tap();else await picker.click();
+  const chooser=page.getByRole('dialog',{name:'Jump to breeding step'});
+  const picks=chooser.locator('[data-breed-pick-step]'),last=await picks.count();
   a.equal(last,31);
-  await picker.selectOption(String(last-1));
+  a.equal(await picks.first().getAttribute('aria-current'),'step');
+  a.equal(await chooser.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth),true);
+  const visualTokens=el=>[...el.querySelectorAll('.breed-chart-number,.breed-chart-iv-pips i[data-perfect],.breed-chart-next-item')].map(n=>
+   [n.textContent,n.dataset.breedChartIv||'',n.dataset.breedChartHeld||'',getComputedStyle(n).backgroundColor]);
+  const choiceTiles=await Promise.all(await picks.all().then(items=>items.map(item=>item.evaluate(visualTokens))));
+  if(width<500)await picks.last().tap();else{await picks.first().press('End');await page.keyboard.press('Enter');}
+  await chooser.waitFor({state:'hidden'});
+  a.equal(await picker.evaluate(x=>document.activeElement===x),true);
   await flow.getByText('Step 31 / 31',{exact:true}).waitFor();
   a.equal(await node.evaluate(el=>el.isConnected),true);
   a.equal(await page.evaluate(()=>sub),'Breeding');
   a.match(await flow.innerText(),/Keep the final offspring/);
   a.equal(await flow.getByRole('button',{name:'Next',exact:true}).isDisabled(),true);
   await flow.getByRole('button',{name:/Use offspring from Step/}).first().click();
-  a.notEqual(await picker.inputValue(),String(last-1));
+  a.notEqual(await flow.getAttribute('data-guided-breed-flow'),String(last-1));
   a.equal(await page.evaluate(()=>sub),'Breeding');
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  const underlying=await picker.inputValue(),trigger=flow.getByRole('button',{name:'Entire flowchart'});
+  const underlying=await flow.getAttribute('data-guided-breed-flow'),trigger=flow.getByRole('button',{name:'Entire flowchart'});
   await trigger.click();
   const chart=page.getByRole('dialog',{name:'Entire breeding flowchart'}),magnified=chart.getByRole('region',{name:'Selected step'});
   const lastNode=chart.getByRole('button',{name:'Step 31, final pairing',exact:true});
   await chart.waitFor();
   a.equal(await chart.locator('.breed-chart-board button').count(),31);
-  const visualSteps=await chart.locator('.breed-chart-board button .breed-chart-number').allTextContents();
-  a.deepEqual(await picker.locator('option').allTextContents(),visualSteps.map(step=>'Step '+step+' · Flowchart step '+step));
+  const chartTiles=await Promise.all(await chart.locator('.breed-chart-board button').all().then(items=>items.map(item=>item.evaluate(visualTokens))));
+  a.deepEqual(choiceTiles,chartTiles,'The picker uses the same numbered chart tiles, IV colors and held-item chips');
   a.equal(await chart.locator('.breed-chart-board path').count(),30);
   a.equal(await chart.getByRole('combobox').count(),0);
   a.equal(await chart.locator('[data-breed-image-slot]').count(),3);
@@ -118,7 +151,7 @@ async function assertFits(chart){
   else await page.mouse.click(x,y);
   await chart.waitFor({state:'hidden'});
   a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
-  a.equal(await picker.inputValue(),underlying);
+  a.equal(await flow.getAttribute('data-guided-breed-flow'),underlying);
   a.equal(await page.evaluate(()=>sub),'Breeding');
   if(width===1280){
    await trigger.click();await chart.waitFor();await page.keyboard.press('Escape');await chart.waitFor({state:'hidden'});
