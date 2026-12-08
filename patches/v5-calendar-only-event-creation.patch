@@ -1,0 +1,38 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index f78dc64..1863a5c 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -254,5 +254,5 @@ function activityGroups(selected){
+  return groups.map(([key,title,match])=>{const rows=pool.filter(a=>!used.has(a.id)&&match(a));rows.forEach(a=>used.add(a.id));if(!rows.length)return '';let body=key==='raids'?raidActivityRows():rows.map(actCard).join('');if(key==='raids')body+=details('Existing manual timer records',rows.map(actCard).join(''),'activity-legacy-'+key);if(key==='elite')body+='<p><small>Regional League rematches require separate verified completion and reset rules; the generic timer is not proof of eligibility.</small></p>'+btn('go','Regional progression','Adventure|Regions');return '<section class="card" data-activity-group="'+key+'"><h3>'+title+'</h3>'+body+'</section>'}).join('');
+ }
+-function timers(){let u=V().ui,filter=u.timerFilter||'All',q=(u.timerSearch||'').toLowerCase(),all=activities().filter(a=>a.id!=='legend'),now=Date.now(),active=a=>status(a,V().activity[a.id]||{},now).next>now,selected=all.filter(a=>(filter==='All'?!a.region||active(a):filter==='Gyms'?a.id.startsWith('gym:'):filter==='Due'? !a.region&&status(a,V().activity[a.id]||{}).cl==='ready':filter==='Running'?active(a):a.frequency===filter)&&a.name.toLowerCase().includes(q));return details('Timers · '+all.filter(active).length+' running','<p class="muted tiny">Log wins yourself. Reset times are local estimates.</p>'+details('Rematch eligibility',`<div class="spread"><div><div class="stat">${V().wins}</div><small>Eligible wins logged</small></div>${btn('win','+ Eligible trainer win','','primary')}</div><p class="muted tiny">Only count distinct eligible other trainers after a rematch; the app cannot verify which NPCs you defeated. Gym and route markers are not a substitute for per-NPC logs.</p>${L(V4_LINKS.rematch,'Official rematch rules')}`,'overview-eligibility')+`<div class="vfilter"><input type="search" aria-label="Find an activity" id="timerSearch" value="${esc(u.timerSearch||'')}" placeholder="Find an activity"><div class="chips">${['All','Gyms','Due','Running','Daily','Weekly','Monthly','Spawn','Event','On demand'].map(x=>btn('timerFilter',x,x,filter===x?'active':'')).join('')}</div></div>${(filter==='All'||filter==='Spawn')&&worldActivityRows(q)?details('Your recorded sightings',worldActivityRows(q),'overview-local-sightings'):''}${activityGroups(selected)||empty('No matching personal activities.')}`+details('Add an activity',form('activity',grid(field('name','Name','','text','required')+select('mode','Reset type',[['rolling','Hours after completion'],['fixed','Daily / weekly UTC'],['monthly','Monthly UTC'],['manual','Manual / unpredictable']],'rolling')+field('hours','Hours (24 daily / 168 weekly)',24,'number','min="1" max="8760"')+field('note','Location / requirements')),'Add activity'),'activity'),'overview-timers')}
++function timers(){let u=V().ui,filter=u.timerFilter||'All',q=(u.timerSearch||'').toLowerCase(),all=activities().filter(a=>a.id!=='legend'),now=Date.now(),active=a=>status(a,V().activity[a.id]||{},now).next>now,selected=all.filter(a=>(filter==='All'?!a.region||active(a):filter==='Gyms'?a.id.startsWith('gym:'):filter==='Due'? !a.region&&status(a,V().activity[a.id]||{}).cl==='ready':filter==='Running'?active(a):a.frequency===filter)&&a.name.toLowerCase().includes(q));return details('Timers · '+all.filter(active).length+' running','<p class="muted tiny">Log wins yourself. Reset times are local estimates.</p>'+details('Rematch eligibility',`<div class="spread"><div><div class="stat">${V().wins}</div><small>Eligible wins logged</small></div>${btn('win','+ Eligible trainer win','','primary')}</div><p class="muted tiny">Only count distinct eligible other trainers after a rematch; the app cannot verify which NPCs you defeated. Gym and route markers are not a substitute for per-NPC logs.</p>${L(V4_LINKS.rematch,'Official rematch rules')}`,'overview-eligibility')+`<div class="vfilter"><input type="search" aria-label="Find an activity" id="timerSearch" value="${esc(u.timerSearch||'')}" placeholder="Find an activity"><div class="chips">${['All','Gyms','Due','Running','Daily','Weekly','Monthly','Spawn','Event','On demand'].map(x=>btn('timerFilter',x,x,filter===x?'active':'')).join('')}</div></div>${(filter==='All'||filter==='Spawn')&&worldActivityRows(q)?details('Your recorded sightings',worldActivityRows(q),'overview-local-sightings'):''}${activityGroups(selected)||empty('No matching personal activities.')}`,'overview-timers')}
+ function eventRow(e){return `<div class="vrow"><div><strong>${esc(e.name)}</strong><small>${esc(e.kind)} · ${esc(timeText(e.at))}${Number.isFinite(e.minutes)?' · '+esc(e.minutes)+' min':''}</small></div>${e.at>Date.now()?clockMarkup(e.at):pill('Due','ready')}</div>`}
+ function taskRow(t){return `<div class="vrow"><label class="flex tasklabel"><input type="checkbox" data-vcheck="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.name)}<small>${esc(t.cat)}${t.at?' · '+esc(timeText(t.at)):''}${Number.isFinite(t.minutes)?' · '+esc(t.minutes)+' min':''}</small></span></label>${remove('tasks',t.id)}</div>`}
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index f0defa0..69740c2 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -66,8 +66,18 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   await timers.getByRole('searchbox',{name:'Find an activity'}).fill('');
+ 
+-  await timers.getByText('Add an activity',{exact:true}).click();
+-  const custom=timers.locator('form[data-vform="activity"]');
+-  await custom.locator('[name="name"]').fill('Synthetic reset timer');
+-  await custom.getByRole('button',{name:'Add activity',exact:true}).click();
++  assert.equal(await timers.getByText('Add an activity',{exact:true}).count(),0);
++  assert.equal(await timers.locator('form[data-vform="activity"]').count(),0);
++  const addEvent=calendar.getByRole('button',{name:'+ Add event',exact:true});
++  assert.equal(await addEvent.count(),1);
++  await addEvent.click();
++  const calendarForm=page.getByRole('dialog').locator('form[data-cal-add]');
++  await calendarForm.locator('[name=name]').fill('Synthetic personal Calendar event');
++  await calendarForm.getByRole('button',{name:'Add event',exact:true}).click();
++  await calendar.getByRole('button',{name:/Synthetic personal Calendar event/}).waitFor();
++  // A stored custom timer still works, even though the old creation form is gone.
++  await page.evaluate(()=>{
++   V().customActivity.push({id:'custom:synthetic',name:'Synthetic reset timer',frequency:'24h',mode:'rolling',hours:24,note:''});
++   save();rerender();
++  });
+   await timers.getByRole('searchbox',{name:'Find an activity'}).fill('Synthetic reset timer');
+   const timer=timers.locator('article.act').filter({hasText:'Synthetic reset timer'});
