@@ -23,7 +23,8 @@ async function workflow(page,origin){
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));
  assert.equal(await page.evaluate(()=>V().drafts.fullBerryV5.seedSupply.targetTravel),'10');
  // Record a fully accounted crop using the actual UI, including one lost plot.
- const time=hours=>page.evaluate(hours=>dt(Date.now()-hours*3600000),hours);
+ const fixtureNow=await page.evaluate(()=>Math.floor(Date.now()/60000)*60000);
+ const time=hours=>page.evaluate(({hours,fixtureNow})=>dt(fixtureNow-hours*3600000),{hours,fixtureNow});
  const care=k=>page.locator('form[data-farm-care="'+k+'"]');
  const enter=async(k,values)=>{
   const f=care(k);await open(f);
