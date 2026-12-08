@@ -34,6 +34,19 @@ function evolutionNames(evolutions,byId){
   return [p?p.name:e?.name].filter(n=>typeof n==='string'&&n.trim());
  }))];
 }
+// Reference-only snapshot for detail panels. Preserve the existing first-ID
+// behavior for species names; never cache owned records or completion state.
+function createDetailReferenceLookup(build){
+ let current=null;
+ return (species,items,moves)=>{
+  if(!current||current.species!==species||current.items!==items||current.moves!==moves){
+   const I=build([],items,moves);
+   for(const y of species)if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
+   current={species,items,moves,I};
+  }
+  return current.I;
+ };
+}
 function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
  const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q),id=numeric?Number(q.replace(/^#/,'')):null;
  const genFilter=generation==='all'?null:Number(generation),regionKey=region?norm(region):'',methodKey=method?norm(method):'';
@@ -367,5 +380,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

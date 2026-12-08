@@ -64,3 +64,24 @@ test('evolution lookup preserves source fallbacks, ambiguity and order across re
  assert.deepEqual(D.evolutionNames(edges,first),legacy(records));
  assert.deepEqual(D.evolutionNames([],D.uniqueEvolutionLookup([])),[]);
 });
+
+test('detail reference lookup reuses only the current snapshot and keeps prior first-ID semantics',()=>{
+ const R=require('../v5-reference.js');let builds=0;
+ const get=D.createDetailReferenceLookup((...args)=>{builds++;return R.index(...args)});
+ const species=[{id:4,name:'First'},{id:4,name:'Duplicate'},{id:9,name:'Other'}],items=[{id:7,name:'Stone'}],moves=[{id:8,name:'Original move'}];
+ const initial=get(species,items,moves);
+ assert.equal(get(species,items,moves),initial);
+ assert.equal(builds,1);
+ assert.equal(initial.sp.get(4).name,'First');
+ assert.equal(R.evolutionText({type:'ITEM',val:7},initial),'Use Stone');
+ assert.equal(R.evolutionText({type:'LEVEL_WITH_SKILL',val:8},initial),'Level up knowing Original move');
+ const updatedSpecies=[{id:4,name:'New species'}],updatedItems=[{id:7,name:'New item'}],updatedMoves=[{id:8,name:'New move'}];
+ assert.equal(get(updatedSpecies,items,moves).sp.get(4).name,'New species');
+ assert.equal(get(updatedSpecies,updatedItems,moves).it.get(7).name,'New item');
+ assert.equal(get(updatedSpecies,updatedItems,updatedMoves).mv.get(8).name,'New move');
+ assert.equal(builds,4);
+ assert.equal(initial.sp.get(4).name,'First');
+ assert.notEqual(get(species,items,moves),initial);
+ assert.equal(builds,5);
+ assert.throws(()=>get(species,[{id:7,name:'One'},{id:7,name:'Two'}],moves),/Invalid or duplicate reference ID/);
+});

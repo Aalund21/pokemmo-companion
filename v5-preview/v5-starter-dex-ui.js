@@ -2,6 +2,8 @@
 'use strict';
 const D=V5StarterDex,empty=Object.freeze([]),prefs=()=>V().ui.starterDexV5??={query:'',generation:'all',region:'',method:'',evidence:'all',page:0,selected:null};
 let cache=null,acquisitionCache=null,evolutionLookupCache=null;
+const detailReferenceLookup=D.createDetailReferenceLookup((...args)=>V5Reference.index(...args));
+function detailReference(){return detailReferenceLookup(v5Data('species')||empty,v5Data('items')||empty,v5Data('moves')||empty);}
 function evolutionLookup(){const species=v5Data('species')||empty;if(!evolutionLookupCache||evolutionLookupCache.species!==species)evolutionLookupCache={species,byId:D.uniqueEvolutionLookup(species)};return evolutionLookupCache.byId;}
 function index(){const species=v5Data('species')||empty,rs=typeof V5Routes==='undefined'?empty:V5Routes;if(!cache||cache.species!==species||cache.rs!==rs)cache={species,rs,I:D.build(names,species,rs)};return cache.I}
 function completionIndex(I){
@@ -125,7 +127,7 @@ document.addEventListener('click',e=>{
 function evolutionPlanningPanel(x,q=evolutionContext(x)){
  if(!x.imported)return '<p>Import unique species details to compare evolution and breeding acquisition paths.</p>';
  if(q.status!=='reference-only')return '<p>Evolution identity needs review; no path guessed.</p>';
- const I=V5Reference.index([],v5Data('items')||[],v5Data('moves')||[]);for(const y of v5Data('species')||[])if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
+ const I=detailReference();
  const link=(id,name)=>'<button type="button" data-starter-evolution-source="'+esc(JSON.stringify([x.id,id,name]))+'">Find '+esc(name)+'</button>';
  const rows=q.paths.map(y=>'<div class="vrow"><div><b>'+esc(y.name+' · '+y.steps.length+' evolution step(s)')+'</b><small>'+esc(y.ownedCount+' matching imported individuals · '+y.protectedCount+' protected or reserved · '+y.locations+' listed encounter records'+(y.ot?' · Earlier species OT marked':''))+'</small>'+y.steps.map(s=>'<p>'+esc(s.fromName+' → '+s.toName+' · '+s.methods.map(m=>V5Reference.evolutionText(m,I)).join(' OR '))+'</p>').join('')+y.warnings.map(w=>'<p><b>'+esc(w.kind==='retain-ability'?'MUST cancel evolution for this build':'MUST cancel until required move is learned for this build')+'</b> '+esc(w.note)+' '+L(w.source,'Source')+'</p>').join('')+y.owned.map(o=>'<small>'+esc('Lv '+(o.level??'?')+' · '+o.location+(o.protected?' · Protected/reserved — review first':''))+'</small>').join('')+(y.ownedCount>20?'<small>First 20 matching individuals displayed.</small>':'')+'</div>'+link(y.id,y.name)+'</div>').join('');
  return details('Evolution and breeding acquisition planning','<p>Imported evolution relationships; confirm actual requirements, moves, abilities, form and eligibility in game. Earlier species OT does not establish evolved species OT.</p>'+(!q.ownedSnapshot?'<p>No character-owned snapshot imported.</p>':'<p>Owned comparison is from your current character snapshot only; no automatic evolution.</p>')+(rows||'<p>No earlier forms resolved in this import.</p>')+'<h3>Earliest known family species</h3>'+q.roots.map(y=>'<p>'+esc(y.name+' · '+(y.groups.join(' / ')||'Egg groups unknown'))+' '+link(y.id,y.name)+'</p>').join('')+'<p>Breeding is a separate conditional route: earliest known species is not a guaranteed egg result. Verify compatible parents, gender, incense, special cases, OT and offspring preview before consuming parents.</p>'+(q.truncated?'<p>Evolution graph contains a cycle or exceeds the review bounds; paths may be incomplete.</p>':''),'starter-evolution-planning-'+x.id);
@@ -186,8 +188,7 @@ function importedCombatSummary(p){
 function importedSpeciesProfile(p){
  if(!p||typeof V5DexDetail==='undefined'||typeof V5Reference==='undefined')return '';
  const tiers=Array.isArray(p.tiers)?p.tiers:[];
- const I=V5Reference.index([],v5Data('items')||[],v5Data('moves')||[]);
- for(const y of v5Data('species')||[])if(Number.isInteger(y?.id)&&!I.sp.has(y.id))I.sp.set(y.id,y);
+ const I=detailReference();
  const targets=new Map([...index().values()].filter(x=>x.imported).map(x=>[x.imported.id,x]));
  const evolutions=Array.isArray(p.evolutions)?p.evolutions:[],rows=evolutions.map(e=>{
   const target=targets.get(e.id),name=target?.name||I.sp.get(e.id)?.name||e.name||'#'+e.id;
