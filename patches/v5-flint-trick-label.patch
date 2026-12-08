@@ -1,0 +1,21 @@
+diff --git a/v5-preview/tests/trainer-move-labels.test.cjs b/v5-preview/tests/trainer-move-labels.test.cjs
+index b36777b..4fae4f9 100644
+--- a/v5-preview/tests/trainer-move-labels.test.cjs
++++ b/v5-preview/tests/trainer-move-labels.test.cjs
+@@ -18 +18,7 @@ test('expanded trainer move reference keeps imported overrides and special boss
+ test('Striaton historical Grass status moves have sourced labels',()=>{const m=R.trainerMoveIndex();for(const name of ['Aromatherapy','Ingrain']){const x=m(name);a.equal(x.type,'Grass');a.equal(x.category,'Status');a.equal(x.source,'https://mmobreeder.com/moves');a.ok(x.color);}});
++
++test('Flint reference Trick gets its own Psychic status label',()=>{
++ const get=R.trainerMoveIndex(),m=get('Trick');
++ a.equal(m.type,'Psychic');a.equal(m.category,'Status');a.equal(m.source,'https://mmobreeder.com/moves');a.ok(m.color);
++ a.equal(get('Trick☆').type,null,'Do not infer a marked variant');
++});
+diff --git a/v5-preview/v5-route-tools.js b/v5-preview/v5-route-tools.js
+index 56a3511..2c31ada 100644
+--- a/v5-preview/v5-route-tools.js
++++ b/v5-preview/v5-route-tools.js
+@@ -1375,3 +1375,3 @@ const trainerMoveFallback=new Map([
+  ["Poison","Status",["Toxic Spikes"]],
+- ["Psychic","Status",["Agility","Amnesia","Barrier","Cosmic Power","Heal Pulse","Healing Wish","Psycho Shift","Skill Swap","Trick Room"]],
++ ["Psychic","Status",["Agility","Amnesia","Barrier","Cosmic Power","Heal Pulse","Healing Wish","Psycho Shift","Skill Swap","Trick","Trick Room"]],
+  ["Psychic","Special",["Dream Eater","Luster Purge","Mist Ball","Stored Power"]],
