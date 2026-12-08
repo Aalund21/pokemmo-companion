@@ -571,3 +571,15 @@ test('Mt. Coronet centre and slopes preserve distinct grass, cave and Rock Smash
  a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Rock Tunnel'));a.ok(D.displayEncounterRows({id:437}).some(r=>r.location_name==='Mt. Coronet'&&r.condition_subarea==='2F'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:459,locations:imported}),imported);
 });
+
+test('Iron Island six cave subareas preserve grouped seasonal rates and ordinary five-member hordes',()=>{
+ const floors=['1F','B1F East','B1F West','B2F East','B2F West','B3F West'];const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'&&floors.includes(r.condition_subarea));
+ const counts=[[41,5],[42,16],[74,15],[75,18],[95,9],[218,7]];const all=[];
+ for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.rarity_morning===r.rarity_day&&r.rarity_day===r.rarity_night));all.push(...rows);}
+ a.deepEqual(floors.map(f=>all.filter(r=>r.condition_subarea===f).length),[11,12,13,11,11,12]);
+ const has=(id,floor,season,method,min,max,rate)=>rowsFor(id).some(r=>r.condition_subarea===floor&&r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===rate&&r.is_horde_5x===(method==='Cave horde'));
+ a.ok(has(74,'1F','Winter','Cave',33,34,'35%'));a.ok(has(75,'B1F West','Spring','Cave horde',31,32,'5%'));a.ok(has(95,'B3F West','Winter','Cave horde',32,33,'5%'));a.ok(has(218,'B3F West','Summer','Cave horde',32,33,'2.5%'));a.ok(has(42,'B2F East','Summer / Winter','Cave horde',32,33,'2.5%'));
+ const graveler=D.resultEncounterAreas(rowsFor(75));a.equal(graveler.single.rate.percent,60);a.equal(graveler.multi.rate.percent,5);a.deepEqual(graveler.multi.hordes,[5]);
+ a.ok(D.displayEncounterRows({id:218}).some(r=>r.location_name==='Burned Tower'));a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Mt. Coronet'));
+ const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:95,locations:imported}),imported);
+});
