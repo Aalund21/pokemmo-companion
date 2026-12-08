@@ -6,10 +6,11 @@ const detailReferenceLookup=D.createDetailReferenceLookup((...args)=>V5Reference
 function detailReference(){return detailReferenceLookup(v5Data('species')||empty,v5Data('items')||empty,v5Data('moves')||empty);}
 function evolutionLookup(){const species=v5Data('species')||empty;if(!evolutionLookupCache||evolutionLookupCache.species!==species)evolutionLookupCache={species,byId:D.uniqueEvolutionLookup(species)};return evolutionLookupCache.byId;}
 function index(){const species=v5Data('species')||empty,rs=typeof V5Routes==='undefined'?empty:V5Routes;if(!cache||cache.species!==species||cache.rs!==rs)cache={species,rs,I:D.build(names,species,rs)};return cache.I}
+const completionLookup=D.createCompletionLookup();
 function completionIndex(I){
  const rs=typeof V5Routes==='undefined'?empty:V5Routes,F=typeof V5Fossils==='undefined'?null:V5Fossils,E=typeof V5FossilRevivalEvidence==='undefined'?null:V5FossilRevivalEvidence;
  if(!acquisitionCache||acquisitionCache.rs!==rs||acquisitionCache.F!==F||acquisitionCache.E!==E)acquisitionCache={rs,F,E,data:typeof V5RouteTools==='undefined'?new Map():V5RouteTools.npcAcquisitionDirectory(rs,F,E)};
- return D.completionDirectory(I,acquisitionCache.data,p().dex||{});
+ return completionLookup(I,acquisitionCache.data,p().dex||{});
 }
 const completionLabels={ot:'OT marked',seen:'Seen; OT not marked',unmarked:'Not marked seen or OT',unresolved:'Tracker identity unresolved'};
 function evolutionContext(x){

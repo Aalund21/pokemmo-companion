@@ -113,27 +113,44 @@ function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
 }
 // Completion is a character tracker status, not a claim of availability, capture or ownership.
 const acquisitionKey=x=>typeof x==='string'?x.normalize('NFKC').trim().toLowerCase().replace(/’/g,"'"):'';
-function completionDirectory(index,directory,dex={}){
+function completionReference(index,directory){
  const rows=new Map(),byId=new Map(),duplicate=new Set(),incoming=new Map();
  for(const x of index.values())if(Number.isInteger(x.imported?.id)&&x.imported.id>0){const id=x.imported.id;if(byId.has(id))duplicate.add(id);else byId.set(id,x);}
  for(const x of byId.values())if(!duplicate.has(x.imported.id))for(const e of Array.isArray(x.imported.evolutions)?x.imported.evolutions:[]){
   const to=byId.get(e?.id);if(!to||duplicate.has(e.id)||e.id===x.imported.id||e.name&&norm(e.name)!==norm(to.name))continue;
   const a=incoming.get(e.id)||new Set();a.add(x.imported.id);incoming.set(e.id,a);
  }
- const counts={total:0,ot:0,seen:0,unmarked:0,unresolved:0,withEvidence:0,noEvidence:0,alternatives:0,notMarkedObtainable:0};
  for(const x of index.values()){
   const p=x.imported,id=p?.id,identity=Number.isInteger(id)&&id>0&&!duplicate.has(id)&&byId.get(id)===x;
-  const d=identity&&Object.prototype.hasOwnProperty.call(dex||{},id)?dex[id]:null,status=!identity?'unresolved':d?.ot===true?'ot':d?.seen===true?'seen':'unmarked';
   const methods=new Set(),locations=x.locations.filter(l=>l?.location_name_full||l?.location_name).length+x.hints.length;
   if(locations)methods.add('encounter');
   const entries=directory?.get(acquisitionKey(x.name))||[];
   for(const e of entries)methods.add(e.method);
   const predecessors=identity?[...(incoming.get(id)||[])]:[];
   if(predecessors.length)methods.add('evolution');
-  const row={id:x.id,name:x.name,status,obtainable:x.obtainable,methods:[...methods],locations,predecessors:predecessors.length,entries};
-  rows.set(x.id,row);counts.total++;counts[status]++;counts[methods.size?'withEvidence':'noEvidence']++;if(methods.size>1)counts.alternatives++;if(x.obtainable===false)counts.notMarkedObtainable++;
+  rows.set(x.id,{id:x.id,name:x.name,internalId:identity?id:null,obtainable:x.obtainable,methods:[...methods],locations,predecessors:predecessors.length,entries});
+ }
+ return rows;
+}
+function completionFromReference(reference,dex={}){
+ const rows=new Map(),counts={total:0,ot:0,seen:0,unmarked:0,unresolved:0,withEvidence:0,noEvidence:0,alternatives:0,notMarkedObtainable:0};
+ for(const {internalId,...ref} of reference.values()){
+  const d=internalId!==null&&Object.prototype.hasOwnProperty.call(dex||{},internalId)?dex[internalId]:null,status=internalId===null?'unresolved':d?.ot===true?'ot':d?.seen===true?'seen':'unmarked';
+  const row={id:ref.id,name:ref.name,status,obtainable:ref.obtainable,methods:[...ref.methods],locations:ref.locations,predecessors:ref.predecessors,entries:ref.entries};
+  rows.set(row.id,row);counts.total++;counts[status]++;counts[row.methods.length?'withEvidence':'noEvidence']++;if(row.methods.length>1)counts.alternatives++;if(row.obtainable===false)counts.notMarkedObtainable++;
  }
  return {rows,counts};
+}
+function completionDirectory(index,directory,dex={}){
+ return completionFromReference(completionReference(index,directory),dex);
+}
+// Only static evidence is retained. Character status and returned rows are fresh.
+function createCompletionLookup(){
+ let current=null;
+ return (index,directory,dex={})=>{
+  if(!current||current.index!==index||current.directory!==directory)current={index,directory,reference:completionReference(index,directory)};
+  return completionFromReference(current.reference,dex);
+ };
 }
 function completionFilter(row,filter='all'){
  if(!row)return false;
@@ -394,5 +411,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,createDetailReferenceLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

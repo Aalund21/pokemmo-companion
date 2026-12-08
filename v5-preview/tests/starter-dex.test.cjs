@@ -102,3 +102,21 @@ test('Find Pokémon reference filter options are reused, immutable, and refreshe
  assert.deepEqual(after.eggGroups,['Mineral']);assert.deepEqual(after.coverage,D.coverage(b));
  assert.notEqual(after,before);assert.deepEqual(before.eggGroups,['Field','Grass','Water 1']);
 });
+
+test('completion lookup reuses static evidence while always reading fresh character status',()=>{
+ const get=D.createCompletionLookup();
+ const first={id:101,name:'First',imported:{id:9001,evolutions:[{id:9002,name:'Second'}]},obtainable:true,locations:[{location_name:'Forest'}],hints:[]};
+ const second={id:102,name:'Second',imported:{id:9002,evolutions:[]},obtainable:true,locations:[],hints:[]};
+ const unresolved={id:103,name:'Unknown',imported:null,obtainable:null,locations:[],hints:[]};
+ const I=new Map([[101,first],[102,second],[103,unresolved]]),source=new Map([['second',[{method:'gift',record:{id:'gift'}}]]]);
+ let reads=0;const directory={get(key){reads++;return source.get(key)}};
+ const dex={9001:{seen:true},9002:{ot:true}};
+ const a=get(I,directory,dex);assert.deepEqual(a,D.completionDirectory(I,source,dex));assert.equal(reads,3);
+ assert.deepEqual(a.rows.get(102).methods,['gift','evolution']);
+ dex[9001].ot=true;delete dex[9002];
+ const b=get(I,directory,dex);assert.deepEqual(b,D.completionDirectory(I,source,dex));assert.equal(b.rows.get(101).status,'ot');assert.equal(b.rows.get(102).status,'unmarked');assert.equal(a.rows.get(102).status,'ot');assert.equal(reads,3);
+ a.rows.get(102).methods.push('untrusted');a.counts.ot=99;
+ const c=get(I,directory,{9002:{seen:true}});assert.equal(c.rows.get(102).status,'seen');assert.equal(c.counts.ot,0);assert.deepEqual(c.rows.get(102).methods,['gift','evolution']);assert.equal(reads,3);
+ const changed=new Map([[101,first],[103,unresolved]]);assert.deepEqual(get(changed,directory,dex),D.completionDirectory(changed,source,dex));assert.equal(reads,5);
+ const noGifts=new Map();assert.deepEqual(get(I,noGifts,dex),D.completionDirectory(I,noGifts,dex));assert.deepEqual(get(I,noGifts,dex).rows.get(102).methods,['evolution']);
+});
