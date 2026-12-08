@@ -105,6 +105,11 @@ main:has(#content [data-dashboard-roamers])>.eyebrow{display:none}
 .breed-chart-iv-pips i[data-perfect]{background:var(--breed-chart-pip)}
 html[data-theme=light] .breed-chart-iv-pips i[data-perfect]{background:var(--breed-chart-pip-light)}
 .breed-chart-next-item{display:block;align-content:center;justify-self:center;width:100%;max-width:29px;min-width:0;height:100%;min-height:3px;overflow:hidden;border-radius:2px;background:var(--breed-chart-ink,transparent);color:#fff;font-weight:750;font-size:min(.51rem,.84em);line-height:1;white-space:nowrap}
+button[data-guided-breed-picker]{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;color:var(--text);min-width:0}
+.breed-picker-dialog{width:min(calc(100% - 16px),370px)}.breed-picker-list{display:grid;gap:3px;padding:3px;max-height:min(62dvh,440px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.breed-picker-list button{min-height:44px;display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;padding:4px 8px;color:var(--text)}
+.breed-picker-list button[aria-current="step"]{border-color:var(--accent);font-weight:750}.breed-picker-list button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.breed-picker-tile{display:grid;grid-template-rows:12px 4px 10px;gap:1px;align-items:center;text-align:center;width:39px;flex:none;padding:2px;border:1px solid var(--border);border-radius:4px;background:var(--panel);font-size:.67rem;line-height:1}
 .breed-chart-detail{min-width:0;border-top:1px solid var(--border);padding-top:2px}.breed-chart-stepbar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px}.breed-chart-stepbar h3{font-size:.81rem;margin:0}.breed-chart-stepbar button{min-width:30px;min-height:27px;padding:0 6px;line-height:1}
 .breed-chart-stepbar button[aria-disabled="true"]{opacity:.45}.breed-chart-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.breed-chart-tile{min-width:0;border:1px solid var(--border);border-radius:6px;background:var(--input);padding:4px;overflow-wrap:anywhere}
 .breed-chart-id{display:flex;gap:4px;align-items:center;min-width:0}.breed-chart-id>div{min-width:0}.breed-chart-id h4{margin:0;font-size:.72rem;line-height:1.08}.breed-chart-id small{font-size:.63rem;line-height:1.14}.breed-chart-id h4+small{display:block;color:var(--muted)}
@@ -282,9 +287,8 @@ function guidedBreedTemplate(r,f){
  const parents=details('Starting parents ('+r.leaves.length+')',r.leaves.map(n=>'<div class="breed-flow-stock"><b>'+esc(n.id)+'</b> <small>'+guidedBreedDesc(n,f)+'</small>'+guidedBreedStatGrid(n)+'</div>').join(''),'guided-breed-parents');
  if(!pairs.length)return card('No pairing needed','<p>Obtain one compatible Pokémon meeting the selected target. Verify species, IV and gender in game.</p>'+parents);
  return card('Guided breeding · '+pairs.length+' pairings',
-  '<div data-guided-breed-flow><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
-  '<label class="breed-flow-picker"><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><select aria-label="Jump to breeding step" data-guided-breed-select data-v5-native-select>'+
-   pairs.map((_,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>Step '+(j+1)+' · Flowchart step '+(j+1)+'</option>').join('')+'</select></label>'+
+  '<div data-guided-breed-flow="'+i+'"><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
+  '<button class="breed-flow-picker" type="button" aria-haspopup="dialog" aria-label="Jump to breeding step" data-guided-breed-picker><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><span aria-hidden="true">▾</span></button>'+
   '<button type="button" data-guided-breed-shift="1" '+(i===pairs.length-1?'disabled':'')+'>Next</button></div>'+
   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
   '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Use the breedable base family and verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
@@ -294,7 +298,7 @@ function guidedBreedSelect(root,i,control){
  const f=V().drafts.breed,r=breedEstimate(f);
  if(f.family==='special'||!Number.isInteger(i)||i<0||i>=r.pairs.length)return;
  V().ui.guidedBreedV5={step:i,signature:guidedBreedSignature(r,f)};save();
- root.querySelector('[data-guided-breed-select]').value=String(i);
+ root.dataset.guidedBreedFlow=String(i);
  root.querySelector('[data-guided-breed-position]').textContent='Step '+(i+1)+' / '+r.pairs.length;
  root.querySelector('[data-guided-breed-shift="-1"]').disabled=i===0;
  root.querySelector('[data-guided-breed-shift="1"]').disabled=i===r.pairs.length-1;
@@ -304,26 +308,33 @@ function guidedBreedSelect(root,i,control){
  }
 }
 document.addEventListener('click',e=>{
- const trigger=e.target.closest('[data-guided-breed-chart]'),root=trigger?.closest('[data-guided-breed-flow]');
+ const trigger=e.target.closest('[data-guided-breed-chart],[data-guided-breed-picker]'),root=trigger?.closest('[data-guided-breed-flow]');
  if(!root||sub!=='Breeding')return;
  const f=V().drafts.breed,r=breedEstimate(f);
  const held=new Map(r.pairs.flatMap(pair=>pair.parents.map((id,j)=>[id,pair.items[j]])));
  const nodes=r.pairs.map(pair=>({...pair,perfect:pair.stats,held:V5BreedingChart.heldSignal(held.get(pair.id),BR.indexOf(held.get(pair.id)))}));
- V5BreedingChart.open(trigger,{nodes,current:Number(root.querySelector('[data-guided-breed-select]').value),card:i=>guidedBreedCard(r,f,i,true)});
+ const current=Number(root.dataset.guidedBreedFlow);
+ if(trigger.hasAttribute('data-guided-breed-picker'))V5BreedingChart.picker(trigger,{nodes,current,choose:i=>{if(root.isConnected&&sub==='Breeding')guidedBreedSelect(root,i,trigger)}});
+ else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true)});
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guided-breed-step],[data-guided-breed-shift]'),root=b?.closest('[data-guided-breed-flow]');
  if(!root||sub!=='Breeding')return;
- const i=b.dataset.guidedBreedStep===undefined?Number(root.querySelector('[data-guided-breed-select]').value)+Number(b.dataset.guidedBreedShift):Number(b.dataset.guidedBreedStep);
+ const i=b.dataset.guidedBreedStep===undefined?Number(root.dataset.guidedBreedFlow)+Number(b.dataset.guidedBreedShift):Number(b.dataset.guidedBreedStep);
  guidedBreedSelect(root,i,b);
 });
-document.addEventListener('change',e=>{
- const b=e.target.closest('[data-guided-breed-select]'),root=b?.closest('[data-guided-breed-flow]');
- if(root&&sub==='Breeding')guidedBreedSelect(root,Number(b.value),b);
-});
+function guidedBreedNature(value){
+ const stats=['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'];
+ const options=NATURES.map(n=>{
+  if(n==='Any')return [n,'Any (not specified)'];
+  const factors=V5Planner.natureFactors(n),up=factors.indexOf(110),down=factors.indexOf(90);
+  return [n,n+(up<0?' (Neutral)':' (+10% '+stats[up]+', −10% '+stats[down]+')')];
+ });
+ return select('nature','Desired nature',options,value).replace('<select name="nature">','<select name="nature" data-v5-native-select>');
+}
 function breeding(){
  const f=V().drafts.breed||={species:'Garchomp',nature:'Jolly',iv0:true,iv1:true,iv2:true,iv4:true,iv5:true,braceCost:10000,parentCost:0,stoneCost:0,genderCost:0},r=breedEstimate(f);
- const target=form('breed',grid(speciesInput('species','Pokémon family / target',f.species)+select('nature','Desired nature',NATURES,f.nature)+select('family','Breeding compatibility',[['normal','Ordinary mixed-gender family'],['special','Genderless / Ditto / special case']],f.family||'normal')+field('ability','Ability goal (manual verification)',f.ability||'')+field('eggMoves','Egg move goals (manual verification)',f.eggMoves||''))+
+ const target=form('breed',grid(speciesInput('species','Pokémon family / target',f.species)+guidedBreedNature(f.nature)+select('family','Breeding compatibility',[['normal','Ordinary mixed-gender family'],['special','Genderless / Ditto / special case']],f.family||'normal')+field('ability','Ability goal (manual verification)',f.ability||'')+field('eggMoves','Egg move goals (manual verification)',f.eggMoves||''))+
   '<div class="breed-target-ivs">'+ST.map((n,i)=>'<label style="--breed-ink:'+guidedBreedColors[i]+'"><input type="checkbox" name="iv'+i+'" '+(f['iv'+i]?'checked':'')+'>31 '+esc(n)+'</label>').join('')+'</div>'+
   grid(field('parentCost','Average starting parent cost',f.parentCost,'number','min="0"')+field('braceCost','Power item cost',f.braceCost,'number','min="0"')+field('stoneCost','Everstone cost',f.stoneCost,'number','min="0"')+field('genderCost','Gender fee per non-final node (budget)',f.genderCost,'number','min="0"')),'Generate pairing plan');
  const resources='<div class="breed-flow-resources"><strong>'+money(r.cost)+' estimated</strong><small>'+r.leaves.length+' starting parents · '+r.pairs.length+' pairings · '+r.braces+' Power items · '+r.stones+' Everstones</small></div>';
