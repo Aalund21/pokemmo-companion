@@ -18,25 +18,27 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await page.clock.setFixedTime(new Date(now));
   await page.route('**/*',r=>{
    const u=r.request().url();
-   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now-300000}},reports:[
-    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Tower',region:'Kanto',observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
-    {id:'123456789012345679',kind:'swarm',title:'Stale fixture',observedAt:now-600000,expiresAt:now+3600000}]}});
+   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now},pheno:{last:now}},reports:[
+    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Pokémon Tower',region:'Kanto',hm:'Surf',approach:'Enter from Lavender Town',moves:['Shadow Ball'],observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+    {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
+    {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
+    {id:'123456789012345681',kind:'swarm',title:'Expired fixture',observedAt:now-600000,expiresAt:now-1000}]}});
    return u.startsWith(origin+'/')?r.continue():r.abort();
   });
   await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(()=>{
    V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
-   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
+   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',channel:3,observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
    V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
    save();go('Dashboard','Calendar');
   });
-  const cal=page.getByRole('region',{name:'Calendar'}),rail=cal.getByRole('region',{name:'Roaming legendaries'});
+  const cal=page.getByRole('region',{name:'Calendar'});
   await cal.waitFor();
   a.equal(await cal.getByRole('button',{name:'Weekly',exact:true}).getAttribute('aria-pressed'),'true');
-  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),1);
+  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),0);
   a.doesNotMatch(await page.locator('#content').innerText(),/Scheduled events|Next 20 activities|Official event announcements|Monthly roaming legendaries/);
   await cal.getByRole('button',{name:/Fixture Alpha/}).waitFor();
-  a.equal(await cal.getByRole('button',{name:/Stale fixture/}).count(),0);
+  a.equal(await cal.getByRole('button',{name:/Expired fixture/}).count(),0);
   for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
   const scroll=cal.locator('[data-cal-scroll]');
   a.equal(await scroll.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollLeft===0),true);
@@ -53,15 +55,27 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   }),true,'All seven date buttons and event blocks must fit without horizontal scrolling');
   a.doesNotMatch(await cal.locator('.calendar-tip').innerText(),/swipe/i);
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
-  await roster.click();
+  a.deepEqual((await cal.locator('[data-cal-track]').evaluateAll(xs=>xs.map(x=>x.dataset.calTrack))).slice(0,3),['sighting','reset','personal']);
   const dialog=page.getByRole('dialog');
-  a.match(await dialog.innerText(),/Exact rollover time is unverified/);
-  a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
-  await dialog.locator('.calendar-event-kind').click();
-  a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
-  await tapBackdrop(page,dialog,width);
-  a.equal(await roster.evaluate(el=>document.activeElement===el),true);
+  for(const [event,detail] of [
+   [/Fixture Alpha/,/Pokémon Tower[\s\S]*Enter from Lavender Town[\s\S]*Surf[\s\S]*Shadow Ball/],
+   [/Fixture Swarm/,/Viridian Forest/],
+   [/Fixture Dust Cloud/,/Route 4/],
+   [/Fixture Phenomenon/,/Route 2[\s\S]*Channel 3/]
+  ]){
+   const trigger=cal.getByRole('button',{name:event});
+   await trigger.click();
+   a.match(await dialog.innerText(),detail);
+   a.match(await dialog.innerText(),/Estimated end/);
+   a.equal(await dialog.getByRole('button',{name:'Open Sightings'}).count(),0);
+   a.equal(await page.evaluate(()=>sub),'Calendar');
+   a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
+   await dialog.locator('.calendar-event-kind').click();
+   a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
+   await tapBackdrop(page,dialog,width);
+   a.equal(await trigger.evaluate(el=>document.activeElement===el),true);
+  }
   await cal.getByRole('button',{name:'Tuesday, December 8',exact:true}).click();
   a.equal(await cal.getByRole('button',{name:'Daily',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),8);
@@ -89,6 +103,12 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.equal(await cal.getByRole('button',{name:'Monthly',exact:true}).getAttribute('aria-pressed'),'true');
   a.equal(await cal.locator('.calendar-tick').count(),30);
   a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
+  await scroll.evaluate(el=>{el.scrollLeft=550;});
+  const seasonLabel=cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).locator('.calendar-block-label');
+  a.equal(await seasonLabel.evaluate(el=>{
+   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
+   return b.left>=view.left-1&&b.right<=view.right+1;
+  }),true,'The name on a long event stays visible while swiping past its first day');
   await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
   a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
   await dialog.getByRole('button',{name:'Close',exact:true}).click();
@@ -101,14 +121,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
   await dialog.locator('input[type=date]').fill('2027-01-02');
   await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
-  await cal.getByRole('button',{name:/Zapdos · Kanto/}).waitFor();
-  a.equal(await cal.getByRole('button',{name:/Articuno · Kanto/}).count(),0);
-  await scroll.evaluate(el=>{el.scrollLeft=550;});
-  const roamerLabel=cal.getByRole('button',{name:/Zapdos · Kanto/}).locator('.calendar-block-label');
-  a.equal(await roamerLabel.evaluate(el=>{
-   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
-   return b.left>=view.left-1&&b.right<=view.right+1;
-  }),true,'The name on a long event stays visible while swiping past its first day');
+  a.equal(await cal.getByRole('button',{name:/Zapdos · Kanto|Articuno · Kanto/}).count(),0);
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);
   await context.close();console.log('Calendar timeline '+engine+' passed '+width+'px');
