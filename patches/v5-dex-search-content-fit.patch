@@ -1,8 +1,8 @@
 diff --git a/v5-preview/index.html b/v5-preview/index.html
-index a346ad9..3a260c3 100644
+index a346ad9..5ef8969 100644
 --- a/v5-preview/index.html
 +++ b/v5-preview/index.html
-@@ -171,14 +171,24 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+@@ -171,14 +171,25 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
  .dex-result-card.dex-result-rich{grid-template-rows:88px 33px 22px;gap:4px 5px;align-items:center}
 -.dex-result-rich .dex-result-side{max-height:88px;overflow:hidden}
 -.dex-result-rich :is(.dex-result-eggs,.dex-result-heading strong){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -29,6 +29,7 @@ index a346ad9..3a260c3 100644
 +.dex-result-rich .dex-match-line{line-height:1.15;min-height:12px;grid-template-columns:3.75em minmax(0,1fr);column-gap:2px}
 +.dex-result-rich .dex-match-labels{height:24px;overflow:hidden}
 +.dex-result-rich .dex-match-line:last-child .dex-match-labels{height:12px}
++@media(min-width:720px){.dex-result-rich .dex-match-labels{height:21px}}
 +.dex-result-rich .dex-match-labels .dex-match-units{flex-wrap:wrap;align-content:flex-start;gap:1px 2px}
 +.dex-result-rich .dex-match-labels .dex-match-unit{display:contents}
  .dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
@@ -36,7 +37,7 @@ index a346ad9..3a260c3 100644
 +.dex-result-rich .dex-match-labels .dex-match-units:first-child .tag{font-size:clamp(.48rem,2.25vw,.58rem);padding-inline:1px}
 +.dex-match-more{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:.56rem}
  .dex-detail-evolution .dex-result-pair{white-space:normal;flex-wrap:wrap}
-@@ -188,3 +198,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+@@ -188,3 +199,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
  .dex-result-rich>.dex-result-training,.dex-result-rich>.dex-progress-flags{grid-column:1/-1;min-width:0}
 -.dex-result-training .dex-result-pair{display:flex;white-space:nowrap;overflow:hidden;overflow-wrap:normal;gap:0 3px}
 +.dex-result-training{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);grid-auto-rows:15px;align-content:center;align-items:baseline}.dex-result-training .dex-result-pair{display:flex;white-space:nowrap;overflow:hidden;overflow-wrap:normal;gap:0 3px;font-size:clamp(.58rem,2.7vw,.71rem)}
