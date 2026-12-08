@@ -1,0 +1,522 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 45f0131..9632493 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -39,4 +39,11 @@ jobs:
+         timeout-minutes: 9
+         run: bash scripts/install-v5-ci-browsers.sh chromium
++      - name: Verify horizontal calendar on mobile and desktop
++        if: hashFiles('v5-preview/tests/calendar-timeline-browser.cjs') != ''
++        working-directory: v5-preview
++        env:
++          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
++        run: node tests/calendar-timeline-browser.cjs
++
+       - name: Run local browser smoke tests
+         working-directory: v5-preview
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 3818dc5..d0ac761 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -481,3 +481,5 @@ document.addEventListener('submit',e=>{let kind=e.target.dataset.v5form;if(!kind
+ let startupPending=true;const startupRender=render;render=function(){if(!startupPending)startupRender()};
+ </script><script src="v5-rematch.js"></script><script src="v5-rematch-ui.js"></script><script src="v5-planner.js"></script><script src="v5-planner-ui.js"></script><script src="v5-hunt-resources.js"></script><script src="v5-hunt-resources-ui.js"></script><script src="v5-atlas.js"></script><script src="v5-tile-path.js"></script><script src="v5-hm-reference.js"></script><script src="v5-plot-review.js"></script><script src="v5-atlas-backup.js"></script><script src="v5-private-review.js"></script><script src="v5-private-review-storage.js"></script><script src="v5-private-atlas-link.js"></script><script src="v5-route-alternatives.js"></script><script src="v5-atlas-ui.js"></script><script src="v5-optimizer.js"></script><script src="v5-breeding-chart.js"></script><script src="v5-optimizer-ui.js"></script><script src="v5-portable.js"></script><script src="v5-sync-review.js"></script><script src="v5-portable-ui.js"></script><script src="v5-rotation.js"></script><script src="v5-rotation-ui.js"></script><script src="v5-berry-schedule.js"></script><script src="v5-berry-schedule-ui.js"></script><script src="v5-farm-care.js"></script><script src="v5-farm-care-ui.js"></script><script src="v5-catalog.js"></script><script src="v5-catalog-ui.js"></script><script src="v5-reference.js"></script><script src="v5-dex-detail.js"></script><script src="v5-reference-ui.js"></script><script src="v5-locations.js"></script><script src="v5-locations-ui.js"></script><script src="v5-route-tools.js"></script><script src="v5-route-data.js"></script><script src="v5-reviewed-route-evidence.js"></script><script>V5ReviewedRouteEvidence.apply(V5Routes);</script><script src="v5-starter-dex.js"></script><script src="v5-breeding-ability-reference.js"></script><script src="v5-ability-items.js"></script><script src="v5-fossils.js"></script><script src="v5-fossil-revival-evidence.js"></script><script src="v5-evolution-guard.js"></script><script src="v5-dex-national-summary.js"></script><script src="v5-shiny-tiers.js"></script><script src="v5-shiny-odds.js"></script><script src="v5-catch-rate-cards.js"></script><script src="v5-dex-type-filter.js"></script><script src="v5-starter-dex-ui.js"></script><script src="v5-story-opponents.js"></script><script src="v5-historical-roster.js"></script><script src="v5-built-in-area-maps.js"></script><script src="v5-route-library-ui.js"></script><script src="v5-unova-story-gates.js"></script><script src="v5-sinnoh-story-gates.js"></script><script src="v5-western-story-gates.js"></script><script src="v5-progression-gates.js"></script><script src="v5-path-graph.js"></script><script src="v5-path-graph-ui.js"></script><script src="v5-fly-approach.js"></script><script src="v5-fly-area-adapter.js"></script><script src="v5-fly-approach-ui.js"></script><script src="v5-craft.js"></script><script src="v5-craft-ui.js"></script><script src="v5-team-tools.js"></script><script src="v5-team-tools-ui.js"></script><script src="v5-assets.js"></script><script src="v5-assets-ui.js"></script><script src="v5-art.js"></script><script src="v5-reference-icons.js"></script><script src="v5-item-art-names.js"></script><script src="v5-artwork-sources.js"></script><script src="v5-art-ui.js"></script><script>rerender();</script><script src="v5-recognition.js"></script><script src="v5-recording-context.js"></script><script src="v5-recognition-ui.js"></script><script src="v5-harvest-review.js"></script><script src="v5-harvest-review-ui.js"></script><script src="v5-plot-review-ui.js"></script><script src="v5-activity-plan.js"></script><script src="v5-activity-plan-ui.js"></script><script src="v5-supply.js"></script><script src="v5-supply-ui.js"></script><script src="v5-beta.js"></script><script src="v5-beta-ui.js"></script><script>startupPending=false;render=startupRender;</script><script src="v5-evidence.js"></script><script src="v5-evidence-ui.js"></script><script src="v5-challenge-reference.js"></script><script src="v5-challenge.js"></script><script src="v5-challenge-ui.js"></script><script src="v5-community.js"></script><script src="v5-community-ui.js"></script><script src="v5-events.js"></script><script src="v5-events-ui.js"></script><script src="v5-personal-events.js"></script><script src="v5-personal-events-ui.js"></script><script src="v5-rotations-observed.js"></script><script src="v5-rotations-observed-ui.js"></script><script src="v5-import-center.js"></script><script src="v5-import-center-ui.js"></script><script src="v5-callouts.js"></script><script src="v5-callouts-ui.js"></script><script src="v5-raid-reference.js"></script><script src="v5-raid-reference-ui.js"></script><script src="v5-travel.js"></script><script src="v5-travel-ui.js"></script><script src="v5-reminder-plan.js"></script><script src="v5-reminder-preview-ui.js"></script><script src="v5-account-practice.js"></script><script src="v5-account-practice-ui.js"></script><script src="v5-merge-ui.js"></script><script src="v5-layout-review.js"></script><script src="v5-layout-review-ui.js"></script><script src="v5-town-mapping.js"></script><script src="v5-town-mapping-ui.js"></script><script src="v5-patch-review.js"></script><script src="v5-patch-review-ui.js"></script><script src="v5-reference-history.js"></script><script src="v5-reference-history-ui.js"></script><script src="v5-reference-recovery.js"></script><script src="v5-reference-recovery-ui.js"></script><script src="v5-battle-replay-ui.js"></script><script src="v5-battle-reference.js"></script><script src="v5-battle-reference-ui.js"></script><script src="v5-battle-bar.js"></script><script src="v5-battle-bar-ui.js"></script><script src="v5-battle-text.js"></script><script src="v5-battle-text-ui.js"></script><script src="v5-battle-timeline.js"></script><script src="v5-battle-timeline-ui.js"></script><script src="v5-battle-stages.js"></script><script src="v5-battle-stages-ui.js"></script><script src="v5-battle-effects.js"></script><script src="v5-battle-effects-ui.js"></script><script src="v5-battle-state.js"></script><script src="v5-battle-turns.js"></script><script src="v5-battle-turns-ui.js"></script><script src="v5-battle-hits.js"></script><script src="v5-battle-hits-ui.js"></script><script src="v5-battle-doubles.js"></script><script src="v5-doubles-conditions.js"></script><script src="v5-doubles-field.js"></script><script src="v5-doubles-damage.js"></script><script src="v5-doubles-interactions.js"></script><script src="v5-battle-doubles-ui.js"></script><script src="v5-context-feedback.js"></script><script src="v5-context-feedback-ui.js"></script><script src="v5-fly-target-links.js"></script><script src="v5-fly-target-links-ui.js"></script><script src="v5-multi-stop.js"></script><script src="v5-multi-stop-ui.js"></script><script src="v5-timed-trip.js"></script><script src="v5-timer-sources.js"></script><script src="v5-rock-revisit.js"></script><script src="v5-timed-trip-ui.js"></script><script src="v5-rock-revisit-ui.js"></script><script src="v5-recovery-session-review.js"></script><script src="v5-recovery-loop.js"></script><script src="v5-recovery-compare.js"></script><script src="v5-recovery-loop-ui.js"></script><script src="v5-party-loop.js"></script><script src="v5-party-compare.js"></script><script src="v5-party-loop-ui.js"></script><script src="v5-field-healers.js"></script><script src="v5-healer-review.js"></script><script src="v5-healer-review-ui.js"></script><script src="v5-league-attempts.js"></script><script src="v5-regional-finale.js"></script><script src="v5-story-availability.js"></script><script src="v5-story-dialogue.js"></script><script src="v5-story-sequences.js"></script><script src="v5-story-evidence.js"></script><script src="v5-story-evidence-ui.js"></script><script src="v5-league-reference.js"></script><script src="v5-league-reference-ui.js"></script><script src="v5-playthrough-timing.js"></script><script src="v5-playthrough-timing-ui.js"></script><script src="v5-searchable-controls-ui.js"></script>
+-<script src="v5-discord-feed-ui.js"></script><script src="v5-world-clock.js"></script><script src="v5-hunt-journal.js"></script><script src="v5-hunt-journal-ui.js"></script><script src="v5-profile-task-ui.js"></script><script src="v5-map-task-ui.js"></script><script src="v5-hunting-task-ui.js"></script><script src="v5-area-browser.js"></script><script src="v5-task-navigation.js"></script><script src="v5-seasonal-calendar.js"></script><script src="v5-seasonal-archive.js"></script><script src="v5-roaming-calendar.js"></script><script>restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule="Dashboard";sub="Overview";tab="Dashboard"}lastContext=state.current;render();restoreScroll();</script></body></html>
++<script src="v5-discord-feed-ui.js"></script><script src="v5-world-clock.js"></script><script src="v5-hunt-journal.js"></script><script src="v5-hunt-journal-ui.js"></script><script src="v5-profile-task-ui.js"></script><script src="v5-map-task-ui.js"></script><script src="v5-hunting-task-ui.js"></script><script src="v5-area-browser.js"></script><script src="v5-task-navigation.js"></script><script src="v5-seasonal-calendar.js"></script><script src="v5-seasonal-archive.js"></script><script src="v5-roaming-calendar.js"></script>
++<script src="v5-calendar-timeline.js"></script><script src="v5-calendar-timeline-ui.js"></script>
++<script>restoreProfile();if(!moduleTabs[currentModule]||!moduleTabs[currentModule].includes(sub)){currentModule="Dashboard";sub="Overview";tab="Dashboard"}lastContext=state.current;render();restoreScroll();</script></body></html>
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+new file mode 100644
+index 0000000..02098e3
+--- /dev/null
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -0,0 +1,89 @@
++/* Synthetic local clock and calendar data; no calls to game services. */
++const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const password='synthetic-calendar-test-only',server=createServer({password}),engine=process.env.V5_CALENDAR_TEST_ENGINE||'chromium';
++(async()=>{
++ await new Promise(r=>server.listen(0,'127.0.0.1',r));
++ const origin='http://127.0.0.1:'+server.address().port,browser=await (engine==='webkit'?webkit:chromium).launch();
++ const now=Date.parse('2026-12-08T17:00:00Z');
++ try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
++  const context=await browser.newContext({viewport:{width,height:780},isMobile:width<500,hasTouch:width<500,timezoneId:'America/Chicago',httpCredentials:{username:'beta',password}});
++  const page=await context.newPage(),errors=[];
++  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
++  await page.clock.setFixedTime(new Date(now));
++  await page.route('**/*',r=>{
++   const u=r.request().url();
++   if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now-300000}},reports:[
++    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Tower',region:'Kanto',observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
++    {id:'123456789012345679',kind:'swarm',title:'Stale fixture',observedAt:now-600000,expiresAt:now+3600000}]}});
++   return u.startsWith(origin+'/')?r.continue():r.abort();
++  });
++  await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
++  await page.evaluate(()=>{
++   V().tasks.push({id:'calendar-fixture',name:'Route prep',cat:'Training',at:+new Date('2026-12-08T13:00:00'),minutes:60,done:false});
++   V().drafts.eventHubV5={raids:[{boss:'Fixture raid',region:'Kanto',area:'Tower',at:Date.now()-86400000,rewardAt:+new Date('2026-12-08T14:00:00')}],reports:[{id:'local',kind:'Phenomenon',label:'Fixture Phenomenon',region:'Unova',area:'Route 2',observedAt:Date.now()-60000,expiresAt:Date.now()+60000}]};
++   V().crops.push({id:'crop-fixture',name:'Leppa',start:+new Date('2026-12-08T09:00:00'),hours:10,water:[3],watered:[],done:false});
++   save();go('Dashboard','Calendar');
++  });
++  const cal=page.getByRole('region',{name:'Calendar'}),rail=cal.getByRole('region',{name:'Roaming legendaries'});
++  await cal.waitFor();
++  a.equal(await cal.getByRole('button',{name:'Weekly',exact:true}).getAttribute('aria-pressed'),'true');
++  a.equal(await cal.getByRole('heading',{name:'Roaming legendaries',exact:true}).count(),1);
++  a.doesNotMatch(await page.locator('#content').innerText(),/Scheduled events|Next 20 activities|Official event announcements|Monthly roaming legendaries/);
++  await cal.getByRole('button',{name:/Fixture Alpha/}).waitFor();
++  a.equal(await cal.getByRole('button',{name:/Stale fixture/}).count(),0);
++  for(const name of [/Route prep/,/Fixture raid/,/Water Leppa/,/Fixture Phenomenon/])await cal.getByRole('button',{name}).waitFor();
++  const scroll=cal.locator('[data-cal-scroll]');
++  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),width<500);
++  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++  const roster=rail.getByRole('button',{name:/Articuno · Kanto/});
++  await roster.click();
++  const dialog=page.getByRole('dialog');
++  a.match(await dialog.innerText(),/Exact rollover time is unverified/);
++  a.match(await dialog.getByRole('link',{name:/Legendary guide/}).getAttribute('href'),/187603/);
++  await dialog.getByRole('button',{name:'Close',exact:true}).click();
++  await cal.getByRole('button',{name:'Daily',exact:true}).click();
++  a.equal(await cal.locator('.calendar-tick').count(),8);
++  await cal.getByRole('button',{name:/Route prep/}).click();
++  a.match(await dialog.innerText(),/1:00:00 PM|1:00 PM/);
++  await dialog.getByRole('button',{name:'Close',exact:true}).click();
++  await cal.getByRole('button',{name:'+ Add event',exact:true}).click();
++  const form=dialog.locator('form[data-cal-add]');
++  a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++  a.equal(await form.getByRole('link').count(),0);
++  await form.locator('[name=name]').fill('Calendar test appointment');
++  await form.locator('[name=start]').fill('2026-12-08T15:30');
++  await form.getByRole('button',{name:'Add event',exact:true}).click();
++  await cal.getByRole('button',{name:/Calendar test appointment/}).waitFor();
++  a.equal(await page.evaluate(()=>V().eventsV5.find(e=>e.name==='Calendar test appointment').start),Date.parse('2026-12-08T21:30:00Z'));
++  a.equal(await page.evaluate(()=>V().tasks.some(e=>e.name==='Calendar test appointment')),false);
++  await cal.getByRole('button',{name:'Seasonal dates',exact:true}).click();
++  a.match(await dialog.innerText(),/No new dates are assumed/);
++  await dialog.getByRole('button',{name:'Halloween 2026',exact:true}).click();
++  a.equal(await cal.getByRole('button',{name:'Monthly',exact:true}).getAttribute('aria-pressed'),'true');
++  a.equal(await cal.locator('.calendar-tick').count(),30);
++  a.equal(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),true);
++  await cal.getByRole('button',{name:/^Halloween 2026 · 2026/}).click();
++  a.match(await dialog.getByRole('link',{name:/Official patch notes/}).getAttribute('href'),/201445/);
++  await dialog.getByRole('button',{name:'Close',exact:true}).click();
++  await cal.getByRole('button',{name:/Halloween 2026 · claim only/}).click();
++  a.match(await dialog.innerText(),/Claim only[\s\S]*Event gameplay has ended/);
++  a.doesNotMatch(await dialog.innerText(),/Pumpking/);
++  await dialog.getByRole('button',{name:'Close',exact:true}).click();
++  await cal.getByRole('button',{name:'Next period',exact:true}).click();
++  a.match(await cal.locator('.calendar-navigation').innerText(),/December 2026/);
++  await cal.getByRole('button',{name:'Jump to date',exact:true}).click();
++  await dialog.locator('input[type=date]').fill('2027-01-02');
++  await dialog.getByRole('button',{name:'Go to date',exact:true}).click();
++  await cal.getByRole('button',{name:/Zapdos · Kanto/}).waitFor();
++  a.equal(await cal.getByRole('button',{name:/Articuno · Kanto/}).count(),0);
++  await scroll.evaluate(el=>{el.scrollLeft=550;});
++  const roamerLabel=cal.getByRole('button',{name:/Zapdos · Kanto/}).locator('.calendar-block-label');
++  a.equal(await roamerLabel.evaluate(el=>{
++   const view=el.closest('[data-cal-scroll]').getBoundingClientRect(),b=el.getBoundingClientRect();
++   return b.left>=view.left-1&&b.right<=view.right+1;
++  }),true,'The name on a long event stays visible while swiping past its first day');
++  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++  a.deepEqual(errors,[]);
++  await context.close();console.log('Calendar timeline '+engine+' passed '+width+'px');
++ }}finally{await browser.close();server.close();}
++})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+diff --git a/v5-preview/tests/calendar-timeline.test.cjs b/v5-preview/tests/calendar-timeline.test.cjs
+new file mode 100644
+index 0000000..6234862
+--- /dev/null
++++ b/v5-preview/tests/calendar-timeline.test.cjs
+@@ -0,0 +1,42 @@
++const test=require('node:test'),a=require('node:assert/strict');
++const C=require('../v5-calendar-timeline.js'),{history}=require('../v5-seasonal-calendar.js');
++test('calendar periods handle date entry, leap months, and month-boundary navigation',()=>{
++ a.equal(C.read('2026-02-29'),null);a.equal(C.civil(C.read('2024-02-29')),'2024-02-29');
++ a.equal(C.shift('2027-01-31','month',1),'2027-02-28');
++ a.equal(C.shift('2026-12-31','day',1),'2027-01-01');
++ a.equal(C.shift('2026-12-31','week',1),'2027-01-07');
++ const month=C.period('month','2024-02-29');a.equal(month.days,29);
++ const week=C.period('week','2026-12-31');a.equal(C.civil(new Date(week.start)),'2026-12-27');
++ a.equal(C.civil(new Date(week.end)),'2027-01-03');
++ a.equal(C.position(week,week.boundaries[5]),5*122);
++});
++test('DST week uses local calendar days and day timeline uses real elapsed time',()=>{
++ const old=process.env.TZ;process.env.TZ='America/Chicago';try{
++  const day=C.period('day','2026-03-08'),week=C.period('week','2026-03-08');
++  a.equal(day.end-day.start,23*3600000);
++  a.equal(C.position(week,+C.read('2026-03-09')),122);
++  a.equal(C.position(week,+C.read('2026-03-10')),244);
++  const fall=C.period('day','2026-11-01');
++  a.equal(fall.end-fall.start,25*3600000);
++ }finally{if(old===undefined)delete process.env.TZ;else process.env.TZ=old;}
++});
++test('only real overlaps are shown; grouped resets and date spans are laid out without overlap',()=>{
++ const p=C.period('month','2026-12-10'),a1=p.start+600,past=p.start-7200000;
++ const rows=C.collect(p,[{name:'Old point',kind:'personal',at:past},{name:'Crossing',kind:'seasonal',at:past,until:p.start+300},
++  {name:'First',kind:'reset',at:a1,grouped:true},{name:'Second',kind:'reset',at:a1,grouped:true},
++  {name:'Late',kind:'reset',at:p.end-600,grouped:true},{name:'Outside',kind:'reset',at:p.end,grouped:true}]);
++ a.deepEqual(rows.map(x=>x.name),['Crossing','First','Late']);a.equal(rows[1].entries.length,2);
++ const shown=C.place(p,rows);a.equal(shown.height,2);a.equal(shown.items[0].position.x,0);
++ a.equal(shown.items[1].position.span,0);
++ a.equal(shown.items[2].position.x+shown.items[2].position.width,p.width);
++ a.ok(shown.items.every(x=>x.position.width>0&&x.position.x>=0&&x.position.x+x.position.width<=p.width));
++});
++test('archived seasonal dates retain official links and do not extend gameplay into a claim-only window',()=>{
++ const rows=C.seasonal(history);
++ a.equal(rows.filter(e=>e.phase==='Event window').length,history.length);
++ a.equal(rows.filter(e=>e.phase==='Claim only').length,history.filter(e=>e.claimEnd).length);
++ const [main,claim]=rows.filter(e=>e.name.startsWith('Halloween 2026'));
++ a.equal(main.until,Date.parse('2026-11-13T23:59:00Z'));
++ a.equal(claim.at,main.until);a.equal(claim.until,Date.parse('2026-11-16T23:59:00Z'));
++ a.match(main.links[0][0],/forums\.pokemmo\.com\/.*201445/);
++});
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index 5176671..93f12e0 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -34,5 +34,6 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await roam.getByRole('button',{name:'View calendar',exact:true}).click();
+-  await page.getByText('Monthly roaming legendaries',{exact:true}).waitFor();
++  await page.locator('[data-cal-track="roamer"]').waitFor();
++  await page.getByRole('button',{name:/Articuno · Kanto · December 2026/}).waitFor();
+   await page.evaluate(()=>go('World','Sightings'));
+   await content.getByText('Synthetic stale roamer string',{exact:true}).waitFor();
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+new file mode 100644
+index 0000000..a058085
+--- /dev/null
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -0,0 +1,192 @@
++/* Unified horizontal calendar for the current character; reuse reviewed references and existing timers. */
++(function(){
++'use strict';
++const C=V5CalendarTimeline,labels={seasonal:'Seasonal',roamer:'Roaming legendaries',sighting:'Reported encounters',raid:'Raid reminders',reset:'Cooldown resets',farming:'Farming',breeding:'Breeding',personal:'Personal events'};
++const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Event','Raid','Personal','Daily','Weekly','Monthly','Farming','Breeding','Training'];
++const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
++const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
++const shortDate=d=>fmt(d,{month:'short',day:'numeric'}),hour=d=>fmt(d,{hour:'numeric',minute:'2-digit',hour12:true});
++const nowDay=()=>C.civil(new Date());
++function prefs(){
++ const u=V().ui,p=u.calendarTimelineV5??={};
++ if(!C.read(p.day))p.day=C.read(u.day)?u.day:nowDay();
++ if(!C.modes.includes(p.mode))p.mode='week';
++ return p;
++}
++function kind(k){
++ if(/reset/i.test(k))return 'reset';
++ if(/farm|crop|harvest|watering/i.test(k))return 'farming';
++ if(/raid/i.test(k))return 'raid';
++ if(/breeding|incuba|egg hatch/i.test(k))return 'breeding';
++ return 'personal';
++}
++function roamers(p){
++ const rows=[];
++ for(let d=new Date(new Date(p.start).getFullYear(),new Date(p.start).getMonth(),1);+d<p.end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
++  const next=new Date(d.getFullYear(),d.getMonth()+1,1),v=V5RoamingCalendar.forMonth(d.getFullYear(),d.getMonth()+1);
++  for(const r of v.rows)rows.push({kind:'roamer',name:r.species+' · '+r.region,at:+d,until:+next,dateOnly:true,meta:{...r,through:v.through.label,label:v.label},links:v.sources.map((u,i)=>[u,i?'Roaming FAQ':'Legendary guide'])});
++ }
++ return rows;
++}
++function events(p){
++ const f=V(),hub=f.drafts.eventHubV5||{},now=Date.now(),out=upcoming().filter(e=>e.kind!=='Manual event').map(e=>{
++  const group=kind(e.kind),until=Number.isFinite(e.minutes)&&e.minutes>0?e.at+e.minutes*60000:undefined;
++  return {...e,kind:group,category:e.kind,until,grouped:group==='reset'};
++ });
++ for(const e of f.eventsV5||[])try{
++  for(const at of V5Planner.eventSeries(e,p.start,p.end-1))out.push({name:e.name,kind:kind(e.category||'Event'),category:e.category||'Manual event',at,manual:e.id,repeats:e.intervalDays>0&&e.count>1});
++ }catch{}
++ for(const r of V5Events.raidReminders(hub.raids||[]))out.push({...r,kind:'raid',category:'Personal estimate'});
++ for(const r of hub.reports||[])if(!r.endedAt&&Number.isFinite(r.expiresAt)&&r.observedAt<=now&&r.expiresAt>now)out.push({name:r.label,kind:'sighting',at:r.observedAt,until:r.expiresAt,category:r.kind,region:r.region,area:r.area});
++ return [...out,...seasonal,...roamers(p),...(window.v5CalendarCommunityWindows?.()||[])];
++}
++const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
++function label(p){
++ if(p.mode==='day')return fmt(p.start,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
++ if(p.mode==='month')return fmt(p.start,{month:'long',year:'numeric'});
++ return shortDate(p.start)+' – '+shortDate(p.end-1)+', '+new Date(p.end-1).getFullYear();
++}
++function tickLabel(p,at){
++ if(p.mode==='day')return hour(at);
++ if(p.mode==='month')return fmt(at,{weekday:'short',day:'numeric'});
++ return fmt(at,{weekday:'short',month:'short',day:'numeric'});
++}
++function rangeText(e){
++ if(e.kind==='seasonal'){
++  if(e.phase==='Claim only')return e.meta.claim||'Claim only; event gameplay has ended.';
++  return e.meta.start+' to '+e.meta.end+(e.meta.time?' at '+e.meta.time+' UTC':' · exact times not listed');
++ }
++ if(e.kind==='roamer')return e.meta.label+' · expected through '+e.meta.through;
++ return timeText(e.at)+(e.until>e.at?' to '+timeText(e.until):'');
++}
++function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
++function lanes(p,rows){
++ const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
++ return byKind.map(([k,list])=>{
++  const layout=C.place(p,list);
++  return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
++   const {x,width,row,anchor,span}=e.position;
++   const badge=e.kind==='roamer'?'Expected rotation':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
++   return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'" style="left:'+x.toFixed(2)+'px;width:'+width.toFixed(2)+'px;top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
++    (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+Math.max(0,Math.min(width-5,anchor-x)).toFixed(2)+'px"></i>':'')+
++    '<span class="calendar-block-label"><b>'+esc(eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
++  }).join('')+'</div></section>';
++ }).join('');
++}
++function render(){
++ const u=prefs(),p=C.period(u.mode,u.day),owner=V(),rows=C.collect(p,events(p)).map((e,key)=>({...e,key}));
++ const old=cache.get(owner),frame=state.current+'|'+p.mode+'|'+p.iso;
++ const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
++ const origin=C.position(p,+C.read(u.day)),offset=old?.frame===frame?old.scroll:Math.max(0,(p.mode==='day'?(nowMark??p.width*.33):origin)-12);
++ cache.set(owner,{frame,scroll:offset,rows});
++ queueMicrotask(()=>{const scroller=document.querySelector('[data-cal-scroll]');if(sub==='Calendar'&&scroller?.dataset.calScroll===frame)scroller.scrollLeft=offset});
++ const ticks=p.ticks.map(t=>'<div class="calendar-tick" style="left:'+C.position(p,t).toFixed(2)+'px">'+(p.mode==='day'?'<span>'+esc(tickLabel(p,t))+'</span>':nav(tickLabel(p,t),'data-cal-day',C.civil(new Date(t))))+'</div>').join('');
++ return '<section class="card calendar-timeline" aria-label="Calendar"><div class="calendar-toolbar"><h2>Calendar</h2>'+
++  '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
++  '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
++  '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
++  nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</div></div>'+
++  '<small class="calendar-tip">Local time · swipe left or right to see more'+(p.mode==='day'?'':'; tap a date for its day view')+'.</small>'+
++  '<div class="calendar-scroll" data-cal-scroll="'+esc(frame)+'" tabindex="0" aria-label="Scrollable calendar timeline"><div class="calendar-axis" style="width:'+p.width+'px">'+
++   '<div class="calendar-ticks">'+ticks+'</div>'+
++   (nowMark!==null?'<span class="calendar-now" style="left:'+nowMark.toFixed(2)+'px" aria-hidden="true"></span>':'')+
++   (lanes(p,rows)||'<p class="calendar-no-items">No dated events in this period.</p>')+
++  '</div></div></section>';
++}
++function cut(s,n){return String(s||'').slice(0,n)}
++let modal=null;
++function dialog(trigger,title,body){
++ if(modal?.open)modal.close();
++ const el=document.createElement('dialog');modal=el;el.className='calendar-timeline-dialog';el.setAttribute('aria-labelledby','calendar-dialog-title');
++ el.innerHTML='<header><h3 id="calendar-dialog-title">'+esc(title)+'</h3><button type="button" data-cal-close autofocus>Close</button></header>'+body;
++ el.addEventListener('close',()=>{el.remove();if(modal===el)modal=null;if(trigger.isConnected)trigger.focus({preventScroll:true})},{once:true});
++ document.body.append(el);el.showModal();return el;
++}
++function detail(trigger,e){
++ const meta=e.meta;
++ const head='<p class="calendar-event-kind">'+esc(labels[e.kind]+(e.category||e.phase?' · '+(e.category||e.phase):''))+'</p><p><b>'+esc(rangeText(e))+'</b></p>';
++ const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
++  e.kind==='roamer'?'<p>'+esc(meta.unlock)+'. One of the three per region this month, and only one catch per character in this region. Exact rollover time is unverified.</p>':
++  e.kind==='sighting'?'<p>'+esc([e.region,e.area].filter(Boolean).join(' · '))+'</p><p>Reported window, not confirmed game availability.</p>'+btn('go','Open Sightings','World|Sightings'):
++  e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+btn('go','Open raid reference','World|Raid reference'):
++  e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
++ const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
++ const remove=e.manual?nav(e.repeats?'Remove saved series':'Remove saved event','data-cal-remove',e.manual):'';
++ const win=dialog(trigger,eventName(e),head+summary+links+remove);
++ win.addEventListener('click',x=>{if(x.target.closest('[data-vact="go"]'))win.close()});
++}
++function archive(trigger){
++ dialog(trigger,'Seasonal dates','<p>These are the dated events in the reference archive. No new dates are assumed for Halloween, Lunar New Year or the Holiday Special.</p><div class="calendar-season-picks">'+
++  history.map(e=>nav(e.name,'data-cal-archive',e.start)).join('')+'</div>');
++}
++function add(trigger){
++ const u=prefs(),stamp=u.day===nowDay()?dt(Date.now()):u.day+'T12:00',owner=V();
++ const d=dialog(trigger,'Add event','<form data-cal-add><label>Title<input name="name" required maxlength="100"></label>'+
++  '<div class="calendar-form-grid"><label>Local start<input name="start" type="datetime-local" value="'+esc(stamp)+'" required></label>'+
++  '<label>Category<select name="category" data-v5-native-select>'+categories.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select></label></div>'+
++  '<details><summary>Repeat</summary><div class="calendar-form-grid"><label>Every N days<input name="interval" type="number" value="0" min="0" max="365" required></label>'+
++  '<label>Occurrences<input name="count" type="number" value="1" min="1" max="366" required></label></div><small>Repeats use 24-hour intervals.</small></details><p role="alert" hidden></p><button type="submit" class="primary">Add event</button></form>');
++ d.querySelector('form').addEventListener('submit',e=>{
++  e.preventDefault();
++  if(V()!==owner)return;
++  const data=formData(e.target);
++  try{
++   const name=cut(data.name,100).trim(),start=+new Date(data.start),intervalDays=Number(data.interval),count=Number(data.count);
++   if(!name||!categories.includes(data.category))throw Error('Enter an event title and category.');
++   const rows=owner.eventsV5??=[];if(rows.length>=500)throw Error('Maximum 500 saved calendar events.');
++   V5Planner.eventSeries({start,intervalDays,count},0,Number.MAX_SAFE_INTEGER);
++   rows.push({id:uid(),name,start,intervalDays,count,category:data.category});
++   const day=C.civil(new Date(start));d.close();selectDate(day);
++  }catch(err){const alert=e.target.querySelector('[role="alert"]');alert.hidden=false;alert.textContent=err.message;}
++ });
++}
++function selectDate(day,mode){
++ const t=C.read(day);if(!t)return;
++ const u=prefs();u.day=day;if(C.modes.includes(mode))u.mode=mode;
++ // Keep the previous calendar date preferences interoperable with saved profiles.
++ Object.assign(V().ui,{day,month:t.getMonth(),year:t.getFullYear()});
++ save();rerender();
++}
++document.addEventListener('scroll',e=>{
++ if(sub!=='Calendar'||!e.target.matches?.('[data-cal-scroll]'))return;
++ const ctx=cache.get(V());if(ctx?.frame===e.target.dataset.calScroll)ctx.scroll=e.target.scrollLeft;
++},true);
++document.addEventListener('click',e=>{
++ if(sub!=='Calendar')return;
++ const b=e.target.closest('button[data-cal-event],button[data-cal-mode],button[data-cal-shift],button[data-cal-tool],button[data-cal-day],button[data-cal-archive],button[data-cal-close],button[data-cal-remove]');
++ if(!b)return;
++ const u=prefs(),x=b.dataset;
++ if(x.calClose!==undefined){modal?.close();return;}
++ if(x.calArchive){modal?.close();selectDate(x.calArchive,'month');return;}
++ if(x.calMode){selectDate(u.day,x.calMode);document.querySelector('[data-cal-mode="'+x.calMode+'"]')?.focus({preventScroll:true});return;}
++ if(x.calShift){const day=C.shift(u.day,u.mode,Number(x.calShift));selectDate(day);document.querySelector('[data-cal-shift="'+x.calShift+'"]')?.focus({preventScroll:true});return;}
++ if(x.calDay){selectDate(x.calDay,'day');document.querySelector('[data-cal-mode="day"]')?.focus({preventScroll:true});return;}
++ if(x.calEvent!==undefined){const entry=cache.get(V())?.rows[Number(x.calEvent)];if(entry)detail(b,entry);return;}
++ if(x.calRemove){
++  const rows=V().eventsV5||[],i=rows.findIndex(z=>z.id===x.calRemove);
++  if(i>=0&&confirm('Remove this saved calendar event and any repeats?')){rows.splice(i,1);modal?.close();save();rerender();}
++  return;
++ }
++ if(x.calTool==='today'){cache.delete(V());selectDate(nowDay());return;}
++ if(x.calTool==='archive'){archive(b);return;}
++ if(x.calTool==='add'){add(b);return;}
++ if(x.calTool==='date'){
++  const d=dialog(b,'Jump to date','<form><label>Date<input name="date" type="date" min="1970-01-01" max="9998-12-31" value="'+esc(u.day)+'" required></label><button class="primary" type="submit">Go to date</button></form>');
++  d.querySelector('form').addEventListener('submit',x=>{x.preventDefault();const day=formData(x.target).date;if(C.read(day)){d.close();selectDate(day);}});
++ }
++});
++const style=document.createElement('style');style.textContent=`
++.calendar-timeline{min-width:0;overflow:hidden}.calendar-timeline h2{margin:0}.calendar-toolbar{display:grid;gap:6px}.calendar-tools,.calendar-views,.calendar-navigation{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
++.calendar-toolbar button,.calendar-tick button{min-height:34px;padding:3px 7px;font-size:.8rem}.calendar-views button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}.calendar-navigation strong{font-size:.86rem;margin-inline:2px}.calendar-tip{display:block;margin:5px 0;color:var(--muted)}
++.calendar-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);border-radius:8px;max-width:100%;background:var(--input);scrollbar-color:var(--muted) var(--input)}.calendar-axis{position:relative;isolation:isolate;padding-bottom:4px}.calendar-ticks{height:37px;border-bottom:1px solid var(--border)}
++.calendar-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--border);pointer-events:none;min-width:0}.calendar-tick>button,.calendar-tick>span{white-space:nowrap;display:inline-flex;align-items:center;min-height:34px;border:0;border-radius:0;padding:0 4px;color:var(--text);background:transparent;pointer-events:auto;font-size:.74rem}
++.calendar-now{position:absolute;top:37px;bottom:0;border-left:2px solid var(--accent);opacity:.85;pointer-events:none}.calendar-track{position:relative;margin:4px 0}.calendar-track h3{position:sticky;left:4px;display:table;margin:0 0 2px 4px;background:var(--input);border-radius:4px;padding:0 3px;color:var(--muted);font-size:.7rem}.calendar-lane{height:calc(var(--cal-rows) * 39px);position:relative}
++.calendar-block{box-sizing:border-box;position:absolute;display:block;text-align:left;height:35px;min-height:35px;min-width:0;border:1px solid #ffffff38;background:var(--block,#365473);color:#fff;overflow:visible;padding:2px 5px;border-radius:6px;line-height:1.06}
++.calendar-block-label{position:sticky;left:5px;display:block;width:min(100%,214px);overflow:hidden}.calendar-block b,.calendar-block small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-block b{font-size:.73rem}.calendar-block small{font-size:.6rem;color:#f3f5ff}.calendar-point{position:absolute;top:0;width:5px;height:2px;background:#fff}
++.calendar-track[data-cal-track="seasonal"]{--block:#70409a}.calendar-track[data-cal-track="roamer"]{--block:#1e6982}.calendar-track[data-cal-track="sighting"]{--block:#994264}
++.calendar-track[data-cal-track="raid"]{--block:#a13545}.calendar-track[data-cal-track="reset"]{--block:#8b580f}.calendar-track[data-cal-track="farming"]{--block:#256947}.calendar-track[data-cal-track="breeding"]{--block:#554e9b}.calendar-no-items{padding:6px}
++.calendar-timeline-dialog{width:min(calc(100% - 14px),420px);max-width:none;max-height:85dvh;overflow:auto;box-sizing:border-box;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px}
++.calendar-timeline-dialog::backdrop{background:#071017c9}.calendar-timeline-dialog header{display:flex;align-items:start;justify-content:space-between;position:static;gap:7px;background:none;border:0;padding:0}.calendar-timeline-dialog h3{margin:0;font-size:1rem}.calendar-timeline-dialog header button{min-height:34px;padding:3px 7px}.calendar-timeline-dialog p{margin:7px 0;font-size:.84rem}.calendar-event-kind{color:var(--muted)}.calendar-event-links a{display:inline-block}.calendar-timeline-dialog form,.calendar-timeline-dialog label{display:grid;min-width:0;gap:4px;font-size:.8rem}.calendar-timeline-dialog form{gap:8px}.calendar-timeline-dialog input,.calendar-timeline-dialog select{width:100%;min-width:0;font-size:16px}.calendar-form-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:6px}.calendar-season-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.calendar-season-picks button{min-height:36px;font-size:.78rem;white-space:normal;padding:4px}
++`;document.head.append(style);
++renderers.Calendar=render;
++})();
+diff --git a/v5-preview/v5-calendar-timeline.js b/v5-preview/v5-calendar-timeline.js
+new file mode 100644
+index 0000000..dbbc52c
+--- /dev/null
++++ b/v5-preview/v5-calendar-timeline.js
+@@ -0,0 +1,72 @@
++/* Calendar projection only. Nothing here grants game access or creates a notification. */
++(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5CalendarTimeline=api})(globalThis,function(){
++'use strict';
++const modes=['day','week','month'],H=3600000;
++function civil(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
++function read(iso){
++ if(typeof iso!=='string'||!/^\d{4}-\d\d-\d\d$/.test(iso))return null;
++ const [y,m,d]=iso.split('-').map(Number);if(y<1970||y>9998)return null;
++ const v=new Date(y,m-1,d);return civil(v)===iso?v:null;
++}
++function dayFrom(date,n){return new Date(date.getFullYear(),date.getMonth(),date.getDate()+n)}
++function shift(iso,mode,delta){
++ const a=read(iso);if(!a||!modes.includes(mode)||![-1,1].includes(delta))return null;
++ if(mode!=='month')return civil(dayFrom(a,delta*(mode==='week'?7:1)));
++ const start=new Date(a.getFullYear(),a.getMonth()+delta,1);
++ return civil(dayFrom(start,Math.min(a.getDate(),new Date(start.getFullYear(),start.getMonth()+1,0).getDate())-1));
++}
++function period(mode,iso){
++ const a=read(iso);if(!a||!modes.includes(mode))return null;
++ const first=mode==='month'?new Date(a.getFullYear(),a.getMonth(),1):mode==='week'?dayFrom(a,-a.getDay()):a;
++ const days=mode==='month'?new Date(first.getFullYear(),first.getMonth()+1,0).getDate():mode==='week'?7:1;
++ const boundaries=Array.from({length:days+1},(_,i)=>+dayFrom(first,i)),start=boundaries[0],end=boundaries[days];
++ const ticks=mode==='day'?Array.from({length:Math.ceil((end-start)/(3*H))},(_,i)=>start+i*3*H):boundaries.slice(0,-1);
++ const unit=mode==='day'?79:mode==='week'?122:86;
++ return {mode,iso,start,end,boundaries,ticks,width:unit*ticks.length,days};
++}
++function position(p,at){
++ if(at<=p.start)return 0;if(at>=p.end)return p.width;
++ if(p.mode==='day')return p.width*(at-p.start)/(p.end-p.start);
++ const i=p.boundaries.findIndex(t=>t>at)-1;
++ return p.width/p.days*(i+(at-p.boundaries[i])/(p.boundaries[i+1]-p.boundaries[i]));
++}
++function collect(p,items){
++ const selected=items.filter(e=>Number.isFinite(e.at)&&(e.until>e.at?e.at<p.end&&e.until>p.start:e.at>=p.start&&e.at<p.end));
++ const groups=[],by=new Map();
++ for(const e of selected){
++  if(e.grouped!==true||e.until>e.at){groups.push(e);continue}
++  const k=e.kind+'|'+e.at;
++  let x=by.get(k);
++  if(!x){x={...e,entries:[]};by.set(k,x);groups.push(x)}
++  x.entries.push(e);
++ }
++ return groups.sort((a,b)=>a.at-b.at||String(a.name).localeCompare(String(b.name)));
++}
++function place(p,items,minWidth=105){
++ const lanes=[],placed=[];
++ for(const item of items){
++  const anchor=position(p,item.at),last=item.until>item.at?position(p,item.until):anchor;
++  const width=Math.min(p.width,Math.max(minWidth,last-anchor)),x=Math.max(0,Math.min(anchor,p.width-width));
++  let row=lanes.findIndex(end=>x>=end+4);
++  if(row<0)row=lanes.length;
++  lanes[row]=x+width;
++  // Outputs below preserve the original date and distinguish minimum label width from a true span.
++  placed.push({...item,position:{x,width,row,anchor,span:last-anchor}});
++ }
++ return {height:lanes.length,items:placed};
++}
++function seasonal(history){
++ const out=[],forum='https://forums.pokemmo.com/index.php?/topic/';
++ for(const e of history){
++  const start=read(e.start),end=read(e.end),claim=read(e.claimEnd);
++  if(!start||!end)continue;
++  const exact=e.time&&/^\d\d:\d\d$/.test(e.time)?Date.parse(e.end+'T'+e.time+':00Z'):null;
++  // The release day is a date-only reference. Known end times use their recorded UTC stamp.
++  const until=Number.isFinite(exact)?exact:+dayFrom(end,1),links=[[forum+e.source,'Official patch notes'],...(e.guide?[[forum+e.guide[0],e.guide[1]]]:[])];
++  out.push({kind:'seasonal',name:e.name,at:+start,until,dateOnly:true,phase:'Event window',meta:e,links});
++  if(claim)out.push({kind:'seasonal',name:e.name+' · claim only',at:until,until:Date.parse(e.claimEnd+'T23:59:00Z'),phase:'Claim only',meta:e,links});
++ }
++ return out;
++}
++return {modes,civil,read,dayFrom,shift,period,position,collect,place,seasonal};
++});
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index 34d436f..880404a 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -7,5 +7,6 @@ const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
+ const completed=()=>V().drafts.discordCompletedV5??={};
+ const opt=()=>V().ui.discordFeedEnabledV5!==false;
+-const relevant=()=>['Overview','Timers','To-do','Sightings'].includes(sub);
++const relevant=()=>['Overview','Timers','To-do','Sightings','Calendar'].includes(sub);
++const calendarDialogOpen=()=>sub==='Calendar'&&!!document.querySelector('.calendar-timeline-dialog[open]');
+ const source='https://alpha.pokemmotools.org/';
+ const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','components-format-unrecognized':'Components V2 received; report layout not recognized','trusted-no-embeds':'Trusted messages received without embeds — check Discord Message Content Intent or provider message format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Trusted notifications received · format validation pending'};
+@@ -110,4 +111,13 @@ function reportGroup(rows,kind,title){
+  return header+swarmNote+(q.live.length?q.live.slice(0,20).map(x=>row(x.r)).join(''):'<p><small>No current or uncertain reports in the fetched snapshot.</small></p>')+(q.history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past or stale completed reports':'Completed / past estimated windows')+' ('+q.history.length+')</summary>'+q.history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'');
+ }
++window.v5CalendarCommunityWindows=()=>{
++ queueRefresh();lastPaint=paintSignature();
++ const now=Date.now();
++ return opt()?(snapshot?.reports||[]).filter(r=>['alpha','swarm','pheno'].includes(r.kind)&&fresh(r.kind)&&Number.isFinite(r.observedAt)&&r.observedAt<=now&&Number.isFinite(r.expiresAt)&&r.expiresAt>now).map(r=>({
++  name:r.title||r.species||r.area,kind:'sighting',at:r.observedAt,until:r.expiresAt,region:r.region,area:r.area,
++  community:true,category:r.kind==='alpha'?'Alpha':r.kind==='swarm'?'Swarm':'Phenomenon',
++  ...(typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?{links:[[r.messageUrl,'Original report']]}:{})
++ })):[];
++};
+ function panel(){
+  queueRefresh();lastPaint=paintSignature();
+@@ -122,5 +132,5 @@ async function refresh(manual=false){
+  try{const res=await fetch('/api/discord-world-feed',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(40000)});if(!res.ok)throw Error(res.status===401?'Beta authentication required':res.status===404?'Feed route not available in this build':'Feed endpoint unavailable');const x=await res.json();if(!Array.isArray(x.reports)||!x.status)throw Error('Invalid feed response');snapshot=x;error=''}
+  catch(e){error=(e?.message==='Beta authentication required'||e?.message==='Feed route not available in this build'?e.message:'Discord feed unavailable')+'; any cached reports are stale.'}
+- finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
++ finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if((snapshot?.reports||[]).some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=(snapshot?.reports||[]).find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
+@@ -151,5 +161,5 @@ document.head.append(style);
+ for(const name of ['Overview','Timers','To-do','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
+ setInterval(()=>refresh(),120000);
+-setInterval(()=>{if(!snapshot||!relevant()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender()},15000);
++setInterval(()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender()},15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ rerender();
+diff --git a/v5-preview/v5-planner-ui.js b/v5-preview/v5-planner-ui.js
+index 137cb12..778be9c 100644
+--- a/v5-preview/v5-planner-ui.js
++++ b/v5-preview/v5-planner-ui.js
+@@ -86,5 +86,5 @@ function buildPanel(){
+ function farmPanel(){const f=draft('v5farm'),N=SEEDS.length;let out='';if(f.plots)try{const input={plots:f.plots,recipe:Array.from({length:N},(_,i)=>f['need'+i]),stock:Array.from({length:N},(_,i)=>f['stock'+i]),seedYield:Array.from({length:N},(_,i)=>f['yield'+i]),seedPrices:Array.from({length:N},(_,i)=>f['price'+i]),berryYield:f.berryYield,price:f.price,tool:f.tool,fee:f.fee,hours:f.hours,harvestForSeed:f.extract};const r=plan.farm(input);out='<p>'+ (r.sustainable?'Seed supply meets expected repeat demand.':'Seed purchases still required per cycle.')+'</p>'+SEEDS.map((s,i)=>'<div class="vrow"><b>'+esc(s)+'</b><small>Need '+r.needs[i]+' · Produced '+r.produced[i]+' · Buy next '+r.repeatBuy[i]+'</small></div>').join('')+'<p>First-cycle cash estimate: '+money(r.startCash)+' · Repeat-cycle cash: '+money(r.repeatCash)+' · Repeat-cycle daily equivalent: '+money(r.perDay)+'</p>';try{let x=plan.extractionOptions(input);const row=(label,o,key)=>o?'<div class="vrow"><div><b>'+esc(label)+'</b><small>Extract '+o.extract+' · sell '+o.sell+' · '+o.repeatBuy.reduce((a,b)=>a+b,0)+' seeds to buy next cycle</small><small>Repeat cash '+money(o.repeatCash)+'</small></div><button type="button" data-extract-choice="'+key+'">Use</button></div>':'<p>'+esc(label)+': impossible with the entered yields and recipe.</p>';out+='<h3>Compare selling and seed extraction</h3><p>Exact search over whole berries. Maximizes modeled repeat cash after next-cycle seed purchases; surplus seeds are not sold or valued. First-cycle costs are shown separately above. Expected yields are rounded down for the batch, not guaranteed.</p>'+row('Sell everything',x.sellAll,'sellAll')+row('Best repeat cash',x.optimal,'optimal')+row('Minimum extraction for seed self-sufficiency',x.selfSufficient,'selfSufficient')+'<p>Best modeled repeat-cash improvement: '+money(x.improvement)+(x.sustainabilityCost===null?'':' · Cash sacrificed for self-sufficiency: '+money(x.sustainabilityCost))+'</p>'}catch(e){out+=showErr(e)}}catch(e){out=showErr(e)}return details('Measured sustainable seed budget',(f.yieldEvidence?'<p>Yield reference: '+esc(f.yieldEvidence.berry)+' · '+f.yieldEvidence.cycles+' '+esc(f.yieldEvidence.sample||'successful harvests')+' · '+esc(f.yieldEvidence.mode)+' · '+f.yieldEvidence.value+' berries per plot. Verify recipe and price match this berry.</p>':'')+'<p>Enter the recipe and observed seed yield per extracted berry, including plain/very seeds separately. Compare selling all, maximum repeat cash and minimum self-sufficient extraction. Fractional yield is an expectation, not a guarantee. No live prices; estimates omit unentered costs and assume the same yield every cycle.</p>'+submit('v5farm',grid(nfield('plots','Plots',f.plots??10)+nfield('berryYield','Berries per plot',f.berryYield??5,'step="0.01"')+nfield('price','Sale price per berry',f.price??0)+nfield('tool','Extraction cost per berry',f.tool??0)+nfield('fee','Sales fee %',f.fee??0,'max="100" step="0.01"')+nfield('hours','Crop duration hours',f.hours??24,'min="1"')+nfield('extract','Berries reserved for extraction',f.extract??0))+SEEDS.map((s,i)=>'<h3>'+esc(s)+'</h3>'+grid(nfield('need'+i,'Recipe count',f['need'+i]??0,'max="3"')+nfield('stock'+i,'Current seeds',f['stock'+i]??0)+nfield('yield'+i,'Observed seeds per extraction',f['yield'+i]??0,'step="0.01"')+nfield('price'+i,'Price per seed',f['price'+i]??0))).join(''))+out,'v5farm-panel')}
+ const eventList=()=>V().eventsV5??=[];
+-const prevUpcoming=upcoming;upcoming=function(){const now=Date.now(),end=now+90*86400000,out=prevUpcoming();for(const x of eventList())try{for(const at of plan.eventSeries(x,now-86400000,end))out.push({name:x.name,at,kind:'Manual event'});}catch{}return out.sort((a,b)=>a.at-b.at)};
++const prevUpcoming=upcoming;upcoming=function(){const now=Date.now(),end=now+90*86400000,out=prevUpcoming();for(const x of eventList())try{for(const at of plan.eventSeries(x,now-86400000,end))out.push({name:x.name,at,kind:'Manual event',category:x.category});}catch{}return out.sort((a,b)=>a.at-b.at)};
+ function calendarPanel(){let x=eventList();return details('Scheduled events',submit('v5event',grid(field('name','Event name','','text','required maxlength="100"')+field('start','Start (local time)',dt(Date.now()),'datetime-local','required')+nfield('interval','Repeat every N days (0 = once)',0,'max="365"')+nfield('count','Occurrences',1,'min="1" max="366"')),'Add event')+'<p>Repeats are fixed 24-hour intervals, not local wall-clock times across daylight-saving changes. Manual events are not verified game schedules.</p>'+x.map(z=>'<div class="vrow"><span>'+esc(z.name)+'<small>'+esc(timeText(z.start))+'</small></span><button data-planner-remove="'+esc(z.id)+'">Remove</button></div>').join(''),'v5events-panel')}
+ for(const [k,panel] of [['Breeding',breedingPanel],['Pokémon',()=>partyReadinessPanel()+savedBuildPanel()+evGoalPanel()+storylinePanel()+investmentPanel()+buildPanel()+combatPanel()+trainingPanel()],['Farming',farmPanel],['Calendar',calendarPanel]]){const old=renderers[k];renderers[k]=()=>k==='Breeding'?old()+details('Owned-parent pairing search',panel(),'v5-owned-parent-search'):panel()+old()}
+diff --git a/v5-preview/v5-seasonal-calendar.js b/v5-preview/v5-seasonal-calendar.js
+index db25a7a..8a7077f 100644
+--- a/v5-preview/v5-seasonal-calendar.js
++++ b/v5-preview/v5-seasonal-calendar.js
+@@ -61,5 +61,7 @@ function render(year, month, {esc, link}) {
+ }
+ 
+-if (typeof module === 'object' && module.exports) module.exports = Object.freeze({ history, forMonth, render, watch });
++const api=Object.freeze({history,forMonth,render,watch,checked});
++if (typeof module === 'object' && module.exports) module.exports=api;
++else globalThis.V5SeasonalCalendar=api;
+ if (typeof renderers !== 'undefined' && typeof renderers.Calendar === 'function') {
+   const previous = renderers.Calendar;
