@@ -46,7 +46,7 @@ function resetAfter(rule,t){
 }
 function calendarTasks(result,tasks,{now=Date.now(),idFactory}={}){
  if(!Array.isArray(result?.rows)||result.rows.length>4000||!Array.isArray(tasks)||typeof idFactory!=='function')throw Error('Invalid itinerary task export');
- const keys=new Set(tasks.map(t=>t.activityPlanKey).filter(Boolean)),created=[],skipped={past:0,duplicate:0,conflict:0};
+ const keys=new Set(tasks.map(t=>t.activityPlanKey).filter(Boolean)),ids=new Set(tasks.map(t=>t.id)),created=[],skipped={past:0,duplicate:0,conflict:0};
  const reserved=tasks.filter(t=>!t.done&&Number.isFinite(t.at)&&t.at>0).map(t=>({start:t.at,end:t.at+(Number.isFinite(t.minutes)&&t.minutes>=1&&t.minutes<=120?t.minutes:15)*M}));
  for(const r of result.rows){
   if(typeof r.id!=='string'||typeof r.name!=='string'||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.end<=r.start||!Number.isInteger((r.end-r.start)/M)||r.end-r.start>960*M)throw Error('Invalid planned activity');
@@ -55,7 +55,7 @@ function calendarTasks(result,tasks,{now=Date.now(),idFactory}={}){
   if(chunks.some(x=>keys.has(x.key))){skipped.duplicate++;continue}
   if(reserved.some(x=>r.start<x.end&&r.end>x.start)){skipped.conflict++;continue}
   for(const [i,x] of chunks.entries()){
-   const id=idFactory();if(typeof id!=='string'||!id||tasks.some(t=>t.id===id)||created.some(t=>t.id===id))throw Error('Duplicate task identity');
+   const id=idFactory();if(typeof id!=='string'||!id||ids.has(id))throw Error('Duplicate task identity');ids.add(id);
    created.push({id,name:'Planned: '+r.name+(chunks.length>1?' ('+(i+1)+'/'+chunks.length+')':''),cat:'Personal',at:x.at,minutes:x.minutes,done:false,activityPlanKey:x.key});keys.add(x.key);
   }reserved.push({start:r.start,end:r.end});
  }

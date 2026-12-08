@@ -105,3 +105,23 @@ test('activity reservation index preserves exact half-open overlap rules and avo
  a.deepEqual(A.plan({...base,blocked:distant},R,S),A.plan(base,R,S));
  a.ok(reads<=600,'reservation field reads should be linear, got '+reads);
 });
+
+test('calendar export indexes task identities once and still rejects existing and intra-export collisions',()=>{
+ const a=require('node:assert/strict'),M=60000,start=new Date(2026,10,2,8).getTime();
+ let reads=0,serial=0;
+ const existing=Array.from({length:100},(_,i)=>({get id(){reads++;return 'existing-'+i},done:true,at:start}));
+ const rows=Array.from({length:25},(_,i)=>({id:'payday',name:'Pay Day',start:start+i*15*M,end:start+(i*15+10)*M}));
+ const result=A.calendarTasks({rows},existing,{now:start,idFactory:()=> 'new-'+(++serial)});
+ a.equal(reads,100);a.equal(result.created.length,25);a.equal(result.tasks.length,125);
+ a.deepEqual(result.tasks.slice(0,100),existing);
+ a.deepEqual(result.skipped,{past:0,duplicate:0,conflict:0});
+ a.throws(()=>A.calendarTasks({rows},existing,{now:start,idFactory:()=> 'existing-0'}),/Duplicate task identity/);
+ a.throws(()=>A.calendarTasks({rows},[],{now:start,idFactory:()=> 'same'}),/Duplicate task identity/);
+ const long={rows:[{id:'long',name:'Long activity',start,end:start+250*M}]};
+ let n=0;const chunks=A.calendarTasks(long,[],{now:start,idFactory:()=> 'chunk-'+(++n)});
+ a.deepEqual(chunks.created.map(x=>x.minutes),[120,120,10]);
+ a.deepEqual(chunks.created.map(x=>x.name),['Planned: Long activity (1/3)','Planned: Long activity (2/3)','Planned: Long activity (3/3)']);
+ a.equal(A.calendarTasks(long,chunks.tasks,{now:start,idFactory:()=> 'unused'}).skipped.duplicate,1);
+ a.equal(A.calendarTasks(long,[{id:'conflict',at:start+M,minutes:1,done:false}],{now:start,idFactory:()=> 'unused'}).skipped.conflict,1);
+ a.equal(A.calendarTasks(long,[],{now:start+1,idFactory:()=> 'unused'}).skipped.past,1);
+});
