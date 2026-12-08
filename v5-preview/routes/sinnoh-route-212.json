@@ -342,7 +342,8 @@
       "rematchListed": true,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "North"
+      "floor": "North",
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-212:gentleman-jeremy",
@@ -357,7 +358,8 @@
       "rematchListed": true,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "North"
+      "floor": "North",
+      "note": "Community post-story rerun guide reports 5,880 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-212:policeman-caleb",
@@ -392,7 +394,8 @@
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "North"
+      "floor": "North",
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-212:lady-melissa",
@@ -407,7 +410,8 @@
       "rematchListed": true,
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "North"
+      "floor": "North",
+      "note": "Community post-story rerun guide reports 6,000 Pokéyen for this opponent; bonus status, date and current eligibility unknown. Not a base or guaranteed payout. Source: https://crescentschaos.github.io/pokemmo-resources/tools/trainerrerun/"
     },
     {
       "id": "npc:sinnoh:route-212:pok-mon-ranger-jeffrey",
