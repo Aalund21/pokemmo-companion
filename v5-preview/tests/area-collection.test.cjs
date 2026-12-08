@@ -25,3 +25,16 @@ test('area horde choices filter individual encounter rows without affecting item
  assert.deepEqual(get('any').items,get('all').items);
  assert.equal(q.missing,2);
 });
+
+test('challenge collection batch reuses assignments and species indexes across areas without retaining progress between readers',()=>{
+ const second={id:'hoenn:route-21',region:'Hoenn',name:'Route 21',items:[],trainers:[],encounterSectors:[]};
+ const routes=[route,second];let locationReads=0;
+ const data=species.map(p=>{const records=p.locations;return {...p,get locations(){locationReads++;return records}}});
+ const dex={60:{seen:true}},assignment=L.encounterAssignments(routes,data,[]);
+ const expected=routes.map(r=>L.areaCollection(r,data,dex,checks,A,assignment));
+ locationReads=0;const collect=L.createAreaCollectionReader(routes,data,[],dex,checks,A),setupReads=locationReads;assert.ok(setupReads>0);
+ assert.deepEqual(routes.map(collect),expected);assert.deepEqual(routes.map(collect),expected);assert.equal(locationReads,setupReads);
+ const updated=L.createAreaCollectionReader(routes,data,[],{60:{ot:true}},{},A);
+ assert.equal(updated(route).hiddenDone,0);assert.equal(updated(second).ot,1);assert.equal(collect(second).ot,0);
+ assert.equal(collect(route).hiddenDone,1);
+});

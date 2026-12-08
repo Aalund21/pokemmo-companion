@@ -45,10 +45,16 @@ function areaPokemon(route,species,dex,assignment,index=null){
  }
  return [...groups.values()].sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
 }
-function areaCollection(route,species,dex={},checks={},tools,assignment=null){
- const pokemon=areaPokemon(route,species,dex,assignment),items=(route.items||[]).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
+function areaCollection(route,species,dex={},checks={},tools,assignment=null,index=null){
+ const pokemon=areaPokemon(route,species,dex,assignment,index),items=(route.items||[]).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
  const objectives=tools.completionSummary([route],checks);
  return {pokemon,items,objectives,imported:Array.isArray(species)&&species.length>0,seen:pokemon.filter(p=>p.seen).length,ot:pokemon.filter(p=>p.ot).length,untracked:pokemon.filter(p=>p.id===null).length,missing:pokemon.filter(p=>p.id!==null&&!p.ot).length,hidden:items.filter(x=>x.item.kind==='hidden').length,hiddenDone:items.filter(x=>x.item.kind==='hidden'&&x.done).length};
+}
+// A synchronous collection batch shares only encounter assignments and species
+// indexes; create a new reader after any import, link or character change.
+function createAreaCollectionReader(routes,species,links,dex,checks,tools){
+ const assignment=encounterAssignments(routes,species,links),index=collectionSpeciesIndex(species);
+ return route=>areaCollection(route,species,dex,checks,tools,assignment,index);
 }
 function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
@@ -98,6 +104,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon:q.pokemon.filter(p=>(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)&&(!query||norm(p.name).includes(norm(query)))&&p.rows.some(match)).map(p=>({...p,rows:p.rows.filter(match)})),items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
