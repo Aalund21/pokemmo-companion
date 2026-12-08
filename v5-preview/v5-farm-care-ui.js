@@ -11,7 +11,31 @@ function rankPanel(){let f=draft(),out='';if(f.run&&f.candidates.length)try{let 
  return details('Compare schedule-adjusted crop profits','<p>Compare one completed batch per candidate using your saved weekly availability. Profit/day includes time waiting to plant and harvest, not a guaranteed recurring income. Each candidate uses manual prices, yield and per-plot seed opportunity cost; no live GTL or multi-crop optimization.</p>'+formC('candidate',grid(field('name','Berry','','text','required maxlength="80"')+select('strategy','Timing strategy',Object.entries(S.presets).map(([k,p])=>[k,p.name]),'leppa')+n('plots','Available plots',10,1,100000)+n('low','Low berries / plot',4,0,100,.1)+n('expected','Expected berries / plot',6,0,100,.1)+n('price','Sell price / berry',0,0,1000000000)+n('seedCost','Seed value / plot',0,0,1000000000)+n('fee','Sales fee %',0,0,100,.1)+n('other','Other batch costs',0,0,1000000000)),'Add crop estimate')+f.candidates.map((x,i)=>'<div class="vrow"><span>'+esc(x.name)+' · '+x.plots+' plots</span>'+action('removeCandidate',String(i),'Remove')+'</div>').join('')+action('rank','','Compare estimated profits')+out,'v5farmrank');
 }
 function events(now){let out=[];for(const b of batches()){if(b.done)continue;try{const r=A.inspect(b,settings(),now);if(!r.deadline)continue;let at=r.next??r.deadline;out.push({id:'care:'+b.id+':'+(b.observation?.at||b.start)+':'+r.state,at,name:(now>=r.mature?'Harvest / inspect ':'Check crop ')+b.name+' · '+(b.location||b.plots+' plots'),minutes:S.visitDurations(settings().duration,settings().durations)[now>=r.mature||r.state.startsWith('Growing — harvest')?'harvest':'water'],cat:now>=r.mature||r.state.startsWith('Growing — harvest')?'Harvest':'Watering'});}catch{}}return out}
-const oldUpcoming=upcoming;upcoming=function(options){return [...oldUpcoming(options),...events(Date.now()).map(x=>({name:x.name,at:x.at,kind:'Farm care'}))].sort((a,b)=>a.at-b.at)};
+function calendarCare(now){
+ const rows=[];
+ for(const b of batches()){
+  if(b.done)continue;
+  try{
+   const r=A.inspect(b,settings(),now),where=b.location||b.plots+' plots';
+   if(r.deadline===null){
+    // Planting starts the maturity estimate, not a predicted watering timer.
+    rows.push({name:'Inspect maturity: '+b.name+' · '+where,at:r.mature,kind:'Crop maturity inspection',timerId:'crop-care:'+b.id+':maturity',timerCategory:'Estimated maturity · no watering deadline recorded'});
+    continue;
+   }
+   const harvest=now>=r.mature||r.deadline>=r.mature&&b.observation;
+   rows.push({
+    name:(now>=r.mature?'Harvest / inspect ':'Check crop ')+b.name+' · '+where,at:r.next??r.deadline,kind:'Farm care',
+    timerId:'crop-care:'+b.id+':'+(harvest?'harvest':'check'),
+    timerCategory:harvest?'Estimated harvest plan · confirm in game':'Crop inspection · based on your logged check'
+   });
+  }catch{}
+ }
+ return rows;
+}
+const oldUpcoming=upcoming;upcoming=function(options){
+ const now=Date.now(),care=options?.calendar?calendarCare(now):events(now).map(x=>({name:x.name,at:x.at,kind:'Farm care'}));
+ return [...oldUpcoming(options),...care].sort((a,b)=>a.at-b.at);
+};
 const oldSchedules=schedules41;schedules41=function(now=Date.now()){return [...oldSchedules(now),...events(now)].sort((a,b)=>a.at-b.at)};
 function evidencePanel(){
  const rows=A.evidenceSummary(batches(),seedSamples()),fmt=x=>x===null?'Not measured':x.toFixed(2);
