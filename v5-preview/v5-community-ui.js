@@ -100,6 +100,8 @@ function panel(){
   h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
  }else if(q.size===1&&q.kind==='dex'){
   h+=dexPanel(d,now,q.period);
+ }else if(q.size===1&&['farming','alpha-catch'].includes(q.kind)){
+  h+=personalActionLadder(q,now);
  }else if(q.size===1&&['shiny','encounters'].includes(q.kind)){
   h+=huntLadderPanel(q,now);
  }else if(q.kind==='playthrough'){
@@ -109,6 +111,14 @@ function panel(){
   h+=card('How to take part','<p>'+esc(c.target?'Check the challenge schedule for the target format. There is no live event or submission yet.':q.size>1?'This exact team size has no connected team entries. Existing personal records stay separate.':'This competition has no connected event or local scoring yet.')+'</p>'+(jump?btn('go',jump[0],jump[1]):''));
  }
  return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
+}
+function personalActionLadder(q,now){
+ const farm=q.kind==='farming',history=V().drafts.personalEventsV5?.[farm?'farm':'dex']??[];
+ let total;
+ try{total=C.localActionTotals(history,{kind:q.kind,period:q.period,now})}catch{return card('My reviewed progress','<p>Saved action history unavailable. No totals inferred or records changed.</p>'+btn('go','Open reviewed events','Settings|Reviewed events'))}
+ return card(farm?'My berry harvests':'My Alpha catches','<p><b>'+total.total+(farm?' harvested berries':' recorded OT Alpha catches')+'</b></p><p>'+total.actions+(farm?' recorded harvest batches':' distinct dated personal catch records')+' · '+esc(labels[q.period])+'</p>'+
+ (total.conflicts?'<p>'+total.conflicts+' conflicting records excluded; review existing history.</p>':'')+
+ '<p>'+esc(farm?'Actual recorded harvest quantities only; estimates, planting, watering, and losses do not count.':'Only dated personal catch observations with confirmed original-trainer and Alpha flags. Sightings, evolution, purchases and permanent dex flags alone do not count. This does not establish spawn-linked competitive eligibility.')+' Local records, not a verified public score.</p>'+btn('go','Open reviewed events','Settings|Reviewed events'));
 }
 function huntLadderPanel(q,now){
  let totals;
