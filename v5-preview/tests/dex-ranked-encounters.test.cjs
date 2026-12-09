@@ -1852,3 +1852,17 @@ test('ordinary compact rankings exclude event-only hordes and unverified rotatin
  a.equal(D.rankEncounterAreas(specials).length,specials.length);
  const inactive={...horde,condition_swarm:false};a.equal(D.resultEncounterAreas([inactive]).multi.rate.percent,15);
 });
+
+test('form-specific rates retain explicit source identifiers without aggregating alternate forms',()=>{
+ const row={region_name:'Sinnoh',location_name:'Example',type:'Cave',rarity_day:'40%'};
+ const first={...row,form:0},second={...row,form:3,rarity_day:'60%'};
+ a.equal(D.encounterFormLabel(D.encounterConditionRecord(first)),'Form #0');
+ a.equal(D.encounterFormLabel(D.encounterConditionRecord({...row,form:-1})),'');
+ a.equal(D.encounterFormLabel(D.encounterConditionRecord(row)),'');
+ a.equal(D.encounterFormLabel(D.encounterConditionRecord({...row,form:3,condition_form:'Explicit imported form'})),'Form: Explicit imported form');
+ const best=D.resultEncounterAreas([first,second]).single;
+ a.equal(best.rate.percent,60);a.equal(D.encounterFormLabel(best.record),'Form #3');
+ a.equal(D.rankEncounterAreas([first,second])[0].rows.length,2);
+ const unown=D.resultEncounterAreas(D.displayEncounterRows({id:201,locations:[]})).single;
+ a.equal(unown.rate.percent,100);a.equal(D.encounterFormLabel(unown.record),'Form #3');
+});
