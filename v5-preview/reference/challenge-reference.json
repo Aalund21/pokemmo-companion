@@ -771,6 +771,259 @@
         "playthrough"
       ],
       "note": "Obtain the key for the Cinnabar gym."
+    },
+    {
+      "id": "silph-card-key",
+      "areaId": "kanto:silph-co",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "5f-card-key"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Collect the building access card."
+    },
+    {
+      "id": "silph-gary",
+      "areaId": "kanto:silph-co",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:silph-co:7f-rival-gary"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the rival before the boss encounter."
+    },
+    {
+      "id": "silph-giovanni",
+      "areaId": "kanto:silph-co",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:silph-co:11f-boss-giovanni"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear Giovanni's occupation of Silph."
+    },
+    {
+      "id": "jubilife-poketch",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "president-poketch"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Finish the coupon task and receive the Pokétch."
+    },
+    {
+      "id": "jubilife-galactic",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:jubilife:grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:jubilife:grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the Galactic encounter before continuing north."
+    },
+    {
+      "id": "eterna-cut",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "cut"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Cut from Cynthia for access to the Galactic building."
+    },
+    {
+      "id": "celestic-grunt",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:celestic-town:galactic-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the opponent at the ruin entrance."
+    },
+    {
+      "id": "celestic-cyrus",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:celestic-town:galactic-boss-cyrus"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Resolve the Cyrus battle at the ruins."
+    },
+    {
+      "id": "celestic-surf",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-surf"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Surf following the ruin encounter."
+    },
+    {
+      "id": "valor-saturn",
+      "areaId": "sinnoh:lake-valor",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:lake-valor:commander-saturn"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Saturn in the lake cavern."
+    },
+    {
+      "id": "verity-mars",
+      "areaId": "sinnoh:lake-verity",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:lake-verity:commander-mars-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Mars during the later lake rescue."
+    },
+    {
+      "id": "acuity-barry",
+      "areaId": "sinnoh:lake-acuity",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Confirm the post-Snowpoint story visit with Barry before pursuing Galactic headquarters."
+    },
+    {
+      "id": "spear-grunts",
+      "areaId": "sinnoh:spear-pillar",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:spear-pillar:galactic-grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:spear-pillar:galactic-grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the two Galactic guards."
+    },
+    {
+      "id": "spear-commanders",
+      "areaId": "sinnoh:spear-pillar",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:spear-pillar:commander-mars"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:spear-pillar:commander-jupiter"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Complete the commander encounter before entering the Distortion World."
+    },
+    {
+      "id": "distortion-cyrus",
+      "areaId": "sinnoh:distortion-world",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Cyrus; no stable trainer entry currently exists."
+    },
+    {
+      "id": "distortion-giratina",
+      "areaId": "sinnoh:distortion-world",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Giratina as a story encounter; do not record a permanent capture."
     }
   ],
   "transitions": [
