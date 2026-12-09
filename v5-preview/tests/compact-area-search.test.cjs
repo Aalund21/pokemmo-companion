@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,encounterGapStatus}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -90,7 +90,7 @@ test('exit requirements never imply actual passage',()=>{
 });
 
 test('encounter coverage counts only listed records and keeps unknowns separate',()=>{
- a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
+ a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,referenceSpecies:0,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
  a.equal(encounterCoverage({imported:true,pokemon:[]}).species,0);
 });
 
@@ -106,4 +106,16 @@ test('collectible search combines recorded location, kind, floor and checklist w
 test('area reference summaries preserve explicit morning/day/night rates without inventing enum percentages',()=>{
  a.match(encounterSummary({method:'Surf',rarity:['10%',99,'2.5%'],source:'Public encounter snapshot · 2026-07-31'}),/Morning 10%.*Night 2\.5%.*Public encounter snapshot/);
  a.doesNotMatch(encounterSummary({rarity:[99,'130%','Common']}),/99%|130%|Common/);
+});
+
+test('empty encounter coverage respects scoped source notes and never overrides present encounters',()=>{
+ const empty={pokemon:[]},present={pokemon:[{id:null,referenceOnly:true,rows:[{method:'Grass'}]}]};
+ a.equal(encounterGapStatus({id:'sinnoh:snowpoint-city'},empty),'source-no-wild');
+ a.equal(encounterGapStatus({id:'hoenn:sky-pillar'},empty),'unverified');
+ a.equal(encounterGapStatus({id:'unova:n-s-castle'},empty),'story-or-special-review');
+ a.equal(encounterGapStatus({id:'sinnoh:pal-park'},empty),'source-unavailable');
+ a.equal(encounterGapStatus({id:'sinnoh:lost-tower'},empty),'unverified');
+ a.equal(encounterGapStatus({id:'sinnoh:snowpoint-city'},present),'listed');
+ a.equal(encounterCoverage(present).unknownIdentity,0);
+ a.equal(encounterCoverage(present).referenceSpecies,1);
 });
