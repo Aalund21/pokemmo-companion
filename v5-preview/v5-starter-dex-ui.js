@@ -217,7 +217,7 @@ function speciesMatchups(types,imported,compact=false){
   const base=content(compact),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
   // The original row remains in flow as the height budget. Reveal full labels only where they fit it.
   const total=mults.reduce((n,m)=>n+(groups.find(g=>g.mult===m)?.types.length||0),0);
-  const summary='<span class="dex-match-units dex-match-summary" aria-hidden="true">'+total+' '+(total===1?'type':'types')+' · details</span>';
+  const summary='<span class="dex-match-units dex-match-summary" aria-hidden="true">'+total+' '+(total===1?'type':'types')+'</span>';
   const text=compact&&base?'<span class="dex-match-labels">'+units+'<span class="dex-match-units dex-match-expanded" aria-hidden="true">'+content(false,true)+'</span><span class="dex-match-units dex-match-readable" aria-hidden="true">'+content('readable',true)+'</span>'+summary+'</span>':units;
   const fullText=mults.map(mult=>{const row=groups.find(g=>g.mult===mult);return row?.types.length?mult+'×: '+row.types.join(', '):'';}).filter(Boolean).join('; ');
   return '<span class="dex-match-line"'+(compact?' title="'+esc(label+': '+(fullText||'None listed'))+'"':'')+'><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
