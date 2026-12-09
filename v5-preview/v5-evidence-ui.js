@@ -29,8 +29,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-log-area-o
 
 
 const trades=()=>V().drafts.reviewedGtlTransactionsV5??=[];
-function gtlReviewPanel(r){
- const items=v5Data('items')||[],species=v5Data('species')||[],q=A.batchTrades(r?.rows||[],trades(),items,species);
+function gtlReviewPanel(r,q=A.batchTrades(r?.rows||[],trades(),v5Data('items')||[],v5Data('species')||[])){
+ const items=v5Data('items')||[],species=v5Data('species')||[];
  return card('Import completed GTL transactions','<p>One confirmation imports complete transactions from this selected local log. Recognized wording is provisional; review the batch before saving. Printed dates are interpreted in this device’s local time zone. Unknown fees stay unknown. No live GTL access or upload.</p>'+
  (!items.length&&!species.length?btn('go','Import item and species references','Settings|Game exports'):'')+
  '<p role="status" data-gtl-batch-summary>'+q.added+' ready · '+q.duplicates+' already saved · '+q.pending.length+' incomplete or conflicting</p>'+
@@ -164,9 +164,9 @@ function trackerRefs(){
 function trackerBatch(r,mode){
  return A.batchTrackerEvents(r?.rows||[],{events:appliedEvents(),dex:p().dex,records:V().activity},trackerRefs(),{mode,activeRun:!!V().drafts.rematchRunsV5?.active});
 }
-function trackerReviewPanel(r){
+function trackerReviewPanel(r,ready={actions:trackerBatch(r,'actions'),rematches:trackerBatch(r,'rematches')}){
  const block=(mode,title)=>{
- const q=trackerBatch(r,mode);
+ const q=ready[mode];
  return '<h3>'+title+'</h3><p>'+q.added+' ready · '+q.duplicates+' already applied · '+q.pending.length+' unresolved</p>'+
  (q.added?'<details><summary>Preview ready actions</summary>'+q.accepted.map(x=>'<p>'+esc(x.name+' · '+x.kind+' · '+timeText(x.at)+' · '+x.status)+'</p>').join('')+'</details><button type="button" data-log-tracker-batch="'+mode+'">Apply '+q.added+' '+(mode==='rematches'?'rematch victories':'personal actions')+'</button>':'')+
  (q.pending.length?'<details><summary>Skipped actions — no manual entry required</summary>'+q.pending.map(x=>'<p>Line '+x.line+' · '+esc(x.reason)+'</p>').join('')+'</details>':'');
@@ -186,9 +186,9 @@ const itemAssignments=()=>V().drafts.logItemAssignmentsV5??=[];
 function itemBatch(){
  return A.batchItemCheckpoints(appliedEvents().filter(e=>e.kind==='item').slice(-50),V5Routes,V().routeChecksV5||{},itemAssignments(),V5RouteTools);
 }
-function itemCheckpointPanel(){
+function itemCheckpointPanel(q=itemBatch()){
  const events=appliedEvents().filter(e=>e.kind==='item'),routes=V5Routes,checks=V().routeChecksV5||{},assigned=itemAssignments();
- const q=itemBatch(),batch=q.added?'<details><summary>Review '+q.added+' unique-source suggestions together</summary><p>Only confirm if you actually collected every listed source. A purchase, trade or reward elsewhere does not count. If any suggestion is wrong, use individual review below instead.</p>'+q.accepted.map(x=>'<p>'+esc([x.name,x.region,x.area,x.floor,x.location,x.kind].filter(Boolean).join(' · '))+'</p>').join('')+'<button type="button" data-item-checkpoint-batch="true">Confirm all '+q.added+' collection sources</button></details>':'';
+ const batch=q.added?'<details><summary>Review '+q.added+' unique-source suggestions together</summary><p>Only confirm if you actually collected every listed source. A purchase, trade or reward elsewhere does not count. If any suggestion is wrong, use individual review below instead.</p>'+q.accepted.map(x=>'<p>'+esc([x.name,x.region,x.area,x.floor,x.location,x.kind].filter(Boolean).join(' · '))+'</p>').join('')+'<button type="button" data-item-checkpoint-batch="true">Confirm all '+q.added+' collection sources</button></details>':'';
  return details('Reviewed item acquisitions — collection checkpoints',batch+'<p>'+q.pending.length+' unresolved or ineligible batch suggestions. Individual review is optional.</p><details><summary>Individual source review</summary><p>Match a previously reviewed item acquisition to the actual one-time item source. The item name alone does not prove location; verify region, area, floor and collection source. Repeatable rewards and ambiguous identities are not eligible. Purchased or traded items must not complete unrelated hidden-item checkpoints.</p>'+events.slice(-50).reverse().map(e=>{
  const old=assigned.find(x=>x.event===e.key),hits=A.itemCheckpointCandidates(e,routes,checks,V5RouteTools),opts=hits.filter(x=>!x.status.done&&!x.status.excluded&&!x.status.conflict);
  return '<details><summary>'+esc(e.name+' · '+timeText(e.at))+'</summary>'+(old?'<p>Assigned to '+esc(hits.find(x=>x.key===old.key)?.area||'previously reviewed checkpoint')+'</p><button type="button" data-log-checkpoint-open="'+esc(old.key)+'">Open checkpoint</button>':opts.length?'<form data-log-item-checkpoint="'+esc(e.key)+'">'+select('key','Actual collection source',[['','Choose verified source'],...opts.map(x=>[x.key,[x.region,x.area,x.floor,x.location,x.kind].filter(Boolean).join(' · ')])],'')+'<label class="check"><input type="checkbox" name="confirmed" required>I collected this exact one-time item at this source, not via purchase, trade or another location.</label><button type="submit">Mark collected</button></form>':'<p>No unfinished matching one-time checkpoint.</p>')+'</details>';
@@ -209,9 +209,9 @@ const farmLogApplied=()=>V().drafts.farmLogAppliedV5??=[];
 function farmBatch(r){
  return A.batchFarmLog(r?.rows||[],V().farmCareV5||[],V().drafts.personalEventsV5?.farm||[],farmLogApplied(),BERRIES,V5PersonalEvents);
 }
-function farmLogPanel(r){
+function farmLogPanel(r,q=farmBatch(r)){
  const batches=V().farmCareV5||[],rows=(r?.rows||[]).map(A.logTrackerEvent).filter(x=>x&&['water','harvest'].includes(x.kind));
- const q=farmBatch(r),batch=q.added?'<details><summary>Review '+q.added+' whole-bed actions together</summary><p>Confirm every action covered the entire listed bed. Watering reuses your previously chosen inspection interval; confirm it still applies. Partial actions do not belong here.</p>'+q.accepted.map(x=>'<p>'+esc(x.name+' · '+x.location+' · '+x.plots+' plots · '+timeText(x.at)+' · '+(x.kind==='water'?'Watered; inspect in '+x.checkHours+' h':'Harvested '+x.quantity))+'</p>').join('')+'<button type="button" data-farm-log-batch="true">Confirm '+q.added+' whole-bed actions</button></details>':'';
+ const batch=q.added?'<details><summary>Review '+q.added+' whole-bed actions together</summary><p>Confirm every action covered the entire listed bed. Watering reuses your previously chosen inspection interval; confirm it still applies. Partial actions do not belong here.</p>'+q.accepted.map(x=>'<p>'+esc(x.name+' · '+x.location+' · '+x.plots+' plots · '+timeText(x.at)+' · '+(x.kind==='water'?'Watered; inspect in '+x.checkHours+' h':'Harvested '+x.quantity))+'</p>').join('')+'<button type="button" data-farm-log-batch="true">Confirm '+q.added+' whole-bed actions</button></details>':'';
  return details('Reviewed log actions — berry bed care',batch+'<p>'+q.pending.length+' unresolved · '+q.duplicates+' duplicate actions.</p><details><summary>Optional individual bed review</summary><p>Choose the actual existing crop care bed, including its location and plot count. Only confirm when the action covers the whole bed. Single-plot watering and partial harvests must stay in the individual plot tracker. The log does not establish moisture, a safe watering interval, or yield predictions. Enter your next inspection interval explicitly. Harvest closes only the selected bed; no inventory changes.</p>'+rows.slice(0,100).map(x=>{
  const hits=A.logFarmCandidates(x,batches,BERRIES);
  return '<details><summary>'+esc('Line '+x.line+' · '+x.kind+' · '+x.name+(x.qty===null?'':' × '+x.qty))+'</summary><p>'+esc(x.printedTime||'Time not recorded')+'</p>'+(hits.length?'<form data-log-farm="'+x.line+'">'+grid(select('batchId','Actual whole crop bed',[['','Choose exact bed'],...hits.map(b=>[b.id,b.location+' · '+b.name+' · '+b.plots+' plots · planted '+timeText(b.start)])],'')+field('at','Actual local action time','','datetime-local','step="1" required')+(x.kind==='water'?field('checkHours','Hours until next inspection','','number','min=".25" max="48" step=".25" required'):field('quantity','Actual total harvested',x.qty??'','number','min="1" step="1" required')))+'<label class="check"><input type="checkbox" name="confirmed" required>My own completed action for the entire exact bed, timestamp and quantity or inspection deadline verified.</label><button type="submit">Apply crop action</button></form>':'<p>No exact active whole-bed match. Review existing crop care records or the individual plot tracker.</p>')+'</details>';
@@ -272,15 +272,14 @@ function contextBatchControls(q,kind,format){
  (q.added?'<details><summary>Preview ready records</summary>'+q.accepted.map(x=>'<p>'+esc(format(x))+'</p>').join('')+'</details><button type="button" data-log-context-batch="'+kind+'">Import '+q.added+' '+kind+'</button>':'')+
  (q.pending.length?'<details><summary>Skipped records — no manual entry required</summary>'+q.pending.map(x=>'<p>Line '+x.line+' · '+esc(x.reason)+'</p>').join('')+'</details>':'');
 }
-function reviewedArrivalPanel(r){
- const history=arrivalsHistory(),latest=A.latestArrival(history,V5Routes),q=contextBatch(r,'arrivals');
+function reviewedArrivalPanel(r,q=contextBatch(r,'arrivals')){
+ const history=arrivalsHistory(),latest=A.latestArrival(history,V5Routes);
  return details('Reviewed arrivals — resume area reference','<p>Import complete uniquely matched historical arrivals together. Printed dates use this device’s local time zone. This is not a live position, route trace, coordinate or travel unlock.</p>'+
  (latest?'<p><b>Latest reviewed arrival: '+esc(latest.region+' · '+latest.name)+'</b> · '+esc(timeText(latest.at))+'</p>'+(latest.available?'<button type="button" data-reviewed-area-open="'+esc(latest.routeId)+'">Resume last reviewed area</button>':'<p>Reference has changed; review again.</p>'):'<p>No reviewed arrivals yet.</p>')+
  contextBatchControls(q,'arrivals',x=>x.region+' · '+x.name+' · '+timeText(x.at))+
  '<h3>Recent reviewed arrivals</h3>'+history.slice(-15).reverse().map(x=>'<div class="vrow"><span>'+esc(x.region+' · '+x.name+' · '+timeText(x.at))+'</span>'+(A.latestArrival([x],V5Routes)?.available?'<button type="button" data-reviewed-area-open="'+esc(x.routeId)+'">Open</button>':'')+'</div>').join(''),'v5log-arrivals');
 }
-function evolutionLogPanel(r){
- const q=contextBatch(r,'evolutions');
+function evolutionLogPanel(r,q=contextBatch(r,'evolutions')){
  return details('Reviewed evolutions — Pokédex progress','<p>Batch exact direct evolutions from imported species references. No inferred original-trainer credit, shiny, Alpha, ownership or breeding completion. Existing positive Pokédex flags remain unchanged.</p>'+contextBatchControls(q,'evolutions',x=>x.fromName+' → '+x.toName+' · '+timeText(x.at))+
  '<p>'+evolutionHistory().length+' reviewed evolutions.</p>'+evolutionHistory().slice(-15).reverse().map(x=>'<p>'+esc(x.fromName+' → '+x.toName+' · '+timeText(x.at))+'</p>').join('')+btn('go','Pokédex','Adventure|Pokédex'),'v5log-evolutions');
 }
@@ -308,8 +307,7 @@ function gameplayPanel(){
  (route?'<h3>Unfinished listed objectives</h3><p>'+q.trainers.length+' trainers · '+q.items.length+' one-time item sources. This is not proof of complete area coverage or current accessibility.</p>'+q.trainers.slice(0,5).map(t=>'<div class="vrow"><span>'+esc(t.name+(t.floor?' · '+t.floor:''))+'</span><button type="button" data-gameplay-checkpoint="'+esc(t.key)+'">Review battle</button></div>').join('')+q.items.slice(0,5).map(t=>'<div class="vrow"><span>'+esc([t.name,t.kind,t.floor,t.location].filter(Boolean).join(' · '))+'</span><button type="button" data-gameplay-checkpoint="'+esc(t.key)+'">Review item</button></div>').join(''):'')+
  '<p>'+btn('go','Review local log','Settings|Offline log review')+' '+btn('go','Route library','Adventure|Route library')+'</p>');
 }
-function challengeLogPanel(r){
- const q=A.batchChallenges(r?.rows||[],V5Routes,challengesHistory());
+function challengeLogPanel(r,q=A.batchChallenges(r?.rows||[],V5Routes,challengesHistory())){
  return details('Reviewed trainer challenges — battle preparation','<p>Batch exact globally unique trainer challenges with complete printed local timestamps. Ambiguous identities are skipped, not inferred from prior arrivals. No victory, live location or battle stage is inferred.</p>'+
  contextBatchControls(q,'challenges',x=>x.region+' · '+x.area+' · '+x.name+' · '+timeText(x.at))+
  '<p>'+challengesHistory().length+' reviewed challenge records.</p>','v5log-challenges');
@@ -327,7 +325,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gameplay-a
  else if(b.dataset.gameplayCheckpoint&&[q.trainer,...q.trainers,...q.items].some(x=>x?.key===b.dataset.gameplayCheckpoint)){if(!window.v5OpenAreaCheckpoint?.(b.dataset.gameplayCheckpoint))alert('Checkpoint reference unavailable')}
 });
 
-function panel(){const r=previewOwner===owner()?preview:null;return section('Offline log review','Manually selected local text snapshots; experimental channel recognition, not verified PokeMMO log grammar.')+card('Select a redacted log','<p>Only select a redacted copy of a .txt or .log belonging to the currently selected character. Confirm ownership before any file content is opened. This does not search other account directories. The strict preview accepts complete lines in provisional Battle/System envelopes and drops unknown channels. This is not a privacy guarantee or verified PokeMMO format. Raw lines remain temporarily in memory; no upload, client access, game input, or automatic tracker updates. Live file polling is not enabled pending staff confirmation.</p><input type="file" id="v5-log-file" accept=".log,.txt,text/plain"><p id="v5-log-status" role="status">'+(r?esc(r.lines+' complete lines · '+r.rows.length+' channel candidates'+(r.partial?' · unfinished final line ignored':'')+(r.dropped?' · '+r.dropped+' additional candidates omitted':'')):'No selected log')+'</p><button type="button" id="v5-log-clear">Clear temporary preview</button>'+(r?r.rows.map(x=>'<details><summary>Line '+x.line+' · '+esc(x.channel+' · '+(x.printedTime||'time unknown')+' · '+x.kinds.join(', '))+'</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.text)+'</p></details>').join(''):''))+gameplayPanel()+logAreaPanel(r)+reviewedArrivalPanel(r)+challengeLogPanel(r)+evolutionLogPanel(r)+trackerReviewPanel(r)+logRunPanel(r)+itemCheckpointPanel()+farmLogPanel(r)+gtlReviewPanel(r)+card('Reviewed event ledger','<form id="v5-log-event">'+grid(select('kind','Category',A.kinds,A.kinds[0])+field('label','Non-private event label','','text','maxlength="120" required')+field('at','Observed local time','','datetime-local','required'))+'<button type="submit">Save reviewed event</button></form><p>'+ledger().length+' reviewed events. Duplicate category, label and timestamp are ignored. Generic ledger entries do not change trackers. Use the separate Reviewed log actions form for supported exact events.</p>'+ledger().slice(-30).reverse().map(e=>'<p>'+esc(e.kind+' · '+e.label+' · '+e.at)+'</p>').join('')+'<button type="button" id="v5-log-export">Export reviewed events JSON</button>')}
+function reviewQueue(r){
+ return {
+ actions:trackerBatch(r,'actions'),rematches:trackerBatch(r,'rematches'),
+ arrivals:contextBatch(r,'arrivals'),evolutions:contextBatch(r,'evolutions'),
+ challenges:A.batchChallenges(r?.rows||[],V5Routes,challengesHistory()),
+ items:itemBatch(),farm:farmBatch(r),trades:A.batchTrades(r?.rows||[],trades(),v5Data('items')||[],v5Data('species')||[])
+ };
+}
+const reviewLinks=[
+ ['actions','Catches and item evidence','actions'],['rematches','Rematch victories','actions'],
+ ['arrivals','Area arrivals','arrivals'],['evolutions','Evolutions','evolutions'],
+ ['challenges','Trainer challenges','challenges'],['items','Item sources','items'],
+ ['farm','Berry care','farm'],['trades','Market transactions','trades']
+];
+function reviewHub(r,q){
+ const button=(id,label)=>'<button type="button" data-log-review-jump="'+esc(id)+'">'+esc(label)+'</button>';
+ return card('Review imported actions','<p>'+(r?'Review ready suggestions below. Confirm each applicable group only; counts refresh after saving.':'Choose a local log above to discover actions. Previously reviewed item evidence and history remain available.')+'</p>'+
+ '<p>Counts are per group, not a sum of distinct actions. Item evidence can feed collection sources; rematch payouts are handled separately while an earnings run is active.</p>'+
+ '<div class="vgrid" data-log-review-hub="true">'+reviewLinks.map(([key,label,id])=>'<div><b>'+esc(label)+'</b><p data-log-review-count="'+key+'">'+q[key].added+' ready · '+q[key].pending.length+' unresolved</p>'+button(id,'Review '+label.toLowerCase())+'</div>').join('')+'</div>'+
+ '<p>'+button('payouts','Review earnings payouts')+' '+button('resume','Resume reviewed gameplay')+' '+button('reference','Encounter reference')+'</p>');
+}
+const logReviewSection=(id,html)=>'<div id="v5-log-review-'+id+'">'+html+'</div>';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-log-review-jump]');if(!b||sub!=='Offline log review')return;
+ const id=b.dataset.logReviewJump;
+ if(!reviewLinks.some(x=>x[2]===id)&&!['payouts','resume','reference'].includes(id))return;
+ const target=document.getElementById('v5-log-review-'+id);if(!target)return;
+ const detail=target.firstElementChild;if(detail?.tagName==='DETAILS')detail.open=true;
+ target.scrollIntoView({block:'start'});
+});
+function panel(){const r=previewOwner===owner()?preview:null,q=reviewQueue(r);return section('Offline log review','Manually selected local text snapshots; experimental channel recognition, not verified PokeMMO log grammar.')+card('Select a redacted log','<p>Only select a redacted copy of a .txt or .log belonging to the currently selected character. Confirm ownership before any file content is opened. This does not search other account directories. The strict preview accepts complete lines in provisional Battle/System envelopes and drops unknown channels. This is not a privacy guarantee or verified PokeMMO format. Raw lines remain temporarily in memory; no upload, client access, game input, or automatic tracker updates. Live file polling is not enabled pending staff confirmation.</p><input type="file" id="v5-log-file" accept=".log,.txt,text/plain"><p id="v5-log-status" role="status">'+(r?esc(r.lines+' complete lines · '+r.rows.length+' channel candidates'+(r.partial?' · unfinished final line ignored':'')+(r.dropped?' · '+r.dropped+' additional candidates omitted':'')):'No selected log')+'</p><button type="button" id="v5-log-clear">Clear temporary preview</button>'+(r?'<details><summary>Raw recognized lines — optional format review</summary>'+r.rows.map(x=>'<details><summary>Line '+x.line+' · '+esc(x.channel+' · '+(x.printedTime||'time unknown')+' · '+x.kinds.join(', '))+'</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.text)+'</p></details>').join('')+'</details>':''))+reviewHub(r,q)+logReviewSection('actions',trackerReviewPanel(r,q))+logReviewSection('trades',gtlReviewPanel(r,q.trades))+logReviewSection('arrivals',reviewedArrivalPanel(r,q.arrivals))+logReviewSection('evolutions',evolutionLogPanel(r,q.evolutions))+logReviewSection('challenges',challengeLogPanel(r,q.challenges))+logReviewSection('items',itemCheckpointPanel(q.items))+logReviewSection('farm',farmLogPanel(r,q.farm))+logReviewSection('payouts',logRunPanel(r))+logReviewSection('resume',gameplayPanel())+logReviewSection('reference',logAreaPanel(r))+card('Reviewed event ledger','<form id="v5-log-event">'+grid(select('kind','Category',A.kinds,A.kinds[0])+field('label','Non-private event label','','text','maxlength="120" required')+field('at','Observed local time','','datetime-local','required'))+'<button type="submit">Save reviewed event</button></form><p>'+ledger().length+' reviewed events. Duplicate category, label and timestamp are ignored. Generic ledger entries do not change trackers. Use the separate Reviewed log actions form for supported exact events.</p>'+ledger().slice(-30).reverse().map(e=>'<p>'+esc(e.kind+' · '+e.label+' · '+e.at)+'</p>').join('')+'<button type="button" id="v5-log-export">Export reviewed events JSON</button>')}
 document.addEventListener('click',e=>{if(e.target.id==='v5-dex-observed'){const r=characterOwned();if(!r?.length||!confirm('Apply positive evidence from the current owned snapshot? Existing flags will remain.'))return;p().dex=A.mergeFlags(p().dex,A.ownedFlags(names,r).flags);save();rerender()}else if(e.target.id==='v5-log-clear'){clearPreview();rerender()}else if(e.target.id==='v5-log-export'&&confirm('Export only reviewed event labels and timestamps? Review for private information before sharing.'))downloadText('pokemmo-reviewed-events.json',JSON.stringify({format:'pokemmo-reviewed-events-v1',events:ledger()},null,2),'application/json')});
 document.addEventListener('change',async e=>{if(e.target.id!=='v5-log-file'||!e.target.files[0])return;const file=e.target.files[0],profileRef=owner(),account=state.current;clearPreview();const id=request;try{if(!/\.(txt|log)$/i.test(file.name))throw Error('Select a .txt or .log file');if(!confirm('Confirm this redacted file belongs only to '+account+' and contains no other account’s messages.')){rerender();return}if(file.size>12*1024*1024)throw Error('Choose a smaller log (12 MB maximum)');const bytes=new Uint8Array(await file.arrayBuffer());if(id!==request||owner()!==profileRef||state.current!==account||sub!=='Offline log review')return;const decoded=A.snapshotText(bytes);if(decoded.error)throw Error(decoded.error);const r=A.structuredScan(decoded.text);if(id!==request||owner()!==profileRef||state.current!==account||sub!=='Offline log review')return;preview=r;previewOwner=profileRef;rerender()}catch(err){if(id===request&&owner()===profileRef&&state.current===account&&sub==='Offline log review'){rerender();document.getElementById('v5-log-status').textContent=err.message}}});
 document.addEventListener('submit',e=>{if(e.target.id!=='v5-log-event')return;e.preventDefault();try{const r=A.append(ledger(),formData(e.target));V().drafts.reviewedLogEventsV5=r.rows;save();rerender();if(r.duplicate)alert('Already recorded')}catch(err){alert(err.message)}});
