@@ -306,6 +306,14 @@ async function checkGenderAlignment(icons){
    assert.match(await detailTraining.locator('[data-dex-result-ev]').innerText(),/Atk \+1/);
    assert.match(await detailTraining.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
    assert.match(await detailTraining.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
+   for(const kind of ['single','multi']){
+    const region=detailTraining.locator('[data-dex-result-'+kind+'] .dex-result-region');
+    assert.equal(await region.innerText(),'J');
+    assert.equal(await region.getAttribute('title'),'Johto');
+   }
+   assert.match(await detailTraining.locator('[data-dex-result-ev]').getAttribute('title'),/PokeMMO import/);
+   assert.equal(await detailTraining.locator('[data-dex-result-evolution]').count(),1);
+
    const alignment=await detailTraining.evaluate(el=>{
     const boxes=[...el.children].map(n=>n.getBoundingClientRect());
     return {first:Math.abs(boxes[0].top-boxes[1].top)<1,second:Math.abs(boxes[2].top-boxes[3].top)<1,columns:Math.abs(boxes[0].left-boxes[2].left)<1&&Math.abs(boxes[1].left-boxes[3].left)<1,fit:el.scrollWidth<=el.clientWidth+1};
