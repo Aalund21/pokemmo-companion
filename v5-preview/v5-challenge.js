@@ -111,7 +111,21 @@ function regionalProgress(region,definition,checks={},access=null,hmEntries=[],t
  const capMismatch=savedCount!==null&&savedCount!==badgeCount;
  return {region,badges,badgeCount,milestones,milestoneCount:milestones.filter(x=>x.done).length,field,savedCount,capMismatch,leagueReported:capRecord?.eliteFour===true,hoOhReported:region==='Johto'&&capRecord?.hoOh===true,port:travel?.ports?.[region]||null,firstTravelBadgeThreshold:badgeCount>=4?'four-recorded':'fewer-than-four-recorded'};
 }
-function storySequence(run,routes,checks,tools,region,access=null){
+function storyRequirement(run,region,req,progress=null,access=null){
+ const regionKey=String(region||'').toLowerCase(),same=String(progress?.region||'').toLowerCase()===regionKey;
+ let recorded=false;
+ if(req.kind==='badge')recorded=same&&progress.badges?.some(x=>x.id===req.value&&x.done===true);
+ if(req.kind==='badge-count')recorded=same&&Number.isInteger(progress.badgeCount)&&progress.badgeCount>=req.value;
+ if(req.kind==='field')recorded=!!access?.status?.some(x=>String(x.region).toLowerCase()===regionKey&&String(x.ability).toLowerCase()===String(req.value).toLowerCase()&&x.available===true);
+ if(req.kind==='league-stage')recorded=(run.leagueStages||[]).some(x=>x.region===regionKey&&x.stage===req.value&&x.confirmed===true);
+ return {...req,state:recorded?'recorded':'review-needed'};
+}
+function confirmLeagueStage(run,region,input){
+ const key=String(region||'').toLowerCase();
+ if(key!=='unova'||input.stage!=='elite-four'||input.confirmed!==true)throw Error('Confirm the initial Unova Elite Four sequence only after actual completion');
+ return {...run,leagueStages:[...(run.leagueStages||[]).filter(x=>x.region!==key||x.stage!==input.stage),{region:key,stage:input.stage,confirmed:true}]};
+}
+function storySequence(run,routes,checks,tools,region,access=null,progress=null){
  const pack=referencePack(),all=pack?.objectives||[],byId=new Map(all.map(x=>[x.id,x])),areas=new Map(routes.map(x=>[x.id,x])),cache=new Map(),rows=new Map();
  const regionKey=String(region||'').toLowerCase();
  for(const x of all.filter(x=>x.classification==='mandatory'&&x.areaId.split(':')[0]===regionKey)){
@@ -126,15 +140,15 @@ function storySequence(run,routes,checks,tools,region,access=null){
  else if((bound.length||unbound)&&bound.every(r=>r?.state==='done'||(!r&&unbound?.state==='done'))&&(!unbound||unbound.state==='done'))state='done';
  else state='pending';
  }
- rows.set(x.id,{id:x.id,areaId:x.areaId,area:route?.name||x.areaId,name:x.id.replace(/-/g,' '),state,note:x.note,sourceIds:x.sourceIds,previous:[]});
+ rows.set(x.id,{id:x.id,areaId:x.areaId,area:route?.name||x.areaId,name:x.id.replace(/-/g,' '),state,note:x.note,sourceIds:x.sourceIds,previous:[],requirements:(pack.storyRequirements||[]).filter(y=>y.objectiveId===x.id).map(y=>storyRequirement(run,region,y,progress,access))});
  }
  for(const e of pack?.storySequence||[]){
  if(!rows.has(e.after))continue;
  const before=rows.get(e.before);
  rows.get(e.after).previous.push({id:e.before,areaId:before?.areaId||byId.get(e.before)?.areaId,state:before?.state||'reference-review',status:e.status,sourceIds:e.sourceIds});
  }
- const list=[...rows.values()].map(x=>({...x,sequenceState:x.state==='done'?'done':x.state!=='pending'?x.state:x.previous.some(p=>p.state!=='done')?'earlier-milestone-pending':'candidate'}));
- return {rows:list,candidates:list.filter(x=>x.sequenceState==='candidate'),pending:list.filter(x=>x.sequenceState==='earlier-milestone-pending')};
+ const list=[...rows.values()].map(x=>({...x,sequenceState:x.state==='done'?'done':x.state!=='pending'?x.state:x.previous.some(p=>p.state!=='done')?'earlier-milestone-pending':x.requirements.some(p=>p.state!=='recorded')?'prerequisite-review':'candidate'}));
+ return {rows:list,candidates:list.filter(x=>x.sequenceState==='candidate'),pending:list.filter(x=>x.sequenceState==='earlier-milestone-pending'),prerequisites:list.filter(x=>x.sequenceState==='prerequisite-review')};
 }
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
@@ -339,5 +353,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,regionalProgress,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,regionalProgress,storyRequirement,confirmLeagueStage,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
