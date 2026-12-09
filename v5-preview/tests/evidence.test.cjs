@@ -364,3 +364,17 @@ test('batch berry care reuses chosen intervals and printed quantities without in
  const same=A.structuredScan('[2026-12-07 12:00:00] [System] You watered Bed A!\n[2026-12-07 12:00:00] [System] You harvested 72 × Leppa Berry!\n').rows;
  assert.equal(A.batchFarmLog(same,[a],[],[],catalog,personal,now).added,0);
 });
+
+test('complete rematch payout suggestions reuse exact dated logs without guessing duration',()=>{
+ const rematch=require('../v5-rematch.js'),now=Date.UTC(2026,11,9),activity={id:'npc:joey',name:'Youngster Joey',region:'Johto',eligible:true};
+ const rows=A.structuredScan('[2026-12-07 12:05:00] [Battle] You defeated Youngster Joey!\n[2026-12-07 12:05:01] [System] You received 12,345 Pokéyen for winning the battle!\n').rows;
+ const v=A.logTrackerEvent(rows[0]),refs={activities:[activity],rematch,completedRegions:{Johto:true}},run=rematch.runStart('r','Route',Date.parse(A.tradePrintedTime('2026-12-07 12:00:00')),'none',now),existing={events:[],dex:{},records:{},run,payouts:[]};
+ const f=A.runPayoutSuggestion(v,rows,existing,refs,now);
+ assert.equal(f.gross,12345);assert.equal(f.target,activity.id);assert.equal(f.region,'Johto');assert.equal(f.at,A.tradePrintedTime('2026-12-07 12:05:00'));assert.equal(f.minutes,undefined);
+ const q=A.reviewRunPayout(v,A.payoutCandidates(v,rows)[0],{...f,minutes:2,confirmed:true},existing,refs,now);
+ assert.equal(q.run.battles[0].gross,12345);assert.equal(q.run.battles[0].battleMinutes,2);assert.equal(A.runPayoutSuggestion(v,rows,q,refs,now),null);
+ assert.equal(A.runPayoutSuggestion(v,rows,existing,{...refs,activities:[activity,{...activity,id:'npc:other',region:'Kanto'}]},now),null);
+ assert.equal(A.runPayoutSuggestion(v,[...rows,{...rows[1],line:3}],existing,refs,now),null);
+ assert.equal(A.runPayoutSuggestion({...v,printedTime:'12:05:00'},rows,existing,refs,now),null);
+ assert.equal(A.runPayoutSuggestion(v,rows,{...existing,run:null},refs,now),null);
+});
