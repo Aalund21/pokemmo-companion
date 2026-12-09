@@ -59,6 +59,35 @@ function createAreaCollectionReader(routes,species,links,dex,checks,tools){
  const assignment=encounterAssignments(routes,species,links),index=collectionSpeciesIndex(species);
  return route=>areaCollection(route,species,dex,checks,tools,assignment,index);
 }
+// Public reference rows are display-only. Never create local species IDs, OT flags,
+// or automatic challenge objectives from a dated public encounter snapshot.
+function publicAreaEncounterIndex(routes,dexIndex,D){
+ const keys=new Map(),byRoute=new Map(),unmatched=new Set(),ambiguous=new Set();
+ for(const route of routes){const k=JSON.stringify([locationClean(route.region),locationClean(route.name)]),list=keys.get(k)||[];list.push(route.id);keys.set(k,list);}
+ for(const x of dexIndex.values()){
+  if(x.locations?.length)continue;
+  for(const l of D.displayEncounterRows(x)){
+   const sources=D.publicEncounterSources(l);if(!sources.length)continue;
+   const candidates=[...new Set([l.location_name,l.location_name_full].filter(Boolean).flatMap(n=>keys.get(JSON.stringify([locationClean(l.region_name),locationClean(n)]))||[]))];
+   const k=locationKey(l);
+   if(candidates.length!==1){(candidates.length?ambiguous:unmatched).add(k);continue;}
+   const id=candidates[0],group=byRoute.get(id)||new Map(),p=group.get(x.id)||{id:null,nationalId:x.id,name:x.name,obtainable:null,seen:false,ot:false,referenceOnly:true,rows:[]},rec=D.encounterConditionRecord(l);
+   p.rows.push({source:l.reference_snapshot_date?'Public encounter snapshot · '+l.reference_snapshot_date:'Public reviewed encounter reference',location:l.location_name_full||l.location_name,method:rec.method,levelMin:l.min_level??null,levelMax:l.max_level??null,season:rec.season,rarity:[rec.rarity.morning,rec.rarity.day,rec.rarity.night],hordes:rec.hordes,conditions:rec.conditions,sources:[...sources]});
+   group.set(x.id,p);byRoute.set(id,group);
+  }
+ }
+ return {byRoute,unmatched,ambiguous};
+}
+function mergePublicAreaReferences(q,route,reference){
+ const publicRows=[...(reference.byRoute.get(route.id)?.values()||[])],pokemon=q.pokemon.map(x=>({...x,rows:[...x.rows]}));
+ for(const p of publicRows){
+  const matches=pokemon.filter(x=>locationClean(x.name)===locationClean(p.name));
+  if(matches.length===1&&matches[0].id===null){matches[0].rows.push(...p.rows);matches[0].referenceOnly=true;matches[0].nationalId=p.nationalId;}
+  else if(!matches.length)pokemon.push({...p,rows:[...p.rows]});
+ }
+ pokemon.sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
+ return {...q,pokemon,referenceSpecies:pokemon.filter(x=>x.referenceOnly).length};
+}
 function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
  const reference=ability=>{const k=clean(ability),actual=snapshot?.status?.find(x=>x.region===route.region&&clean(x.ability)===k),ref=hmEntries.find(x=>x.region===route.region&&clean(x.ability)===k);return {ability,missing:actual?.missing||['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null}};
@@ -112,6 +141,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicAreaEncounterIndex,mergePublicAreaReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
