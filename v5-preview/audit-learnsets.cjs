@@ -21,7 +21,7 @@ function audit(species,moves,mapping){
    if(seen.has(key)){counts.duplicates++;issues++;continue}seen.add(key);
    if(!byMove.has(row.id)){counts.unresolvedMoves++;issues++;continue}
    const move=byMove.get(row.id),category=String(move.skill_damage_type??'').toLowerCase();
-   if(typeof move.name!=='string'||!move.name.trim()||typeof move.type!=='string'||!move.type.trim()||!['physical','special','status'].includes(category)||!Number.isFinite(move.base_pp)||move.base_pp<=0){counts.missingMetadata++;issues++;}
+   if(typeof move.name!=='string'||!move.name.trim()||typeof move.type!=='string'||!move.type.trim()||!['physical','special','status'].includes(category)||!Number.isSafeInteger(move.base_pp)||move.base_pp<=0||!Number.isSafeInteger(move.base_power)||move.base_power<0||!Number.isSafeInteger(move.base_accuracy)||move.base_accuracy<0||move.base_accuracy>101){counts.missingMetadata++;issues++;}
    counts.rows++;valid++;counts.byMethod[row.type]=(counts.byMethod[row.type]||0)+1;
   }
   if(valid){counts.withRows++;if(issues){counts.partial++;partialNational.push(id)}else counts.complete++;}else{counts.missing++;missingNational.push(id)}
