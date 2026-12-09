@@ -48,7 +48,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Tunnel beneath Mt. Chimney used before Go-Goggles open Route 111 desert. Strength opens optional west side path. Source has cave encounters and 3x hordes; no tile path asserted."
+    "Tunnel beneath Mt. Chimney used before Go-Goggles open Route 111 desert. Strength opens optional west side path. Source has cave encounters and 3x hordes; no tile path asserted.",
+    "Strength applies to the two western item stops, not the main tunnel. The coarse route graph cannot distinguish the two Route 112 mouths, so no complete sector-to-sector shortcut or tile path is claimed."
   ],
   "coverage": {
     "items": "Two source rows, both Strength",

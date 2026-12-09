@@ -33,7 +33,9 @@
     {
       "name": "Magma Hideout",
       "direction": "entrance on pass",
-      "requires": null
+      "requires": [
+        "Magma Emblem"
+      ]
     }
   ],
   "items": [
@@ -269,7 +271,8 @@
     }
   ],
   "navigationNotes": [
-    "Opens after Maxie defeat on Mt. Chimney per source. Steep ledges allow downhill progress toward Route 112/Lavaridge; Acro Bike enables uphill ledge traversal. Magma Hideout entrance listed; story gate unverified."
+    "Opens after Maxie defeat on Mt. Chimney per source. Steep ledges allow downhill progress toward Route 112/Lavaridge; Acro Bike enables uphill ledge traversal. Magma Hideout is a separate entrance opened with the Magma Emblem obtained at Mt. Pyre; the emblem is not required for ordinary downhill travel.",
+    "Retain the Acro Bike requirement for ascent to the summit and ordinary downhill walking. Lower entry from Route 112 and access before summit clearance are not independently resolved; no reverse entrance invented."
   ],
   "coverage": {
     "items": "Three source rows",
