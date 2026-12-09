@@ -296,3 +296,15 @@ test('regional readiness preserves separate field, travel and finale evidence',(
  const b=C.regionalGuideReadiness('Unova',summary,hm,{status:[{region:'Unova',ability:'Cut',available:true}]},travel,{current:'Unova'},cap,{region:'Unova',ready:false,rows:[]});
  assert.equal(b.field[0].state,'confirmed-available');assert.equal(b.plan.method,'captain');assert.equal(b.finale.ready,false);assert.equal(b.destinations.length,3);
 });
+
+test('reviewed Kanto story keys are mandatory, preserve exact target identity and do not assume access',()=>{
+ const cases=[['kanto:route-25','items','ss-ticket','bill-ticket'],['kanto:rocket-game-corner','trainers','npc:kanto:rocket-game-corner:boss-giovanni-14','hideout-giovanni'],['kanto:rocket-game-corner','items','silph-scope-18','hideout-scope'],['kanto:celadon-city','items','tea','celadon-tea'],['kanto:pokemon-mansion','items','secret-key-14','mansion-secret-key']];
+ for(const [areaId,kind,id,objective] of cases){
+  const entry={id,name:id},r={id:areaId,region:'Kanto',items:[],trainers:[]};r[kind].push(entry);
+  assert.equal(C.objectiveClass(r,kind,entry,[]),'required');
+  assert.equal(C.storyReferencePlan('Kanto',[r]).find(x=>x.id===objective).kind,'existing');
+  assert.equal(C.storyGuideStatus(make(),r,[]).some(x=>x.id===objective),false);
+  assert.equal(C.areaObjectives(make(),r,{},tools,null).rows.find(x=>x.key===JSON.stringify([areaId,kind,id])).state,'access-review');
+  assert.throws(()=>C.classify(make(),r,kind,id,{status:'optional',confirmed:true,evidence:'Unsupported downgrade'}));
+ }
+});
