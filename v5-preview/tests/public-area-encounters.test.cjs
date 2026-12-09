@@ -1,0 +1,24 @@
+const test=require('node:test'),a=require('node:assert/strict'),L=require('../v5-locations.js');
+const rows=[{region_name:'Kanto',location_name:'Route 1',type:'Grass',rarity_day:'20%',reference_snapshot_date:'2026-07-31'},{region_name:'Johto',location_name:'Route 1',type:'Grass'},{region_name:'Kanto',location_name:'Other',type:'Surf'},{region_name:'Kanto',location_name:'Route 1',type:'Fake'}];
+const routes=[{id:'k',region:'Kanto',name:'Route 1'},{id:'j',region:'Johto',name:'Route 1'}];
+const D={displayEncounterRows:()=>rows,publicEncounterSources:r=>r.type==='Fake'?[]:['https://example.org/reference'],encounterConditionRecord:r=>({method:r.type,season:null,rarity:{morning:null,day:r.rarity_day??null,night:null},hordes:[],conditions:[]})};
+test('public area rows match exact region and area and preserve date and source',()=>{
+ const ref=L.publicAreaEncounterIndex(routes,new Map([[16,{id:16,name:'Pidgey',locations:[]}]]),D);
+ a.equal(ref.byRoute.size,2);a.equal(ref.unmatched.size,1);
+ const p=ref.byRoute.get('k').get(16);a.equal(p.id,null);a.equal(p.nationalId,16);a.equal(p.ot,false);a.equal(p.rows.length,1);a.equal(p.rows[0].rarity[1],'20%');a.match(p.rows[0].source,/2026-07-31/);
+ a.deepEqual(p.rows[0].sources,['https://example.org/reference']);
+ const q={pokemon:[],ot:0,seen:0,missing:0,imported:false};const merged=L.mergePublicAreaReferences(q,routes[0],ref);
+ a.equal(merged.referenceSpecies,1);a.equal(merged.pokemon.length,1);a.equal(merged.ot,0);a.equal(merged.missing,0);a.deepEqual(q.pokemon,[]);
+});
+test('imported encounters and ambiguous route assignments never get overwritten by public references',()=>{
+ const index=new Map([[16,{id:16,name:'Pidgey',locations:[rows[0]]}]]);
+ a.equal(L.publicAreaEncounterIndex(routes,index,D).byRoute.size,0);
+ const ref=L.publicAreaEncounterIndex([...routes,{id:'k2',region:'Kanto',name:'Route 1'}],new Map([[16,{id:16,name:'Pidgey',locations:[]}]]),D);
+ a.equal(ref.ambiguous.size,1);a.equal(ref.byRoute.has('k'),false);
+});
+test('unresolved lure hints merge without manufacturing OT or changing original row data',()=>{
+ const ref=L.publicAreaEncounterIndex(routes,new Map([[16,{id:16,name:'Pidgey',locations:[]}]]),D);
+ const q={pokemon:[{id:null,name:'Pidgey',rows:[{source:'Area source — lure reference'}],ot:false}],ot:0,missing:0};
+ const merged=L.mergePublicAreaReferences(q,routes[0],ref);
+ a.equal(merged.pokemon.length,1);a.equal(merged.pokemon[0].rows.length,2);a.equal(merged.pokemon[0].referenceOnly,true);a.equal(merged.pokemon[0].id,null);a.equal(q.pokemon[0].rows.length,1);
+});
