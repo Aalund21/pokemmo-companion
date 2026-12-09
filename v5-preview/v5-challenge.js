@@ -30,7 +30,11 @@ function chooseObjective(run,route,checks,tools,input){
  return {...run,choices:[...old.filter(x=>x.group!==key),{group:key,key:input.key}]};
 }
 function unboundStory(run,route){
- return sourceObjectives(route).filter(x=>x.classification==='mandatory'&&(!x.targets.length||x.targets.some(([k,id])=>!route[k]?.some(e=>e.id===id)))).map(x=>{
+ return sourceObjectives(route).filter(x=>{
+ if(x.classification!=='mandatory')return false;
+ const bound=x.targets.filter(([k,id])=>route[k]?.some(e=>e.id===id)).length;
+ return x.kind==='choose-one'?bound===0:bound<x.targets.length||!x.targets.length;
+ }).map(x=>{
  const key=JSON.stringify([route.id,'story',x.id]),done=(run.storyReviews||[]).some(y=>y.key===key&&y.confirmed===true&&y.at>=run.startedAt);
  return {key,name:x.id.replace(/-/g,' '),kind:'story',classification:'required',required:true,wanted:true,state:done?'done':'story-review',note:x.note};
  });
