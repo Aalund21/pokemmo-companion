@@ -273,3 +273,16 @@ test('advisory story visits require ordered, run-scoped confirmation and never g
  assert.equal(C.storyGuideVisit(C.recordStoryGuideVisit(next,r,{...input,stage:'after-dreamyard',at:40},100),r,100).current.id,'after-dreamyard');
  assert.equal(C.sourceNotes(r).objectives.some(x=>x.id==='striaton-cut'),false);
 });
+
+test('regional advisory observation totals use only exact run evidence and separate character badge checklist',()=>{
+ const area={id:'unova:striaton-city',region:'Unova',name:'Striaton City',items:[{id:'fennel-cut',name:'Cut'},{id:'fennel-cgear',name:'C-Gear'}],trainers:[]};
+ const run=C.newRun({id:'regional-guide',name:'Regional guide',at:1},100),def={gyms:Array.from({length:8},(_,i)=>'Gym '+i)};
+ const visit=C.recordStoryGuideVisit(run,area,{stage:'after-gym',at:20,confirmed:true,evidence:'Visited after gym'},100);
+ const event={runId:run.id,areaId:area.id,objective:JSON.stringify([area.id,'items','fennel-cut']),kind:'item-collected',at:30,evidence:'Observed pickup',source:'manual-reviewed-observation'};
+ const a=C.regionalGuideProgress(visit,'Unova',[area],[event],def,{'Unova:gym0':true,'Kanto:gym1':true},100);
+ assert.equal(a.observed,1);assert.equal(a.badges,1);assert.equal(a.gyms.length,8);
+ assert.equal(a.states.find(x=>x.id==='striaton-cgear').state,'later-visit');
+ assert.equal(a.total,Object.values(a.counts).reduce((s,n)=>s+n,0));
+ assert.equal(C.regionalGuideProgress(visit,'Unova',[area],[{...event,runId:'other'}],def,{},100).observed,0);
+ assert.equal(C.regionalGuideProgress(visit,'Kanto',[area],[event],def,{'Unova:gym0':true},100).badges,0);
+});
