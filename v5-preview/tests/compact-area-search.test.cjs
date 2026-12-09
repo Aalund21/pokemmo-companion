@@ -102,3 +102,8 @@ test('collectible search combines recorded location, kind, floor and checklist w
  a.equal(itemSearch(rows,'potion').length,1);
  a.equal(itemSearch(rows,'defog','done','all','1F').length,0);
 });
+
+test('area reference summaries preserve explicit morning/day/night rates without inventing enum percentages',()=>{
+ a.match(encounterSummary({method:'Surf',rarity:['10%',99,'2.5%'],source:'Public encounter snapshot · 2026-07-31'}),/Morning 10%.*Night 2\.5%.*Public encounter snapshot/);
+ a.doesNotMatch(encounterSummary({rarity:[99,'130%','Common']}),/99%|130%|Common/);
+});
