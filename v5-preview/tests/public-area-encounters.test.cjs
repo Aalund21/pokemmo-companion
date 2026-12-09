@@ -22,3 +22,16 @@ test('unresolved lure hints merge without manufacturing OT or changing original 
  const merged=L.mergePublicAreaReferences(q,routes[0],ref);
  a.equal(merged.pokemon.length,1);a.equal(merged.pokemon[0].rows.length,2);a.equal(merged.pokemon[0].referenceOnly,true);a.equal(merged.pokemon[0].id,null);a.equal(q.pokemon[0].rows.length,1);
 });
+
+test('public reference status remains separate from unresolved identity and local dex flags',()=>{
+ const q={pokemon:[{id:null,name:'Pidgey',referenceOnly:true,rows:[{method:'Grass'}]},{id:null,name:'Unknown lure',rows:[{method:'Lure'}]},{id:19,name:'Rattata',ot:false,seen:false,rows:[{method:'Grass'}]},{id:20,name:'Raticate',ot:true,seen:true,rows:[{method:'Grass'}]}],items:[]};
+ const names=opts=>L.filterAreaCollection(q,opts).pokemon.map(p=>p.name);
+ a.deepEqual(names({dex:'reference'}),['Pidgey']);
+ a.deepEqual(names({dex:'unknown'}),['Unknown lure']);
+ a.deepEqual(names({dex:'missing'}),['Rattata']);
+ a.deepEqual(names({dex:'unseen'}),['Rattata']);
+ a.deepEqual(names({dex:'ot'}),['Raticate']);
+ a.deepEqual(names({dex:'reference',method:'Lure'}),[]);
+ a.deepEqual(names({dex:'reference',query:'pidg'}),['Pidgey']);
+ a.deepEqual(names({dex:'all'}),['Pidgey','Unknown lure','Rattata','Raticate']);
+});
