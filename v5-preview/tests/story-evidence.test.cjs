@@ -70,3 +70,26 @@ test('unbound mandatory battle and temporary capture require the actual outcome'
  assert.throws(()=>A.record([],run,route,tools,capture,observed,now),/temporary story capture/);
  assert.equal(A.record([],run,route,tools,capture,{...observed,result:'capture'},now).length,1);
 });
+
+test('exact unbound story scope survives evidence replay and explicit scope re-review',()=>{
+ const Actual=require('../v5-challenge.js');
+ const r={id:'unova:dreamyard',name:'Dreamyard',region:'Unova',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt 1'}]},other={...r,trainers:[{id:'npc:unova:dreamyard:grunt-2',name:'Grunt 2'}]};
+ const active=Actual.newRun({id:'scope-run',name:'Scope test',at:start},now);
+ const T={...tools,objectiveAccess:()=>({status:'Not evaluated',allowed:false})};
+ const row=(h,area)=>Actual.areaObjectives(A.reviewedRun(h,active),area,A.checks(h,active),T,null).rows.find(x=>x.kind==='story');
+ const event={kind:'story-action',objective:row([],r).key,at:now-2000,confirmed:true,evidence:'Observed missing grunt victory',result:'victory',stage:'story',actionCompleted:true};
+ const h=A.record([],active,r,T,Actual,event,now);
+ assert.equal(typeof h[0].scope,'string');
+ assert.equal(row(h,r).state,'done');
+ assert.equal(row(h,other).state,'story-review');
+ assert.equal(A.record(h,active,r,T,Actual,event,now),h);
+ assert.throws(()=>A.record(h,active,other,T,Actual,{...event,at:now-1000},now),/already recorded/);
+ assert.throws(()=>A.record(h,active,other,T,Actual,{...event,replaceScope:true,at:now-3000},now));
+ const replaced=A.record(h,active,other,T,Actual,{...event,replaceScope:true,at:now-1000},now);
+ assert.equal(replaced.length,1);
+ assert.equal(row(replaced,other).state,'done');
+ assert.equal(row(replaced,r).state,'story-review');
+ const legacy=h.map(({scope,...x})=>x);
+ assert.equal(row(legacy,r).state,'story-review');
+ assert.equal(row(A.record(legacy,active,r,T,Actual,{...event,replaceScope:true},now),r).state,'done');
+});
