@@ -205,3 +205,16 @@ test('partially mapped one-of objectives do not require a duplicate story confir
  const dreamyard={id:'unova:dreamyard',region:'Unova',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt'}]};
  assert.ok(C.areaObjectives(run,dreamyard,{},t,[]).unresolved.some(x=>x.kind==='story'));
 });
+
+
+test('unmapped story confirmation is scoped to the exact missing checkpoints',()=>{
+ const a={id:'unova:dreamyard',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt 1'}]},b={...a,trainers:[{id:'npc:unova:dreamyard:grunt-2',name:'Grunt 2'}]},run=make('rush'),story=(run,r)=>C.areaObjectives(run,r,{},tools,[]).rows.find(x=>x.kind==='story');
+ const done=C.reviewStory(run,a,{key:story(run,a).key,at:now,evidence:'Confirmed second grunt',confirmed:true},now);
+ assert.equal(story(done,a).state,'done');
+ assert.equal(story(done,b).state,'story-review');
+ assert.equal(story(done,{...a,trainers:[]}).state,'story-review');
+ const legacy={...done,storyReviews:done.storyReviews.map(({scope,...x})=>x)};
+ assert.equal(story(legacy,a).state,'story-review');
+ const castle={id:'unova:n-s-castle',items:[],trainers:[]},old=C.reviewStory(run,castle,{key:story(run,castle).key,at:now,evidence:'Confirmed story capture',confirmed:true},now);
+ assert.equal(story({...old,storyReviews:old.storyReviews.map(({scope,...x})=>x)},castle).state,'done');
+});
