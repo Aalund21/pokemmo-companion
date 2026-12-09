@@ -62,7 +62,7 @@ function encounterCoverage(q){
  return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,unknownIdentity:q.pokemon.filter(x=>x.id===null).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
 }
 if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
-const A=V5RouteTools, route='Area browser', rs=V5Routes, byId=new Map(rs.map(r=>[r.id,r])), index=makeIndex(rs);
+const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=[...rs,...V5Locations.publicReferenceAreas(rs,'Kanto',typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot)], byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
 const title=t=>'<h2 tabindex="-1" data-ab-title>'+esc(t)+'</h2>';
@@ -79,12 +79,12 @@ function searchResults(u){
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
-  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>row(r.name,r.region,'open',r.id)).join(''));
+  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id)).join(''));
  }
  const remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,u.limit||pageSize);
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
-  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>row(x.area.name,x.area.region,'open',x.area.id,rank===0?'ab-exact':'')).join(''));
+  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>row(x.area.name,x.area.region+(x.area.referenceOnly?' · Encounter reference':''),'open',x.area.id,rank===0?'ab-exact':'')).join(''));
  }
  return '<small role="status">'+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||'<p>No areas match. Try a shorter name or another region.</p>')+
@@ -149,11 +149,12 @@ function encounterData(r){
 }
 // Keep the public display index separate from challenge/route completion evidence.
 function displayEncounterData(r){
- const q=encounterData(r),species=v5Data('species');
+ const species=v5Data('species');
  if(!publicAreaCache||publicAreaCache.species!==species){
   const dexIndex=V5StarterDex.build(names,species||[],rs);
-  publicAreaCache={species,reference:V5Locations.publicAreaEncounterIndex(rs,dexIndex,V5StarterDex)};
+  publicAreaCache={species,reference:V5Locations.publicAreaEncounterIndex(browseRoutes,dexIndex,V5StarterDex),displayAssignments:V5Locations.encounterAssignments(browseRoutes,species)};
  }
+ const q=r.referenceOnly?V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,publicAreaCache.displayAssignments):encounterData(r);
  return V5Locations.mergePublicAreaReferences(q,r,publicAreaCache.reference);
 }
 function encounterMethods(q){return [...new Set(q.pokemon.flatMap(x=>x.rows.map(e=>e.method).filter(Boolean)))].sort(natural.compare)}
@@ -285,6 +286,7 @@ function areaProgress(r){
 }
 function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
+ if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,'Public encounter snapshot · '+r.source.date)+'</p>'+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
@@ -335,7 +337,7 @@ function draw(focus='title'){
 }
 function open(u,id){
  if(!byId.has(id))return;
- if(u.id!==id){u.tab='trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
+ if(u.id!==id){u.tab=byId.get(id).referenceOnly?'pokemon':'trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all'}
  u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
 }
 function trainer(u,id){
