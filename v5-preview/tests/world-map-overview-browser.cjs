@@ -14,6 +14,9 @@ const engine=process.env.V5_WORLD_MAP_ENGINE==='webkit'?'webkit':'chromium',serv
   const world=page.locator('[data-world-map-overview]'),region=r=>world.locator('[data-world-map-region="'+r+'"]');
   a.equal(await world.getByRole('heading',{name:'World map',exact:true}).isVisible(),true);
   a.equal(await world.locator('.ow-sheet').count(),5);
+  const directory=await page.evaluate(()=>({canonical:V5Routes.length,all:window.v5CompactAreaDirectory().length,unique:new Set(window.v5CompactAreaDirectory().map(x=>x.id)).size}));
+  a.ok(directory.all>directory.canonical);a.equal(directory.all,directory.unique);
+  const count=await world.locator('.ow-sheet small').allTextContents();a.equal(count.reduce((sum,label)=>sum+Number(label.split(' ')[0]),0),directory.all);
   await world.getByRole('button',{name:'Zoom in',exact:true}).click();
   a.match(await world.locator('.ow-canvas').getAttribute('style'),/125%/);
   a.ok(await world.locator('.ow-viewport').evaluate(x=>x.scrollWidth>x.clientWidth));
@@ -21,6 +24,13 @@ const engine=process.env.V5_WORLD_MAP_ENGINE==='webkit'?'webkit':'chromium',serv
   await region('Unova').click();
   a.equal(await world.getByRole('heading',{name:'Unova map',exact:true}).isVisible(),true);
   a.match(await world.locator('.ow-region-banner').innerText(),/Castelia City/);
+  await world.getByLabel('Find an area in Unova').fill('Guidance Chamber');
+  a.equal(await world.getByText('Reference only · map unverified',{exact:true}).isVisible(),true);
+  await world.getByRole('button',{name:'Guidance Chamber',exact:true}).click();
+  await page.waitForFunction(()=>sub==='Area browser'&&V().ui.compactAreasV5?.id==='reference:unova:guidance-chamber');
+  await page.evaluate(()=>go('Adventure','Map atlas'));
+  await world.getByRole('heading',{name:'Unova map',exact:true}).waitFor();
+  a.equal(await world.getByLabel('Find an area in Unova').inputValue(),'Guidance Chamber');
   await world.getByLabel('Find an area in Unova').fill('Dragonspiral');
   a.equal(await world.locator('#ow-area-count').innerText(),'1 area');
   a.equal(await world.getByText('Built-in diagram',{exact:true}).isVisible(),true);

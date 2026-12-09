@@ -33,16 +33,17 @@
  function install(){
   const atlas=renderers['Map atlas'];if(typeof atlas!=='function')return;
   const prefs=()=>V().ui.worldMapOverviewV5??={open:false,region:'',zoom:100,query:''};
+  const directory=()=>typeof window.v5CompactAreaDirectory==='function'?window.v5CompactAreaDirectory():V5Routes;
   const button=(data,label,ex='')=>'<button type="button" '+data+' '+ex+'>'+esc(label)+'</button>';
   const drawing=region=>{
    const a=art[region];
    return '<svg aria-hidden="true" focusable="false" viewBox="0 15 124 94"><path d="'+a.shape+'" fill="'+a.trail+'" fill-opacity=".24" stroke="'+a.trail+'" stroke-width="1.6" stroke-linejoin="round"/><path d="'+a.ridge+'" fill="none" stroke="'+a.trail+'" stroke-width="1.7" stroke-linecap="round" opacity=".77"/></svg>';
   };
-  const isDiagram=r=>typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r);
+  const isDiagram=r=>{const route=V5Routes.find(x=>x.id===r.id);return !!route&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(route.id,V5Atlas,route)};
   const areaHTML=r=>button('data-world-map-area="'+esc(r.id)+'"',r.name,'class="ow-area-button"')+
-   (isDiagram(r)?'<small class="ow-diagram">Built-in diagram</small>':'');
+   (r.referenceOnly?'<small class="ow-diagram">Reference only · map unverified</small>':isDiagram(r)?'<small class="ow-diagram">Built-in diagram</small>':'');
   const find=(region,query)=>{
-   const rows=matches(V5Routes,region,query);
+   const rows=matches(directory(),region,query);
    return {count:rows.length,body:rows.length?rows.map(r=>'<li>'+areaHTML(r)+'</li>').join(''):'<li class="ow-empty">No areas match that search.</li>'};
   };
   function content(){
@@ -54,7 +55,7 @@
     button('data-world-map-toggle="tools"','Atlas tools')+'</div>';
    const panels=region?'<div class="ow-region-banner">'+drawing(region)+'<div><b>'+esc(region)+'</b>'+
     (V5Travel.ports[region]?'<small>Regional port · '+esc(V5Travel.ports[region])+'</small>':'')+'</div></div>':
-    '<div class="ow-regions">'+coverage(V5Routes).map(({region,areas})=>'<button type="button" class="ow-sheet" data-world-map-region="'+esc(region)+'">'+drawing(region)+
+    '<div class="ow-regions">'+coverage(directory()).map(({region,areas})=>'<button type="button" class="ow-sheet" data-world-map-region="'+esc(region)+'">'+drawing(region)+
      '<span>'+esc(region)+'</span><small>'+areas+' area references</small></button>').join('')+'</div>';
    const board='<div class="ow-viewport" tabindex="0" aria-label="'+esc(region?region+' overview':'Five region overview')+'"><div class="ow-canvas" style="width:'+z+'%;--ow-scale:'+(z/100)+'">'+panels+'</div></div>';
    const summary=region?find(region,u.query):null;
@@ -100,10 +101,10 @@
     minus.disabled=u.zoom===100;plus.disabled=u.zoom===250;reset.textContent=u.zoom+'%';
     if(b.disabled)reset.focus({preventScroll:true});save();return;
    }
-   const r=V5Routes.find(x=>x.id===b.dataset.worldMapArea&&x.region===u.region);
+   const r=directory().find(x=>x.id===b.dataset.worldMapArea&&x.region===u.region);
    if(!r)return;
    // The area workspace owns map/diagram availability and exact navigation.
-   save();window.v5OpenAreaWorkspace?.(r.id);
+   save();if(r.referenceOnly)window.v5OpenCompactArea?.(r.id);else window.v5OpenAreaWorkspace?.(r.id);
   });
   document.addEventListener('input',e=>{
    if(sub!=='Map atlas'||e.target?.id!=='ow-area-search')return;
