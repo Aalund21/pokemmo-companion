@@ -263,3 +263,45 @@ test('approved component gallery exposes presence only, never media URLs or exac
  a.ok(!JSON.stringify(r).includes('not a report field'));
  a.ok(!Object.hasOwn(r,'tile'));
 });
+
+test('public Phenomena accepts only the visible four-type layout and leaves expiry unknown',()=>{
+ const {parsePublicPhenomena}=require('../beta-discord-feed.cjs');
+ const card=(type,area,species,age='120')=>'<article class="pheno-card card-active-pheno"><p class="swarm-card-region">'+type+' Pheno</p><span data-pokemon="'+species+'"></span><span data-location="'+area+'"></span><p class="swarm-card-age" data-timedelta="'+age+'"></p><a href="/pheno-list?location='+encodeURIComponent(area)+'&amp;type='+type+'&amp;map=not-a-map-to-import">Details</a></article>';
+ const page=body=>'<article id="pheno-section"><div class="pheno-grid">'+body+'</div></article>';
+ const dust=card('Dust','Wellspring Cave','Example Dust'),water=card('Water','Route 1','Example Water','910');
+ const rows=parsePublicPhenomena(page(dust+water),now);
+ a.deepEqual(rows.map(x=>[x.phenomenonType,x.species,x.region,x.area,x.observedAt,x.expiresAt,x.publicReport]),[
+  ['Dust','Example Dust','Unova','Wellspring Cave',now-120000,null,true],['Water','Example Water','Unova','Route 1',now-910000,null,true]]);
+ a.equal(Object.hasOwn(rows[0],'messageUrl'),false);
+ a.doesNotMatch(JSON.stringify(rows),/not-a-map-to-import|card-active-pheno/);
+ a.equal(parsePublicPhenomena(page(dust+dust),now),null);
+ a.equal(parsePublicPhenomena(page(dust.replace('type=Dust','type=Grass')),now),null);
+ a.equal(parsePublicPhenomena(page(dust.replace('Wellspring%20Cave','Route%209')),now),null);
+ a.equal(parsePublicPhenomena(page(dust.replace('data-timedelta="120"','data-timedelta="Soon"')),now),null);
+ a.equal(parsePublicPhenomena(page(dust),now-700000,now),null);
+ a.deepEqual(parsePublicPhenomena(page(''),now),[]);
+});
+
+test('public Phenomena is checked separately, credential-free, cached and fails stale',async()=>{
+ const homepage='https://alpha.pokemmotools.org/',calls=[];let time=now,success=true;
+ const card='<article id="pheno-section"><div class="pheno-grid"><article class="pheno-card"><p class="swarm-card-region">Grass Pheno</p><span data-pokemon="Example Species"></span><span data-location="Route 1"></span><p data-timedelta="30"></p><a href="/pheno-list?location=Route+1&amp;type=Grass">Details</a></article></div></article>';
+ const reader=createReader({token:'synthetic',pairs:[pair,{...pair,kind:'pheno'}],publicPhenomena:true},{
+  now:()=>time,interval:120000,fetcher:async(url,options)=>{
+   calls.push(url);
+   if(url!==homepage){a.equal(options.headers.Authorization,'Bot synthetic');return new Response('[]')}
+   a.equal(Object.keys(options.headers).some(x=>x.toLowerCase()==='authorization'),false);
+   a.equal(options.redirect,'error');
+   return new Response(success?card:'<html>New format</html>',{headers:{'Content-Type':'text/html','Date':new Date(time).toUTCString()}});
+  }});
+ const first=await reader();
+ a.deepEqual(first.reports.map(x=>x.phenomenonType),['Grass']);
+ a.deepEqual(first.reports.map(x=>x.expiresAt),[null]);
+ a.equal(first.status.pheno.code,'public-reports-received');
+ a.equal(first.status.pheno.supported,true);
+ await reader();a.equal(calls.length,2,'one public page plus one configured Discord read for both consumers');
+ success=false;time+=121000;
+ const stale=await reader();
+ a.equal(stale.status.pheno.code,'public-feed-unavailable');
+ a.equal(stale.status.pheno.stale,true);
+ a.equal(stale.reports[0].id,first.reports[0].id);
+});

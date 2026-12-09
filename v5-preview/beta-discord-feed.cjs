@@ -32,7 +32,7 @@ function config(env=process.env){
  }
  if(!pairs.length)problems.push('Configure at least one Discord feed pair');
  if(problems.length){const err=Error(problems.join('; '));err.code='DISCORD_CONFIGURATION_INVALID';err.safeProblems=problems;throw err}
- return {token,guild,pairs,warnings,shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
+ return {token,guild,pairs,warnings,publicPhenomena:env.BETA_PUBLIC_PHENOMENA!=='0',shareMessageLinks:env.BETA_DISCORD_MESSAGE_LINKS==='1'};
 }
 const clean=(s,max=300)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 function trustedMessage(message,pair){return !!message&&message.channel_id===pair.channel&&message.webhook_id===pair.webhook&&id(message.id)}
@@ -138,6 +138,49 @@ function parseReport(message,pair,now,reject){
  const moves=(movesField?.value||movesSection?.[1]||'').split(/\n/).map(s=>clean(s.replace(/^\s*[-*•]\s+/,'').replace(/\*\*/g,''),100)).filter(Boolean).slice(0,8);
  return {...base,title,species:clean(match[1],80),region,area,approach,location,hm:get('HMs Required'),notes:get('Notes'),shinyTier:tier?tier[1]:'',maleRatio,eggGroup:get('Egg Group'),ability:get('Ability'),moves,nextAlphaWindow,...(e.reportMedia===true?{hasReportMedia:true}:{}),hasRouteIllustration:typeof e.image?.url==='string'&&/^https:\/\//i.test(e.image.url)};
 }
+// Public homepage only. The Discord Phenomena shape remains unverified and is
+// not inferred from the website. No account, media URL, callout author or HTML
+// is persisted. https://alpha.pokemmotools.org/ · section #pheno-section.
+const PHENOMENA=['Dust','Grass','Shadow','Water'];
+function parsePublicPhenomena(markup,receivedAt,now=receivedAt){
+ if(typeof markup!=='string'||markup.length>300000||!Number.isSafeInteger(receivedAt)||!Number.isSafeInteger(now)||Math.abs(now-receivedAt)>600000)return null;
+ const start=markup.match(/<article\b[^>]*\bid="pheno-section"[^>]*>/i);
+ if(!start)return null;
+ const body=markup.slice(start.index+start[0].length,start.index+24000);
+ const grid=body.match(/<div\b[^>]*\bclass="pheno-grid"[^>]*>([\s\S]*?)<\/div>/i);
+ if(!grid)return null;
+ const cards=[...grid[1].matchAll(/<article\b[^>]*\bclass="pheno-card(?: [a-z-]+)*"[^>]*>([\s\S]*?)<\/article>/gi)];
+ if(cards.length>4||(!cards.length&&grid[1].trim()))return null;
+ const rows=new Map();
+ const value=(html,name)=>{const m=[...html.matchAll(new RegExp('\\b'+name+'="([^"]{1,150})"','g'))];return m.length===1?m[0][1]:''};
+ const decode=s=>s.replace(/&(?:amp|apos|quot|#39|#x27|#8217);/gi,m=>({'&amp;':'&','&apos;':"'",'&quot;':'"','&#39;':"'",'&#x27;':"'",'&#8217;':'’'}[m.toLowerCase()]));
+ for(const [,html] of cards){
+  const links=[...html.matchAll(/\bhref="(\/pheno-list\?[^"]{1,400})"/g)];
+  if(links.length!==1)return null;
+  const route=new URL(decode(links[0][1]),SOURCE),type=route.searchParams.get('type'),index=PHENOMENA.indexOf(type);
+  const location=decode(value(html,'data-location')),species=decode(value(html,'data-pokemon')),age=value(html,'data-timedelta');
+  const label=html.match(/<p\b[^>]*\bclass="swarm-card-region"[^>]*>\s*(Dust|Grass|Shadow|Water) Pheno\s*<\/p>/i)?.[1];
+  const plain=s=>/^[\p{L}\p{N}][\p{L}\p{N} .’'♀♂&()\-]{0,99}$/u.test(s);
+  if(index<0||label!==type||rows.has(type)||route.searchParams.getAll('location').length!==1||route.searchParams.getAll('type').length!==1||
+   route.searchParams.get('location')!==location||!plain(location)||!plain(species)||!/^\d{1,6}$/.test(age))return null;
+  const observedAt=receivedAt-Number(age)*1000;
+  if(observedAt<=0||observedAt>now||now-observedAt>48*3600000)continue;
+  // Site reports an age, not an exact timestamp or a confirmed despawn time.
+  const id=String(observedAt).padStart(13,'0')+String(index)+'00000';
+  rows.set(type,{id,kind:'pheno',phenomenonType:type,title:species,species,region:'Unova',area:location,observedAt,expiresAt:null,source:'Alphapedia',sourceUrl:SOURCE,publicReport:true});
+ }
+ return [...rows.values()];
+}
+async function readPublicPhenomena(fetcher,now){
+ const response=await fetcher(SOURCE,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{Accept:'text/html'}});
+ if(!response.ok||!/^text\/html\b/i.test(response.headers.get('content-type')||''))throw Error('Public report page unavailable');
+ let bytes=0;const parts=[];
+ for await(const chunk of response.body){bytes+=chunk.length;if(bytes>300000)throw Error('Oversized public report page');parts.push(Buffer.from(chunk))}
+ const checked=now(),pageTime=Date.parse(response.headers.get('date')||''),retrieved=Number.isSafeInteger(pageTime)?Math.min(checked,pageTime):checked;
+ const rows=parsePublicPhenomena(Buffer.concat(parts).toString('utf8'),retrieved,checked);
+ if(!rows)throw Error('Public report format unavailable');
+ return rows;
+}
 // Count shapes of trusted messages only; never retain or log message values.
 function payloadShape(messages){
  const counts={content:0,embeds:0,attachments:0,components:0,componentsV2:0,empty:0};
@@ -153,7 +196,7 @@ function payloadShape(messages){
  return counts;
 }
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
- let pending=null,lastAttempt=-Infinity,rows=[],status={};
+ let pending=null,lastAttempt=-Infinity,rows=[],status={},publicStatus=null;
  // Server log only: fixed stage names and aggregate counts, never message values.
  const lastDiagnostic={};
  function setStatus(kind,next){
@@ -166,7 +209,12 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
  }
  async function refresh(){
   lastAttempt=now();
+  const publicCheck=cfg.publicPhenomena?readPublicPhenomena(fetcher,now).then(fresh=>{
+   rows=[...rows.filter(r=>r.kind!=='pheno'),...fresh];
+   publicStatus={last:now(),attemptedAt:now(),error:false,received:fresh.length,accepted:fresh.length,code:fresh.length?'public-reports-received':'public-no-reports'};
+  }).catch(()=>{publicStatus={last:publicStatus?.last||0,attemptedAt:now(),error:true,code:'public-feed-unavailable'}}):null;
   for(const pair of cfg.pairs){
+   if(pair.kind==='pheno'&&cfg.publicPhenomena)continue; // do not read an unused Discord channel
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
     if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';setStatus(pair.kind,{error:true,code,attemptedAt:now(),last:status[pair.kind]?.last||0});if(response.status===429)break;continue}
@@ -180,8 +228,9 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
     rows=[...rows.filter(r=>r.kind!==pair.kind),...fresh];setStatus(pair.kind,{last:now(),error:false,attemptedAt:now(),code:phenoDiagnostics&&trusted.length?'phenomena-format-pending':fresh.length?'reports-received':trusted.length>0&&trusted.every(m=>Number.isSafeInteger(m.flags)&&(m.flags&32768)!==0)?'components-format-unrecognized':trusted.length>0&&rejections.noEmbed===trusted.length?'trusted-no-embeds':messages.length?'no-matching-reports':'channel-empty',received:messages.length,accepted:fresh.length,trusted:trusted.length,rejections,payloadShape:payloadShape(trusted),...(phenoDiagnostics||{})});
    }catch{setStatus(pair.kind,{last:status[pair.kind]?.last||0,error:true,code:'provider-unavailable',attemptedAt:now()})}
   }
+  await publicCheck;
  }
  return async()=>{if(pending)await pending;else if(now()-lastAttempt>=interval){pending=refresh().finally(()=>{pending=null});await pending}
- return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const supported=kind!=='pheno',configured=cfg.pairs.some(p=>p.kind===kind),s=status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null,...(kind==='pheno'?{trusted:s?.trusted??null,embeds:s?.embeds??null}:{})}]}))}};
+ return {enabled:true,source:'Alphapedia',sourceUrl:SOURCE,reports:rows.filter(r=>now()-r.observedAt<=48*3600000).sort((a,b)=>b.observedAt-a.observedAt),status:Object.fromEntries(KINDS.map(kind=>{const publicPheno=kind==='pheno'&&cfg.publicPhenomena,supported=kind!=='pheno'||!!publicPheno,configured=!!publicPheno||cfg.pairs.some(p=>p.kind===kind),s=publicPheno?publicStatus:status[kind];return [kind,{supported,configured,last:configured?(s?.last||0):0,stale:!configured||!s?.last||!!s?.error||now()-s.last>interval*2,code:!configured?'not-configured':s?.code||'not-fetched',attemptedAt:s?.attemptedAt||0,received:s?.received??null,accepted:s?.accepted??null,...(kind==='pheno'?{trusted:s?.trusted??null,embeds:s?.embeds??null}:{})}]}))}};
 }
-module.exports={config,parse,createReader};
+module.exports={config,parse,parsePublicPhenomena,createReader};
