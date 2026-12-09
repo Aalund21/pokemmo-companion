@@ -311,7 +311,6 @@ async function farmingWorkflow(page){
  assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
  await submit(patch,p);
  assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
- await views.getByRole('button',{name:'Crops',exact:true}).click();
  const key=JSON.stringify(['Unova','Synthetic farm','Bed A']),batch='form[data-plot-review="bulkCare"]';
  const times=await page.evaluate(()=>({plant:dt(Date.now()-7200000),water:dt(Date.now()-3600000)}));
  const plant={key,kind:'Plant',cycle:'synthetic-cycle',berry:'Leppa Berry',at:times.plant,session:'synthetic-session',event:'plant',confirmed:true};

@@ -66,6 +66,38 @@ function evidenceSummary(batches,samples){
  const seen=new Set();for(const s of samples||[]){if(!s||seen.has(s.id))continue;let v;try{v=seedSample(s,Number.MAX_SAFE_INTEGER)}catch{continue}seen.add(v.id);const r=row(v.name);r.seedSamples++;r.crushed+=v.crushed;v.seeds.forEach((n,i)=>r.seeds[i]+=n)}
  return [...by.values()].map(r=>({...r,yieldPerPlanted:r.planted?r.harvested/r.planted:null,seedPerBerry:r.crushed?r.seeds.map(n=>n/r.crushed):null,scope:'Personal observations only; not verified future yields or moisture deadlines'})).sort((a,b)=>a.name.localeCompare(b.name));
 }
-return {nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+// A manual reading is a snapshot, not a prediction or a recorded watering.
+const dropCodes=['0','1','2','3','4','5','flooded','mixed'];
+const readingMinutes=15; // UI freshness limit, not a game mechanic.
+function patchBatch(batches, key){
+ return batches.find(b=>b.patchKey===key&&!b.done)||null;
+}
+function lastPatchBerry(batches,key){
+ if(!key)return '';
+ let latest=null;
+ for(const row of batches){
+  if(row?.patchKey===key&&Number.isFinite(row.start)&&row.start>0&&(!latest||row.start>=latest.start))latest=row;
+ }
+ return typeof latest?.name==='string'?latest.name:'';
+}
+function inspectDrops(batch,now=Date.now()){
+ const reading=batch?.dropReading;
+ if(!reading||!dropCodes.includes(reading.level)||!Number.isFinite(reading.at)||reading.at>now)return 'Check the drops in game.';
+ if(now-reading.at>=readingMinutes*M)return 'Recheck the drops before watering.';
+ if(reading.level==='mixed')return 'Check plants separately. Don’t water the whole patch at once.';
+ if(reading.level==='flooded')return 'Flooded · Do not water.';
+ if(reading.level==='5')return 'Full · Leave it alone.';
+ if(reading.level==='0'||reading.level==='1')return 'Low · Water growing plants now.';
+ return 'Leave it for now · Recheck when the drops are low.';
+}
+function recordDrops(batch,level,at=Date.now()){
+ if(!batch?.patchKey||batch.done||!dropCodes.includes(level)||!Number.isSafeInteger(at)||at<batch.start||at<(batch.dropReading?.at??batch.start))throw Error('Choose an active patch and a valid droplet level.');
+ return {...batch,dropReading:{level,at}};
+}
+function harvestPatch(batch,actual,at=Date.now()){
+ if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
+ return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
+}
+return {lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

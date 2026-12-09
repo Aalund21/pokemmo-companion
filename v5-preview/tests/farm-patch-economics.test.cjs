@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict'),test=require('node:test'),A=require('../v5-catalog.js');
+const b={name:'Example',seeds:[0,0,1],min:5,max:7};
+const sample={plots:12,prices:[300,700],sale:100,fee:5,toolCost:50,recovery:[1,.5,0,0,0,0,0,0,0,0]};
+test('harvest compares net berry and seed sales after tool costs and fees',()=>{
+ const q=A.patchHarvestDecision(b,sample);
+ assert.deepEqual(q.yieldRange,[60,84]);assert.equal(q.expected,72);
+ assert.equal(q.extractorTotal,3600);assert.equal(q.saleSeeds,40860);assert.equal(q.saleBerries,6840);
+ assert.equal(q.saleGuide,'seeds');
+});
+test('replant uses required quantities and opportunity cost; no surplus credit',()=>{
+ const q=A.patchHarvestDecision(b,sample);
+ assert.deepEqual(q.need.slice(0,2),[24,12]);assert.equal(q.fullReserve,24);assert.equal(q.buy,15600);
+ assert.equal(q.extract.berries,24);assert.equal(q.extract.total,3480);assert.equal(q.replantGuide,'extract');
+ const exp=A.patchHarvestDecision(b,{...sample,toolCost:1000});
+ assert.equal(exp.replantGuide,'buy');assert.equal(exp.saleGuide,'berries');
+});
+test('can suggest partial extraction and bought shortages if the same berry never yields one seed',()=>{
+ const q=A.patchHarvestDecision(b,{...sample,recovery:[1,0,0,0,0,0,0,0,0,0]});
+ assert.equal(q.fullReserve,null);assert.equal(q.extract.berries,24);assert.equal(q.extract.short[1],12);assert.equal(q.extract.topup,8400);
+});
+test('hold threshold never predicts future pricing; unknown inputs stay unknown',()=>{
+ assert.equal(A.patchHarvestDecision(b,{...sample,minNet:600}).saleGuide,'hold');
+ for(const input of [{toolCost:''},{fee:''},{recovery:null},{sale:''},{prices:[300,'']}]){
+  assert.equal(A.patchHarvestDecision(b,{...sample,...input}).saleGuide,'unpriced');
+ }
+ assert.equal(A.patchHarvestDecision(b,{...sample,sale:0,toolCost:0,prices:[0,0],fee:0}).saleGuide,'hold');
+});
+
+test('rare required seeds drive a range without inventing 30% odds',()=>{
+ const p=A.patchHarvestDecision(b,{...sample,recovery:[1,.3,0,0,0,0,0,0,0,0]});
+ assert.deepEqual(p.reserveEstimate,{low:35,typical:40,high:48,seed:1,rate:.3,need:12});
+ const sparse=A.patchHarvestDecision(b,{...sample,recovery:[1,.04,0,0,0,0,0,0,0,0]});
+ assert.equal(sparse.reserveEstimate.high,null);
+ assert.equal(sparse.fullReserve,null);
+ const missing=A.patchHarvestDecision(b,{...sample,recovery:[1,0,0,0,0,0,0,0,0,0]});
+ assert.equal(missing.reserveEstimate,null);
+});
+test('a higher drop rate can still be limiting when a recipe needs more of that seed',()=>{
+ const p=A.patchHarvestDecision(b,{...sample,recovery:[.5,.4,0,0,0,0,0,0,0,0]});
+ assert.equal(p.reserveEstimate.seed,0);
+ assert.equal(p.reserveEstimate.typical,48);
+});
