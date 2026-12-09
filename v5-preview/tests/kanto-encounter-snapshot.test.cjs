@@ -28,7 +28,7 @@ test('merged Kanto coverage retains reviewed rows and adds only uncovered window
  for(const [id,rs] of Object.entries(K.byId)){
  const curated=D.displayEncounterRows({id:Number(id),locations:[]}).filter(r=>!r.reference_snapshot_date);
  const add=K.supplement(Number(id),curated);
- a.deepEqual(add,D.displayEncounterRows({id:Number(id),locations:[]}).filter(r=>r.reference_snapshot_date));
+ a.deepEqual(add,D.displayEncounterRows({id:Number(id),locations:[]}).filter(r=>r.region_name==='Kanto'&&r.reference_snapshot_date));
  }
  const example=K.rows.find(r=>!r.condition_lure&&r.source_seasons.length===1&&r.source_seasons[0]!=='Any'&&r.form<0);
  const id=Number(Object.keys(K.byId).find(k=>K.byId[k].includes(example)));
