@@ -33,8 +33,9 @@ function storyGuideStages(route){
  return stages.every((s,i)=>s.order===i+1)&&new Set(stages.map(s=>s.id)).size===stages.length?[{id:'initial',label:'Initial visit',order:0},...stages]:[];
 }
 function storyGuideVisit(run,route,now=Date.now()){
- const stages=storyGuideStages(route),records=(run.storyGuideVisits||[]).filter(x=>x.areaId===route.id);
+ const stages=storyGuideStages(route),raw=run.storyGuideVisits??[],malformed=!Array.isArray(raw)||raw.some(x=>!x||typeof x!=='object'),records=malformed?[]:raw.filter(x=>x.areaId===route.id);
  let current=stages[0]||{id:'initial',label:'Initial visit',order:0},at=run.startedAt;
+ if(malformed)return {current,at,next:null,valid:false,stages};
  for(const x of records){
   const next=stages[current.order+1];
   if(!next||x.runId!==run.id||x.stageId!==next.id||x.order!==next.order||x.confirmed!==true||!label(x.evidence)||!Number.isSafeInteger(x.at)||x.at<at||x.at>now)return {current,at,next:null,valid:false,stages};
@@ -64,7 +65,7 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 function storyGuideStatus(run,route,history,now=Date.now()){
  const visit=storyGuideVisit(run,route,now),candidates=(referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id);
  return candidates.map(x=>{
-  const stage=x.visitStage,seen=stage?(run.storyGuideVisits||[]).find(y=>y.areaId===route.id&&y.stageId===stage.id&&y.runId===run.id):null;
+  const stage=x.visitStage,seen=stage&&visit.valid?(run.storyGuideVisits||[]).find(y=>y.areaId===route.id&&y.stageId===stage.id&&y.runId===run.id):null;
   const from=stage?seen?.at:run.startedAt;
   let state='reference-review',matched=0;
   if(stage&&!visit.valid)state='visit-review';
@@ -94,6 +95,42 @@ function storyReferencePlan(region,routes){
  for(const e of p?.storySequence||[])if(rows.has(e.after)&&rows.has(e.before))rows.get(e.after).previous.push({id:e.before,areaId:rows.get(e.before).areaId});
  for(const e of p?.storyRequirements||[])if(rows.has(e.objectiveId))rows.get(e.objectiveId).requirements.push(e.note);
  return [...rows.values()];
+}
+
+// Advisory revisit queue: recorded run evidence only, not badge checklists or assumed access.
+function storyGuideReturns(run,routes,history,currentId='',now=Date.now()){
+ const p=referencePack(),areas=new Map(routes.map(r=>[r.id,r])),refs=new Map([...(p?.objectives||[]),...(p?.storyReviewCandidates||[]),...(p?.gymMilestones||[])].map(x=>[x.id,x]));
+ const valid=Array.isArray(history)?history.filter(x=>x&&x.runId===run.id&&areas.has(x.areaId)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&label(x.evidence)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(x.source)&&(()=>{try{const k=JSON.parse(x.objective);return Array.isArray(k)&&k.length===3&&k[0]===x.areaId&&({trainers:'trainer-victory',items:'item-collected',story:'story-action'})[k[1]]===x.kind}catch{return false}})()):[];
+ const visited=new Set(valid.map(x=>x.areaId)),visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(Boolean):[];
+ for(const x of visits)if(x.runId===run.id&&x.confirmed===true&&label(x.evidence)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&areas.has(x.areaId)&&storyGuideVisit(run,areas.get(x.areaId),now).valid)visited.add(x.areaId);
+ const observed=x=>{
+  const r=areas.get(x?.areaId);if(!r||!x?.targets)return false;
+  if(x.visitStage)return storyGuideStatus(run,r,valid,now).find(y=>y.id===x.id)?.state==='observed';
+  if(!x.targets.length){
+   if(x.classification!=='mandatory')return false;
+   const key=JSON.stringify([r.id,'story',x.id]),scope=JSON.stringify([x.kind,[]]);
+   return valid.filter(y=>y.objective===key&&y.kind==='story-action'&&(y.scope===scope||y.scope===undefined)).length===1;
+  }
+  if(x.kind==='choose-one')return false;
+  return x.targets.every(([kind,id])=>r[kind]?.filter(t=>t.id===id&&!t.repeat&&!t.stageUnresolved&&!t.identityUnknown).length===1&&valid.filter(y=>y.objective===JSON.stringify([r.id,kind,id])).length===1);
+ };
+ const by=new Map();
+ for(const x of p?.storyReviewCandidates||[]){
+  const r=areas.get(x.areaId);if(!x.visitStage||!r||!visited.has(r.id)||r.id===currentId)continue;
+  const v=storyGuideVisit(run,r,now),s=x.visitStage,k=JSON.stringify([r.id,s.id]);
+  if(v.valid&&v.current.order>=s.order)continue;
+  const g=by.get(k)||{areaId:r.id,area:r.name,region:r.region,stage:s.id,label:s.label,order:s.order,referenceIds:[],previous:[],requirements:[],state:'waiting',visitValid:v.valid,next:v.next?.id===s.id};
+  g.referenceIds.push(x.id);by.set(k,g);
+ }
+ for(const g of by.values()){
+  const ids=new Set(g.referenceIds),prior=new Set();
+  for(const e of p?.storySequence||[])if(ids.has(e.after)&&!ids.has(e.before))prior.add(e.before);
+  g.previous=[...prior].map(id=>{const x=refs.get(id);return {id,areaId:x?.areaId||null,observed:observed(x)}});
+  g.requirements=(p?.storyRequirements||[]).filter(x=>ids.has(x.objectiveId)).map(x=>x.note);
+  g.state=!g.visitValid?'visit-review':!g.next?'waiting-earlier-visit':g.previous.length&&g.previous.every(x=>x.observed)?'review-return':'waiting-evidence';
+ }
+ const rank={'review-return':0,'visit-review':1,'waiting-evidence':2,'waiting-earlier-visit':3};
+ return [...by.values()].sort((a,b)=>rank[a.state]-rank[b.state]||a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.order-b.order);
 }
 
 function regionalGuideProgress(run,region,routes,history,definition,checks={},now=Date.now()){
@@ -422,5 +459,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
