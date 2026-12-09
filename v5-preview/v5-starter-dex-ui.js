@@ -540,7 +540,7 @@ function resultPreview(x){
  const tierTag='<span class="dex-result-tier" data-dex-result-tier title="Shiny Wars 2026 species tier; not encounter odds.">'+(tier?'✦ Shiny Tier '+tier.tier:'Shiny Tier —')+'</span>';
  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
-  '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+(meta.refGroups?'National reference':'PokeMMO import')+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
+  '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
   '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
   '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x);
