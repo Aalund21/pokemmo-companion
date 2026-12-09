@@ -19,8 +19,40 @@ function towerViews(areaId,atlas,route){
  if(areaId!==towerId||route?.id!==towerId||typeof atlas?.gameplayLocalGrids!=='function')return [];
  return atlas.gameplayLocalGrids(route).filter(p=>p.floor==='3F'&&p.cols*p.rows<=400);
 }
-function available(areaId,atlas,route){return areaId===id||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
-function room(areaId,roomId,atlas,route){return (areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+const celestialId='unova:celestial-tower';
+const celestialFloors=[
+ {id:'ct-1f',floor:'1F',name:'Entrance',hint:'From the Route 7 entrance, look for the circular staircase.'},
+ {id:'ct-2f',floor:'2F',name:'First tombstone floor',hint:'Follow the aisle around the tombstone rows to the stairs up.'},
+ {id:'ct-3f',floor:'3F',name:'Middle floor',hint:'Look for the next upward staircase beyond the tombstone rows.'},
+ {id:'ct-4f',floor:'4F',name:'Upper floor',hint:'Take the final staircase up to the roof.'},
+ {id:'ct-roof',floor:'Rooftop',name:'Rooftop bell',hint:'Interact with the bell if you are here for the story.'}
+];
+function celestialEvidence(areaId,route){
+ if(areaId!==celestialId||route?.id!==celestialId)return null;
+ const evidence=route.gameplayEvidence;
+ if(!Array.isArray(evidence?.sections)||!Array.isArray(evidence.transitions))return null;
+ if(!celestialFloors.every(f=>evidence.sections.includes(f.floor)))return null;
+ return evidence;
+}
+function celestialRender(areaId,{selected,landmarks},route){
+ const proof=celestialEvidence(areaId,route);if(!proof)return '';
+ const active=Math.max(0,celestialFloors.findIndex(f=>f.id===selected));
+ const hasEdge=(from,to)=>proof.transitions.some(e=>e?.from===from.floor&&e.to===to.floor&&['Sequential HUD observations; portal tiles unknown','Sequential HUD observations with battle interval; portal tiles unknown'].includes(e.status));
+ let last=active;
+ while(last<celestialFloors.length-1&&hasEdge(celestialFloors[last],celestialFloors[last+1]))last++;
+ const roof=celestialFloors.length-1,w=72,gap=8;
+ const blocks=celestialFloors.map((f,i)=>{
+  const x=4+i*(w+gap),on=i>=active&&i<=last;
+  const text=f.floor==='Rooftop'?'Roof':f.floor;
+  const bridge=i<roof&&hasEdge(f,celestialFloors[i+1])?'<path d="M '+(x+w)+' 42h'+gap+'" stroke="'+(on&&i<last?'#5de3ec':'#647b90')+'" stroke-width="3" stroke-dasharray="3 1"/>':'';
+  return bridge+'<rect x="'+x+'" y="19" width="'+w+'" height="46" rx="8" fill="'+(i===active?'#256b82':on?'#183d52':'#263647')+'" stroke="'+(on?'#5de3ec':'#8193a3')+'"/><text x="'+(x+w/2)+'" y="48" text-anchor="middle" fill="#fff" font-size="19" font-weight="bold">'+text+'</text>';
+ }).join('');
+ const floor=celestialFloors[active],defog=Array.isArray(route.items)&&route.items.find(i=>i.id==='hm-defog'&&i.floor==='Rooftop');
+ const steps=celestialFloors.slice(active,last+1).map((f,i)=>'<li><b>'+f.floor+':</b> '+escape(f.hint)+(active+i===last&&last<roof?' <b>Next connection unverified.</b>':'')+'</li>').join('');
+ return '<div data-celestial-floor-map><p><b>Floor map</b> · Route 7 entrance to the rooftop bell</p><p>Choose the floor you’re on. This shows the recorded climb, not exact stair tiles or a live player location.</p><div class="flex" role="group" aria-label="Choose your starting floor">'+celestialFloors.map(f=>'<button type="button" data-builtin-room="'+f.id+'" aria-pressed="'+(f===floor)+'" class="'+(f===floor?'primary':'')+'">'+(f.floor==='Rooftop'?'Roof':f.floor)+'</button>').join('')+'</div><svg data-builtin-view="'+floor.id+'" role="img" aria-label="Recorded Celestial Tower floors from '+floor.floor+' to '+celestialFloors[last].floor+'" viewBox="0 0 400 84" style="display:block;width:100%;max-width:480px;margin:10px auto;background:#182631;border-radius:12px">'+blocks+'</svg><h3>'+(last===roof?'Directions to the rooftop bell':'Reviewed steps from '+floor.floor)+'</h3><ol>'+steps+'</ol>'+(last<roof?'<p>The remaining ascent is not verified here.</p>':'')+'<button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button>'+(landmarks?'<dl><dt>1F · Circular staircase</dt><dd>Entrance level from Route 7.</dd><dt>Rooftop · Bell</dt><dd>Story interaction at the top.</dd>'+(defog?'<dt>Rooftop · HM Defog</dt><dd>Item ball on this floor; exact tile not mapped. <a href="https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706">Update notes</a></dd>':'')+'</dl>':'')+'</div>';
+}
+function available(areaId,atlas,route){return areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
+function room(areaId,roomId,atlas,route){return (areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
@@ -50,6 +82,7 @@ function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
 }
 function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas,route){
+ if(areaId===celestialId)return celestialRender(areaId,{selected,landmarks},route);
  if(areaId===towerId)return towerRender(areaId,{selected,landmarks},atlas,route);
  if(areaId===relicId)return relicRender(areaId,{selected,landmarks,perspective},atlas);
  if(areaId!==id)return '';
