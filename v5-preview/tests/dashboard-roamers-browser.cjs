@@ -109,11 +109,15 @@ const password='synthetic-dashboard-only',server=createServer({password});
   await timer.locator('[data-countdown]').waitFor();
   const restart=popup.getByRole('button',{name:'Restart cooldown',exact:true});
   await page.clock.setFixedTime(new Date(now.valueOf()+60000));
-  page.once('dialog',async d=>{assert.match(d.message(),/Restart the cooldown for Synthetic reset timer/);await d.dismiss()});
-  await restart.click();
+  // Dismiss the modal before evaluating the assertion: an exception inside a dialog
+  // event listener can otherwise leave the page blocked and obscure the actual failure.
+  const cancelDialog=page.waitForEvent('dialog',{timeout:8000}).then(async d=>{const message=d.message();await d.dismiss();return message});
+  const [cancelMessage]=await Promise.all([cancelDialog,restart.click()]);
+  assert.match(cancelMessage,/Restart the cooldown for Synthetic reset timer/);
   assert.equal(await page.evaluate(()=>V().activity['custom:synthetic'].last),now.valueOf());
-  page.once('dialog',d=>d.accept());
-  await restart.click();
+  const confirmDialog=page.waitForEvent('dialog',{timeout:8000}).then(async d=>{const message=d.message();await d.accept();return message});
+  const [confirmMessage]=await Promise.all([confirmDialog,restart.click()]);
+  assert.match(confirmMessage,/Restart the cooldown for Synthetic reset timer/);
   assert.equal(await page.evaluate(()=>V().activity['custom:synthetic'].last),now.valueOf()+60000);
   await popup.getByRole('button',{name:'Close timer',exact:true}).click();
   assert.equal(await content.getByText('Synthetic reset timer',{exact:true}).count(),1);
