@@ -1,0 +1,182 @@
+diff --git a/v5-preview/tests/browser-smoke.cjs b/v5-preview/tests/browser-smoke.cjs
+index a591404..c183c0b 100644
+--- a/v5-preview/tests/browser-smoke.cjs
++++ b/v5-preview/tests/browser-smoke.cjs
+@@ -233,7 +233,30 @@ async function farmingWorkflow(page){
+  assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"],[data-farming-schedule]').count(),0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+- await views.getByRole('button',{name:'Plan',exact:true}).click();
++ await lookup.fill('leppa');
++ const berryRow=catalog.locator('[data-berry-lookup]:visible');
++ await berryRow.locator('summary').click();
++ await berryRow.getByRole('button',{name:'Use in planting planner',exact:true}).click();
++ assert.equal(await workshop.getAttribute('data-farming-workshop'),'plan');
+  assert.equal(await workshop.getByRole('heading',{name:'Plan watering & harvest',exact:true}).isVisible(),true);
+  assert.equal(await workshop.locator('[data-berry-catalog]').count(),0);
++ const cropChoice=workshop.getByRole('combobox',{name:'Choose a berry',exact:true});
++ await cropChoice.selectOption('Leppa');
++ const budget=workshop.locator('[data-berry-budget-output]');
++ assert.match(await budget.innerText(),/sale price/);
++ await workshop.getByRole('spinbutton',{name:'Plots in this batch',exact:true}).fill('2');
++ await workshop.getByText('Optional prices and costs',{exact:true}).click();
++ const priceForm=workshop.locator('form[data-berry-schedule="budget"]');
++ await priceForm.locator('[name="sale"]').fill('100');
++ for(const seed of await priceForm.locator('input[name^="seed"]').all())await seed.fill('10');
++ await priceForm.locator('[name="fee"]').fill('10');
++ await priceForm.locator('[name="extra"]').fill('20');
++ await priceForm.getByRole('button',{name:'Save prices',exact:true}).click();
++ assert.match(await budget.innerText(),/12 berries expected/);
++ assert.equal(await workshop.locator('[data-farming-schedule]').evaluate(x=>x.scrollWidth<=x.clientWidth+1),true);
++ assert.match((await budget.innerText()).replaceAll(',',''),/Projected expenses\s+[^0-9]*200/);
++ assert.match((await budget.innerText()).replaceAll(',',''),/Expected profit\s+[^0-9]*1000/);
++ await cropChoice.selectOption('Chesto');
++ assert.match(await budget.innerText(),/sale price/);
++ assert.doesNotMatch(await budget.innerText(),/Expected profit\s+[^0-9]*1,000/);
+  const submit=async(selector,values)=>page.locator(selector).evaluate((f,values)=>{
+   const d=f.closest('details');if(d)d.open=true;
+diff --git a/v5-preview/tests/catalog.test.cjs b/v5-preview/tests/catalog.test.cjs
+index 6b91f09..efa8653 100644
+--- a/v5-preview/tests/catalog.test.cjs
++++ b/v5-preview/tests/catalog.test.cjs
+@@ -1,5 +1,26 @@
+ const test=require('node:test');const C=require('../v5-catalog.js');
++const assert=require("node:assert/strict");
+ function tests(C){const ok=x=>{if(!x)throw Error('Assertion failed')},eq=(a,b)=>ok(JSON.stringify(a)===JSON.stringify(b));let berries=[{name:'Cheap',hours:16,min:3,max:6,alternatives:[[0,0,0]]},{name:'Rare',hours:67,min:10,max:13,alternatives:[[5,6,7]]},{name:'Unknown',hours:42,min:7,max:9,alternatives:[[0,1,2]]},{name:'Other',hours:44,min:7,max:10,alternatives:[[5,6,7]]},{name:'Mid',hours:20,min:5,max:7,alternatives:[[0,1,2]]}];let settings={week:Array(7).fill('00:00-24:00'),start:new Date(2026,10,29,0,0).getTime(),horizon:1,duration:10,buffer:30};let prices=[10,10,10,10,10,20,20,20,20,20];let result=C.compare(berries,settings,prices,{Cheap:0,Rare:100},0);ok(result.length===5);ok(result.every(x=>x.best));ok(result.find(x=>x.name==='Cheap').profit===-30);ok(result.find(x=>x.name==='Unknown').profit===null);ok(result.find(x=>x.name==='Rare').scheduleDaily>0);ok(C.compare(berries,{...settings,week:Array(7).fill('')},prices,{},0).every(x=>x.best===null));ok(C.estimate(berries[0],Array(10).fill(''),100).profit===null);ok(C.estimate(berries[0],Array(10).fill(0),0).profit===0);let p=C.page(Array.from({length:3007},(_,i)=>i),999,50);eq([p.total,p.pages,p.index,p.rows.at(-1)],[3007,61,60,3006]);eq(C.page([],2).rows,[]);ok(C.strategies({hours:99}).length===0);return 11}
+ test('all growth groups, zero and missing quotes, pagination and schedule coverage',()=>tests(C));
+ 
+ test('berry audit preserves unknown items, verifies recipes, and flags contradictory reference timings',()=>{const assert=require('node:assert/strict'),b=[{name:'Belue',hours:42,min:7,max:9,degrees:[1,0,0,0,4],alternatives:[[0,9,9]]},{name:'Broken',hours:16,min:3,max:6,degrees:[3,0,0,0,0],alternatives:[[1,1,1]]}],r=C.berryAudit(b,[{id:1,name:'Belue Berry'},{id:2,name:'Other Berry'}]);assert.equal(r.counts.invalid,1);assert.equal(r.counts.matched,1);assert.equal(r.counts.missing,1);assert.equal(r.counts.conflicts,0);assert.equal(r.rows[0].verification.growth,42);assert.equal(r.rows[0].verification.wiltHours,8);assert.equal(C.berryAudit([{...b[0],hours:20}]).counts.conflicts,1);assert.equal(r.extras[0].id,2);assert.equal(C.berryAudit(b).itemsImported,false)});
++
++test('one-batch berry budget uses priced recipes and separates fees, costs and yield range',()=>{
++ const b={min:5,max:7,seeds:[0,1,1],alternatives:[[0,1,1],[2,2,3]]};
++ const x=C.planBudget(b,{plots:2,prices:[10,10,100,100],sale:100,fee:10,extra:20});
++ assert.deepEqual(x.quantity,{low:10,expected:12,high:14});
++ assert.deepEqual(x.recipe,[0,1,1]);
++ assert.equal(x.seedCost,60);assert.equal(x.fees,120);assert.equal(x.expenses,200);
++ assert.equal(x.profit,1000);assert.deepEqual(x.range,[820,1180]);assert.deepEqual(x.missing,[]);
++});
++test('berry budget never interprets missing values as free; explicit zero remains available',()=>{
++ const b={min:3,max:5,seeds:[0,0,1],alternatives:[[0,0,1]]};
++ const p=C.planBudget(b,{plots:2,prices:[5,''],sale:0,fee:''});
++ assert.equal(p.seedCost,null);assert.equal(p.expenses,null);assert.equal(p.profit,null);
++ assert.deepEqual(p.missing,['seed prices','sale fee']);
++ const free=C.planBudget(b,{plots:2,prices:[0,0],sale:0,fee:0});
++ assert.equal(free.profit,0);assert.equal(free.expenses,0);
++ const partial=C.planBudget(b,{plots:2,prices:[5,8],sale:'',fee:0});
++ assert.equal(partial.expenses,36);assert.equal(partial.revenue,null);assert.equal(partial.profit,null);
++ assert.equal(C.planBudget(b,{plots:2.4,prices:[5,8],sale:12,fee:0}).quantity,null);
++});
+diff --git a/v5-preview/v5-berry-schedule-ui.js b/v5-preview/v5-berry-schedule-ui.js
+index 7d051a0..37ef863 100644
+--- a/v5-preview/v5-berry-schedule-ui.js
++++ b/v5-preview/v5-berry-schedule-ui.js
+@@ -9,4 +9,53 @@ function settings(f){return {week:f.week,start:Date.now(),blocked:reservations(f
+ function calculate(f){const signature=JSON.stringify([state.current,f,reservations(f),Math.floor(Date.now()/900000)]);if(cache?.signature===signature)return cache.result;let result=A.plan(settings(f));cache={signature,result};return result}
+ function routePanel(f){const s=V().drafts.farmVisitEstimateV5,b=f.routeBudget;return (b?'<p>Applied route snapshot: '+esc(b.location)+' · '+b.visits+' plots · '+b.minutes+' min including '+b.extraMinutes+' extra min. Captured '+esc(timeText(b.at))+'. Recalculate after map, crop count or access changes. This is not a live route.</p>':'')+(s?'<form data-berry-schedule="routeBudget"><p>Saved route: '+esc(s.location)+' · '+s.visits+' plots · '+(s.seconds/60).toFixed(1)+' estimated minutes · '+esc(timeText(s.at))+'. Use extra minutes for travel outside the mapped route, slower interactions and setup. Applying the route fills all three visit durations; adjust each separately afterward. Recheck temporary access before future visits.</p>'+n('extra','Extra minutes per visit',5,0,120)+'<button type="submit">Apply route visit duration</button></form>':'<p>Calculate a complete care route in the map atlas to import an estimated visit duration.</p>')}
++const selectedBerry=f=>BERRIES.find(b=>b.name===f.berry);
++function savedPricing(){return V().drafts.fullBerryV5??={q:'',duration:'all',prices:Array(SEEDS.length).fill(''),sale:{},fee:0,overrides:{},run:false}}
++function saleFee(prices){return prices.feeSaved===true||Number(prices.fee)>0?prices.fee:''}
++const budgetFor=(f,b)=>{const p=savedPricing();return V5Catalog.planBudget(b,{plots:f.batchPlots,prices:p.prices,sale:p.sale?.[b.name],fee:saleFee(p),extra:f.batchExtra??0})};
++function berryBudget(f,b){
++ const q=budgetFor(f,b),m=x=>x===null?'Not priced':esc(money(x)),fmt=x=>x.toLocaleString();
++ const metric=(label,value)=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>';
++ return (q.quantity?'<p>'+fmt(q.quantity.expected)+' berries expected · '+fmt(q.quantity.low)+'–'+fmt(q.quantity.high)+' range</p>':'')
++  +'<div class="metricgrid" aria-label="Projected batch budget">'+metric('Seed value',m(q.seedCost))+metric('Projected expenses',m(q.expenses))+metric('Expected profit',m(q.profit))+'</div>'
++  +(q.range?'<p>Profit range: '+m(q.range[0])+' to '+m(q.range[1])+'</p>':'')
++  +(q.missing.length?'<p class="muted">Still needed: '+esc(q.missing.join(', '))+'.</p>':'')
++  +'<small>One batch, selling the full harvest. Expenses include seed replacement value, the sale fee and any extra cost entered. A projection, not live prices or guaranteed yield.</small>';
++}
++function berryCard(f){
++ const b=selectedBerry(f);
++ const picker='<label class="vfield"><span>Choose a berry</span><select data-berry-plan-crop aria-label="Choose a berry"><option value="">Custom crop</option>'+BERRIES.map(x=>'<option value="'+esc(x.name)+'"'+(b?.name===x.name?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
++ if(!b)return card('Berry & budget',picker+'<p>Select a catalog berry to see a recipe and forecast. You can still schedule a custom crop below.</p>');
++ const q=budgetFor(f,b),p=savedPricing(),keys=[...new Set(q.recipe)],recipe=keys.map(i=>q.recipe.filter(v=>v===i).length+' × '+SEEDS[i]).join(' · ');
++ const labels=V5Catalog.berryTooltipEvidence[b.name];
++ const quoteField=(k,l,v,max=1e9)=>field(k,l,v??'','number','min="0" max="'+max+'" step="0.01"');
++ return card('Berry & budget',picker+'<p><b>'+esc(b.name)+'</b> · '+b.hours+'h growth · '+b.min+'–'+b.max+' berries per plot'+(labels?' · '+esc(labels.thirst):'')+'</p>'
++  +'<p><b>Seeds per plot:</b> '+esc(recipe||'Not recorded')+(q.seedCost!==null?' <small>(priced recipe)</small>':'')+'</p>'
++  +'<label class="vfield"><span>Plots in this batch</span><input type="number" data-berry-batch-plots min="1" max="100000" step="1" value="'+esc(f.batchPlots??'')+'" placeholder="Enter plot count"></label>'
++  +'<div data-berry-budget-output aria-live="polite">'+berryBudget(f,b)+'</div>'
++  +'<details><summary>Optional prices and costs</summary><p>Uses the same saved prices as the berry catalog. Leave unknown fields blank. Use 0 only if there is no charge.</p><form data-berry-schedule="budget">'+grid(quoteField('sale','Sale price per berry',p.sale?.[b.name])+keys.map(i=>quoteField('seed'+i,SEEDS[i],p.prices?.[i])).join('')+quoteField('fee','Sale fee %',saleFee(p),100)+quoteField('extra','Other cost for this batch',f.batchExtra))+'<button type="submit">Save prices</button></form></details>');
++}
++function applyBerryChoice(berry){
++ const f=draft(),p=savedPricing(),b=BERRIES.find(x=>x.name===berry);
++ if(!b){f.berry='Custom crop';f.searched=false;f.compare=false;return}
++ const opt=p.overrides?.[b.name]||V5Catalog.strategies(b)[0];
++ Object.assign(f,{berry:b.name,growth:b.hours,preset:opt?.id||'',searched:false,compare:false});
++ if(opt)Object.assign(f,{water:opt.water,initial:opt.initial,maxGap:opt.maxGap,wilt:opt.wilt});
++}
++document.addEventListener('change',e=>{
++ const el=e.target;if(!el.matches('[data-berry-plan-crop],[data-berry-batch-plots]'))return;
++ if(el.matches('[data-berry-batch-plots]')){
++  const f=draft(),b=selectedBerry(f);if(!b)return;
++  f.batchPlots=el.value;el.closest('[data-farming-schedule]').querySelector('[data-berry-budget-output]').innerHTML=berryBudget(f,b);save();return;
++ }
++ const form=el.closest('[data-farming-schedule]')?.querySelector('form[data-berry-schedule="plan"]'),f=draft();
++ if(form){const values=formData(form);f.week=A.days.map((_,i)=>values['day'+i]||'');f.horizon=Number(values.horizon)||f.horizon}
++ applyBerryChoice(el.value);cache=null;compareCache=null;save();rerender();
++ document.querySelector('[data-berry-plan-crop]')?.focus({preventScroll:true});
++});
++document.addEventListener('input',e=>{
++ const el=e.target;if(!el.matches('[data-berry-batch-plots]'))return;
++ const f=draft(),b=selectedBerry(f);if(!b)return;
++ f.batchPlots=el.value;el.closest('[data-farming-schedule]').querySelector('[data-berry-budget-output]').innerHTML=berryBudget(f,b);
++});
+ function panel(){
+ const f=draft(),timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Device local time';let result='';
+@@ -14,8 +63,8 @@ if(f.searched)try{const r=calculate(f);result='<p><b>'+r.feasible+' feasible 15-
+ let comparison='';if(f.compare)try{const signature=JSON.stringify([state.current,f.week,f.horizon,f.duration,f.durations,f.buffer,reservations(f),Math.floor(Date.now()/900000)]);if(compareCache?.signature!==signature)compareCache={signature,rows:A.compare(settings(f))};comparison=card('Compare supported crop strategies','<p>Ranked by fit: earliest harvest relative to maturity, fewer visits, then earlier planting. This is not a profit ranking. Each crop is evaluated individually.</p>'+compareCache.rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+ (x.best?esc('Plant '+timeText(x.best.plant)+' · harvest '+timeText(x.best.harvest)+' · '+x.best.visits+' visits'):'No fitting schedule')+'</small><small>'+x.feasible+' feasible planting slots</small></div>'+(x.best?'<button type="button" data-berry-strategy="'+esc(x.id)+'">Use</button>':'')+'</div>').join(''));}catch(e){comparison='<p class="danger">'+esc(e.message)+'</p>'}
+ const presets=Object.entries(A.presets).map(([id,x])=>[id,x.name]);
+-return '<div data-farming-schedule>'+card('Plan watering & harvest','<p>Use your available visits, not total game time. Times are in '+esc(timezone)+'.</p><p>'+reservations(f).length+' visits already reserved.</p><details><summary>How availability works</summary><p>Blank days mean unavailable; overnight windows roll into the next day. Nothing is read from the game. Recorded visits and open tasks reserve time. When duration is missing, 15 minutes are reserved. Completed or removed tasks free their slot. External calendars are not included.</p></details>'+routePanel(f)+'<form data-berry-schedule="preset">'+select('preset','Timing strategy',presets,f.preset)+'<button type="submit">Load editable timing preset</button></form><form data-berry-schedule="plan">'+grid(field('berry','Crop label',f.berry,'text','required maxlength="80"')+n('horizon','Look ahead (days)',f.horizon,1,7))+'<details><summary>Visit durations</summary>'+grid(n('plantMinutes','Planting visit minutes (including initial watering if selected)',f.durations?.plant??f.duration,1,120)+n('waterMinutes','Watering visit minutes',f.durations?.water??f.duration,1,120)+n('harvestMinutes','Harvest visit minutes',f.durations?.harvest??f.duration,1,120)+n('buffer','Safety buffer (minutes)',f.buffer,0,120))+'</details>'+A.days.map((d,i)=>field('day'+i,d,f.week[i]||'','text','placeholder="06:00-07:00,18:00-22:00" maxlength="300"')).join('')+'<details><summary>Crop timing assumptions</summary>'+grid(n('growth','Growth hours',f.growth,1,168,.25)+n('wilt','Assumed harvest limit after maturity (h)',f.wilt,.25,24,.25)+n('maxGap','Maximum hours between watering and maturity / next watering',f.maxGap,1,48,.25)+field('water','Water windows (hours after planting)',f.water,'text','placeholder="8-12,22-24" maxlength="160"'))+'<label class="check"><input type="checkbox" name="initial" '+(f.initial?'checked':'')+'>Plan to water at planting</label></details><button type="submit" class="primary">Find planting times</button> <button type="submit" data-compare="1">Compare crop strategies</button></form><p>Community timing guides differ. Presets are editable estimates, not a guarantee. Check the actual moisture and do not water a full plant. Harvest promptly; even the presumed wilt window may vary by berry. The planner ranks early harvests, then early planting. '+L('https://crescentschaos.github.io/pokemmo-resources/tools/farming/berries/','Immediate watering reference')+' · '+L('https://treespoons.org/','Delayed watering reference')+'</p>'+comparison+result)+'</div>'
++return '<div data-farming-schedule>'+berryCard(f)+card('Plan watering & harvest','<p>Use your available visits, not total game time. Times are in '+esc(timezone)+'.</p><p>'+reservations(f).length+' visits already reserved.</p><details><summary>How availability works</summary><p>Blank days mean unavailable; overnight windows roll into the next day. Nothing is read from the game. Recorded visits and open tasks reserve time. When duration is missing, 15 minutes are reserved. Completed or removed tasks free their slot. External calendars are not included.</p></details>'+routePanel(f)+'<form data-berry-schedule="preset">'+select('preset','Timing strategy',presets,f.preset)+'<button type="submit">Load editable timing preset</button></form><form data-berry-schedule="plan">'+grid(n('horizon','Look ahead (days)',f.horizon,1,7))+'<details '+(!selectedBerry(f)?'open':'')+'><summary>Crop label</summary>'+field('berry','Crop label',f.berry,'text','required maxlength="80"')+'</details>'+'<details><summary>Visit durations</summary>'+grid(n('plantMinutes','Planting visit minutes (including initial watering if selected)',f.durations?.plant??f.duration,1,120)+n('waterMinutes','Watering visit minutes',f.durations?.water??f.duration,1,120)+n('harvestMinutes','Harvest visit minutes',f.durations?.harvest??f.duration,1,120)+n('buffer','Safety buffer (minutes)',f.buffer,0,120))+'</details>'+A.days.map((d,i)=>field('day'+i,d,f.week[i]||'','text','placeholder="06:00-07:00,18:00-22:00" maxlength="300"')).join('')+'<details><summary>Crop timing assumptions</summary>'+grid(n('growth','Growth hours',f.growth,1,168,.25)+n('wilt','Assumed harvest limit after maturity (h)',f.wilt,.25,24,.25)+n('maxGap','Maximum hours between watering and maturity / next watering',f.maxGap,1,48,.25)+field('water','Water windows (hours after planting)',f.water,'text','placeholder="8-12,22-24" maxlength="160"'))+'<label class="check"><input type="checkbox" name="initial" '+(f.initial?'checked':'')+'>Plan to water at planting</label></details><button type="submit" class="primary">Find planting times</button> <button type="submit" data-compare="1">Compare crop strategies</button></form><p>Community timing guides differ. Presets are editable estimates, not a guarantee. Check the actual moisture and do not water a full plant. Harvest promptly; even the presumed wilt window may vary by berry. The planner ranks early harvests, then early planting. '+L('https://crescentschaos.github.io/pokemmo-resources/tools/farming/berries/','Immediate watering reference')+' · '+L('https://treespoons.org/','Delayed watering reference')+'</p>'+comparison+result)+'</div>'
+ }
+ const old=renderers.Farming;renderers.Farming=()=>old()+(farmingPaneV5()==='plan'?panel():'');
+-document.addEventListener('submit',e=>{const k=e.target.dataset.berrySchedule;if(!k)return;e.preventDefault();const v=formData(e.target),f=draft();if(k==='routeBudget'){try{const b=V5PlotReview.routeBudget(V().drafts.farmVisitEstimateV5,v.extra);if(!confirm('Use '+b.minutes+' minutes for each farming visit? Verify this covers the slowest visit, including travel.'))return;Object.assign(f,{duration:b.minutes,durations:{plant:b.minutes,water:b.minutes,harvest:b.minutes},routeBudget:b,searched:false,compare:false})}catch(err){alert(err.message);return}}else if(k==='preset'){const p=A.presets[v.preset];if(!p)return;Object.assign(f,{preset:v.preset,growth:p.growth,water:p.water,initial:p.initial,maxGap:p.maxGap,wilt:p.wilt,berry:v.preset.startsWith('leppa')?'Leppa':v.preset==='long'?'44h berry':'16h seed berry',searched:false,compare:false})}else{const durations=A.visitDurations(f.duration,{plant:v.plantMinutes,water:v.waterMinutes,harvest:v.harvestMinutes});if(JSON.stringify(durations)!==JSON.stringify(A.visitDurations(f.duration,f.durations)))delete f.routeBudget;Object.assign(f,{week:A.days.map((_,i)=>v['day'+i]||''),berry:v.berry.trim(),horizon:Number(v.horizon),duration:Math.max(...Object.values(durations)),durations,buffer:Number(v.buffer),growth:Number(v.growth),wilt:Number(v.wilt),maxGap:Number(v.maxGap),water:v.water,initial:v.initial,searched:true,compare:e.submitter?.dataset.compare==='1'})}cache=null;compareCache=null;rerender()});
++document.addEventListener('submit',e=>{const k=e.target.dataset.berrySchedule;if(!k)return;e.preventDefault();const v=formData(e.target),f=draft();if(k==='budget'){const b=selectedBerry(f);if(!b)return;const p=savedPricing(),q=budgetFor(f,b);p.prices??=Array(SEEDS.length).fill('');p.sale??={};for(const i of new Set(q.recipe))if(Object.hasOwn(v,'seed'+i))p.prices[i]=v['seed'+i];p.sale[b.name]=v.sale;p.fee=Number(v.fee||0);p.feeSaved=String(v.fee??'').trim()!=='';f.batchExtra=String(v.extra??"").trim()===""?0:v.extra;save();rerender();return}if(k==='routeBudget'){try{const b=V5PlotReview.routeBudget(V().drafts.farmVisitEstimateV5,v.extra);if(!confirm('Use '+b.minutes+' minutes for each farming visit? Verify this covers the slowest visit, including travel.'))return;Object.assign(f,{duration:b.minutes,durations:{plant:b.minutes,water:b.minutes,harvest:b.minutes},routeBudget:b,searched:false,compare:false})}catch(err){alert(err.message);return}}else if(k==='preset'){const p=A.presets[v.preset];if(!p)return;Object.assign(f,{preset:v.preset,growth:p.growth,water:p.water,initial:p.initial,maxGap:p.maxGap,wilt:p.wilt,berry:v.preset.startsWith('leppa')?'Leppa':v.preset==='long'?'44h berry':'16h seed berry',searched:false,compare:false})}else{const durations=A.visitDurations(f.duration,{plant:v.plantMinutes,water:v.waterMinutes,harvest:v.harvestMinutes});if(JSON.stringify(durations)!==JSON.stringify(A.visitDurations(f.duration,f.durations)))delete f.routeBudget;Object.assign(f,{week:A.days.map((_,i)=>v['day'+i]||''),berry:v.berry.trim(),horizon:Number(v.horizon),duration:Math.max(...Object.values(durations)),durations,buffer:Number(v.buffer),growth:Number(v.growth),wilt:Number(v.wilt),maxGap:Number(v.maxGap),water:v.water,initial:v.initial,searched:true,compare:e.submitter?.dataset.compare==='1'})}cache=null;compareCache=null;rerender()});
+ document.addEventListener('click',e=>{const strategy=e.target.closest('[data-berry-strategy]');if(strategy){const f=draft(),id=strategy.dataset.berryStrategy,p=A.presets[id];if(!p)return;Object.assign(f,{preset:id,growth:p.growth,water:p.water,initial:p.initial,maxGap:p.maxGap,wilt:p.wilt,berry:id.startsWith('leppa')?'Leppa':id==='long'?'44h berry':'16h seed berry',searched:true});cache=null;rerender();return}const b=e.target.closest('[data-berry-plan]');if(!b)return;try{const f=draft(),x=calculate(f).choices.find(p=>String(p.plant)===b.dataset.plant&&A.planSignature(p,f.berry)===b.dataset.visitSignature);if(!x||x.plant<=Date.now())throw Error('Plan changed or planting time passed; refreshed options are shown.');const a=A.visitTasks(x,f.berry);if(A.conflicts(a,reservations(f)))throw Error('Plan changed or overlaps saved visits; refreshed options are shown.');if(!confirm('Add '+a.length+' planned farming visits and reserve their durations? Adjust these tasks if actual planting is delayed.'))return;if(x.plant<=Date.now()||A.conflicts(a,reservations(f)))throw Error('Plan changed while confirming; refreshed options are shown.');for(const z of a)addTask(z.name,'Farming',z.at,z.minutes);f.searched=false;f.compare=false;cache=null;compareCache=null;rerender();alert('Added planned farming visits to the calendar. Calculate again to plan another batch.')}catch(err){if(err.message.startsWith('Plan changed')){cache=null;compareCache=null;rerender()}alert(err.message)}});
+ rerender();
+diff --git a/v5-preview/v5-catalog-ui.js b/v5-preview/v5-catalog-ui.js
+index ed0e809..9cd49d7 100644
+--- a/v5-preview/v5-catalog-ui.js
++++ b/v5-preview/v5-catalog-ui.js
+@@ -68,6 +68,6 @@ document.addEventListener('change',e=>{
+  const f=e.target.closest('[data-fullberry="filter"]');if(f){updateLookup(f);save()}
+ });
+-document.addEventListener('submit',e=>{let k=e.target.dataset.fullberry;if(!k)return;e.preventDefault();let v=formData(e.target),f=draft();try{if(k==='supply'){f.seedSupply={target:v.target,plots:v.plots,sourcePlots:v.sourcePlots,toolCost:v.toolCost,prepMinutes:v.prepMinutes,schedule:v.schedule===true,rotation:v.rotation===true,adaptive:v.adaptive===true,sitesEnabled:v.sitesEnabled===true,...Object.fromEntries(['source','target'].flatMap(k=>['Region','Location','Capacity','Travel','Confirmed'].map(s=>[k+s,v[k+s]]))),cycles:v.cycles,crushTarget:v.crushTarget,stock:SEEDS.map((_,i)=>v['stock'+i]),run:true}}else if(k==='filter'){updateLookup(e.target);save();return}if(k==='prices'){f.prices=SEEDS.map((_,i)=>v['p'+i]);f.fee=Number(v.fee||0)}else if(k==='berry'){if(!BERRIES.some(b=>b.name===v.name))return;f.sale[v.name]=v.price}else if(k==='timing'){const b=BERRIES.find(b=>b.name===v.name);if(!b)return;V5BerrySchedule.windows(v.water,b.hours);if(!(Number(v.maxGap)>=1&&Number(v.wilt)>=.25))throw Error('Check deadline settings');f.overrides[v.name]={water:v.water,initial:v.initial,maxGap:Number(v.maxGap),wilt:Number(v.wilt)}}cached=null;rerender()}catch(err){alert(err.message)}});
+-document.addEventListener('click',e=>{const b=e.target.closest('[data-fullberry-use],[data-fullberry-reset],[data-fullberry-run]');if(!b)return;const f=draft();if(b.dataset.fullberryRun){f.run=true;cached=null;rerender();return}if(b.dataset.fullberryReset){delete f.overrides[b.dataset.fullberryReset];cached=null;rerender();return}const row=BERRIES.find(x=>x.name===b.dataset.fullberryUse);if(!row)return;let timing=f.overrides[row.name]||cached?.rows.find(x=>x.name===row.name)?.best?.timing||C.strategies(row)[0];if(!timing)return alert('No timing configured');let s=V().drafts.berryScheduleV5??={week:Array(7).fill(''),horizon:7,duration:10,buffer:30};Object.assign(s,{berry:row.name,growth:row.hours,water:timing.water,initial:timing.initial,maxGap:timing.maxGap,wilt:timing.wilt,searched:true,compare:false});V().ui['detail:berry-schedule-v5']=true;rerender()});
++document.addEventListener('submit',e=>{let k=e.target.dataset.fullberry;if(!k)return;e.preventDefault();let v=formData(e.target),f=draft();try{if(k==='supply'){f.seedSupply={target:v.target,plots:v.plots,sourcePlots:v.sourcePlots,toolCost:v.toolCost,prepMinutes:v.prepMinutes,schedule:v.schedule===true,rotation:v.rotation===true,adaptive:v.adaptive===true,sitesEnabled:v.sitesEnabled===true,...Object.fromEntries(['source','target'].flatMap(k=>['Region','Location','Capacity','Travel','Confirmed'].map(s=>[k+s,v[k+s]]))),cycles:v.cycles,crushTarget:v.crushTarget,stock:SEEDS.map((_,i)=>v['stock'+i]),run:true}}else if(k==='filter'){updateLookup(e.target);save();return}if(k==='prices'){f.prices=SEEDS.map((_,i)=>v['p'+i]);f.fee=Number(v.fee||0);f.feeSaved=String(v.fee??'').trim()!==''}else if(k==='berry'){if(!BERRIES.some(b=>b.name===v.name))return;f.sale[v.name]=v.price}else if(k==='timing'){const b=BERRIES.find(b=>b.name===v.name);if(!b)return;V5BerrySchedule.windows(v.water,b.hours);if(!(Number(v.maxGap)>=1&&Number(v.wilt)>=.25))throw Error('Check deadline settings');f.overrides[v.name]={water:v.water,initial:v.initial,maxGap:Number(v.maxGap),wilt:Number(v.wilt)}}cached=null;rerender()}catch(err){alert(err.message)}});
++document.addEventListener('click',e=>{const b=e.target.closest('[data-fullberry-use],[data-fullberry-reset],[data-fullberry-run]');if(!b)return;const f=draft();if(b.dataset.fullberryRun){f.run=true;cached=null;rerender();return}if(b.dataset.fullberryReset){delete f.overrides[b.dataset.fullberryReset];cached=null;rerender();return}const row=BERRIES.find(x=>x.name===b.dataset.fullberryUse);if(!row)return;let timing=f.overrides[row.name]||cached?.rows.find(x=>x.name===row.name)?.best?.timing||C.strategies(row)[0];if(!timing)return alert('No timing configured');let s=V().drafts.berryScheduleV5??={week:Array(7).fill(''),horizon:7,duration:10,buffer:30};Object.assign(s,{berry:row.name,growth:row.hours,water:timing.water,initial:timing.initial,maxGap:timing.maxGap,wilt:timing.wilt,searched:true,compare:false});V().ui.farmingPaneV5='plan';go('Workshop','Farming');document.querySelector('[data-berry-plan-crop]')?.focus()});
+ rerender();
+ })();
+diff --git a/v5-preview/v5-catalog.js b/v5-preview/v5-catalog.js
+index a58baf7..d93d168 100644
+--- a/v5-preview/v5-catalog.js
++++ b/v5-preview/v5-catalog.js
+@@ -19,4 +19,21 @@ function estimate(b,prices,sale,fee=0){sale=quote(sale);fee=quote(fee);if(fee===
+ if(sale===null||!best)return {status:sale===null?'Sale price missing':'Seed prices incomplete',seedCost:best?.cost??null,profit:null,low:null,high:null,daily:null,recipe:best?.recipe??null};
+ const profit=y=>y*sale*(1-fee/100)-best.cost;return {status:'Estimated',seedCost:best.cost,profit:profit((b.min+b.max)/2),low:profit(b.min),high:profit(b.max),daily:profit((b.min+b.max)/2)*24/b.hours,recipe:best.recipe}}
++// One batch, selling the modeled harvest. Missing information stays unknown.
++function planBudget(b,{plots,prices=[],sale,fee,extra=0}={}){
++ if(!b||!Number.isFinite(b.min)||!Number.isFinite(b.max)||b.min<0||b.max<b.min)throw Error('Invalid berry yields');
++ const count=quote(plots),salePrice=quote(sale),feeRate=quote(fee),other=quote(extra);
++ const validPlots=Number.isSafeInteger(count)&&count>0&&count<=100000;
++ const validFee=feeRate!==null&&feeRate<=100;
++ const estimateRow=estimate(b,Array.isArray(prices)?prices:[],salePrice,validFee?feeRate:0);
++ const seedCost=validPlots&&estimateRow.seedCost!==null?estimateRow.seedCost*count:null;
++ const quantity=validPlots?{low:b.min*count,expected:(b.min+b.max)*count/2,high:b.max*count}:null;
++ const revenue=quantity&&salePrice!==null?quantity.expected*salePrice:null;
++ const fees=validFee?(feeRate===0?0:revenue!==null?revenue*feeRate/100:null):null;
++ const expenses=seedCost!==null&&fees!==null&&other!==null?seedCost+fees+other:null;
++ const profit=revenue!==null&&expenses!==null?revenue-expenses:null;
++ const range=profit===null?null:[quantity.low,quantity.high].map(q=>q*salePrice*(1-feeRate/100)-seedCost-other);
++ const missing=[!validPlots&&'plot count',estimateRow.seedCost===null&&'seed prices',salePrice===null&&'sale price',!validFee&&'sale fee',other===null&&'additional costs'].filter(Boolean);
++ return {plots:validPlots?count:null,quantity,recipe:estimateRow.recipe??b.seeds??b.alternatives?.[0]??[],seedCost,expenses,fees,revenue,profit,range,missing};
++}
+ function compare(berries,settings,prices,sales,fee=0,overrides={}){
+  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
+@@ -320,5 +337,5 @@ function berryAudit(berries,items){
+  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
+ }
+-return {farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
++return {farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
+ })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
