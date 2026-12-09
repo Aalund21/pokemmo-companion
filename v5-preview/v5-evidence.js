@@ -190,6 +190,31 @@ function appendTrade(rows,trade){
  if(rows.some(x=>x.side===trade.side&&x.kind===trade.kind&&x.subjectId===trade.subjectId&&x.quantity===trade.quantity&&x.total===trade.total&&x.at===trade.at&&(!x.reference||!trade.reference)))throw Error('Possible duplicate transaction; review before saving');
  return {rows:[...rows,{...trade,key}],duplicate:false};
 }
+// Use only the full printed local date/time; reject rollover and ambiguous clock folds.
+function tradePrintedTime(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value))return null;
+ const parts=value.match(/\d+/g).map(Number),d=new Date(value.replace(' ','T'));
+ const same=t=>[t.getFullYear(),t.getMonth()+1,t.getDate(),t.getHours(),t.getMinutes(),t.getSeconds()].every((v,i)=>v===parts[i]);
+ if(!Number.isFinite(+d)||!same(d))return null;
+ for(const minutes of [-120,-60,-30,30,60,120])if(same(new Date(+d+minutes*60000)))return null;
+ return d.toISOString();
+}
+// Batch preview uses the existing exact identity and duplicate rules; no raw lines saved.
+function batchTrades(rows,existing,items,species,now=Date.now()){
+ if(!Array.isArray(rows)||!Array.isArray(existing))throw Error('Invalid local log snapshot');
+ let next=existing,added=0,duplicates=0;const pending=[];
+ for(const row of rows){
+  const c=logTrade(row);if(!c)continue;
+  const at=tradePrintedTime(c.printedTime),target=tradeIdentity(c.label,items,species);
+  const reason=!target?'Exact reference unresolved':c.quantity===null?'Quantity not explicit':!c.basis?'Amount basis not explicit':!at?'Full unambiguous local date/time unavailable':'';
+  if(reason){pending.push({line:c.line,reason});continue}
+  try{
+   const trade=reviewTrade(c,{confirmed:true,quantity:c.quantity,basis:c.basis,at,fee:null,reference:null},items,species,now);
+   const q=appendTrade(next,trade);next=q.rows;if(q.duplicate)duplicates++;else added++;
+  }catch{pending.push({line:c.line,reason:'Conflicting, invalid or unsupported transaction'});}
+ }
+ return {rows:next,added,duplicates,pending};
+}
 function tradePrices(rows){
  const groups=new Map();for(const r of rows||[]){if(r.priceComparable!==true||r.kind!=='item'||!['buy','sell'].includes(r.side)||!(r.quantity>0)||!(r.total>0))continue;
  const key=JSON.stringify([r.subjectId,r.side]),g=groups.get(key)||{id:r.subjectId,name:r.name,side:r.side,count:0,qty:0,total:0,latest:null,low:Infinity,high:0};
@@ -579,5 +604,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
 });

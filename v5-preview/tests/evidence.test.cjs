@@ -287,3 +287,16 @@ test('gameplay reference prioritizes latest reviewed context, exact trainer iden
  const later=A.gameplayReference([arrival],q.history,routes,checks,tools);assert.equal(later.route.id,'r2');assert.equal(later.trainer,null);
  assert.equal(A.gameplayReference([],q.history,routes.slice(1),checks,tools).route,null);
 });
+
+test('batch GTL import derives complete records and skips missing fields without manual input',()=>{
+ const items=[{id:1,name:'Leppa Berry'}],now=Date.UTC(2026,11,9);
+ const text=['[2026-12-07 12:00:00] [System] GTL: You bought 10 x Leppa Berry for 12,000 total!','[2026-12-07 12:01:00] [System] GTL: You sold 2 x Leppa Berry for 1,300 each!','[2026-12-07 12:00:00] [System] GTL: You bought 10 x Leppa Berry for 12,000 total!','[12:02:00] [System] GTL: You sold 2 x Leppa Berry for 1,300 each!','[2026-12-07 12:03:00] [System] GTL: You sold Leppa Berry for 1,300 total!','[2026-12-07 12:04:00] [System] GTL: You sold 2 x Leppa Berry for 1,300!','[2026-12-07 12:05:00] [System] GTL: You bought 1 x Unknown Item for 500 total!','[2026-12-07 12:06:00] [Global] GTL: You sold 1 x Leppa Berry for 500 total!'].join('\n')+'\n';
+ const scan=A.structuredScan(text),q=A.batchTrades(scan.rows,[],items,[],now);
+ assert.equal(q.added,2);assert.equal(q.duplicates,1);assert.equal(q.pending.length,4);
+ assert.deepEqual(q.rows.map(r=>[r.side,r.quantity,r.total,r.fee]),[['buy',10,12000,null],['sell',2,2600,null]]);
+ assert.equal(q.rows.some(r=>Object.hasOwn(r,'text')),false);
+ assert.equal(A.batchTrades(scan.rows,q.rows,items,[],now).added,0);
+ assert.equal(A.tradePrintedTime('2026-02-30 12:00:00'),null);
+ assert.equal(A.tradePrintedTime('12:00:00'),null);
+ assert.equal(A.batchTrades(scan.rows,[],items,[{id:25,name:'Leppa Berry'}],now).added,0);
+});
