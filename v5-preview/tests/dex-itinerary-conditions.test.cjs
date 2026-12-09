@@ -37,3 +37,19 @@ test('year-round and explicit season lists do not trigger spurious season review
  a.equal(D.encounterWindow(rec({season:'Winter or unknown'}),{season:'summer'}).status,'review');
  a.equal(D.encounterWindow(rec({season:'All year',rarity_night:'0%'}),{time:'night'}).status,'mismatch');
 });
+
+test('Safari and Great Marsh percentages remain encounter rates and require local review',()=>{
+ for(const [region,area] of [['Kanto','Safari Zone'],['Hoenn','Safari Zone'],['Johto','Safari Zone'],['Sinnoh','Great Marsh']]){
+  const row={region_name:region,location_name:area,type:'Surf',rarity_day:'100%'};
+  a.equal(D.isSafariEncounter(row),true);
+  const record=D.encounterConditionRecord(row);
+  a.ok(record.conditions.some(c=>c.key==='condition_safari'&&/not capture or flee probability/.test(c.value)));
+  a.equal(D.encounterWindow(record,{time:'day'}).status,'review');
+  const spot=D.resultEncounterAreas([row]).single;
+  a.equal(spot.rate.percent,100);a.equal(D.isSafariEncounter(spot),true);
+  a.equal(D.encounterConditionRecord({...row,condition_safari:'Imported note'}).conditions.filter(c=>c.key==='condition_safari').length,1);
+ }
+ for(const area of ['Safari Zone Gate','Route 1','Marsh Path'])a.equal(D.isSafariEncounter({location_name:area}),false);
+ const records=D.displayEncounterRows({id:54,locations:[]}).filter(r=>r.location_name==='Great Marsh');
+ a.ok(records.length>0);a.ok(records.every(r=>D.encounterConditionRecord(r).conditions.some(c=>c.key==='condition_safari')));
+});
