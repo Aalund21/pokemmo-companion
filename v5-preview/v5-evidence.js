@@ -551,6 +551,45 @@ function reviewFarmLog(candidate,input,batches,history,applied,catalog,personal,
 }
 
 
+// Whole-bed suggestions require explicit review; neither moisture nor safe intervals are inferred.
+function batchFarmLog(rows,batches,history,applied,catalog,personal,now=Date.now()){
+ if(!Array.isArray(rows)||!Array.isArray(batches)||!Array.isArray(applied))throw Error('Invalid farm log history');
+ let next={batches,history,appliedEvents:applied},duplicates=0;
+ const pending=[],accepted=[],groups=new Map(),seen=new Set();
+ for(const row of rows){
+  const c=logTrackerEvent(row);if(!c||!['water','harvest'].includes(c.kind))continue;
+  const at=tradePrintedTime(c.printedTime),t=Date.parse(at);
+  if(!at||t<=0||t>now){pending.push({line:c.line,reason:'Full valid local date/time unavailable'});continue}
+  const key=JSON.stringify([c.kind,labelKey(c.name),t,c.qty??null]);
+  if(applied.some(x=>x.key===key)||seen.has(key)){duplicates++;continue}
+  seen.add(key);
+  const eligible=batches.filter(x=>Number.isFinite(x.start)&&x.start<=t&&(!x.done||x.done>=t));
+  const hits=logFarmCandidates(c,eligible.map(x=>({...x,done:0})),catalog);
+  if(hits.length!==1){pending.push({line:c.line,reason:'Exact whole-bed source unresolved'});continue}
+  const bed=batches.find(x=>x.id===hits[0].id);
+  if(!bed||bed.done){pending.push({line:c.line,reason:'Bed already closed'});continue}
+  const groupKey=JSON.stringify([bed.id,t]),g=groups.get(groupKey)||[];
+  g.push({c,at,t,bed});groups.set(groupKey,g);
+ }
+ for(const g of [...groups.values()].sort((a,b)=>a[0].t-b[0].t)){
+  if(g.length!==1){for(const x of g)pending.push({line:x.c.line,reason:'Conflicting actions for this bed at the same time'});continue}
+  const {c,at,t,bed}=g[0];
+  const checkHours=bed.observation?.checkHours;
+  if(c.kind==='water'&&(!Number.isFinite(checkHours)||checkHours<.25||checkHours>48)){
+   pending.push({line:c.line,reason:'No previously chosen inspection interval'});continue;
+  }
+  if(c.kind==='harvest'&&(!Number.isSafeInteger(c.qty)||c.qty<1)){
+   pending.push({line:c.line,reason:'Total harvest quantity unavailable'});continue;
+  }
+  try{
+   const q=reviewFarmLog(c,{confirmed:true,batchId:bed.id,at,checkHours,quantity:c.qty},next.batches,next.history,next.appliedEvents,catalog,personal,now);
+   next={batches:q.batches,history:q.history,appliedEvents:q.appliedEvents};
+   accepted.push({line:c.line,kind:c.kind,name:bed.name,location:bed.location,plots:bed.plots,at:t,checkHours:c.kind==='water'?checkHours:null,quantity:c.kind==='harvest'?c.qty:null});
+  }catch{pending.push({line:c.line,reason:'Action conflicts with saved bed care or is invalid'});}
+ }
+ return {...next,added:accepted.length,duplicates,pending,accepted};
+}
+
 // Provisional battle-specific payout messages. General receipts, GTL and item rewards
 // are deliberately excluded. Nearby lines are suggestions, never proof of linkage.
 function logPayout(row){
@@ -720,5 +759,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,batchItemCheckpoints,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,batchItemCheckpoints,logFarmCandidates,reviewFarmLog,batchFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
 });
