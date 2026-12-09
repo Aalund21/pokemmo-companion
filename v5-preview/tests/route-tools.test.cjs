@@ -518,3 +518,15 @@ test('Saffron Tea gates and distinct underground bypasses preserve normal walkin
  assert.ok(A.travelRequirements(routes).includes(gate));
  for(const key of ["route-5","route-6","route-7","route-8","saffron-city","cerulean-city","vermilion-city","celadon-city","lavender-town"]){const r=routes.find(x=>x.id===id(key));assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+key+'.json'),'utf8'))))}
 });
+
+
+test('Hoenn Route 118 separates bank access from its Surf river crossing',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const ids=['hoenn:mauville-city','hoenn:route-118','hoenn:route-119','hoenn:route-123'];
+ const rows=routes.filter(r=>ids.includes(r.id));assert.equal(rows.length,4);
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ const p=(a,b,available)=>A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{available});
+ for(const e of ['route-119','route-123']){for(const [a,b] of [['mauville-city',e],[e,'mauville-city']]){assert.equal(p(a,b,[]).status,'No sourced chain');assert.equal(p(a,b,['Surf']).status,'Source-listed chain');assert.ok(p(a,b,null).required.includes('Surf'));}assert.equal(p(e,'route-118',[]).steps.length,1);assert.equal(p('route-118',e,[]).steps.length,1);}
+ assert.equal(p('route-119','route-123',[]).steps.length,2);assert.equal(p('route-123','route-119',[]).steps.length,2);assert.equal(p('mauville-city','route-118',[]).steps.length,1);
+});

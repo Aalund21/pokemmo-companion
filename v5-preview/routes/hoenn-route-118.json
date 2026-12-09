@@ -21,26 +21,69 @@
     {
       "name": "Mauville City",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 119",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 123",
       "direction": "east",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims."
+    "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims.",
+    "The north and east exits share the eastern bank. Crossing between either of those exits and Mauville requires Surf; access to the bank itself is separate. Route-level evidence only; no tile alignment inferred. PokeMMO walkthrough and prior wiki routing audit #788."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
     "trainers": "Partial source review; additional trainers unknown"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Mauville City",
+      "to": "Route 119",
+      "via": "Route 118 river crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is required to cross between the Mauville bank and eastern beach; reaching either bank alone is separate."
+    },
+    {
+      "from": "Route 119",
+      "to": "Mauville City",
+      "via": "Route 118 river crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is required to cross between the Mauville bank and eastern beach; reaching either bank alone is separate."
+    },
+    {
+      "from": "Mauville City",
+      "to": "Route 123",
+      "via": "Route 118 river crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is required to cross between the Mauville bank and eastern beach; reaching either bank alone is separate."
+    },
+    {
+      "from": "Route 123",
+      "to": "Mauville City",
+      "via": "Route 118 river crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is required to cross between the Mauville bank and eastern beach; reaching either bank alone is separate."
+    }
+  ]
 }

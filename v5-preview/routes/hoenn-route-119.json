@@ -21,7 +21,7 @@
     {
       "name": "Route 118",
       "direction": "south",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Fortree City",

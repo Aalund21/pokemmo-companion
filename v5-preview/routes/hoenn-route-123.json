@@ -21,7 +21,7 @@
     {
       "name": "Route 118",
       "direction": "west",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
