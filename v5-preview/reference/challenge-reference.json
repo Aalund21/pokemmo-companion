@@ -565,6 +565,212 @@
         "playthrough"
       ],
       "note": "Clear the story Plasma fight before Burgh’s gym."
+    },
+    {
+      "id": "bill-ticket",
+      "areaId": "kanto:route-25",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "ss-ticket"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Recover the ship ticket after helping Bill."
+    },
+    {
+      "id": "cerulean-rocket",
+      "areaId": "kanto:cerulean-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:cerulean-city:team-rocket-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the Rocket member beyond the burglarized house on the route south."
+    },
+    {
+      "id": "hideout-giovanni",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:rocket-game-corner:boss-giovanni-14"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the hideout boss to gain the scope."
+    },
+    {
+      "id": "hideout-scope",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "silph-scope-18"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Acquire the scope to reveal the tower ghost."
+    },
+    {
+      "id": "tower-gary",
+      "areaId": "kanto:pokemon-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:rival-gary-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the rival during the tower ascent."
+    },
+    {
+      "id": "tower-ghost",
+      "areaId": "kanto:pokemon-tower",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Resolve the Marowak ghost encounter using the scope."
+    },
+    {
+      "id": "tower-rocket-rescue",
+      "areaId": "kanto:pokemon-tower",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-1-7f"
+        ],
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f"
+        ],
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the Rocket trainers on the top floor to rescue Fuji."
+    },
+    {
+      "id": "tower-fuji-flute",
+      "areaId": "kanto:pokemon-tower",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Rescue Fuji and speak to him at his house for the flute; the area record has no matching item checkpoint."
+    },
+    {
+      "id": "celadon-tea",
+      "areaId": "kanto:celadon-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "tea"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain tea for entry into Saffron."
+    },
+    {
+      "id": "safari-teeth",
+      "areaId": "kanto:safari-zone",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "gold-teeth-10"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain the teeth needed to receive Strength."
+    },
+    {
+      "id": "safari-surf",
+      "areaId": "kanto:safari-zone",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-surf-12"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Surf in the Safari Zone."
+    },
+    {
+      "id": "fuchsia-strength",
+      "areaId": "kanto:fuchsia-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "strength"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Return the teeth to obtain Strength."
+    },
+    {
+      "id": "mansion-secret-key",
+      "areaId": "kanto:pokemon-mansion",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "secret-key-14"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain the key for the Cinnabar gym."
     }
   ],
   "transitions": [
