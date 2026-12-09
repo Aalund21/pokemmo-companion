@@ -1807,3 +1807,29 @@ test('expanded directory ranks Ditto in Hoenn while preserving its Unova horde',
  a.equal(ranked.multi.region,'Unova');a.equal(ranked.multi.area,'Giant Chasm');a.equal(ranked.multi.rate.percent,5);a.equal(ranked.multi.rate.method,'Shaking Grass horde');
  a.ok(rows.some(r=>r.reference_snapshot_date&&r.region_name==='Hoenn'&&r.location_name==='Desert Underpass'&&r.rarity_morning==='50%'&&D.publicEncounterSources(r).length===1));
 });
+
+test('expanded directory ranks reviewed and dated records together without hiding provenance',()=>{
+ const cases=[
+  [129,['Kanto','Berry Forest',100,'Old Rod'],['Johto','Dark Cave',5,'Surf horde']],
+  [130,['Sinnoh','Victory Road',100,'Super Rod'],['Johto','Lake of Rage',5,'Surf horde']],
+  [54,['Hoenn','Safari Zone',100,'Surf'],['Sinnoh','Oreburgh Gate',100,'Sweet Scent horde']],
+  [77,['Sinnoh','Route 206',40,'Tall Grass'],['Kanto','Route 22',50,'Sweet Scent horde']],
+  [459,['Sinnoh','Acuity Lakefront',50,'Tall Grass'],['Sinnoh','Acuity Lakefront',5,'Tall Grass horde']]
+ ];
+ for(const [id,single,multi] of cases){
+  const rows=D.displayEncounterRows({id,locations:[]}),rank=D.resultEncounterAreas(rows);
+  for(const [choice,want] of [[rank.single,single],[rank.multi,multi]]){
+   a.deepEqual([choice.region,choice.area,choice.rate.percent,choice.rate.method],want);
+   const evidence=rows.filter(r=>r.region_name===want[0]&&r.location_name===want[1]&&r.type===want[3]&&[r.rarity_morning,r.rarity_day,r.rarity_night].includes(want[2]+'%'));
+   a.ok(evidence.length>0);a.ok(evidence.every(r=>D.publicEncounterSources(r).length>0));
+  }
+ }
+});
+test('expanded Sinnoh lure-only leads remain visible but never become numeric rates',()=>{
+ for(const [id,area] of [[440,'Route 209'],[472,'Route 206']]){
+  const rows=D.displayEncounterRows({id,locations:[]}),leads=rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+  a.ok(leads.length>0);a.ok(leads.every(r=>r.reference_snapshot_date&&r.condition_lure&&r.reference_rate_tokens.every(t=>t==='Lure')));
+  a.ok(leads.every(r=>r.rarity_morning===null&&r.rarity_day===null&&r.rarity_night===null));
+  const rank=D.resultEncounterAreas(leads);a.equal(rank.single.rate,null);a.equal(rank.multi,null);
+ }
+});
