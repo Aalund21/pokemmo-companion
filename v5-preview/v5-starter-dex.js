@@ -1,5 +1,5 @@
 /* National-name fallback and sourced encounter hints. No private game export redistribution. */
-(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./v5-unova-horde-reference.js'):root.V5UnovaHordeReference);if(node)module.exports=api;else root.V5StarterDex=api})(globalThis,function(unovaHordes){
+(function(root,factory){const node=typeof module==='object'&&module.exports;const api=factory(node?require('./v5-unova-horde-reference.js'):root.V5UnovaHordeReference,node?require('./v5-kanto-encounter-snapshot.js'):root.V5KantoEncounterSnapshot);if(node)module.exports=api;else root.V5StarterDex=api})(globalThis,function(unovaHordes,kantoSnapshot){
 'use strict';
 const norm=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/♀/g,'female').replace(/♂/g,'male').replace(/[^a-z0-9]/g,'');
 const wiki='https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9dex';
@@ -638,13 +638,16 @@ for(const e of unovaHordes?.entries||[]){
  unovaDisplay.set(k,rows);
 }
 for(const rows of unovaDisplay.values())Object.freeze(rows);
-const publishedSamples=new Set([...Object.values(samples).flat(),...[...unovaDisplay.values()].flat()]);
+// Dated public snapshot supplements gaps only. Curated values and user exports take precedence.
+const kantoSnapshotDisplay=new Map(Object.keys(kantoSnapshot?.byId||{}).map(id=>[Number(id),kantoSnapshot.supplement(Number(id),samples[id]||[])]));
+const publishedSamples=new Set([...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
- const known=samples[x.id],hordes=unovaDisplay.get(norm(x.name));
+ const known=samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=kantoSnapshotDisplay.get(Number(x.id));
  // Keep distinct source-backed leads even after another area gains rated samples.
  // Unrated rows remain unrated; imported locations always take precedence.
+ if(snapshot?.length)return Object.freeze([...(known||[]),...(hordes||[]),...snapshot]);
  return known&&hordes?Object.freeze([...known,...hordes]):known||hordes||[];
 }
 // Use exact names to link imports; national numbers are not internal form IDs.
