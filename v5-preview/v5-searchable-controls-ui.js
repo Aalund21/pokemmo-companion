@@ -11,7 +11,7 @@ function matches(rows,q){
   if(label.startsWith(query)||name.startsWith(query))return 2;
   return 3;
  };
- return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).slice(0,12).map(x=>x.r);
+ return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).map(x=>x.r);
 }
 const done=new WeakSet();let activeLookup=null,lookupSequence=0;
 // A null focusout.relatedTarget is common on iOS when tapping a button.
@@ -35,7 +35,7 @@ function attach(control,rows,onPick,search,render=null){
  function update(){
   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
   if(activeLookup&&activeLookup!==current)activeLookup.hide();activeLookup=current;
-  const found=matches(rows(),q);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=found.length?found.length+' matching suggestions (up to 12)':'No matching suggestions';
+  const all=matches(rows(),q),found=all.slice(0,12);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=all.length?all.length+(all.length===1?' matching suggestion':' matching suggestions')+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
   for(const item of found){const b=make('button',item.label);b.type='button';if(render){const html=render(item);if(html){b.innerHTML=html;b.classList.add('dex-result-card');b.setAttribute('aria-label',item.label)}}b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
  }
