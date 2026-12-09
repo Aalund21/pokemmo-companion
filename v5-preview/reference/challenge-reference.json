@@ -246,6 +246,10 @@
     "johto-cut-guide": {
       "type": "community-guide",
       "url": "https://pokemmo.wiki/guides/where-to-get-cut-in-pokemmo"
+    },
+    "regional-playthrough-crosscheck": {
+      "type": "firsthand-playthrough",
+      "url": "https://forums.pokemmo.com/index.php?%2Fprofile%2F464630-syhr%2F=&%2Fprofile%2F464630-syhrx%2F=&%2Fprofile%2F464630-syhrx%2Fcontent%2F=&change_section=1&type=forums_topic_post"
     }
   },
   "objectives": [
@@ -847,6 +851,128 @@
         "johto-walkthrough"
       ],
       "note": "Receive Whirlpool from Lance after shutting down the signal. Documented first-story route; Documented reward for defeating Electrode; current field permission and alternate traversal remain separate."
+    },
+    {
+      "id": "azalea-silver",
+      "areaId": "johto:azalea-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:azalea-town:silver"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck",
+        "johto-walkthrough"
+      ],
+      "note": "Win the rival fight en route to Ilex Forest. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "ecruteak-surf",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "surf"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck",
+        "johto-walkthrough"
+      ],
+      "note": "Receive Surf in the theater. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "burned-tower-silver",
+      "areaId": "johto:burned-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:burned-tower:rival-silver"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck",
+        "johto-walkthrough"
+      ],
+      "note": "Win the rival battle before descending. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "petalburg-woods-aqua",
+      "areaId": "hoenn:petalburg-woods",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:petalburg-woods:aqua"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Defeat the Aqua Grunt during the woods passage. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "weather-shelly",
+      "areaId": "hoenn:weather-institute",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:weather-institute:aqua-admin-shelly"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Defeat Shelly to clear the institute occupation. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "route119-rival",
+      "areaId": "hoenn:route-119",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:route-119:rival-brendan-may"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Defeat the rival after the institute incident. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "route120-scope",
+      "areaId": "hoenn:route-120",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "scope"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Receive the scope from Steven to clear invisible obstacles. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
     }
   ],
   "transitions": [
@@ -1151,24 +1277,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "azalea-silver",
-      "areaId": "johto:azalea-town",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:johto:azalea-town:silver"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Win the rival fight en route to Ilex Forest.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "route-36-sudowoodo",
       "areaId": "johto:route-36",
       "classification": "unknown",
@@ -1182,42 +1290,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "ecruteak-surf",
-      "areaId": "johto:ecruteak-city",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "surf"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Receive Surf in the theater.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "burned-tower-silver",
-      "areaId": "johto:burned-tower",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:johto:burned-tower:rival-silver"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Win the rival battle before descending.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "burned-tower-beasts",
       "areaId": "johto:burned-tower",
       "classification": "unknown",
@@ -1227,24 +1299,6 @@
         "playthrough"
       ],
       "note": "Trigger the legendary beasts’ basement scene.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "petalburg-woods-aqua",
-      "areaId": "hoenn:petalburg-woods",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:petalburg-woods:aqua"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat the Aqua Grunt during the woods passage.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1740,60 +1794,6 @@
         "label": "Return after Norman",
         "order": 1
       },
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "weather-shelly",
-      "areaId": "hoenn:weather-institute",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:weather-institute:aqua-admin-shelly"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat Shelly to clear the institute occupation.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "route119-rival",
-      "areaId": "hoenn:route-119",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:route-119:rival-brendan-may"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat the rival after the institute incident.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "route120-scope",
-      "areaId": "hoenn:route-120",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "scope"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Receive the scope from Steven to clear invisible obstacles.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
