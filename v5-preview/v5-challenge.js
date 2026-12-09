@@ -142,13 +142,18 @@ function storySequence(run,routes,checks,tools,region,access=null,progress=null)
  }
  rows.set(x.id,{id:x.id,areaId:x.areaId,area:route?.name||x.areaId,name:x.id.replace(/-/g,' '),state,note:x.note,sourceIds:x.sourceIds,previous:[],requirements:(pack.storyRequirements||[]).filter(y=>y.objectiveId===x.id).map(y=>storyRequirement(run,region,y,progress,access))});
  }
+ for(const x of (pack?.gymMilestones||[]).filter(x=>x.region===regionKey)){
+ const route=areas.get(x.areaId),badge=String(progress?.region||'').toLowerCase()===regionKey?progress.badges?.find(b=>b.id===x.check):null;
+ const state=badge?.done===true?'done':!route||!badge?'reference-review':'pending';
+ rows.set(x.id,{id:x.id,kind:'gym',check:x.check,areaId:x.areaId,area:route?.name||x.areaId,name:badge?.name||x.check,state,sourceIds:x.sourceIds,previous:[],requirements:[],note:'Existing regional badge record; checklist index is not a forced gym order.'});
+ }
  for(const e of pack?.storySequence||[]){
  if(!rows.has(e.after))continue;
  const before=rows.get(e.before);
  rows.get(e.after).previous.push({id:e.before,areaId:before?.areaId||byId.get(e.before)?.areaId,state:before?.state||'reference-review',status:e.status,sourceIds:e.sourceIds});
  }
- const list=[...rows.values()].map(x=>({...x,sequenceState:x.state==='done'?'done':x.state!=='pending'?x.state:x.previous.some(p=>p.state!=='done')?'earlier-milestone-pending':x.requirements.some(p=>p.state!=='recorded')?'prerequisite-review':'candidate'}));
- return {rows:list,candidates:list.filter(x=>x.sequenceState==='candidate'),pending:list.filter(x=>x.sequenceState==='earlier-milestone-pending'),prerequisites:list.filter(x=>x.sequenceState==='prerequisite-review')};
+ const list=[...rows.values()].map(x=>({...x,sequenceState:x.state==='done'?'done':x.state!=='pending'?x.state:x.previous.some(p=>p.state!=='done')?'earlier-milestone-pending':x.requirements.some(p=>p.state!=='recorded')?'prerequisite-review':x.kind==='gym'&&!x.previous.length?'order-unreviewed':'candidate'}));
+ return {rows:list,gyms:list.filter(x=>x.kind==='gym'),candidates:list.filter(x=>x.sequenceState==='candidate'),pending:list.filter(x=>x.sequenceState==='earlier-milestone-pending'),prerequisites:list.filter(x=>x.sequenceState==='prerequisite-review')};
 }
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
