@@ -64,6 +64,10 @@ const forumNoWildIds=new Set(['kanto:rocket-game-corner','kanto:saffron-city','k
 const forumEncounterSource='https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/';
 const specialAreaIds=new Set(['unova:n-s-castle','sinnoh:hallowed-tower','sinnoh:distortion-world','sinnoh:spear-pillar']);
 const scopedSpecialAreas=new Map([
+ ["unova:n-s-castle","Official support identifies Zekrom as a required storyline catch after the Unova Elite Four. Historical guide describes temporary use for N and Ghetsis, not permanent ownership."],
+ ["sinnoh:hallowed-tower","Historical PokeMMO encounter guide describes a Spiritomb gift using an Odd Keystone. Current gift limits and requirements need verification; do not treat this as a repeatable wild pool."],
+ ["sinnoh:distortion-world","PokeMMO guides describe a Giratina storyline boss battle, not a catchable Giratina encounter. This does not establish availability of Giratina through other systems."],
+ ["sinnoh:spear-pillar","A 2026 Halloween guide reports a seasonal wisp here. This is event-specific evidence, not an active sighting or permanent wild pool."],
  ['hoenn:fortree-city','Historical guide reports one Kecleon interaction requiring the Devon Scope. Current battle and capture availability are unverified.'],
  ['sinnoh:floaroma-meadow','Historical guide reports Honey Tree encounters only; individual tree rates and current ordinary wild encounters remain unverified. See the regional Honey Tree encounter reference.'],
  ['kanto:silph-co','Historical guide reports a one-time Lapras gift after the rival battle, not a normal wild encounter. Current gift availability remains unverified.'],
@@ -90,6 +94,10 @@ const encounterGapText={
  unverified:'No encounter references loaded for this area. Missing references do not establish that no Pokémon appear here.'
 };
 const gapSourceOverrides=new Map([
+ ["unova:n-s-castle","https://support.pokemmo.com/knowledgebase/article/catching-zekrom"],
+ ["sinnoh:hallowed-tower","https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/"],
+ ["sinnoh:distortion-world","https://forums.pokemmo.com/index.php?%2Ftopic%2F81062-legendary-pokemon-guide%2F=&comment=1607268&do=findComment"],
+ ["sinnoh:spear-pillar","https://forums.pokemmo.com/index.php?%2Ftopic%2F201256-halloween-2026-the-ultimate-halloween-event-guide%2F=&comment=2249711&do=findComment"],
  ['sinnoh:sandgem-town','https://pokemmo.shoutwiki.com/wiki/Sandgem_Town'],
  ['hoenn:littleroot-town','https://pokemmo.shoutwiki.com/wiki/Littleroot_Town'],
  ['hoenn:weather-institute','https://www.reddit.com/r/pokemmo/comments/1h69to6/'],
