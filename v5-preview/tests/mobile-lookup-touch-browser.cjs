@@ -66,6 +66,11 @@ async function run(browser,origin,width){
   assert.equal(await wrap.locator('.v5-lookup-results button').count(),12);
   assert.equal(await wrap.locator('.v5-lookup-status').innerText(),expected+' matching suggestions · showing 12, type more to narrow');
   await loc.fill('Icirrus');
+  assert.equal(await wrap.locator('.v5-lookup-results button').count(),2);
+  assert.equal(await wrap.locator('.v5-lookup-status').innerText(),'2 matching suggestions');
+  assert.equal(await wrap.getByRole('button',{name:'Unova · Icirrus City',exact:true}).count(),1);
+  assert.equal(await wrap.getByRole('button',{name:'Unova · Moor of Icirrus',exact:true}).count(),1);
+  await loc.fill('Icirrus City');
   assert.equal(await wrap.locator('.v5-lookup-results button').count(),1);
   assert.equal(await wrap.locator('.v5-lookup-status').innerText(),'1 matching suggestion');
   await loc.fill('Route');await sight.locator('[name="region"]').tap();assert.equal(await wrap.locator('.v5-lookup-results').isVisible(),false);
