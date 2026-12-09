@@ -71,11 +71,11 @@ function storyGuideStatus(run,route,history,now=Date.now()){
   if(stage&&!visit.valid)state='visit-review';
   else if(stage&&(!seen||visit.current.order<stage.order))state='later-visit';
   else if(x.targets.length){
-   const exact=x.targets.every(([k,id])=>route[k]?.some(y=>y.id===id&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat));
+   const exact=x.targets.every(([k,id])=>Array.isArray(route[k])&&route[k].filter(y=>y?.id===id).length===1&&route[k].some(y=>y?.id===id&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat));
    if(exact){
     matched=x.targets.filter(([k,id])=>{
      const key=JSON.stringify([route.id,k,id]),kind=k==='items'?'item-collected':'trainer-victory';
-     const evidence=(Array.isArray(history)?history:[]).filter(y=>y.runId===run.id&&y.areaId===route.id&&y.objective===key&&y.kind===kind&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)&&label(y.evidence)&&Number.isSafeInteger(y.at)&&y.at>=from&&y.at<=now);
+     const evidence=(Array.isArray(history)?history:[]).filter(y=>y&&y.runId===run.id&&y.areaId===route.id&&y.objective===key&&y.kind===kind&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)&&label(y.evidence)&&Number.isSafeInteger(y.at)&&y.at>=from&&y.at<=now);
      return evidence.length===1;
     }).length;
     state=matched===x.targets.length?'observed':matched?'partly-observed':'awaiting-observation';
@@ -100,8 +100,22 @@ function storyReferencePlan(region,routes){
 // Advisory revisit queue: recorded run evidence only, not badge checklists or assumed access.
 function storyGuideReturns(run,routes,history,currentId='',now=Date.now()){
  const p=referencePack(),areas=new Map(routes.map(r=>[r.id,r])),refs=new Map([...(p?.objectives||[]),...(p?.storyReviewCandidates||[]),...(p?.gymMilestones||[])].map(x=>[x.id,x]));
- const valid=Array.isArray(history)?history.filter(x=>x&&x.runId===run.id&&areas.has(x.areaId)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&label(x.evidence)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(x.source)&&(()=>{try{const k=JSON.parse(x.objective);return Array.isArray(k)&&k.length===3&&k[0]===x.areaId&&({trainers:'trainer-victory',items:'item-collected',story:'story-action'})[k[1]]===x.kind}catch{return false}})()):[];
- const visited=new Set(valid.map(x=>x.areaId)),visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(Boolean):[];
+ const valid=Array.isArray(history)?history.filter(x=>{
+  if(!x||x.runId!==run.id||!areas.has(x.areaId)||!Number.isSafeInteger(x.at)||x.at<run.startedAt||x.at>now||!label(x.evidence)||!['manual-reviewed-observation','reviewed-league-attempt'].includes(x.source))return false;
+  try{
+   const k=JSON.parse(x.objective),r=areas.get(x.areaId);
+   if(!Array.isArray(k)||k.length!==3||k[0]!==r.id||typeof k[2]!=='string'||JSON.stringify(k)!==x.objective)return false;
+   if(k[1]==='story'){
+    const q=refs.get(k[2]);
+    return x.kind==='story-action'&&q?.areaId===r.id&&q.classification==='mandatory'&&unboundStory(run,r).some(y=>y.key===x.objective&&(x.scope===y.scope||(!q.targets.length&&x.scope===undefined)));
+   }
+   if(!['trainers','items'].includes(k[1])||({trainers:'trainer-victory',items:'item-collected'})[k[1]]!==x.kind||!Array.isArray(r[k[1]]))return false;
+   const hits=r[k[1]].filter(y=>y?.id===k[2]);
+   return hits.length===1&&!hits[0].repeat&&!hits[0].identityUnknown&&!hits[0].stageUnresolved;
+  }catch{return false}
+ }):[];
+ const counts=new Map();for(const x of valid)counts.set(x.objective,(counts.get(x.objective)||0)+1);
+ const visited=new Set(valid.filter(x=>counts.get(x.objective)===1).map(x=>x.areaId)),visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(Boolean):[];
  for(const x of visits)if(x.runId===run.id&&x.confirmed===true&&label(x.evidence)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&areas.has(x.areaId)&&storyGuideVisit(run,areas.get(x.areaId),now).valid)visited.add(x.areaId);
  const observed=x=>{
   const r=areas.get(x?.areaId);if(!r||!x?.targets)return false;
