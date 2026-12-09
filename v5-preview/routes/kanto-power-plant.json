@@ -20,10 +20,15 @@
   "connections": [
     {
       "name": "Route 10",
-      "direction": "river approach",
+      "direction": "main entrance / river return",
       "requires": [
         "Surf"
       ]
+    },
+    {
+      "name": "Route 10",
+      "direction": "exit-only backdoor (onward access unreviewed)",
+      "requires": null
     }
   ],
   "items": [
@@ -86,7 +91,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Surf from Route 10 to reach entrance. Some item-ball sprites are Voltorb or Electrode encounters; don't assume all are pickups. Ignore unrelated Pewter City template links. Source includes inside encounters, 5x hordes and Electivire lure; official local import primary."
+    "Surf from Route 10 to reach entrance. Some item-ball sprites are Voltorb or Electrode encounters; don't assume all are pickups. Ignore unrelated Pewter City template links. Source includes inside encounters, 5x hordes and Electivire lure; official local import primary.",
+    "The backdoor is a separate outward transition, not an alternate entrance from Route 10. A ledge prevents the reverse approach. Onward access from the exit landing, including any Surf requirement, is not reviewed. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_10."
   ],
   "coverage": {
     "items": "Seven listed rows",

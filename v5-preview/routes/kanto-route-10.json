@@ -36,7 +36,7 @@
     },
     {
       "name": "Power Plant",
-      "direction": "river access",
+      "direction": "river approach to main entrance",
       "requires": [
         "Surf"
       ]
@@ -209,7 +209,8 @@
     }
   ],
   "navigationNotes": [
-    "Rock Tunnel separates northern and southern routes. Power Plant backdoor exit has a directional ledge."
+    "Rock Tunnel separates northern and southern routes. Power Plant backdoor exit has a directional ledge.",
+    "Approach the Power Plant by Surf from the northern Route 10 riverbank, following the river toward the building. Its backdoor is outward only; do not use it as an alternative entrance. Exact shore tiles and the onward exit route remain unreviewed. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_10."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
