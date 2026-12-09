@@ -218,6 +218,35 @@ function showcasePreview(cards,selected,{showIVs=false,showOrigin=false,showCapt
 // Private journal entry totals by log timestamp; never a competitive score.
 // Reuse dated personal actions only. Conflicting duplicates do not count.
 // The signed manual ledger does not establish gross sales, purchases, or cost basis.
+// Summarize the existing private imported GTL store. Never combine it with the manual ledger.
+function localImportedMarketVolume(history,{period='week',now=Date.now()}={}){
+ const w=windowFor(period,now),groups=new Map(),identities=new Map();
+ if(!Array.isArray(history)||history.length>3000)throw Error('Invalid saved GTL history');
+ const within=r=>integer(r.at,w.start,Math.min(now,w.end===null?now:w.end-1));
+ for(const r of history){
+  if(!r||typeof r.key!=='string'||!r.key)continue;
+  const rows=groups.get(r.key)||[];rows.push(r);groups.set(r.key,rows);
+ }
+ const valid=r=>r.source==='reviewed-local-gtl-log'&&['buy','sell'].includes(r.side)&&['item','pokemon'].includes(r.kind)&&integer(r.subjectId,1)&&label(r.name,150)&&integer(r.quantity,1,1000000)&&(r.kind!=='pokemon'||r.quantity===1)&&integer(r.total,1,1e12)&&integer(r.at,1,now)&&(r.reference===null||label(r.reference,100))&&r.key===JSON.stringify([r.side,r.kind,r.subjectId,r.quantity,r.total,r.at,r.reference])&&(r.fee===null||integer(r.fee,0,1e9)&&(r.side!=='sell'||r.fee<=r.total));
+ const payload=r=>JSON.stringify([r.source,r.side,r.kind,r.subjectId,r.quantity,r.total,r.at,r.reference,r.fee,r.name]);
+ let sales=0,purchases=0,saleCount=0,purchaseCount=0,unknownFees=0,knownFees=0,conflicts=0;
+ for(const rows of groups.values()){
+  if(!rows.some(r=>r.source==='reviewed-local-gtl-log'&&within(r)))continue;
+  const r=rows[0];
+  if(!valid(r)||rows.some(x=>!valid(x)||payload(x)!==payload(r))){conflicts++;continue}
+  const identity=JSON.stringify([r.side,r.kind,r.subjectId,r.quantity,r.total,r.at]),group=identities.get(identity)||[];
+  group.push(r);identities.set(identity,group);
+ }
+ for(const group of identities.values()){
+  if(group.length>1&&group.some(r=>r.reference===null)){conflicts+=group.length;continue}
+  for(const r of group){
+   if(r.side==='sell'){sales+=r.total;saleCount++}else{purchases+=r.total;purchaseCount++}
+   if(r.fee===null)unknownFees++;else knownFees+=r.fee;
+  }
+ }
+ if([sales,purchases,knownFees].some(v=>!Number.isSafeInteger(v)))throw Error('Market totals overflow');
+ return {sales,purchases,saleCount,purchaseCount,knownFees,unknownFees,conflicts};
+}
 function localTradingNet(ledger,{period='week',now=Date.now()}={}){
  const w=windowFor(period,now),groups=new Map();
  if(!Array.isArray(ledger))throw Error('Saved ledger is unreadable');
@@ -377,5 +406,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localTradingNet,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localImportedMarketVolume,localTradingNet,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });

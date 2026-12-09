@@ -221,3 +221,19 @@ test('private trading net excludes unrelated income, duplicate conflicts and out
  assert.equal(Object.hasOwn(C.localTradingNet(rows,{period:'week',now}),'sales'),false);
  assert.throws(()=>C.localTradingNet(null,{now}));
 });
+
+test('imported GTL volumes reuse reviewed records, preserve unknown fees, and exclude conflicting identities',()=>{
+ const E=require('../v5-evidence.js'),now=Date.UTC(2026,11,9),at=Date.UTC(2026,11,7),items=[{id:1,name:'Leppa Berry'}],make=(side,total,time=at,reference=null,fee=null)=>{
+  const row=E.reviewTrade({side,label:'Leppa Berry',quantity:2,amount:total,basis:'total'},{confirmed:true,quantity:2,basis:'total',at:new Date(time).toISOString(),fee,reference},items,[],now);
+  return E.appendTrade([],row).rows[0];
+ };
+ const buy=make('buy',1000),sell=make('sell',1800,at+1,null,100),old=make('sell',500,at-1),conflict=make('buy',200,at+2),ambiguous=make('sell',300,at+3),other=make('sell',300,at+3,'distinct-ref');
+ const rows=[buy,{...buy},sell,old,conflict,{...conflict,fee:4},ambiguous,other,{...sell,key:'bad',total:999}, {...sell,key:'manual',source:'manual'}];
+ const v=C.localImportedMarketVolume(rows,{period:'week',now});
+ assert.deepEqual(v,{sales:1800,purchases:1000,saleCount:1,purchaseCount:1,knownFees:100,unknownFees:1,conflicts:4});
+ assert.equal(C.localImportedMarketVolume(rows,{period:'month',now}).sales,2300);
+ assert.equal(C.localImportedMarketVolume([make('sell',300,at,'a'),make('sell',300,at,'b')],{period:'week',now}).sales,600);
+ assert.deepEqual(C.localImportedMarketVolume([],{period:'all',now}),{sales:0,purchases:0,saleCount:0,purchaseCount:0,knownFees:0,unknownFees:0,conflicts:0});
+ assert.equal(Object.hasOwn(v,'profit'),false);
+ assert.throws(()=>C.localImportedMarketVolume(null,{now}));
+});
