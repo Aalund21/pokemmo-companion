@@ -322,6 +322,7 @@ async function checkGenderAlignment(icons){
    const grid=learn.locator('[data-dex-move-group="level"] .dex-move-grid');
    assert.equal(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).display),'grid');
+   if(width>=390)assert.ok(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length>=2),'Learnset uses multiple columns when room is available');
 
    assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
    await learn.getByText('Machine (export reference) (1)',{exact:true}).click();
