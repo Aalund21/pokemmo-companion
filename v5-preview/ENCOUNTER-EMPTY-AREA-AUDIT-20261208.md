@@ -2,10 +2,10 @@
 
 Base audit: PR #718; follow-ups #720 and historical town review. Original directory audit covered 379 searchable entries, no user import. Updated count from #720: 311 locations contain public encounter rows; 68 do not. Subsequent town and scoped-special follow-ups change classifications, not encounter records. This is an audit of existing source records, not a live game verification. No area is certified encounter-free solely because its table is empty. Story/special encounters and unavailable features require independent review; no mandatory catch objective is added.
 
-- unverified: 19
+- unverified: 16
 - source-no-wild: 39
 - story-or-special-review: 9
-- source-unavailable: 1
+- source-unavailable: 4
 
 ## Full review queue
 
@@ -18,7 +18,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Hoenn | Mauville City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Mauville_City) |
 | Hoenn | Mt. Chimney | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Mt._Chimney) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Hoenn | Oldale Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Oldale_Town) |
-| Hoenn | Trainer Hill | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Trainer_Hill) |
+| Hoenn | Trainer Hill | source-unavailable | [Source](https://pokemmo.shoutwiki.com/wiki/Trainer_Hill) · [Scoped feature availability report](https://www.reddit.com/r/pokemmo/comments/1tyfpjc/future_plans_for_pokemmo/) |
 | Hoenn | Verdanturf Town | unverified | [Candidate area URL; access blocked](https://pokemmo.shoutwiki.com/wiki/Verdanturf_Town) |
 | Hoenn | Weather Institute | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Weather_Institute) · [Historical player gift report](https://www.reddit.com/r/pokemmo/comments/1h69to6/) |
 | Johto | Battle Frontier | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Battle_Frontier_(Johto)) |
@@ -44,7 +44,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Kanto | Underground Route 5-6 | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Underground_Route_5-6) |
 | Kanto | Underground Route 7-8 | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Underground_Route_7-8) |
 | Sinnoh | Amity Square | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Amity_Square) |
-| Sinnoh | Battle Frontier | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier) |
+| Sinnoh | Battle Frontier | source-unavailable | [Source](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier) · [Scoped feature availability report](https://forums.pokemmo.com/index.php?/topic/200845-lets-upgrade-the-battle-frontier/) |
 | Sinnoh | Distortion World | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Distortion_World) |
 | Sinnoh | Fight Area | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Fight_Area) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Sinnoh | Floaroma Meadow | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
@@ -65,7 +65,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Sinnoh | Verity Lakefront | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Verity_Lakefront) |
 | Unova | Accumula Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Accumula_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Anville Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Anville_Town) · [Item reference only](https://www.pikammo.fr/Pokemmo/en/locations/anville-town) |
-| Unova | Black City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Black_City) |
+| Unova | Black City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Black_City) · [Older inaccessible-area report](https://forums.pokemmo.com/index.php?/topic/78429-unofficial-future-update-changes/) · [Newer layout discussion](https://forums.pokemmo.com/index.php?/topic/200650-bw-and-b2w2-accurate-layout/&comment=2244377&do=findComment) |
 | Unova | Castelia City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Castelia_City) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Lacunosa Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Lacunosa_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Mistralton City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Mistralton_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
@@ -74,7 +74,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Unova | Nimbasa City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Nimbasa_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Nuvema Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Nuvema_Town) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Opelucid City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Opelucid_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Unova | Poké Transfer Lab | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab) |
+| Unova | Poké Transfer Lab | source-unavailable | [Source](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab) · [Scoped feature availability report](https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&comment=1631132&do=findComment) |
 | Unova | Pokémon League | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League) |
 | Unova | Shopping Mall Nine | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Shopping_Mall_Nine) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Skyarrow Bridge | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Skyarrow_Bridge) |
@@ -98,3 +98,11 @@ Prioritize unverified field locations (Spring Path, Verity-related areas only if
 - Spring Path: a separate passage to Sendoff Spring; do not attach Sendoff Spring's encounter table to the path. Mainline tables were rejected as evidence of PokeMMO absence.
 - Anville Town: PikaMMO page has item information, not encounter evidence. Remains unverified.
 - Oldale and Mauville wiki pages describe the towns but do not explicitly establish absence; Floaroma Town page describes the separate meadow, not a confirmed ordinary encounter pool. Multiple remaining wiki pages returned access denied. Keep unknowns rather than filling from mainline games.
+
+## Scoped facility reports
+
+- Hoenn Trainer Hill: June 2026 community report describes blocked access and no playable facility; not a current gameplay check.
+- Sinnoh Battle Frontier: community discussion describes unimplemented facilities; June 2026 report describes an introductory battle outside. Do not infer the entire outdoor area is inaccessible.
+- Unova Poké Transfer Lab: historical storyline guide reports the transfer feature not implemented; building access remains unknown.
+- Unova Black City: older inaccessible-area report conflicts in scope with newer player description of the current layout. Keep the area unverified.
+- The category `source-unavailable` concerns a reported feature or facility, not a verified absence of every encounter in the geographic area. Ordinary encounter rows always override the gap notice.
