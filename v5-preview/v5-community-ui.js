@@ -100,6 +100,8 @@ function panel(){
   h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
  }else if(q.size===1&&q.kind==='dex'){
   h+=dexPanel(d,now,q.period);
+ }else if(q.size===1&&['sales','spending'].includes(q.kind)){
+  h+=marketVolumePanel(q,now);
  }else if(q.size===1&&q.kind==='profit'){
   h+=tradingNetPanel(q,now);
  }else if(q.size===1&&['farming','alpha-catch'].includes(q.kind)){
@@ -114,12 +116,20 @@ function panel(){
  }
  return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
 }
+function marketVolumePanel(q,now){
+ let totals;
+ try{totals=C.localMarketVolume(V().ledger,{period:q.period,now})}catch{return card('My completed market transactions','<p>Saved ledger unavailable. No totals inferred.</p>'+btn('go','Open Market','World|Market'))}
+ const sale=q.kind==='sales';
+ return card('My completed market transactions','<p><b>'+esc(String(sale?totals.sales:totals.purchases))+' Pokéyen '+(sale?'gross sales':'gross purchases')+'</b></p><p>'+(sale?totals.saleCount:totals.purchaseCount)+' completed records · '+esc(labels[q.period])+'</p>'+
+ (totals.conflicts?'<p>'+totals.conflicts+' conflicting records excluded.</p>':'')+
+ '<p>Only explicitly recorded completed transactions. Fees are separate; older signed net entries and quotes do not establish gross volume. Private manual records, not verified public scores.</p>'+btn('go','Open Market','World|Market'));
+}
 function tradingNetPanel(q,now){
  let totals;
  try{totals=C.localTradingNet(V().ledger,{period:q.period,now})}catch{return card('My recorded trading net','<p>Saved ledger unavailable. No totals inferred or records changed.</p>'+btn('go','Open Market','World|Market'))}
  return card('My recorded trading net','<p><b>'+esc(String(totals.net))+' Pokéyen net change</b></p><p>'+totals.records+' saved Trading-category records · '+esc(labels[q.period])+'</p>'+
  (totals.conflicts?'<p>'+totals.conflicts+' conflicting records excluded; review your ledger.</p>':'')+
- '<p>Private signed ledger changes by record timestamp, not verified realized profit. Gross sales, purchase amounts and cost basis cannot be inferred. Quotes, other income categories and public scores are excluded.</p>'+btn('go','Open Market','World|Market'));
+ '<p>Private signed ledger changes by record timestamp, not verified realized profit. Gross amounts for explicitly recorded completed sales and purchases are shown in their own categories; older signed entries and cost basis cannot be inferred. Quotes, other income categories and public scores are excluded.</p>'+btn('go','Open Market','World|Market'));
 }
 function personalActionLadder(q,now){
  const farm=q.kind==='farming',history=V().drafts.personalEventsV5?.[farm?'farm':'dex']??[];
@@ -150,6 +160,18 @@ function reportPanel(d){
  return card('Report an error — private draft queue','<p>Report a specific map, trainer, item, encounter, story, market or app bug. No private identifiers or raw logs. Reports are never automatically accepted or published. Local duplicate and rate checks are only a first line of defense; trusted server moderation is not yet connected.</p>'+fC('report',grid(select('category','Category',['map','trainer','item','encounter','story','market','bug','other'],'bug')+field('target','Reference ID or screen key','','text','required maxlength="100"')+field('description','Specific error and expected correction','','text','required maxlength="500"'))+ck('confirmed','I confirm this is a genuine report without private player information'),'Save private report draft')+
  (d.reports||[]).slice(-20).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.category+' · '+x.target)+'</b><small>'+esc(x.description)+'</small><small>Local draft · '+esc(timeText(x.at))+'</small></div></div>').join(''));
 }
+const previousMarket=renderers.Market;
+if(typeof previousMarket==='function')renderers.Market=()=>previousMarket()+card('Record completed market trade',
+ '<p>Use this form instead of a signed Trading entry for the same transaction. It writes one record into your existing ledger, including actual time, gross amount and fees. No live GTL access or automatic upload.</p>'+
+ '<form data-market-trade>'+grid(field('name','Item / Pokémon','','text','required maxlength="120"')+select('tradeKind','Completed transaction',[['sale','Sale'],['purchase','Purchase']],'sale')+
+ field('gross','Gross transaction amount','','number','min="1" max="1000000000000" step="1" required')+field('fee','Actual fees',0,'number','min="0" max="1000000000000" step="1" required')+
+ field('at','Actual transaction time',dt(Date.now()),'datetime-local','step="1" required'))+
+ ck('confirmed','I confirmed this completed transaction and have not recorded it elsewhere in the ledger')+'<button type="submit">Record completed trade</button></form>'+
+ '<p>Completed trade details</p>'+V().ledger.filter(r=>r.tradeSource==='manual-completed-v1').slice(-20).reverse().map(r=>'<p>'+esc(r.name+' · '+r.tradeKind+' · gross '+r.gross+' · fees '+r.fee+' · '+timeText(r.at))+'</p>').join(''));
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('form[data-market-trade]'))return;e.preventDefault();
+ try{V().ledger=C.recordMarketTrade(V().ledger,{...formData(e.target),id:uid()});save();rerender()}catch(err){alert(err.message)}
+});
 if(!moduleTabs.World.includes('Community'))moduleTabs.World.push('Community');renderers.Community=panel;
 document.addEventListener('change',e=>{
  const form=e.target.closest('form[data-community-board]');if(!form)return;

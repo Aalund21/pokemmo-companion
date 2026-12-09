@@ -218,6 +218,37 @@ function showcasePreview(cards,selected,{showIVs=false,showOrigin=false,showCapt
 // Private journal entry totals by log timestamp; never a competitive score.
 // Reuse dated personal actions only. Conflicting duplicates do not count.
 // The signed manual ledger does not establish gross sales, purchases, or cost basis.
+// Completed manual market transactions live in the existing signed ledger.
+function typedTrade(r){
+ return r?.cat==='Trading'&&r.tradeSource==='manual-completed-v1'&&['sale','purchase'].includes(r.tradeKind)&&label(r.name,120)&&integer(r.at,1,8640000000000000)&&integer(r.gross,1,1e12)&&integer(r.fee,0,1e12)&&(r.tradeKind!=='sale'||r.fee<=r.gross)&&r.amount===(r.tradeKind==='sale'?r.gross-r.fee:-r.gross-r.fee);
+}
+const tradeIdentity=r=>JSON.stringify([r.name.trim().toLowerCase(),r.at,r.tradeKind,r.gross,r.fee]);
+function recordMarketTrade(ledger,input,now=Date.now()){
+ if(!Array.isArray(ledger)||ledger.length>=10000||!input||input.confirmed!==true||!label(input.id,120))throw Error('Confirm a new completed transaction');
+ const at=typeof input.at==='number'?input.at:Date.parse(input.at);
+ const whole=v=>typeof v==='number'?v:typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN;
+ const gross=whole(input.gross),fee=whole(input.fee),tradeKind=input.tradeKind;
+ const r={id:input.id,name:typeof input.name==='string'?input.name.trim():'',cat:'Trading',at,gross,fee,tradeKind,tradeSource:'manual-completed-v1',amount:tradeKind==='sale'?gross-fee:-gross-fee,minutes:0};
+ if(!typedTrade(r)||at>now||!integer(r.amount,-1e12,1e12))throw Error('Enter a valid completed sale or purchase, whole Pokéyen amounts and actual past or present time');
+ if(ledger.some(x=>x?.id===r.id||typedTrade(x)&&tradeIdentity(x)===tradeIdentity(r)))throw Error('Duplicate transaction; review existing ledger');
+ return [...ledger,r];
+}
+function localMarketVolume(ledger,{period='week',now=Date.now()}={}){
+ const w=windowFor(period,now),groups=new Map(),seen=new Set();
+ if(!Array.isArray(ledger))throw Error('Saved ledger is unreadable');
+ for(const r of ledger){if(!r||!label(r.id,120))continue;const rows=groups.get(r.id)||[];rows.push(r);groups.set(r.id,rows)}
+ let sales=0,purchases=0,fees=0,saleCount=0,purchaseCount=0,conflicts=0;
+ const within=r=>integer(r.at,w.start,Math.min(now,w.end===null?now:w.end-1));
+ for(const rows of groups.values()){
+  if(!rows.some(r=>r.tradeSource==='manual-completed-v1'&&within(r)))continue;
+  const r=rows[0];
+  if(!typedTrade(r)||rows.some(x=>!typedTrade(x)||tradeIdentity(x)!==tradeIdentity(r)||x.amount!==r.amount)){conflicts++;continue}
+  const key=tradeIdentity(r);if(seen.has(key))continue;seen.add(key);
+  fees+=r.fee;if(r.tradeKind==='sale'){sales+=r.gross;saleCount++}else{purchases+=r.gross;purchaseCount++}
+ }
+ if([sales,purchases,fees].some(x=>!Number.isSafeInteger(x)))throw Error('Market total overflow');
+ return {sales,purchases,fees,saleCount,purchaseCount,conflicts};
+}
 function localTradingNet(ledger,{period='week',now=Date.now()}={}){
  const w=windowFor(period,now),groups=new Map();
  if(!Array.isArray(ledger))throw Error('Saved ledger is unreadable');
@@ -377,5 +408,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localTradingNet,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,recordMarketTrade,localMarketVolume,localTradingNet,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });

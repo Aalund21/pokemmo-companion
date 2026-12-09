@@ -145,6 +145,23 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.getByText('300 Pokéyen net change',{exact:true}).waitFor();
    await board.locator('[name=kind]').selectOption('sales');
    assert.equal(await content.getByRole('heading',{name:'My recorded trading net',exact:true}).count(),0);
+   await content.getByText('0 Pokéyen gross sales',{exact:true}).waitFor();
+   await open('World','Market');
+   const trade=content.locator('form[data-market-trade]');
+   await trade.locator('[name=name]').fill('Synthetic trade');
+   await trade.locator('[name=gross]').fill('1000');
+   await trade.locator('[name=fee]').fill('50');
+   await trade.locator('[name=confirmed]').check();
+   await trade.getByRole('button',{name:'Record completed trade'}).click();
+   await page.waitForFunction(()=>V().ledger.some(x=>x.tradeSource==='manual-completed-v1'&&x.amount===950));
+   await open('World','Community');
+   await board.locator('[name=kind]').selectOption('sales');
+   await content.getByText('1000 Pokéyen gross sales',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('profit');
+   await content.getByText('1250 Pokéyen net change',{exact:true}).waitFor();
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+   await content.getByText('1250 Pokéyen net change',{exact:true}).waitFor();
+
 
    assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
    await open('World','Sightings');

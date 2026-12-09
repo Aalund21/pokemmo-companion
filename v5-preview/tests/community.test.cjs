@@ -221,3 +221,17 @@ test('private trading net excludes unrelated income, duplicate conflicts and out
  assert.equal(Object.hasOwn(C.localTradingNet(rows,{period:'week',now}),'sales'),false);
  assert.throws(()=>C.localTradingNet(null,{now}));
 });
+
+test('completed market trades share the signed ledger while gross volume requires explicit typed records',()=>{
+ const now=Date.UTC(2026,11,9,12),start=Date.UTC(2026,11,7),base={name:'Synthetic',at:start,gross:'1000',fee:'50',tradeKind:'sale',confirmed:true,id:'s1'};
+ let ledger=[{id:'old',name:'Legacy',cat:'Trading',at:start,amount:100}];
+ ledger=C.recordMarketTrade(ledger,base,now);
+ ledger=C.recordMarketTrade(ledger,{...base,id:'p1',tradeKind:'purchase',gross:'300',fee:'10'},now);
+ assert.equal(ledger.length,3);assert.equal(ledger[1].amount,950);assert.equal(ledger[2].amount,-310);
+ assert.equal(C.localTradingNet(ledger,{period:'week',now}).net,740);
+ assert.deepEqual(C.localMarketVolume(ledger,{period:'week',now}),{sales:1000,purchases:300,fees:60,saleCount:1,purchaseCount:1,conflicts:0});
+ assert.throws(()=>C.recordMarketTrade(ledger,{...base,id:'dup'},now));
+ for(const patch of [{confirmed:false},{at:now+1},{gross:'1.5'},{fee:'1001'},{gross:''},{tradeKind:'quote'}])assert.throws(()=>C.recordMarketTrade(ledger,{...base,id:'invalid',...patch},now));
+ assert.deepEqual(C.localMarketVolume([...ledger,{...ledger[1],gross:2000}],{period:'week',now}),{sales:0,purchases:300,fees:10,saleCount:0,purchaseCount:1,conflicts:1});
+ assert.equal(C.localMarketVolume([...ledger,{...ledger[1],id:'copy'}],{period:'week',now}).sales,1000);
+});
