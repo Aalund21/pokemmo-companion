@@ -20,6 +20,17 @@ function updateRules(run,input){return {...run,rules:rules(input)}}
 function referencePack(){return typeof V5ChallengeReference!=='undefined'?V5ChallengeReference:typeof module==='object'&&module.exports&&typeof require==='function'?require('./v5-challenge-reference.js'):null}
 function sourceObjectives(route){return (referencePack()?.objectives||[]).filter(x=>x.areaId===route.id)}
 function sourceFor(route,kind,id){return sourceObjectives(route).filter(x=>x.targets.some(t=>t[0]===kind&&t[1]===id))}
+function storyReferencePlan(region,routes){
+ const p=referencePack(),key=String(region||'').toLowerCase(),areas=new Map(routes.map(r=>[r.id,r])),rows=new Map();
+ for(const [kind,entries] of [['existing',p?.objectives||[]],['review',p?.storyReviewCandidates||[]],['gym',p?.gymMilestones||[]]])for(const x of entries){
+ if(x.areaId.split(':')[0]!==key)continue;
+ const route=areas.get(x.areaId),missing=(x.targets||[]).filter(([k,id])=>!route?.[k]?.some(t=>t.id===id));
+ rows.set(x.id,{id:x.id,kind,areaId:x.areaId,area:route?.name||x.areaId,available:!!route,missing:missing.length,note:x.note||'Existing badge checklist reference, not an enforced gym order.',classification:x.classification||'badge-reference',proposedClassification:x.proposedClassification||null,visitStage:x.visitStage||null,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean),previous:[],requirements:[]});
+ }
+ for(const e of p?.storySequence||[])if(rows.has(e.after)&&rows.has(e.before))rows.get(e.after).previous.push({id:e.before,areaId:rows.get(e.before).areaId});
+ for(const e of p?.storyRequirements||[])if(rows.has(e.objectiveId))rows.get(e.objectiveId).requirements.push(e.note);
+ return [...rows.values()];
+}
 function sourceNotes(route){const p=referencePack();return p?{objectives:sourceObjectives(route).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),encounters:p.encounters.filter(x=>x.areaId===route.id).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),shiny:p.shiny.map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)}))}:{objectives:[],encounters:[],shiny:[]}}
 function chooseObjective(run,route,checks,tools,input){
  const hit=tools.checkpoint([route],input.key),group=hit?.entry?.choiceGroup;
@@ -306,5 +317,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
