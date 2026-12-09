@@ -58,7 +58,7 @@ function exitReviewLabel(rows){
  return 'Listed access requirements met; passage unverified';
 }
 // These classifications reflect existing reviewed route notes, not fresh game observations.
-const noWildAreaIds=new Set(['sinnoh:snowpoint-city','kanto:underground-route-5-6','kanto:underground-route-7-8','sinnoh:amity-square','johto:frontier-access','johto:bellchime-trail','sinnoh:verity-lakefront','johto:moomoo-farm','johto:battle-frontier','sinnoh:pokemon-mansion','kanto:six-island','kanto:seven-island','johto:embedded-tower','johto:goldenrod-city']);
+const noWildAreaIds=new Set(['sinnoh:snowpoint-city','kanto:underground-route-5-6','kanto:underground-route-7-8','sinnoh:amity-square','johto:frontier-access','johto:bellchime-trail','sinnoh:verity-lakefront','johto:moomoo-farm','johto:battle-frontier','sinnoh:pokemon-mansion','kanto:six-island','kanto:seven-island','johto:embedded-tower','johto:goldenrod-city','sinnoh:sandgem-town']);
 // Explicit no-encounter entries in the PokeMMO forum guide (last edited May 2025).
 const forumNoWildIds=new Set(['kanto:rocket-game-corner','kanto:saffron-city','kanto:rocket-warehouse','hoenn:fallarbor-town','hoenn:mt-chimney','hoenn:lavaridge-town','sinnoh:hearthome-city','sinnoh:solaceon-town','sinnoh:veilstone-city','sinnoh:fight-area','sinnoh:survival-area','unova:shopping-mall-nine','unova:opelucid-city','kanto:pewter-city','sinnoh:jubilife-city','unova:accumula-town','unova:nacrene-city','unova:nimbasa-city','unova:mistralton-city','unova:lacunosa-town','kanto:lavender-town','sinnoh:oreburgh-city','unova:nuvema-town','unova:castelia-city']);
 const forumEncounterSource='https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/';
@@ -66,7 +66,9 @@ const specialAreaIds=new Set(['unova:n-s-castle','sinnoh:hallowed-tower','sinnoh
 const scopedSpecialAreas=new Map([
  ['hoenn:fortree-city','Historical guide reports one Kecleon interaction requiring the Devon Scope. Current battle and capture availability are unverified.'],
  ['sinnoh:floaroma-meadow','Historical guide reports Honey Tree encounters only; individual tree rates and current ordinary wild encounters remain unverified. See the regional Honey Tree encounter reference.'],
- ['kanto:silph-co','Historical guide reports a one-time Lapras gift after the rival battle, not a normal wild encounter. Current gift availability remains unverified.']
+ ['kanto:silph-co','Historical guide reports a one-time Lapras gift after the rival battle, not a normal wild encounter. Current gift availability remains unverified.'],
+ ['hoenn:littleroot-town','Area reference reports a starter Pokémon gift from Professor Birch. This is not a wild encounter pool; current gift details are unverified.'],
+ ['hoenn:weather-institute','A historical PokeMMO player report describes a Castform gift at the institute. Current gift and ordinary wild encounter availability are unverified.']
 ]);
 const unavailableAreaIds=new Set(['sinnoh:pal-park']);
 function encounterGapStatus(r,q){
@@ -82,8 +84,19 @@ const encounterGapText={
  'source-unavailable':'Reviewed area source describes the feature as unavailable; current implementation needs verification.',
  unverified:'No encounter references loaded for this area. Missing references do not establish that no Pokémon appear here.'
 };
-function encounterGapSource(r){return forumNoWildIds.has(r.id)||scopedSpecialAreas.has(r.id)?forumEncounterSource:r.source?.url;}
-function encounterGapMessage(r,q){const status=encounterGapStatus(r,q);return status==='story-or-special-review'&&scopedSpecialAreas.has(r.id)?scopedSpecialAreas.get(r.id):encounterGapText[status]||encounterGapText.unverified;}
+const gapSourceOverrides=new Map([
+ ['sinnoh:sandgem-town','https://pokemmo.shoutwiki.com/wiki/Sandgem_Town'],
+ ['hoenn:littleroot-town','https://pokemmo.shoutwiki.com/wiki/Littleroot_Town'],
+ ['hoenn:weather-institute','https://www.reddit.com/r/pokemmo/comments/1h69to6/'],
+ ['sinnoh:spring-path','https://mmobreeder.com/locations/sinnoh-sendoff-spring'],
+ ['unova:anville-town','https://www.pikammo.fr/Pokemmo/en/locations/anville-town']
+]);
+const gapUnverifiedNotes=new Map([
+ ['sinnoh:spring-path','Sendoff Spring is a separately named encounter location reached via Spring Path. The path itself has no confirmed encounter table; do not transfer the spring’s rates here.'],
+ ['unova:anville-town','The area reference lists items but no encounter table. This is not proof of absence.']
+]);
+function encounterGapSource(r){return gapSourceOverrides.get(r.id)??(forumNoWildIds.has(r.id)||scopedSpecialAreas.has(r.id)?forumEncounterSource:r.source?.url);}
+function encounterGapMessage(r,q){const status=encounterGapStatus(r,q);return status==='story-or-special-review'&&scopedSpecialAreas.has(r.id)?scopedSpecialAreas.get(r.id):status==='unverified'&&gapUnverifiedNotes.has(r.id)?gapUnverifiedNotes.get(r.id):encounterGapText[status]||encounterGapText.unverified;}
 function encounterCoverage(q){
  const rows=q.pokemon.flatMap(x=>x.rows||[]);
  return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,referenceSpecies:q.pokemon.filter(x=>x.referenceOnly===true).length,unknownIdentity:q.pokemon.filter(x=>x.id===null&&!x.referenceOnly).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
@@ -231,7 +244,7 @@ function areaReferenceReview(r){
  '<p>'+esc(q.records+' encounter records · '+q.referenceSpecies+' public reference species · '+q.unknownIdentity+' unresolved species identities · '+q.unknownMethod+' missing methods · '+q.unknownLevel+' incomplete level ranges')+'</p>'+
  '<p>'+esc(unresolved.length+' unassigned location groups with this area as a candidate; '+regionalUnmatched+' unmatched location groups across this region (not necessarily this area).')+'</p>'+
  unresolved.slice(0,12).map(x=>'<small>'+esc((x.full||x.base)+' · '+x.status+' · '+x.rows+' records')+'</small>').join('')+
- (gap!=='listed'?'<p>'+esc(encounterGapMessage(r,q))+'</p>'+(encounterGapSource(r)?'<p>'+L(encounterGapSource(r),'Encounter review source')+'</p>':''):'')+'<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
+ (gap!=='listed'?'<p>'+esc(encounterGapMessage(r,display))+'</p>'+(encounterGapSource(r)?'<p>'+L(encounterGapSource(r),'Encounter review source')+'</p>':''):'')+'<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
  '<p>'+cmd('advanced','Full area reference and evidence tools')+'</p>';
 }
 function areaRecords(r,kind,u){
