@@ -58,3 +58,23 @@ test('Sinnoh exact area aliases preserve differing rates, other zones and ambigu
  const [id,rows]=entry,room=rows.find(r=>r.location_name==='Lake Verity'&&r.condition_room_id);
  a.ok(S.supplement(id,[{...room,condition_subarea:undefined,condition_room_id:undefined}]).includes(room));
 });
+
+test('Johto and Hoenn explicit translations preserve conflicting rates and distinct floors',()=>{
+ const cases=[['Johto',{'Burned Tower':{'1F':'RDC','B1F':'Ss1'},'Mt. Silver Cave':{'Northern Room':'North Room','Southern Room':'South Room'}},102],['Hoenn',{'New Mauville':{'Interior':'Inside'}},7]];
+ for(const [region,aliases,expected] of cases){
+  const S=modules.find(s=>s.region===region);let count=0;
+  for(const [id,rows] of Object.entries(S.byId))for(const row of rows){
+   const sub=aliases[row.location_name]?.[row.condition_subarea];if(!sub)continue;count++;
+   const review={...row,condition_subarea:sub};
+   a.ok(!S.supplement(id,[review]).includes(row));
+   a.ok(S.supplement(id,[{...review,rarity_day:row.rarity_day==='1%'?'2%':'1%'}]).includes(row));
+   a.ok(S.supplement(id,[{...review,condition_subarea:sub+' other'}]).includes(row));
+  }
+  a.equal(count,expected);
+ }
+ for(const [region,area,sub,other] of [['Johto','Sprout Tower','2F','1er (source floor)'],['Johto','Union Cave','B1F','1F'],['Hoenn','Sky Pillar','1F','2F']]){
+  const S=modules.find(s=>s.region===region),[id,rows]=Object.entries(S.byId).find(([id,rows])=>rows.some(r=>r.location_name===area&&r.condition_subarea===sub));
+  const row=rows.find(r=>r.location_name===area&&r.condition_subarea===sub);
+  a.ok(S.supplement(id,[{...row,condition_subarea:other}]).includes(row));
+ }
+});
