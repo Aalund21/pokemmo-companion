@@ -120,6 +120,13 @@ async function checkGenderAlignment(icons){
    assert.match(await estimate.innerText(),/Sweet Scent cannot newly roll a Secret Shiny/);
    await shiny.locator(':scope > summary').click();
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
+   const fallbackMoves=pane.locator('[data-dex-learnset]');
+   await fallbackMoves.locator(':scope > summary').click();
+   assert.match(await fallbackMoves.innerText(),/Public level-up reference only/);
+   await fallbackMoves.getByText('Level-up (20)',{exact:true}).click();
+   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),20);
+   assert.equal(await fallbackMoves.locator('a[href="https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur"]').count(),1);
+   await fallbackMoves.locator(':scope > summary').click();
    const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
    assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations']);
    const id=pane.locator('[data-dex-species-identity]');
@@ -345,6 +352,7 @@ async function checkGenderAlignment(icons){
    assert.deepEqual(await levelCards.first().locator('.dex-move-stats b').allTextContents(),['41','97','34']);
    assert.deepEqual(await levelCards.last().locator('.dex-move-stats b').allTextContents(),['0','91','11']);
    assert.deepEqual(await levelCards.locator('[data-dex-type]').allTextContents(),['Normal','Grass']);
+   assert.deepEqual(await levelCards.locator('.dex-move-category').allTextContents(),['Physical','Status']);
    assert.notEqual(await levelCards.first().evaluate(el=>getComputedStyle(el).borderLeftColor),await levelCards.last().evaluate(el=>getComputedStyle(el).borderLeftColor));
    const grid=learn.locator('[data-dex-move-group="level"] .dex-move-grid');
    assert.equal(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
