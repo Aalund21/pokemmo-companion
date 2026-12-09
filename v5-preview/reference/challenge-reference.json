@@ -293,7 +293,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Clear the Psyduck with Cynthia’s SecretPotion for westbound story access. Defog can help with visibility but is not required to reach Celestic on the documented route."
+      "note": "Clear the Psyduck with Cynthia’s SecretPotion for westbound story access. Defog can help with visibility but is not required to reach Celestic on the documented route.",
+      "visitStage": {
+        "id": "psyduck-clearance",
+        "label": "Return with Cynthia's medicine",
+        "order": 1
+      }
     },
     {
       "id": "n-castle-story-zekrom",
@@ -858,7 +863,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Clear the Galactic encounter before continuing north."
+      "note": "Clear the Galactic encounter before continuing north.",
+      "visitStage": {
+        "id": "after-first-gym",
+        "label": "Return after the first gym",
+        "order": 1
+      }
     },
     {
       "id": "eterna-cut",
@@ -1085,7 +1095,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Obtain Surf from Wally's father after Norman."
+      "note": "Obtain Surf from Wally's father after Norman.",
+      "visitStage": {
+        "id": "after-norman",
+        "label": "Return after Norman",
+        "order": 1
+      }
     },
     {
       "id": "weather-shelly",
@@ -1247,7 +1262,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Return the medicine to Jasmine on the later visit; distinct from the initial conversation."
+      "note": "Return the medicine to Jasmine on the later visit; distinct from the initial conversation.",
+      "visitStage": {
+        "id": "medicine-return",
+        "label": "Return with Jasmine's medicine",
+        "order": 1
+      }
     },
     {
       "id": "route42-strength",
@@ -1274,7 +1294,12 @@
       "sourceIds": [
         "johto-radio-gate"
       ],
-      "note": "After seven badges, obtain the Rocket disguise from the underground grunt before the radio tower operation."
+      "note": "After seven badges, obtain the Rocket disguise from the underground grunt before the radio tower operation.",
+      "visitStage": {
+        "id": "rocket-takeover",
+        "label": "Seven-badge Rocket takeover",
+        "order": 1
+      }
     },
     {
       "id": "radio-petrel",
@@ -1338,7 +1363,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Complete the late-story Kimono Girl battles, not the first Ecruteak visit."
+      "note": "Complete the late-story Kimono Girl battles, not the first Ecruteak visit.",
+      "visitStage": {
+        "id": "kimono-finale",
+        "label": "Late-story Kimono Girl challenge",
+        "order": 1
+      }
     },
     {
       "id": "ecruteak-clear-bell",
@@ -1354,7 +1384,12 @@
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Obtain the Clear Bell after the late-story Kimono Girl battles."
+      "note": "Obtain the Clear Bell after the late-story Kimono Girl battles.",
+      "visitStage": {
+        "id": "kimono-finale",
+        "label": "Late-story Kimono Girl challenge",
+        "order": 1
+      }
     },
     {
       "id": "bell-tower-ho-oh",
