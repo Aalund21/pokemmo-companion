@@ -333,3 +333,15 @@ test('source-reviewed Johto and Hoenn checkpoints bind exact first-story targets
  assert.equal(C.storyReferencePlan('Hoenn',[]).find(x=>x.id==='petalburg-surf').kind,'review');
  assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='slowpoke-rocket').kind,'review');
 });
+
+test('Celestic and Unova first-story checkpoints use exact area identities and remain subject to access review',()=>{
+ for(const [areaId,kind,id,objective] of [["unova:pinwheel-forest","items","skull","pinwheel-skull"],["unova:nacrene-city","trainers","npc:unova:nacrene-city:n","nacrene-n"],["unova:castelia-city","trainers","npc:unova:castelia-city:team-plasma-grunt","castelia-plasma"],["sinnoh:celestic-town","trainers","npc:sinnoh:celestic-town:galactic-grunt","celestic-grunt"],["sinnoh:celestic-town","trainers","npc:sinnoh:celestic-town:galactic-boss-cyrus","celestic-cyrus"],["sinnoh:celestic-town","items","hm-surf","celestic-surf"],["unova:chargestone-cave","trainers","npc:unova:chargestone-cave:n-fourth","chargestone-n"]]){
+  const region=areaId.startsWith('sinnoh:')?'Sinnoh':'Unova',entry={id,name:id},r={id:areaId,region,items:[],trainers:[]};r[kind].push(entry);
+  assert.equal(C.objectiveClass(r,kind,entry,[]),'required');
+  assert.equal(C.storyReferencePlan(region,[r]).find(x=>x.id===objective).kind,'existing');
+  assert.equal(C.storyGuideStatus(make(),r,[]).some(x=>x.id===objective),false);
+  assert.equal(C.areaObjectives(make(),r,{},tools,null).rows.find(x=>x.key===JSON.stringify([areaId,kind,id])).state,'access-review');
+ }
+ assert.equal(C.storyReferencePlan('Unova',[]).find(x=>x.id==='nuvema-bianca').kind,'review');
+ assert.equal(C.storyReferencePlan('Sinnoh',[]).find(x=>x.id==='jubilife-galactic').kind,'review');
+});

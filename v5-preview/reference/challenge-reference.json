@@ -250,6 +250,14 @@
     "regional-playthrough-crosscheck": {
       "type": "firsthand-playthrough",
       "url": "https://forums.pokemmo.com/index.php?%2Fprofile%2F464630-syhr%2F=&%2Fprofile%2F464630-syhrx%2F=&%2Fprofile%2F464630-syhrx%2Fcontent%2F=&change_section=1&type=forums_topic_post"
+    },
+    "sinnoh-farm-walkthrough-2022": {
+      "type": "community-guide",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+    },
+    "unova-farm-walkthrough-2022": {
+      "type": "community-guide",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
     }
   },
   "objectives": [
@@ -973,6 +981,125 @@
         "regional-playthrough-crosscheck"
       ],
       "note": "Receive the scope from Steven to clear invisible obstacles. Documented conventional first-story route; in-game access and alternate traversal remain separate reviews."
+    },
+    {
+      "id": "pinwheel-skull",
+      "areaId": "unova:pinwheel-forest",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "skull"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "unova-farm-walkthrough-2022"
+      ],
+      "note": "Recover the stolen Dragon Skull. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "nacrene-n",
+      "areaId": "unova:nacrene-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nacrene-city:n"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "unova-farm-walkthrough-2022"
+      ],
+      "note": "Defeat N before the first gym visit here. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "castelia-plasma",
+      "areaId": "unova:castelia-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:castelia-city:team-plasma-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "unova-farm-walkthrough-2022"
+      ],
+      "note": "Clear the story Plasma fight before Burgh’s gym. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "celestic-grunt",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:celestic-town:galactic-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "note": "Clear the opponent at the ruin entrance. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "celestic-cyrus",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:celestic-town:galactic-boss-cyrus"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "note": "Resolve the Cyrus battle at the ruins. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "celestic-surf",
+      "areaId": "sinnoh:celestic-town",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-surf"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "note": "Receive Surf following the ruin encounter. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "chargestone-n",
+      "areaId": "unova:chargestone-cave",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:chargestone-cave:n-fourth"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
+      ],
+      "note": "Defeat N near the Mistralton exit. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
     }
   ],
   "transitions": [
@@ -1303,60 +1430,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "pinwheel-skull",
-      "areaId": "unova:pinwheel-forest",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "skull"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Recover the stolen Dragon Skull.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "nacrene-n",
-      "areaId": "unova:nacrene-city",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:unova:nacrene-city:n"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat N before the first gym visit here.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "castelia-plasma",
-      "areaId": "unova:castelia-city",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:unova:castelia-city:team-plasma-grunt"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Clear the story Plasma fight before Burgh’s gym.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "cerulean-rocket",
       "areaId": "kanto:cerulean-city",
       "classification": "unknown",
@@ -1550,60 +1623,6 @@
         "playthrough"
       ],
       "note": "Receive Cut from Cynthia for access to the Galactic building.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "celestic-grunt",
-      "areaId": "sinnoh:celestic-town",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:sinnoh:celestic-town:galactic-grunt"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Clear the opponent at the ruin entrance.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "celestic-cyrus",
-      "areaId": "sinnoh:celestic-town",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:sinnoh:celestic-town:galactic-boss-cyrus"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Resolve the Cyrus battle at the ruins.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "celestic-surf",
-      "areaId": "sinnoh:celestic-town",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "hm-surf"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Receive Surf following the ruin encounter.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2073,24 +2092,6 @@
         "unova-guide"
       ],
       "note": "Resolve the Plasma occupation inside the storage building; exact required individual grunt bindings remain unconfirmed.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "chargestone-n",
-      "areaId": "unova:chargestone-cave",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:unova:chargestone-cave:n-fourth"
-        ]
-      ],
-      "sourceIds": [
-        "unova-guide"
-      ],
-      "note": "Defeat N near the Mistralton exit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
