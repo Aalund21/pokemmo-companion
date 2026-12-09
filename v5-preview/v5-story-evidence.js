@@ -13,7 +13,7 @@ function leagueCheckpoint(route,key){
  return [...d.elite,...(d.champion?[d.champion]:[])].some(id=>key===JSON.stringify([route.id,'trainers',id]));
 }
 function recordLeagueCompletion(history,attemptHistory,run,route,now=Date.now()){
- const a=league()?.completed(attemptHistory,run,route);
+ const a=league()?.completed(attemptHistory,run,route,now);
  if(!a||a.endedAt>now)throw Error('Complete one consecutive reviewed league attempt first');
  const old=rows(history,run),marker=JSON.stringify([route.id,'league-attempt',a.id]);
  if(old.some(x=>x.objective===marker))return history;
@@ -70,7 +70,9 @@ function routingContext(history,run,route,now=Date.now()){
 function leagueNavigation(attemptHistory,run,route){
  const L=league(),d=L?.definition(route);if(!d)return null;
  if(d.status!=='reviewed-roster')return {status:'League roster requires review',targets:[],attemptId:null,wins:0};
- const a=L.attempts(attemptHistory,run,route).at(-1);
+ const reviewed=L.reviewedAttempts(attemptHistory,run,route);
+ if(!reviewed)return {status:'League history requires review',targets:[],attemptId:null,wins:0};
+ const a=reviewed.at(-1);
  if(a?.status==='complete'&&L.completed(attemptHistory,run,route))return null;
  if(a?.status!=='active')return {status:a?.status==='failed'?'Start a new reviewed League attempt; earlier wins do not carry over':'Start a reviewed League attempt',targets:[],attemptId:a?.id??null,wins:0};
  const targets=L.nextOpponents(d,a).map(id=>({key:JSON.stringify([route.id,'trainers',id]),name:route.trainers.find(t=>t.id===id).name}));
