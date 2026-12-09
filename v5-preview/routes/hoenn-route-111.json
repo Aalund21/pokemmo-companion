@@ -26,12 +26,12 @@
     {
       "name": "Route 112",
       "direction": "west; two junctions",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 113",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Trainer Hill",
@@ -771,10 +771,185 @@
   "navigationNotes": [
     "Winstrate sequence Victor, Victoria, Vivi, Vicky with no healing break. Trainer Hill offers healing, PC and shop; challenge not implemented per source. Rock Smash barrier north of pond.",
     "Go-Goggles needed for desert; Mirage Tower fossil choice and later Desert Underpass recovery described in prose, not verified as objectives. North: Old Lady rest stop, Mach Bike ledges, two soft-soil patches; exact plot counts unknown.",
-    "Grass, rocks, surfing, rods and 5x hordes; Natu and Whiscash lure encounters. Local official encounter export primary."
+    "Grass, rocks, surfing, rods and 5x hordes; Natu and Whiscash lure encounters. Local official encounter export primary.",
+    "Early story itinerary after Wattson: Mauville → Route 111 south → Rock Smash barrier → Route 112 south → Fiery Path → Route 112 north → Route 111 north → Route 113. No Go-Goggles needed for this itinerary. Direct north/south crossing is gated separately. The current area-level graph collapses the repeated Route 111 and 112 visits and cannot yet compute the full bypass as a sector path. Sources: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/ and https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/."
   ],
   "coverage": {
     "items": "Nine table rows; fossil choice prose only",
     "trainers": "22 visible battle cards; prose counts differ; nine later stages; species unresolved"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Mauville City",
+      "to": "Route 112",
+      "via": "Route 111 southern rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Use the south Route 112 junction; the northern junction is a separate sector. This is a conservative gate for a coarse Route 111 approach."
+    },
+    {
+      "from": "Route 112",
+      "to": "Mauville City",
+      "via": "Route 111 southern rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Use the south Route 112 junction; the northern junction is a separate sector. This is a conservative gate for a coarse Route 111 approach."
+    },
+    {
+      "from": "Mauville City",
+      "to": "Route 113",
+      "via": "Direct Route 111 desert crossing",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Direct north–south crossing traverses the rocks and desert. Before Go-Goggles, use Route 112 and Fiery Path, not this direct edge."
+    },
+    {
+      "from": "Route 113",
+      "to": "Mauville City",
+      "via": "Direct Route 111 desert crossing",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Direct north–south crossing traverses the rocks and desert. Before Go-Goggles, use Route 112 and Fiery Path, not this direct edge."
+    },
+    {
+      "from": "Mauville City",
+      "to": "Mirage Tower",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Mirage Tower",
+      "to": "Mauville City",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Mauville City",
+      "to": "Desert Ruins",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Desert Ruins",
+      "to": "Mauville City",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Trainer Hill",
+      "to": "Route 112",
+      "via": "Route 111 southern rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Use the south Route 112 junction; the northern junction is a separate sector. This is a conservative gate for a coarse Route 111 approach."
+    },
+    {
+      "from": "Route 112",
+      "to": "Trainer Hill",
+      "via": "Route 111 southern rock barrier",
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Use the south Route 112 junction; the northern junction is a separate sector. This is a conservative gate for a coarse Route 111 approach."
+    },
+    {
+      "from": "Trainer Hill",
+      "to": "Route 113",
+      "via": "Direct Route 111 desert crossing",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Direct north–south crossing traverses the rocks and desert. Before Go-Goggles, use Route 112 and Fiery Path, not this direct edge."
+    },
+    {
+      "from": "Route 113",
+      "to": "Trainer Hill",
+      "via": "Direct Route 111 desert crossing",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Direct north–south crossing traverses the rocks and desert. Before Go-Goggles, use Route 112 and Fiery Path, not this direct edge."
+    },
+    {
+      "from": "Trainer Hill",
+      "to": "Mirage Tower",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Mirage Tower",
+      "to": "Trainer Hill",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Trainer Hill",
+      "to": "Desert Ruins",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    },
+    {
+      "from": "Desert Ruins",
+      "to": "Trainer Hill",
+      "via": "South approach to the desert",
+      "requires": [
+        "Rock Smash",
+        "Go-Goggles"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    }
+  ]
 }

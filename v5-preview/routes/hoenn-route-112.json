@@ -21,7 +21,7 @@
     {
       "name": "Route 111",
       "direction": "east; two sectors",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Fiery Path",
@@ -208,7 +208,8 @@
   ],
   "navigationNotes": [
     "Two sectors separated by Mt. Chimney; Fiery Path bypasses Route 111 desert before Go-Goggles. Lavaridge ledges are descent-only from west; no reverse ascent edge asserted. Cable car story access unknown.",
-    "Entering Fiery Path from either adjacent Route 112 mouth does not require Strength or Go-Goggles. North and south Route 112 sectors share an area ID; a route-level chain does not prove traversal between the mouths or bypass the Route 111 rock barrier."
+    "Entering Fiery Path from either adjacent Route 112 mouth does not require Strength or Go-Goggles. North and south Route 112 sectors share an area ID; a route-level chain does not prove traversal between the mouths or bypass the Route 111 rock barrier.",
+    "Approach from either adjacent Route 111 sector is ordinary walking once that sector is reached. The southern rock barrier belongs to Route 111, not every entry into Route 112. No north/south crossover edge inferred."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",

@@ -459,7 +459,8 @@
   ],
   "navigationNotes": [
     "Petalburg Woods separates the two land sections; a regional chain does not imply a direct tile path.",
-    "Briney's boat service is story-dependent after Peeko's rescue."
+    "Briney's boat service is story-dependent after Peeko's rescue.",
+    "Route 105 Surf access reaches the southern section only. A coastal arrival cannot bypass Petalburg Woods on the way to Rustboro; exact sector traversal remains unreviewed."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
@@ -482,6 +483,22 @@
       "via": "Petalburg Woods",
       "requires": [],
       "note": "North and south land sections are separated by the woods.",
+      "requirementMode": "unresolved"
+    },
+    {
+      "from": "Route 105",
+      "to": "Rustboro City",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "The southern coastal approach and northern Rustboro approach are separated by Petalburg Woods; arrival from the sea is not a bypass.",
+      "requirementMode": "unresolved"
+    },
+    {
+      "from": "Rustboro City",
+      "to": "Route 105",
+      "via": "Petalburg Woods",
+      "requires": [],
+      "note": "The southern coastal approach and northern Rustboro approach are separated by Petalburg Woods; arrival from the sea is not a bypass.",
       "requirementMode": "unresolved"
     }
   ],
