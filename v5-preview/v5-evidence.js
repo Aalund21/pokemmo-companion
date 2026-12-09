@@ -610,6 +610,21 @@ function payoutCandidates(victory,rows){
  }
  return out;
 }
+// A complete log can supply identity, gross payout and dates, but not battle duration.
+function runPayoutSuggestion(victory,rows,existing,refs,now=Date.now()){
+ const run=existing.run;
+ if(!run||run.endedAt||!victory||victory.kind!=='victory')return null;
+ const hits=trackerTargets(victory,refs),ps=payoutCandidates(victory,rows);
+ if(hits.length!==1||ps.length!==1||!hits[0].region)return null;
+ const h=hits[0],p=ps[0],at=tradePrintedTime(victory.printedTime),paidAt=tradePrintedTime(p.printedTime),t=Date.parse(at),pt=Date.parse(paidAt);
+ if(!at||!paidAt||t<=0||t>now||pt<t||pt>now||pt-t>120000)return null;
+ if(rows.some(row=>{const v=logTrackerEvent(row);return v?.kind==='victory'&&v.line!==victory.line&&tradePrintedTime(v.printedTime)===at}))return null;
+ if(refs.rematch.kind(h.id)==='gym'&&refs.completedRegions?.[h.region]!==true)return null;
+ if(t<run.startedAt||t<=(run.battles.at(-1)?.at??run.startedAt)||run.battles.some(x=>x.opponent===h.id)||run.battles.length>=300||Number(existing.records?.[h.id]?.last||0)>=t)return null;
+ const key=JSON.stringify(['victory',h.id,t]),pkey=JSON.stringify([pt,p.amount]);
+ if((existing.events||[]).some(x=>x.key===key)||(existing.payouts||[]).some(x=>x.key===pkey||x.victory===key))return null;
+ return {target:h.id,name:h.name,region:h.region,location:h.location,at,paidAt,gross:p.amount,payoutLine:p.line};
+}
 function reviewRunPayout(victory,payout,input,existing,refs,now=Date.now()){
  if(input.confirmed!==true||!payout||!Number.isSafeInteger(payout.amount)||input.gross===''||gtlInteger(input.gross)!==payout.amount)throw Error('Confirm the exact payout for this personal victory');
  if(victory?.kind!=='victory'||!Number.isSafeInteger(victory.line)||!Number.isSafeInteger(payout.line)||payout.line<=victory.line||payout.line>victory.line+8)throw Error('Payout is not a nearby candidate for this victory');
@@ -759,5 +774,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,batchItemCheckpoints,logFarmCandidates,reviewFarmLog,batchFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,batchItemCheckpoints,logFarmCandidates,reviewFarmLog,batchFarmLog,logPayout,payoutCandidates,runPayoutSuggestion,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
 });
