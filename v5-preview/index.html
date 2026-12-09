@@ -181,7 +181,8 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 /* The quick scan uses fixed rows. Full text remains in the Pokémon dialog. */
 .dex-result-card.dex-result-rich{grid-template-rows:88px 49px 22px;gap:4px 5px;align-items:center}
 .dex-result-rich .dex-result-side{max-height:88px;overflow:hidden}
-.dex-result-rich :is(.dex-result-eggs,.dex-result-heading strong){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dex-result-rich .dex-result-heading strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dex-result-rich .dex-result-eggs{display:block;max-width:100%;min-width:0}
 .dex-result-rich .dex-result-eggs [data-dex-egg-art]{margin:auto}
 /* Fit both egg groups into the fixed quick-scan side rail without ellipses. */
 .dex-result-rich .dex-result-side{width:100%;grid-template-rows:auto minmax(0,1fr) auto;height:88px;align-content:stretch;gap:1px}
