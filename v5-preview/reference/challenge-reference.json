@@ -53,6 +53,10 @@
     "shiny-wars": {
       "type": "official-event",
       "url": "https://forums.pokemmo.com/index.php?/topic/198507-pokemmo-shiny-wars-2026/"
+    },
+    "johto-radio-gate": {
+      "type": "staff-reply",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F200655-pokemmo-johto-goldenrod-city-underground-bug%2F=&comment=2244089&do=findComment"
     }
   },
   "objectives": [
@@ -1206,6 +1210,222 @@
         "playthrough"
       ],
       "note": "Resolve the legendary confrontation by speaking to the story characters before the gym."
+    },
+    {
+      "id": "lighthouse-jasmine",
+      "areaId": "johto:glitter-lighthouse",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Speak with Jasmine about the sick Ampharos during the first lighthouse visit."
+    },
+    {
+      "id": "cianwood-medicine",
+      "areaId": "johto:cianwood-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "secret"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain the medicine requested by Jasmine."
+    },
+    {
+      "id": "lighthouse-medicine-delivery",
+      "areaId": "johto:glitter-lighthouse",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Return the medicine to Jasmine on the later visit; distinct from the initial conversation."
+    },
+    {
+      "id": "route42-strength",
+      "areaId": "johto:route-42",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "strength"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain Strength for later field traversal."
+    },
+    {
+      "id": "radio-disguise",
+      "areaId": "johto:goldenrod-city",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "johto-radio-gate"
+      ],
+      "note": "After seven badges, obtain the Rocket disguise from the underground grunt before the radio tower operation."
+    },
+    {
+      "id": "radio-petrel",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-radio-tower:executive-petrel-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Complete the Petrel encounter during the tower takeover."
+    },
+    {
+      "id": "radio-archer",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-radio-tower:executive-archer-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Archer to end the radio tower takeover."
+    },
+    {
+      "id": "ecruteak-kimono",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:kimono-girl-zuki"
+        ],
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:kimono-girl-naoko"
+        ],
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:kimono-girl-miki"
+        ],
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:kimono-girl-sayo"
+        ],
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:kimono-girl-kuni"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Complete the late-story Kimono Girl battles, not the first Ecruteak visit."
+    },
+    {
+      "id": "ecruteak-clear-bell",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "bell"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain the Clear Bell after the late-story Kimono Girl battles."
+    },
+    {
+      "id": "bell-tower-ho-oh",
+      "areaId": "johto:bell-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Resolve the Ho-Oh story battle; not a permanent capture checkpoint."
+    },
+    {
+      "id": "cold-storage-plasma",
+      "areaId": "unova:cold-storage",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide"
+      ],
+      "note": "Resolve the Plasma occupation inside the storage building; exact required individual grunt bindings remain unconfirmed."
+    },
+    {
+      "id": "chargestone-n",
+      "areaId": "unova:chargestone-cave",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:chargestone-cave:n-fourth"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide"
+      ],
+      "note": "Defeat N near the Mistralton exit."
+    },
+    {
+      "id": "celestial-bell",
+      "areaId": "unova:celestial-tower",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Speak with Skyla at the summit and ring the bell before her gym challenge."
+    },
+    {
+      "id": "dragonspiral-n",
+      "areaId": "unova:dragonspiral-tower",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide"
+      ],
+      "note": "Reach the summit and witness N's story encounter after the Icirrus gym."
+    },
+    {
+      "id": "relic-castle-confrontation",
+      "areaId": "unova:relic-castle",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Reach the story confrontation with Alder and Ghetsis after Dragonspiral Tower."
     }
   ],
   "transitions": [
