@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{audit}=require('../audit-learnsets.cjs');
+const test=require('node:test'),a=require('node:assert/strict'),{audit,mapNationalNames}=require('../audit-learnsets.cjs');
 const move={id:3,name:'Example',type:'NORMAL',skill_damage_type:'Physical',base_pp:20,base_power:40,base_accuracy:100};
 const row=(level)=>({id:3,type:'level',level});
 const map=(nationalId,speciesId)=>({nationalId,speciesId});
@@ -28,4 +28,18 @@ test('audit preserves source sentinels and rejects malformed display metadata',(
   const q=audit(species,[{...move,...overrides}],mapping);
   a.equal(q.missingMetadata,1);a.equal(q.partial,1);a.equal(q.complete,0);
  }
+});
+
+test('national mapping requires independent name agreement and excludes extra forms',()=>{
+ const names=Array.from({length:649},(_,i)=>'Species '+(i+1));
+ names[0]='Nidoran♀'; names[1]='Nidoran♂'; names[2]='Farfetch’d';
+ const species=names.map((name,i)=>({id:i+1,name}));
+ species[0].name='Nidoran Female';species[1].name='Nidoran Male';species[2].name="Farfetch'd";
+ species.push({id:650,name:'Species 4'});
+ const q=mapNationalNames(species,names);
+ a.equal(q.length,649);a.deepEqual(q[648],{nationalId:649,speciesId:649});
+ a.throws(()=>mapNationalNames(species.map(s=>s.id===4?{...s,name:'Different form'}:s),names),/mismatch at 4/);
+ a.throws(()=>mapNationalNames(species.filter(s=>s.id!==4),names),/mismatch at 4/);
+ a.throws(()=>mapNationalNames([...species,species[0]],names),/duplicate/);
+ a.throws(()=>mapNationalNames(species,names.slice(1)),/649 unique/);
 });
