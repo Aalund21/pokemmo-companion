@@ -226,6 +226,26 @@
     "kanto-bill-walkthrough": {
       "type": "community-guide",
       "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
+    },
+    "kanto-tower-rescue": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Pok%C3%A9mon_Tower"
+    },
+    "kanto-silph-rescue": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Silph_Co."
+    },
+    "kanto-key-items-forum": {
+      "type": "community-forum",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F2986-guide-to-items-and-where-they-are%2F=&comment=34847&do=findComment"
+    },
+    "kanto-fuji-flute": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Pok%C3%A9_Flute"
+    },
+    "johto-cut-guide": {
+      "type": "community-guide",
+      "url": "https://pokemmo.wiki/guides/where-to-get-cut-in-pokemmo"
     }
   },
   "objectives": [
@@ -662,6 +682,171 @@
         "kanto-mansion-key"
       ],
       "note": "Obtain the key for the Cinnabar gym. Documented first-story Kanto progression; exact route access, current NPC presence and cross-region shortcuts remain separate reviews."
+    },
+    {
+      "id": "sprout-elder",
+      "areaId": "johto:sprout-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:sprout-tower:elder-li"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Defeat Elder Li on the first visit. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "ilex-cut",
+      "areaId": "johto:ilex-forest",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "cut"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough",
+        "johto-cut-guide"
+      ],
+      "note": "Recover the Farfetch’d and obtain Cut. Documented first-story route; Documented HM pickup on the conventional first-story route; ocarina/alternate traversal not established."
+    },
+    {
+      "id": "goldenrod-squirt",
+      "areaId": "johto:goldenrod-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "squirt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Receive the SquirtBottle following Whitney’s defeat. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "ecruteak-rocket",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:rocket-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Win the theater’s Rocket battle. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "tower-rocket-rescue",
+      "areaId": "kanto:pokemon-tower",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-1-7f"
+        ],
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f"
+        ],
+        [
+          "trainers",
+          "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-tower-rescue",
+        "kanto-fuji-flute"
+      ],
+      "note": "Clear the Rocket trainers on the top floor to rescue Fuji. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "silph-card-key",
+      "areaId": "kanto:silph-co",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "5f-card-key"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-silph-rescue",
+        "kanto-key-items-forum"
+      ],
+      "note": "Collect the building access card. Documented first-story route; Source agrees on Card Key function and floor; acquisition interaction/position remains unresolved."
+    },
+    {
+      "id": "silph-giovanni",
+      "areaId": "kanto:silph-co",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:silph-co:11f-boss-giovanni"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "Clear Giovanni's occupation of Silph. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "cianwood-medicine",
+      "areaId": "johto:cianwood-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "secret"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Obtain the medicine requested by Jasmine. Documented first-story route; actual access and alternate routes remain separate reviews."
+    },
+    {
+      "id": "hq-whirlpool",
+      "areaId": "johto:team-rocket-hq",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "b2f-hm-whirlpool"
+        ]
+      ],
+      "sourceIds": [
+        "rocket-hq-wiki",
+        "area-johto-team-rocket-hq",
+        "johto-walkthrough"
+      ],
+      "note": "Receive Whirlpool from Lance after shutting down the signal. Documented first-story route; Documented reward for defeating Electrode; current field permission and alternate traversal remain separate."
     }
   ],
   "transitions": [
@@ -905,24 +1090,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "sprout-elder",
-      "areaId": "johto:sprout-tower",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:johto:sprout-tower:elder-li"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat Elder Li on the first visit.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "sprout-flash",
       "areaId": "johto:sprout-tower",
       "classification": "unknown",
@@ -1002,42 +1169,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "ilex-cut",
-      "areaId": "johto:ilex-forest",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "cut"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Recover the Farfetch’d and obtain Cut.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "goldenrod-squirt",
-      "areaId": "johto:goldenrod-city",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "squirt"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Receive the SquirtBottle following Whitney’s defeat.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "route-36-sudowoodo",
       "areaId": "johto:route-36",
       "classification": "unknown",
@@ -1047,24 +1178,6 @@
         "playthrough"
       ],
       "note": "Use the bottle to clear the tree obstruction.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "ecruteak-rocket",
-      "areaId": "johto:ecruteak-city",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:johto:ecruteak-city:rocket-grunt"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Win the theater’s Rocket battle.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1239,32 +1352,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "tower-rocket-rescue",
-      "areaId": "kanto:pokemon-tower",
-      "classification": "unknown",
-      "kind": "battle-all",
-      "targets": [
-        [
-          "trainers",
-          "npc:kanto:pokemon-tower:team-rocket-grunt-1-7f"
-        ],
-        [
-          "trainers",
-          "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f"
-        ],
-        [
-          "trainers",
-          "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Clear the Rocket trainers on the top floor to rescue Fuji.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "tower-fuji-flute",
       "areaId": "kanto:pokemon-tower",
       "classification": "unknown",
@@ -1332,24 +1419,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "silph-card-key",
-      "areaId": "kanto:silph-co",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "5f-card-key"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Collect the building access card.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "silph-gary",
       "areaId": "kanto:silph-co",
       "classification": "unknown",
@@ -1364,24 +1433,6 @@
         "playthrough"
       ],
       "note": "Defeat the rival before the boss encounter.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "silph-giovanni",
-      "areaId": "kanto:silph-co",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:kanto:silph-co:11f-boss-giovanni"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Clear Giovanni's occupation of Silph.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1848,24 +1899,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "cianwood-medicine",
-      "areaId": "johto:cianwood-city",
-      "classification": "unknown",
-      "kind": "collect",
-      "targets": [
-        [
-          "items",
-          "secret"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Obtain the medicine requested by Jasmine.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "lighthouse-medicine-delivery",
       "areaId": "johto:glitter-lighthouse",
       "classification": "unknown",
@@ -2163,25 +2196,6 @@
         "area-johto-team-rocket-hq"
       ],
       "note": "Shut down the signal by resolving the Electrode encounters; not ordinary trainer wins.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "hq-whirlpool",
-      "areaId": "johto:team-rocket-hq",
-      "kind": "collect",
-      "classification": "unknown",
-      "targets": [
-        [
-          "items",
-          "b2f-hm-whirlpool"
-        ]
-      ],
-      "sourceIds": [
-        "rocket-hq-wiki",
-        "area-johto-team-rocket-hq"
-      ],
-      "note": "Receive Whirlpool from Lance after shutting down the signal.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
