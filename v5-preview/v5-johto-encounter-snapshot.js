@@ -217,10 +217,19 @@ const rows=Object.freeze(Object.values(byId).flat());
 function method(m){return ({'Grass':'Tall Grass','Grass horde':'Tall Grass horde','Water':'Surf','Water horde':'Surf horde','Rocks':'Rock Smash'})[m]||m;}
 function seasons(r){return ['All year','All seasons','Any'].includes(r.season)?sourceSeasons:String(r.season||'').split(' / ');}
 function key(r){return JSON.stringify([r.region_name,r.location_name,r.condition_subarea||'',method(r.type),r.is_horde_3x===true,r.is_horde_5x===true,r.min_level,r.max_level,r.form>=0?r.form:-1,!!r.condition_lure,!!r.condition_special]);}
+// A source form ID of zero may duplicate an older reviewed row without form metadata.
+// Match that ambiguity only when all three rates and the remaining identity agree.
+function rateKey(r){return JSON.stringify([key({...r,form:0}),r.rarity_morning??null,r.rarity_day??null,r.rarity_night??null]);}
 function supplement(id,curated=[]){
- const known=new Map();
- for(const r of curated){if(r.region_name!==region)continue;const k=key(r),s=known.get(k)||new Set();for(const season of seasons(r))s.add(season);known.set(k,s);}
- return Object.freeze((byId[id]||[]).flatMap(r=>{const s=known.get(key(r));if(!s)return [r];const left=seasons(r).filter(v=>!s.has(v));return left.length===seasons(r).length?[r]:left.length?[Object.freeze({...r,season:label(left),source_seasons:Object.freeze(left)})]:[];}));
+ const known=new Map(),unlabelled=new Map();
+ function add(map,k,r){const s=map.get(k)||new Set();for(const season of seasons(r))s.add(season);map.set(k,s);}
+ for(const r of curated){if(r.region_name!==region)continue;add(known,key(r),r);if(r.form==null&&!r.condition_form)add(unlabelled,rateKey(r),r);}
+ return Object.freeze((byId[id]||[]).flatMap(r=>{
+  const direct=known.get(key(r)),alias=r.form===0?unlabelled.get(rateKey(r)):undefined;
+  if(!direct&&!alias)return [r];
+  const left=seasons(r).filter(v=>!direct?.has(v)&&!alias?.has(v));
+  return left.length===seasons(r).length?[r]:left.length?[Object.freeze({...r,season:label(left),source_seasons:Object.freeze(left)})]:[];
+ }));
 }
 return Object.freeze({region,snapshotDate,source,sourceBlob,counts,areas,byId,rows,supplement});
 });
