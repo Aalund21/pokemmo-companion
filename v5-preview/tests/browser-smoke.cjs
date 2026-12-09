@@ -400,10 +400,17 @@ async function pokemonWorkflow(page){
  page.once('dialog',d=>d.accept());
  await page.locator('#v5-log-file').setInputFiles(tradeFixture);
  await page.getByText('2 ready · 0 already saved · 1 incomplete or conflicting',{exact:true}).waitFor();
+ assert.equal(await page.locator('[data-log-review-count="trades"]').innerText(),'2 ready · 1 unresolved');
+ await page.getByRole('button',{name:'Review market transactions',exact:true}).click();
+ assert.equal(await page.locator('#v5-log-review-trades #v5-gtl-batch').isVisible(),true);
+ await page.getByRole('button',{name:'Review area arrivals',exact:true}).click();
+ assert.equal(await page.locator('#v5-log-review-arrivals > details').getAttribute('open'),'');
+
  assert.equal(await page.locator('form[data-log-gtl]').count(),0);
  page.once('dialog',d=>d.accept());
  await page.locator('#v5-gtl-batch').click();
  await page.getByText('0 ready · 2 already saved · 1 incomplete or conflicting',{exact:true}).waitFor();
+ assert.equal(await page.locator('[data-log-review-count="trades"]').innerText(),'0 ready · 1 unresolved');
  assert.deepEqual(await page.evaluate(()=>V().drafts.reviewedGtlTransactionsV5.map(r=>[r.side,r.total,r.fee])),[['buy',1000,null],['sell',1500,null]]);
 
  await page.locator('#v5-log-event [name="label"]').fill('Synthetic reviewed event');
