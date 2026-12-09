@@ -1,0 +1,60 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 08264e2..6d77326 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -196,2 +196,3 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-training .dex-result-location-value{display:flex;align-items:baseline}
++.dex-result-region{flex:none;margin-inline-end:.25em;text-decoration:none;font-weight:700}
+ .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index 49d8c5a..796396e 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -3,3 +3,3 @@ const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright
+ const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
+-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
++const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Kanto',location_name:'Route 4',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
+ const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
+@@ -196,2 +196,3 @@ async function checkGenderAlignment(icons){
+    assert.match(await result.locator('[data-dex-result-egg-odds]').innerText(),/Egg Shiny.*1 in 30,000/s);
++   assert.equal(await result.locator('[data-dex-result-egg-odds] abbr').count(),0);
+    const resultLayout=await result.evaluate(el=>{
+@@ -257,2 +258,12 @@ async function checkGenderAlignment(icons){
+    assert.deepEqual(await bull.locator('.dex-result-types .dex-type-chip').allTextContents(),['Fire','Water']);
++   const single=result.locator('[data-dex-result-single]'),multi=result.locator('[data-dex-result-multi]');
++   assert.match(await single.innerText(),/Single\s+J\s*Route 29.*32%/s);
++   assert.match(await multi.innerText(),/Multi\s+K\s*Route 4.*25%/s);
++   for(const [line,regionName] of [[single,'Johto'],[multi,'Kanto']]){
++    assert.equal(await line.locator('abbr').getAttribute('title'),regionName);
++    assert.ok(await line.evaluate(el=>{
++     const box=el.getBoundingClientRect(),prefix=el.querySelector('abbr').getBoundingClientRect(),rate=el.querySelector('.dex-result-rate').getBoundingClientRect();
++     return prefix.width>0&&prefix.left>=box.left&&prefix.right<=rate.left&&rate.right<=box.right+1&&Math.abs(prefix.top-rate.top)<2;
++    }));
++   }
+    await egg.selectOption('Monster');
+@@ -271,4 +282,4 @@ async function checkGenderAlignment(icons){
+    const route4=areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Kanto · Route 4'});
+-   assert.equal(await route4.locator('[data-dex-encounter-row]').count(),2);
+-   assert.match(await route4.innerText(),/Best listed: 15% · night · Winter · Surf.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
++   assert.equal(await route4.locator('[data-dex-encounter-row]').count(),3);
++   assert.match(await route4.innerText(),/Best listed: 25% · night.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
+    assert.match(await areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Route 6'}).innerText(),/No verified percentage listed/);
+@@ -296,4 +307,2 @@ async function checkGenderAlignment(icons){
+    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
+-   assert.match(await result.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
+-   assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
+    assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 64f6331..36b439c 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -498,2 +498,4 @@ function resultLocation(kind,spot,egg=null){
+  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
++ const regionName=regions.find(r=>r.toLowerCase()===spot?.region?.toLowerCase());
++ const initial=regionName&&!egg?'<abbr class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName[0])+'</abbr> ':'';
+  const dated=spot?.record?.conditions?.some(c=>c.key==='condition_snapshot');
+@@ -503,3 +505,3 @@ function resultLocation(kind,spot,egg=null){
+   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
+- return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
++ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value">'+initial+'<span class="dex-result-place">'+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
+ }
