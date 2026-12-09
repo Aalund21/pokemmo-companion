@@ -179,3 +179,70 @@ test('unlinked mandatory temporary story capture requires its own confirmation a
  const done=C.reviewStory(run,r,{key:q.rows[0].key,at:now,evidence:'Completed mandatory temporary story catch',confirmed:true},now);
  assert.equal(C.areaObjectives(done,r,{},tools,[]).unresolved.length,0);assert.equal(done.catches.length,0);
 });
+
+
+test('stale planned fossil alternative cannot silently unlock progression',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'dome',name:'Dome Fossil',choiceGroup:'fossil'},{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=id=>JSON.stringify([r.id,'items',id]),t={...tools,checkpoint:(rs,key)=>{const entry=rs[0].items.find(x=>k(x.id)===key);return entry?{route:rs[0],entry,kind:'items'}:null},completion:()=>({done:false,excluded:false,conflict:false})};
+ let run=C.chooseObjective(make('rush'),r,{},t,{key:k('dome'),confirmed:true});
+ assert.equal(C.areaObjectives(run,r,{},t,[]).selected[0].key,k('dome'));
+ const changed={...r,items:[r.items[1]]};
+ const q=C.areaObjectives(run,changed,{},t,[]);
+ assert.equal(q.selected.length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k('helix')&&x.state==='choice-review'));
+ run=C.chooseObjective(run,changed,{},t,{key:k('helix'),confirmed:true});
+ assert.equal(C.areaObjectives(run,changed,{},t,[]).selected[0].key,k('helix'));
+});
+
+
+test('partially mapped one-of objectives do not require a duplicate story confirmation',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=JSON.stringify([r.id,'items','helix']),run=make('rush'),t={...tools,checkpoint:(rs,key)=>key===k?{route:rs[0],kind:'items',entry:rs[0].items[0]}:null,completion:()=>({done:false,excluded:false,conflict:false})};
+ const q=C.areaObjectives(run,r,{},t,[]);
+ assert.equal(q.rows.filter(x=>x.kind==='story').length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k&&x.state==='choice-review'));
+ const selected=C.chooseObjective(run,r,{},t,{key:k,confirmed:true});
+ assert.equal(C.areaObjectives(selected,r,{},t,[]).selected[0].key,k);
+ assert.ok(C.areaObjectives(run,{...r,items:[]},{},t,[]).unresolved.some(x=>x.kind==='story'));
+ const dreamyard={id:'unova:dreamyard',region:'Unova',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt'}]};
+ assert.ok(C.areaObjectives(run,dreamyard,{},t,[]).unresolved.some(x=>x.kind==='story'));
+});
+
+
+test('unmapped story confirmation is scoped to the exact missing checkpoints',()=>{
+ const a={id:'unova:dreamyard',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt 1'}]},b={...a,trainers:[{id:'npc:unova:dreamyard:grunt-2',name:'Grunt 2'}]},run=make('rush'),story=(run,r)=>C.areaObjectives(run,r,{},tools,[]).rows.find(x=>x.kind==='story');
+ const done=C.reviewStory(run,a,{key:story(run,a).key,at:now,evidence:'Confirmed second grunt',confirmed:true},now);
+ assert.equal(story(done,a).state,'done');
+ assert.equal(story(done,b).state,'story-review');
+ assert.equal(story(done,{...a,trainers:[]}).state,'story-review');
+ const legacy={...done,storyReviews:done.storyReviews.map(({scope,...x})=>x)};
+ assert.equal(story(legacy,a).state,'story-review');
+ const castle={id:'unova:n-s-castle',items:[],trainers:[]},old=C.reviewStory(run,castle,{key:story(run,castle).key,at:now,evidence:'Confirmed story capture',confirmed:true},now);
+ assert.equal(story({...old,storyReviews:old.storyReviews.map(({scope,...x})=>x)},castle).state,'done');
+});
+
+
+test('story visit stages activate cumulatively and never require future milestones on first visit',()=>{
+ const route={id:'johto:glitter-lighthouse',items:[],trainers:[]},empty={rows:[]},run=C.newRun({id:'stage-test',name:'Stage test',mode:'completion',at:1},100);
+ const first=C.areaObjectives(run,route,{},tools,[]);
+ assert.equal(first.unresolved.length,1);assert.equal(first.rows.filter(x=>x.state==='future-stage').length,1);assert.equal(C.progressSummary(run,first,empty).total,1);
+ const later=first.rows.find(x=>x.state==='future-stage');
+ assert.throws(()=>C.reviewStory(run,route,{key:later.key,confirmed:true,evidence:'test',at:2},100));
+ assert.throws(()=>C.setVisitStage(run,route,{stage:'medicine-return',confirmed:false}));
+ const advanced=C.setVisitStage(run,route,{stage:'medicine-return',confirmed:true});
+ const second=C.areaObjectives(advanced,route,{},tools,[]);
+ assert.equal(second.unresolved.length,2);assert.equal(C.progressSummary(advanced,second,empty).total,2);
+ assert.throws(()=>C.setVisitStage(advanced,route,{stage:'initial',confirmed:true}));
+ assert.equal(C.currentVisit(JSON.parse(JSON.stringify(advanced)),route).id,'medicine-return');
+ assert.equal(C.currentVisit(advanced,{id:'johto:ecruteak-city'}).id,'initial');
+});
+test('bound later items and trainers are excluded even in completion mode until their visit',()=>{
+ const route={id:'johto:ecruteak-city',items:[{id:'bell',name:'Clear Bell'},{id:'surf',name:'Surf'}],trainers:[{id:'npc:johto:ecruteak-city:kimono-girl-zuki',name:'Zuki'}]};
+ const run=C.newRun({id:'stage-bound',name:'Stage bound',mode:'completion',at:1},100);
+ const first=C.areaObjectives(run,route,{},tools,[]);
+ assert.equal(first.rows.find(x=>x.name==='Clear Bell').state,'future-stage');
+ assert.equal(first.rows.find(x=>x.name==='Zuki').state,'future-stage');
+ assert.ok(!first.unresolved.some(x=>x.state==='future-stage'));
+ const advanced=C.setVisitStage(run,route,{stage:'kimono-finale',confirmed:true});
+ const second=C.areaObjectives(advanced,route,{},tools,[]);
+ assert.ok(second.rows.find(x=>x.name==='Clear Bell').state!=='future-stage');
+ assert.ok(second.rows.find(x=>x.name==='Zuki').state!=='future-stage');
+});
