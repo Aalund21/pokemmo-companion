@@ -78,3 +78,18 @@ test('actual area browse directory reconciles all current public encounter keys 
   a.equal(routes.some(r=>r.id===id),false);a.equal(all.find(r=>r.id===id).referenceOnly,true);a.equal(audit.byRoute.has(id),true);
  }
 });
+
+test('Lost Tower historical leads preserve unknown numerical rates, levels and horde sizes',()=>{
+ const dex=require('../v5-starter-dex.js');
+ for(const id of [41,42,92,198,200,355,353]){
+  const rows=dex.displayEncounterRows({id,name:'Species',locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Lost Tower');
+  a.equal(rows.length,1);
+  const row=rows[0],record=dex.encounterConditionRecord(row);
+  a.deepEqual(record.rarity,{morning:null,day:null,night:null});
+  a.deepEqual(record.hordes,[]);
+  a.equal(row.min_level??null,null);
+  a.equal(row.max_level??null,null);
+  a.match(dex.publicEncounterSources(row)[0],/forums\.pokemmo\.com/);
+  a.deepEqual(dex.displayEncounterRows({id,name:'Species',locations:[{type:'Imported'}]}),[{type:'Imported'}]);
+ }
+});
