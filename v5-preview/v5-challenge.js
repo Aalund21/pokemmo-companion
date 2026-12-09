@@ -56,11 +56,19 @@ function classify(run,route,kind,id,input){
  const key=JSON.stringify([route.id,kind,id]);return {...run,classifications:[...run.classifications.filter(x=>x.key!==key),{key,status:input.status,evidence:input.evidence.trim(),confirmed:true}]};
 }
 function areaObjectives(run,route,checks,tools,access=null){
- const p=run.rules,rows=[];
+ const p=run.rules,rows=[],validChoices=new Map();
+ for(const kind of ['trainers','items'])for(const x of route[kind]||[]){
+ if(!x.choiceGroup||x.repeat||x.identityUnknown||x.stageUnresolved)continue;
+ const key=JSON.stringify([route.id,kind,x.id]),group=JSON.stringify([route.id,x.choiceGroup]);
+ if((run.choices||[]).some(y=>y.group===group&&y.key===key)&&(p[kind]==='all'||objectiveClass(route,kind,x,run.classifications)==='required')){
+ const c=tools.completion(route,kind,x,checks);
+ if(!c.excluded&&!c.conflict)validChoices.set(group,key);
+ }
+ }
  for(const kind of ['trainers','items'])for(const x of route[kind]||[]){
  const key=JSON.stringify([route.id,kind,x.id]),classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
  const gate=access===null?{status:'Not evaluated',allowed:false}:tools.objectiveAccess({valid:true,key,kind,route,entry:x},access);
- let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup&&!(run.choices||[]).some(y=>y.group===JSON.stringify([route.id,x.choiceGroup])&&y.key===key)?((run.choices||[]).some(y=>y.group===JSON.stringify([route.id,x.choiceGroup]))?'choice-pending':'choice-review'):!gate.allowed?'access-review':'selected';
+ let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup&&validChoices.get(JSON.stringify([route.id,x.choiceGroup]))!==key?(validChoices.has(JSON.stringify([route.id,x.choiceGroup]))?'choice-pending':'choice-review'):!gate.allowed?'access-review':'selected';
  if(state==='access-review'&&classification==='optional'&&policy(run)!=='strict'&&deferredHere(run,route.id,key))state='deferred';
  rows.push({key,kind,name:x.name,classification,state,required:classification==='required',wanted,access:gate.status,choiceGroup:x.choiceGroup??null,source:sourceFor(route,kind,x.id).map(y=>y.note).join(' · ')});
  }
