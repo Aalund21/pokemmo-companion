@@ -161,26 +161,26 @@ const appliedEvents=()=>V().drafts.appliedLogTrackerEventsV5??=[];
 function trackerRefs(){
  return {species:v5Data('species')||[],items:v5Data('items')||[],activities:activities(),rematch:V5Rematch,completedRegions:V5Rematch.unlockFlags(V5Rematch.regionalUnlocks(regionData,p().checks||{},V().rematchRegions||{}))};
 }
+function trackerBatch(r,mode){
+ return A.batchTrackerEvents(r?.rows||[],{events:appliedEvents(),dex:p().dex,records:V().activity},trackerRefs(),{mode,activeRun:!!V().drafts.rematchRunsV5?.active});
+}
 function trackerReviewPanel(r){
- const refs=trackerRefs(),rows=(r?.rows||[]).map(A.logTrackerEvent).filter(Boolean);
- return card('Reviewed log actions — Pokédex and rematches','<p>Only explicitly confirmed personal actions are applied. Provisional log wording is not yet verified. A catch may set seen and original-trainer catch evidence for the exact species; a named victory may update an eligible individual rematch timer without moving a newer timestamp backward. Item acquisitions and harvests are evidence only, not automatic stock changes. No live reading, game input or shared account data.</p>'+
- rows.slice(0,100).map(x=>{
- const hits=A.trackerTargets(x,refs),regions=[...new Set(hits.map(h=>h.region).filter(Boolean))],options=hits.map(h=>[h.id,[h.name,h.region,h.location].filter(Boolean).join(' · ')]);
- return '<details><summary>'+esc('Line '+x.line+' · '+x.kind+' · '+x.name+(x.qty===null?'':' × '+x.qty))+'</summary><p>'+esc(x.printedTime||'Printed timestamp unavailable')+'</p>'+
- (hits.length?'<form data-log-tracker="'+x.line+'">'+grid(select('target','Exact reference',[['','Choose verified identity'],...options],hits.length===1?hits[0].id:'')+(x.kind==='victory'?select('region','Actual region',[['','Confirm region'],...regions],regions.length===1?regions[0]:''):'')+field('at','Actual local event time','','datetime-local','step="1" required')+field('reference','Optional non-private evidence reference','','text','maxlength="100"'))+'<label class="check"><input type="checkbox" name="confirmed" required>I confirmed my own completed action, exact identity and timestamp'+(x.kind==='catch'?', including original-trainer catch credit':x.kind==='victory'?', including actual rematch victory':'')+'.</label><button type="submit">Apply reviewed event</button></form>':'<p>No exact supported reference. '+(x.kind==='water'?'Watering needs an exact planted patch identity before a timer can be updated.':'Keep unresolved; do not guess.')+'</p>')+'</details>';
- }).join('')+(rows.length?'':'<p>No supported personal action candidates in this snapshot.</p>')+
+ const block=(mode,title)=>{
+ const q=trackerBatch(r,mode);
+ return '<h3>'+title+'</h3><p>'+q.added+' ready · '+q.duplicates+' already applied · '+q.pending.length+' unresolved</p>'+
+ (q.added?'<details><summary>Preview ready actions</summary>'+q.accepted.map(x=>'<p>'+esc(x.name+' · '+x.kind+' · '+timeText(x.at)+' · '+x.status)+'</p>').join('')+'</details><button type="button" data-log-tracker-batch="'+mode+'">Apply '+q.added+' '+(mode==='rematches'?'rematch victories':'personal actions')+'</button>':'')+
+ (q.pending.length?'<details><summary>Skipped actions — no manual entry required</summary>'+q.pending.map(x=>'<p>Line '+x.line+' · '+esc(x.reason)+'</p>').join('')+'</details>':'');
+ };
+ return card('Import gameplay actions','<p>Use one confirmation per batch for complete, uniquely matched actions from the selected local log. Wording is provisional. Printed dates use this device’s local time zone. Catches require personal original-trainer credit; item pickups and harvests are evidence only, not stock or bed changes. Confirm rematch victories separately; do not import initial story battles as rematches. No raw logs uploaded.</p>'+
+ block('actions','Catches and item evidence')+block('rematches','Rematch victories')+
  '<h3>Recently applied events</h3>'+appliedEvents().slice(-30).reverse().map(x=>'<p>'+esc(x.name+' · '+timeText(x.at)+' · '+x.status)+'</p>').join('')+btn('go','Pokédex','Adventure|Pokédex')+' '+btn('go','Rematch routes','Dashboard|Routes'));
 }
-document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logTracker)return;e.preventDefault();try{
- if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
- const x=preview.rows.map(A.logTrackerEvent).find(x=>x&&String(x.line)===b.dataset.logTracker),f=formData(b),refs=trackerRefs();
- if(x?.kind==='victory'&&!f.region)throw Error('Confirm actual region');
- if(x?.kind==='victory'&&V().drafts.rematchRunsV5?.active)throw Error('Record this victory and payout in your active earnings run to avoid double counting');
- const review=A.reviewTrackerEvent(x,f,refs),q=A.applyTrackerEvent(review,{events:appliedEvents(),dex:p().dex,records:V().activity},refs);
- if(q.duplicate){alert('Already applied');return}
- p().dex=q.dex;V().activity=q.records;V().drafts.appliedLogTrackerEventsV5=q.events;save();rerender();alert(q.status);
- }catch(err){alert(err.message)}});
-
+document.addEventListener('click',e=>{const b=e.target.closest('[data-log-tracker-batch]');if(!b||previewOwner!==owner()||!preview)return;
+ try{const mode=b.dataset.logTrackerBatch,q=trackerBatch(preview,mode);
+ if(!q.added||!confirm(mode==='rematches'?'Apply '+q.added+' victories? Confirm every ready victory is an actual eligible rematch, not a story battle, and printed times use this device’s local time zone.':'Apply '+q.added+' actions? Confirm these are your own completed actions, catches earned original-trainer credit, and printed times use this device’s local time zone.'))return;
+ p().dex=q.dex;V().activity=q.records;V().drafts.appliedLogTrackerEventsV5=q.events;save();rerender();
+ }catch(err){alert(err.message)}
+});
 
 const itemAssignments=()=>V().drafts.logItemAssignmentsV5??=[];
 function itemCheckpointPanel(){

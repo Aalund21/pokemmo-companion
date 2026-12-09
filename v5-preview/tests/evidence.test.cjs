@@ -300,3 +300,18 @@ test('batch GTL import derives complete records and skips missing fields without
  assert.equal(A.tradePrintedTime('12:00:00'),null);
  assert.equal(A.batchTrades(scan.rows,[],items,[{id:25,name:'Leppa Berry'}],now).added,0);
 });
+
+test('batch gameplay log review uses exact dated actions, preserves timers and separates rematches',()=>{
+ const now=Date.UTC(2026,11,9),prefix='[2026-12-07 12:00:00] ',rematch={kind:id=>id.startsWith('gym:')?'gym':id.startsWith('npc:')?'trainer':null,recordWin:(a,records,last)=>({...records,[a.id]:{last}})};
+ const refs={species:[{id:25,name:'Pikachu'}],items:[{id:1,name:'Leppa Berry'}],activities:[{id:'npc:1',name:'Youngster Joey',region:'Johto'},{id:'gym:1',name:'Brock',region:'Kanto'}],rematch,completedRegions:{}};
+ const scan=A.structuredScan([prefix+'[Battle] You caught Pikachu!',prefix+'[Battle] You caught Pikachu!',prefix+'[System] You obtained 5 x Leppa Berry!',prefix+'[System] You obtained 6 x Leppa Berry!',prefix+'[System] You defeated Youngster Joey!',prefix+'[System] You defeated Brock!','[12:00:00] [Battle] You caught Pikachu!',prefix+'[System] You watered Berry Plot!'].join('\n')+'\n');
+ const existing={events:[],dex:{25:{shiny:true}},records:{'npc:1':{last:now-1}}};
+ const q=A.batchTrackerEvents(scan.rows,existing,refs,{now});
+ assert.equal(q.added,1);assert.equal(q.duplicates,1);assert.equal(q.pending.length,4);
+ assert.deepEqual(q.dex[25],{shiny:true,seen:true,ot:true});assert.equal(q.records,existing.records);
+ assert.equal(A.batchTrackerEvents(scan.rows,q,refs,{now}).added,0);
+ const wins=A.batchTrackerEvents(scan.rows,q,refs,{mode:'rematches',now});
+ assert.equal(wins.added,1);assert.equal(wins.pending.length,1);assert.equal(wins.records['npc:1'].last,now-1);
+ assert.equal(A.batchTrackerEvents(scan.rows,q,refs,{mode:'rematches',activeRun:true,now}).added,0);
+ assert.equal(A.batchTrackerEvents(scan.rows,q,{...refs,activities:[...refs.activities,{id:'npc:2',name:'Youngster Joey',region:'Kanto'}]},{mode:'rematches',now}).added,0);
+});
