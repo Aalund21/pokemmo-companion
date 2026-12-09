@@ -316,3 +316,12 @@ test('gym sequence uses recorded badge identities, not checklist order or rematc
  const pending=C.storySequence(run,routes,{},tools,'Kanto',[],C.regionalProgress('Kanto',def,{}));
  assert.equal(pending.gyms.find(x=>x.check==='gym6').sequenceState,'earlier-milestone-pending');
 });
+
+
+test('finale destination links stay regional and never infer league completion from eight badges',()=>{
+ const routes=[{id:'kanto:victory-road',region:'Kanto',name:'Victory Road'},{id:'johto:indigo-plateau',region:'Johto',name:'Indigo Plateau'},{id:'unova:n-s-castle',region:'Unova'}],areas={Kanto:'kanto:indigo-plateau',Johto:'johto:indigo-plateau',Unova:'unova:pokemon-league'};
+ const q=C.finaleDestinations('Kanto',routes,{region:'Kanto',badgeCount:8},areas);
+ assert.equal(q.badges,8);assert.equal(q.leagueReported,false);assert.equal(q.rows.length,2);assert.equal(q.rows[1].state,'reference-review');
+ assert.equal(C.finaleDestinations('Unova',routes,{region:'Kanto',badgeCount:8},areas).badges,null);
+ assert.equal(C.finaleDestinations('Unova',routes,null,areas).rows.length,3);
+});
