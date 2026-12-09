@@ -77,7 +77,8 @@
   "trainers": [],
   "navigationNotes": [
     "Early northbound travel passes through Viridian Forest. The eastern bypass requires Cut; access from Diglett's Cave differs.",
-    "An NPC on the eastern path exchanges Abra for Mr. Mime; Cut access listed."
+    "An NPC on the eastern path exchanges Abra for Mr. Mime; Cut access listed.",
+    "The cave exit reaches the eastern path without a Cut crossing. Crossing to the western path requires Cut. A generic Route 2 starting point does not identify the player's side; retain the conservative Cut requirement for travel toward the cave."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
@@ -105,6 +106,66 @@
       ],
       "note": "Forest route or Cut bypass; exact portal chain not reviewed.",
       "requirementMode": "alternative"
+    },
+    {
+      "from": "Diglett's Cave",
+      "to": "Pewter City",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
+    },
+    {
+      "from": "Pewter City",
+      "to": "Diglett's Cave",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
+    },
+    {
+      "from": "Diglett's Cave",
+      "to": "Viridian City",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
+    },
+    {
+      "from": "Viridian City",
+      "to": "Diglett's Cave",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
+    },
+    {
+      "from": "Diglett's Cave",
+      "to": "Viridian Forest",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
+    },
+    {
+      "from": "Viridian Forest",
+      "to": "Diglett's Cave",
+      "via": "Eastern and western Route 2 paths",
+      "requires": [
+        "Cut"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed trees separate the cave-side path from the forest-side path; exact portals and landing tiles not reviewed."
     }
   ],
   "npcs": [
