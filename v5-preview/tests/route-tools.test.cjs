@@ -481,3 +481,22 @@ test('Power Plant entrance retains Surf while exit-only backdoor remains a separ
  assert.equal(A.referencePath(pair,plant,r10,{available:['Surf']}).steps[0].requires.join(','),'Surf');
  for(const id of [plant,r10])assert.equal(JSON.stringify(routes.find(r=>r.id===id)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))));
 });
+
+test('Kanto Snorlax references distinguish two separate blockades and optional Fly access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const east=routes.find(r=>r.id==='kanto:route-12'),west=routes.find(r=>r.id==='kanto:route-16'),e='Route 12 Snorlax cleared',w='Route 16 Snorlax cleared';
+ // Isolate named junctions; known approach access in this fixture isolates the actual through rules from unknown outdoor edges.
+ const isolate=record=>[record,...record.connections.map(c=>({id:c.name,name:c.name,region:record.region,connections:[{name:record.name,requires:[]}]}))].map(r=>({...r,connections:r.connections.map(c=>({...c,requires:c.requires??[]}))}));
+ const a=isolate(east),b=isolate(west);
+ for(const [from,to] of [['Lavender Town','Route 13'],['Route 13','Lavender Town'],['Route 11','Lavender Town'],['Lavender Town','Route 11']]){
+  assert.equal(A.referencePath(a,from,to,{available:[w,'Bike','Cut']}).status,'No sourced chain');
+  assert.ok(A.referencePath(a,from,to,{available:[e]}).required.includes(e));
+ }
+ assert.equal(A.referencePath(b,'Celadon City','Route 17',{available:[e,'Bike','Cut']}).status,'No sourced chain');
+ assert.equal(A.referencePath(b,'Celadon City','Route 17',{available:[w]}).status,'No sourced chain');
+ assert.ok(A.referencePath(b,'Celadon City','Route 17',{available:[w,'Bike']}).required.includes(w));
+ assert.equal(A.referencePath(b,'Celadon City',west.id,{available:[]}).steps.length,1);
+ assert.equal(west.items.find(i=>i.id==='fly').requires.join(','),'Cut');
+ assert.ok(A.travelRequirements(routes).includes(e));assert.ok(A.travelRequirements(routes).includes(w));
+ for(const r of [east,west])assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+});
