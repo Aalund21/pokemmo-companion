@@ -375,3 +375,33 @@ test('later story targets stay out of current visit routing but retain review re
  assert.equal(rows({...v,id:'other'}).rows[0].state,'visit-review');
  assert.equal(rows(C.classify(run,r,'items','fennel-cut',{status:'required',confirmed:true,evidence:'Verified earlier action'})).rows[0].state,'selected');
 });
+
+test('guide revisit queue uses exact run evidence and does not equate earlier guide evidence with access',()=>{
+ const a={id:'hoenn:rustboro-city',region:'Hoenn',name:'Rustboro City',items:[{id:'stone-letter',name:'Letter'},{id:'other',name:'Potion'}],trainers:[]},b={id:'hoenn:rusturf-tunnel',region:'Hoenn',name:'Rusturf Tunnel',items:[{id:'goods',name:'Devon Goods'}],trainers:[]};
+ const run=C.newRun({id:'return-run',name:'Return test',at:1},100),evt=(area,id,at=10)=>({runId:run.id,areaId:area.id,objective:JSON.stringify([area.id,'items',id]),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Observed collection',at});
+ const h=[evt(a,'other'),evt(b,'goods',20)],rows=(r,history)=>C.storyGuideReturns(r,[a,b],history,b.id,100);
+ assert.equal(rows(run,[h[1]]).length,0);
+ assert.equal(rows(run,[h[0]]).find(x=>x.stage==='devon-return').state,'waiting-evidence');
+ const q=rows(run,h).find(x=>x.stage==='devon-return');
+ assert.equal(q.state,'review-return');assert.equal(q.referenceIds.length,2);assert.equal(q.previous[0].observed,true);
+ assert.equal(rows(run,[h[0],{...h[1],runId:'other'}])[0].state,'waiting-evidence');
+ assert.equal(rows(run,[...h,h[1]])[0].state,'waiting-evidence');
+ const visited=C.recordStoryGuideVisit(run,a,{stage:'devon-return',at:30,confirmed:true,evidence:'Returned after rescue'},100);
+ assert.equal(rows(visited,h).length,0);
+ assert.equal(rows({...run,storyGuideVisits:[null]},h)[0].state,'visit-review');
+ assert.equal(C.storyGuideStatus({...run,storyGuideVisits:{}},a,h,100).find(x=>x.id==='devon-letter').state,'visit-review');
+});
+
+test('revisit queue requires a unique known objective as evidence of an earlier area visit',()=>{
+ const a={id:'hoenn:rustboro-city',region:'Hoenn',name:'Rustboro City',items:[{id:'stone-letter',name:'Letter'},{id:'other',name:'Potion'}],trainers:[]},b={id:'hoenn:rusturf-tunnel',region:'Hoenn',name:'Rusturf Tunnel',items:[{id:'goods',name:'Devon Goods'}],trainers:[]};
+ const run=C.newRun({id:'return-run',name:'Return test',at:1},100),evt=(area,id,at=10)=>({runId:run.id,areaId:area.id,objective:JSON.stringify([area.id,'items',id]),kind:'item-collected',source:'manual-reviewed-observation',evidence:'Observed collection',at});
+ const x=evt(a,'other'),y=evt(b,'goods',20),rows=(history,area=a)=>C.storyGuideReturns(run,[area,b],history,b.id,100);
+ assert.equal(rows([evt(a,'not-present'),y]).length,0);
+ assert.equal(rows([x,x,y]).length,0);
+ assert.equal(rows([x,y],{...a,items:[...a.items,{id:'other'}]}).length,0);
+ for(const flag of ['repeat','identityUnknown','stageUnresolved'])assert.equal(rows([x,y],{...a,items:[{id:'other',[flag]:true}]}).length,0);
+ assert.equal(rows([x,y]).find(z=>z.stage==='devon-return').state,'review-return');
+ assert.equal(rows([x,y,y])[0].state,'waiting-evidence');
+ assert.equal(rows([x])[0].state,'waiting-evidence');
+ assert.doesNotThrow(()=>C.storyGuideStatus(run,a,[null],100));
+});
