@@ -233,8 +233,21 @@ async function farmingWorkflow(page){
  const messages=[];const accept=async d=>{messages.push(d.message());await d.accept()};
  page.on('dialog',accept);
  try{
- await page.locator('[data-berry-plan]').first().evaluate(b=>b.click());
- await page.waitForFunction(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length>=3);
+ // Reject stale selections without creating tasks or requiring form re-entry.
+ await page.locator('[data-berry-plan]').first().evaluate(b=>{b.dataset.visitSignature='stale-test-signature';b.click()});
+ assert.ok(messages.some(m=>m.includes('refreshed options are shown.')),'Stale selection should report refresh: '+messages.join(' | '));
+ assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),0);
+ assert.equal(await page.locator('[data-visit-signature="stale-test-signature"]').count(),0);
+ // Avoid slots about to expire at a real 15-minute clock boundary.
+ for(let attempt=0;attempt<2;attempt++){
+  messages.length=0;
+  await page.locator('[data-berry-plan]').evaluateAll(bs=>{const b=bs.find(x=>Number(x.dataset.plant)>Date.now()+120000);if(!b)throw Error('No future farming option');b.click()});
+  const count=await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length);
+  if(count>=3)break;
+  assert.equal(count,0,'A rejected plan must not partially create visits');
+  assert.ok(messages.some(m=>m.includes('refreshed options are shown.')),'Unexpected farm plan rejection: '+messages.join(' | '));
+ }
+ assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),3,'Failed to add exactly three visits: '+messages.join(' | '));
  const tasks=await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')));
  assert.ok(tasks.some(t=>t.name.startsWith('Harvest')));
  assert.ok(tasks.every(t=>t.at>Date.now()));
