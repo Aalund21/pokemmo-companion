@@ -30,12 +30,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-log-area-o
 
 const trades=()=>V().drafts.reviewedGtlTransactionsV5??=[];
 function gtlReviewPanel(r){
- const items=v5Data('items')||[],species=v5Data('species')||[],rows=(r?.rows||[]).map(A.logTrade).filter(Boolean);
- return card('Review completed GTL transactions','<p>Only actual purchases and sales by this character. Recognized wording is provisional until verified with real logs. Quantity, total-versus-unit price, timestamp and fees must be checked. No GTL queries, scraper accounts, pooled prices or automatic game actions.</p>'+
+ const items=v5Data('items')||[],species=v5Data('species')||[],q=A.batchTrades(r?.rows||[],trades(),items,species);
+ return card('Import completed GTL transactions','<p>One confirmation imports complete transactions from this selected local log. Recognized wording is provisional; review the batch before saving. Printed dates are interpreted in this device’s local time zone. Unknown fees stay unknown. No live GTL access or upload.</p>'+
  (!items.length&&!species.length?btn('go','Import item and species references','Settings|Game exports'):'')+
- (rows.length?rows.slice(0,100).map(x=>{const t=A.tradeIdentity(x.label,items,species);return '<details><summary>'+esc((x.side==='buy'?'Bought ':'Sold ')+x.label+' · '+money(x.amount)+' · line '+x.line)+'</summary><p>'+esc(x.printedTime||'Printed time unavailable')+' · '+esc(t?t.kind+' · '+t.name:'Exact reference not resolved')+'</p><form data-log-gtl="'+x.line+'">'+grid(field('quantity','Actual quantity',x.quantity??'','number','min="1" max="1000000" required')+select('basis','Message amount means',[['','Confirm meaning'],['total','Entire transaction'],['each','Price per unit']],x.basis??'')+field('at','Actual local date and time','','datetime-local','required')+field('fee','Actual fee, if known','','number','min="0" step="1"')+field('reference','Distinct transaction reference (if available)','','text','maxlength="100"'))+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed my completed transaction and checked the exact amounts; not a listing.</label><button type="submit" '+(!t?'disabled':'')+'>Save observed transaction</button></form></details>'}).join(''):'<p>No recognized GTL transaction candidates in this snapshot.</p>')+
+ '<p role="status" data-gtl-batch-summary>'+q.added+' ready · '+q.duplicates+' already saved · '+q.pending.length+' incomplete or conflicting</p>'+
+ (q.added?'<details><summary>Preview complete transactions</summary>'+q.rows.slice(trades().length).map(x=>'<p>'+esc(x.side+' · '+x.quantity+' × '+x.name+' · '+money(x.total)+' · '+timeText(x.at))+'</p>').join('')+'</details><button type="button" id="v5-gtl-batch">Import '+q.added+' complete transactions</button>':'')+
+ (q.pending.length?'<details><summary>Skipped records — no manual entry required</summary>'+q.pending.map(x=>'<p>Line '+x.line+' · '+esc(x.reason)+'</p>').join('')+'</details>':'')+
  '<p>'+trades().length+' private reviewed transactions saved for this character.</p>'+btn('go','Open market observations','World|Market'));
 }
+document.addEventListener('click',e=>{
+ if(e.target.id!=='v5-gtl-batch'||previewOwner!==owner()||!preview)return;
+ try{const q=A.batchTrades(preview.rows,trades(),v5Data('items')||[],v5Data('species')||[]);
+ if(!q.added||!confirm('Import '+q.added+' complete transactions for this character? Confirm they are actual completed trades and the printed dates use this device’s local time zone. Unknown fees remain unknown.'))return;
+ V().drafts.reviewedGtlTransactionsV5=q.rows;save();rerender();
+ }catch(err){alert(err.message)}
+});
 
 const policy=()=>V().ui.gtlPlanningV5??={enabled:false,days:30,mode:'weighted'};
 function observedQuotes(side){const f=policy();return f.enabled?A.planningQuotes(trades(),v5Data('items')||[],{side,days:Number(f.days),mode:f.mode}):{}}
@@ -54,13 +63,7 @@ function gtlMarketPanel(){
  (matching.length?matching.slice(0,100).map(x=>'<div class="vrow"><div><b>'+esc(x.name+' · '+x.side)+'</b><small>'+x.count+' transactions · '+x.qty+' units · '+esc('Range '+unit(x.low)+'–'+unit(x.high))+'</small><small>'+esc('Latest '+unit(x.latest.unit)+' · '+timeText(x.latest.at))+'</small></div><b>'+esc(unit(x.weighted))+' / unit</b></div>').join(''):'<p>No matching item price observations.</p>')+
  '<h3>Recent completed transactions</h3>'+rows.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(x=>'<div class="vrow"><div><b>'+esc(x.side+' · '+x.quantity+' × '+x.name)+'</b><small>'+esc(timeText(x.at)+' · '+(x.fee===null?'Fee unknown':'Fee '+money(x.fee))+(x.kind==='pokemon'?' · attributes unverified':''))+'</small></div><b>'+esc(money(x.total))+'</b></div>').join('')+'<p>These observations do not automatically modify inventory, manual market quotes, or the income ledger. Fees, listing costs and cost basis may be incomplete.</p>');
 }
-document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logGtl&&!b.dataset.gtlObservedFilter)return;e.preventDefault();try{const f=formData(b);
- if(b.dataset.gtlObservedFilter){V().ui.gtlObservedFilterV5=String(f.query||'').slice(0,100);save();rerender();return}
- if(previewOwner!==owner()||!preview)throw Error('Select a log for this character first');
- const candidate=preview.rows.map(A.logTrade).find(x=>x&&String(x.line)===b.dataset.logGtl);
- const row=A.reviewTrade(candidate,f,v5Data('items')||[],v5Data('species')||[]),q=A.appendTrade(trades(),row);
- V().drafts.reviewedGtlTransactionsV5=q.rows;save();rerender();if(q.duplicate)alert('Already recorded');
- }catch(err){alert(err.message)}});
+document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.gtlObservedFilter)return;e.preventDefault();V().ui.gtlObservedFilterV5=String(formData(b).query||'').slice(0,100);save();rerender()});
 
 function namedObservation(name,side){
  const ref=(v5Data('items')||[]).filter(i=>String(i.name).normalize('NFC').trim().toLowerCase()===name.normalize('NFC').trim().toLowerCase());
