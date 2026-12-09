@@ -1,0 +1,250 @@
+diff --git a/.github/workflows/v5-development-tests.yml b/.github/workflows/v5-development-tests.yml
+index 6b5d0f2..ff140d4 100644
+--- a/.github/workflows/v5-development-tests.yml
++++ b/.github/workflows/v5-development-tests.yml
+@@ -339,5 +339,5 @@ jobs:
+         run: |
+           failed=0
+-          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dashboard-sighting-entry-browser.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs ev-quick-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
++          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dashboard-sighting-entry-browser.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs ev-quick-browser.cjs farm-patch-tracker-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+             echo "::group::$file"
+             if node "tests/$file"; then
+diff --git a/v5-preview/tests/browser-smoke.cjs b/v5-preview/tests/browser-smoke.cjs
+index c183c0b..48793ae 100644
+--- a/v5-preview/tests/browser-smoke.cjs
++++ b/v5-preview/tests/browser-smoke.cjs
+@@ -312,5 +312,4 @@ async function farmingWorkflow(page){
+  await submit(patch,p);
+  assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
+- await views.getByRole('button',{name:'Crops',exact:true}).click();
+  const key=JSON.stringify(['Unova','Synthetic farm','Bed A']),batch='form[data-plot-review="bulkCare"]';
+  const times=await page.evaluate(()=>({plant:dt(Date.now()-7200000),water:dt(Date.now()-3600000)}));
+diff --git a/v5-preview/tests/farm-patch-tracker-browser.cjs b/v5-preview/tests/farm-patch-tracker-browser.cjs
+new file mode 100644
+index 0000000..defc52c
+--- /dev/null
++++ b/v5-preview/tests/farm-patch-tracker-browser.cjs
+@@ -0,0 +1,54 @@
++/* Synthetic patches only. Run with Playwright installed. */
++const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const server=createServer();
++async function run(browser,width,url){
++ const page=await browser.newPage({viewport:{width,height:840}}),errors=[];
++ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push(d.message());return d.dismiss()});
++ await page.goto(url);await page.evaluate(()=>go('Workshop','Farming'));
++ const tracker=page.locator('[data-patch-tracker]');await tracker.waitFor();
++ assert.match(await tracker.innerText(),/Register the area/);
++ await page.evaluate(()=>{
++  const v=V();let plots=V5PlotReview.mistraltonPreset([],true,uid).plots;
++  plots=V5PlotReview.patchPlots(plots,{region:'Unova',location:'Synthetic second area',patch:'Northwest',rows:1,columns:2,confirmed:true},uid).plots;
++  plots=V5PlotReview.patchPlots(plots,{region:'Hoenn',location:'Synthetic Hoenn farm',patch:'Northwest',rows:1,columns:2,confirmed:true},uid).plots;
++  v.drafts.plotReviewV5={plots,observations:[],links:[]};save();rerender();
++ });
++ const cards=tracker.locator('[data-farm-patch-key]');assert.equal(await cards.count(),6);
++ const bed=cards.first();
++ assert.match(await bed.innerText(),/12 plots/);
++ await bed.locator('select[name="berry"]').selectOption('Leppa');
++ await bed.getByRole('button',{name:'Log planting now'}).click();
++ assert.match(await bed.innerText(),/Leppa · 12 planted/);
++ assert.equal(await bed.locator('select[name="berry"]').count(),0);
++ assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),1);
++ for(const [code,label] of [['1',/Water growing/],['5',/Leave it alone/],['flooded',/Do not water/],['mixed',/separately/]]){
++  const button=bed.locator('[data-farm-drops="'+code+'"]');await button.click();
++  assert.match(await bed.getByRole('status').innerText(),label);
++  assert.equal(await button.getAttribute('aria-pressed'),'true');
++ }
++ assert.equal(await bed.locator('[data-patch-last]').count(),1);
++ assert.equal(await page.evaluate(()=>V().farmCareV5[0].observation),null);
++ await tracker.locator('[data-farm-patch-filter="location"]').selectOption('Synthetic second area');
++ assert.equal(await cards.count(),1);assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
++ await tracker.locator('[data-farm-patch-filter="region"]').selectOption('Hoenn');
++ assert.match(await tracker.innerText(),/Synthetic Hoenn farm/);
++ assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
++ await tracker.locator('[data-farm-patch-filter="region"]').selectOption('Unova');
++ await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
++ assert.match(await bed.innerText(),/Last reading: Mixed/);assert.equal(await bed.getByRole('button',{name:'Mixed'}).getAttribute('aria-pressed'),'true');
++ assert.equal(await tracker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
++ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);
++ await bed.locator('summary').filter({hasText:'Log harvest'}).click();
++ await bed.locator('input[name="actual"]').fill('65');
++ await bed.getByRole('button',{name:'Save harvest total'}).click();
++ assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),65);
++ assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),0);
++ await bed.locator('select[name="berry"]').selectOption('Oran');
++ await bed.getByRole('button',{name:'Log planting now'}).click();
++ assert.match(await bed.innerText(),/Oran · 12 planted/);
++ assert.match(await bed.getByRole('status').innerText(),/Check the drops/);
++ assert.deepEqual(errors,[]);await page.close();console.log('Patch tracker passed at '+width+'px');
++}
++(async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let b;try{
++ b=await (process.env.PATCH_WEBKIT?webkit:chromium).launch();for(const width of process.env.PATCH_WEBKIT?[320,390]:[320,390,1280])await run(b,width,'http://127.0.0.1:'+server.address().port);
++ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+diff --git a/v5-preview/tests/farm-patch-tracker.test.cjs b/v5-preview/tests/farm-patch-tracker.test.cjs
+new file mode 100644
+index 0000000..55b04d4
+--- /dev/null
++++ b/v5-preview/tests/farm-patch-tracker.test.cjs
+@@ -0,0 +1,30 @@
++const assert=require('node:assert/strict'), test=require('node:test'),A=require('../v5-farm-care.js');
++const start=1000000, batch={id:'a',patchKey:'["Unova","Mistralton City","Northwest"]',start,done:0,name:'Leppa',observation:null};
++test('one active berry per exact regional patch identity, independent of previous crops',()=>{
++ const other={...batch,id:'b',patchKey:'["Hoenn","Mistralton City","Northwest"]'};
++ assert.equal(A.patchBatch([{...batch,done:start+1},other],batch.patchKey),null);
++ assert.equal(A.patchBatch([other,batch],batch.patchKey),batch);
++});
++test('droplet observations distinguish dry, low, full, flooded, mixed and stale',()=>{
++ assert.match(A.inspectDrops(batch,start),/Check the drops/);
++ for(const [level,label] of [['0',/Water growing/],['1',/Water growing/],['2',/Leave it/],['3',/Leave it/],['4',/Leave it/],['5',/Full/],['flooded',/Do not water/],['mixed',/separately/]]){
++  const next=A.recordDrops(batch,level,start);
++  assert.match(A.inspectDrops(next,start),label);
++  assert.match(A.inspectDrops(next,start+900000),/Recheck the drops before/);
++  assert.equal(next.observation,null);assert.equal(next.observations,undefined);
++ }
++ assert.equal(batch.dropReading,undefined);
++});
++test('rejects closed, unknown, or backdated readings',()=>{
++ assert.throws(()=>A.recordDrops({...batch,done:start},'1',start));
++ assert.throws(()=>A.recordDrops(batch,'6',start));
++ assert.throws(()=>A.recordDrops(batch,'0',start-1));
++ const b=A.recordDrops(batch,'5',start+3);
++ assert.throws(()=>A.recordDrops(b,'1',start+2));
++});
++test('harvest stores only the patch total, never assumes per-plot outcomes',()=>{
++ const h=A.harvestPatch(batch,'65',start+1);
++ assert.equal(h.actual,65);assert.equal(h.outcome,'harvested');assert.equal(h.harvestEvidence,undefined);
++ assert.equal(A.patchBatch([h],batch.patchKey),null);
++ assert.throws(()=>A.harvestPatch(batch,'',start+1));
++});
+diff --git a/v5-preview/v5-farm-care-ui.js b/v5-preview/v5-farm-care-ui.js
+index ec60b3b..c1b4916 100644
+--- a/v5-preview/v5-farm-care-ui.js
++++ b/v5-preview/v5-farm-care-ui.js
+@@ -4,7 +4,72 @@ const A=V5FarmCare,S=V5BerrySchedule,batches=()=>V().farmCareV5??=[],seedSamples
+ function carePanel(){
+  let body='<p>Log real planting separately from forecast plans. Enter the last actual soil inspection or watering and how long you judge it can wait before the next check. This is a reminder estimate, not a moisture sensor. Do not duplicate a batch already tracked in the legacy crop list.</p>'+formC('plant',grid(field('name','Berry / batch','','text','required maxlength="80"')+field('location','Plot location','','text','maxlength="120"')+n('plots','Plots',10,1,100000)+field('start','Actual planting time',dt(Date.now()),'datetime-local','required')+n('growth','Growth hours',20,1,168,.25)+n('wilt','Estimated post-maturity harvest limit (h)',8,.25,24,.25)),'Log actual planting');
+- for(const b of batches().filter(x=>!x.done)){let r;try{r=A.inspect(b,settings())}catch(e){body+='<p>'+esc(e.message)+'</p>';continue}let at=r.next!==null?timeText(r.next):'No safe scheduled visit';body+='<div class="card"><div class="spread"><b>'+esc(b.name)+' · '+b.plots+' plots</b>'+pill(r.state,/risk|overdue|Past|urgently/.test(r.state)?'waiting':'neutral')+'</div><p>'+esc(b.location||'Location not recorded')+' · planted '+esc(timeText(b.start))+'</p><p>'+esc(r.reason)+'</p><p>Maturity '+esc(timeText(r.mature))+' · modeled harvest limit '+esc(timeText(r.limit))+'</p><p>Next deadline '+esc(r.deadline?timeText(r.deadline):'Unknown')+' · '+esc(at)+'</p>'+(b.observation?'<p>Last check '+esc(timeText(b.observation.at))+' · '+esc(b.observation.note||'No notes')+'</p>':'')+formC('observe','<input type="hidden" name="id" value="'+esc(b.id)+'">'+grid(field('at','Actual check / watering time',dt(Date.now()),'datetime-local','required')+n('checkHours','Hours until next inspection',6,.25,48,.25)+select('action','Actual action',[['checked','Inspected only'],['watered','Watered']],'checked')+select('moisture','Moisture before action',[['unknown','Not checked / unknown'],['dry','Dry'],['moist','Moist'],['wet','Wet'],['mixed','Mixed across plots']],'unknown')+n('inspected','Plots inspected / watered',b.plots,1,b.plots)+field('note','Moisture / watering observation','','text','maxlength="200"')),'Log inspection')+details('Record harvest / yield',formC('harvest','<input type="hidden" name="id" value="'+esc(b.id)+'">'+grid(field('at','Actual harvest time',dt(Date.now()),'datetime-local','required')+n('actual','Total harvested berries',0,0,10000000)+n('harvestedPlots','Plots harvested',b.plots,0,b.plots)+field('lostPlots','Known lost plots (blank = unknown)','','number','min="0" max="'+b.plots+'" step="1"')+select('coverage','Coverage',[['complete','All plots accounted for'],['partial','Partial / incomplete record']],'complete'))+'<p>For yield comparison, record every planted plot and known losses. Closing a partial sample does not imply the remaining crop was lost.</p>','Save actual harvest'),'farm-harvest-'+b.id)+' '+action('close',b.id,'Close / lost crop')+'</div>'}
++ for(const b of batches().filter(x=>!x.done&&!x.patchKey)){let r;try{r=A.inspect(b,settings())}catch(e){body+='<p>'+esc(e.message)+'</p>';continue}let at=r.next!==null?timeText(r.next):'No safe scheduled visit';body+='<div class="card"><div class="spread"><b>'+esc(b.name)+' · '+b.plots+' plots</b>'+pill(r.state,/risk|overdue|Past|urgently/.test(r.state)?'waiting':'neutral')+'</div><p>'+esc(b.location||'Location not recorded')+' · planted '+esc(timeText(b.start))+'</p><p>'+esc(r.reason)+'</p><p>Maturity '+esc(timeText(r.mature))+' · modeled harvest limit '+esc(timeText(r.limit))+'</p><p>Next deadline '+esc(r.deadline?timeText(r.deadline):'Unknown')+' · '+esc(at)+'</p>'+(b.observation?'<p>Last check '+esc(timeText(b.observation.at))+' · '+esc(b.observation.note||'No notes')+'</p>':'')+formC('observe','<input type="hidden" name="id" value="'+esc(b.id)+'">'+grid(field('at','Actual check / watering time',dt(Date.now()),'datetime-local','required')+n('checkHours','Hours until next inspection',6,.25,48,.25)+select('action','Actual action',[['checked','Inspected only'],['watered','Watered']],'checked')+select('moisture','Moisture before action',[['unknown','Not checked / unknown'],['dry','Dry'],['moist','Moist'],['wet','Wet'],['mixed','Mixed across plots']],'unknown')+n('inspected','Plots inspected / watered',b.plots,1,b.plots)+field('note','Moisture / watering observation','','text','maxlength="200"')),'Log inspection')+details('Record harvest / yield',formC('harvest','<input type="hidden" name="id" value="'+esc(b.id)+'">'+grid(field('at','Actual harvest time',dt(Date.now()),'datetime-local','required')+n('actual','Total harvested berries',0,0,10000000)+n('harvestedPlots','Plots harvested',b.plots,0,b.plots)+field('lostPlots','Known lost plots (blank = unknown)','','number','min="0" max="'+b.plots+'" step="1"')+select('coverage','Coverage',[['complete','All plots accounted for'],['partial','Partial / incomplete record']],'complete'))+'<p>For yield comparison, record every planted plot and known losses. Closing a partial sample does not imply the remaining crop was lost.</p>','Save actual harvest'),'farm-harvest-'+b.id)+' '+action('close',b.id,'Close / lost crop')+'</div>'}
+  return details('Actual crop care & risk monitor',body+'<p>Closed batches: '+batches().filter(x=>x.done).length+'. Records are local and do not change stock automatically.</p>','v5farmcare');
+ }
++const packedBeds=()=>V5PlotReview.beds(V().drafts.plotReviewV5?.plots||[]);
++const berryOptions=()=>[['','Choose a berry'],...BERRIES.map(b=>b.name)];
++const hidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'+esc(value)+'">';
++const dropTitle=code=>code==='mixed'?'Mixed':code==='flooded'?'Flooded / flashing':code+' / 5';
++const dropIcon=(filled)=>'<svg aria-hidden="true" viewBox="0 0 16 20" width="14" height="17"><path d="M8 1.5C6.5 4.7 2.2 8.4 2.2 12.3a5.8 5.8 0 0 0 11.6 0C13.8 8.4 9.5 4.7 8 1.5Z" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.4"/></svg>';
++function patchState(bed,now){
++ const b=A.patchBatch(batches(),bed.key);
++ const begin='<form data-farm-patch="plant">'+hidden('key',bed.key)+select('berry','Berry planted in this patch',berryOptions(),'')+'<button type="submit">Log planting now</button></form>';
++ if(!b)return begin;
++ let timing='';
++ try{const info=A.inspect(b,settings(),now);timing='<p class="muted">'+(now>=info.mature?'Check if ready to harvest':'Estimated maturity: '+esc(timeText(info.mature)))+'</p>'}catch{}
++ const observed=b.dropReading;
++ const drops=Array.from({length:6},(_,i)=>'<button type="button" data-farm-drops="'+i+'" aria-label="'+i+' of 5 drops" aria-pressed="'+(observed?.level===String(i))+'">'+dropIcon(i>0)+'<span>'+i+'</span></button>').join('');
++ const extra=['flooded','mixed'].map(code=>'<button type="button" data-farm-drops="'+code+'" aria-pressed="'+(observed?.level===code)+'">'+dropTitle(code)+'</button>').join('');
++ return '<p><b>'+esc(b.name)+'</b> · '+b.plots+' planted</p>'+timing
++  +'<div role="group" aria-label="Water drops for '+esc(bed.plots[0].patch)+'">'+drops+'</div><div class="patch-water-extra">'+extra+'</div>'
++  +'<p role="status" data-patch-advice>'+esc(now>=b.start+b.growth*3600000?'Check maturity in game. If ready, harvest instead of watering.':(observed?'At check: ':'')+A.inspectDrops(b,now))+'</p>'
++  +(observed?'<small data-patch-last>Last reading: '+esc(dropTitle(observed.level)+' · '+timeText(observed.at))+'</small>':'')
++  +'<div class="patch-water-extra">'+action('close',b.id,'Clear crop')+'</div>'
++  +details('Log harvest',formC('patchHarvest',hidden('id',b.id)+n('actual','Total berries harvested from this patch',0,0,10000000),'Save harvest total'),'patch-harvest-'+b.id);
++}
++function patchTracker(){
++ const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
++ const regionsHere=[...new Set(beds.map(b=>b.plots[0].region))];
++ const region=regionsHere.includes(prefs.region)?prefs.region:regionsHere[0];
++ const areaBeds=beds.filter(b=>b.plots[0].region===region);
++ const choices=[...new Set(areaBeds.map(b=>b.plots[0].location))].sort();
++ const location=choices.includes(prefs.location)?prefs.location:choices[0];
++ const now=Date.now();
++ const rows=areaBeds.filter(b=>b.plots[0].location===location).map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+patchState(b,now)+'</article>').join('');
++ return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
++  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div><p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
++}
++document.addEventListener('change',e=>{
++ const el=e.target.closest('[data-farm-patch-filter]');
++ if(!el)return;
++ const prefs=V().ui.farmPatchV5??={};
++ if(el.dataset.farmPatchFilter==='region'){prefs.region=el.value;prefs.location=''}
++ else {prefs.region=el.closest('.patch-area-picker').querySelector('[data-farm-patch-filter="region"]').value;prefs.location=el.value}
++ save();rerender();document.querySelector('[data-farm-patch-filter="'+el.dataset.farmPatchFilter+'"]')?.focus({preventScroll:true});
++});
++document.addEventListener('submit',e=>{
++ if(e.target.dataset.farmPatch!=='plant')return;
++ e.preventDefault();
++ try{
++  const f=formData(e.target),bed=packedBeds().find(x=>x.key===f.key),berry=BERRIES.find(x=>x.name===f.berry);
++  if(!bed||!berry||A.patchBatch(batches(),bed.key))throw Error('Choose one berry for an untracked patch.');
++  const plots=bed.plots,details=V5Catalog.berryTooltipEvidence[berry.name],at=Date.now();
++  const b={id:uid(),patchKey:bed.key,name:berry.name,location:bed.label,plots:plots.length,start:at,growth:details?.growth??berry.hours,wilt:details?.wiltHours??8,observation:null,done:0};
++  A.inspect(b,settings(),at);batches().push(b);save();rerender();
++ }catch(err){alert(err.message)}
++});
++document.addEventListener('click',e=>{
++ const el=e.target.closest('[data-farm-drops]');if(!el)return;
++ const card=el.closest('[data-farm-patch-key]'),b=A.patchBatch(batches(),card.dataset.farmPatchKey);
++ try{
++  Object.assign(b,A.recordDrops(b,el.dataset.farmDrops));save();
++  for(const button of card.querySelectorAll('[data-farm-drops]'))button.setAttribute('aria-pressed',String(button===el));
++  const status=card.querySelector('[data-patch-advice]');
++  status.textContent=Date.now()>=b.start+b.growth*3600000?'Check maturity in game. If ready, harvest instead of watering.':'At check: '+A.inspectDrops(b);
++  let last=card.querySelector('[data-patch-last]');
++  if(!last){last=document.createElement('small');last.dataset.patchLast='';status.after(last)}
++  last.textContent='Last reading: '+dropTitle(b.dropReading.level)+' · '+timeText(b.dropReading.at);
++ }catch(err){alert(err.message)}
++});
+ let cache=null;
+ function rankPanel(){let f=draft(),out='';if(f.run&&f.candidates.length)try{let cfg=settings(),sig=JSON.stringify([state.current,cfg,f.candidates,Math.floor(Date.now()/900000)]);if(cache?.sig!==sig)cache={sig,rows:A.rank(f.candidates,cfg)};out=cache.rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc(x.best?'Plant '+timeText(x.best.plant)+' · harvest '+timeText(x.best.harvest):'No schedule fits')+'</small><small>Low yield profit '+money(x.lowNet)+' · expected '+money(x.expectedNet)+'</small></div><div>'+ (x.perDay===null?'Unavailable':money(x.perDay)+'/day')+'</div></div>').join('')}catch(e){out='<p>'+esc(e.message)+'</p>'}
+@@ -43,6 +108,6 @@ function evidencePanel(){
+  '<p>'+rows.length+' observed berry / batch names · '+seedSamples().length+' seed samples. Only fully accounted harvest batches enter average yield; old or incomplete data is not silently converted to a sample.</p>'+rows.map(r=>'<div class="vrow"><div><b>'+esc(r.name)+'</b><p>'+r.observations+' checks · '+r.waterings+' waterings · '+r.completeHarvests+' fully accounted harvests · '+r.partialHarvests+' incomplete harvests</p><p>'+r.planted+' planted plots in complete samples · '+r.lostKnown+' reported losses · '+esc(fmt(r.yieldPerPlanted))+' berries per planted plot</p><p>Full-batch observed watering gaps: '+(r.waterGapSamples?esc(fmt(r.minObservedWaterGapHours)+'–'+fmt(r.maxObservedWaterGapHours)+'h ('+r.waterGapSamples+' intervals)'):'Not measured')+'; not safe watering deadlines.</p><p>'+r.seedSamples+' extraction samples · '+r.crushed+' berries crushed</p>'+(r.seedPerBerry?'<small>'+r.seedPerBerry.map((v,i)=>esc(SEEDS[i]+': '+fmt(v))).join(' · ')+' recovered per berry</small>':'')+'</div></div>').join('')+details('Recent seed samples / corrections',seedSamples().slice(-20).reverse().map(s=>'<div class="vrow"><div><b>'+esc(s.name+' · '+s.crushed+' crushed')+'</b><small>'+esc(timeText(s.at))+' · '+s.seeds.map((v,i)=>v?esc(SEEDS[i]+': '+v):'').filter(Boolean).join(' · ')+'</small></div>'+action('removeSeed',s.id,'Remove incorrect sample')+'</div>').join('')||'<p>No samples yet.</p>','farm-seed-history')+'<small>Observed rates are sample descriptions, not predicted outcomes. No automatic stock changes or schedule overrides.</small>','farm-evidence-v5');
+ }
+-const old=renderers.Farming;renderers.Farming=()=>old()+(farmingPaneV5()==='crops'?carePanel():farmingPaneV5()==='more'?rankPanel()+evidencePanel():'');
+-document.addEventListener('submit',e=>{let k=e.target.dataset.farmCare;if(!k)return;e.preventDefault();let f=formData(e.target),now=Date.now();try{if(k==='plant'){let start=Date.parse(f.start);if(!Number.isFinite(start)||start>now||!f.name.trim())throw Error('Enter actual past or current planting time and berry name');let b={id:uid(),name:f.name.trim(),location:f.location.trim(),plots:Number(f.plots),start,growth:Number(f.growth),wilt:Number(f.wilt),observation:null,done:0};A.inspect(b,settings(),now);batches().push(b)}else if(k==='observe'){let b=batches().find(x=>x.id===f.id&&!x.done);if(!b)return;let at=Date.parse(f.at);if(!Number.isFinite(at)||at<b.start||at>now||at<(b.observation?.at||b.start))throw Error('Inspection must be after planting and the previous recorded inspection');const next=A.observation(b,{...f,at},now);A.inspect(next,settings(),now);Object.assign(b,next);}else if(k==='harvest'){const b=batches().find(x=>x.id===f.id&&!x.done);if(!b)return;Object.assign(b,A.harvest(b,{...f,at:Date.parse(f.at)},now));}else if(k==='seed'){if(seedSamples().length>=500)throw Error('Maximum 500 local seed samples');seedSamples().push(A.seedSample({id:uid(),name:f.name,at:Date.parse(f.at),crushed:f.crushed,seeds:Array.from({length:10},(_,i)=>f['seed'+i])},now));}else if(k==='candidate'){let d=draft();if(d.candidates.length>=20)throw Error('Maximum 20 candidates');let c={name:f.name.trim(),strategy:f.strategy};for(let k of ['plots','low','expected','price','seedCost','fee','other'])c[k]=Number(f[k]);if(c.low>c.expected||!c.name)throw Error('Check berry name and yield range');d.candidates.push(c);d.run=false;cache=null}rerender()}catch(err){alert(err.message)}});
++const old=renderers.Farming;renderers.Farming=()=>old()+(farmingPaneV5()==='crops'?patchTracker()+carePanel():farmingPaneV5()==='more'?rankPanel()+evidencePanel():'');
++document.addEventListener('submit',e=>{let k=e.target.dataset.farmCare;if(!k)return;e.preventDefault();let f=formData(e.target),now=Date.now();try{if(k==='plant'){let start=Date.parse(f.start);if(!Number.isFinite(start)||start>now||!f.name.trim())throw Error('Enter actual past or current planting time and berry name');let b={id:uid(),name:f.name.trim(),location:f.location.trim(),plots:Number(f.plots),start,growth:Number(f.growth),wilt:Number(f.wilt),observation:null,done:0};A.inspect(b,settings(),now);batches().push(b)}else if(k==='observe'){let b=batches().find(x=>x.id===f.id&&!x.done);if(!b)return;let at=Date.parse(f.at);if(!Number.isFinite(at)||at<b.start||at>now||at<(b.observation?.at||b.start))throw Error('Inspection must be after planting and the previous recorded inspection');const next=A.observation(b,{...f,at},now);A.inspect(next,settings(),now);Object.assign(b,next);}else if(k==='patchHarvest'){const b=batches().find(x=>x.id===f.id&&!x.done);if(!b)return;Object.assign(b,A.harvestPatch(b,f.actual,now));}else if(k==='harvest'){const b=batches().find(x=>x.id===f.id&&!x.done);if(!b)return;Object.assign(b,A.harvest(b,{...f,at:Date.parse(f.at)},now));}else if(k==='seed'){if(seedSamples().length>=500)throw Error('Maximum 500 local seed samples');seedSamples().push(A.seedSample({id:uid(),name:f.name,at:Date.parse(f.at),crushed:f.crushed,seeds:Array.from({length:10},(_,i)=>f['seed'+i])},now));}else if(k==='candidate'){let d=draft();if(d.candidates.length>=20)throw Error('Maximum 20 candidates');let c={name:f.name.trim(),strategy:f.strategy};for(let k of ['plots','low','expected','price','seedCost','fee','other'])c[k]=Number(f[k]);if(c.low>c.expected||!c.name)throw Error('Check berry name and yield range');d.candidates.push(c);d.run=false;cache=null}rerender()}catch(err){alert(err.message)}});
+ document.addEventListener('click',e=>{let el=e.target.closest('[data-farm-action]');if(!el)return;let k=el.dataset.farmAction,id=el.dataset.farmId;if(k==='removeSeed'){const i=seedSamples().findIndex(s=>s.id===id);if(i>=0&&confirm('Remove this incorrect seed extraction observation? No stock is changed.')){seedSamples().splice(i,1);save();rerender()}return}if(k==='rank'){draft().run=true;cache=null;rerender();return}if(k==='removeCandidate'){draft().candidates.splice(Number(id),1);cache=null;rerender();return}let b=batches().find(x=>x.id===id&&!x.done);if(!b)return;if(k==='harvest'){let raw=prompt('Actual harvested berries (whole number)','0');if(raw===null)return;if(raw.trim()===''||!Number.isInteger(+raw)||+raw<0)return alert('Enter a nonnegative whole number');b.actual=+raw;b.outcome='harvested';b.done=Date.now()}else if(k==='close'){if(!confirm('Close this batch without recording a harvest?'))return;b.outcome='closed / lost (user reported)';b.done=Date.now()}rerender()});rerender();
+ })();
+diff --git a/v5-preview/v5-farm-care.js b/v5-preview/v5-farm-care.js
+index e1770bb..8c6d027 100644
+--- a/v5-preview/v5-farm-care.js
++++ b/v5-preview/v5-farm-care.js
+@@ -67,5 +67,29 @@ function evidenceSummary(batches,samples){
+  return [...by.values()].map(r=>({...r,yieldPerPlanted:r.planted?r.harvested/r.planted:null,seedPerBerry:r.crushed?r.seeds.map(n=>n/r.crushed):null,scope:'Personal observations only; not verified future yields or moisture deadlines'})).sort((a,b)=>a.name.localeCompare(b.name));
+ }
+-return {nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
++// A manual reading is a snapshot, not a prediction or a recorded watering.
++const dropCodes=['0','1','2','3','4','5','flooded','mixed'];
++const readingMinutes=15; // UI freshness limit, not a game mechanic.
++function patchBatch(batches, key){
++ return batches.find(b=>b.patchKey===key&&!b.done)||null;
++}
++function inspectDrops(batch,now=Date.now()){
++ const reading=batch?.dropReading;
++ if(!reading||!dropCodes.includes(reading.level)||!Number.isFinite(reading.at)||reading.at>now)return 'Check the drops in game.';
++ if(now-reading.at>=readingMinutes*M)return 'Recheck the drops before watering.';
++ if(reading.level==='mixed')return 'Check plants separately. Don’t water the whole patch at once.';
++ if(reading.level==='flooded')return 'Flooded · Do not water.';
++ if(reading.level==='5')return 'Full · Leave it alone.';
++ if(reading.level==='0'||reading.level==='1')return 'Low · Water growing plants now.';
++ return 'Leave it for now · Recheck when the drops are low.';
++}
++function recordDrops(batch,level,at=Date.now()){
++ if(!batch?.patchKey||batch.done||!dropCodes.includes(level)||!Number.isSafeInteger(at)||at<batch.start||at<(batch.dropReading?.at??batch.start))throw Error('Choose an active patch and a valid droplet level.');
++ return {...batch,dropReading:{level,at}};
++}
++function harvestPatch(batch,actual,at=Date.now()){
++ if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
++ return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
++}
++return {harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+ })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;
+diff --git a/v5-preview/v5-plot-review-ui.js b/v5-preview/v5-plot-review-ui.js
+index a46ebab..2bebe8a 100644
+--- a/v5-preview/v5-plot-review-ui.js
++++ b/v5-preview/v5-plot-review-ui.js
+@@ -27,5 +27,5 @@ function bedVideoPanel(){
+ function videoPlotPanel(){const d=local(),reviews=V().recognitionV5?.reviews||[],used=new Set(d.observations.map(x=>x.video?.key)),choices=[];for(const r of reviews){try{const k=A.videoKey(r);if(!used.has(k))choices.push([k,r.identity.label+' · '+r.seconds.toFixed(2)+'s · session '+r.sessionId.slice(0,8)])}catch{}}if(!d.plots.length||!choices.length)return '';const opts=d.plots.map(p=>[p.id,p.region+' · '+p.location+' · '+p.patch+' / '+p.position]);return details('Assign confirmed video stage to a berry plot','<p>Only a manually confirmed plant-stage observation can be assigned. Enter the real recording start time; the video offset determines the observed time. Confirm the crop shows your own selected plot. Berry identity and cycle must be entered explicitly. Moisture remains unknown unless you explicitly include a separately confirmed moisture observation of the exact same frame and crop. No planting, watering, harvest or loss is inferred. One frame/crop can be assigned to only one plot.</p>'+fP('videoObserve',grid(select('reviewKey','Confirmed video frame / crop',choices.slice(-100),choices.at(-1)[0])+select('plotId','Plot',opts,opts[0][0])+txt('cycle','Planting cycle reference','','80')+field('berry','Berry identity (or Unknown)','','text','maxlength="100"')+field('recordingStart','Actual recording start (local time)','','datetime-local','step="1" required')+txt('session','Private session reference','','80')+txt('event','Distinct observation reference','','80'))+'<label class="check"><input type="checkbox" name="confirmed" required>Confirmed this exact plot, cycle, identity and recording time</label><label class="check"><input type="checkbox" name="useMoisture">Include separately reviewed moisture for this exact frame and crop</label><label class="check"><input type="checkbox" name="useBerry">Use separately reviewed official berry identity</label>','Save reviewed video observation')+'<p>Showing up to 100 most recent unassigned confirmed plant frames.</p>','v5plot-video')}
+ function panel(){const d=local(),h=harvests(),s=A.summary(d.plots,d.observations,d.links,h),opts=d.plots.map(p=>[p.id,p.region+' · '+p.location+' · '+p.patch+' / '+p.position]),unlinked=h.filter(r=>!d.links.some(l=>l.harvestKey===A.harvestKey(r))),ho=unlinked.map(r=>[A.harvestKey(r),r.berry+' × '+r.quantity+' · '+r.location+' · '+timeText(r.at)]);return details('Individual berry plots','<p>Register stable plot references, e.g. north bed / row 1 column 2. Record only reviewed observations of your own plots; unknown moisture or stage stays unknown. This is not automatic image detection, a growth forecast or a complete map. Use the same cycle reference from planting through harvest, and a new one for replanting.</p>'+fP('plot',grid(select('region','Region',regions,regions[0])+txt('location','Location','',120)+txt('patch','Bed / patch')+txt('position','Row / position','','80')),'Register plot')+'<p>'+d.plots.length+' registered plots · '+d.observations.length+' observations · '+s.linked+' linked harvests</p><p>'+Object.entries(s.counts).map(([k,n])=>esc(k)+': '+n).join(' · ')+'</p>'+(opts.length?fP('observe',grid(select('plotId','Plot',opts,opts[0][0])+txt('cycle','Planting cycle reference','','80')+select('stage','Observed plant stage',A.stages,'Unknown')+select('moisture','Observed soil moisture',A.moistures,'Unknown')+field('berry','Berry name (or Unknown)','','text','maxlength="100"')+txt('session','Non-identifying session reference','','80')+txt('event','Frame / observation reference','','80')+field('at','Actual observation time',dt(Date.now()),'datetime-local','required'))+'<label class="check"><input type="checkbox" name="confirmed" required>Reviewed actual observation</label>','Save observation'):'')+(opts.length&&ho.length?fP('link',grid(select('plotId','Harvested plot',opts,opts[0][0])+txt('cycle','Planting cycle reference','','80')+select('harvestKey','Reviewed harvest event',ho,ho[0][0]))+'<label class="check"><input type="checkbox" name="confirmed" required>Entire notification quantity came from this one plot and cycle</label>','Link harvest to plot'):'')+'<h3>Measured yields</h3>'+s.yields.map(x=>'<p>'+esc(x.berry)+' · '+x.cycles+' linked cycles · average '+x.average.toFixed(2)+' berries · range '+x.min+'–'+x.max+'</p>').join('')+(s.unresolved?'<p>'+s.unresolved+' links have missing evidence and are excluded.</p>':'')+'<h3>Last observed states</h3>'+d.plots.slice(0,100).map(p=>{const x=s.latest.get(p.id);return '<div class="vrow"><div><b>'+esc(p.location+' · '+p.patch+' / '+p.position)+'</b><small>'+esc(x?x.stage+' · '+x.moisture+' · '+x.berry+' · '+timeText(x.at):'No observation')+'</small></div></div>'}).join('')+'<p>First 100 plots shown. Historical observations do not prove current conditions. Linked harvests are references to existing records, not extra berries or inventory changes.</p><button type="button" id="v5-plot-export">Export private plot observations</button>','v5plot-review')}
+-for(const k of ['Farming','Video review']){const old=renderers[k];renderers[k]=()=>old()+(k==='Video review'?mistraltonPanel()+patchPanel()+batchPanel()+panel()+videoPlotPanel()+bedVideoPanel()+historyPanel()+yieldPanel()+lossPanel()+carePanel():farmingPaneV5()==='crops'?batchPanel():farmingPaneV5()==='more'?details('Plot setup & evidence',mistraltonPanel()+patchPanel()+panel()+videoPlotPanel()+bedVideoPanel()+historyPanel()+yieldPanel()+lossPanel()+carePanel(),'farming-plot-tools-v5'):'')}
++for(const k of ['Farming','Video review']){const old=renderers[k];renderers[k]=()=>old()+(k==='Video review'?mistraltonPanel()+patchPanel()+batchPanel()+panel()+videoPlotPanel()+bedVideoPanel()+historyPanel()+yieldPanel()+lossPanel()+carePanel():farmingPaneV5()==='more'?details('Plot setup & evidence',mistraltonPanel()+patchPanel()+batchPanel()+panel()+videoPlotPanel()+bedVideoPanel()+historyPanel()+yieldPanel()+lossPanel()+carePanel(),'farming-plot-tools-v5'):'')}
+ document.addEventListener('submit',e=>{const k=e.target.dataset.plotReview;if(!k)return;e.preventDefault();try{const f=formData(e.target),d=local();if(k==='historyPrefs'){const staleHours=Number(f.staleHours),duration=Number(f.duration);if(!d.plots.some(x=>x.id===f.plotId)||!Number.isFinite(staleHours)||staleHours<.25||staleHours>168||!Number.isInteger(duration)||duration<1||duration>120)throw Error('Invalid inspection preferences');V().ui.berryHistoryV5={plotId:f.plotId,cycle:f.cycle,staleHours,duration}}else if(k==='bedVideo'){const r=V().recognitionV5||{},frame=(r.bedFrames||[]).find(x=>x.id===f.frameId);if(!frame)throw Error('Saved frame missing');const overrides=String(f.overrides||'').split(/\r?\n/).filter(x=>x.trim()).map(line=>{const a=line.split('|').map(x=>x.trim());if(a.length!==3||!a[1]||!a[2])throw Error('Use row/plot | cycle | berry');return {position:a[0],cycle:a[1],berry:a[2]}});V().drafts.plotReviewV5=A.assignBedFrame(d,r.reviews||[],frame.frame,{...f,reverseRows:f.reverseRows===true,reverseColumns:f.reverseColumns===true,recordingStart:Date.parse(f.recordingStart),overrides,items:v5Data('items')||[]},V5Recognition);alert('Saved twelve reviewed observations') }else if(k==='videoObserve'){V().drafts.plotReviewV5=A.fromVideo(d,V().recognitionV5?.reviews||[],{...f,recordingStart:Date.parse(f.recordingStart),items:v5Data('items')||[]})}else if(k==='bulkCare'){V().drafts.plotReviewV5=A.bulkCare(d,{...f,at:Date.parse(f.at)})}else if(k==='bulkHarvest'){V().drafts.plotReviewV5=A.bulkHarvest(d,harvests(),f)}else if(k==='mistralton'){const r=A.mistraltonPreset(d.plots,f.confirmed===true,uid);d.plots=r.plots;save();alert(r.added+' added · '+r.existing+' already registered')}else if(k==='patch'){if(!regions.includes(f.region))throw Error('Unknown region');const r=A.patchPlots(d.plots,f,uid);d.plots=r.plots;alert(r.added+' plots registered; '+r.existing+' existing references retained')}else if(k==='care'){d.care=A.careEvent({...f,at:Date.parse(f.at)},d.plots,d.observations,care());d.completeCare=complete().filter(x=>x.plotId!==f.plotId||x.cycle!==f.cycle)}else if(k==='careComplete'){if(f.confirmed!==true||!A.outcomes(d.plots,d.observations,d.links,harvests(),losses()).closedCycles.some(x=>x.plotId===f.plotId&&x.cycle===f.cycle))throw Error('Choose a confirmed closed planting cycle');const next=[...complete().filter(x=>x.plotId!==f.plotId||x.cycle!==f.cycle),{plotId:f.plotId,cycle:f.cycle}];const check=A.careAnalysis(d.plots,d.observations,d.links,harvests(),losses(),care(),next);if(!check.details.some(x=>x.plotId===f.plotId&&x.cycle===f.cycle))throw Error('Planting time or care timeline missing / invalid');d.completeCare=next}else if(k==='yieldFilter'){const z=yieldPrefs();if(f.region&&!regions.includes(f.region))throw Error('Unknown region');z.region=f.region;z.location=d.plots.some(p=>(!z.region||p.region===z.region)&&p.location===f.location)?f.location:''}else if(k==='loss'){d.losses=A.recordLoss({...f,at:Date.parse(f.at)},d.plots,d.observations,d.links,losses())}else if(k==='yieldApply'||k==='lossApply'){const stat=(k==='lossApply'?A.outcomes(d.plots,d.observations,d.links,harvests(),losses(),yieldPrefs()).rows:A.measured(d.plots,d.observations,d.links,harvests(),yieldPrefs()))[Number(f.stat)];if(!stat)throw Error('Sample no longer available');const target=f.target;if(target==='single'){const old=V().drafts.v5farm||{},next=A.applyYield({...old,name:stat.berry},stat,k==='lossApply'?'average':f.mode);if(!confirm('Use '+next.berryYield+' berries per plot from '+stat.cycles+' '+(stat.sample||'successful harvest')+' '+stat.berry+' cycles in the single-crop forecast? Check that your recipe and price are for this berry.'))return;V().drafts.v5farm=next}else{const i=Number(target.split(':')[1]),rotation=V().drafts.rotationV5;if(!target.startsWith('rotation:')||!Number.isInteger(i)||!rotation?.crops[i])throw Error('Choose an existing crop');const next=A.applyYield(rotation.crops[i],stat,k==='lossApply'?'average':f.mode);if(!confirm('Replace only this rotation crop yield with '+next.berryYield+' berries per plot?'))return;rotation.crops=rotation.crops.map((c,j)=>j===i?next:c)}}else if(k==='plot')d.plots=A.addPlot(d.plots,{...f,id:uid()});else if(k==='observe')d.observations=A.append(d.observations,A.observation({...f,at:Date.parse(f.at)},d.plots));else if(k==='link'){if(losses().some(l=>l.plotId===f.plotId&&l.cycle===f.cycle))throw Error('Remove conflicting loss record before linking a harvest');d.links=A.linkHarvest(d.links,f,d.plots,d.observations,harvests())}rerender()}catch(err){alert(err.message)}});
+ document.addEventListener('click',e=>{const c=e.target.closest('[data-plot-care-remove],[data-plot-complete-remove]');if(c){if(!confirm('Remove this care record or reopen its log?'))return;const d=local();if(c.dataset.plotCareRemove!==undefined){const [p,s,e]=JSON.parse(c.dataset.plotCareRemove),record=care().find(x=>x.plotId===p&&x.session===s&&x.event===e);d.care=care().filter(x=>x!==record);if(record)d.completeCare=complete().filter(x=>x.plotId!==record.plotId||x.cycle!==record.cycle)}else{const [p,k]=JSON.parse(c.dataset.plotCompleteRemove);d.completeCare=complete().filter(x=>x.plotId!==p||x.cycle!==k)}rerender();return}const b=e.target.closest('[data-plot-loss-remove]');if(b){const [id,c]=JSON.parse(b.dataset.plotLossRemove);if(confirm('Remove this loss record?')){local().losses=losses().filter(l=>l.plotId!==id||l.cycle!==c);rerender()}return}if(e.target.id==='v5-plot-export')downloadText('plot-observations.json',JSON.stringify({schemaVersion:1,...local()},null,2),'application/json')});
