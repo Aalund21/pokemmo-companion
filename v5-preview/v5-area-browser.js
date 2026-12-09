@@ -140,7 +140,7 @@ function itemResults(r,u){
   '<div class="ab-item-progress"><small class="'+(done&&!conflict?'ab-collected':'')+'">'+esc(status)+'</small><button type="button" data-ab-item="'+esc(i.id)+'" aria-label="'+esc((done?'Undo collection: ':'Mark collected: ')+i.name)+'" '+(!done&&(excluded||conflict)?'disabled':'')+'>'+ (done?'Undo':'Mark collected')+'</button></div>'+rewardPrerequisites(r,i,checks)+'</div>';
  }).join('')||'<p>No items match.</p>')+'<small>These are your checklist flags, not automatic pickup detection or repeatable-item cooldowns.</small>';
 }
-const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved']];
+const dexOptions=[['all','All Pokémon'],['missing','Missing OT'],['unseen','Unseen'],['ot','OT caught'],['unknown','Identity unresolved'],['reference','Public reference · OT not assessed']];
 const conditionOptions=[['all','Any condition'],['horde','Hordes'],['lure','Lure'],['season','Seasonal'],['weather','Weather'],['time','Time'],['special','Special event']];
 function encounterData(r){
  const species=v5Data('species'),links=V().drafts.areaEncounterLinksV5||[],signature=JSON.stringify([state.current,links]);
