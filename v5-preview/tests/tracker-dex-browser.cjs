@@ -191,6 +191,13 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
    assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
    assert.equal(await result.locator('[data-dex-result-eggs] [data-dex-egg-art] img').count(),1);
+   const eggFit=await result.locator('[data-dex-result-eggs]').evaluate(el=>{
+    const bounds=el.getBoundingClientRect(),rail=el.closest('.dex-result-side').getBoundingClientRect();
+    return {horizontal:el.scrollWidth<=el.clientWidth+1,vertical:bounds.bottom<=rail.bottom+1,wrap:getComputedStyle(el).whiteSpace};
+   });
+   assert.deepEqual(eggFit,{horizontal:true,vertical:true,wrap:'normal'});
+   assert.match(await result.locator('[data-dex-result-eggs]').getAttribute('title'),/Monster \/ Grass/);
+
    assert.deepEqual(await result.locator('[data-dex-result-stats] b').allTextContents(),['45','49','49','65','65','45']);
    assert.match(await result.locator('[data-dex-result-ev]').innerText(),/SpA \+1/);
    assert.match(await result.locator('[data-dex-result-evolution]').innerText(),/Ivysaur/);
