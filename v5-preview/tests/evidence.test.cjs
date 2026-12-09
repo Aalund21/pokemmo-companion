@@ -340,3 +340,15 @@ test('batch trainer challenges require exact unique identities and dates and nev
  const repeat=A.batchChallenges(rows,routes,q.history,now);assert.equal(repeat.added,0);assert.equal(repeat.duplicates,3);
  const conflict=A.batchChallenges([row(10,'2026-12-07 12:04:00','Ace A')],routes,q.history,now);assert.equal(conflict.added,0);assert.equal(conflict.pending.length,1);
 });
+
+test('batch item checkpoint suggestions skip ambiguous catalog entries, choices and duplicate sources',()=>{
+ const route={id:'a',region:'Kanto',name:'Route A',items:[
+ {id:'1',name:'Unique',kind:'hidden'},{id:'2',name:'Repeated'},{id:'3',name:'Repeated',repeat:'daily'},{id:'4',name:'Choice',choiceGroup:'fossil'},{id:'5',name:'Double'},{id:'6',name:'Finished'},{id:'7',name:'Unknown',identityUnknown:true}]};
+ const routes=[route],key=id=>JSON.stringify(['a','items',id]),tools={completion:(r,k,x,c)=>({done:!!c[key(x.id)],excluded:false,conflict:false}),checkpoint:(rs,k)=>{const entry=route.items.find(x=>key(x.id)===k);return entry?{route,entry}:null},setCompletion:(r,k,id,c,v)=>({...c,[key(id)]:v})};
+ const event=(k,name)=>({key:k,kind:'item',name,source:'reviewed-local-log',at:Date.UTC(2026,11,7)});
+ const events=[event('e1','Unique'),event('e2','Repeated'),event('e3','Choice'),event('e4','Double'),event('e5','Double'),event('e6','Finished'),event('e7','Unknown')];
+ const checks={[key('6')]:true},q=A.batchItemCheckpoints(events,routes,checks,[],tools);
+ assert.equal(q.added,1);assert.equal(q.pending.length,6);assert.equal(q.checks[key('1')],true);assert.equal(checks[key('1')],undefined);assert.equal(q.assignments[0].event,'e1');assert.equal(q.accepted[0].area,'Route A');
+ const repeat=A.batchItemCheckpoints(events,routes,q.checks,q.assignments,tools);
+ assert.equal(repeat.added,0);assert.equal(repeat.duplicates,1);
+});
