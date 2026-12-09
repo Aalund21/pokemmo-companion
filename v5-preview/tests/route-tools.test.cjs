@@ -544,3 +544,14 @@ test('Hoenn summit clearance, Magma Hideout and optional Fiery Path loot stay se
  assert.equal(p('route-112','fiery-path',[]).steps.length,1);assert.equal(p('fiery-path','route-112',[]).steps.length,1);for(const item of rows.find(r=>r.id==='hoenn:fiery-path').items)assert.ok(item.requires.includes('Strength'));
  assert.ok(A.travelRequirements(routes).includes(maxie));assert.ok(A.travelRequirements(routes).includes('Magma Emblem'));
 });
+
+
+test('Hoenn Route 111 guards direct desert travel without gating south arrival or north approaches',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const ids=['hoenn:route-111','hoenn:route-112','hoenn:mauville-city','hoenn:route-113','hoenn:trainer-hill','hoenn:mirage-tower'];const rows=routes.filter(r=>ids.includes(r.id));assert.equal(rows.length,6);
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ const p=(a,b,available)=>A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{available});
+ for(const south of ['mauville-city','trainer-hill']){for(const [a,b] of [[south,'route-112'],['route-112',south]]){assert.equal(p(a,b,[]).status,'No sourced chain');assert.equal(p(a,b,['Rock Smash']).steps.length,2);}for(const [a,b] of [[south,'route-113'],['route-113',south]]){assert.equal(p(a,b,['Rock Smash']).status,'No sourced chain');assert.equal(p(a,b,['Rock Smash','Go-Goggles']).steps.length,2);assert.ok(p(a,b,null).required.includes('Go-Goggles'));}assert.equal(p(south,'mirage-tower',['Go-Goggles']).status,'No sourced chain');assert.equal(p(south,'mirage-tower',['Rock Smash','Go-Goggles']).steps.length,2);}
+ assert.equal(p('mauville-city','route-111',[]).steps.length,1);assert.equal(p('mauville-city','trainer-hill',[]).steps.length,2);assert.equal(p('route-113','route-112',[]).steps.length,2);assert.equal(p('route-112','route-113',[]).steps.length,2);assert.equal(p('route-113','mirage-tower',[]).status,'No sourced chain');
+});

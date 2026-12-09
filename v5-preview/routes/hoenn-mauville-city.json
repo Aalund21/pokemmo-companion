@@ -27,7 +27,7 @@
     {
       "name": "Route 111",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 117",
@@ -776,7 +776,8 @@
   "navigationNotes": [
     "Gym switches change electric dividers; capture pre-completion layout.",
     "New Mauville approach via Route 110 water, not a direct city entrance.",
-    "Bike shop, Rock Smash house and Mart require separate interaction markers."
+    "Bike shop, Rock Smash house and Mart require separate interaction markers.",
+    "Walking north reaches the southern Route 111 sector before the Rock Smash barrier; do not require Rock Smash or Go-Goggles merely to leave Mauville."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
