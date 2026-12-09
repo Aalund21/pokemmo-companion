@@ -41,3 +41,20 @@ test('Sinnoh Route 201 Bidoof does not repeat the six reviewed windows',()=>{
  a.equal(rows.filter(r=>!r.reference_snapshot_date).length,6);
  a.equal(rows.filter(r=>r.reference_snapshot_date).length,0);
 });
+
+test('Sinnoh exact area aliases preserve differing rates, other zones and ambiguous rooms',()=>{
+ const S=modules.find(s=>s.region==='Sinnoh');
+ const aliases={'Mt. Coronet':{'Center':'Centre','North Mountainside':'North Slope','South Mountainside':'South Slope'},'Stark Mountain':{'Inner':'Inside'},'Great Marsh':Object.fromEntries(Array.from({length:6},(_,i)=>['Area '+(i+1),'Zone '+(i+1)]))};
+ let count=0;
+ for(const [id,rows] of Object.entries(S.byId))for(const row of rows){
+  const sub=aliases[row.location_name]?.[row.condition_subarea];if(!sub)continue;count++;
+  const reviewed={...row,condition_subarea:sub};
+  a.ok(!S.supplement(id,[reviewed]).includes(row));
+  a.ok(S.supplement(id,[{...reviewed,rarity_day:row.rarity_day==='1%'?'2%':'1%'}]).includes(row));
+  a.ok(S.supplement(id,[{...reviewed,condition_subarea:sub+' other'}]).includes(row));
+ }
+ a.equal(count,350);
+ const entry=Object.entries(S.byId).find(([id,rows])=>rows.some(r=>r.location_name==='Lake Verity'&&r.condition_room_id));
+ const [id,rows]=entry,room=rows.find(r=>r.location_name==='Lake Verity'&&r.condition_room_id);
+ a.ok(S.supplement(id,[{...room,condition_subarea:undefined,condition_room_id:undefined}]).includes(room));
+});
