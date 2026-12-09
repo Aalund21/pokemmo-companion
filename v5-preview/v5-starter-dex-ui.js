@@ -364,7 +364,7 @@ function encounterAreaPanel(x,hunt,other){
   control('region','Encounter region',[['','All regions'],...regions.map(n=>[n,n])],f.region)+
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
   control('method','Encounter method',[['','All methods'],...f.methods.map(n=>[n,n])],f.method)+'</div></details>'+
-  '<small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates.</small>'+
+  '<small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates. Rates from different encounter methods or pools are not directly comparable; coverage may be incomplete.</small>'+
   '<div data-dex-ranked-results>'+rankedEncounterRows(x,f)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
 function trackerSpeciesMeta(id,p){
