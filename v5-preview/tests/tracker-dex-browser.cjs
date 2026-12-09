@@ -170,13 +170,13 @@ async function checkGenderAlignment(icons){
     const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
     const before=shape(),rows=[...el.querySelectorAll('[data-dex-type-label-mode]')],modes=rows.map(row=>row.dataset.dexTypeLabelMode);
     const labels=rows.flatMap(row=>{
-     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child'}[row.dataset.dexTypeLabelMode];
+     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child',summary:'.dex-match-summary'}[row.dataset.dexTypeLabelMode];
      return [...row.querySelector(name).querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent);
     });
     const noClipping=rows.every(row=>{
      const mode=row.dataset.dexTypeLabelMode;
-     const chosen=row.children[mode==='full'?1:mode==='readable'?2:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
-     return active.top>=box.top-1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title;
+     const chosen=row.children[mode==='full'?1:mode==='readable'?2:mode==='summary'?3:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
+     return active.top>=box.top-1&&chosen.scrollWidth<=chosen.clientWidth+1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title&&(mode!=='summary'||/^\d+ types?$/.test(chosen.textContent));
     });
     rows.forEach(row=>row.dataset.dexTypeLabelMode='compact');
     const baseline=shape();
