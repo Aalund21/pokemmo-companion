@@ -65,6 +65,19 @@ const publicAreaAliases=new Map([
  [JSON.stringify(['hoenn','altering cave']),{id:'hoenn:altering-cave-hoenn',name:'Altering Cave (Hoenn)'}], // routes/hoenn-altering-cave-hoenn.json
  [JSON.stringify(['sinnoh','ruin maniac cave']),{id:'sinnoh:maniac-tunnel',name:'Maniac Tunnel'}] // routes/sinnoh-maniac-tunnel.json: originally Ruin Maniac Cave
 ]);
+// Search-only area records from a dated public directory. Never add these to the
+// canonical route graph or manufacture map, trainer, item or access information.
+function publicReferenceAreas(routes,region,snapshot){
+ const names=new Set(routes.filter(r=>locationClean(r.region)===locationClean(region)).map(r=>locationClean(r.name))),ids=new Set(routes.map(r=>r.id)),out=[];
+ for(const name of snapshot?.areas||[]){
+  if(typeof name!=='string'||!name.trim()||names.has(locationClean(name)))continue;
+  const id='reference:'+locationClean(region)+':'+locationClean(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(ids.has(id))continue;
+  names.add(locationClean(name));ids.add(id);
+  out.push({id,region,name,referenceOnly:true,source:{url:snapshot.source,date:snapshot.snapshotDate},items:[],trainers:[],connections:[]});
+ }
+ return out;
+}
 function publicAreaEncounterIndex(routes,dexIndex,D){
  const routesById=new Map(routes.map(r=>[r.id,r]));
  const keys=new Map(),byRoute=new Map(),unmatched=new Set(),ambiguous=new Set();
@@ -149,6 +162,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicAreaEncounterIndex,mergePublicAreaReferences};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
