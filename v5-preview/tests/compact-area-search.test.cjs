@@ -155,3 +155,20 @@ test('scoped special acquisitions remain distinct from ordinary wild encounter a
   a.match(encounterGapSource(r),id==='johto:goldenrod-city'?/shoutwiki/:/forums\.pokemmo\.com/);
  }
 });
+
+test('scoped new sources preserve unknown path encounters and gifts',()=>{
+ const {encounterGapStatus,encounterGapMessage,encounterGapSource}=require('../v5-area-browser.js');
+ for(const [id,status,word,source] of [
+  ['sinnoh:sandgem-town','source-no-wild','no wild','shoutwiki'],
+  ['hoenn:littleroot-town','story-or-special-review','starter','shoutwiki'],
+  ['hoenn:weather-institute','story-or-special-review','Castform','reddit'],
+  ['sinnoh:spring-path','unverified','Sendoff Spring','mmobreeder'],
+  ['unova:anville-town','unverified','not proof','pikammo']
+ ]){
+  const r={id,source:{url:'https://example.org'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),status);
+  a.equal(encounterGapMessage(r,{pokemon:[]}).includes(word),true);
+  a.equal(encounterGapSource(r).includes(source),true);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+});
