@@ -14,3 +14,30 @@ for(const S of modules){
   const [id,rows]=Object.entries(S.byId).find(([id,rs])=>rs.length);const r=rows[0];const reviewed={...r,reference_snapshot_date:undefined};a.ok(!S.supplement(Number(id),[reviewed]).includes(r));
  });
 }
+
+for(const S of modules){
+ test(S.region+' exact form-zero aliases preserve distinct rates and explicit forms',()=>{
+  let count=0;
+  for(const [id,rows] of Object.entries(S.byId))for(const row of rows){
+   if(row.form!==0)continue;count++;
+   const reviewed={...row,form:undefined,condition_form:undefined};
+   a.ok(!S.supplement(Number(id),[reviewed]).includes(row));
+   const changed={...reviewed,rarity_day:row.rarity_day==='1%'?'2%':'1%'};
+   a.ok(S.supplement(Number(id),[changed]).includes(row));
+   const otherForm={...reviewed,form:1,condition_form:'Source form ID 1'};
+   a.ok(S.supplement(Number(id),[otherForm]).includes(row));
+   const seasons=row.source_seasons.filter(s=>s!=='Any');
+   if(seasons.length>1){
+    const first={...reviewed,season:seasons[0]};
+    const left=S.supplement(Number(id),[first]).find(r=>r.location_id===row.location_id&&r.form===row.form&&r.source_method===row.source_method&&r.min_level===row.min_level&&r.max_level===row.max_level&&r.is_horde_3x===row.is_horde_3x&&r.is_horde_5x===row.is_horde_5x&&r.rarity_flags===row.rarity_flags&&r.reference_rate_tokens===row.reference_rate_tokens);
+    a.deepEqual(left?.source_seasons,seasons.slice(1));
+   }
+  }
+  a.ok(count>0);
+ });
+}
+test('Sinnoh Route 201 Bidoof does not repeat the six reviewed windows',()=>{
+ const rows=D.displayEncounterRows({id:399,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 201');
+ a.equal(rows.filter(r=>!r.reference_snapshot_date).length,6);
+ a.equal(rows.filter(r=>r.reference_snapshot_date).length,0);
+});
