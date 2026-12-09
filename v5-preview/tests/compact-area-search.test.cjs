@@ -119,3 +119,11 @@ test('empty encounter coverage respects scoped source notes and never overrides 
  a.equal(encounterCoverage(present).unknownIdentity,0);
  a.equal(encounterCoverage(present).referenceSpecies,1);
 });
+
+test('historic forum absence reports retain a separate source and cannot suppress listed encounters',()=>{
+ const {encounterGapStatus,encounterGapSource}=require('../v5-area-browser.js');
+ const r={id:'sinnoh:fight-area',source:{url:'https://example.org/area'}};
+ a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+ a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+ a.equal(encounterGapStatus(r,{pokemon:[{rows:[{method:'Surf'}]}]}),'listed');
+});
