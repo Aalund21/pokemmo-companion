@@ -129,7 +129,7 @@ test('Violet, Rustboro and Dreamyard preserve floor and source restrictions',()=
 
 test('known split areas flag intermediate forest crossings and strict review excludes unverified shortcuts',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
- let q=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city');assert.equal(q.throughWarnings.length,1);assert.equal(q.throughWarnings[0].via,'Petalburg Woods');const strict=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true});assert.equal(strict.status,'Source-listed chain');assert.equal(strict.throughWarnings.length,0);assert.ok(strict.steps.length>q.steps.length);assert.ok(!strict.steps.some(e=>e.to==='hoenn:route-104'));const directOnly=routes.filter(r=>['hoenn:petalburg-city','hoenn:route-104','hoenn:rustboro-city'].includes(r.id));assert.equal(A.referencePath(directOnly,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true}).status,'No sourced chain');
+ let q=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city');assert.equal(q.throughWarnings.length,1);assert.equal(q.throughWarnings[0].via,'Petalburg Woods');const strict=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true});assert.equal(strict.status,'No sourced chain');assert.equal(strict.throughWarnings.length,0);assert.equal(strict.steps.length,0);const directOnly=routes.filter(r=>['hoenn:petalburg-city','hoenn:route-104','hoenn:rustboro-city'].includes(r.id));assert.equal(A.referencePath(directOnly,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true}).status,'No sourced chain');
  q=A.referencePath(routes,'kanto:viridian-city','kanto:pewter-city');assert.equal(q.throughWarnings[0].via,'Viridian Forest');assert.equal(q.throughWarnings[0].requires[0],'Cut');
  assert.equal(A.referencePath(routes,'kanto:route-2','kanto:pewter-city').throughWarnings.length,0);
  assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:petalburg-city').throughWarnings.length,1);
@@ -554,4 +554,14 @@ test('Hoenn Route 111 guards direct desert travel without gating south arrival o
  const p=(a,b,available)=>A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{available});
  for(const south of ['mauville-city','trainer-hill']){for(const [a,b] of [[south,'route-112'],['route-112',south]]){assert.equal(p(a,b,[]).status,'No sourced chain');assert.equal(p(a,b,['Rock Smash']).steps.length,2);}for(const [a,b] of [[south,'route-113'],['route-113',south]]){assert.equal(p(a,b,['Rock Smash']).status,'No sourced chain');assert.equal(p(a,b,['Rock Smash','Go-Goggles']).steps.length,2);assert.ok(p(a,b,null).required.includes('Go-Goggles'));}assert.equal(p(south,'mirage-tower',['Go-Goggles']).status,'No sourced chain');assert.equal(p(south,'mirage-tower',['Rock Smash','Go-Goggles']).steps.length,2);}
  assert.equal(p('mauville-city','route-111',[]).steps.length,1);assert.equal(p('mauville-city','trainer-hill',[]).steps.length,2);assert.equal(p('route-113','route-112',[]).steps.length,2);assert.equal(p('route-112','route-113',[]).steps.length,2);assert.equal(p('route-113','mirage-tower',[]).status,'No sourced chain');
+});
+
+
+test('Hoenn coastal approach cannot bypass the Petalburg Woods split',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const rows=routes.filter(r=>['hoenn:route-105','hoenn:route-104','hoenn:rustboro-city','hoenn:petalburg-city'].includes(r.id));
+ const route=rows.find(r=>r.id==='hoenn:route-104');assert.equal(JSON.stringify(route),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-route-104.json'),'utf8'))));
+ for(const [a,b] of [['route-105','rustboro-city'],['rustboro-city','route-105']]){const p=A.referencePath(rows,'hoenn:'+a,'hoenn:'+b);assert.equal(p.throughWarnings[0].via,'Petalburg Woods');assert.equal(A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{avoidUnreviewedThrough:true}).status,'No sourced chain');}
+ for(const [a,b] of [['route-105','petalburg-city'],['petalburg-city','route-105']]){const p=A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{available:['Surf'],avoidUnreviewedThrough:true});assert.equal(p.steps.length,2);assert.equal(p.throughWarnings.length,0);}
 });
