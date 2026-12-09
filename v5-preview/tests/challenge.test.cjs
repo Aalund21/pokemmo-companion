@@ -239,3 +239,16 @@ test('unmapped story confirmation is scoped to the exact missing checkpoints',()
  const castle={id:'unova:n-s-castle',items:[],trainers:[]},old=C.reviewStory(run,castle,{key:story(run,castle).key,at:now,evidence:'Confirmed story capture',confirmed:true},now);
  assert.equal(story({...old,storyReviews:old.storyReviews.map(({scope,...x})=>x)},castle).state,'done');
 });
+
+test('expanded story guide candidates never become implicit required objectives or duplicate hosted identities',()=>{
+ const r={id:'sinnoh:floaroma-meadow',region:'Sinnoh',name:'Floaroma Meadow',trainers:[],items:[]};
+ const rows=C.storyReferencePlan('Sinnoh',[r]);
+ assert.equal(rows.filter(x=>x.id==='floaroma-meadow-grunts').length,1);
+ assert.equal(rows.some(x=>x.id==='floaroma-grunts'),false);
+ assert.ok(rows.some(x=>x.kind==='review'));
+ assert.ok(rows.every(x=>x.areaId.startsWith('sinnoh:')));
+ assert.equal(C.storyReferencePlan('Kanto',[r]).some(x=>x.areaId===r.id),false);
+ const starter={id:'hoenn:route-101',region:'Hoenn',name:'Route 101',items:[],trainers:[]};
+ assert.ok(C.storyReferencePlan('Hoenn',[starter]).some(x=>x.id==='birch-starter'&&x.classification==='unknown'));
+ assert.equal(C.sourceNotes(starter).objectives.some(x=>x.id==='birch-starter'),false);
+});
