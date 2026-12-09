@@ -28,7 +28,6 @@ function profileSetup(){
   card('Private walkthrough',privateGuide?'<p>Walkthrough imported on this browser.</p>'+availableLink('Open Guide','Adventure','Guide'):'<p>Optional. Choose your private walkthrough JSON. It stays in this browser.</p><label>Choose private walkthrough file<input id="guideImport" type="file" accept=".json,application/json" style="width:100%;margin-top:10px"></label>')+
   setupCard('Import private assets','Add local sprite and story resources without publishing your files.','Private assets')+
   setupCard('Back up or restore progress','Save or transfer companion progress with the existing backup tools.','Backup')+
-  setupCard('Review offline logs','Review a redacted text snapshot you select yourself. This does not watch the game or automatically update trackers.','Offline log review')+
   setupCard('Check artwork coverage','Check which artwork is available in this browser.','Artwork coverage');
 }
 for(const [route,renderer] of [['Character profile',characterProfile],['Profile setup',profileSetup]]){
