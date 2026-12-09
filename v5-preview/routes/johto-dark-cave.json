@@ -177,7 +177,8 @@
   "trainers": [],
   "navigationNotes": [
     "Source prose describes one floor split into two sectors, while layout labels 1F/2F. Keep named sectors without asserting floor numbering.",
-    "Flash illuminates cave. North-to-south ledges block the reverse path; do not assume a through route back to Route 45. Source item table and prose differ on a hidden item."
+    "Flash illuminates cave. North-to-south ledges block the reverse path; do not assume a through route back to Route 45. Source item table and prose differ on a hidden item.",
+    "Apply the documented one-way ledges even in advisory route mode. Exact southbound movement and other cave-mouth requirements remain unresolved."
   ],
   "coverage": {
     "items": "Thirteen fixed table records; eight Rock Smash drops kept separately",
@@ -189,16 +190,16 @@
       "to": "Route 45",
       "via": "One-way ledges",
       "requires": [],
-      "requirementMode": "unresolved",
-      "note": "Source explicitly reports reverse traversal blocked; do not use as confirmed route."
+      "requirementMode": "blocked",
+      "note": "Source explicitly reports south-to-north traversal blocked by directional ledges. A different external route is needed; no reverse walking shortcut."
     },
     {
       "from": "Route 46",
       "to": "Route 45",
       "via": "One-way ledges",
       "requires": [],
-      "requirementMode": "unresolved",
-      "note": "Source explicitly reports south-to-north route blocked."
+      "requirementMode": "blocked",
+      "note": "Source explicitly reports south-to-north traversal blocked by directional ledges. A different external route is needed; no reverse walking shortcut."
     },
     {
       "from": "Route 45",

@@ -21,7 +21,7 @@
     {
       "name": "Mt. Coronet",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Hearthome City",
@@ -204,7 +204,8 @@
     }
   ],
   "navigationNotes": [
-    "Bridge and lower river levels require distinct geometry. Berry Master random daily gift reported; pool and availability unverified."
+    "Bridge and lower river levels require distinct geometry. Berry Master random daily gift reported; pool and availability unverified.",
+    "The ordinary southern Mt. Coronet passage to Route 207 does not require field moves; exact cave-mouth tiles not reviewed."
   ],
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
