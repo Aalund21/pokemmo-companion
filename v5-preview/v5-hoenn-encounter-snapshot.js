@@ -212,14 +212,19 @@ function key(r){return JSON.stringify([r.region_name,r.location_name,r.condition
 // A source form ID of zero may duplicate an older reviewed row without form metadata.
 // Match that ambiguity only when all three rates and the remaining identity agree.
 function rateKey(r){return JSON.stringify([key({...r,form:0}),r.rarity_morning??null,r.rarity_day??null,r.rarity_night??null]);}
+// Area-scoped translations only. Identical pools on separate floors are not aliases.
+const reviewedSubareaAliases={"New Mauville":{"Interior":"Inside"}};
+function canonicalSubarea(r){const sub=r.condition_subarea||'';return reviewedSubareaAliases[r.location_name]?.[sub]||sub;}
+function subareaRateKey(r){return JSON.stringify([key({...r,condition_subarea:canonicalSubarea(r)}),r.rarity_morning??null,r.rarity_day??null,r.rarity_night??null]);}
 function supplement(id,curated=[]){
- const known=new Map(),unlabelled=new Map();
+ const known=new Map(),unlabelled=new Map(),namedAliases=new Map();
  function add(map,k,r){const s=map.get(k)||new Set();for(const season of seasons(r))s.add(season);map.set(k,s);}
- for(const r of curated){if(r.region_name!==region)continue;add(known,key(r),r);if(r.form==null&&!r.condition_form)add(unlabelled,rateKey(r),r);}
+ for(const r of curated){if(r.region_name!==region)continue;add(known,key(r),r);if(!r.condition_room_id)add(namedAliases,subareaRateKey(r),r);if(r.form==null&&!r.condition_form)add(unlabelled,rateKey(r),r);}
  return Object.freeze((byId[id]||[]).flatMap(r=>{
   const direct=known.get(key(r)),alias=r.form===0?unlabelled.get(rateKey(r)):undefined;
-  if(!direct&&!alias)return [r];
-  const left=seasons(r).filter(v=>!direct?.has(v)&&!alias?.has(v));
+  const named=!r.condition_room_id&&canonicalSubarea(r)!==(r.condition_subarea||'')?namedAliases.get(subareaRateKey(r)):undefined;
+  if(!direct&&!alias&&!named)return [r];
+  const left=seasons(r).filter(v=>!direct?.has(v)&&!alias?.has(v)&&!named?.has(v));
   return left.length===seasons(r).length?[r]:left.length?[Object.freeze({...r,season:label(left),source_seasons:Object.freeze(left)})]:[];
  }));
 }
