@@ -27,7 +27,7 @@
     {
       "name": "Route 8",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 12",
