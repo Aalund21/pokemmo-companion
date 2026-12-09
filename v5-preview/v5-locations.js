@@ -135,7 +135,7 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  const norm=v=>String(v??'').toLowerCase().trim(),needle=query?norm(query):'',ready=new Map((readiness?.rows||[]).map(x=>[x.item.id,x.status])),pokemon=[];
  // Evaluate each matching encounter row once, retaining order and returning a fresh row array.
  for(const p of q.pokemon){
-  if(!(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)||needle&&!norm(p.name).includes(needle))continue;
+  if(!(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null&&!p.referenceOnly||dex==='reference'&&p.referenceOnly===true)||needle&&!norm(p.name).includes(needle))continue;
   const rows=p.rows.filter(match);if(rows.length)pokemon.push({...p,rows});
  }
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
