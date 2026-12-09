@@ -430,3 +430,22 @@ test('checkpoint 0.265 owner PDF references and cross-area deduplication',()=>{c
 test('checkpoint 0.266 visual map evidence and disabled-source objectives',()=>{const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),rows=["sinnoh:pal-park","sinnoh:turnback-cave","sinnoh:battle-frontier","kanto:mt-ember","sinnoh:sendoff-spring"].map(id=>routes.find(r=>r.id===id));A.validate(routes);for(const r of rows){a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));a.equal(r.map.coordinates,null);a.equal(r.visualMapEvidence.artworkPublished,false)}a.equal(rows[0].items.length,0);a.equal(rows[2].visualMapEvidence.panels.length,0);a.equal(rows[3].visualMapEvidence.panels.length,11);a.equal(rows[3].items.length,6);a.equal(rows[3].trainers.length,5);});
 
 test('checkpoint 0.267 source-image panel records are not verified game geometry',()=>{const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),rows=["hoenn:abandoned-ship","johto:bell-tower","johto:goldenrod-radio-tower","hoenn:mirage-tower","sinnoh:mt-coronet","johto:mt-mortar","hoenn:mt-pyre","hoenn:seafloor-cavern","kanto:silph-co","johto:team-rocket-hq","kanto:victory-road","sinnoh:victory-road","johto:whirl-islands"].map(id=>routes.find(r=>r.id===id));A.validate(routes);a.equal(rows.reduce((n,r)=>n+r.visualMapEvidence.panelDetails.length,0),94);for(const r of rows){a.equal(r.map.coordinates,null);a.equal(r.visualMapEvidence.artworkPublished,false);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));for(const p of r.visualMapEvidence.panelDetails){a.equal(p.tileGridStatus,'unverified');a.equal(p.portalsStatus,'unverified');for(const m of p.landmarks||[]){a.ok(m.x>=0&&m.x<p.width&&m.y>=0&&m.y<p.height)}}}});
+
+test('actual Route 2 cave exit and Route 204 through guards distinguish entry from crossing',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const r2='kanto:route-2',cave='kanto:diglett-s-cave',pewter='kanto:pewter-city',viridian='kanto:viridian-city',forest='kanto:viridian-forest',jubilife='sinnoh:jubilife-city',floaroma='sinnoh:floaroma-town',r204='sinnoh:route-204';
+ const p=(a,b,available)=>A.referencePath(routes,a,b,{available});
+ assert.equal(p(cave,r2,[]).steps.length,1);
+ for(const to of [pewter,viridian,forest]){
+  assert.equal(p(cave,to,[]).status,'No sourced chain');
+  const q=p(cave,to,['Cut']);assert.ok(q.required.includes('Cut'));assert.ok(q.throughWarnings.some(w=>w.requirementMode==='mandatory'));
+ }
+ assert.equal(p(viridian,pewter,[]).status,'Source-listed chain');
+ assert.equal(p(jubilife,r204,[]).steps.length,1);
+ assert.equal(p(jubilife,floaroma,[]).status,'No sourced chain');
+ assert.equal(p(jubilife,floaroma,['Cut']).status,'No sourced chain');
+ const q=p(jubilife,floaroma,['Rock Smash']);assert.ok(q.required.includes('Rock Smash'));assert.equal(q.throughWarnings[0].via,'Ravaged Path');
+ assert.equal(p(floaroma,jubilife,[]).status,'No sourced chain');
+ assert.equal(p(floaroma,jubilife,null).throughWarnings[0].requirementMode,'mandatory');
+ for(const id of [r2,cave])assert.equal(JSON.stringify(routes.find(x=>x.id===id)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))));
+});
