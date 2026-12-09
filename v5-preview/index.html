@@ -200,7 +200,11 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-match-labels .dex-match-units,.dex-result-rich .dex-match-unit{flex-wrap:nowrap}
 .dex-result-rich .dex-match-labels .dex-match-unit{flex:none}
 .dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
-.dex-result-rich .dex-match-labels[data-dex-type-label-mode="compact"]{mask-image:linear-gradient(to right,#000 92%,transparent)}
+.dex-match-labels>.dex-match-summary{position:absolute;inset:0 0 auto;visibility:hidden;white-space:nowrap;overflow:hidden;font-size:inherit;color:var(--muted)}
+.dex-match-labels[data-dex-type-label-mode="summary"]>.dex-match-units:first-child{opacity:0}
+.dex-match-labels[data-dex-type-label-mode="summary"]>.dex-match-summary{visibility:visible}
+.dex-result-rich .dex-match-labels .dex-match-summary{font-size:.58rem;gap:0}
+
 .dex-detail-evolution .dex-result-pair{white-space:normal;flex-wrap:wrap}
 .dex-detail-evolution .dex-result-value{overflow:visible}
 .dex-detail-evolution .dex-evolution-link{background:none;color:var(--accent);border:0;text-decoration:underline;padding:0 3px;min-height:32px;font:inherit}
