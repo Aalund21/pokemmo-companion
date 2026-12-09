@@ -465,19 +465,19 @@ test('Reviewed fixture: Sky Pillar 2F additional records retain explicit night r
  a.ok(D.displayEncounterRows({id:42}).some(r=>r.location_name==='Pokémon Tower'));a.ok(D.displayEncounterRows({id:75}).some(r=>r.location_name==='Rock Tunnel'));a.ok(D.displayEncounterRows({id:118}).some(r=>r.location_name==='Route 102'));a.ok(D.displayEncounterRows({id:129}).some(r=>r.location_name==='Lake of Rage'));
  });
 
- test('Oreburgh Mine and Ravaged Path preserve matched numeric encounter windows and method-specific rates',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ test('Reviewed fixture: Oreburgh Mine and Ravaged Path preserve matched numeric encounter windows and method-specific rates',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  for(const [area,id,count,single,multi,method] of [['Oreburgh Mine',74,8,100,100,'Rock Smash'],['Oreburgh Mine',41,7,25,100,'Cave'],['Oreburgh Mine',95,7,15,100,'Cave'],['Ravaged Path',74,4,100,50,'Rock Smash'],['Ravaged Path',41,6,50,50,'Cave'],['Ravaged Path',54,7,65,100,'Surf'],['Ravaged Path',42,3,10,2.5,'Surf'],['Ravaged Path',55,2,15,null,'Surf'],['Ravaged Path',129,2,100,null,'Old Rod'],['Ravaged Path',339,1,45,null,'Good Rod'],['Ravaged Path',130,1,55,null,'Super Rod'],['Ravaged Path',340,1,45,null,'Super Rod']]){
   const rows=rowsFor(id,area),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.single.rate.method,method);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));
   if(area==='Oreburgh Mine')a.deepEqual([...new Set(rows.map(r=>r.condition_subarea))],['RDC','Ss1']);
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
  }
  const psy=rowsFor(54,'Ravaged Path');a.ok(psy.some(r=>r.type==='Surf horde'&&r.is_horde_5x&&r.rarity_night==='3%'&&r.rarity_day==='2.5%'));a.ok(psy.some(r=>r.type==='Sweet Scent horde'&&r.is_horde_3x&&r.rarity_day==='100%'));
- a.ok(D.displayEncounterRows({id:74}).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:54}).some(r=>r.location_name==='Seafoam Islands'));
+ a.ok(D.displayEncounterRows({id:74}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Mt. Moon'));a.ok(D.displayEncounterRows({id:54}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Seafoam Islands'));
  });
 
- test('Eterna Forest and Old Chateau numeric windows preserve distinct season, method, time and floor',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+ test('Reviewed fixture: Eterna Forest and Old Chateau numeric windows preserve distinct season, method, time and floor',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  for(const [area,id,count,single,multi] of [["Eterna Forest",43,2,10,2.5],["Eterna Forest",69,2,10,2.5],["Eterna Forest",92,6,15,3],["Eterna Forest",163,2,10,null],["Eterna Forest",198,3,15,null],["Eterna Forest",200,3,15,2.5],["Eterna Forest",265,5,25,2.5],["Eterna Forest",266,4,15,2.5],["Eterna Forest",267,2,10,null],["Eterna Forest",268,4,15,2.5],["Eterna Forest",269,2,10,null],["Eterna Forest",353,1,5,null],["Eterna Forest",399,3,20,null],["Eterna Forest",401,3,10,null],["Eterna Forest",406,3,25,2],["Eterna Forest",427,4,35,2.5],["Old Chateau",92,10,95,5],["Old Chateau",353,5,20,5]]){
   const rows=rowsFor(id,area),choice=D.resultEncounterAreas(rows);a.equal(rows.length,count);a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));if(multi!==null){a.deepEqual(choice.multi.hordes,[3]);a.equal(choice.multi.rate.method,area==='Eterna Forest'?'Tall Grass horde':'Inside horde');}
   const imported=[{region_name:'Kanto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id,locations:imported}),imported);
@@ -485,8 +485,8 @@ test('Reviewed fixture: Sky Pillar 2F additional records retain explicit night r
  a.ok(rowsFor(198,'Eterna Forest').every(r=>r.rarity_day===null&&r.rarity_morning===null));
  a.equal(new Set(rowsFor(92,'Old Chateau').map(r=>r.condition_subarea)).size,3);
  a.ok(rowsFor(92,'Old Chateau').some(r=>r.condition_subarea==='RDC'&&r.season==='All year'&&r.is_horde_3x));
- a.ok(D.displayEncounterRows({id:92}).some(r=>r.location_name==='Pokémon Tower'));
- a.ok(D.displayEncounterRows({id:353}).some(r=>r.location_name==='Mt. Pyre'));
+ a.ok(D.displayEncounterRows({id:92}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Pokémon Tower'));
+ a.ok(D.displayEncounterRows({id:353}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Mt. Pyre'));
  });
 
  test('Wayward Cave matched ordinary encounter rates preserve Gible basement restriction and distinct horde methods',()=>{
@@ -597,16 +597,16 @@ test('Iron Island exterior separates seasonal fishing and time-specific Surf hor
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:72,locations:imported}),imported);
 });
 
-test('Iron Island water records coexist with older lake and cave records and participate in global ranking',()=>{
- const karp=D.displayEncounterRows({id:129,locations:[]});const best=D.resultEncounterAreas(karp).single;
+test('Reviewed fixture: Iron Island water records coexist with older lake and cave records and participate in global ranking',()=>{
+ const karp=D.displayEncounterRows({id:129,locations:[]}).filter(r=>!r.reference_snapshot_date);const best=D.resultEncounterAreas(karp).single;
  a.equal(best.rate.percent,100);a.equal(best.rate.method,'Old Rod');
  const maxima=karp.filter(r=>r.type==='Old Rod'&&r.rarity_day==='100%');a.ok(maxima.some(r=>r.region_name==='Johto'&&r.location_name==='Lake of Rage'));a.ok(maxima.some(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island'));a.ok(maxima.some(r=>r.region_name===best.region&&r.location_name===best.area));
- const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,100);a.equal(gyara.single.area,'Victory Road');const route218=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Route 218'));a.equal(route218.single.rate.percent,75);const previous=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.region_name==='Sinnoh'&&['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City','Pastoria City'].includes(r.location_name)));a.equal(previous.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City','Pastoria City'].includes(previous.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
- for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const shoal=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave'));a.equal(shoal.single.area,'Shoal Cave');a.equal(shoal.single.rate.percent,percent);const global=D.resultEncounterAreas(rows);a.equal(global.single.rate.percent,id===364?50:30);if(id===364)a.equal(global.single.area,'Route 230');else a.equal(global.single.area,'Undella Town');a.equal(global.multi.rate.percent,horde);}
+ const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}).filter(r=>!r.reference_snapshot_date));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,100);a.equal(gyara.single.area,'Victory Road');const route218=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!r.reference_snapshot_date).filter(r=>r.location_name==='Route 218'));a.equal(route218.single.rate.percent,75);const previous=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City','Pastoria City'].includes(r.location_name)));a.equal(previous.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City','Pastoria City'].includes(previous.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!r.reference_snapshot_date).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
+ for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date);a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const shoal=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave'));a.equal(shoal.single.area,'Shoal Cave');a.equal(shoal.single.rate.percent,percent);const global=D.resultEncounterAreas(rows);a.equal(global.single.rate.percent,id===364?50:30);if(id===364)a.equal(global.single.area,'Route 230');else a.equal(global.single.area,'Undella Town');a.equal(global.multi.rate.percent,horde);}
 });
 
-test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf hordes and deduplicates water rows',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Lake Verity');
+test('Reviewed fixture: Lake Verity separates low-level Sweet Scent from ordinary grass and Surf hordes and deduplicates water rows',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Lake Verity');
  const counts=[[54,2],[55,1],[63,1],[64,3],[118,1],[119,2],[122,1],[129,2],[130,1],[396,5],[397,3],[399,6],[400,4],[401,4],[404,4],[422,1],[423,2],[426,3]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,46);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,46);
@@ -614,21 +614,21 @@ test('Lake Verity separates low-level Sweet Scent from ordinary grass and Surf h
  const has=(id,season,method,min,max,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(399,'Winter','Sweet Scent horde',2,2,'100%','100%',3));a.ok(has(404,'Autumn','Tall Grass horde',32,33,'5%','2.5%',5));a.ok(has(426,'Autumn','Tall Grass horde',32,33,null,'2.5%',5));a.ok(has(54,'All year','Surf',34,35,'85%','85%',0));a.ok(has(54,'All year','Surf horde',32,33,'5%','5%',5));a.ok(has(119,'All year','Good Rod',33,33,'5%','5%',0));
  a.ok(rowsFor(401).every(r=>r.rarity_day===null));a.ok(rowsFor(397).every(r=>r.rarity_night===null));a.equal(rowsFor(130).length,1);
- const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.ok(['Ravaged Path','Oreburgh Gate'].includes(global.multi.area));a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
- a.ok(D.displayEncounterRows({id:399}).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).some(r=>r.location_name==='Granite Cave'));
+ const global=D.resultEncounterAreas(D.displayEncounterRows({id:54}).filter(r=>!r.reference_snapshot_date));a.ok(['Lake Verity','Lake Acuity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(global.single.area));a.equal(global.single.rate.percent,85);a.ok(['Ravaged Path','Oreburgh Gate'].includes(global.multi.area));a.equal(global.multi.rate.percent,100);a.equal(global.multi.rate.method,'Sweet Scent horde');
+ a.ok(D.displayEncounterRows({id:399}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Route 201'));a.ok(D.displayEncounterRows({id:63}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Granite Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
 
-test('Lake Valor and Lake Acuity retain separate grouped seasons, restricted times, horde and fishing pools',()=>{
+test('Reviewed fixture: Lake Valor and Lake Acuity retain separate grouped seasons, restricted times, horde and fishing pools',()=>{
  const expected=[["Lake Valor",[[54,3],[55,5],[92,2],[93,3],[118,1],[119,1],[129,2],[130,1],[164,3],[358,1],[397,4],[400,4]]],["Lake Acuity",[[54,4],[55,5],[63,2],[64,4],[86,1],[118,1],[119,1],[129,2],[130,1],[164,2],[215,4],[358,2],[361,2],[400,6],[459,3]]]];
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
  for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);}
  a.deepEqual(totals,[30,40]);
  const has=(id,area,season,method,min,max,day,night,horde)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
  a.ok(has(400,'Lake Valor','Winter','Tall Grass',41,43,'45%','15%',false));a.ok(has(93,'Lake Valor','Summer / Autumn','Tall Grass horde',37,38,null,'2.5%',true));a.ok(has(55,'Lake Valor','All year','Surf',41,43,'55%','55%',false));a.ok(has(459,'Lake Acuity','Spring','Tall Grass',36,38,'45%','15%',false));a.ok(has(64,'Lake Acuity','Winter','Tall Grass horde',34,35,'5%','2.5%',true));a.ok(has(215,'Lake Acuity','Autumn / Winter','Tall Grass horde',34,35,null,'2.5%',true));a.ok(has(86,'Lake Acuity','Winter','Surf',37,38,'10%','10%',false));a.ok(has(54,'Lake Acuity','Winter','Surf',36,37,'75%','75%',false));
  for(const area of ['Lake Valor','Lake Acuity']){a.ok(has(129,area,'All year','Old Rod',5,10,'100%','100%',false));a.ok(has(130,area,'All year','Super Rod',30,40,'65%','65%',false));}
  for(const id of [92,93,164])a.ok(rowsFor(id,'Lake Valor').every(r=>r.rarity_day===null&&r.rarity_morning===null));for(const id of [215,361,164])a.ok(rowsFor(id,'Lake Acuity').every(r=>r.rarity_day===null&&r.rarity_morning===null));
- const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
+ const psy=D.resultEncounterAreas(D.displayEncounterRows({id:54}).filter(r=>!r.reference_snapshot_date));a.equal(psy.single.rate.percent,85);a.ok(['Lake Acuity','Lake Verity','Route 214','Route 212','Route 210','Route 209','Route 208','Route 204','Route 205','Route 203','Twinleaf Town','Eterna City','Celestic Town'].includes(psy.single.area));a.equal(psy.multi.rate.percent,100);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:64,locations:imported}),imported);
 });
 
@@ -669,15 +669,15 @@ test('Sinnoh Routes 214 and 215 distinguish five and three member grass hordes f
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:123,locations:imported}),imported);
 });
 
-test('Sinnoh Route 213 preserves coastal grass and Surf pools, seasonal fishing and Rock Smash',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 213');const counts=[[72,4],[73,1],[74,1],[75,1],[114,2],[129,2],[130,2],[223,1],[224,1],[278,7],[279,1],[319,2],[418,5],[419,2],[422,9],[423,1],[441,2]];const all=[];
+test('Reviewed fixture: Sinnoh Route 213 preserves coastal grass and Surf pools, seasonal fishing and Rock Smash',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 213');const counts=[[72,4],[73,1],[74,1],[75,1],[114,2],[129,2],[130,2],[223,1],[224,1],[278,7],[279,1],[319,2],[418,5],[419,2],[422,9],[423,1],[441,2]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,44);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,44);
  for(const [method,n] of [["Surf",8],["Surf horde",8],["Rock Smash",2],["Tall Grass",12],["Tall Grass horde",6],["Old Rod",1],["Good Rod",2],["Super Rod",5]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,horde)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
  a.ok(has(422,'Summer / Autumn / Winter','Tall Grass',26,28,'30%','30%','45%',false));a.ok(has(422,'Spring','Surf horde',29,30,'1.5%','1.5%','2.5%',true));a.ok(has(278,'Autumn / Winter','Surf horde',29,30,'2.5%','2.5%',null,true));a.ok(has(72,'All year','Surf',31,32,'45%','45%','55%',false));a.ok(has(74,'All year','Rock Smash',29,30,'75%','75%','75%',false));a.ok(has(319,'Autumn','Super Rod',30,40,'10%','10%','10%',false));a.ok(has(130,'Spring / Summer / Winter','Super Rod',30,40,'60%','60%','60%',false));
  a.ok(rowsFor(441).every(r=>r.rarity_night===null));a.ok(rowsFor(279).every(r=>r.rarity_night===null));
- const shellos=D.resultEncounterAreas(rowsFor(422));a.equal(shellos.single.rate.percent,45);a.equal(shellos.multi.rate.percent,5);a.deepEqual(shellos.multi.hordes,[5]);a.ok(D.displayEncounterRows({id:422}).some(r=>r.location_name==='Lake Verity'));a.ok(D.displayEncounterRows({id:72}).some(r=>r.location_name==='Iron Island'));
+ const shellos=D.resultEncounterAreas(rowsFor(422));a.equal(shellos.single.rate.percent,45);a.equal(shellos.multi.rate.percent,5);a.deepEqual(shellos.multi.hordes,[5]);a.ok(D.displayEncounterRows({id:422}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Lake Verity'));a.ok(D.displayEncounterRows({id:72}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Iron Island'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
 });
 
@@ -686,13 +686,13 @@ test('Ponyta preserves Unova Route 6 and both added Sinnoh routes',()=>{
  const prior=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Sinnoh'&&!['Route 206','Route 207','Route 210'].includes(r.location_name)));a.ok(['Route 211','Route 214'].includes(prior.single.area));a.equal(prior.single.rate.percent,25);a.equal(prior.multi.rate.percent,5);a.deepEqual(prior.multi.hordes,[5]);const prior210=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Sinnoh'&&!['Route 206','Route 207'].includes(r.location_name)));a.equal(prior210.single.area,'Route 210');a.equal(prior210.single.rate.percent,30);a.equal(prior210.multi.rate.percent,5);const best=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Sinnoh'));a.equal(best.single.area,'Route 206');a.equal(best.single.rate.percent,40);a.equal(best.multi.rate.percent,5);
 });
 
-test('Route 212 North and South keep distinct grass, Surf, rod and seasonal horde pools',()=>{
- const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 212'&&r.condition_subarea===sub);const expected=[["North",[[54,2],[55,1],[118,1],[119,1],[129,2],[130,1],[183,6],[280,2],[281,1],[315,5],[396,3],[397,2],[402,4],[406,3]]],["South",[[72,2],[73,2],[114,1],[129,2],[130,1],[194,5],[195,6],[223,1],[224,1],[315,5],[339,1],[340,1],[400,4],[402,4],[418,3],[422,7],[423,4],[453,3]]]];const totals=[];
+test('Reviewed fixture: Route 212 North and South keep distinct grass, Surf, rod and seasonal horde pools',()=>{
+ const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 212'&&r.condition_subarea===sub);const expected=[["North",[[54,2],[55,1],[118,1],[119,1],[129,2],[130,1],[183,6],[280,2],[281,1],[315,5],[396,3],[397,2],[402,4],[406,3]]],["South",[[72,2],[73,2],[114,1],[129,2],[130,1],[194,5],[195,6],[223,1],[224,1],[315,5],[339,1],[340,1],[400,4],[402,4],[418,3],[422,7],[423,4],[453,3]]]];const totals=[];
  for(const [sub,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,sub);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full==='Route 212 · '+sub&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);}
  a.deepEqual(totals,[34,53]);
  const has=(id,sub,season,method,min,max,morning,day,night,horde)=>rowsFor(id,sub).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
  a.ok(has(183,'North','Winter','Tall Grass',27,29,'30%','30%','50%',false));a.ok(has(315,'North','Spring','Tall Grass horde',25,26,'3%','5%',null,true));a.ok(has(402,'North','Spring / Autumn','Tall Grass horde',25,26,'2%',null,'5%',true));a.ok(has(130,'North','All year','Super Rod',30,40,'65%','65%','65%',false));a.ok(has(130,'South','All year','Super Rod',30,40,'50%','50%','50%',false));a.ok(has(423,'South','Summer / Winter','Surf horde',30,30,'5%','5%','5%',true));a.ok(has(194,'South','Spring','Tall Grass horde',25,26,null,null,'1.5%',true));a.ok(has(422,'South','Autumn','Tall Grass horde',25,26,'5%','5%','2.5%',true));
- a.ok(rowsFor(194,'South').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(rowsFor(406,'North').every(r=>r.rarity_night===null));a.ok(D.displayEncounterRows({id:194}).some(r=>r.location_name==='Union Cave'));a.ok(D.displayEncounterRows({id:183}).some(r=>r.location_name==='Route 215'));
+ a.ok(rowsFor(194,'South').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(rowsFor(406,'North').every(r=>r.rarity_night===null));a.ok(D.displayEncounterRows({id:194}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Union Cave'));a.ok(D.displayEncounterRows({id:183}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Route 215'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:315,locations:imported}),imported);
 });
 
@@ -716,50 +716,50 @@ test('Route 210 North and South preserve fog-route and southern grass, distinct 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:333,locations:imported}),imported);
 });
 
-test('Route 209 exterior retains exact outdoor grass, water and horde windows without tower conflation',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 209'&&!r.condition_subarea);const counts=[[41,4],[54,2],[55,1],[92,3],[113,1],[118,1],[119,1],[122,1],[129,2],[130,1],[185,1],[228,3],[280,3],[315,4],[355,3],[396,4],[397,3],[399,2],[400,6]];const all=[];
+test('Reviewed fixture: Route 209 exterior retains exact outdoor grass, water and horde windows without tower conflation',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 209'&&!r.condition_subarea);const counts=[[41,4],[54,2],[55,1],[92,3],[113,1],[118,1],[119,1],[122,1],[129,2],[130,1],[185,1],[228,3],[280,3],[315,4],[355,3],[396,4],[397,3],[399,2],[400,6]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,46);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,46);for(const [method,n] of [["Tall Grass",27],["Tall Grass horde",11],["Surf",2],["Surf horde",1],["Good Rod",2],["Super Rod",2],["Old Rod",1]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(400,'Spring','Tall Grass',21,22,'17.5%','17.5%','37.5%',0));a.ok(has(400,'Autumn','Tall Grass horde',17,18,'5%','5%','2%',3));a.ok(has(280,'Spring','Tall Grass horde',17,18,'1%','1%',null,3));a.ok(has(355,'Autumn / Winter','Tall Grass',19,21,null,null,'15%',0));a.ok(has(54,'All year','Surf horde',29,30,'5%','5%','5%',5));a.ok(has(130,'All year','Super Rod',30,40,'65%','65%','65%',0));
- for(const id of [41,92,228,355])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));a.equal(rowsFor(440).length,0);a.equal(rowsFor(342).length,0);a.ok(D.displayEncounterRows({id:355}).some(r=>r.location_name==='Mt. Pyre'));
+ for(const id of [41,92,228,355])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));a.equal(rowsFor(440).length,0);a.equal(rowsFor(342).length,0);a.ok(D.displayEncounterRows({id:355}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Mt. Pyre'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:355,locations:imported}),imported);
 });
 
-test('Lost Tower aligns French ground-floor numbering to Tower 1F through 5F and keeps exact encounter windows',()=>{
- const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 209'&&r.condition_subarea===sub);const expected=[["Tower 1F",[[41,4],[92,6],[198,4],[200,2],[355,4]]],["Tower 2F",[[41,4],[92,6],[198,4],[200,2],[355,4]]],["Tower 3F",[[41,3],[42,2],[92,5],[198,4],[200,2],[355,4]]],["Tower 4F",[[41,4],[42,2],[92,4],[198,3],[200,2],[355,4]]],["Tower 5F",[[41,3],[42,3],[92,6],[198,4],[200,3],[355,3]]]];const totals=[];
+test('Reviewed fixture: Lost Tower aligns French ground-floor numbering to Tower 1F through 5F and keeps exact encounter windows',()=>{
+ const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 209'&&r.condition_subarea===sub);const expected=[["Tower 1F",[[41,4],[92,6],[198,4],[200,2],[355,4]]],["Tower 2F",[[41,4],[92,6],[198,4],[200,2],[355,4]]],["Tower 3F",[[41,3],[42,2],[92,5],[198,4],[200,2],[355,4]]],["Tower 4F",[[41,4],[42,2],[92,4],[198,3],[200,2],[355,4]]],["Tower 5F",[[41,3],[42,3],[92,6],[198,4],[200,3],[355,3]]]];const totals=[];
  for(const [sub,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,sub);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full==='Route 209 · '+sub&&!r.is_horde_5x&&r.is_horde_3x===(r.type==='Cave horde')));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);}
  a.deepEqual(totals,[20,20,20,19,22]);
  const has=(id,sub,season,method,min,max,morning,day,night,horde)=>rowsFor(id,sub).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===horde);
  a.ok(has(355,'Tower 1F','Spring','Cave horde',19,20,'2.5%','2.5%','2.5%',true));a.ok(has(355,'Tower 2F','Summer','Cave horde',19,20,'2.5%','2.5%','2.5%',true));a.ok(has(355,'Tower 3F','Autumn','Cave horde',19,20,'2.5%','2.5%','2.5%',true));a.ok(has(355,'Tower 4F','Winter','Cave horde',19,20,'2.5%','2.5%','2.5%',true));a.ok(has(92,'Tower 1F','Summer','Cave horde',19,20,'5%','5%','5%',true));a.ok(has(92,'Tower 2F','Spring','Cave horde',19,20,'5%','5%','2.5%',true));a.ok(has(92,'Tower 4F','All year','Cave horde',19,20,'2.5%','2.5%','2.5%',true));a.ok(has(200,'Tower 5F','Autumn','Cave horde',19,20,null,null,'2.5%',true));a.ok(has(41,'Tower 4F','Spring / Summer','Cave',21,23,'35%','35%','20%',false));
- const gastly=D.resultEncounterAreas(expected.flatMap(([sub])=>rowsFor(92,sub)));a.equal(gastly.single.rate.percent,55);a.equal(gastly.multi.rate.percent,5);a.deepEqual(gastly.multi.hordes,[3]);a.ok(D.displayEncounterRows({id:92}).some(r=>r.location_name==='Route 209'&&!r.condition_subarea&&r.type==='Tall Grass'));a.ok(D.displayEncounterRows({id:355}).some(r=>r.location_name==='Mt. Pyre'));a.ok(expected.every(([sub])=>rowsFor(353,sub).length===0));
+ const gastly=D.resultEncounterAreas(expected.flatMap(([sub])=>rowsFor(92,sub)));a.equal(gastly.single.rate.percent,55);a.equal(gastly.multi.rate.percent,5);a.deepEqual(gastly.multi.hordes,[3]);a.ok(D.displayEncounterRows({id:92}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Route 209'&&!r.condition_subarea&&r.type==='Tall Grass'));a.ok(D.displayEncounterRows({id:355}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Mt. Pyre'));a.ok(expected.every(([sub])=>rowsFor(353,sub).length===0));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:200,locations:imported}),imported);
 });
 
-test('Route 208 preserves all matched numeric grass, water, fishing and Rock Smash windows',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 208');const counts=[[41,2],[54,5],[55,1],[66,4],[74,1],[118,1],[119,1],[129,2],[130,1],[280,2],[299,1],[307,3],[315,4],[339,1],[340,1],[399,4],[400,2],[406,3],[434,4]];const all=[];
+test('Reviewed fixture: Route 208 preserves all matched numeric grass, water, fishing and Rock Smash windows',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 208');const counts=[[41,2],[54,5],[55,1],[66,4],[74,1],[118,1],[119,1],[129,2],[130,1],[280,2],[299,1],[307,3],[315,4],[339,1],[340,1],[399,4],[400,2],[406,3],[434,4]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,43);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,43);for(const [method,n] of [["Tall Grass",22],["Tall Grass horde",9],["Surf",2],["Surf horde",1],["Rock Smash",2],["Good Rod",3],["Super Rod",3],["Old Rod",1]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(54,'Spring','Tall Grass horde',16,17,'2%','2%','5%',3));a.ok(has(54,'Winter','Tall Grass horde',16,17,'2.5%','2.5%','3%',3));a.ok(has(54,'All year','Surf horde',29,30,'5%','5%','5%',5));a.ok(has(66,'Autumn','Tall Grass horde',16,17,'5%','5%','2.5%',3));a.ok(has(307,'Summer','Tall Grass horde',16,17,'2.5%','2.5%','5%',3));a.ok(has(280,'Spring','Tall Grass horde',16,17,'1%','1%',null,3));a.ok(has(74,'All year','Rock Smash',21,22,'90%','90%','90%',0));a.ok(has(339,'All year','Good Rod',20,30,'25%','25%','25%',0));
- for(const id of [315,406])a.ok(rowsFor(id).every(r=>r.rarity_night===null));for(const id of [41,434])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));a.equal(rowsFor(333).length,0);a.ok(rowsFor(130).every(r=>r.type==='Super Rod'));a.ok(D.displayEncounterRows({id:54}).some(r=>r.location_name==='Ravaged Path'));
+ for(const id of [315,406])a.ok(rowsFor(id).every(r=>r.rarity_night===null));for(const id of [41,434])a.ok(rowsFor(id).every(r=>r.rarity_morning===null&&r.rarity_day===null));a.equal(rowsFor(333).length,0);a.ok(rowsFor(130).every(r=>r.type==='Super Rod'));a.ok(D.displayEncounterRows({id:54}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Ravaged Path'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
 
-test('Sinnoh Routes 206 and 207 preserve exact seasonal grass and three-member horde windows',()=>{
+test('Reviewed fixture: Sinnoh Routes 206 and 207 preserve exact seasonal grass and three-member horde windows',()=>{
  const expected=[["Route 206",[[41,2],[66,5],[74,5],[77,5],[207,3],[322,1],[401,4],[402,3],[434,4],[436,6]]],["Route 207",[[41,2],[66,6],[74,5],[77,5],[401,4],[434,2]]]];
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const totals=[];
  for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_5x&&r.is_horde_3x===(r.type==='Tall Grass horde')));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.ok(all.every(([,r])=>r.type==='Tall Grass'||r.type==='Tall Grass horde'));a.equal(all.filter(([,r])=>r.is_horde_3x).length,area==='Route 206'?9:7);}
  a.deepEqual(totals,[38,24]);
  const has=(id,area,season,method,min,max,morning,day,night,horde)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===horde);
  a.ok(has(77,'Route 206','Summer','Tall Grass',18,19,'35%','40%','10%',false));a.ok(has(436,'Route 206','Summer','Tall Grass horde',15,16,'5%','5%','2.5%',true));a.ok(has(207,'Route 206','Winter','Tall Grass horde',15,16,null,null,'1.5%',true));a.ok(has(66,'Route 207','Winter','Tall Grass',7,9,'50%','50%','40%',false));a.ok(has(66,'Route 207','Autumn','Tall Grass horde',5,6,'5%','5%','2.5%',true));a.ok(has(401,'Route 207','Spring','Tall Grass horde',5,6,'2%',null,'3%',true));
  for(const area of ['Route 206','Route 207']){a.ok(rowsFor(401,area).every(r=>r.rarity_day===null));a.ok(rowsFor(434,area).every(r=>r.rarity_morning===null&&r.rarity_day===null));}a.equal(rowsFor(472,'Route 206').length,0);a.equal(rowsFor(449,'Route 207').length,0);
- const pony=D.resultEncounterAreas(rowsFor(77,'Route 206'));a.equal(pony.single.rate.percent,40);a.equal(pony.multi.rate.percent,5);a.deepEqual(pony.multi.hordes,[3]);a.ok(D.displayEncounterRows({id:436}).some(r=>r.location_name==='Wayward Cave'));
+ const pony=D.resultEncounterAreas(rowsFor(77,'Route 206'));a.equal(pony.single.rate.percent,40);a.equal(pony.multi.rate.percent,5);a.deepEqual(pony.multi.hordes,[3]);a.ok(D.displayEncounterRows({id:436}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Wayward Cave'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:207,locations:imported}),imported);
 });
 
-test('Route 204 North and South distinguish ordinary grass hordes from conditional Sweet Scent and water',()=>{
- const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 204'&&r.condition_subarea===sub);const expected=[["North",[[41,3],[265,4],[396,5],[399,6],[401,4],[403,4],[406,6]]],["South",[[41,3],[54,2],[55,1],[118,1],[119,1],[129,2],[130,1],[265,6],[396,4],[399,5],[401,4],[403,4],[406,5]]]];const totals=[];
+test('Reviewed fixture: Route 204 North and South distinguish ordinary grass hordes from conditional Sweet Scent and water',()=>{
+ const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 204'&&r.condition_subarea===sub);const expected=[["North",[[41,3],[265,4],[396,5],[399,6],[401,4],[403,4],[406,6]]],["South",[[41,3],[54,2],[55,1],[118,1],[119,1],[129,2],[130,1],[265,6],[396,4],[399,5],[401,4],[403,4],[406,5]]]];const totals=[];
  for(const [sub,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,sub);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full==='Route 204 · '+sub));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.equal(all.filter(([,r])=>r.type==='Tall Grass horde').length,sub==='North'?9:0);a.equal(all.filter(([,r])=>r.type==='Sweet Scent horde').length,sub==='South'?8:0);}
  a.deepEqual(totals,[32,39]);
  const has=(id,sub,season,method,min,max,morning,day,night,size)=>rowsFor(id,sub).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
@@ -768,18 +768,18 @@ test('Route 204 North and South distinguish ordinary grass hordes from condition
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:403,locations:imported}),imported);
 });
 
-test('Route 205 North and South retain distinct fishing pools, ordinary grass and Surf horde sizes',()=>{
- const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 205'&&r.condition_subarea===sub);const expected=[["North",[[43,2],[54,2],[55,1],[129,2],[130,1],[163,2],[265,4],[266,2],[267,1],[268,2],[269,1],[339,1],[340,1],[399,5],[401,4],[406,5],[417,4],[418,3],[422,2]]],["South",[[69,2],[72,3],[73,2],[90,2],[129,4],[130,3],[240,1],[278,3],[279,1],[399,2],[417,2],[418,4],[422,7],[423,1],[456,3],[457,3]]]];const totals=[];
+test('Reviewed fixture: Route 205 North and South retain distinct fishing pools, ordinary grass and Surf horde sizes',()=>{
+ const rowsFor=(id,sub)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 205'&&r.condition_subarea===sub);const expected=[["North",[[43,2],[54,2],[55,1],[129,2],[130,1],[163,2],[265,4],[266,2],[267,1],[268,2],[269,1],[339,1],[340,1],[399,5],[401,4],[406,5],[417,4],[418,3],[422,2]]],["South",[[69,2],[72,3],[73,2],[90,2],[129,4],[130,3],[240,1],[278,3],[279,1],[399,2],[417,2],[418,4],[422,7],[423,1],[456,3],[457,3]]]];const totals=[];
  for(const [sub,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,sub);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&r.location_name_full==='Route 205 · '+sub));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.equal(all.filter(([,r])=>r.is_horde_3x).length,7);a.equal(all.filter(([,r])=>r.is_horde_5x).length,sub==='North'?1:4);}
  a.deepEqual(totals,[45,43]);
  const has=(id,sub,season,method,min,max,morning,day,night,size)=>rowsFor(id,sub).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
  a.ok(has(54,'North','All year','Surf',31,33,'85%','85%','85%',0));a.ok(has(417,'North','Spring','Tall Grass horde',11,12,'5%','5%','2.5%',3));a.ok(has(43,'North','Spring','Tall Grass horde',11,12,null,null,'2.5%',3));a.ok(has(129,'South','Winter','Good Rod',20,30,'80%','80%','80%',0));a.ok(has(457,'South','Summer','Super Rod',31,40,'60%','60%','60%',0));a.ok(has(90,'South','Winter','Super Rod',30,40,'15%','15%','15%',0));a.ok(has(72,'South','Summer / Winter','Surf horde',29,30,'2.5%','2.5%','5%',5));a.ok(has(422,'South','Autumn / Winter','Tall Grass',12,14,'45%','45%','45%',0));a.ok(has(418,'South','Summer','Tall Grass horde',10,11,'5%','5%','5%',3));
- for(const sub of ['North','South'])for(const id of [21,195])a.equal(rowsFor(id,sub).length,0);a.ok(rowsFor(266,'North').every(r=>r.rarity_night===null));a.ok(rowsFor(268,'North').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(D.displayEncounterRows({id:43}).some(r=>r.location_name==='Eterna Forest'));
+ for(const sub of ['North','South'])for(const id of [21,195])a.equal(rowsFor(id,sub).length,0);a.ok(rowsFor(266,'North').every(r=>r.rarity_night===null));a.ok(rowsFor(268,'North').every(r=>r.rarity_day===null&&r.rarity_morning===null));a.ok(D.displayEncounterRows({id:43}).filter(r=>!r.reference_snapshot_date).some(r=>r.location_name==='Eterna Forest'));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:417,locations:imported}),imported);
 });
 
-test('Routes 201–203 retain grouped seasonal rates without duplicate starter samples',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const expected=[["Route 201",[[396,5],[399,6],[401,4]]],["Route 202",[[396,3],[399,4],[401,4],[403,5]]],["Route 203",[[41,4],[54,2],[55,1],[63,3],[118,1],[119,1],[129,2],[130,1],[396,5],[399,3],[401,3],[403,5]]]];const totals=[];
+test('Reviewed fixture: Routes 201–203 retain grouped seasonal rates without duplicate starter samples',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const expected=[["Route 201",[[396,5],[399,6],[401,4]]],["Route 202",[[396,3],[399,4],[401,4],[403,5]]],["Route 203",[[41,4],[54,2],[55,1],[63,3],[118,1],[119,1],[129,2],[130,1],[396,5],[399,3],[401,3],[403,5]]]];const totals=[];
  for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.equal(all.filter(([,r])=>r.type==='Sweet Scent horde'&&r.is_horde_3x).length,area==='Route 203'?7:6);}
  a.deepEqual(totals,[15,16,31]);
  const has=(id,area,season,method,min,max,morning,day,night,size)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_3x===(size===3)&&r.is_horde_5x===(size===5));
@@ -788,8 +788,8 @@ test('Routes 201–203 retain grouped seasonal rates without duplicate starter s
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:63,locations:imported}),imported);
 });
 
-test('Sinnoh Routes 218 and 219 distinguish coastal methods, seasonal fishing and five-member hordes',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const expected=[["Route 218",[[72,3],[73,3],[122,1],[129,4],[130,3],[278,6],[279,2],[359,1],[363,4],[419,4],[422,3],[423,4],[431,3],[441,3],[456,3],[457,3]]],["Route 219",[[72,4],[73,3],[129,4],[130,3],[131,1],[278,3],[279,2],[366,3],[422,1],[423,1],[456,3],[457,5]]]];const totals=[];
+test('Reviewed fixture: Sinnoh Routes 218 and 219 distinguish coastal methods, seasonal fishing and five-member hordes',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);const expected=[["Route 218",[[72,3],[73,3],[122,1],[129,4],[130,3],[278,6],[279,2],[359,1],[363,4],[419,4],[422,3],[423,4],[431,3],[441,3],[456,3],[457,3]]],["Route 219",[[72,4],[73,3],[129,4],[130,3],[131,1],[278,3],[279,2],[366,3],[422,1],[423,1],[456,3],[457,5]]]];const totals=[];
  for(const [area,counts] of expected){const all=[];for(const [id,count] of counts){const rows=rowsFor(id,area);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}totals.push(all.length);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,all.length);a.equal(all.filter(([,r])=>r.type==='Surf horde').length,7);a.equal(all.filter(([,r])=>r.type==='Tall Grass horde').length,area==='Route 218'?7:0);}
  a.deepEqual(totals,[50,33]);
  const has=(id,area,season,method,min,max,morning,day,night,horde)=>rowsFor(id,area).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===horde);
@@ -797,8 +797,8 @@ test('Sinnoh Routes 218 and 219 distinguish coastal methods, seasonal fishing an
  for(const [id,area] of [[369,'Route 218'],[364,'Route 218'],[211,'Route 219']])a.equal(rowsFor(id,area).length,0);a.ok(rowsFor(279,'Route 219').every(r=>r.rarity_night===null));const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:366,locations:imported}),imported);
 });
 
-test('Route 222 preserves matching grass, water, fishing and Rock Smash records and five-member hordes',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 222');const counts=[[72,2],[73,5],[75,1],[81,3],[82,1],[122,1],[125,2],[129,2],[130,2],[223,1],[224,1],[278,3],[279,6],[319,2],[404,3],[419,2],[423,2],[431,3],[432,1],[441,2]];const all=[];
+test('Reviewed fixture: Route 222 preserves matching grass, water, fishing and Rock Smash records and five-member hordes',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 222');const counts=[[72,2],[73,5],[75,1],[81,3],[82,1],[122,1],[125,2],[129,2],[130,2],[223,1],[224,1],[278,3],[279,6],[319,2],[404,3],[419,2],[423,2],[431,3],[432,1],[441,2]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,45);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,45);for(const [method,n] of [["Surf",8],["Surf horde",5],["Rock Smash",1],["Tall Grass",14],["Tall Grass horde",9],["Old Rod",1],["Good Rod",2],["Super Rod",5]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===(size===5));
@@ -806,8 +806,8 @@ test('Route 222 preserves matching grass, water, fishing and Rock Smash records 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:404,locations:imported}),imported);
 });
 
-test('Route 221 retains matched seasonal grass, water, fishing and distinct five-member horde level ranges',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 221');const counts=[[72,3],[73,3],[123,2],[129,4],[130,3],[131,1],[185,1],[203,4],[278,5],[279,2],[315,4],[366,2],[419,5],[422,3],[423,3],[427,3],[434,3],[435,3],[456,3],[457,5]];const all=[];
+test('Reviewed fixture: Route 221 retains matched seasonal grass, water, fishing and distinct five-member horde level ranges',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 221');const counts=[[72,3],[73,3],[123,2],[129,4],[130,3],[131,1],[185,1],[203,4],[278,5],[279,2],[315,4],[366,2],[419,5],[422,3],[423,3],[427,3],[434,3],[435,3],[456,3],[457,5]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,62);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,62);for(const [method,n] of [["Surf",7],["Surf horde",7],["Tall Grass",24],["Old Rod",1],["Good Rod",8],["Super Rod",8],["Tall Grass horde",7]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===(size===5));
@@ -815,8 +815,8 @@ test('Route 221 retains matched seasonal grass, water, fishing and distinct five
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:203,locations:imported}),imported);
 });
 
-test('Sinnoh Route 220 normalizes the Chenal and Sea Route names without losing seasonal water windows',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 220');const counts=[[72,4],[73,3],[129,4],[130,2],[131,1],[170,3],[171,1],[278,3],[279,2],[422,1],[423,1],[456,3],[457,5]];const all=[];
+test('Reviewed fixture: Sinnoh Route 220 normalizes the Chenal and Sea Route names without losing seasonal water windows',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 220');const counts=[[72,4],[73,3],[129,4],[130,2],[131,1],[170,3],[171,1],[278,3],[279,2],[422,1],[423,1],[456,3],[457,5]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===(r.type==='Surf horde')));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,33);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,33);for(const [method,n] of [["Surf",8],["Surf horde",7],["Old Rod",1],["Good Rod",8],["Super Rod",9]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===(size===5));
@@ -824,8 +824,8 @@ test('Sinnoh Route 220 normalizes the Chenal and Sea Route names without losing 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:170,locations:imported}),imported);
 });
 
-test('Route 223 seasonal Surf and fishing windows match both public tables',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 223');const counts=[[73,5],[129,2],[130,1],[223,1],[224,2],[226,3],[279,3],[320,1],[321,1]];const all=[];
+test('Reviewed fixture: Route 223 seasonal Surf and fishing windows match both public tables',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 223');const counts=[[73,5],[129,2],[130,1],[223,1],[224,2],[226,3],[279,3],[320,1],[321,1]];const all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===(r.type==='Surf horde')));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,19);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,19);for(const [method,n] of [["Surf",6],["Surf horde",5],["Old Rod",1],["Good Rod",3],["Super Rod",4]])a.equal(all.filter(([,r])=>r.type===method).length,n);
  const has=(id,season,method,min,max,morning,day,night,size)=>rowsFor(id).some(r=>r.season===season&&r.type===method&&r.min_level===min&&r.max_level===max&&r.rarity_morning===morning&&r.rarity_day===day&&r.rarity_night===night&&r.is_horde_5x===(size===5));
@@ -834,8 +834,8 @@ test('Route 223 seasonal Surf and fishing windows match both public tables',()=>
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:226,locations:imported}),imported);
 });
 
-test('Route 224 preserves 56 matched numeric encounter windows and unquantified lure exclusions',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 224');
+test('Reviewed fixture: Route 224 preserves 56 matched numeric encounter windows and unquantified lure exclusions',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 224');
  const counts=[[419,5],[423,8],[44,4],[70,4],[315,3],[441,4],[267,4],[269,4],[279,4],[43,1],[69,1],[73,2],[129,2],[223,1],[370,3],[130,3],[224,3]],all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===r.type.endsWith(' horde')));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,56);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,56);
@@ -855,8 +855,8 @@ test('Route 224 preserves 56 matched numeric encounter windows and unquantified 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:423,locations:imported}),imported);
 });
 
-test('Route 225 retains matching grass, Surf, horde and fishing windows with seasonal pool totals',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 225');
+test('Reviewed fixture: Route 225 retains matching grass, Surf, horde and fishing windows with seasonal pool totals',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Route 225');
  const counts=[[20,4],[22,4],[315,4],[354,4],[435,4],[67,5],[75,3],[19,2],[21,1],[55,3],[61,5],[54,2],[129,3],[339,2],[60,2],[130,2],[340,2]],all=[];
  for(const [id,count] of counts){const rows=rowsFor(id);a.equal(rows.length,count);a.ok(rows.every(r=>D.publicEncounterSources(r).length===2&&!r.is_horde_3x&&r.is_horde_5x===r.type.endsWith(' horde')));all.push(...rows.map(r=>[id,r]));}
  a.equal(all.length,52);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,52);
@@ -876,8 +876,8 @@ test('Route 225 retains matching grass, Surf, horde and fishing windows with sea
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:61,locations:imported}),imported);
 });
 
-test('Sinnoh Routes 226 and 227 retain matched grass, water, horde and seasonal rod windows',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Sinnoh Routes 226 and 227 retain matched grass, water, horde and seasonal rod windows',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const batches=[
  ['Route 226',57,[[19,1],[20,2],[21,1],[22,3],[55,2],[67,3],[73,5],[75,4],[86,1],[87,5],[116,3],[117,3],[129,4],[130,3],[279,7],[354,3],[363,1],[364,4],[369,2]],[15,7,14,6,1,6,8],[68,230]],
  ['Route 227',33,[[22,2],[42,2],[60,1],[61,2],[75,3],[110,3],[112,5],[129,2],[130,1],[227,1],[322,1],[323,4],[339,1],[340,1],[354,4]],[19,6,2,1,1,2,2],[392,62]]
@@ -903,8 +903,8 @@ test('Sinnoh Routes 226 and 227 retain matched grass, water, horde and seasonal 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:75,locations:imported}),imported);
 });
 
-test('Sinnoh Routes 228–230 preserve seasonal encounter rates, exact methods and numeric-only lure handling',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Sinnoh Routes 228–230 preserve seasonal encounter rates, exact methods and numeric-only lure handling',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const batches=[
  ['Route 228',29,[[50,1],[51,5],[60,1],[61,2],[112,5],[129,2],[130,1],[331,2],[332,4],[339,1],[340,2],[450,3]],[14,6,2,1,1,3,2,0],[452,62]],
  ['Route 229',61,[[16,1],[17,4],[44,5],[70,3],[118,1],[119,1],[123,2],[127,2],[129,2],[130,1],[166,4],[168,4],[267,3],[269,3],[278,1],[279,2],[283,1],[284,2],[313,4],[314,4],[315,4],[432,7]],[40,10,4,2,1,2,2,0],[389,186]],
@@ -932,8 +932,8 @@ test('Sinnoh Routes 228–230 preserve seasonal encounter rates, exact methods a
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:75,locations:imported}),imported);
 });
 
-test('Fuego Ironworks and Valley Windworks preserve matched seasonal encounters and distinct horde sizes',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Fuego Ironworks and Valley Windworks preserve matched seasonal encounters and distinct horde sizes',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const batches=[
  ['Fuego Ironworks',52,{72:4,73:2,81:2,90:2,126:4,129:4,130:2,278:5,279:2,403:2,404:3,417:2,419:3,422:6,423:3,456:3,457:3},[16,6,9,7,1,6,7],5],
  ['Valley Windworks',45,{72:4,73:1,90:2,129:4,130:3,278:3,279:1,399:1,403:2,417:3,418:3,422:8,423:1,425:3,456:3,457:3},[9,6,9,6,1,6,8],3]
@@ -956,8 +956,8 @@ test('Fuego Ironworks and Valley Windworks preserve matched seasonal encounters 
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:422,locations:imported}),imported);
 });
 
-test('Stark Mountain keeps four distinct subareas and Maniac Tunnel does not merge unfinished cave pools',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Stark Mountain keeps four distinct subareas and Maniac Tunnel does not merge unfinished cave pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const expected=[['Stark Mountain','Entrance','Cave',21],['Stark Mountain','Entrance','Cave horde',5],['Stark Mountain','Entrance','Rock Smash',6],['Stark Mountain','Inside','Cave',21],['Stark Mountain','Inside','Cave horde',6],['Stark Mountain','Inside','Rock Smash',6],['Stark Mountain','Back Room','Inside',23],['Stark Mountain','Back Room','Inside horde',5],['Stark Mountain','Outside','Tall Grass',23],['Stark Mountain','Outside','Tall Grass horde',6],['Maniac Tunnel',null,'Cave',3],['Maniac Tunnel',null,'Cave horde',5]];
  const all=[];for(let id=1;id<=649;id++)for(const area of ['Stark Mountain','Maniac Tunnel'])for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
  a.equal(all.length,130);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.location_name,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,130);
@@ -979,8 +979,8 @@ test('Stark Mountain keeps four distinct subareas and Maniac Tunnel does not mer
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:449,locations:imported}),imported);
 });
 
-test('Oreburgh Gate preserves separate 1F and B1F encounter pools and three-member methods',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Oreburgh Gate');
+test('Reviewed fixture: Oreburgh Gate preserves separate 1F and B1F encounter pools and three-member methods',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Oreburgh Gate');
  const expected=[['1F','Cave',6],['1F','Rock Smash',1],['1F','Sweet Scent horde',4],['B1F','Cave',6],['B1F','Cave horde',6],['B1F','Surf',8],['B1F','Surf horde',5],['B1F','Old Rod',1],['B1F','Good Rod',2],['B1F','Super Rod',2],['B1F','Rock Smash',1]];
  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,['Cave horde','Sweet Scent horde'].includes(r.type));a.equal(r.is_horde_5x,r.type==='Surf horde');all.push([id,r]);}
  a.equal(all.length,42);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,42);
@@ -1001,8 +1001,8 @@ test('Oreburgh Gate preserves separate 1F and B1F encounter pools and three-memb
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
 
-test('Snowpoint Temple keeps all six floors, exact time windows and distinct rock and horde methods',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Snowpoint Temple');
+test('Reviewed fixture: Snowpoint Temple keeps all six floors, exact time windows and distinct rock and horde methods',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Snowpoint Temple');
  const expected=[['1F',24,6,0],['B1F',24,7,0],['B2F',24,7,2],['B3F',24,7,0],['B4F',21,6,0],['B5F',21,4,0]],all=[];
  for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Cave horde');all.push([id,r]);}
  a.equal(all.length,177);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,177);
@@ -1024,8 +1024,8 @@ test('Snowpoint Temple keeps all six floors, exact time windows and distinct roc
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:281,locations:imported}),imported);
 });
 
-test('Sinnoh Victory Road preserves six distinct subareas and 100% Gyarados fishing',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Victory Road');
+test('Reviewed fixture: Sinnoh Victory Road preserves six distinct subareas and 100% Gyarados fishing',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Victory Road');
  const expected=[['1F',10,4,0,0,0,0,0,0],['1F East',9,7,0,0,0,0,0,0],['2F',9,6,2,0,0,0,0,0],['B1F',9,6,0,6,4,1,2,1],['B1F East',13,9,0,11,3,1,2,1],['B2F East',9,6,0,0,0,0,0,0]],all=[];
  for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
  a.equal(all.length,131);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,131);
@@ -1047,8 +1047,8 @@ test('Sinnoh Victory Road preserves six distinct subareas and 100% Gyarados fish
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:130,locations:imported}),imported);
 });
 
-test('Canalave and Sunyshore preserve distinct seasonal coastal and night-only fishing windows',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Canalave and Sunyshore preserve distinct seasonal coastal and night-only fishing windows',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const batches=[['Canalave City',27,[10,1,1,6,9]],['Sunyshore City',24,[10,3,1,2,8]]];
  for(const [area,total,counts] of batches){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Surf horde');all.push([id,r]);}
@@ -1071,8 +1071,8 @@ test('Canalave and Sunyshore preserve distinct seasonal coastal and night-only f
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:120,locations:imported}),imported);
 });
 
-test('Twinleaf Town preserves year-round Surf, separate horde and three rod pools',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Twinleaf Town');
+test('Reviewed fixture: Twinleaf Town preserves year-round Surf, separate horde and three rod pools',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Twinleaf Town');
  const expected=[[54,'Surf',31,33,85,0],[55,'Surf',33,33,10,0],[54,'Surf horde',29,30,5,5],[129,'Old Rod',5,10,100,0],[129,'Good Rod',20,30,55,0],[118,'Good Rod',20,30,45,0],[130,'Super Rod',30,40,55,0],[119,'Super Rod',33,40,45,0]],all=[];
  for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.season,'All year');all.push([id,r]);}
  a.equal(all.length,8);
@@ -1081,8 +1081,8 @@ test('Twinleaf Town preserves year-round Surf, separate horde and three rod pool
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
 
-test('Eterna City preserves eight matching year-round water encounters and distinct rod pools',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Eterna City');
+test('Reviewed fixture: Eterna City preserves eight matching year-round water encounters and distinct rod pools',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Eterna City');
  const expected=[[54,'Surf',31,33,85,0],[55,'Surf',33,33,10,0],[54,'Surf horde',29,30,5,5],[129,'Old Rod',5,10,100,0],[129,'Good Rod',20,30,65,0],[339,'Good Rod',20,30,35,0],[130,'Super Rod',30,40,65,0],[340,'Super Rod',30,40,35,0]],all=[];
  for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.season,'All year');all.push([id,r]);}
  a.equal(all.length,8);
@@ -1092,8 +1092,8 @@ test('Eterna City preserves eight matching year-round water encounters and disti
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
 });
 
-test('Trophy Garden preserves fixed numeric rates and does not normalize missing daily rotations',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Trophy Garden');
+test('Reviewed fixture: Trophy Garden preserves fixed numeric rates and does not normalize missing daily rotations',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Trophy Garden');
  const counts={25:5,402:5,315:5,397:5,220:2,172:1},all=[];
  for(let id=1;id<=649;id++){const rows=rowsFor(id);a.equal(rows.length,counts[id]||0);for(const r of rows){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Tall Grass horde');all.push([id,r]);}}
  a.equal(all.length,23);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,23);
@@ -1151,8 +1151,8 @@ test('Great Marsh Zones 3–6 keep separate fixed pools and no invented Zone 5 w
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:318,locations:imported}),imported);
 });
 
-test('Sinnoh League, Sendoff Spring and Resort Area preserve numeric water and seasonal grass pools',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Sinnoh League, Sendoff Spring and Resort Area preserve numeric water and seasonal grass pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  const methods=['Tall Grass','Tall Grass horde','Surf','Surf horde','Old Rod','Good Rod','Super Rod'];
  for(const [area,total,counts] of [['Pokémon League',20,[0,0,6,2,1,2,9]],['Sendoff Spring',32,[16,9,1,1,1,2,2]],['Resort Area',7,[0,0,2,1,1,2,1]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
@@ -1176,8 +1176,8 @@ test('Sinnoh League, Sendoff Spring and Resort Area preserve numeric water and s
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:129,locations:imported}),imported);
 });
 
-test('Celestic Town and Honey Tree preserve matched numeric and time-specific pools',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Celestic Town and Honey Tree preserve matched numeric and time-specific pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  for(const [area,total,methods] of [['Celestic Town',15,[['Surf',2,95],['Surf horde',1,5],['Old Rod',1,100],['Good Rod',3,100],['Super Rod',8,100]]],['Honey Tree',9,[['Honey Tree',9,90]]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type==='Surf horde');all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
@@ -1195,8 +1195,8 @@ test('Celestic Town and Honey Tree preserve matched numeric and time-specific po
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:415,locations:imported}),imported);
 });
 
-test('Pastoria City and unfinished Ruin Maniac Cave preserve distinct matched pools',()=>{
- const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
+test('Reviewed fixture: Pastoria City and unfinished Ruin Maniac Cave preserve distinct matched pools',()=>{
+ const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name===area);
  for(const [area,total,methods] of [['Pastoria City',21,[['Surf',8,95],['Surf horde',8,5],['Old Rod',1,100],['Good Rod',2,100],['Super Rod',2,100]]],['Ruin Maniac Cave',10,[['Cave',5,90],['Cave horde',5,5]]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,r.type.endsWith(' horde'));all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
@@ -1214,8 +1214,8 @@ test('Pastoria City and unfinished Ruin Maniac Cave preserve distinct matched po
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:449,locations:imported}),imported);
 });
 
-test('Turnback Cave preserves matched level bands without assigning unverified room identities',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Turnback Cave');
+test('Reviewed fixture: Turnback Cave preserves matched level bands without assigning unverified room identities',()=>{
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>!r.reference_snapshot_date).filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Turnback Cave');
  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);a.ok(r.condition_subarea.startsWith('Unverified room ('));a.equal(r.is_horde_3x,false);a.equal(r.is_horde_5x,false);all.push([id,r]);}
  a.equal(all.length,60);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.condition_subarea,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,60);
  for(let i=0;i<4;i++)for(const [method,sub,count,total] of [['Inside','Unverified room (inside level band '+(51+i)+'–'+(53+i)+')',10,95],['Rock Smash','Unverified room (rock level band '+(55+i)+'–'+(57+i)+')',5,100]]){
