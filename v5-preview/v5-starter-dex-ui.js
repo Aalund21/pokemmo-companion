@@ -274,7 +274,8 @@ function encounterRequirements(l){
 function rankedEncounterRows(x,region){
  const ranked=D.rankEncounterAreas(D.displayEncounterRows(x),region),hints=x.hints.filter(l=>!region||l.region===region);
  const groups=ranked.map(g=>{
-  const rate=g.best?(g.rows[0]?.row?.reference_snapshot_date?'Best listed (snapshot '+g.rows[0].row.reference_snapshot_date+'): ':'Best listed: ')+g.best.percent+'%'+(D.isSafariEncounter(g)?' spawn (capture/flee separate)':'')+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
+  const form=g.rows[0]?.row?D.encounterFormLabel(D.encounterConditionRecord(g.rows[0].row)):'';
+  const rate=g.best?(g.rows[0]?.row?.reference_snapshot_date?'Best listed (snapshot '+g.rows[0].row.reference_snapshot_date+'): ':'Best listed: ')+g.best.percent+'%'+(D.isSafariEncounter(g)?' spawn (capture/flee separate)':'')+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:'')+(form?' · '+form+' (form-specific rate)':''):'No verified percentage listed';
   const rows=g.rows.map(({row:l})=>{
    const publicSources=D.publicEncounterSources(l);
    const specific=l.location_name_full&&l.location_name_full!==g.area?'<small><b>'+esc(l.location_name_full)+'</b></small>':'';
@@ -496,10 +497,10 @@ function resultEggOdds(x,groups,hasMulti){
 function resultLocation(kind,spot,egg=null){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
- const dated=spot?.record?.conditions?.some(c=>c.key==='condition_snapshot'),safari=!!spot&&D.isSafariEncounter(spot);
- const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(dated?' · snapshot':''):safari?' · Safari':'';
+ const dated=spot?.record?.conditions?.some(c=>c.key==='condition_snapshot'),safari=!!spot&&D.isSafariEncounter(spot),form=D.encounterFormLabel(spot?.record);
+ const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(form?' · '+form:'')+(dated?' · snapshot':''):[safari?'Safari':'',form].filter(Boolean).map(v=>' · '+v).join('');
  const title=egg?'No multi encounter is listed in the loaded references; that is not proof none exists. Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
-  ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
+  ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?'Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
  return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
 }
