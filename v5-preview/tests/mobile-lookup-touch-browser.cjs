@@ -60,6 +60,14 @@ async function run(browser,origin,width){
   await loc.evaluate(el=>el.dispatchEvent(new FocusEvent('focusout',{bubbles:true,relatedTarget:null})));
   await wrap.getByRole('button',{name:'Unova · Icirrus City',exact:true}).tap();
   assert.equal(await loc.inputValue(),'Icirrus City');assert.equal(await wrap.locator('.v5-lookup-results').isVisible(),false);
+  await loc.fill('Route');
+  const expected=await page.evaluate(()=>new Set(V5Routes.filter(r=>r.region==='Unova'&&r.name.toLowerCase().includes('route')).map(r=>r.region+'|'+r.name)).size);
+  assert.ok(expected>12,'fixture includes more than the visible limit');
+  assert.equal(await wrap.locator('.v5-lookup-results button').count(),12);
+  assert.equal(await wrap.locator('.v5-lookup-status').innerText(),expected+' matching suggestions · showing 12, type more to narrow');
+  await loc.fill('Icirrus');
+  assert.equal(await wrap.locator('.v5-lookup-results button').count(),1);
+  assert.equal(await wrap.locator('.v5-lookup-status').innerText(),'1 matching suggestion');
   await loc.fill('Route');await sight.locator('[name="region"]').tap();assert.equal(await wrap.locator('.v5-lookup-results').isVisible(),false);
   console.log(width+'px touch: full-width suggestions, null blur, area navigation, exact text selection and outside dismissal passed');
  }finally{await ctx.close()}
