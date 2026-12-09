@@ -191,6 +191,7 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
    assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
    assert.equal(await result.locator('[data-dex-result-eggs] [data-dex-egg-art] img').count(),1);
+   // Verify the displayed egg group text fits the same fixed side rail as the artwork and gender rows.
    const eggFit=await result.locator('[data-dex-result-eggs]').evaluate(el=>{
     const bounds=el.getBoundingClientRect(),rail=el.closest('.dex-result-side').getBoundingClientRect();
     return {horizontal:el.scrollWidth<=el.clientWidth+1,vertical:bounds.bottom<=rail.bottom+1,wrap:getComputedStyle(el).whiteSpace};
