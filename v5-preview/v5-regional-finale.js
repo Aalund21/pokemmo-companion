@@ -8,7 +8,7 @@ function status(history,attempts,run,routes,region,L,now=Date.now()){
  if(!Array.isArray(history)||!Array.isArray(attempts)||!Array.isArray(routes)||!run?.id||!Number.isSafeInteger(run.startedAt)||!Object.prototype.hasOwnProperty.call(leagueAreas,region))throw Error('Select valid regional run');
  const area=routes.find(r=>r.id===leagueAreas[region]&&r.region===region),d=area&&L.definition(area);
  const rows=[];
- const a=d?.status==='reviewed-roster'?L.completed(attempts,run,area):null;
+ const a=d?.status==='reviewed-roster'?L.completed(attempts,run,area,now):null;
  const leagueDone=!!a&&a.endedAt>=run.startedAt&&a.endedAt<=now;
  rows.push({name:region==='Unova'?'Consecutive Elite Four segment':'Consecutive League finale',state:leagueDone?'done':d?.status==='reviewed-roster'?'pending':'reference-review',at:leagueDone?a.endedAt:null});
  if(region==='Unova'){
