@@ -62,7 +62,12 @@ function encounterCoverage(q){
  return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,unknownIdentity:q.pokemon.filter(x=>x.id===null).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
 }
 if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
-const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=[...rs,...V5Locations.publicReferenceAreas(rs,'Kanto',typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot)], byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
+const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=[...rs,
+ ...V5Locations.publicReferenceAreas(rs,'Kanto',typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot),
+ ...V5Locations.publicReferenceAreas(rs,'Unova',{areas:['Guidance Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/guidance-chamber'}),
+ ...V5Locations.publicReferenceAreas(rs,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
+ ...V5Locations.publicReferenceAreas(rs,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
+ ], byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
 const title=t=>'<h2 tabindex="-1" data-ab-title>'+esc(t)+'</h2>';
@@ -236,6 +241,7 @@ function areaRecords(r,kind,u){
 const modeNames={rush:'Rush progression',story:'Story only',completion:'Full completion',collector:'Collect everything, required battles',battles:'Battle everyone, required items',custom:'Custom'};
 const runStateLabels={'selected':'Selected — confirm route','access-review':'Review field access','classification-review':'Review requirement','identity-review':'Review identity or battle stage','choice-review':'Choose one reward','choice-conflict':'Review conflicting rewards','story-review':'Confirm story action'};
 function activeRunContext(r){
+ if(r.referenceOnly)return null;
  const run=V().drafts.challengeV5?.run;if(!run?.rules)return null;
  const ctx=V5StoryEvidence.routingContext(V().drafts.storyEvidenceV5||[],run,r);
  const f=V().drafts.atlasRegionalAccessV5,access=f?.enabled?V5TilePath.regionalAccess(f.records||[],p().checks||{},f.flyMaps||[]):null;
@@ -286,7 +292,7 @@ function areaProgress(r){
 }
 function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
- if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,'Public encounter snapshot · '+r.source.date)+'</p>'+areaRecords(r,'pokemon',u);
+ if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
   '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
