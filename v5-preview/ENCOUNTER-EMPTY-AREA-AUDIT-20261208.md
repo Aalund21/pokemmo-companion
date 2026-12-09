@@ -114,3 +114,11 @@ The indexed PokeMMO forum guide explicitly labels Oldale Town and Johto's Lighth
 ## Candidate verification
 
 PRs #714–725 form the accumulated public encounter area candidate. This branch uses the existing `chatgpt/v5-encounter-release-candidate-*` workflow trigger to obtain native checks without altering the workflow or deploying. Reference classification is not equivalent to gameplay verification. The 14 remaining unknown areas are retained for future source or gameplay confirmation; no catch-all challenge gates are inferred. Beta integration requires successful native checks and reconciliation against the actual hosted branch.
+
+## Story and special encounter details
+
+- N's Castle: [official support](https://support.pokemmo.com/knowledgebase/article/catching-zekrom) identifies the required Zekrom storyline catch after the Elite Four; [historical guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F81062-legendary-pokemon-guide%2F=&comment=1607268&do=findComment) describes temporary use for N and Ghetsis.
+- Hallowed Tower: [historical encounter index](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) reports an Odd Keystone Spiritomb gift. Current exact requirements and gift limits need verification.
+- Distortion World: [historical legendary guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F81062-legendary-pokemon-guide%2F=&comment=1607268&do=findComment) describes Giratina as a boss battle rather than a catchable encounter in that battle. No claim about other acquisition systems.
+- Spear Pillar: [2026 Halloween discussion](https://forums.pokemmo.com/index.php?%2Ftopic%2F201256-halloween-2026-the-ultimate-halloween-event-guide%2F=&comment=2249711&do=findComment) reports a seasonal wisp, not a current sighting or permanent wild encounter pool.
+- Remaining 14 unknowns: searches retrieved route, item, and historical story guides but no new explicit wild-pool evidence. Mainline-only maps were excluded. Direct forum and official support pages could not be opened; indexed excerpts were used. Counts unchanged; no invented rates or challenge gates.
