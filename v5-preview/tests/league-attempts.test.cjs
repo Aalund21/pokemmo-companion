@@ -87,6 +87,8 @@ test('league overview resets failed credit and validates persisted event chronol
  assert.equal(L.overview(h,run,route,now).done,5);assert.ok(L.completed(h,run,route,now));
  const corrupt=JSON.parse(JSON.stringify(h));corrupt[1].events[1].opponent=d.champion;
  assert.equal(L.completed(corrupt,run,route,now),null);assert.equal(L.overview(corrupt,run,route,now).state,'history-review');
+ assert.equal(A.leagueNavigation(corrupt,run,route).targets.length,0);
+ assert.match(A.leagueNavigation(corrupt,run,route).status,/history requires review/);
  const missing=JSON.parse(JSON.stringify(h));missing[1].events.pop();
  assert.equal(L.completed(missing,run,route,now),null);
  const future=JSON.parse(JSON.stringify(h));future[1].endedAt=now+1;
