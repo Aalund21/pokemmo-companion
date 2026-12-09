@@ -61,13 +61,14 @@ function encounterCoverage(q){
  const rows=q.pokemon.flatMap(x=>x.rows||[]);
  return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,unknownIdentity:q.pokemon.filter(x=>x.id===null).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
 }
-if(typeof module==='object'&&module.exports){module.exports={areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
-const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=[...rs,
- ...V5Locations.publicReferenceAreas(rs,'Kanto',typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot),
- ...V5Locations.publicReferenceAreas(rs,'Unova',{areas:['Guidance Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/guidance-chamber'}),
- ...V5Locations.publicReferenceAreas(rs,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
- ...V5Locations.publicReferenceAreas(rs,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
- ], byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
+function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
+ ...L.publicReferenceAreas(routes,'Kanto',kantoSnapshot),
+ ...L.publicReferenceAreas(routes,'Unova',{areas:['Guidance Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/guidance-chamber'}),
+ ...L.publicReferenceAreas(routes,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
+ ...L.publicReferenceAreas(routes,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
+ ];}
+if(typeof module==='object'&&module.exports){module.exports={areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
+const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
 const title=t=>'<h2 tabindex="-1" data-ab-title>'+esc(t)+'</h2>';
