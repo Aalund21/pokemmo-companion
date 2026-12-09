@@ -18,6 +18,23 @@ function quote(x){return x!==null&&x!==undefined&&String(x).trim()!==''&&Number.
 function estimate(b,prices,sale,fee=0){sale=quote(sale);fee=quote(fee);if(fee===null||fee>100)throw Error('Invalid sale fee');const options=(b.alternatives||[]).filter(x=>x.length&&x.every(i=>quote(prices[i])!==null)).map(recipe=>({recipe,cost:recipe.reduce((v,i)=>v+quote(prices[i]),0)})).sort((a,b)=>a.cost-b.cost);const best=options[0]||null;
 if(sale===null||!best)return {status:sale===null?'Sale price missing':'Seed prices incomplete',seedCost:best?.cost??null,profit:null,low:null,high:null,daily:null,recipe:best?.recipe??null};
 const profit=y=>y*sale*(1-fee/100)-best.cost;return {status:'Estimated',seedCost:best.cost,profit:profit((b.min+b.max)/2),low:profit(b.min),high:profit(b.max),daily:profit((b.min+b.max)/2)*24/b.hours,recipe:best.recipe}}
+// One batch, selling the modeled harvest. Missing information stays unknown.
+function planBudget(b,{plots,prices=[],sale,fee,extra=0}={}){
+ if(!b||!Number.isFinite(b.min)||!Number.isFinite(b.max)||b.min<0||b.max<b.min)throw Error('Invalid berry yields');
+ const count=quote(plots),salePrice=quote(sale),feeRate=quote(fee),other=quote(extra);
+ const validPlots=Number.isSafeInteger(count)&&count>0&&count<=100000;
+ const validFee=feeRate!==null&&feeRate<=100;
+ const estimateRow=estimate(b,Array.isArray(prices)?prices:[],salePrice,validFee?feeRate:0);
+ const seedCost=validPlots&&estimateRow.seedCost!==null?estimateRow.seedCost*count:null;
+ const quantity=validPlots?{low:b.min*count,expected:(b.min+b.max)*count/2,high:b.max*count}:null;
+ const revenue=quantity&&salePrice!==null?quantity.expected*salePrice:null;
+ const fees=validFee?(feeRate===0?0:revenue!==null?revenue*feeRate/100:null):null;
+ const expenses=seedCost!==null&&fees!==null&&other!==null?seedCost+fees+other:null;
+ const profit=revenue!==null&&expenses!==null?revenue-expenses:null;
+ const range=profit===null?null:[quantity.low,quantity.high].map(q=>q*salePrice*(1-feeRate/100)-seedCost-other);
+ const missing=[!validPlots&&'plot count',estimateRow.seedCost===null&&'seed prices',salePrice===null&&'sale price',!validFee&&'sale fee',other===null&&'additional costs'].filter(Boolean);
+ return {plots:validPlots?count:null,quantity,recipe:estimateRow.recipe??b.seeds??b.alternatives?.[0]??[],seedCost,expenses,fees,revenue,profit,range,missing};
+}
 function compare(berries,settings,prices,sales,fee=0,overrides={}){
  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
  for(const b of berries){const custom=Object.hasOwn(overrides,b.name)?overrides[b.name]:null;const opts=custom?[{id:'custom',growth:b.hours,...custom}]:strategies(b);let best=null,count=0,err=null;
@@ -319,6 +336,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,compare};
+return {farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
