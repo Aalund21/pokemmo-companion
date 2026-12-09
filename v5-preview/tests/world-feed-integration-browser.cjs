@@ -4,9 +4,13 @@ const password='synthetic-world-feed-test-password',username='beta',alphaChannel
 const secondAlphaId='123456789012345686';
 const secondSwarmId='123456789012345684',pastSwarmId='123456789012345685';
 let reads=0;
-const discordConfig={token:'synthetic-only',shareMessageLinks:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
+const discordConfig={token:'synthetic-only',shareMessageLinks:true,publicPhenomena:true,guild:'123456789012345677',pairs:[{kind:'alpha',channel:alphaChannel,webhook:alphaWebhook},{kind:'swarm',channel:swarmChannel,webhook:swarmWebhook}]};
 async function discordFetch(url){
  reads++;
+ if(url==='https://alpha.pokemmotools.org/'){
+  const card=(type,species,area,age)=>'<article class="pheno-card"><p class="swarm-card-region">'+type+' Pheno</p><span data-pokemon="'+species+'"></span><span data-location="'+area+'"></span><p data-timedelta="'+age+'"></p><a href="/pheno-list?location='+encodeURIComponent(area)+'&amp;type='+type+'">Details</a></article>';
+  return new Response('<article id="pheno-section"><div class="pheno-grid">'+card('Dust','Drilbur','Wellspring Cave',52)+card('Grass','Emolga','Lostlorn Forest',90)+'</div></article>',{headers:{'Content-Type':'text/html'}});
+ }
  const alpha=url.includes('/'+alphaChannel+'/'),swarm=url.includes('/'+swarmChannel+'/');
  assert.ok(alpha||swarm,'unexpected synthetic provider endpoint');
  const at=Date.now(),expiry=Math.floor((at+3600000)/1000);
@@ -38,6 +42,10 @@ async function run(page,origin){
  // Automatic refresh on entry should populate reports without a manual click.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
  await alpha.waitFor();await swarm.waitFor();
+ const phenomena=page.locator('[data-discord-latest=pheno]');
+ await phenomena.getByText('Drilbur',{exact:true}).waitFor();
+ assert.match(await phenomena.innerText(),/Dust phenomenon.*Wellspring Cave.*Grass phenomenon.*Lostlorn Forest/s);
+ assert.equal(await phenomena.locator('[data-countdown]').count(),0);
  const secondAlpha=page.locator('[data-discord-report="'+secondAlphaId+'"]');await secondAlpha.waitFor();
  const alphaOrder=()=>page.locator('[data-discord-report]').evaluateAll(xs=>xs.map(x=>x.dataset.discordReport)).then(ids=>ids.filter(id=>[alphaId,secondAlphaId].includes(id)));
  assert.deepEqual(await alphaOrder(),[alphaId,secondAlphaId]);
@@ -56,6 +64,10 @@ async function run(page,origin){
  assert.match(await alpha.locator('[data-official-art] img').getAttribute('src'),/\/168\.png$/);
  assert.match(await swarm.locator('[data-official-art] img').getAttribute('src'),/\/448\.png$/);
  assert.match(await alpha.innerText(),/Ilex Forest/);
+ assert.equal(await alpha.locator('[data-discord-spot]').isVisible(),false,'Secondary map details should not crowd the collapsed card');
+ assert.match(await alpha.locator('.discord-place').innerText(),/Johto · Ilex Forest/);
+ const show=async item=>{const d=item.locator('.discord-report-details');if(await d.getAttribute('open')===null)await d.locator(':scope > summary').click()};
+ await show(alpha);await show(swarm);await show(secondSwarm);
  assert.match(await alpha.locator('[data-discord-spot]').innerText(),/From Goldenrod/);
  assert.match(await alpha.locator('[data-discord-hm]').innerText(),/Reported HMs: None required/);
  assert.match(await swarm.locator('[data-discord-hm]').innerText(),/Reported HMs: None required/);
@@ -67,9 +79,9 @@ async function run(page,origin){
  assert.match(await secondSwarm.locator('[data-discord-hm]').innerText(),/Not reported/);
  assert.match(await swarm.innerText(),/Iron Island/);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
- assert.ok(reads-before<=2,'shared server cache should limit provider reads');
+ assert.ok(reads-before<=3,'shared server cache should limit provider reads');
  assert.equal(await coverage.isVisible(),false,'Long coverage text stays behind its disclosure');
- assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),false);
+ assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),true);
  const spot=swarm.locator('[data-discord-spot="area-only"]');
  assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
  assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
@@ -101,7 +113,7 @@ async function run(page,origin){
  assert.equal(await local.locator('img').count(),0);
  await spot.getByRole('button',{name:'Hide local map'}).click();
  await seed('clear');
- await spot.getByRole('button',{name:'Area map',exact:true}).click();
+ await swarm.getByRole('button',{name:'Area map',exact:true}).click();
  await page.locator('[data-atlas-area-return="sinnoh:iron-island"]').waitFor();
  assert.equal(await page.evaluate(()=>sub),'Map atlas');
  await page.evaluate(()=>go('World','Sightings'));
@@ -116,6 +128,7 @@ async function run(page,origin){
  assert.deepEqual(await alphaOrder(),[alphaId,secondAlphaId]);
  assert.equal(await alpha.locator('[data-countdown]').count(),1);
  await alpha.getByRole('button',{name:'Mark done',exact:true}).click();
+ await show(swarm);
  await swarm.locator('[data-discord-hunt]').click();
  assert.equal(await page.evaluate(()=>sub),'Hunting');
  assert.match(await page.locator('#content').innerText(),/Reported alert spot/);
@@ -133,7 +146,7 @@ async function run(page,origin){
  await swarm.waitFor();
  assert.equal(await alpha.isVisible(),true);
  assert.equal(await alpha.locator('.discord-completed').innerText(),'✓ Completed');
- assert.equal(await page.locator('[data-discord-report]').count(),5);
+ assert.equal(await page.locator('[data-discord-report]').count(),7);
  assert.deepEqual(await alphaOrder(),[secondAlphaId,alphaId]);
  await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
  await alpha.getByRole('button',{name:'Mark done',exact:true}).waitFor();
