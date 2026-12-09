@@ -2051,6 +2051,114 @@
       ],
       "status": "guide-order",
       "note": "Documented guide order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "ss-anne-cut",
+      "after": "kanto-gym2",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "silph-giovanni",
+      "after": "kanto-gym5",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "mansion-secret-key",
+      "after": "kanto-gym6",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "sprout-elder",
+      "after": "johto-gym0",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "slowpoke-rocket",
+      "after": "johto-gym1",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "burned-tower-beasts",
+      "after": "johto-gym3",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "lighthouse-medicine-delivery",
+      "after": "johto-gym5",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "fortree-gym-blocker",
+      "after": "hoenn-gym5",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "sootopolis-resolution",
+      "after": "hoenn-gym7",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "nacrene-n",
+      "after": "unova-gym1",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "castelia-plasma",
+      "after": "unova-gym2",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "celestial-bell",
+      "after": "unova-gym5",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
     }
   ],
   "storyRequirements": [
@@ -2114,6 +2222,408 @@
       "sourceIds": [
         "playthrough"
       ]
+    }
+  ],
+  "gymMilestones": [
+    {
+      "id": "kanto-gym0",
+      "region": "kanto",
+      "check": "gym0",
+      "areaId": "kanto:pewter-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym1",
+      "region": "kanto",
+      "check": "gym1",
+      "areaId": "kanto:cerulean-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym2",
+      "region": "kanto",
+      "check": "gym2",
+      "areaId": "kanto:vermilion-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym3",
+      "region": "kanto",
+      "check": "gym3",
+      "areaId": "kanto:celadon-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym4",
+      "region": "kanto",
+      "check": "gym4",
+      "areaId": "kanto:fuchsia-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym5",
+      "region": "kanto",
+      "check": "gym5",
+      "areaId": "kanto:saffron-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym6",
+      "region": "kanto",
+      "check": "gym6",
+      "areaId": "kanto:cinnabar-island",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "kanto-gym7",
+      "region": "kanto",
+      "check": "gym7",
+      "areaId": "kanto:viridian-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym0",
+      "region": "johto",
+      "check": "gym0",
+      "areaId": "johto:violet-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym1",
+      "region": "johto",
+      "check": "gym1",
+      "areaId": "johto:azalea-town",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym2",
+      "region": "johto",
+      "check": "gym2",
+      "areaId": "johto:goldenrod-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym3",
+      "region": "johto",
+      "check": "gym3",
+      "areaId": "johto:ecruteak-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym4",
+      "region": "johto",
+      "check": "gym4",
+      "areaId": "johto:cianwood-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym5",
+      "region": "johto",
+      "check": "gym5",
+      "areaId": "johto:olivine-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym6",
+      "region": "johto",
+      "check": "gym6",
+      "areaId": "johto:mahogany-town",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "johto-gym7",
+      "region": "johto",
+      "check": "gym7",
+      "areaId": "johto:blackthorn-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym0",
+      "region": "hoenn",
+      "check": "gym0",
+      "areaId": "hoenn:rustboro-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym1",
+      "region": "hoenn",
+      "check": "gym1",
+      "areaId": "hoenn:dewford-town",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym2",
+      "region": "hoenn",
+      "check": "gym2",
+      "areaId": "hoenn:mauville-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym3",
+      "region": "hoenn",
+      "check": "gym3",
+      "areaId": "hoenn:lavaridge-town",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym4",
+      "region": "hoenn",
+      "check": "gym4",
+      "areaId": "hoenn:petalburg-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym5",
+      "region": "hoenn",
+      "check": "gym5",
+      "areaId": "hoenn:fortree-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym6",
+      "region": "hoenn",
+      "check": "gym6",
+      "areaId": "hoenn:mossdeep-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "hoenn-gym7",
+      "region": "hoenn",
+      "check": "gym7",
+      "areaId": "hoenn:sootopolis-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym0",
+      "region": "sinnoh",
+      "check": "gym0",
+      "areaId": "sinnoh:oreburgh-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym1",
+      "region": "sinnoh",
+      "check": "gym1",
+      "areaId": "sinnoh:eterna-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym2",
+      "region": "sinnoh",
+      "check": "gym2",
+      "areaId": "sinnoh:hearthome-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym3",
+      "region": "sinnoh",
+      "check": "gym3",
+      "areaId": "sinnoh:veilstone-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym4",
+      "region": "sinnoh",
+      "check": "gym4",
+      "areaId": "sinnoh:pastoria-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym5",
+      "region": "sinnoh",
+      "check": "gym5",
+      "areaId": "sinnoh:canalave-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym6",
+      "region": "sinnoh",
+      "check": "gym6",
+      "areaId": "sinnoh:snowpoint-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "sinnoh-gym7",
+      "region": "sinnoh",
+      "check": "gym7",
+      "areaId": "sinnoh:sunyshore-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym0",
+      "region": "unova",
+      "check": "gym0",
+      "areaId": "unova:striaton-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym1",
+      "region": "unova",
+      "check": "gym1",
+      "areaId": "unova:nacrene-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym2",
+      "region": "unova",
+      "check": "gym2",
+      "areaId": "unova:castelia-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym3",
+      "region": "unova",
+      "check": "gym3",
+      "areaId": "unova:nimbasa-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym4",
+      "region": "unova",
+      "check": "gym4",
+      "areaId": "unova:driftveil-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym5",
+      "region": "unova",
+      "check": "gym5",
+      "areaId": "unova:mistralton-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym6",
+      "region": "unova",
+      "check": "gym6",
+      "areaId": "unova:icirrus-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
+    },
+    {
+      "id": "unova-gym7",
+      "region": "unova",
+      "check": "gym7",
+      "areaId": "unova:opelucid-city",
+      "sourceIds": [
+        "playthrough"
+      ],
+      "status": "existing-checklist-city"
     }
   ]
 }
