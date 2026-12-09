@@ -138,3 +138,20 @@ test('additional historical town absence reports are regional and yield to posit
  }
  a.equal(encounterGapStatus({id:'hoenn:pewter-city'},{pokemon:[]}),'unverified');
 });
+
+test('scoped special acquisitions remain distinct from ordinary wild encounter absence',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapMessage}=require('../v5-area-browser.js');
+ for(const [id,word] of [['hoenn:fortree-city','Kecleon'],['sinnoh:floaroma-meadow','Honey Tree'],['kanto:silph-co','Lapras']]){
+  const r={id};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'story-or-special-review');
+  a.equal(encounterGapMessage(r,{pokemon:[]}).includes(word),true);
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+ for(const id of ['kanto:lavender-town','sinnoh:oreburgh-city','unova:nuvema-town','unova:castelia-city','johto:goldenrod-city']){
+  const r={id,source:{url:'https://pokemmo.shoutwiki.com/wiki/Goldenrod_City'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+  a.match(encounterGapSource(r),id==='johto:goldenrod-city'?/shoutwiki/:/forums\.pokemmo\.com/);
+ }
+});
