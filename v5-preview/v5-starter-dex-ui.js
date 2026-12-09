@@ -252,10 +252,9 @@ function importedLearnset(p,id){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const imported=Array.isArray(p?.moves)?p.moves:null,catalog=learnsetCatalog(v5Data('moves')||empty);
- const publicRef=imported===null?V5DexDetail.reviewedLearnset(id):null;
- const entries=imported?.map(m=>V5DexDetail.moveDetails(m,catalog.get(m.id)))??publicRef?.rows??[];
- if(imported===null&&!publicRef)return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
+ const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog);
+ const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
+ if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
