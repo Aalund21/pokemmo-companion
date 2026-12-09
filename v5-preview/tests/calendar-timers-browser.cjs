@@ -10,6 +10,7 @@ const password='synthetic-calendar-timers',server=createServer({password}),now=D
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
   const go=(m,s)=>page.evaluate(([m,s])=>window.go(m,s),[m,s]);
+  const pane=async name=>{await page.getByRole('group',{name:'Farming views'}).locator('[data-farming-pane="'+name+'"]').click();a.equal(await page.locator('[data-farming-workshop]').getAttribute('data-farming-workshop'),name)};
   const clickDialog=(button,value)=>{page.once('dialog',d=>value===undefined?d.accept():d.accept(value));return button.click()};
   const cal=page.getByRole('region',{name:'Calendar'}),gym=cal.getByRole('button',{name:/Brock.*gym cooldown ends/});
   const water=cal.getByRole('button',{name:/Water Leppa/}),harvest=cal.getByRole('button',{name:/Harvest Leppa/});
@@ -50,16 +51,19 @@ const password='synthetic-calendar-timers',server=createServer({password}),now=D
   await go('Dashboard','Calendar');a.notEqual(await gym.getAttribute('aria-label'),original);a.equal(await gym.count(),1);
 
   await go('Workshop','Farming');
+  await pane('more');
+  await page.locator('[data-vdetails="farming-calc-v5"]:not([open]) > summary').click();
   await clickDialog(page.locator('#content [data-vact="plant"]'));
   await go('Dashboard','Calendar');await water.first().waitFor();await harvest.waitFor();
   const waterCount=await water.count();a.equal(await harvest.count(),1);
-  await go('Workshop','Farming');await page.locator('#content [data-vact="water"]').first().click();
+  await go('Workshop','Farming');await pane('crops');await page.locator('#content [data-vact="water"]').first().click();
   await go('Dashboard','Calendar');a.equal(await water.count(),waterCount-1);
-  await go('Workshop','Farming');await clickDialog(page.locator('#content [data-vact="harvest"]'),'25');
+  await go('Workshop','Farming');await pane('crops');await clickDialog(page.locator('#content [data-vact="harvest"]'),'25');
   await go('Dashboard','Calendar');a.equal(await water.count(),0);a.equal(await harvest.count(),0);
   await go('Workshop','Farming');
+  await pane('crops');
   const actual=page.locator('form[data-farm-care="plant"]');
-  await actual.locator('xpath=ancestor::details[1]/summary').click();
+  if(!await actual.isVisible())await actual.locator('xpath=ancestor::details[1]/summary').click();
   await actual.locator('[name="name"]').fill('Cheri actual');
   await actual.locator('[name="location"]').fill('Fixture bed');
   await actual.getByRole('button',{name:'Log actual planting'}).click();
