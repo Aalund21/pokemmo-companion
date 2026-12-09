@@ -42,6 +42,8 @@ function record(history,run,route,tools,C,input,now=Date.now()){
   if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
   if(kind==='trainers'&&(input.result!=='victory'||input.stage!=='story'))throw Error('Battle start, loss or rematch is not story victory');
   if(kind==='items'&&input.actionCompleted!==true)throw Error('Confirm actual item collection');
+  const visit=C.storyGuideTarget?.(run,route,kind,hit.entry.id,now);
+  if(visit&& (visit.state!=='active'||at<visit.at))throw Error('Confirm the actual later story visit before recording this checkpoint');
   name=hit.entry.name;
   const prior=tools.completion(route,kind,hit.entry,checks(history,run));
   if(prior.conflict||prior.excluded)throw Error('Conflicting mutually exclusive objective');
@@ -60,7 +62,8 @@ function record(history,run,route,tools,C,input,now=Date.now()){
 }
 function reviewedRun(history,run){
  const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence,...(typeof x.scope==='string'?{scope:x.scope}:{})}));
- return {...run,storyReviews:story};
+ const storyVisitEvidence=rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(x.source)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&label(x.evidence)).map(x=>({key:x.objective,at:x.at}));
+ return {...run,storyReviews:story,storyVisitEvidence};
 }
 // Shared challenge/atlas view: character-wide checkmarks are not run evidence.
 // Exit permission still depends on the existing objective, encounter and access gates.
@@ -108,8 +111,9 @@ function readiness(history,run,route,collection,dex,tools,C,access,now=Date.now(
  const ctx=routingContext(history,run,route,now),effective=ctx.run,o=C.areaObjectives(effective,route,ctx.checks,tools,access),g=C.areaGate(effective,route,collection,dex),summary=C.progressSummary(effective,o,g);
  const team=C.reviewedTeam(effective,now),{sequences,leagueReady}=ctx;
  // Progression permission with deferrals/waivers is not full area completion.
- const ready=!ctx.exitBlock&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
- return {ready,summary,sequences,leagueReady,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':'Listed run requirements still pending'};
+ const future=o.rows.filter(x=>x.state==='future-stage');
+ const ready=!future.length&&!ctx.exitBlock&&summary.total>0&&summary.remaining===0&&o.selected.length===0&&o.unresolved.length===0&&g.allowed&&team.allowed;
+ return {ready,summary,sequences,leagueReady,future:future.length,pending:[...o.rows,...g.rows].filter(x=>!['done','repeatable','alternative-excluded','skipped-optional'].includes(x.state)),teamAllowed:team.allowed,status:ready?'Listed run requirements satisfied — verify reference coverage and actual story exit':future.length?'Later story visits remain; full area completion is not yet certified':'Listed run requirements still pending'};
 }
 // Explicit completion review is separate from ordinary readiness. The resulting
 // proposal is suitable for the timing engine, not an automatic story unlock.
