@@ -274,7 +274,7 @@ function encounterRequirements(l){
 function rankedEncounterRows(x,region){
  const ranked=D.rankEncounterAreas(D.displayEncounterRows(x),region),hints=x.hints.filter(l=>!region||l.region===region);
  const groups=ranked.map(g=>{
-  const rate=g.best?'Best listed: '+g.best.percent+'%'+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
+  const rate=g.best?(g.rows[0]?.row?.reference_snapshot_date?'Best listed (snapshot '+g.rows[0].row.reference_snapshot_date+'): ':'Best listed: ')+g.best.percent+'%'+(g.best.time?' · '+g.best.time:'')+(g.best.season?' · '+g.best.season:'')+(g.best.method?' · '+g.best.method:''):'No verified percentage listed';
   const rows=g.rows.map(({row:l})=>{
    const publicSources=D.publicEncounterSources(l);
    const specific=l.location_name_full&&l.location_name_full!==g.area?'<small><b>'+esc(l.location_name_full)+'</b></small>':'';
@@ -496,7 +496,8 @@ function resultEggOdds(x,groups,hasMulti){
 function resultLocation(kind,spot,egg=null){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
- const extra=spot?.rate?' · '+spot.rate.percent+'%':'';
+ const dated=spot?.record?.conditions?.some(c=>c.key==='condition_snapshot');
+ const extra=spot?.rate?' · '+spot.rate.percent+'%'+(dated?' · snapshot':''):'';
  const title=egg?'No multi encounter is listed in the loaded references; that is not proof none exists. Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
   ['Highest listed rate among loaded references, not a confirmed global best',spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
