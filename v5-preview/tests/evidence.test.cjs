@@ -315,3 +315,14 @@ test('batch gameplay log review uses exact dated actions, preserves timers and s
  assert.equal(A.batchTrackerEvents(scan.rows,q,refs,{mode:'rematches',activeRun:true,now}).added,0);
  assert.equal(A.batchTrackerEvents(scan.rows,q,{...refs,activities:[...refs.activities,{id:'npc:2',name:'Youngster Joey',region:'Kanto'}]},{mode:'rematches',now}).added,0);
 });
+
+test('batch context imports keep latest unique arrival and preserve dex flags without inferred OT',()=>{
+ const P=require('../v5-personal-events.js'),now=Date.UTC(2026,11,9),routes=[{id:'a',name:'Nuvema Town',region:'Unova'},{id:'b',name:'Accumula Town',region:'Unova'},{id:'c',name:'Route 1',region:'Unova'},{id:'d',name:'Route 1',region:'Kanto'}],species=[{id:1,name:'Bulbasaur',evolutions:[{id:2}]},{id:2,name:'Ivysaur',evolutions:[{id:3}]},{id:3,name:'Venusaur'}],names=species.map(x=>x.name);
+ const scan=A.structuredScan(['[2026-12-07 12:00:00] [System] You entered Nuvema Town!','[2026-12-07 12:01:00] [System] You entered Accumula Town!','[2026-12-07 12:01:00] [System] You entered Accumula Town!','[2026-12-07 12:02:00] [System] You entered Route 1!','[2026-12-07 12:03:00] [System] You entered Nuvema Town!','[2026-12-07 12:03:00] [System] You entered Accumula Town!','[12:04:00] [System] You entered Nuvema Town!','[2026-12-07 12:05:00] [System] Your Bulbasaur evolved into Ivysaur!','[2026-12-07 12:05:00] [System] Your Bulbasaur evolved into Ivysaur!','[2026-12-07 12:06:00] [System] Your Bulbasaur evolved into Venusaur!','[12:07:00] [System] Your Ivysaur evolved into Venusaur!'].join('\n')+'\n');
+ const q=A.batchArrivals(scan.rows,routes,[],now);
+ assert.equal(q.added,2);assert.equal(q.duplicates,1);assert.equal(q.pending.length,4);assert.equal(A.latestArrival(q.history,routes).routeId,'b');
+ assert.equal(A.batchArrivals(scan.rows,routes,q.history,now).added,0);
+ const e=A.batchEvolutions(scan.rows,species,names,{dex:{2:{shiny:true,ot:true}},events:[],history:[]},P,now);
+ assert.equal(e.added,1);assert.equal(e.duplicates,1);assert.equal(e.pending.length,2);assert.deepEqual(e.dex[2],{shiny:true,ot:true,seen:true});assert.equal(e.events[0].ot,false);
+ assert.equal(A.batchEvolutions(scan.rows,species,names,e,P,now).added,0);
+});

@@ -603,6 +603,40 @@ function reviewEvolution(candidate,input,species,names,existing,personal,now=Dat
 
 
 // Opening a reference is not a victory, an available rematch or proof of a live position.
+// Batch exact dated arrivals and evolutions; no assumed region, OT credit or live position.
+function batchArrivals(rows,routes,history,now=Date.now()){
+ if(!Array.isArray(rows)||!Array.isArray(history))throw Error('Invalid arrival history');
+ let next=history,added=0,duplicates=0;const pending=[],accepted=[],groups=new Map();
+ for(const row of rows){
+  const c=logLocation(row);if(!c)continue;
+  const hits=explicitAreaCandidates(c,routes),at=tradePrintedTime(c.printedTime);
+  if(!at||hits.length!==1){pending.push({line:c.line,reason:!at?'Full unambiguous local date/time unavailable':'Exact area unresolved'});continue}
+  const g=groups.get(at)||[];g.push({c,hit:hits[0]});groups.set(at,g);
+ }
+ for(const [at,g] of groups){
+  if(new Set(g.map(x=>x.hit.id)).size!==1){for(const x of g)pending.push({line:x.c.line,reason:'Conflicting arrivals at the same time'});continue}
+  try{const q=reviewArrival(g[0].c,{confirmed:true,routeId:g[0].hit.id,at},routes,next,now);next=q.history;if(q.duplicate)duplicates+=g.length;else{added++;duplicates+=g.length-1;accepted.push(next.find(x=>x.routeId===g[0].hit.id&&x.at===Date.parse(at)));}}
+  catch{for(const x of g)pending.push({line:x.c.line,reason:'Arrival conflicts with saved history or is invalid'});}
+ }
+ return {history:next,added,duplicates,pending,accepted};
+}
+function batchEvolutions(rows,species,names,existing,personal,now=Date.now()){
+ let next={dex:existing.dex||{},history:existing.history||[],events:existing.events||[]},added=0,duplicates=0;
+ const pending=[],accepted=[],groups=new Map();
+ if(!Array.isArray(rows))throw Error('Invalid evolution snapshot');
+ for(const row of rows){
+  const c=logEvolution(row);if(!c)continue;
+  const hit=evolutionCandidate(c,species),at=tradePrintedTime(c.printedTime);
+  if(!hit||!at){pending.push({line:c.line,reason:!hit?'Exact direct evolution unresolved':'Full unambiguous local date/time unavailable'});continue}
+  const key=JSON.stringify([hit.to,at]),g=groups.get(key)||[];g.push({c,hit,at});groups.set(key,g);
+ }
+ for(const g of groups.values()){
+  if(new Set(g.map(x=>x.hit.from)).size!==1||next.events.some(e=>e.to===g[0].hit.to&&e.at===Date.parse(g[0].at)&&e.from!==g[0].hit.from)){for(const x of g)pending.push({line:x.c.line,reason:'Conflicting evolution evidence'});continue}
+  try{const q=reviewEvolution(g[0].c,{confirmed:true,at:g[0].at,ot:false},species,names,next,personal,now);if(q.duplicate)duplicates+=g.length;else{next={dex:q.dex,history:q.history,events:q.events};added++;duplicates+=g.length-1;accepted.push(q.events.at(-1));}}
+  catch{for(const x of g)pending.push({line:x.c.line,reason:'Evolution conflicts with saved history or is invalid'});}
+ }
+ return {...next,added,duplicates,pending,accepted};
+}
 function logChallenge(row){
  if(row?.channel!=='battle'||!safeLabel(row.text,2000))return null;
  const m=/^(?:You were challenged by (.{1,120}?)|(.{1,120}?) challenged you)[!.]$/iu.exec(row.text.trim());
@@ -633,5 +667,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
 });
