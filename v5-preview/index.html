@@ -99,7 +99,7 @@ img,svg,canvas{max-inline-size:100%}
 .dex-move-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;font-size:.78rem;line-height:1.2}
 .dex-move-heading>b{overflow-wrap:anywhere;min-width:0}
 .dex-move-heading>[data-dex-move-level]{flex-shrink:0;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.dex-move-type{margin:3px 0;line-height:1.2}.dex-move-type .dex-type-chip{font-size:.66rem;padding:1px 4px}
+.dex-move-type{margin:3px 0;line-height:1.2}.dex-move-type{display:flex;align-items:center;flex-wrap:wrap;gap:3px}.dex-move-category{font-size:.62rem;color:var(--muted);line-height:1.15}.dex-move-type .dex-type-chip{font-size:.66rem;padding:1px 4px}
 .dex-move-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;text-align:center}
 .dex-move-stats>span{display:grid;gap:1px;min-width:0;background:var(--bg);border-radius:3px;padding:3px 1px;line-height:1.15}
 .dex-move-stats small{font-size:.58rem;letter-spacing:-.02em}.dex-move-stats b{font-size:.78rem;font-variant-numeric:tabular-nums}
@@ -241,6 +241,16 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-detail-breeding{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;width:100%;text-align:left}
 .dex-detail-breeding .dex-side{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:2px 4px}
 .dex-detail-breeding .dex-side-egg{justify-content:flex-end}
+.dex-detail-breeding .dex-side{min-width:0;display:grid;align-content:start;justify-items:start;grid-template-columns:minmax(0,1fr);gap:3px;font-size:clamp(.67rem,2.6vw,.85rem);line-height:1.2}
+.dex-detail-breeding .dex-side-egg{justify-items:end;text-align:right}
+.dex-detail-breeding .dex-ratio-value{display:block;max-width:100%;white-space:normal}
+.dex-detail-breeding .dex-egg-names{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dex-detail-training{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;width:100%;font-size:.78rem;line-height:1.25}
+.dex-detail-training .dex-result-pair{display:grid;align-content:start;min-width:0;padding:5px 6px;background:var(--bg);border:1px solid var(--border);border-radius:5px;gap:2px;white-space:normal}
+.dex-detail-training .dex-result-pair>b{font-size:.72rem}
+.dex-detail-training .dex-result-value,.dex-detail-training .dex-result-location-value{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;overflow:visible}
+.dex-detail-training .dex-result-place,.dex-detail-training .dex-result-rate{display:block;white-space:normal;overflow-wrap:anywhere}
+
 @media(max-width:380px){.dex-art-identity[data-dex-combat] .dex-stats-heading small{display:none}.dex-result-training{font-size:.65rem}}
 
 /* Dashboard timer cards share one compact two-column layout, including phones. */

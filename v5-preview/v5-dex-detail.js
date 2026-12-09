@@ -8,7 +8,40 @@ const V5DexDetail=(function dex(){
  function family(id,index){if(!index.sp.has(id))throw Error('Unknown species');const seen=new Set([id]),queue=[id],edges=new Map();for(let n=0;n<queue.length;n++){let k=queue[n];for(const {species,record} of index.incoming.get(k)||[]){let from=species.id;edges.set(JSON.stringify([from,record.id,record.type,record.val]),{from,to:record.id,record});if(!seen.has(from)){seen.add(from);queue.push(from)}}for(const record of index.sp.get(k)?.evolutions||[]){edges.set(JSON.stringify([k,record.id,record.type,record.val]),{from:k,to:record.id,record});if(index.sp.has(record.id)&&!seen.has(record.id)){seen.add(record.id);queue.push(record.id)}}}return {nodes:queue.map(k=>index.sp.get(k)),edges:[...edges.values()]}}
  const statKeys=['hp','attack','defense','sp_attack','sp_defense','speed'];
  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
- function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
+ function moveDetails(entry,move){
+  const value=typeof move?.skill_damage_type==='string'?move.skill_damage_type.toLowerCase():'';
+  const categories={physical:'Physical',special:'Special',status:'Status'};
+  const category=Object.hasOwn(categories,value)?categories[value]:null;
+  return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,
+   power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,category,known:!!move};
+ }
+ // Small public reference for the reviewed prototype species only. Never blend a
+ // public ladder (or its move metadata) into an imported species learnset.
+ const reviewedMoveSources=Object.freeze([
+  'https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur','https://mmobreeder.com/pokemon/bulbasaur'
+ ]);
+ const bulbasaur=[
+  [1,'Growl','NORMAL','Status',null,100,40],[1,'Tackle','NORMAL','Physical',40,100,35],
+  [3,'Growl','NORMAL','Status',null,100,40],[3,'Vine Whip','GRASS','Physical',45,100,25],
+  [6,'Growth','NORMAL','Status',null,null,20],[9,'Leech Seed','GRASS','Status',null,90,10],
+  [12,'Razor Leaf','GRASS','Physical',55,95,25],[14,'Poison Powder','POISON','Status',null,75,35],
+  [14,'Sleep Powder','GRASS','Status',null,75,15],[18,'Seed Bomb','GRASS','Physical',80,100,15],
+  [18,'Take Down','NORMAL','Physical',90,85,20],[24,'Sweet Scent','NORMAL','Status',null,100,20],
+  [27,'Synthesis','GRASS','Status',null,null,5],[30,'Magical Leaf','GRASS','Special',60,null,20],
+  [30,'Worry Seed','GRASS','Status',null,100,10],[32,'Double-Edge','NORMAL','Physical',120,100,15],
+  [33,'Power Whip','GRASS','Physical',120,85,10],[36,'Solar Beam','GRASS','Special',120,100,10],
+  [40,'Amnesia','PSYCHIC','Status',null,null,20],[42,'Sludge Wave','POISON','Special',95,100,10]
+ ];
+ function reviewedLearnset(id){
+  if(id!==1)return null;
+  return {sourceURLs:reviewedMoveSources,rows:bulbasaur.map(([level,name,type,category,power,accuracy,pp])=>
+   ({level,name,type,category,power,accuracy,pp,method:'level',known:true,publicReference:true}))};
+ }
+ function selectLearnset(id,imported,catalog){
+  if(Array.isArray(imported))return {kind:'imported',sourceURLs:[],rows:imported.map(m=>moveDetails(m,catalog.get(m.id)))};
+  const ref=reviewedLearnset(id);
+  return ref?{kind:'public',...ref}:{kind:'unavailable',sourceURLs:[],rows:[]};
+ }
 function genderPercentages(code){
  const female={0:0,31:12.5,63:25,127:50,191:75,254:100};
  if(!Number.isInteger(code))return null;
@@ -71,6 +104,6 @@ function genderPercentages(code){
    // A species reference is not a current encounter result, parent preview, or hidden unlock.
    guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
  }
-return {types,match,defense,family,summary,moveDetails,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
+return {types,match,defense,family,summary,moveDetails,reviewedLearnset,selectLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;

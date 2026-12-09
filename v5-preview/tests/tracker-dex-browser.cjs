@@ -120,6 +120,13 @@ async function checkGenderAlignment(icons){
    assert.match(await estimate.innerText(),/Sweet Scent cannot newly roll a Secret Shiny/);
    await shiny.locator(':scope > summary').click();
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
+   const fallbackMoves=pane.locator('[data-dex-learnset]');
+   await fallbackMoves.locator(':scope > summary').click();
+   assert.match(await fallbackMoves.innerText(),/Public level-up reference only/);
+   await fallbackMoves.getByText('Level-up (20)',{exact:true}).click();
+   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),20);
+   assert.equal(await fallbackMoves.locator('a[href="https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur"]').count(),1);
+   await fallbackMoves.locator(':scope > summary').click();
    const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
    assert.deepEqual(order,['species-identity','appearance','standard-catch','shiny-catch','learnset','encounter-locations']);
    const id=pane.locator('[data-dex-species-identity]');
@@ -302,6 +309,25 @@ async function checkGenderAlignment(icons){
    const breedingIdentity=pane.locator('[data-dex-breeding-identity]');
    assert.match(await breedingIdentity.innerText(),/50% male[\s\S]*50% female/);
    assert.match(await breedingIdentity.innerText(),/Egg group[\s\S]*Field/);
+   const detailTraining=pane.locator('[data-dex-detail-training]');
+   assert.match(await detailTraining.locator('[data-dex-result-ev]').innerText(),/Atk \+1/);
+   assert.match(await detailTraining.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
+   assert.match(await detailTraining.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
+   for(const kind of ['single','multi']){
+    const region=detailTraining.locator('[data-dex-result-'+kind+'] .dex-result-region');
+    assert.equal(await region.innerText(),'J');
+    assert.equal(await region.getAttribute('title'),'Johto');
+   }
+   assert.match(await detailTraining.locator('[data-dex-result-ev]').getAttribute('title'),/PokeMMO import/);
+   assert.equal(await detailTraining.locator('[data-dex-result-evolution]').count(),1);
+
+   const alignment=await detailTraining.evaluate(el=>{
+    const boxes=[...el.children].map(n=>n.getBoundingClientRect());
+    return {first:Math.abs(boxes[0].top-boxes[1].top)<1,second:Math.abs(boxes[2].top-boxes[3].top)<1,columns:Math.abs(boxes[0].left-boxes[2].left)<1&&Math.abs(boxes[1].left-boxes[3].left)<1,fit:el.scrollWidth<=el.clientWidth+1};
+   });
+   assert.deepEqual(alignment,{first:true,second:true,columns:true,fit:true});
+   assert.equal(await breedingIdentity.evaluate(el=>[...el.children].every(n=>n.scrollWidth<=n.clientWidth+1)),true);
+
    assert.equal(await page.locator('#starter-dex-detail .dex-title-heading .v5-gender-icon').count(),0);
    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
    assert.match(await result.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
@@ -326,6 +352,7 @@ async function checkGenderAlignment(icons){
    assert.deepEqual(await levelCards.first().locator('.dex-move-stats b').allTextContents(),['41','97','34']);
    assert.deepEqual(await levelCards.last().locator('.dex-move-stats b').allTextContents(),['0','91','11']);
    assert.deepEqual(await levelCards.locator('[data-dex-type]').allTextContents(),['Normal','Grass']);
+   assert.deepEqual(await levelCards.locator('.dex-move-category').allTextContents(),['Physical','Status']);
    assert.notEqual(await levelCards.first().evaluate(el=>getComputedStyle(el).borderLeftColor),await levelCards.last().evaluate(el=>getComputedStyle(el).borderLeftColor));
    const grid=learn.locator('[data-dex-move-group="level"] .dex-move-grid');
    assert.equal(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
