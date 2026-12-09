@@ -12,7 +12,7 @@ async function reviewedRouteEvidenceWorkflow(page){
  const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');
  const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
  const q=E.apply(expected);
- assert.deepEqual(q.attached,['unova:route-4','unova:desert-resort']);
+ assert.deepEqual(q.attached,['unova:route-4','unova:desert-resort','unova:nuvema-town','unova:route-1','unova:accumula-town','unova:route-6','unova:route-8']);
  assert.deepEqual(q.skipped,[]);
  assert.deepEqual(await page.evaluate(()=>V5Routes),expected,'Browser route data must match canonical data plus explicit review layer');
  const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
