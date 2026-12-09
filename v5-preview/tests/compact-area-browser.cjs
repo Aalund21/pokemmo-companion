@@ -126,8 +126,12 @@ const server=createServer();
   await root.getByLabel('Condition',{exact:true}).selectOption('horde');
   await root.getByText('No Pokémon match.',{exact:true}).waitFor();
   await root.getByLabel('Condition',{exact:true}).selectOption('lure');
-  await root.getByLabel('Pokédex status',{exact:true}).selectOption('unknown');
+  // A public national species reference is not an unresolved local identity.
+  await root.getByLabel('Pokédex status',{exact:true}).selectOption('reference');
   await encounter.waitFor();
+  a.match(await encounter.innerText(),/Public reference · OT not assessed/);
+  await root.getByLabel('Pokédex status',{exact:true}).selectOption('unknown');
+  await root.getByText('No Pokémon match.',{exact:true}).waitFor();
   await root.getByLabel('Pokédex status',{exact:true}).selectOption('ot');
   await root.getByText('No Pokémon match.',{exact:true}).waitFor();
   const connection=await p.evaluate(()=>{const g=V5RouteTools.connections(V5Routes),e=g.edges.find(x=>x.to&&x.to!==x.from&&x.requires?.length);return e?{from:e.from,to:e.to,requires:e.requires}:null});
