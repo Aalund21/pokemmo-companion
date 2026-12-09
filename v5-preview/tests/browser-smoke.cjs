@@ -214,6 +214,27 @@ async function importWorkflow(page){
 }
 async function farmingWorkflow(page){
  await page.evaluate(()=>go('Workshop','Farming'));
+ const workshop=page.locator('[data-farming-workshop]'),views=workshop.getByRole('group',{name:'Farming views',exact:true});
+ await views.getByRole('button',{name:'Crops',exact:true}).click();
+ assert.equal(await workshop.getAttribute('data-farming-workshop'),'crops');
+ assert.equal(await workshop.getByRole('heading',{name:'Active crops',exact:true}).isVisible(),true);
+ assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"],[data-farming-schedule],[data-berry-catalog]').count(),0);
+ assert.equal(await workshop.getByText('Measured sustainable seed budget',{exact:true}).count(),0);
+ assert.equal(await workshop.getByText('Use private historical GTL prices',{exact:true}).count(),0);
+ await views.getByRole('button',{name:'Berries',exact:true}).click();
+ const catalog=workshop.locator('[data-berry-catalog]');
+ const lookup=catalog.getByRole('textbox',{name:'Search berry'});
+ await lookup.fill('lepp');
+ assert.equal(await catalog.locator('[data-berry-lookup]:visible').count(),1);
+ assert.match(await catalog.locator('[data-berry-lookup]:visible > summary').innerText(),/^Leppa/);
+ assert.equal(await catalog.locator('[data-berry-matches]').innerText(),'1 matching variety');
+ await lookup.fill('');
+ assert.equal(await catalog.locator('[data-berry-lookup]:visible').count(),64);
+ assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"],[data-farming-schedule]').count(),0);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await views.getByRole('button',{name:'Plan',exact:true}).click();
+ assert.equal(await workshop.getByRole('heading',{name:'Plan watering & harvest',exact:true}).isVisible(),true);
+ assert.equal(await workshop.locator('[data-berry-catalog]').count(),0);
  const submit=async(selector,values)=>page.locator(selector).evaluate((f,values)=>{
   const d=f.closest('details');if(d)d.open=true;
   for(const [name,value] of Object.entries(values)){const el=f.elements.namedItem(name);if(!el)throw Error('Missing form field '+name);if(el.type==='checkbox')el.checked=value;else el.value=String(value)}
@@ -223,7 +244,7 @@ async function farmingWorkflow(page){
  const days=Object.fromEntries(Array.from({length:7},(_,i)=>['day'+i,'']));
  const timing={berry:'Synthetic berry',horizon:1,plantMinutes:10,waterMinutes:5,harvestMinutes:10,buffer:30,growth:20,wilt:8,maxGap:12,water:'8-12',initial:true};
  await submit(form,{...timing,...days});
- await page.waitForFunction(()=>document.querySelector('[data-vdetails="berry-schedule-v5"]')?.textContent.includes('No schedule meets your constraints'));
+ await page.waitForFunction(()=>document.querySelector('[data-farming-schedule]')?.textContent.includes('No schedule meets your constraints'));
  assert.equal(await page.locator('[data-berry-plan]').count(),0);
  await submit(form,{...timing,...Object.fromEntries(Object.keys(days).map(k=>[k,'00:00-24:00']))});
  await page.waitForFunction(()=>document.querySelectorAll('[data-berry-plan]').length>0);
@@ -257,12 +278,17 @@ async function farmingWorkflow(page){
  await page.waitForFunction(()=>document.querySelectorAll('[data-berry-plan]').length>0);
  const disjoint=await page.evaluate(()=>{const f=V().drafts.berryScheduleV5,now=Date.now(),blocks=V5BerrySchedule.reservedTasks(V().tasks,{start:now,end:now+9*86400000}),r=V5BerrySchedule.plan({...f,start:now,blocked:blocks.map(b=>[b.start,b.end])});return r.choices.length>0&&r.choices.every(p=>!V5BerrySchedule.conflicts(V5BerrySchedule.visitTasks(p,f.berry),blocks))});assert.equal(disjoint,true);
  assert.equal(await page.evaluate(()=>V().tasks.filter(t=>t.cat==='Farming'&&t.name.includes('Synthetic berry')).length),tasks.length);
+ await views.getByRole('button',{name:'More',exact:true}).click();
+ assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"]').count(),1);
+ assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"] > .detailbody > p').count()<10,true);
+ assert.equal(await workshop.locator('[data-farming-schedule]').count(),0);
  const patch='form[data-plot-review="patch"]';
  const p={region:'Unova',location:'Synthetic farm',patch:'Bed A',rows:2,columns:6,confirmed:true};
  await submit(patch,p);
  assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
  await submit(patch,p);
  assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),12);
+ await views.getByRole('button',{name:'Crops',exact:true}).click();
  const key=JSON.stringify(['Unova','Synthetic farm','Bed A']),batch='form[data-plot-review="bulkCare"]';
  const times=await page.evaluate(()=>({plant:dt(Date.now()-7200000),water:dt(Date.now()-3600000)}));
  const plant={key,kind:'Plant',cycle:'synthetic-cycle',berry:'Leppa Berry',at:times.plant,session:'synthetic-session',event:'plant',confirmed:true};
