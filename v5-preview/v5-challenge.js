@@ -111,6 +111,11 @@ function regionalProgress(region,definition,checks={},access=null,hmEntries=[],t
  const capMismatch=savedCount!==null&&savedCount!==badgeCount;
  return {region,badges,badgeCount,milestones,milestoneCount:milestones.filter(x=>x.done).length,field,savedCount,capMismatch,leagueReported:capRecord?.eliteFour===true,hoOhReported:region==='Johto'&&capRecord?.hoOh===true,port:travel?.ports?.[region]||null,firstTravelBadgeThreshold:badgeCount>=4?'four-recorded':'fewer-than-four-recorded'};
 }
+function finaleDestinations(region,routes,progress,leagueAreas){
+ const key=String(region||'').toLowerCase(),same=String(progress?.region||'').toLowerCase()===key,league=Object.entries(leagueAreas||{}).find(([r])=>r.toLowerCase()===key)?.[1];
+ const ids=[['Victory Road',key+':victory-road'],['Pokémon League',league],...(key==='unova'?[["N's Castle",'unova:n-s-castle']]:[])];
+ return {badges:same?progress.badgeCount:null,rows:ids.filter(x=>x[1]).map(([kind,id])=>{const r=routes.find(x=>x.id===id&&String(x.region||'').toLowerCase()===key);return {kind,id,name:r?.name||kind,state:r?'reference-available':'reference-review'}}),leagueReported:same&&progress.leagueReported===true};
+}
 function storyRequirement(run,region,req,progress=null,access=null){
  const regionKey=String(region||'').toLowerCase(),same=String(progress?.region||'').toLowerCase()===regionKey;
  let recorded=false;
@@ -358,5 +363,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,regionalProgress,storyRequirement,confirmLeagueStage,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,finaleDestinations,regionalProgress,storyRequirement,confirmLeagueStage,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
