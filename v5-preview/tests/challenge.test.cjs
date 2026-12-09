@@ -200,3 +200,42 @@ test('story-locked targets remain incomplete and cannot be routed to before prer
  q=find({[a]:true,[c]:true},[]);
  assert.equal(q.route.status,'Connected');assert.equal(q.target,null);
 });
+
+
+test('stale planned fossil alternative cannot silently unlock progression',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'dome',name:'Dome Fossil',choiceGroup:'fossil'},{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=id=>JSON.stringify([r.id,'items',id]),t={...tools,checkpoint:(rs,key)=>{const entry=rs[0].items.find(x=>k(x.id)===key);return entry?{route:rs[0],entry,kind:'items'}:null},completion:()=>({done:false,excluded:false,conflict:false})};
+ let run=C.chooseObjective(make('rush'),r,{},t,{key:k('dome'),confirmed:true});
+ assert.equal(C.areaObjectives(run,r,{},t,[]).selected[0].key,k('dome'));
+ const changed={...r,items:[r.items[1]]};
+ const q=C.areaObjectives(run,changed,{},t,[]);
+ assert.equal(q.selected.length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k('helix')&&x.state==='choice-review'));
+ run=C.chooseObjective(run,changed,{},t,{key:k('helix'),confirmed:true});
+ assert.equal(C.areaObjectives(run,changed,{},t,[]).selected[0].key,k('helix'));
+});
+
+
+test('partially mapped one-of objectives do not require a duplicate story confirmation',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=JSON.stringify([r.id,'items','helix']),run=make('rush'),t={...tools,checkpoint:(rs,key)=>key===k?{route:rs[0],kind:'items',entry:rs[0].items[0]}:null,completion:()=>({done:false,excluded:false,conflict:false})};
+ const q=C.areaObjectives(run,r,{},t,[]);
+ assert.equal(q.rows.filter(x=>x.kind==='story').length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k&&x.state==='choice-review'));
+ const selected=C.chooseObjective(run,r,{},t,{key:k,confirmed:true});
+ assert.equal(C.areaObjectives(selected,r,{},t,[]).selected[0].key,k);
+ assert.ok(C.areaObjectives(run,{...r,items:[]},{},t,[]).unresolved.some(x=>x.kind==='story'));
+ const dreamyard={id:'unova:dreamyard',region:'Unova',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt'}]};
+ assert.ok(C.areaObjectives(run,dreamyard,{},t,[]).unresolved.some(x=>x.kind==='story'));
+});
+
+
+test('unmapped story confirmation is scoped to the exact missing checkpoints',()=>{
+ const a={id:'unova:dreamyard',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt 1'}]},b={...a,trainers:[{id:'npc:unova:dreamyard:grunt-2',name:'Grunt 2'}]},run=make('rush'),story=(run,r)=>C.areaObjectives(run,r,{},tools,[]).rows.find(x=>x.kind==='story');
+ const done=C.reviewStory(run,a,{key:story(run,a).key,at:now,evidence:'Confirmed second grunt',confirmed:true},now);
+ assert.equal(story(done,a).state,'done');
+ assert.equal(story(done,b).state,'story-review');
+ assert.equal(story(done,{...a,trainers:[]}).state,'story-review');
+ const legacy={...done,storyReviews:done.storyReviews.map(({scope,...x})=>x)};
+ assert.equal(story(legacy,a).state,'story-review');
+ const castle={id:'unova:n-s-castle',items:[],trainers:[]},old=C.reviewStory(run,castle,{key:story(run,castle).key,at:now,evidence:'Confirmed story capture',confirmed:true},now);
+ assert.equal(story({...old,storyReviews:old.storyReviews.map(({scope,...x})=>x)},castle).state,'done');
+});
