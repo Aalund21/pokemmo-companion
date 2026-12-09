@@ -178,3 +178,24 @@ test('ladder selection keeps valid UTC periods and exact roster sizes without tr
  assert.equal(L.ladderSelection({kind:'__proto__'},now).kind,'playthrough');
  assert.equal(Object.hasOwn(party,'rank'),false);
 });
+
+test('private hunt journal progress counts dated entries, not public scores or eggs as wild encounters',()=>{
+ const J=require('../v5-hunt-journal.js'),now=Date.UTC(2026,11,9,12),start=Date.UTC(2026,11,7),fields={species:'Pikachu',area:'Synthetic',method:'horde5'};
+ let j=J.start(J.initial(),fields,start-10000);
+ j=J.log(j,{quantity:2,outcome:'caught'},start-1);
+ j=J.log(j,{quantity:3,outcome:'caught'},start);
+ j=J.log(j,{quantity:1,outcome:'fled'},start+1);
+ j=J.log(j,{quantity:2,outcome:'fainted'},start+2);
+ j=J.finish(j,'archived',start+3);
+ j=J.start(j,{...fields,method:'egg'},start+4);
+ j=J.log(j,{quantity:4,outcome:'hatched'},start+5);
+ j=J.finish(j,'completed',start+6);
+ j=J.start(j,{...fields,method:'single'},start+7);
+ j=J.log(j,{quantity:2,outcome:'none'},start+8);
+ j=J.log(j,{quantity:1,outcome:'caught'},now+1);
+ assert.deepEqual(C.localHuntTotals(j,{period:'week',now}),{caught:1,hatched:1,fled:1,fainted:1,encounters:32,battles:8,eggs:4});
+ assert.equal(C.localHuntTotals(j,{period:'month',now}).caught,2);
+ assert.equal(C.localHuntTotals(J.initial(),{period:'all',now}).encounters,0);
+ assert.equal(Object.hasOwn(C.localHuntTotals(j,{period:'week',now}),'rank'),false);
+ assert.throws(()=>C.localHuntTotals(null,{period:'week',now}));
+});

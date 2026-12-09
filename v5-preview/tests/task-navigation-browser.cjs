@@ -124,6 +124,15 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await board.locator('[name=kind]').selectOption('rematches');
    await board.locator('[name=size]').selectOption('1');
    await content.getByRole('heading',{name:'My gym rematches',exact:true}).waitFor();
+   await page.evaluate(()=>{const J=V5HuntJournal,t=Date.now()-1000;let j=J.start(J.initial(),{species:'Pikachu',area:'Synthetic',method:'horde5'},t);j=J.log(j,{quantity:2,outcome:'caught'},t);J.save(localStorage,state.current,j)});
+   await board.locator('[name=kind]').selectOption('shiny');
+   await content.getByText('1 logged shiny catches',{exact:true}).waitFor();
+   await board.locator('[name=size]').selectOption('2');
+   assert.equal(await content.getByRole('heading',{name:'My hunt journal progress',exact:true}).count(),0);
+   await board.locator('[name=kind]').selectOption('encounters');
+   await board.locator('[name=size]').selectOption('1');
+   await content.getByText('10 logged wild Pokémon encounters',{exact:true}).waitFor();
+   assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
    await open('World','Sightings');
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
    await content.getByRole('heading',{name:'Community world reports',exact:true}).waitFor();

@@ -215,6 +215,23 @@ function showcasePreview(cards,selected,{showIVs=false,showOrigin=false,showCapt
 }
 // Only observed saved history; never turn last-win timers or missing historical
 // logs into an invented lifetime count.
+// Private journal entry totals by log timestamp; never a competitive score.
+function localHuntTotals(journal,{period='week',now=Date.now()}={}){
+ const w=windowFor(period,now),out={caught:0,hatched:0,fled:0,fainted:0,encounters:0,battles:0,eggs:0};
+ if(!journal||!Array.isArray(journal.history))throw Error('Saved journal is unreadable');
+ for(const hunt of [...(journal.active?[journal.active]:[]),...journal.history]){
+  if(!hunt||!Array.isArray(hunt.entries))throw Error('Saved journal is unreadable');
+  for(const row of hunt.entries){
+   if(!row||!integer(row.at,w.start,Math.min(now,w.end===null?now:w.end-1)))continue;
+   if(!integer(row.battles,0,100000)||!integer(row.encounters,1,500000)||!['none','caught','fled','fainted','hatched'].includes(row.outcome))throw Error('Saved journal is unreadable');
+   if(hunt.method==='egg'){if(row.battles!==0||!['none','hatched'].includes(row.outcome))throw Error('Saved journal is unreadable');out.eggs+=row.encounters;}
+   else {if(row.battles===0||row.outcome==='hatched')throw Error('Saved journal is unreadable');out.encounters+=row.encounters;out.battles+=row.battles;}
+   if(row.outcome!=='none')out[row.outcome]++;
+  }
+ }
+ if(Object.values(out).some(v=>!Number.isSafeInteger(v)))throw Error('Journal total overflow');
+ return out;
+}
 function localGymTotals(history,events,kind,now=Date.now()){
  const seen=new Map(),add=(id,t)=>{if(kind(id)!=='gym'||!integer(t,1,now))return;seen.set(JSON.stringify([id,t]),t)};
  for(const r of history||[])if(r.endedAt&&r.endedAt<=now)for(const b of r.battles||[])if(b.kind==='gym')add(b.opponent,b.at);
@@ -317,5 +334,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });
