@@ -37,6 +37,11 @@ const V5DexDetail=(function dex(){
   return {sourceURLs:reviewedMoveSources,rows:bulbasaur.map(([level,name,type,category,power,accuracy,pp])=>
    ({level,name,type,category,power,accuracy,pp,method:'level',known:true,publicReference:true}))};
  }
+ function selectLearnset(id,imported,catalog){
+  if(Array.isArray(imported))return {kind:'imported',sourceURLs:[],rows:imported.map(m=>moveDetails(m,catalog.get(m.id)))};
+  const ref=reviewedLearnset(id);
+  return ref?{kind:'public',...ref}:{kind:'unavailable',sourceURLs:[],rows:[]};
+ }
 function genderPercentages(code){
  const female={0:0,31:12.5,63:25,127:50,191:75,254:100};
  if(!Number.isInteger(code))return null;
@@ -99,6 +104,6 @@ function genderPercentages(code){
    // A species reference is not a current encounter result, parent preview, or hidden unlock.
    guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
  }
-return {types,match,defense,family,summary,moveDetails,reviewedLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
+return {types,match,defense,family,summary,moveDetails,reviewedLearnset,selectLearnset,genderLabel,genderProfile,genderPercentages,abilityRows,abilityEncounters,abilityLookup};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;
