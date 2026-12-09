@@ -308,3 +308,16 @@ test('reviewed Kanto story keys are mandatory, preserve exact target identity an
   assert.throws(()=>C.classify(make(),r,kind,id,{status:'optional',confirmed:true,evidence:'Unsupported downgrade'}));
  }
 });
+
+test('second Kanto and Johto source-reviewed batch preserves exact checkpoint identities and access review',()=>{
+ const cases=[["johto:sprout-tower","trainers","npc:johto:sprout-tower:elder-li","sprout-elder"],["johto:ilex-forest","items","cut","ilex-cut"],["johto:goldenrod-city","items","squirt","goldenrod-squirt"],["johto:ecruteak-city","trainers","npc:johto:ecruteak-city:rocket-grunt","ecruteak-rocket"],["kanto:pokemon-tower","trainers","npc:kanto:pokemon-tower:team-rocket-grunt-1-7f","tower-rocket-rescue"],["kanto:pokemon-tower","trainers","npc:kanto:pokemon-tower:team-rocket-grunt-2-7f","tower-rocket-rescue"],["kanto:pokemon-tower","trainers","npc:kanto:pokemon-tower:team-rocket-grunt-3-7f","tower-rocket-rescue"],["kanto:silph-co","items","5f-card-key","silph-card-key"],["kanto:silph-co","trainers","npc:kanto:silph-co:11f-boss-giovanni","silph-giovanni"],["johto:cianwood-city","items","secret","cianwood-medicine"],["johto:team-rocket-hq","items","b2f-hm-whirlpool","hq-whirlpool"]];
+ for(const [areaId,kind,id,objective] of cases){
+  const region=areaId.startsWith('kanto:')?'Kanto':'Johto',entry={id,name:id},r={id:areaId,region,items:[],trainers:[]};r[kind].push(entry);
+  assert.equal(C.objectiveClass(r,kind,entry,[]),'required');
+  assert.equal(C.storyReferencePlan(region,[r]).find(x=>x.id===objective).kind,'existing');
+  assert.equal(C.storyGuideStatus(make(),r,[]).some(x=>x.id===objective),false);
+  assert.equal(C.areaObjectives(make(),r,{},tools,null).rows.find(x=>x.key===JSON.stringify([areaId,kind,id])).state,'access-review');
+ }
+ assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='slowpoke-rocket').kind,'review');
+ assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='lighthouse-medicine-delivery').kind,'review');
+});
