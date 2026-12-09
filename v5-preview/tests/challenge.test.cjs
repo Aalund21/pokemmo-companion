@@ -246,3 +246,18 @@ test('bound later items and trainers are excluded even in completion mode until 
  assert.ok(second.rows.find(x=>x.name==='Clear Bell').state!=='future-stage');
  assert.ok(second.rows.find(x=>x.name==='Zuki').state!=='future-stage');
 });
+
+
+test('regional sequence distinguishes prior evidence, future stages and missing area references',()=>{
+ const routes=[{id:'johto:glitter-lighthouse',name:'Lighthouse',items:[],trainers:[]},{id:'johto:cianwood-city',name:'Cianwood',items:[{id:'secret',name:'Medicine'}],trainers:[]}],run=C.newRun({id:'sequence',name:'Sequence',at:1},100),story=(r,id)=>C.storySequence(r,routes,{},tools,'Johto',[]).rows.find(x=>x.id===id);
+ assert.equal(story(run,'cianwood-medicine').sequenceState,'earlier-milestone-pending');
+ assert.equal(story(run,'lighthouse-medicine-delivery').state,'future-stage');
+ assert.equal(story(run,'route-30-egg').state,'reference-review');
+ const checked=C.reviewStory(run,routes[0],{key:JSON.stringify([routes[0].id,'story','lighthouse-jasmine']),at:2,confirmed:true,evidence:'Test conversation'},100);
+ assert.equal(story(checked,'cianwood-medicine').sequenceState,'candidate');
+ assert.equal(C.storySequence(checked,routes,{},tools,'Johto',[]).rows.some(x=>x.areaId.startsWith('kanto:')),false);
+ const later=C.setVisitStage(checked,routes[0],{stage:'medicine-return',confirmed:true});
+ assert.equal(story(later,'lighthouse-medicine-delivery').sequenceState,'earlier-milestone-pending');
+ const k=JSON.stringify([routes[1].id,'items','secret']),mock={...tools,completion:(r,kind,x,checks)=>({done:checks[JSON.stringify([r.id,kind,x.id])]===true})};
+ assert.equal(C.storySequence(later,routes,{[k]:true},mock,'Johto',[]).rows.find(x=>x.id==='lighthouse-medicine-delivery').sequenceState,'candidate');
+});
