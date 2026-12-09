@@ -183,13 +183,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-log-tracke
 });
 
 const itemAssignments=()=>V().drafts.logItemAssignmentsV5??=[];
+function itemBatch(){
+ return A.batchItemCheckpoints(appliedEvents().filter(e=>e.kind==='item').slice(-50),V5Routes,V().routeChecksV5||{},itemAssignments(),V5RouteTools);
+}
 function itemCheckpointPanel(){
  const events=appliedEvents().filter(e=>e.kind==='item'),routes=V5Routes,checks=V().routeChecksV5||{},assigned=itemAssignments();
- return details('Reviewed item acquisitions — collection checkpoints','<p>Match a previously reviewed item acquisition to the actual one-time item source. The item name alone does not prove location; verify region, area, floor and collection source. Repeatable rewards and ambiguous identities are not eligible. Purchased or traded items must not complete unrelated hidden-item checkpoints.</p>'+events.slice(-50).reverse().map(e=>{
+ const q=itemBatch(),batch=q.added?'<details><summary>Review '+q.added+' unique-source suggestions together</summary><p>Only confirm if you actually collected every listed source. A purchase, trade or reward elsewhere does not count. If any suggestion is wrong, use individual review below instead.</p>'+q.accepted.map(x=>'<p>'+esc([x.name,x.region,x.area,x.floor,x.location,x.kind].filter(Boolean).join(' · '))+'</p>').join('')+'<button type="button" data-item-checkpoint-batch="true">Confirm all '+q.added+' collection sources</button></details>':'';
+ return details('Reviewed item acquisitions — collection checkpoints',batch+'<p>'+q.pending.length+' unresolved or ineligible batch suggestions. Individual review is optional.</p><details><summary>Individual source review</summary><p>Match a previously reviewed item acquisition to the actual one-time item source. The item name alone does not prove location; verify region, area, floor and collection source. Repeatable rewards and ambiguous identities are not eligible. Purchased or traded items must not complete unrelated hidden-item checkpoints.</p>'+events.slice(-50).reverse().map(e=>{
  const old=assigned.find(x=>x.event===e.key),hits=A.itemCheckpointCandidates(e,routes,checks,V5RouteTools),opts=hits.filter(x=>!x.status.done&&!x.status.excluded&&!x.status.conflict);
  return '<details><summary>'+esc(e.name+' · '+timeText(e.at))+'</summary>'+(old?'<p>Assigned to '+esc(hits.find(x=>x.key===old.key)?.area||'previously reviewed checkpoint')+'</p><button type="button" data-log-checkpoint-open="'+esc(old.key)+'">Open checkpoint</button>':opts.length?'<form data-log-item-checkpoint="'+esc(e.key)+'">'+select('key','Actual collection source',[['','Choose verified source'],...opts.map(x=>[x.key,[x.region,x.area,x.floor,x.location,x.kind].filter(Boolean).join(' · ')])],'')+'<label class="check"><input type="checkbox" name="confirmed" required>I collected this exact one-time item at this source, not via purchase, trade or another location.</label><button type="submit">Mark collected</button></form>':'<p>No unfinished matching one-time checkpoint.</p>')+'</details>';
- }).join('')+(events.length?'':'<p>Review an item acquisition first.</p>'),'v5log-item-checkpoints');
+ }).join('')+(events.length?'':'<p>Review an item acquisition first.</p>')+'</details>','v5log-item-checkpoints');
 }
+document.addEventListener('click',e=>{if(!e.target.closest('[data-item-checkpoint-batch]'))return;
+ try{
+ const q=itemBatch();
+ if(!q.added||!confirm('Confirm all '+q.added+' listed one-time sources were actually collected there, not bought, traded or obtained elsewhere?'))return;
+ V().routeChecksV5=q.checks;V().drafts.logItemAssignmentsV5=q.assignments;save();rerender();
+ }catch(err){alert(err.message)}
+});
 document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logItemCheckpoint)return;e.preventDefault();try{const x=appliedEvents().find(x=>x.key===b.dataset.logItemCheckpoint),q=A.reviewItemCheckpoint(x,formData(b),V5Routes,V().routeChecksV5||{},itemAssignments(),V5RouteTools);V().routeChecksV5=q.checks;V().drafts.logItemAssignmentsV5=q.assignments;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-log-checkpoint-open]');if(b&&!window.v5OpenAreaCheckpoint?.(b.dataset.logCheckpointOpen))alert('Checkpoint reference unavailable')});
 

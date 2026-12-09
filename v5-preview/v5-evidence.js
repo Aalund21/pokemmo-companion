@@ -494,6 +494,35 @@ function reviewItemCheckpoint(event,input,routes,checks,assignments,tools){
 }
 
 
+// A unique catalog entry is a review suggestion, not proof of collection source.
+function batchItemCheckpoints(events,routes,checks,assignments,tools){
+ if(!Array.isArray(events)||!Array.isArray(assignments))throw Error('Invalid reviewed item history');
+ let nextChecks=checks,nextAssignments=assignments;const pending=[],accepted=[],groups=new Map();let duplicates=0;
+ const allNames=new Map();
+ for(const route of routes)for(const item of route.items||[]){
+  const name=labelKey(item.name);allNames.set(name,(allNames.get(name)||0)+1);
+ }
+ for(const event of events){
+  if(event?.kind!=='item'||event.source!=='reviewed-local-log'||!event.key||!safeLabel(event.name))continue;
+  if(assignments.some(x=>x.event===event.key)){duplicates++;continue}
+  const hits=itemCheckpointCandidates(event,routes,checks,tools);
+  const h=hits.length===1?hits[0]:null,target=h&&tools.checkpoint(routes,h.key);
+  if(allNames.get(labelKey(event.name))!==1||!h||!target||target.entry.choiceGroup||h.status.done||h.status.excluded||h.status.conflict){
+   pending.push({event:event.key,reason:'Source ambiguous, unavailable, choice-dependent or already complete'});continue;
+  }
+  const g=groups.get(h.key)||[];g.push({event,h});groups.set(h.key,g);
+ }
+ for(const g of groups.values()){
+  if(g.length!==1){for(const x of g)pending.push({event:x.event.key,reason:'Multiple acquisitions could refer to this source'});continue}
+  const {event,h}=g[0];
+  try{
+   const q=reviewItemCheckpoint(event,{key:h.key,confirmed:true},routes,nextChecks,nextAssignments,tools);
+   nextChecks=q.checks;nextAssignments=q.assignments;accepted.push({...h,event:event.key,at:event.at});
+  }catch{pending.push({event:event.key,reason:'Checkpoint changed or conflicts with reviewed history'});}
+ }
+ return {checks:nextChecks,assignments:nextAssignments,added:accepted.length,duplicates,pending,accepted};
+}
+
 // A log message never establishes which of several identical crops was watered.
 // Existing whole-bed care batches only; partial plot care remains in its own tracker.
 function logFarmCandidates(candidate,batches,catalog){
@@ -691,5 +720,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,batchItemCheckpoints,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
 });
