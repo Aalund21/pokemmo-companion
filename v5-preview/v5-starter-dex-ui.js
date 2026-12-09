@@ -251,20 +251,23 @@ function importedSpeciesProfile(p){
 function importedLearnset(p,id){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
- if(!p||typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const entries=Array.isArray(p.moves)?p.moves:[],catalog=learnsetCatalog(v5Data('moves')||empty);
+ if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
+ const imported=Array.isArray(p?.moves)?p.moves:null,catalog=learnsetCatalog(v5Data('moves')||empty);
+ const publicRef=imported===null?V5DexDetail.reviewedLearnset(id):null;
+ const entries=imported?.map(m=>V5DexDetail.moveDetails(m,catalog.get(m.id)))??publicRef?.rows??[];
+ if(imported===null&&!publicRef)return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
- for(const m of entries){const k=Object.hasOwn(labels,m.type)?m.type:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(V5DexDetail.moveDetails(m,catalog.get(m.id)));}
+ for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
  const sections=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level')).map(([k,ms])=>{
   const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
   return '<details data-dex-move-group="'+esc(k)+'"><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary><div class="dex-move-grid">'+list.map(m=>{
    const type=String(m.type??'').trim().toLowerCase(),color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
    const stat=(label,value)=>'<span><small>'+label+'</small><b>'+esc(value??'—')+'</b></span>';
-   return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'</div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
+   return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
   }).join('')+'</div></details>';
  }).join('');
- return start+' ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>Public level-up reference only; other methods not loaded. '+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l){
  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
