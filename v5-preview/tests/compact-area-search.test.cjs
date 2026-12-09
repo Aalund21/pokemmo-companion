@@ -172,3 +172,21 @@ test('scoped new sources preserve unknown path encounters and gifts',()=>{
   a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
  }
 });
+
+test('facility reports render scoped notices without suppressing positive encounter rows',()=>{
+ const {encounterGapStatus,encounterGapNotice}=require('../v5-area-browser.js');
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),link=(url,label)=>url+' '+label;
+ for(const [id,status,word] of [
+ ['hoenn:trainer-hill','source-unavailable','blocked'],
+ ['sinnoh:battle-frontier','source-unavailable','introductory'],
+ ['unova:poke-transfer-lab','source-unavailable','transfer feature'],
+ ['unova:black-city','unverified','Older reports']]){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),status);
+  const html=encounterGapNotice(r,q,esc,link);
+  a.equal(html.includes(word),true);
+  a.equal(html.includes('Encounter review source'),true);
+  a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},esc,link),'');
+ }
+ a.equal(encounterGapNotice({id:'unverified-example'},{pokemon:[]},esc,link).includes('Encounter review source'),false);
+});
