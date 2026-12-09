@@ -190,3 +190,15 @@ test('facility reports render scoped notices without suppressing positive encoun
  }
  a.equal(encounterGapNotice({id:'unverified-example'},{pokemon:[]},esc,link).includes('Encounter review source'),false);
 });
+
+test('Oldale and Johto Lighthouse use explicit historical reports without overriding positive evidence',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapNotice}=require('../v5-area-browser.js');
+ for(const id of ['hoenn:oldale-town','johto:glitter-lighthouse']){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),'source-no-wild');
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapNotice(r,q,String,(url,label)=>url+' '+label).includes('not independently verified'),true);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+ a.equal(encounterGapStatus({id:'kanto:glitter-lighthouse'},{pokemon:[]}),'unverified');
+});
