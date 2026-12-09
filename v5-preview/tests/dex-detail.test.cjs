@@ -1,3 +1,17 @@
 const test=require('node:test');const A=require('../v5-dex-detail.js');
 function tests(A){const ok=x=>{if(!x)throw Error('Assertion failed')};let d=A.defense(['POISON','FLYING']);let g=m=>d.find(x=>x.mult===m).types;ok(g(2).join(',')==='ROCK,ELECTRIC,PSYCHIC,ICE');ok(g(.25).join(',')==='FIGHTING,BUG,GRASS');ok(g(.5).join(',')==='POISON');ok(g(0).join(',')==='GROUND');ok(g(4).length===0);ok(A.match('DARK',['STEEL'])===.5&&A.match('GHOST',['STEEL'])===.5);ok(A.match('ICE',['GROUND','FLYING'])===4);ok(A.match('ELECTRIC',['GROUND','WATER'])===0);let p={id:1,evolutions:[{id:2,type:'LEVEL',val:10},{id:3,type:'ITEM',val:2}]},q={id:2,evolutions:[]},r={id:3,evolutions:[]};let i={sp:new Map([[1,p],[2,q],[3,r]]),incoming:new Map([[2,[{species:p,record:p.evolutions[0]}]],[3,[{species:p,record:p.evolutions[1]}]]])};let f=A.family(2,i);ok(f.nodes.length===3&&f.edges.length===2);let s=A.summary({stats:{hp:75,attack:80,defense:70,sp_attack:65,sp_defense:75,speed:90},yields:{ev_speed:2},gender_ratio:127});ok(s.total===455&&s.stats[5].ev===2&&s.genderRaw===127);ok(A.summary({}).total===null);ok(A.genderLabel(127)==='50% male / 50% female');ok(A.genderLabel(255)==='Genderless');ok(A.genderLabel(123)===null);let m=A.moveDetails({id:1,name:'Example',type:'level',level:1},{type:'NORMAL',base_power:0,base_pp:20,base_accuracy:100});ok(m.power===0&&m.pp===20&&m.accuracy===100&&m.level===1);ok(A.moveDetails({id:99,type:'EGG'},undefined).power===null);return 16}
 test('type multipliers, Golbat example, family branches and stat summaries',()=>tests(A));
+
+test('public learnset never overwrites or blends an imported species list',()=>{
+ const a=require('node:assert/strict'),catalog=new Map([[33,{name:'Tackle',type:'NORMAL',skill_damage_type:'PHYSICAL',base_power:41,base_pp:34,base_accuracy:97}]]);
+ const fallback=A.selectLearnset(1,null,catalog);
+ a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
+ a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
+ a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(2,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
+ a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
+ a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
+ a.equal(A.moveDetails({id:5},{skill_damage_type:'SPECIAL'}).category,'Special');
+ a.equal(A.moveDetails({id:5},{skill_damage_type:'Status',base_power:0}).power,0);
+});
