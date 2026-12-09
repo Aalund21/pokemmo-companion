@@ -643,11 +643,23 @@ const kantoSnapshotDisplay=new Map(Object.keys(kantoSnapshot?.byId||{}).map(id=>
 const otherSnapshots=[johtoSnapshot,hoennSnapshot,sinnohSnapshot];
 const otherSnapshotDisplay=new Map();
 for(const snapshot of otherSnapshots)for(const id of Object.keys(snapshot?.byId||{})){const n=Number(id);otherSnapshotDisplay.set(n,[...(otherSnapshotDisplay.get(n)||[]),...snapshot.supplement(n,samples[n]||[])]);}
-const publishedSamples=new Set([...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Qualitative historical PokeMMO forum evidence, not numeric rates or a complete pool.
+const lostTowerSource='https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/';
+const lostTowerLeads=new Map([
+ [41,'Cave','Very Common',false,true],[42,'Cave','Very Rare',false,false],[92,'Cave','Very Common',false,true],
+ [198,'Cave','Uncommon',true,true],[200,'Cave','Uncommon',true,true],[355,'Cave','Uncommon',true,true],
+ [353,'Building lure',null,false,false]
+].map(([id,type,rarity,night,horde])=>[id,Object.freeze({region_name:'Sinnoh',location_name:'Lost Tower',type,
+ ...(rarity?{condition_reference_rarity:rarity}:{}),...(night?{condition_time:'Night'}:{}),
+ ...(horde?{condition_reference:'Hordes reported; size and separate horde rates unknown.'}:{}),
+ ...(id===353?{condition_lure:'Building lure; exact lure type unknown.'}:{}),
+ condition_reference_date:'Forum guide last edited 2025-05-21; levels, numerical rates and floor assignments not established.',
+ referenceSources:Object.freeze([lostTowerSource])})]));
+const publishedSamples=new Set([...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
- const known=samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
+ const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
  // Keep distinct source-backed leads even after another area gains rated samples.
  // Unrated rows remain unrated; imported locations always take precedence.
  if(snapshot?.length)return Object.freeze([...(known||[]),...(hordes||[]),...snapshot]);
