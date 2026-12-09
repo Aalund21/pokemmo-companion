@@ -81,6 +81,25 @@ function storyReferencePlan(region,routes){
  for(const e of p?.storyRequirements||[])if(rows.has(e.objectiveId))rows.get(e.objectiveId).requirements.push(e.note);
  return [...rows.values()];
 }
+
+function regionalGuideProgress(run,region,routes,history,definition,checks={},now=Date.now()){
+ const key=String(region||'').toLowerCase(),rows=storyReferencePlan(region,routes),areas=new Map(routes.filter(r=>r.id.split(':')[0]===key).map(r=>[r.id,r])),states=new Map(),cache=new Map(),counts={'observed':0,'partly-observed':0,'awaiting-observation':0,'later-visit':0,'reference-review':0,'visit-review':0};
+ for(const x of rows.filter(x=>x.kind==='review')){
+  const route=areas.get(x.areaId);
+  if(route&&!cache.has(route.id))cache.set(route.id,new Map(storyGuideStatus(run,route,history,now).map(y=>[y.id,y])));
+  const s=cache.get(x.areaId)?.get(x.id)||{id:x.id,state:'reference-review',matched:0,total:0};
+  states.set(x.id,s);counts[s.state]++;
+ }
+ const title=Object.keys(definition||{}).length?String(region||''):'';
+ const gyms=rows.filter(x=>x.kind==='gym').map(x=>{
+  const ref=(referencePack()?.gymMilestones||[]).find(y=>y.id===x.id),i=Number(ref?.check?.slice(3));
+  const name=Number.isInteger(i)?definition?.gyms?.[i]:null;
+  return {...x,name:name||x.id,recorded:!!name&&checks[title+':'+ref.check]===true};
+ });
+ const total=Object.values(counts).reduce((a,b)=>a+b,0);
+ return {region,counts,total,observed:counts.observed,states:[...states.values()],gyms,badges:gyms.filter(x=>x.recorded).length,existing:rows.filter(x=>x.kind==='existing').length};
+}
+
 function sourceNotes(route){const p=referencePack();return p?{objectives:sourceObjectives(route).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),encounters:p.encounters.filter(x=>x.areaId===route.id).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),shiny:p.shiny.map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)}))}:{objectives:[],encounters:[],shiny:[]}}
 function chooseObjective(run,route,checks,tools,input){
  const hit=tools.checkpoint([route],input.key),group=hit?.entry?.choiceGroup;
@@ -367,5 +386,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
