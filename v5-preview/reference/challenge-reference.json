@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02",
+  "reviewed": "2026-12-09",
   "sources": {
     "playthrough": {
       "type": "firsthand-playthrough",
@@ -301,6 +301,270 @@
         "zekrom"
       ],
       "note": "Mandatory after the Elite Four, then no longer kept. Count the story catch separately from permanent collection, strict wild area-catch and party eligibility; shiny status is not established by this source."
+    },
+    {
+      "id": "elm-egg-delivery",
+      "areaId": "johto:new-bark-town",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Deliver the Route 30 Mystery Egg to Elm before continuing."
+    },
+    {
+      "id": "sprout-elder",
+      "areaId": "johto:sprout-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:sprout-tower:elder-li"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Elder Li on the first visit."
+    },
+    {
+      "id": "sprout-flash",
+      "areaId": "johto:sprout-tower",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "flash"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Flash from the elder before Violet Gym."
+    },
+    {
+      "id": "azalea-kurt",
+      "areaId": "johto:azalea-town",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Speak with Kurt before the well rescue."
+    },
+    {
+      "id": "slowpoke-rocket",
+      "areaId": "johto:slowpoke-well",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:slowpoke-well:grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:johto:slowpoke-well:grunt-2"
+        ],
+        [
+          "trainers",
+          "npc:johto:slowpoke-well:grunt-3"
+        ],
+        [
+          "trainers",
+          "npc:johto:slowpoke-well:proton"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the initial Rocket occupation, including Proton."
+    },
+    {
+      "id": "azalea-silver",
+      "areaId": "johto:azalea-town",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:azalea-town:silver"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Win the rival fight en route to Ilex Forest."
+    },
+    {
+      "id": "ilex-cut",
+      "areaId": "johto:ilex-forest",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "cut"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Recover the Farfetch’d and obtain Cut."
+    },
+    {
+      "id": "goldenrod-squirt",
+      "areaId": "johto:goldenrod-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "squirt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive the SquirtBottle following Whitney’s defeat."
+    },
+    {
+      "id": "route-36-sudowoodo",
+      "areaId": "johto:route-36",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Use the bottle to clear the tree obstruction."
+    },
+    {
+      "id": "ecruteak-rocket",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:rocket-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Win the theater’s Rocket battle."
+    },
+    {
+      "id": "ecruteak-surf",
+      "areaId": "johto:ecruteak-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "surf"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Surf in the theater."
+    },
+    {
+      "id": "burned-tower-silver",
+      "areaId": "johto:burned-tower",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:burned-tower:rival-silver"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Win the rival battle before descending."
+    },
+    {
+      "id": "burned-tower-beasts",
+      "areaId": "johto:burned-tower",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Trigger the legendary beasts’ basement scene."
+    },
+    {
+      "id": "petalburg-woods-aqua",
+      "areaId": "hoenn:petalburg-woods",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:petalburg-woods:aqua"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the Aqua Grunt during the woods passage."
+    },
+    {
+      "id": "pinwheel-skull",
+      "areaId": "unova:pinwheel-forest",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "skull"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Recover the stolen Dragon Skull."
+    },
+    {
+      "id": "nacrene-n",
+      "areaId": "unova:nacrene-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nacrene-city:n"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat N before the first gym visit here."
+    },
+    {
+      "id": "castelia-plasma",
+      "areaId": "unova:castelia-city",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:castelia-city:team-plasma-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Clear the story Plasma fight before Burgh’s gym."
     }
   ],
   "transitions": [
