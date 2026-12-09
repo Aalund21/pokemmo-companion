@@ -1,0 +1,58 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index ced2306..58eedb0 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -218,10 +218,10 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-rich .dex-evolution-link{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:none}
+ .dex-result-training .dex-result-value .dex-evolution-link:first-child{max-width:100%}
+-.dex-result-training .dex-result-place{display:block;overflow:hidden;text-overflow:ellipsis;min-width:0}
+-/* Keep the destination on its own line; a long rate annotation must not shrink it to zero. */
+-.dex-result-training .dex-result-pair:is([data-dex-result-single],[data-dex-result-multi]) .dex-result-location-value{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;flex:1;min-width:0}
+-.dex-result-training .dex-result-place{min-width:0;max-width:100%}
++/* Keep both training baselines fixed; truncate only the value, never wrap the row. */
++.dex-result-rich>.dex-result-training{padding-inline-start:clamp(6px,2vw,10px)}
++.dex-result-training .dex-result-pair .dex-result-location-value{display:block;flex:1;min-width:0}
++.dex-result-training .dex-result-location-value :is(.dex-result-place,.dex-result-rate){display:inline;white-space:inherit}
+ .dex-result-region{margin-inline-end:.2em;text-decoration:none;font-weight:700}
+-.dex-result-training .dex-result-rate{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++@media(max-width:719px){.dex-result-rich .dex-result-tier{margin-block-start:4px}}
+ .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .dex-progress-flag{border:1px solid var(--border);background:var(--input);text-align:center;white-space:nowrap;min-width:0;border-radius:6px;padding:2px 0;color:var(--muted);font-size:clamp(.59rem,2.65vw,.74rem);line-height:1.25}
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index fc117b5..d82696a 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -47,4 +47,12 @@ async function checkGenderAlignment(icons){
+    assert.equal(await page.locator('#vsub [data-value="Adventure|Pokédex"]').getAttribute('aria-current'),'page');
+    assert.equal(await page.locator('#vsub [data-dex-task-view]').count(),0);
++   await search.fill('Charmander');
++   const formResult=page.locator('.dex-result-rich[data-starter-select="4"] [data-dex-result-single]');
++   assert.match(await formResult.getAttribute('title'),/Form #0/);
++   assert.equal(await formResult.evaluate(row=>{
++    const value=row.querySelector('.dex-result-location-value'),form=value.querySelector('.dex-result-rate'),place=value.querySelector('.dex-result-place');
++    return !!form&&getComputedStyle(value).whiteSpace==='nowrap'&&Math.abs(place.getBoundingClientRect().top-form.getBoundingClientRect().top)<1;
++   }),true,'Charmander’s form stays inline with its encounter location');
++   await search.clear();
+    await field('TypeFirst').selectOption('Poison');
+    await field('TypeSecond').selectOption('Grass');
+@@ -219,4 +227,9 @@ async function checkGenderAlignment(icons){
+    });
+    assert.deepEqual(resultLayout,{tierAbove:true,pairs:true,colors:6,fits:true});
++   if(width<720)assert.ok(await result.evaluate(el=>{
++    const tier=el.querySelector('[data-dex-result-tier]').getBoundingClientRect(),types=el.querySelector('.dex-result-types').getBoundingClientRect();
++    const ev=el.querySelector('[data-dex-result-ev] b').getBoundingClientRect(),flag=el.querySelector('.dex-progress-flag').getBoundingClientRect();
++    return tier.top-types.bottom>=3&&ev.left-flag.left>=5;
++   }),'Shiny tier clears the type chips and training is inset from the card edge');
+    assert.equal(await result.locator('[data-dex-national-training]').count(),2);
+    assert.equal(await page.locator('[data-dex-training-source]').isVisible(),true);
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index ed4ce50..54d0737 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -511,5 +511,5 @@ function resultLocation(kind,spot,egg=null){
+  const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(form?' · '+form:'')+(dated?' · snapshot':''):[safari?'Safari':'',form].filter(Boolean).map(v=>' · '+v).join('');
+  const title=egg?'No multi encounter is listed in the loaded references; that is not proof none exists. Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
+-  ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?'Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
++  ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?form+' · Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
+   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
+  return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+initial+esc(name)+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
