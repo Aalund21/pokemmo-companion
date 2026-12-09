@@ -16,6 +16,8 @@ async function verify(page,origin){
   };
   go('Adventure','Rotating encounters');
  });
+ await page.getByText('Add rotation sighting',{exact:true}).click();
+ await page.getByText('Rotation history & reference',{exact:true}).click();
  const form=page.locator('form[data-rotation-evidence="observe"]');
  const choose=form.locator('[name=site]');
  assert.equal(await choose.locator('option[value="altering-cave"]').count(),0);
@@ -31,7 +33,7 @@ async function verify(page,origin){
  }
  for(const region of ['Kanto','Hoenn'])
   await page.getByText('Altering Cave · '+region+' · Synthetic area',{exact:true}).waitFor();
- await page.getByRole('link',{name:'Official Shiny Wars 2026 encounter update'}).waitFor();
+ await page.getByRole('link',{name:/Official Shiny Wars 2026 encounter update/}).waitFor();
  assert.match(await page.getByText(/semi-random daily spawns/).textContent(),/Sky Pillar 2F and 4F/);
  assert.equal(await page.evaluate(()=>schedules41().filter(r=>r.id.startsWith('rotation:')).length),0);
  await page.reload();

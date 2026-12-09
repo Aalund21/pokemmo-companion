@@ -43,7 +43,7 @@ const server=createServer(),engine=process.env.V5_RAID_WIKI_ENGINE==='webkit'?we
   await dialog.getByRole('button',{name:'Raid guide in Wiki'}).click();
   a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
   await go('World','Raid reference');a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
-  await go('World','Sightings');a.equal(await nav.locator('[data-value="World|Raid reference"]').count(),0);
+  await go('World','Market');a.equal(await nav.locator('[data-value="World|Raid reference"]').count(),0);
   a.equal(await p.evaluate(()=>JSON.stringify([V().activity,V().drafts.eventHubV5])),snapshot);
   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));a.deepEqual(errors,[]);
   await p.close();console.log('Raid Wiki and timer navigation passed at '+width+'px');

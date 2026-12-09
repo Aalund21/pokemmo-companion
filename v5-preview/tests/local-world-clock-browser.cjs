@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
    const widget=page.locator('#v5AppClock'),local=widget.locator('[data-v5-clock-local]'),game=widget.locator('#gameClock');
    await widget.waitFor();
    const original=await widget.elementHandle();
-   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Sightings'],['Dashboard','Overview']]){
+   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Market'],['Dashboard','Overview']]){
     await page.evaluate(([m,v])=>go(m,v),[module,view]);
     assert.equal(await widget.evaluate((el,initial)=>el===initial&&el.parentElement.firstElementChild===el,original),true);
     assert.equal(await page.locator('#gameClock').count(),1);
