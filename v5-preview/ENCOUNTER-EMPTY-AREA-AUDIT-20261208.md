@@ -122,3 +122,24 @@ PRs #714–725 form the accumulated public encounter area candidate. This branch
 - Distortion World: [historical legendary guide](https://forums.pokemmo.com/index.php?%2Ftopic%2F81062-legendary-pokemon-guide%2F=&comment=1607268&do=findComment) describes Giratina as a boss battle rather than a catchable encounter in that battle. No claim about other acquisition systems.
 - Spear Pillar: [2026 Halloween discussion](https://forums.pokemmo.com/index.php?%2Ftopic%2F201256-halloween-2026-the-ultimate-halloween-event-guide%2F=&comment=2249711&do=findComment) reports a seasonal wisp, not a current sighting or permanent wild encounter pool.
 - Remaining 14 unknowns: searches retrieved route, item, and historical story guides but no new explicit wild-pool evidence. Mainline-only maps were excluded. Direct forum and official support pages could not be opened; indexed excerpts were used. Counts unchanged; no invented rates or challenge gates.
+
+## Targeted remaining verification queue (14 areas)
+
+Prioritize location-specific PokeMMO encounter listings, current public evidence and existing owner recordings where available. No new recording is required unless the source gap cannot otherwise be resolved. A short gameplay sample with no encounters is not proof of absence. Capture exact region, area, method, conditions, version/date and source; retain uncertainty for unavailable or partial evidence. Never import private account data or automate in-game actions.
+
+| Region | Area | Evidence needed |
+|---|---|---|
+| Hoenn | Mauville City | Check actual city boundary and any accessible encounter terrain; New Mauville is a separate location. |
+| Hoenn | Verdanturf Town | Check town-specific encounter location entries; TM Charm source does not establish encounter coverage. |
+| Johto | Global Terminal | Confirm current building access and whether any encounter feature exists; record floor names separately. |
+| Johto | Goldenrod Radio Tower | Check ordinary encounter availability separately from story trainer battles; distinguish floors. |
+| Johto | Goldenrod Tunnel | Check tunnel encounter availability separately from trainers, services and door-maze items. |
+| Johto | Indigo Plateau | Check Johto-specific location entries; do not reuse Kanto evidence or Elite Four rosters. |
+| Kanto | Indigo Plateau | Check Kanto-specific location entries; do not reuse Johto evidence or trainer rosters. |
+| Sinnoh | Floaroma Town | Check town-specific entries; keep meadow Honey Trees separate. |
+| Sinnoh | Spring Path | Check whether path itself is a listed encounter location; do not borrow Sendoff Spring rates. |
+| Unova | Anville Town | Check current encounter listings; existing map and item observations do not establish a wild pool. |
+| Unova | Black City | Confirm present access and exact encounter location; retain conflicting historical evidence. |
+| Unova | Pokémon League | Check league-specific entries; distinguish story battles at N's Castle. |
+| Unova | Skyarrow Bridge | Check bridge-specific entries and accessible terrain independently of adjacent routes. |
+| Unova | Tubeline Bridge | Separate ordinary encounters from the reported biker trainer event and adjacent routes. |
