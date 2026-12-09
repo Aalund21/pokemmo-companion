@@ -282,7 +282,11 @@ test('regional progression reads exact recorded badges without inferring field o
 
 test('story prerequisites are region scoped, advisory, and independent of completion',()=>{
  const run=C.newRun({id:'gate',name:'Gate',at:1},100),r={id:'unova:dreamyard',items:[],trainers:[]};
- const seq=(a)=>C.storySequence(run,[r],{},tools,'Unova',a).rows.find(x=>x.id==='dreamyard-story-grunts');
+ const striaton={id:'unova:striaton-city',items:[{id:'fennel-cut',name:'Cut'}],trainers:[]};
+ const advanced=C.setVisitStage(run,striaton,{stage:'after-gym',confirmed:true});
+ const mock={...tools,completion:(route,kind,x)=>({done:route.id===striaton.id&&kind==='items'&&x.id==='fennel-cut'})};
+ assert.equal(C.storySequence(run,[r,striaton],{},mock,'Unova',null).rows.find(x=>x.id==='dreamyard-story-grunts').sequenceState,'earlier-milestone-pending');
+ const seq=(a)=>C.storySequence(advanced,[r,striaton],{},mock,'Unova',a).rows.find(x=>x.id==='dreamyard-story-grunts');
  assert.equal(seq(null).sequenceState,'prerequisite-review');
  assert.equal(seq({status:[{region:'Kanto',ability:'Cut',available:true}]}).sequenceState,'prerequisite-review');
  assert.equal(seq({status:[{region:'Unova',ability:'Cut',available:false}]}).sequenceState,'prerequisite-review');
