@@ -35,6 +35,57 @@ function planBudget(b,{plots,prices=[],sale,fee,extra=0}={}){
  const missing=[!validPlots&&'plot count',estimateRow.seedCost===null&&'seed prices',salePrice===null&&'sale price',!validFee&&'sale fee',other===null&&'additional costs'].filter(Boolean);
  return {plots:validPlots?count:null,quantity,recipe:estimateRow.recipe??b.seeds??b.alternatives?.[0]??[],seedCost,expenses,fees,revenue,profit,range,missing};
 }
+// Same-harvest decisions for one patch. Quote-based scenario, not a price forecast.
+function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minNet}={}){
+ const r=b?.seeds??b?.alternatives?.[0];
+ if(!Array.isArray(r)||!r.length||!r.every(i=>Number.isInteger(i)&&i>=0&&i<10)
+    ||!Number.isInteger(plots)||plots<1||plots>1000||!Number.isFinite(b.min)||!Number.isFinite(b.max)||b.min<0||b.max<b.min||b.max>100)return null;
+ const price=quote(sale),feeRate=quote(fee),tool=quote(toolCost),target=quote(minNet);
+ const keep=feeRate!==null&&feeRate<=100?1-feeRate/100:null;
+ const perBerry=price!==null&&keep!==null?price*keep:null;
+ const yieldRange=[Math.floor(plots*b.min),Math.floor(plots*b.max)],expected=Math.floor(plots*(b.min+b.max)/2);
+ const need=Array.from({length:10},(_,i)=>r.filter(j=>j===i).length*plots);
+ const sum=amounts=>{
+  let total=0;
+  for(let i=0;i<10;i++){if(!amounts[i])continue;const unit=quote(prices[i]);if(unit===null)return null;total+=amounts[i]*unit}
+  return total;
+ };
+ const rates=Array.isArray(recovery)&&recovery.length===10&&recovery.every(x=>Number.isFinite(x)&&x>=0&&x<=100)?recovery:null;
+ const output=n=>rates.map(v=>Math.floor(n*v+1e-9));
+ const saleBerries=perBerry!==null?perBerry*expected:null;
+ const extractorTotal=tool!==null?tool*expected:null;
+ const outputValue=rates?sum(output(expected)):null;
+ const saleSeeds=extractorTotal!==null&&keep!==null&&outputValue!==null?outputValue*keep-extractorTotal:null;
+ const preferred=saleSeeds!==null&&saleBerries!==null?(Math.abs(saleSeeds-saleBerries)<1e-6?'tie':saleSeeds>saleBerries?'seeds':'berries'):null;
+ const bestNet=preferred?Math.max(saleBerries,saleSeeds):null;
+ const saleGuide=bestNet===null?'unpriced':bestNet<=0||target!==null&&bestNet+1e-6<expected*target?'hold':preferred;
+ let fullReserve=null,reserveEstimate=null,extract=null;
+ const buy=sum(need);
+ if(rates){
+  const relevant=need.flatMap((n,i)=>n?[i]:[]);
+  // Zero observed recovery stays unsupported even in the favorable scenario.
+  if(relevant.every(i=>rates[i]>0)){
+   const target=delta=>relevant.map(i=>{
+    const rate=rates[i]+delta,value=rate>0?Math.ceil((need[i]-1e-9)/rate):Infinity;
+    return {i,count:Number.isSafeInteger(value)?value:null};
+   }).sort((a,b)=>(b.count??Infinity)-(a.count??Infinity)||a.i-b.i)[0];
+   const favorable=target(.05),typical=target(0),cautious=target(-.05);
+   reserveEstimate={low:favorable.count,typical:typical.count,high:cautious.count,
+    seed:cautious.i,rate:rates[cautious.i],need:need[cautious.i]};
+   if(typical.count!==null&&typical.count<=expected)fullReserve=typical.count;
+  }
+  // Compare a partial extraction plus buying shortages, versus buying everything.
+  // Charge foregone net berry sales and one extractor per berry; ignore surplus credit.
+  if(tool!==null&&perBerry!==null)for(let n=1,max=fullReserve??expected;n<=max;n++){
+   const out=output(n),short=need.map((v,i)=>Math.max(0,v-out[i])),topup=sum(short);
+   if(topup===null)continue;
+   const total=n*(tool+perBerry)+topup;
+   if(!extract||total<extract.total-1e-6)extract={berries:n,toolTotal:n*tool,foregone:n*perBerry,topup,short,total};
+  }
+ }
+ const replantGuide=buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
+ return {yieldRange,expected,need,buy,saleBerries,saleSeeds,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
+}
 function compare(berries,settings,prices,sales,fee=0,overrides={}){
  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
  for(const b of berries){const custom=Object.hasOwn(overrides,b.name)?overrides[b.name]:null;const opts=custom?[{id:'custom',growth:b.hours,...custom}]:strategies(b);let best=null,count=0,err=null;
@@ -336,6 +387,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
+return {patchHarvestDecision,farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
