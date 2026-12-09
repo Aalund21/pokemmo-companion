@@ -217,3 +217,19 @@ test('story and seasonal special notices do not invent a wild pool or current si
   a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},String,()=>''),'');
  }
 });
+
+test('unverified areas explain source scope without manufacturing no-wild claims',()=>{
+ const {encounterGapStatus,encounterGapMessage,encounterGapNotice}=require('../v5-area-browser.js');
+ for(const [id,word] of [
+ ['hoenn:mauville-city','New Mauville'],['hoenn:verdanturf-town','TM Charm'],
+ ['johto:global-terminal','three floors'],['johto:goldenrod-radio-tower','trainer teams'],
+ ['johto:goldenrod-tunnel','NPC services'],['johto:indigo-plateau','Johto Elite Four'],
+ ['kanto:indigo-plateau','Kanto Elite Four'],['sinnoh:floaroma-town','Floaroma Meadow'],
+ ['unova:pokemon-league',"N's Castle"],['unova:skyarrow-bridge','story access gate'],
+ ['unova:tubeline-bridge','biker event']]){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),'unverified');
+  a.equal(encounterGapMessage(r,q).includes(word),true);
+  a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},String,()=>''),'');
+ }
+});
