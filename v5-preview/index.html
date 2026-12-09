@@ -251,6 +251,33 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-detail-training .dex-result-value,.dex-detail-training .dex-result-location-value{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;overflow:visible}
 .dex-detail-training .dex-result-place,.dex-detail-training .dex-result-rate{display:block;white-space:normal;overflow-wrap:anywhere}
 
+[data-dex-species-identity]>.dex-result-tier{margin:0;flex:none}
+.dex-detail-breeding{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.dex-detail-breeding .dex-side-ev{justify-items:center;text-align:center;overflow-wrap:anywhere}
+.dex-detail-evolution [data-dex-result-evolution]{grid-column:1/-1;display:flex;align-items:baseline;gap:6px}
+.dex-art-identity .dex-stat-grid dt,.dex-art-identity .dex-stat-grid dd{color:var(--dex-result-stat)}
+[data-dex-stat="hp"]{--dex-result-stat:#82dd9f}[data-dex-stat="attack"]{--dex-result-stat:#ff9b8a}[data-dex-stat="defense"]{--dex-result-stat:#ffce79}[data-dex-stat="sp_attack"]{--dex-result-stat:#96caff}[data-dex-stat="sp_defense"]{--dex-result-stat:#d6b7ff}[data-dex-stat="speed"]{--dex-result-stat:#7cddd9}
+.dex-encounter-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dex-encounter-filters .vfield{min-width:0}
+.dex-encounter-filter-menu{margin:5px 0}.dex-encounter-filter-menu summary{cursor:pointer}
+.dex-encounter-table{display:grid;gap:4px;margin-top:5px;min-width:0}
+.dex-encounter-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr) minmax(0,.7fr) repeat(3,minmax(0,.85fr)) minmax(0,.65fr);align-items:baseline;gap:3px 5px;padding:5px;border:1px solid var(--border);border-radius:5px;background:var(--bg);font-size:.77rem;line-height:1.25}
+.dex-encounter-line>*{min-width:0;overflow-wrap:anywhere}
+.dex-encounter-head{position:sticky;top:53px;z-index:1;background:var(--panel);font-size:.71rem}
+.dex-encounter-head button{margin:0;padding:1px 2px;text-align:left;min-height:28px;max-width:100%;font-size:inherit;font-weight:700;color:inherit;border-color:transparent;background:transparent}
+.dex-encounter-head [aria-sort] button,.dex-encounter-line [data-dex-time]{color:var(--accent)}
+.dex-encounter-line [data-dex-time]{font-variant-numeric:tabular-nums}
+.dex-encounter-line small{display:block;font-size:.68rem;margin:0}
+.dex-encounter-line a{text-decoration:underline;text-underline-offset:2px}
+.dex-encounter-notes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 5px;color:var(--muted)}
+.dex-encounter-chip{border:1px solid var(--border);border-radius:4px;padding:0 3px;font-size:.68rem;overflow-wrap:anywhere}
+.dex-encounter-more{margin:0;min-width:0}.dex-encounter-more summary{color:var(--muted);font-size:.73rem;min-height:26px;align-content:center;cursor:pointer}
+.dex-encounter-more[open]{grid-column:1/-1;grid-row:4}
+@media(max-width:530px){
+ .dex-encounter-line{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.12fr) minmax(0,.8fr)}
+ .dex-encounter-line [data-dex-time]{background:var(--panel);border-radius:3px;padding:2px 3px}
+ .dex-encounter-line [data-dex-time]::before{content:attr(data-dex-time);text-transform:capitalize;color:var(--muted);font-size:.62rem;display:block}
+}
 @media(max-width:380px){.dex-art-identity[data-dex-combat] .dex-stats-heading small{display:none}.dex-result-training{font-size:.65rem}}
 
 /* Dashboard timer cards share one compact two-column layout, including phones. */

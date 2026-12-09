@@ -1,7 +1,11 @@
 /* Synthetic browser fixture; no remote image fetched or private exports. */
 const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
-const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
+const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%',condition_snapshot:'Published 2026-11-19'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%',rarity_night:'0–2.5%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
+const caveFixture={...synthetic,id:42,name:'Golbat',moves:[],abilities:[],types:['POISON','FLYING'],locations:[
+ {region_name:'Sinnoh',location_name:'Iron Island',floor_name:'B2F East',type:'Cave',min_level:20,max_level:25,rarity_day:'2.5%'},
+ {region_name:'Sinnoh',location_name:'Iron Island',floor_name:'B2F West',type:'Cave',min_level:20,max_level:25,rarity_day:'10%'}
+]};
 // Deliberately synthetic values test exact rendering, not real species/move balance.
 const syntheticMoves=[{id:33,name:'Tackle',type:'NORMAL',skill_damage_type:'PHYSICAL',base_power:41,base_accuracy:97,base_pp:34},{id:73,name:'Leech Seed',type:'GRASS',skill_damage_type:'STATUS',base_power:0,base_accuracy:91,base_pp:11}];
 const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
@@ -87,7 +91,7 @@ async function checkGenderAlignment(icons){
    const opener=bull.locator('[data-starter-card-open]');
    if(width<500)await opener.tap();else await opener.click();
    const pane=page.locator('[data-starter-species-summary]');
-   assert.match(await pane.innerText(),/Shiny tier 0/);
+   assert.match(await pane.innerText(),/Shiny Tier 0/);
    const cardTitle=page.locator('.dex-title-heading'),artRow=pane.locator('[data-dex-breeding-identity]');
    const layout=await pane.locator('[data-dex-appearance] [data-dex-combat]').evaluate(el=>{
     const [left,center,right]=[...el.children].map(x=>x.getBoundingClientRect());
@@ -273,7 +277,7 @@ async function checkGenderAlignment(icons){
    assert.equal(await bull.locator('[data-dex-egg-art]').count(),0);
    assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
-   await page.locator('#v5File').setInputFiles({name:'synthetic-types.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',[synthetic]],['info/skills.json',syntheticMoves]])});
+   await page.locator('#v5File').setInputFiles({name:'synthetic-types.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',[synthetic,caveFixture]],['info/skills.json',syntheticMoves]])});
    await page.waitForFunction(()=>v5Data('species')?.some(x=>x.id===1)&&v5Data('moves')?.some(x=>x.id===33));
    await page.evaluate(()=>go('Adventure','Pokédex'));
    await openFilters();
@@ -296,26 +300,55 @@ async function checkGenderAlignment(icons){
    assert.equal(await areaPanel.getAttribute('open'),null);
    assert.equal(await movesPanel.getAttribute('open'),null);
    await areaPanel.locator(':scope > summary').click();
-   const areas=areaPanel.locator('[data-dex-ranked-area] h4');
-   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
-   const route4=areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Kanto · Route 4'});
-   assert.equal(await route4.locator('[data-dex-encounter-row]').count(),2);
-   assert.match(await route4.innerText(),/Best listed: 15% · night · Winter · Surf.*Method: Surf.*Season: Winter.*Weather: Rain.*night: 15%.*Requires: Surf/s);
-   assert.match(await areaPanel.locator('[data-dex-ranked-area]').filter({hasText:'Route 6'}).innerText(),/No verified percentage listed/);
+   const encounterRows=areaPanel.locator('[data-dex-encounter-row]');
+   const areas=encounterRows.locator('[data-dex-map-place]');
+   assert.deepEqual(await areas.allTextContents(),['Route 29','Route 29','Route 4','Route 4','Route 6']);
+   const route4=encounterRows.filter({has:page.locator('[data-dex-map-place]').getByText('Route 4',{exact:true})});
+   assert.equal(await route4.count(),2);
+   const surf=route4.first();
+   assert.match(await surf.innerText(),/Kanto.*Surf.*15–18.*15%.*Winter.*Rain/s);
+   assert.equal(await route4.nth(1).locator('[data-dex-time="night"]').innerText(),'0–2.5%');
+   assert.equal(await surf.locator('.dex-encounter-more').getAttribute('open'),null);
+   await surf.locator('summary').click();
+   assert.match(await surf.innerText(),/Weather: Rain.*Requires: Surf/s);
+   assert.equal(await encounterRows.last().locator('[data-dex-time="morning"]').innerText(),'—','Unknown enum is not a percentage');
+   assert.equal(await areaPanel.locator('[role="columnheader"] button').count(),7);
+   const night=areaPanel.locator('[data-dex-encounter-sort="night"]');
+   await night.click();
+   assert.equal(await encounterRows.first().locator('[data-dex-time="night"]').innerText(),'25%');
+   await night.click();
+   assert.equal(await encounterRows.first().locator('[data-dex-time="night"]').innerText(),'0–2.5%');
+   assert.equal(await encounterRows.last().locator('[data-dex-time="night"]').innerText(),'—');
+   assert.equal(await night.locator('..').getAttribute('aria-sort'),'ascending');
+   await areaPanel.getByText('Advanced filters',{exact:true}).click();
    const region=areaPanel.getByLabel('Encounter region'),original=await region.elementHandle();
    await region.selectOption('Kanto');
-   assert.deepEqual(await areas.allTextContents(),['Kanto · Route 4','Kanto · Route 6']);
+   assert.deepEqual(await areas.allTextContents(),['Route 4','Route 4','Route 6']);
    assert.equal(await original.evaluate(x=>x.isConnected),true);
    assert.notEqual(await areaPanel.getAttribute('open'),null);
    await region.selectOption('Hoenn');
-   assert.match(await areaPanel.innerText(),/No encounter locations loaded for Hoenn/);
+   assert.match(await areaPanel.innerText(),/No encounters match these filters/);
+   assert.equal(await areaPanel.locator('[data-dex-encounter-filter-summary]').innerText(),'Advanced filters (1 active)');
    await region.selectOption('');
-   assert.deepEqual(await areas.allTextContents(),['Johto · Route 29','Kanto · Route 4','Kanto · Route 6']);
+   const group=areaPanel.getByLabel('Encounter group'),season=areaPanel.getByLabel('Encounter season');
+   await group.selectOption('5');
+   assert.deepEqual(await areas.allTextContents(),['Route 29']);
+   assert.match(await encounterRows.first().innerText(),/5× horde/);
+   await group.selectOption('');
+   await season.selectOption('Winter');
+   assert.doesNotMatch(await areaPanel.locator('[data-dex-ranked-results]').innerText(),/Summer|32%/);
+   assert.match(await areaPanel.innerText(),/25%/);
+   await season.selectOption('');
+   const method=areaPanel.getByLabel('Encounter method');
+   await method.selectOption('Surf');
+   assert.deepEqual(await areas.allTextContents(),['Route 4']);
+   await method.selectOption('');
+   assert.equal(await areaPanel.getByRole('table').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    await areaPanel.locator(':scope > summary').click();
    const combat=pane.locator('[data-dex-combat-summary]');
    assert.match(await combat.innerText(),/Overgrow.*Ordinary/s);
    assert.match(await combat.innerText(),/Chlorophyll.*Hidden/s);
-   assert.match(await combat.innerText(),/Attack \+1/);
+   assert.doesNotMatch(await combat.innerText(),/EV yield/i);
    const speciesProfile=page.locator('#starter-dex-detail [data-dex-species-profile]');
    assert.equal(await speciesProfile.count(),1);
    await speciesProfile.locator(':scope > summary').click();
@@ -323,27 +356,33 @@ async function checkGenderAlignment(icons){
    assert.match(await breedingIdentity.innerText(),/50% male[\s\S]*50% female/);
    assert.match(await breedingIdentity.innerText(),/Egg group[\s\S]*Field/);
    const detailTraining=pane.locator('[data-dex-detail-training]');
-   assert.match(await detailTraining.locator('[data-dex-result-ev]').innerText(),/Atk \+1/);
+   const detailEv=breedingIdentity.locator('[data-dex-result-ev]');
+   assert.match(await detailEv.innerText(),/Atk \+1/);
+   assert.equal(await pane.locator('[data-dex-result-ev]').count(),1);
+   assert.equal(await pane.locator('[data-dex-shiny-tier]').innerText(),await bull.locator('[data-dex-result-tier]').innerText());
+   assert.equal(await pane.locator('[data-dex-stat] dd').evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n).color)).size),6);
    assert.match(await detailTraining.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
    assert.match(await detailTraining.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
    for(const kind of ['single','multi']){
     const region=detailTraining.locator('[data-dex-result-'+kind+'] .dex-result-region');
-    assert.equal(await region.innerText(),'J');
+    assert.equal(await region.innerText(),'Johto');
     assert.equal(await region.getAttribute('title'),'Johto');
    }
-   assert.match(await detailTraining.locator('[data-dex-result-ev]').getAttribute('title'),/PokeMMO import/);
+   assert.match(await detailEv.getAttribute('title'),/PokeMMO import/);
    assert.equal(await detailTraining.locator('[data-dex-result-evolution]').count(),1);
 
-   const alignment=await detailTraining.evaluate(el=>{
-    const boxes=[...el.children].map(n=>n.getBoundingClientRect());
-    return {first:Math.abs(boxes[0].top-boxes[1].top)<1,second:Math.abs(boxes[2].top-boxes[3].top)<1,columns:Math.abs(boxes[0].left-boxes[2].left)<1&&Math.abs(boxes[1].left-boxes[3].left)<1,fit:el.scrollWidth<=el.clientWidth+1};
-   });
-   assert.deepEqual(alignment,{first:true,second:true,columns:true,fit:true});
+   assert.equal(await detailTraining.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   assert.equal(await breedingIdentity.evaluate(el=>{
+    const g=el.querySelector('[data-dex-ratios]').getBoundingClientRect(),e=el.querySelector('[data-dex-result-ev]').getBoundingClientRect();
+    return Math.abs(g.top-e.top)<1&&e.left>=g.right-1;
+   }),true);
    assert.equal(await breedingIdentity.evaluate(el=>[...el.children].every(n=>n.scrollWidth<=n.clientWidth+1)),true);
 
    assert.equal(await page.locator('#starter-dex-detail .dex-title-heading .v5-gender-icon').count(),0);
    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
    assert.match(await result.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
+   assert.doesNotMatch(await result.locator('[data-dex-result-single]').innerText(),/snapshot/i);
+   assert.match(await result.locator('[data-dex-result-single]').getAttribute('title'),/Published 2026-11-19/);
    assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
    assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
    assert.equal(await result.locator('[data-dex-result-egg-odds]').count(),0);
@@ -439,6 +478,42 @@ async function checkGenderAlignment(icons){
    await opener.click();
    assert.equal(await seen.getAttribute('aria-pressed'),'false','Second character progress stays isolated');
    assert.equal(await caught.getAttribute('aria-pressed'),'false');
+   await page.evaluate(()=>v5OpenRequestedSpecies('Bulbasaur'));
+   const mapPanel=page.locator('#starter-dex-detail [data-dex-encounter-locations]');
+   if(await mapPanel.getAttribute('open')===null)await mapPanel.locator(':scope > summary').click();
+   const mapLink=mapPanel.getByRole('link',{name:'Route 29 area map, Johto',exact:true}).first();
+   assert.equal(await mapLink.getAttribute('data-dex-area-map'),'johto:route-29');
+   await mapLink.click();
+   await page.getByText('Requested area · Route 29',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'johto:route-29');
+   await page.evaluate(()=>v5OpenRequestedSpecies('Bulbasaur'));
+   if(await mapPanel.getAttribute('open')===null)await mapPanel.locator(':scope > summary').click();
+   const filterSummary=mapPanel.locator('[data-dex-encounter-filter-summary]');
+   if(await filterSummary.locator('..').getAttribute('open')===null)await filterSummary.click();
+   await mapPanel.getByLabel('Encounter region').selectOption('Kanto');
+   await mapPanel.getByLabel('Encounter season').selectOption('Winter');
+   await filterSummary.click();
+   await page.evaluate(()=>v5OpenRequestedSpecies('Golbat'));
+   if(await mapPanel.getAttribute('open')===null)await mapPanel.locator(':scope > summary').click();
+   assert.equal(await filterSummary.locator('..').getAttribute('open'),null);
+   assert.equal(await filterSummary.innerText(),'Advanced filters (2 active)');
+   assert.match(await mapPanel.locator('[role=status]').innerText(),/No encounters match these filters/);
+   await page.reload();
+   await page.waitForFunction(()=>v5ReadState.status==='ready'&&v5Data('species')?.some(x=>x.id===42));
+   await page.evaluate(()=>v5OpenRequestedSpecies('Golbat'));
+   if(await mapPanel.getAttribute('open')===null)await mapPanel.locator(':scope > summary').click();
+   assert.equal(await filterSummary.innerText(),'Advanced filters (2 active)');
+   await mapPanel.getByRole('button',{name:'Clear filters',exact:true}).click();
+   assert.equal(await filterSummary.innerText(),'Advanced filters');
+   assert.equal(await filterSummary.locator('..').getAttribute('open'),null);
+   const east=mapPanel.locator('[data-dex-encounter-row]').filter({hasText:'B2F East'});
+   const overview=east.getByRole('link',{name:'Iron Island area map overview, Sinnoh',exact:true});
+   assert.equal(await overview.getAttribute('data-dex-area-map'),'sinnoh:iron-island');
+   assert.match(await east.innerText(),/Map overview/);
+   assert.equal(await mapPanel.locator('[data-dex-encounter-row]').filter({hasText:'B2F West'}).count(),1);
+   await overview.click();
+   await page.getByText('Requested area · Iron Island',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'sinnoh:iron-island');
    assert.deepEqual(errors,[]);
    console.log('Tracker dex '+engine+' passed at '+width+' px');
    await context.close();

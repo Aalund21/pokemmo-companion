@@ -682,7 +682,20 @@ function trainerFloorForm(r,q){
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)return;e.preventDefault();const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;const f=formData(e.target),v=A.areaTrainerFilter(r,checks(),f);(u.trainerFilters??={})[r.id]={floor:f.floor,status:f.status};if(!v.rows.some(t=>t.id===u.prepTrainer))Object.assign(u,{prepTrainer:null,prepStage:'initial',prepStarter:''});save();rerender()});
 
 function areaMapEntry(r){const built=V5BuiltInAreaMaps.available(r.id,V5Atlas);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+(built?'<button type="button" data-library-focus="map">View built-in diagram</button>':'')+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-area-atlas]');if(!b)return;const r=rs.find(x=>x.id===b.dataset.areaAtlas);if(!r)return;const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:r.id,returnMode:prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-area-atlas],[data-dex-area-map]');if(!b)return;
+ const dex=b.hasAttribute('data-dex-area-map'),r=rs.find(x=>x.id===(dex?b.dataset.dexAreaMap:b.dataset.areaAtlas));if(!r)return;
+ if(dex){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(V5BuiltInAreaMaps.available(r.id,V5Atlas)){
+   const u=prefs(),q=A.areaResume(rs,u.areaHistory,u,r.id);
+   Object.assign(u,q.next,{areaHistory:q.history,focusMode:'map',focusItemKey:null});save();go('Adventure','Route library');return;
+  }
+ }
+ const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
+ u.areaDestination={id:r.id,returnMode:dex||prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas');
+});
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks()),groups=[...new Set(rows.map(x=>x.group).filter(Boolean))];
  const summary=groups.map(g=>{const list=rows.filter(x=>x.group===g);return '<p><b>'+esc(list.filter(x=>x.marked).length+' / '+list.length+' required items marked collected')+'</b><small>All listed items in this group are required; checklist status is not proof of possession or redemption.</small></p>'}).join('');
