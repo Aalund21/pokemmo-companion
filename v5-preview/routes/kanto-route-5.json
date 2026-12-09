@@ -21,23 +21,26 @@
     {
       "name": "Cerulean City",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Saffron City",
       "direction": "south",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Underground Route 5-6",
       "direction": "SE entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Middle ledges one-way south; eastern and western paths two-way. Saffron gate story access requires review; underground route avoids gate. No fixed item or trainer table found in reviewed source."
+    "Middle ledges one-way south; eastern and western paths two-way. Saffron gate story access requires review; underground route avoids gate. No fixed item or trainer table found in reviewed source.",
+    "Only the Saffron guard gate requires Tea clearance. The ordinary city approach and separate underground entrance are listed walking access, not gated on Tea or Cut. Exact ledge and doorway tiles are unreviewed. Source: https://pokemmo.shoutwiki.com/wiki/Kanto_Route_5."
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",

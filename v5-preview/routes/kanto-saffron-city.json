@@ -21,22 +21,30 @@
     {
       "name": "Route 5",
       "direction": "north; Tea gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Route 6",
       "direction": "south; Tea gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Route 7",
       "direction": "west; Tea gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Route 8",
       "direction": "east; Tea gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Silph Co.",
@@ -727,7 +735,8 @@
     }
   ],
   "navigationNotes": [
-    "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles."
+    "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles.",
+    "Confirm Tea delivered to a guard, not just acquired in Celadon. One shared guard clearance applies to the four surface gates; the two separate underground paths remain independent of this condition."
   ],
   "coverage": {
     "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",

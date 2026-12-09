@@ -21,17 +21,19 @@
     {
       "name": "Saffron City",
       "direction": "west; guard gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Lavender Town",
       "direction": "east",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Underground Route 7-8",
       "direction": "northwest entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -317,7 +319,8 @@
     }
   ],
   "navigationNotes": [
-    "Cut trees on both sides of fenced grass offer a shortcut; normal road bypasses grass. Underground path bypasses Saffron guard until drink-related story unlock; exact requirement unverified."
+    "Cut trees on both sides of fenced grass offer a shortcut; normal road bypasses grass. Underground path bypasses Saffron guard until drink-related story unlock; exact requirement unverified.",
+    "Only the Saffron guard gate requires Tea clearance. The ordinary city approach and separate underground entrance are listed walking access, not gated on Tea or Cut. Exact ledge and doorway tiles are unreviewed. Source: https://pokemmo.shoutwiki.com/wiki/Kanto_Route_8."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",

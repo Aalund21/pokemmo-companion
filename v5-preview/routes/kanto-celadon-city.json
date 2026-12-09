@@ -26,7 +26,7 @@
     {
       "name": "Route 7",
       "direction": "east",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Celadon Gym",

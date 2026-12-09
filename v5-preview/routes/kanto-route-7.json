@@ -22,17 +22,19 @@
     {
       "name": "Celadon City",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Saffron City",
       "direction": "east; guard gate",
-      "requires": null
+      "requires": [
+        "Saffron guards given Tea"
+      ]
     },
     {
       "name": "Underground Route 7-8",
       "direction": "southern entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -47,7 +49,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Three terraces with gaps in ledges permit travel both ways. Underground path bypasses the Saffron gate. Grass on northeast middle terrace."
+    "Three terraces with gaps in ledges permit travel both ways. Underground path bypasses the Saffron gate. Grass on northeast middle terrace.",
+    "Only the Saffron guard gate requires Tea clearance. The ordinary city approach and separate underground entrance are listed walking access, not gated on Tea or Cut. Exact ledge and doorway tiles are unreviewed. Source: https://pokemmo.shoutwiki.com/wiki/Kanto_Route_7."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",
