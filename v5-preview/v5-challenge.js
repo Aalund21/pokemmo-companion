@@ -97,6 +97,20 @@ function areaObjectives(run,route,checks,tools,access=null){
  rows.push(...unboundStory(run,route));
  return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review'].includes(x.state))};
 }
+function regionalProgress(region,definition,checks={},access=null,hmEntries=[],travel=null,capRecord=null){
+ if(!definition||!Array.isArray(definition.gyms)||definition.gyms.length!==8||!Array.isArray(definition.story))throw Error('Choose an exact regional reference');
+ const badges=definition.gyms.map((name,i)=>({id:'gym'+i,name,done:checks[region+':gym'+i]===true})),badgeCount=badges.filter(x=>x.done).length;
+ const milestones=definition.story.map((name,i)=>({id:'story'+i,name,done:checks[region+':story'+i]===true}));
+ const abilityKey=x=>String(x||'').trim().toLowerCase();
+ const field=hmEntries.filter(x=>x.region===region).map(x=>{
+ const status=(access?.status||[]).find(y=>y.region===region&&abilityKey(y.ability)===abilityKey(x.ability));
+ const badge=badges.find(b=>b.id===x.badge);
+ return {ability:x.ability,location:x.location,referenceStatus:x.status,badgeName:x.badgeName,badgeRecorded:badge?badge.done:null,available:status?.available===true,state:status?.available===true?'confirmed-available':status?'confirmation-pending':'not-reviewed',missing:status?.missing||[],note:x.note,sources:x.sources||[]};
+ });
+ const savedCount=capRecord&&Number.isInteger(capRecord.badges)&&capRecord.badges>=0&&capRecord.badges<=8?capRecord.badges:null;
+ const capMismatch=savedCount!==null&&savedCount!==badgeCount;
+ return {region,badges,badgeCount,milestones,milestoneCount:milestones.filter(x=>x.done).length,field,savedCount,capMismatch,leagueReported:capRecord?.eliteFour===true,hoOhReported:region==='Johto'&&capRecord?.hoOh===true,port:travel?.ports?.[region]||null,firstTravelBadgeThreshold:badgeCount>=4?'four-recorded':'fewer-than-four-recorded'};
+}
 function storySequence(run,routes,checks,tools,region,access=null){
  const pack=referencePack(),all=pack?.objectives||[],byId=new Map(all.map(x=>[x.id,x])),areas=new Map(routes.map(x=>[x.id,x])),cache=new Map(),rows=new Map();
  const regionKey=String(region||'').toLowerCase();
@@ -325,5 +339,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,regionalProgress,storySequence,visitStages,currentVisit,setVisitStage,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
