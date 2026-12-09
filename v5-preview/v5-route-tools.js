@@ -38,7 +38,7 @@ function connections(routes){
 }
 function travelRequirements(routes){
  const values=new Map(),add=x=>{if(typeof x==='string'&&x.trim()){const k=abilityKey(x);values.set(k,k==='bike'?'Bike':x)}};
- for(const r of routes){for(const e of r.connections||[])for(const x of e.requires||[])add(x);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x)}
+ for(const r of routes){for(const e of r.connections||[])for(const x of e.requires||[])add(x);for(const w of r.throughReview||[])for(const x of w.requires||[])add(x);for(const w of r.reviewedSectorCrossings||[])for(const x of w.requires||[])add(x)}
  return [...values.values()].sort();
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
@@ -46,22 +46,29 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
  const access=available===null?null:new Set(available.map(abilityKey)),adj=new Map(),has=x=>access===null||access.has(abilityKey(x));
  for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
- const seen=new Set([JSON.stringify([null,from])]),queue=[{id:from,prev:null,steps:[],throughWarnings:[]}];
- for(let i=0;i<queue.length;i++){
-  const cur=queue[i];
+ const seen=new Map([[JSON.stringify([null,from]),0]]),queue=[{id:from,prev:null,steps:[],throughWarnings:[]}];
+ // Explicit source-reviewed multi-mouth itineraries may revisit an area; never infer reverse edges.
+ const enqueue=(state)=>{const key=JSON.stringify([state.prev,state.id]),cost=state.steps.length;if(seen.has(key)&&seen.get(key)<=cost)return;seen.set(key,cost);let j=queue.length;while(j>0&&queue[j-1].steps.length>cost)j--;queue.splice(j,0,state);};
+ while(queue.length){
+  const cur=queue.shift();if(seen.get(JSON.stringify([cur.prev,cur.id]))!==cur.steps.length)continue;
   if(cur.id===to){
    const required=[...new Map([...cur.steps.flatMap(e=>e.requires||[]),...cur.throughWarnings.filter(w=>w.requirementMode==='mandatory').flatMap(w=>w.requires)].map(x=>[abilityKey(x),x])).values()];
    return {status:'Source-listed chain',steps:cur.steps,required,unknownRequirements:cur.steps.some(e=>e.requires===null)||cur.throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings:cur.throughWarnings};
   }
   for(const e of adj.get(cur.id)||[]){
-   const key=JSON.stringify([cur.id,e.to]);if(seen.has(key)||e.to===cur.prev)continue;
+   if(e.to===cur.prev)continue;
    const r=g.byId.get(cur.id),previous=g.byId.get(cur.prev),next=g.byId.get(e.to),review=(r.throughReview||[]).find(x=>previous&&next&&norm(x.from)===norm(previous.name)&&norm(x.to)===norm(next.name));
    const mode=review&&['mandatory','alternative'].includes(review.requirementMode)?review.requirementMode:'unresolved',requires=Array.isArray(review?.requires)?review.requires:[];
    // A recorded one-way barrier is never a direct walking shortcut, even in advisory mode.
    if(review?.requirementMode==='blocked')continue;
    if(review&&(avoidUnreviewedThrough||access&&mode==='mandatory'&&(!requires.length||requires.some(x=>!has(x)))))continue;
-   seen.add(key);
-   queue.push({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}]:cur.throughWarnings});
+   enqueue({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}]:cur.throughWarnings});
+  }
+  for(const crossing of g.byId.get(cur.id).reviewedSectorCrossings||[]){
+   if(crossing.from!==cur.prev||!crossing.source||!Array.isArray(crossing.requires)||crossing.requires.some(x=>!has(x))||!Array.isArray(crossing.steps)||crossing.steps.length<2||crossing.steps.at(-1)?.to!==crossing.to)continue;
+   let at=cur.id,prev=cur.prev,steps=[],valid=true;
+   for(const leg of crossing.steps){const choices=(adj.get(at)||[]).filter(e=>e.to===leg.to);if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0];if(e.requires===null){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?e.requires:[...new Set([...e.requires,...crossing.requires])]});prev=at;at=e.to;}
+   if(valid&&at===crossing.to)enqueue({id:at,prev,steps:[...cur.steps,...steps],throughWarnings:cur.throughWarnings});
   }
  }
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
