@@ -57,9 +57,26 @@ function exitReviewLabel(rows){
  if(missing.length)return missing.map(x=>x.requirement+': '+x.reason).join(' · ');
  return 'Listed access requirements met; passage unverified';
 }
+// These classifications reflect existing reviewed route notes, not fresh game observations.
+const noWildAreaIds=new Set(['sinnoh:snowpoint-city','kanto:underground-route-5-6','kanto:underground-route-7-8','sinnoh:amity-square','johto:frontier-access','johto:bellchime-trail','sinnoh:verity-lakefront','johto:moomoo-farm','johto:battle-frontier','sinnoh:pokemon-mansion','kanto:six-island','kanto:seven-island','johto:embedded-tower']);
+const specialAreaIds=new Set(['unova:n-s-castle','sinnoh:hallowed-tower','sinnoh:distortion-world','sinnoh:spear-pillar']);
+const unavailableAreaIds=new Set(['sinnoh:pal-park']);
+function encounterGapStatus(r,q){
+ if(q.pokemon.some(p=>p.rows?.length))return 'listed';
+ if(noWildAreaIds.has(r.id))return 'source-no-wild';
+ if(specialAreaIds.has(r.id))return 'story-or-special-review';
+ if(unavailableAreaIds.has(r.id))return 'source-unavailable';
+ return 'unverified';
+}
+const encounterGapText={
+ 'source-no-wild':'Reviewed area source lists no wild encounters. Current game availability is not independently verified.',
+ 'story-or-special-review':'Story or special encounter availability needs separate review; no ordinary wild pool established here.',
+ 'source-unavailable':'Reviewed area source describes the feature as unavailable; current implementation needs verification.',
+ unverified:'No encounter references loaded for this area. Missing references do not establish that no Pokémon appear here.'
+};
 function encounterCoverage(q){
  const rows=q.pokemon.flatMap(x=>x.rows||[]);
- return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,unknownIdentity:q.pokemon.filter(x=>x.id===null).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
+ return {species:q.pokemon.length,records:rows.length,imported:q.imported===true,referenceSpecies:q.pokemon.filter(x=>x.referenceOnly===true).length,unknownIdentity:q.pokemon.filter(x=>x.id===null&&!x.referenceOnly).length,unknownMethod:rows.filter(x=>!x.method).length,unknownLevel:rows.filter(x=>!Number.isInteger(x.levelMin)||!Number.isInteger(x.levelMax)).length};
 }
 function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
  ...L.publicReferenceAreas(routes,'Kanto',kantoSnapshot),
@@ -67,7 +84,7 @@ function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
  ...L.publicReferenceAreas(routes,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
  ...L.publicReferenceAreas(routes,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
  ];}
-if(typeof module==='object'&&module.exports){module.exports={areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
+if(typeof module==='object'&&module.exports){module.exports={encounterGapStatus,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -186,7 +203,7 @@ function exitRequirements(e,ctx){
  return V5RouteAlternatives.edgeRequirements({...e,requires:e.requires||[],requirementsUnknown:e.requires===null||!records.length||records.some(c=>c.requirementsUnknown===true)||!!storyGate,storyGate},source.region,ctx);
 }
 function areaReferenceReview(r){
- const audit=evidenceRows??=new Map(A.evidenceAudit(rs).rows.map(x=>[x.id,x])),a=audit.get(r.id),q=encounterCoverage(encounterData(r));
+ const audit=evidenceRows??=new Map(A.evidenceAudit(rs).rows.map(x=>[x.id,x])),a=audit.get(r.id),display=displayEncounterData(r),q=encounterCoverage(display),gap=encounterGapStatus(r,display);
  if(!a)return '<p>Area audit reference unavailable.</p>';
  const labels={trainers:'Trainer details',items:'Item details',connections:'Connection details',visual:'Map evidence',source:'Source metadata'};
  const records=(category)=>a.issues.filter(x=>x.category===category);
@@ -200,11 +217,11 @@ function areaReferenceReview(r){
  Object.keys(labels).map(category=>{const rows=records(category);return '<details data-ab-coverage-kind="'+category+'"><summary>'+esc(labels[category]+' · '+rows.length+' flagged records')+'</summary>'+
  (rows.length?rows.map(x=>'<div class="ab-run-row"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+'</small>'+((category==='trainers'||category==='items')&&A.checkpoint([r],JSON.stringify([r.id,category,x.id]))?cmd('coverage-reference','Open reference',JSON.stringify([r.id,category,x.id])):'')+'</div>').join(''):'<p>No structured flags detected; completeness is not established.</p>')+'</details>'}).join('')+
  '<details data-ab-coverage-encounters><summary>Encounter reference review · '+q.species+' listed species</summary>'+
- '<p>'+esc(q.imported?'Imported encounter dataset available; only assigned records shown.':'No imported encounter dataset available; bundled area references only.')+'</p>'+
- '<p>'+esc(q.records+' encounter records · '+q.unknownIdentity+' unresolved species identities · '+q.unknownMethod+' missing methods · '+q.unknownLevel+' incomplete level ranges')+'</p>'+
+ '<p>'+esc(q.imported?'Imported encounter dataset available; imported and public reference rows are distinguished.':'No imported encounter dataset available; bundled area references only.')+'</p>'+
+ '<p>'+esc(q.records+' encounter records · '+q.referenceSpecies+' public reference species · '+q.unknownIdentity+' unresolved species identities · '+q.unknownMethod+' missing methods · '+q.unknownLevel+' incomplete level ranges')+'</p>'+
  '<p>'+esc(unresolved.length+' unassigned location groups with this area as a candidate; '+regionalUnmatched+' unmatched location groups across this region (not necessarily this area).')+'</p>'+
  unresolved.slice(0,12).map(x=>'<small>'+esc((x.full||x.base)+' · '+x.status+' · '+x.rows+' records')+'</small>').join('')+
- '<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
+ (gap!=='listed'?'<p>'+esc(encounterGapText[gap])+'</p>':'')+'<p>Missing encounter rows do not establish that no Pokémon appear here. Imported data remains local to this character.</p></details>'+
  '<p>'+cmd('advanced','Full area reference and evidence tools')+'</p>';
 }
 function areaRecords(r,kind,u){
@@ -217,7 +234,7 @@ function areaRecords(r,kind,u){
  }
  if(kind==='pokemon'){
   const q=displayEncounterData(r),methods=encounterMethods(q);
-  if(!q.pokemon.length)return '<p>No encounter references loaded for this area.</p><small>Missing references do not establish that no Pokémon appear here.</small>';
+  if(!q.pokemon.length)return '<p>'+esc(encounterGapText[encounterGapStatus(r,q)]||encounterGapText.unverified)+'</p>'+(r.source?.url?'<p>'+L(r.source.url,'Area source')+'</p>':'');
   return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
  if(kind==='exits'){
