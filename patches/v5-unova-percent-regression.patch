@@ -1,0 +1,9 @@
+diff --git a/v5-preview/tests/dex-ranked-encounters.test.cjs b/v5-preview/tests/dex-ranked-encounters.test.cjs
+index 9062316..1043914 100644
+--- a/v5-preview/tests/dex-ranked-encounters.test.cjs
++++ b/v5-preview/tests/dex-ranked-encounters.test.cjs
+@@ -1598,3 +1598,3 @@ test('Unova closeout preserves verified forest and cave pools without merging le
+  ];
+- const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(([area,floor,method])=>area===r.location_name&&floor===(r.condition_subarea??null)&&method===r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\\d+(?:\\.\\d+)?%$/.test(v)))rows.push([id,r]);
++ const rows=[];for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&manifest.some(([area,floor,method])=>area===r.location_name&&floor===(r.condition_subarea??null)&&method===r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
+  a.equal(rows.length,228);
