@@ -21,8 +21,8 @@
   "connections": [
     {
       "name": "Route 2",
-      "direction": "northwest entrance",
-      "requires": null
+      "direction": "northwest exit to eastern Route 2",
+      "requires": []
     },
     {
       "name": "Route 11",
@@ -33,7 +33,8 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Two separately mapped surface entrances and a B1F tunnel. No fixed item or trainer table in reviewed source. Exact access requirements and collision remain unverified."
+    "Two separately mapped surface entrances and a B1F tunnel. No fixed item or trainer table in reviewed source. Exact access requirements and collision remain unverified.",
+    "Route 2 source describes arrival on its eastern path via the cave independently of Cut. West-side onward travel has separate Cut crossings. Source: https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2 (revision 61203). No claim about cave interior, exact portal tiles, or southeastern access."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",

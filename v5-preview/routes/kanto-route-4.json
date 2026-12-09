@@ -114,7 +114,7 @@
   ],
   "navigationNotes": [
     "Western and eastern segments are separated by Mt. Moon; map both entrances separately.",
-    "Eastbound ledge prevents ordinary return to cave; reported Surf approach via Route 24 requires review.",
+    "Eastbound ledge blocks direct reverse walking from the Cerulean side to Mt. Moon and Route 3. Route 24 water approach is separate and requires Surf; western Fly landing and exact access tiles are not mapped.",
     "Magikarp purchase at western Pokémon Center reported at 500; not a free gift."
   ],
   "coverage": {
@@ -133,12 +133,18 @@
     {
       "from": "Cerulean City",
       "to": "Route 3",
-      "via": "Mt. Moon",
-      "requires": [
-        "Surf"
-      ],
-      "note": "Reverse ledge and water approach require review; no confirmed return path.",
-      "requirementMode": "unresolved"
+      "via": "Eastern one-way ledge",
+      "requires": [],
+      "note": "Direct reverse walking is blocked after descending the eastern ledge. Route 24 water approach is a separate Surf detour; Fly is separate travel, not a reverse walking edge.",
+      "requirementMode": "blocked"
+    },
+    {
+      "from": "Cerulean City",
+      "to": "Mt. Moon",
+      "via": "Eastern one-way ledge",
+      "requires": [],
+      "note": "Cannot walk back to the eastern cave mouth after descending the ridge toward Cerulean. Approach from a separate route instead.",
+      "requirementMode": "blocked"
     }
   ]
 }

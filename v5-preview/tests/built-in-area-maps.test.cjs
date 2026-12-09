@@ -48,3 +48,29 @@ test('Dragonspiral built-in map uses exact recorded route and separate local 3F 
  const k=M.render(tower,{selected:'3f-lower-central-strip',landmarks:false},Atlas,record);a.match(k,/data-builtin-view="3f-lower-central-strip"/);a.doesNotMatch(k,/<circle/);a.match(k,/Landmarks off/);
  a.equal(M.render(tower,{},Atlas,{...record,id:'unova:route-8'}),'');
 });
+
+const celestial='unova:celestial-tower',ct=require('../routes/unova-celestial-tower.json');
+test('Celestial Tower uses exact recorded floor links and separate rooftop references',()=>{
+ a.equal(M.available(celestial,Atlas,ct),true);a.equal(M.available(celestial,Atlas),false);
+ a.equal(M.available(tower,Atlas,ct),false);a.equal(M.room(celestial,'ct-roof',Atlas,ct).floor,'Rooftop');
+ a.equal(M.room(tower,'ct-roof',Atlas,record),null);
+ const h=M.render(celestial,{},Atlas,ct);
+ a.match(h,/data-celestial-floor-map/);a.match(h,/data-builtin-room="ct-1f" aria-pressed="true"/);
+ a.match(h,/Directions to the rooftop bell/);a.match(h,/1F:<\/b>.*circular staircase/);
+ a.match(h,/Rooftop · HM Defog/);a.match(h,/exact tile not mapped/);
+ a.doesNotMatch(h,/<img|data:image|U-video-2|live tracking/);
+ const k=M.render(celestial,{selected:'ct-3f',landmarks:false},Atlas,ct);
+ a.match(k,/data-builtin-room="ct-3f" aria-pressed="true"/);a.doesNotMatch(k,/<li><b>2F:/);
+ a.match(k,/<li><b>3F:/);a.match(k,/<li><b>Rooftop:/);a.doesNotMatch(k,/HM Defog/);
+ const roof=M.render(celestial,{selected:'ct-roof'},Atlas,ct);
+ a.equal((roof.match(/<li>/g)||[]).length,1);a.match(roof,/<li><b>Rooftop:/);
+});
+test('Celestial Tower directions stop before an unreviewed forward connection',()=>{
+ const interrupted={...ct,gameplayEvidence:{...ct.gameplayEvidence,transitions:ct.gameplayEvidence.transitions.filter(t=>t.from!=='2F')}};
+ const h=M.render(celestial,{landmarks:false},Atlas,interrupted);
+ a.match(h,/Next connection unverified/);a.match(h,/<li><b>2F:/);a.doesNotMatch(h,/<li><b>3F:/);
+ const fromAbove=M.render(celestial,{selected:'ct-3f'},Atlas,interrupted);
+ a.match(fromAbove,/<li><b>Rooftop:/);a.doesNotMatch(fromAbove,/<li><b>2F:/);
+ const reversed={...ct,gameplayEvidence:{...ct.gameplayEvidence,transitions:ct.gameplayEvidence.transitions.map(t=>({...t,from:t.to,to:t.from}))}};
+ a.doesNotMatch(M.render(celestial,{},Atlas,reversed),/<li><b>2F:/);
+});
