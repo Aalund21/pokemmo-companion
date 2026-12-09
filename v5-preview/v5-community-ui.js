@@ -100,6 +100,8 @@ function panel(){
   h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
  }else if(q.size===1&&q.kind==='dex'){
   h+=dexPanel(d,now,q.period);
+ }else if(q.size===1&&q.kind==='profit'){
+  h+=tradingNetPanel(q,now);
  }else if(q.size===1&&['farming','alpha-catch'].includes(q.kind)){
   h+=personalActionLadder(q,now);
  }else if(q.size===1&&['shiny','encounters'].includes(q.kind)){
@@ -111,6 +113,13 @@ function panel(){
   h+=card('How to take part','<p>'+esc(c.target?'Check the challenge schedule for the target format. There is no live event or submission yet.':q.size>1?'This exact team size has no connected team entries. Existing personal records stay separate.':'This competition has no connected event or local scoring yet.')+'</p>'+(jump?btn('go',jump[0],jump[1]):''));
  }
  return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
+}
+function tradingNetPanel(q,now){
+ let totals;
+ try{totals=C.localTradingNet(V().ledger,{period:q.period,now})}catch{return card('My recorded trading net','<p>Saved ledger unavailable. No totals inferred or records changed.</p>'+btn('go','Open Market','World|Market'))}
+ return card('My recorded trading net','<p><b>'+esc(String(totals.net))+' Pokéyen net change</b></p><p>'+totals.records+' saved Trading-category records · '+esc(labels[q.period])+'</p>'+
+ (totals.conflicts?'<p>'+totals.conflicts+' conflicting records excluded; review your ledger.</p>':'')+
+ '<p>Private signed ledger changes by record timestamp, not verified realized profit. Gross sales, purchase amounts and cost basis cannot be inferred. Quotes, other income categories and public scores are excluded.</p>'+btn('go','Open Market','World|Market'));
 }
 function personalActionLadder(q,now){
  const farm=q.kind==='farming',history=V().drafts.personalEventsV5?.[farm?'farm':'dex']??[];

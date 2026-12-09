@@ -139,6 +139,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.getByText('1 recorded OT Alpha catches',{exact:true}).waitFor();
    await board.locator('[name=size]').selectOption('2');
    assert.equal(await content.getByRole('heading',{name:'My Alpha catches',exact:true}).count(),0);
+   await page.evaluate(()=>{const at=Date.now()-1000;V().ledger=[{id:'synthetic-trade-1',cat:'Trading',amount:500,at},{id:'synthetic-trade-2',cat:'Trading',amount:-200,at},{id:'synthetic-gym',cat:'Gym',amount:9000,at}];save()});
+   await board.locator('[name=kind]').selectOption('profit');
+   await board.locator('[name=size]').selectOption('1');
+   await content.getByText('300 Pokéyen net change',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('sales');
+   assert.equal(await content.getByRole('heading',{name:'My recorded trading net',exact:true}).count(),0);
+
    assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
    await open('World','Sightings');
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');

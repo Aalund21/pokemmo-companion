@@ -211,3 +211,13 @@ test('private berry and Alpha action totals exclude estimates, non-catches, conf
  assert.throws(()=>C.localActionTotals(null,{kind:'farming',now}));
  assert.throws(()=>C.localActionTotals([],{kind:'alpha-best',now}));
 });
+
+test('private trading net excludes unrelated income, duplicate conflicts and out-of-period records',()=>{
+ const now=Date.UTC(2026,11,9),start=Date.UTC(2026,11,7),r={id:'t1',cat:'Trading',at:start,amount:500};
+ const rows=[r,{...r},{...r,id:'t2',amount:-200},{...r,id:'t3',cat:'Gym',amount:9000},{...r,id:'t4',amount:100},{...r,id:'t4',amount:200},{...r,id:'t5',at:start-1},{...r,id:'t6',at:now+1},{...r,id:'t7',amount:1.5},{...r,id:'t8',amount:-100},{...r,id:'t8',at:start-1,amount:-100}];
+ assert.deepEqual(C.localTradingNet(rows,{period:'week',now}),{net:300,records:2,conflicts:3});
+ assert.equal(C.localTradingNet(rows,{period:'month',now}).net,800);
+ assert.deepEqual(C.localTradingNet([{...r,amount:-700}],{period:'all',now}),{net:-700,records:1,conflicts:0});
+ assert.equal(Object.hasOwn(C.localTradingNet(rows,{period:'week',now}),'sales'),false);
+ assert.throws(()=>C.localTradingNet(null,{now}));
+});
