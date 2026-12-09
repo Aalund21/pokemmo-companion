@@ -21,7 +21,7 @@ index c183c0b..48793ae 100644
   const times=await page.evaluate(()=>({plant:dt(Date.now()-7200000),water:dt(Date.now()-3600000)}));
 diff --git a/v5-preview/tests/farm-patch-tracker-browser.cjs b/v5-preview/tests/farm-patch-tracker-browser.cjs
 new file mode 100644
-index 0000000..defc52c
+index 0000000..933ce99
 --- /dev/null
 +++ b/v5-preview/tests/farm-patch-tracker-browser.cjs
 @@ -0,0 +1,54 @@
@@ -58,7 +58,7 @@ index 0000000..defc52c
 + await tracker.locator('[data-farm-patch-filter="location"]').selectOption('Synthetic second area');
 + assert.equal(await cards.count(),1);assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
 + await tracker.locator('[data-farm-patch-filter="region"]').selectOption('Hoenn');
-+ assert.match(await tracker.innerText(),/Synthetic Hoenn farm/);
++ assert.equal(await tracker.locator('[data-farm-patch-filter="location"]').inputValue(),'Synthetic Hoenn farm');
 + assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
 + await tracker.locator('[data-farm-patch-filter="region"]').selectOption('Unova');
 + await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
