@@ -110,3 +110,7 @@ Prioritize unverified field locations (Spring Path, Verity-related areas only if
 ## Additional explicit absence reports
 
 The indexed PokeMMO forum guide explicitly labels Oldale Town and Johto's Lighthouse as having no encounters. These historical reports are not current gameplay observations. The direct forum page was inaccessible to the review tool; the explicit phrases were visible in indexed search results. Do not generalize absence to adjacent routes or other lighthouse locations. Remaining areas lack equally explicit evidence in the sources reviewed; mainline-only encounter maps and missing table entries were rejected.
+
+## Candidate verification
+
+PRs #714–725 form the accumulated public encounter area candidate. This branch uses the existing `chatgpt/v5-encounter-release-candidate-*` workflow trigger to obtain native checks without altering the workflow or deploying. Reference classification is not equivalent to gameplay verification. The 14 remaining unknown areas are retained for future source or gameplay confirmation; no catch-all challenge gates are inferred. Beta integration requires successful native checks and reconciliation against the actual hosted branch.
