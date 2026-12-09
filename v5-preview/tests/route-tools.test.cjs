@@ -468,3 +468,16 @@ test('Kanto Route 4 never routes backward through the eastern ledge; separate de
  assert.equal(A.referencePath(routes.filter(r=>[r24,r4].includes(r.id)),r24,r4,{available:[]}).status,'No sourced chain');
  assert.equal(JSON.stringify(routes.find(r=>r.id===r4)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-route-4.json'),'utf8'))));
 });
+
+test('Power Plant entrance retains Surf while exit-only backdoor remains a separate unreviewed onward connection',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const plant='kanto:power-plant',r10='kanto:route-10',pair=routes.filter(r=>[plant,r10].includes(r.id)),g=A.connections(pair);
+ const inbound=g.edges.filter(e=>e.from===r10&&e.to===plant),outbound=g.edges.filter(e=>e.from===plant&&e.to===r10);
+ assert.equal(inbound.length,1);assert.equal(inbound[0].requires.join(','),'Surf');assert.ok(inbound[0].direction.includes('main entrance'));
+ assert.equal(outbound.length,2);assert.ok(outbound.some(e=>e.direction.includes('exit-only')&&e.requires===null));
+ assert.equal(A.referencePath(pair,r10,plant,{available:[]}).status,'No sourced chain');
+ assert.equal(A.referencePath(pair,r10,plant,{available:['Surf']}).steps.length,1);
+ assert.equal(A.referencePath(pair,plant,r10,{available:[]}).status,'No sourced chain');
+ assert.equal(A.referencePath(pair,plant,r10,{available:['Surf']}).steps[0].requires.join(','),'Surf');
+ for(const id of [plant,r10])assert.equal(JSON.stringify(routes.find(r=>r.id===id)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))));
+});
