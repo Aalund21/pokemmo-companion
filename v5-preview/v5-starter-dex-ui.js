@@ -256,7 +256,11 @@ function importedLearnset(p,id){
  for(const m of entries){const k=Object.hasOwn(labels,m.type)?m.type:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(V5DexDetail.moveDetails(m,catalog.get(m.id)));}
  const sections=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level')).map(([k,ms])=>{
   const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
-  return '<details><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary>'+list.map(m=>'<div class="vrow"><div><b>'+esc(m.name)+'</b><small>'+esc((m.level===null?'':'Lv '+m.level+' · ')+(m.known?[m.type,'Power '+(m.power??'?'),'Accuracy '+(m.accuracy??'?'),'PP '+(m.pp??'?')].filter(Boolean).join(' · '):'Move metadata not imported'))+'</small></div></div>').join('')+'</details>';
+  return '<details data-dex-move-group="'+esc(k)+'"><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary><div class="dex-move-grid">'+list.map(m=>{
+   const type=String(m.type??'').trim().toLowerCase(),color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
+   const stat=(label,value)=>'<span><small>'+label+'</small><b>'+esc(value??'—')+'</b></span>';
+   return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'</div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
+  }).join('')+'</div></details>';
  }).join('');
  return start+' ('+entries.length+')</summary><p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>'+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
