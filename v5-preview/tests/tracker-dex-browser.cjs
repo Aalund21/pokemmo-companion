@@ -302,6 +302,17 @@ async function checkGenderAlignment(icons){
    const breedingIdentity=pane.locator('[data-dex-breeding-identity]');
    assert.match(await breedingIdentity.innerText(),/50% male[\s\S]*50% female/);
    assert.match(await breedingIdentity.innerText(),/Egg group[\s\S]*Field/);
+   const detailTraining=pane.locator('[data-dex-detail-training]');
+   assert.match(await detailTraining.locator('[data-dex-result-ev]').innerText(),/Atk \+1/);
+   assert.match(await detailTraining.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
+   assert.match(await detailTraining.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
+   const alignment=await detailTraining.evaluate(el=>{
+    const boxes=[...el.children].map(n=>n.getBoundingClientRect());
+    return {first:Math.abs(boxes[0].top-boxes[1].top)<1,second:Math.abs(boxes[2].top-boxes[3].top)<1,columns:Math.abs(boxes[0].left-boxes[2].left)<1&&Math.abs(boxes[1].left-boxes[3].left)<1,fit:el.scrollWidth<=el.clientWidth+1};
+   });
+   assert.deepEqual(alignment,{first:true,second:true,columns:true,fit:true});
+   assert.equal(await breedingIdentity.evaluate(el=>[...el.children].every(n=>n.scrollWidth<=n.clientWidth+1)),true);
+
    assert.equal(await page.locator('#starter-dex-detail .dex-title-heading .v5-gender-icon').count(),0);
    assert.match(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-result-ev]').innerText(),/Atk \+1/);
    assert.match(await result.locator('[data-dex-result-single]').innerText(),/Single.*Route 29.*32%/s);
