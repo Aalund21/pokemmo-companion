@@ -179,3 +179,16 @@ test('unlinked mandatory temporary story capture requires its own confirmation a
  const done=C.reviewStory(run,r,{key:q.rows[0].key,at:now,evidence:'Completed mandatory temporary story catch',confirmed:true},now);
  assert.equal(C.areaObjectives(done,r,{},tools,[]).unresolved.length,0);assert.equal(done.catches.length,0);
 });
+
+
+test('stale planned fossil alternative cannot silently unlock progression',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'dome',name:'Dome Fossil',choiceGroup:'fossil'},{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=id=>JSON.stringify([r.id,'items',id]),t={...tools,checkpoint:(rs,key)=>{const entry=rs[0].items.find(x=>k(x.id)===key);return entry?{route:rs[0],entry,kind:'items'}:null},completion:()=>({done:false,excluded:false,conflict:false})};
+ let run=C.chooseObjective(make('rush'),r,{},t,{key:k('dome'),confirmed:true});
+ assert.equal(C.areaObjectives(run,r,{},t,[]).selected[0].key,k('dome'));
+ const changed={...r,items:[r.items[1]]};
+ const q=C.areaObjectives(run,changed,{},t,[]);
+ assert.equal(q.selected.length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k('helix')&&x.state==='choice-review'));
+ run=C.chooseObjective(run,changed,{},t,{key:k('helix'),confirmed:true});
+ assert.equal(C.areaObjectives(run,changed,{},t,[]).selected[0].key,k('helix'));
+});
