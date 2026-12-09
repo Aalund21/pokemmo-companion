@@ -132,6 +132,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await board.locator('[name=kind]').selectOption('encounters');
    await board.locator('[name=size]').selectOption('1');
    await content.getByText('10 logged wild Pokémon encounters',{exact:true}).waitFor();
+   await page.evaluate(()=>{const at=Date.now()-1000;V().drafts.personalEventsV5={farm:[{kind:'harvest',source:'reviewed personal action',batchId:'synthetic-bed',at,quantity:125}],dex:[{kind:'catch',source:'reviewed personal observation',species:25,at,ot:true,alpha:true,shiny:false}]};save()});
+   await board.locator('[name=kind]').selectOption('farming');
+   await content.getByText('125 harvested berries',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('alpha-catch');
+   await content.getByText('1 recorded OT Alpha catches',{exact:true}).waitFor();
+   await board.locator('[name=size]').selectOption('2');
+   assert.equal(await content.getByRole('heading',{name:'My Alpha catches',exact:true}).count(),0);
    assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
    await open('World','Sightings');
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');

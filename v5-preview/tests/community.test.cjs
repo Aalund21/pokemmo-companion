@@ -199,3 +199,15 @@ test('private hunt journal progress counts dated entries, not public scores or e
  assert.equal(Object.hasOwn(C.localHuntTotals(j,{period:'week',now}),'rank'),false);
  assert.throws(()=>C.localHuntTotals(null,{period:'week',now}));
 });
+
+test('private berry and Alpha action totals exclude estimates, non-catches, conflicting and out-of-period evidence',()=>{
+ const now=Date.UTC(2026,11,9),start=Date.UTC(2026,11,7),farm={kind:'harvest',source:'reviewed personal action',at:start,quantity:125,batchId:'bed-1'};
+ const rows=[farm,{...farm},{...farm,batchId:'bed-2',quantity:0},{...farm,batchId:'bed-3',quantity:20},{...farm,batchId:'bed-3',quantity:21},{...farm,batchId:'bed-4',at:start-1},{...farm,batchId:'bed-5',at:now+1},{...farm,batchId:'bed-6',kind:'loss'},{...farm,batchId:'bed-7',source:'estimate'}];
+ assert.deepEqual(C.localActionTotals(rows,{kind:'farming',period:'week',now}),{total:125,actions:2,conflicts:1});
+ const alpha={kind:'catch',source:'reviewed personal observation',at:start,species:25,ot:true,alpha:true,shiny:false};
+ const captures=[alpha,{...alpha},{...alpha,species:26,at:start+1},{...alpha,species:26,at:start+1,ot:false},{...alpha,species:27,kind:'evolution'},{...alpha,species:28,kind:'seen'},{...alpha,species:29,ot:false},{...alpha,species:30,alpha:false},{...alpha,species:31,at:start-1},{...alpha,species:32,at:now+1},{...alpha,species:33,source:'imported flag'}];
+ assert.deepEqual(C.localActionTotals(captures,{kind:'alpha-catch',period:'week',now}),{total:1,actions:1,conflicts:1});
+ assert.equal(C.localActionTotals(captures,{kind:'alpha-catch',period:'month',now}).total,2);
+ assert.throws(()=>C.localActionTotals(null,{kind:'farming',now}));
+ assert.throws(()=>C.localActionTotals([],{kind:'alpha-best',now}));
+});

@@ -216,6 +216,30 @@ function showcasePreview(cards,selected,{showIVs=false,showOrigin=false,showCapt
 // Only observed saved history; never turn last-win timers or missing historical
 // logs into an invented lifetime count.
 // Private journal entry totals by log timestamp; never a competitive score.
+// Reuse dated personal actions only. Conflicting duplicates do not count.
+function localActionTotals(history,{kind,period='week',now=Date.now()}={}){
+ const w=windowFor(period,now),groups=new Map();
+ if(!Array.isArray(history)||!['farming','alpha-catch'].includes(kind))throw Error('Invalid personal action history');
+ for(const r of history){
+  if(!r||!integer(r.at,w.start,Math.min(now,w.end===null?now:w.end-1)))continue;
+  if(kind==='farming'){
+   if(r.kind!=='harvest'||r.source!=='reviewed personal action'||!label(r.batchId,120))continue;
+   const key=r.batchId,rows=groups.get(key)||[];rows.push({at:r.at,value:r.quantity});groups.set(key,rows);
+  }else{
+   if(r.kind!=='catch'||r.source!=='reviewed personal observation'||!integer(r.species,1,649))continue;
+   const key=JSON.stringify([r.species,r.at]),rows=groups.get(key)||[];rows.push({at:r.at,value:r.ot===true&&r.alpha===true?1:0,ot:r.ot,alpha:r.alpha,shiny:r.shiny});groups.set(key,rows);
+  }
+ }
+ let total=0,actions=0,conflicts=0;
+ for(const rows of groups.values()){
+  const r=rows[0];
+  if(!integer(r.value,0,kind==='farming'?1000000000:1)||rows.some(x=>JSON.stringify(x)!==JSON.stringify(r))){conflicts++;continue}
+  if(kind==='alpha-catch'&&!r.value)continue;
+  total+=r.value;actions++;
+ }
+ if(!Number.isSafeInteger(total))throw Error('Personal action total overflow');
+ return {total,actions,conflicts};
+}
 function localHuntTotals(journal,{period='week',now=Date.now()}={}){
  const w=windowFor(period,now),out={caught:0,hatched:0,fled:0,fainted:0,encounters:0,battles:0,eggs:0};
  if(!journal||!Array.isArray(journal.history))throw Error('Saved journal is unreadable');
@@ -334,5 +358,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });
