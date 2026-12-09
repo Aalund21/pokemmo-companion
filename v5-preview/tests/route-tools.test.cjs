@@ -325,7 +325,7 @@ test('Mistralton area and Route 3 references retain floor, story and rematch dis
 
 test('seven additional regional references retain choice groups and partial coverage',()=>{const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const ids=['unova:route-6','johto:cherrygrove-city','hoenn:slateport-city','kanto:mt-moon','unova:celestial-tower','sinnoh:floaroma-town','sinnoh:ravaged-path'],rows=ids.map(id=>routes.find(r=>r.id===id));for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}assert.equal(rows.reduce((n,r)=>n+r.items.length,0),44);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),26);assert.equal(rows[3].items.filter(x=>x.choiceGroup==='fossil-choice').length,2);assert.equal(rows[2].items.filter(x=>x.choiceGroup==='scanner-exchange').length,2);assert.equal(rows[0].items.filter(x=>x.requires?.includes('Surf')).length,4);assert.equal(rows[4].items.length,1);assert.equal(rows[4].items[0].id,'hm-defog');});
 
-test('five regional additions preserve directional gates, cave floors and rematch stages',()=>{const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const ids=['kanto:route-4','unova:mistralton-cave','hoenn:route-115','johto:route-36','sinnoh:route-201'],rows=ids.map(id=>routes.find(r=>r.id===id));for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}assert.equal(rows.reduce((n,r)=>n+r.items.length,0),35);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),18);assert.equal(rows.flatMap(r=>r.trainers).reduce((n,t)=>n+(t.rematchStages?.length||0),0),8);assert.equal(rows[1].items.filter(x=>x.floor==='Guidance Chamber').length,5);assert.equal(rows[4].trainers[0].teamVariants.length,3);assert.equal(rows[0].throughReview.length,2);});
+test('five regional additions preserve directional gates, cave floors and rematch stages',()=>{const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const ids=['kanto:route-4','unova:mistralton-cave','hoenn:route-115','johto:route-36','sinnoh:route-201'],rows=ids.map(id=>routes.find(r=>r.id===id));for(const r of rows){assert.equal(r.map.coordinates,null);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))))}assert.equal(rows.reduce((n,r)=>n+r.items.length,0),35);assert.equal(rows.reduce((n,r)=>n+r.trainers.length,0),18);assert.equal(rows.flatMap(r=>r.trainers).reduce((n,t)=>n+(t.rematchStages?.length||0),0),8);assert.equal(rows[1].items.filter(x=>x.floor==='Guidance Chamber').length,5);assert.equal(rows[4].trainers[0].teamVariants.length,3);assert.equal(rows[0].throughReview.length,3);});
 
 test('regional index expands candidate inventory without creating verified maps or routes',()=>{const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),q=A.regionalInventory([],[],[],{Kanto:{places:[]},Unova:{places:[]}},[],T,true);a.equal(q.regions.find(x=>x.region==='Kanto').areas,52);a.equal(q.regions.find(x=>x.region==='Unova').areas,58);a.equal(q.regions.every(x=>x.reference===0&&x.mapped===0),true);a.ok(q.rows.every(x=>x.indexSource&&x.sources.includes('Community region index — candidate')));});
 
@@ -448,4 +448,23 @@ test('actual Route 2 cave exit and Route 204 through guards distinguish entry fr
  assert.equal(p(floaroma,jubilife,[]).status,'No sourced chain');
  assert.equal(p(floaroma,jubilife,null).throughWarnings[0].requirementMode,'mandatory');
  for(const id of [r2,cave])assert.equal(JSON.stringify(routes.find(x=>x.id===id)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))));
+});
+
+test('Kanto Route 4 never routes backward through the eastern ledge; separate detours remain possible',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const cer='kanto:cerulean-city',r4='kanto:route-4',r3='kanto:route-3',moon='kanto:mt-moon',r24='kanto:route-24';
+ const direct=routes.filter(r=>[cer,r4,r3,moon].includes(r.id));
+ for(const available of [null,[],['Surf','Cut','Fly']]){
+  for(const dest of [r3,moon])assert.equal(A.referencePath(direct,cer,dest,{available}).status,'No sourced chain');
+ }
+ assert.equal(A.referencePath(direct,cer,r4).steps.length,1);
+ assert.equal(A.referencePath(direct,r3,cer).status,'Source-listed chain');
+ for(const dest of [r3,moon]){
+  const q=A.referencePath(routes,cer,dest);
+  assert.ok(!q.steps.some((e,i)=>i>0&&q.steps[i-1].from===cer&&e.from===r4&&[r3,moon].includes(e.to)));
+ }
+ const water=A.referencePath(routes,r24,r4);
+ assert.equal(water.steps.length,1);assert.ok(water.required.includes('Surf'));
+ assert.equal(A.referencePath(routes.filter(r=>[r24,r4].includes(r.id)),r24,r4,{available:[]}).status,'No sourced chain');
+ assert.equal(JSON.stringify(routes.find(r=>r.id===r4)),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-route-4.json'),'utf8'))));
 });
