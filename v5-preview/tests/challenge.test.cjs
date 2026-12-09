@@ -278,3 +278,25 @@ test('regional progression reads exact recorded badges without inferring field o
  assert.equal(C.regionalProgress('Johto',def,{},null,entries).field[1].state,'not-reviewed');
  assert.equal(C.regionalProgress('Kanto',def,checks,access,entries,null,{badges:1,hoOh:true}).hoOhReported,false);
 });
+
+
+test('story prerequisites are region scoped, advisory, and independent of completion',()=>{
+ const run=C.newRun({id:'gate',name:'Gate',at:1},100),r={id:'unova:dreamyard',items:[],trainers:[]};
+ const seq=(a)=>C.storySequence(run,[r],{},tools,'Unova',a).rows.find(x=>x.id==='dreamyard-story-grunts');
+ assert.equal(seq(null).sequenceState,'prerequisite-review');
+ assert.equal(seq({status:[{region:'Kanto',ability:'Cut',available:true}]}).sequenceState,'prerequisite-review');
+ assert.equal(seq({status:[{region:'Unova',ability:'Cut',available:false}]}).sequenceState,'prerequisite-review');
+ assert.equal(seq({status:[{region:'Unova',ability:'Cut',available:true}]}).sequenceState,'candidate');
+ const badge={kind:'badge',value:'gym4'},count={kind:'badge-count',value:7},p={region:'Hoenn',badgeCount:7,badges:[{id:'gym4',done:false}]};
+ assert.equal(C.storyRequirement(run,'Hoenn',badge,p).state,'review-needed');
+ assert.equal(C.storyRequirement(run,'Hoenn',count,p).state,'recorded');
+ assert.equal(C.storyRequirement(run,'Johto',count,p).state,'review-needed');
+ assert.equal(C.storyRequirement(run,'Hoenn',badge,{...p,badges:[{id:'gym4',done:true}]}).state,'recorded');
+ const league={kind:'league-stage',value:'elite-four'};
+ assert.equal(C.storyRequirement(run,'Unova',league,{region:'Unova',leagueReported:true}).state,'review-needed');
+ assert.throws(()=>C.confirmLeagueStage(run,'Kanto',{stage:'elite-four',confirmed:true}));
+ assert.throws(()=>C.confirmLeagueStage(run,'Unova',{stage:'elite-four',confirmed:false}));
+ const next=C.confirmLeagueStage(run,'Unova',{stage:'elite-four',confirmed:true});
+ assert.equal(C.storyRequirement(next,'Unova',league).state,'recorded');
+ assert.equal(C.storyRequirement(next,'Kanto',league).state,'review-needed');
+});
