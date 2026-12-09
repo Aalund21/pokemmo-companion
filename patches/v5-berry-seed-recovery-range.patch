@@ -1,0 +1,94 @@
+diff --git a/v5-preview/tests/farm-patch-economics.test.cjs b/v5-preview/tests/farm-patch-economics.test.cjs
+index cfd454f..5a3cd8e 100644
+--- a/v5-preview/tests/farm-patch-economics.test.cjs
++++ b/v5-preview/tests/farm-patch-economics.test.cjs
+@@ -26,2 +26,17 @@ test('hold threshold never predicts future pricing; unknown inputs stay unknown'
+  assert.equal(A.patchHarvestDecision(b,{...sample,sale:0,toolCost:0,prices:[0,0],fee:0}).saleGuide,'hold');
+ });
++
++test('rare required seeds drive a range without inventing 30% odds',()=>{
++ const p=A.patchHarvestDecision(b,{...sample,recovery:[1,.3,0,0,0,0,0,0,0,0]});
++ assert.deepEqual(p.reserveEstimate,{low:35,typical:40,high:48,seed:1,rate:.3,need:12});
++ const sparse=A.patchHarvestDecision(b,{...sample,recovery:[1,.04,0,0,0,0,0,0,0,0]});
++ assert.equal(sparse.reserveEstimate.high,null);
++ assert.equal(sparse.fullReserve,null);
++ const missing=A.patchHarvestDecision(b,{...sample,recovery:[1,0,0,0,0,0,0,0,0,0]});
++ assert.equal(missing.reserveEstimate,null);
++});
++test('a higher drop rate can still be limiting when a recipe needs more of that seed',()=>{
++ const p=A.patchHarvestDecision(b,{...sample,recovery:[.5,.4,0,0,0,0,0,0,0,0]});
++ assert.equal(p.reserveEstimate.seed,0);
++ assert.equal(p.reserveEstimate.typical,48);
++});
+diff --git a/v5-preview/tests/farm-patch-tracker-browser.cjs b/v5-preview/tests/farm-patch-tracker-browser.cjs
+index c639795..23735a3 100644
+--- a/v5-preview/tests/farm-patch-tracker-browser.cjs
++++ b/v5-preview/tests/farm-patch-tracker-browser.cjs
+@@ -34,6 +34,6 @@ async function run(browser,width,url){
+  await decisions.click();
+  assert.match(await bed.innerText(),/Extract and sell seeds/);
+- assert.match(await bed.innerText(),/Keep 12 berries to extract/);
+- assert.match(await bed.innerText(),/To get all replanting seeds by extraction alone, keep about 12 berries/);
++ assert.match(await bed.innerText(),/keep about 12 berries to extract/);
++ assert.match(await bed.innerText(),/Berry reserve: About 12 berries \(~12–13\)/);
+ 
+  await bed.getByRole('button',{name:'Log planting now'}).click();
+diff --git a/v5-preview/v5-catalog.js b/v5-preview/v5-catalog.js
+index 8c3da5f..6f2c460 100644
+--- a/v5-preview/v5-catalog.js
++++ b/v5-preview/v5-catalog.js
+@@ -60,11 +60,18 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
+  const bestNet=preferred?Math.max(saleBerries,saleSeeds):null;
+  const saleGuide=bestNet===null?'unpriced':bestNet<=0||target!==null&&bestNet+1e-6<expected*target?'hold':preferred;
+- let fullReserve=null,extract=null;
++ let fullReserve=null,reserveEstimate=null,extract=null;
+  const buy=sum(need);
+  if(rates){
+   const relevant=need.flatMap((n,i)=>n?[i]:[]);
++  // Zero observed recovery stays unsupported even in the favorable scenario.
+   if(relevant.every(i=>rates[i]>0)){
+-   const required=Math.max(...relevant.map(i=>Math.ceil((need[i]-1e-9)/rates[i])));
+-   if(Number.isSafeInteger(required)&&required<=expected)fullReserve=required;
++   const target=delta=>relevant.map(i=>{
++    const rate=rates[i]+delta,value=rate>0?Math.ceil((need[i]-1e-9)/rate):Infinity;
++    return {i,count:Number.isSafeInteger(value)?value:null};
++   }).sort((a,b)=>(b.count??Infinity)-(a.count??Infinity)||a.i-b.i)[0];
++   const favorable=target(.05),typical=target(0),cautious=target(-.05);
++   reserveEstimate={low:favorable.count,typical:typical.count,high:cautious.count,
++    seed:cautious.i,rate:rates[cautious.i],need:need[cautious.i]};
++   if(typical.count!==null&&typical.count<=expected)fullReserve=typical.count;
+   }
+   // Compare a partial extraction plus buying shortages, versus buying everything.
+@@ -78,5 +85,5 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
+  }
+  const replantGuide=buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
+- return {yieldRange,expected,need,buy,saleBerries,saleSeeds,saleGuide,extractorTotal,fullReserve,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
++ return {yieldRange,expected,need,buy,saleBerries,saleSeeds,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
+ }
+ function compare(berries,settings,prices,sales,fee=0,overrides={}){
+diff --git a/v5-preview/v5-farm-care-ui.js b/v5-preview/v5-farm-care-ui.js
+index d4029f2..c2e79bd 100644
+--- a/v5-preview/v5-farm-care-ui.js
++++ b/v5-preview/v5-farm-care-ui.js
+@@ -29,5 +29,13 @@ function patchForecast(name,plots){
+  const m=v=>v===null?'Not priced':esc(money(v)),list=a=>esc(a.map((v,i)=>v?v+' × '+SEEDS[i]:'').filter(Boolean).join(' · '));
+  const sale={berries:'Sell berries at these prices.',seeds:'Extract and sell seeds at these prices.',hold:'Hold for now. Neither option meets your minimum or returns a positive amount.',tie:'Both sales give about the same return.',unpriced:'Not enough data to compare sales. Hold off on deciding.'}[q.saleGuide];
+- const next={buy:'Buy the seeds.',extract:'Keep '+(q.extract?.berries||0)+' berries to extract, then buy any missing seeds.',tie:'Buying or extracting costs about the same.',unpriced:'Not enough data to compare replanting costs.'}[q.replantGuide];
++ const next={buy:'Buy the seeds.',extract:'At the sampled rate, keep about '+(q.extract?.berries||0)+' berries to extract, then buy any missing seeds.',tie:'Buying or extracting costs about the same.',unpriced:'Not enough data to compare replanting costs.'}[q.replantGuide];
++ const reserve=q.reserveEstimate;
++ const reserveText=reserve
++  ?'<p><b>Berry reserve:</b> '+(reserve.typical===null?'Not enough data for a practical estimate':'About '+reserve.typical+' berries')+
++   (reserve.low!==null&&reserve.high!==null?' (~'+reserve.low+'–'+reserve.high+')':reserve.high===null?' · No reliable high end at lower recovery':'')+
++   '. Limiting seed: '+esc(SEEDS[reserve.seed])+' ('+reserve.need+' needed; about '+Number((reserve.rate*100).toFixed(1))+' recovered per 100 berries).</p>'+
++   (reserve.high===null||reserve.high>q.expected?'<p>Keep backup seeds or plan to buy the shortfall. The estimated harvest may not cover the cautious case.</p>':'<p>Set aside about '+reserve.high+' if you want a buffer.</p>')+
++   '<small>Range tests 5 more or fewer seeds per 100 berries, not a guarantee. Actual drops can fall outside it.</small>'
++  :q.hasRecovery?'<p>Your sample didn’t yield every required seed type. Plan to buy the missing types.</p>':'';
+  const sampleText=!q.hasRecovery?'No reviewed extraction sample for this berry. Log one under More to estimate seed output.':'Seed recovery uses '+samples.crushed+' berries you recorded. Actual output may differ.';
+  return '<p><b>Estimated harvest:</b> '+q.yieldRange[0]+'–'+q.yieldRange[1]+' berries · about '+q.expected+'</p>'
+@@ -37,5 +45,5 @@ function patchForecast(name,plots){
+   +'<p><b>Next planting: '+esc(next)+'</b></p><p>'+list(q.need)+'</p><p>Buy all seeds: '+m(q.buy)+' · Extract and top up: '+m(q.extract?.total??null)+'</p>'
+   +(q.extract?'<p>Extract '+q.extract.berries+' berries: '+m(q.extract.toolTotal)+' in extractors + '+m(q.extract.foregone)+' in forgone berry sales'+(q.extract.topup?' + '+m(q.extract.topup)+' to buy missing seeds':'')+'.'+(q.extract.short.some(Boolean)?' Missing seeds: '+list(q.extract.short)+'.':'')+'</p>':'')
+-  +(q.fullReserve!==null?'<p>To get all replanting seeds by extraction alone, keep about '+q.fullReserve+' berries.</p>':q.hasRecovery?'<p>The estimated harvest won’t supply every seed type by extraction alone.</p>':'')
++  +reserveText
+   +'<small>'+esc(sampleText)+' Uses saved seed prices for buying and estimated resale, net of the saved sale fee. Not live GTL prices or a price forecast.</small></details>';
+ }
