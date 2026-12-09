@@ -258,6 +258,18 @@
     "unova-farm-walkthrough-2022": {
       "type": "community-guide",
       "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
+    },
+    "hoenn-historical-guide": {
+      "type": "historical-community-guide",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F53244-storyline-guide-hoenn-complete-walkthrough-hidden-item-guide-obsolete-outdated%2F=&comment=1043870&do=findComment"
+    },
+    "hoenn-guide-2018": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment"
+    },
+    "hoenn-multi-region-guide": {
+      "type": "firsthand-playthrough",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F187806-complete-all-regions-with-a-single-team-simultaneously-guide%2F=&comment=2243945&do=findComment"
     }
   },
   "objectives": [
@@ -1100,6 +1112,102 @@
         "unova-farm-walkthrough-2022"
       ],
       "note": "Defeat N near the Mistralton exit. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+    },
+    {
+      "id": "slateport-aqua",
+      "areaId": "hoenn:slateport-city",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:slateport-city:grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:hoenn:slateport-city:grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "hoenn-guide-2018"
+      ],
+      "note": "Resolve the two museum battles during the Devon delivery. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
+    },
+    {
+      "id": "seafloor-archie",
+      "areaId": "hoenn:seafloor-cavern",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "hoenn-multi-region-guide",
+        "hoenn-historical-guide"
+      ],
+      "note": "Defeat Archie at the story climax inside the cavern. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
+    },
+    {
+      "id": "chimney-maxie",
+      "areaId": "hoenn:mt-chimney",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mt-chimney:maxie"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-mt-chimney",
+        "hoenn-historical-guide",
+        "hoenn-guide-2018"
+      ],
+      "note": "Resolve the first-story Magma boss confrontation. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
+    },
+    {
+      "id": "magma-maxie",
+      "areaId": "hoenn:magma-hideout",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:magma-hideout:maxie-18"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-magma-hideout",
+        "hoenn-multi-region-guide",
+        "hoenn-guide-2018"
+      ],
+      "note": "Defeat Maxie during the hideout story. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
+    },
+    {
+      "id": "aqua-matt",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:aqua-hideout:aqua-admin-matt-9"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-aqua-hideout",
+        "hoenn-historical-guide",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Matt to clear the Wailmer obstruction; source-listed area note. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
     }
   ],
   "transitions": [
@@ -1759,28 +1867,6 @@
       "reviewStatus": "reference-review"
     },
     {
-      "id": "slateport-aqua",
-      "areaId": "hoenn:slateport-city",
-      "classification": "unknown",
-      "kind": "battle-all",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:slateport-city:grunt-1"
-        ],
-        [
-          "trainers",
-          "npc:hoenn:slateport-city:grunt-2"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Resolve the two museum battles during the Devon delivery.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
       "id": "slateport-goods",
       "areaId": "hoenn:slateport-city",
       "classification": "unknown",
@@ -1841,29 +1927,17 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "hoenn-multi-region-guide"
       ],
-      "note": "Receive Dive from Steven following the space station incident.",
+      "note": "Receive Dive from Steven following the space station incident. Later visit after the Space Center battle; do not require on first Mossdeep entry.",
       "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "seafloor-archie",
-      "areaId": "hoenn:seafloor-cavern",
-      "classification": "unknown",
-      "kind": "battle",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough"
-      ],
-      "note": "Defeat Archie at the story climax inside the cavern.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "after-space-center",
+        "label": "Return after the Space Center incident",
+        "order": 1
+      }
     },
     {
       "id": "origin-wallace",
@@ -2211,63 +2285,6 @@
         "area-johto-dragon-s-den"
       ],
       "note": "Complete the shrine trial after Clair; do not infer badge receipt from the gym battle alone.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "chimney-maxie",
-      "areaId": "hoenn:mt-chimney",
-      "kind": "battle",
-      "classification": "unknown",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:mt-chimney:maxie"
-        ]
-      ],
-      "sourceIds": [
-        "all-region-guide-2018",
-        "area-hoenn-mt-chimney"
-      ],
-      "note": "Resolve the first-story Magma boss confrontation.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "magma-maxie",
-      "areaId": "hoenn:magma-hideout",
-      "kind": "battle",
-      "classification": "unknown",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:magma-hideout:maxie-18"
-        ]
-      ],
-      "sourceIds": [
-        "all-region-guide-2018",
-        "area-hoenn-magma-hideout"
-      ],
-      "note": "Defeat Maxie during the hideout story.",
-      "proposedClassification": "mandatory",
-      "reviewStatus": "reference-review"
-    },
-    {
-      "id": "aqua-matt",
-      "areaId": "hoenn:aqua-hideout",
-      "kind": "battle",
-      "classification": "unknown",
-      "targets": [
-        [
-          "trainers",
-          "npc:hoenn:aqua-hideout:aqua-admin-matt-9"
-        ]
-      ],
-      "sourceIds": [
-        "playthrough",
-        "area-hoenn-aqua-hideout"
-      ],
-      "note": "Defeat Matt to clear the Wailmer obstruction; source-listed area note.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
