@@ -125,6 +125,42 @@
     "area-unova-opelucid-city": {
       "type": "community-wiki",
       "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City"
+    },
+    "area-kanto-viridian-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Viridian_City"
+    },
+    "area-johto-new-bark-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/New_Bark_Town"
+    },
+    "area-johto-cherrygrove-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Cherrygrove_City"
+    },
+    "area-hoenn-route-101": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_101"
+    },
+    "area-hoenn-route-103": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_103"
+    },
+    "area-hoenn-littleroot-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Littleroot_Town"
+    },
+    "area-sinnoh-route-201": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_201"
+    },
+    "area-sinnoh-sandgem-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sandgem_Town"
+    },
+    "area-unova-nuvema-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town"
     }
   },
   "objectives": [
@@ -1806,6 +1842,260 @@
         "area-unova-opelucid-city"
       ],
       "note": "Complete the Drayden house story dialogue before the gym; source-listed area note."
+    },
+    {
+      "id": "pallet-starter",
+      "areaId": "kanto:pallet-town",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-pallet-town"
+      ],
+      "note": "Choose the actual starter; do not count starter gifts as wild catches."
+    },
+    {
+      "id": "pallet-first-rival",
+      "areaId": "kanto:pallet-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:pallet-gary-first"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-pallet-town"
+      ],
+      "note": "Initial rival encounter is listed; whether victory rather than encounter resolution is required needs review."
+    },
+    {
+      "id": "viridian-parcel",
+      "areaId": "kanto:viridian-city",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "note": "Collect Oak's parcel for the return to Pallet; no exact item checkpoint currently exists."
+    },
+    {
+      "id": "elm-starter",
+      "areaId": "johto:new-bark-town",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-johto-new-bark-town"
+      ],
+      "note": "Select the starter from Elm before leaving; no permanent wild-catch credit."
+    },
+    {
+      "id": "elm-pokegear",
+      "areaId": "johto:new-bark-town",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "mom-pokegear"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-johto-new-bark-town"
+      ],
+      "note": "Mother's early Pokégear gift is listed; mandatory status not independently established."
+    },
+    {
+      "id": "cherrygrove-tour",
+      "areaId": "johto:cherrygrove-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-johto-cherrygrove-city"
+      ],
+      "note": "Guide Gent tutorial and tour are listed; required versus skippable behavior unverified."
+    },
+    {
+      "id": "cherrygrove-shoes",
+      "areaId": "johto:cherrygrove-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "shoes"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-johto-cherrygrove-city"
+      ],
+      "note": "Running Shoes after the tour; required status needs review."
+    },
+    {
+      "id": "birch-starter",
+      "areaId": "hoenn:route-101",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-101"
+      ],
+      "note": "Resolve Birch rescue and choose actual starter; no ordinary wild-catch credit."
+    },
+    {
+      "id": "route103-rival",
+      "areaId": "hoenn:route-103",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:route-103:rival"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-103"
+      ],
+      "note": "First rival battle precedes Birch's Pokédex gift in the existing Littleroot reference."
+    },
+    {
+      "id": "birch-dex",
+      "areaId": "hoenn:littleroot-town",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "birch-dex"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-littleroot-town"
+      ],
+      "note": "Receive Pokédex in Birch's lab after rival encounter."
+    },
+    {
+      "id": "sinnoh-starter",
+      "areaId": "sinnoh:route-201",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-201"
+      ],
+      "note": "Select the actual starter; not a wild-catch requirement."
+    },
+    {
+      "id": "sinnoh-initial-rival",
+      "areaId": "sinnoh:route-201",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:route-201:rival-barry"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-201"
+      ],
+      "note": "Separate first rival battle is listed; exact loss/progression behavior needs review."
+    },
+    {
+      "id": "rowan-dex",
+      "areaId": "sinnoh:sandgem-town",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "rowan-dex"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-sandgem-town"
+      ],
+      "note": "Receive the Pokédex from Rowan."
+    },
+    {
+      "id": "nuvema-starter",
+      "areaId": "unova:nuvema-town",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-unova-nuvema-town"
+      ],
+      "note": "Choose a starter at home before the rival encounters."
+    },
+    {
+      "id": "nuvema-bianca",
+      "areaId": "unova:nuvema-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nuvema-town:bianca-first"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-unova-nuvema-town"
+      ],
+      "note": "Initial Bianca encounter listed; verify whether a win is required."
+    },
+    {
+      "id": "nuvema-cheren",
+      "areaId": "unova:nuvema-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nuvema-town:cheren-first"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-unova-nuvema-town"
+      ],
+      "note": "Initial Cheren encounter listed; verify whether a win is required."
+    },
+    {
+      "id": "nuvema-dex",
+      "areaId": "unova:nuvema-town",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "dex"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-unova-nuvema-town"
+      ],
+      "note": "Receive the Pokédex after the initial rival encounters."
     }
   ],
   "transitions": [
@@ -2645,6 +2935,81 @@
       ],
       "status": "guide-order",
       "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "pallet-starter",
+      "after": "viridian-parcel",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-pallet-town",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "viridian-parcel",
+      "after": "pallet-dex",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city",
+        "area-kanto-pallet-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "elm-starter",
+      "after": "route-30-egg",
+      "sourceIds": [
+        "playthrough",
+        "area-johto-new-bark-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "birch-starter",
+      "after": "route103-rival",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-101",
+        "area-hoenn-route-103"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "route103-rival",
+      "after": "birch-dex",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-103",
+        "area-hoenn-littleroot-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "sinnoh-starter",
+      "after": "rowan-dex",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-201",
+        "area-sinnoh-sandgem-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "nuvema-starter",
+      "after": "nuvema-dex",
+      "sourceIds": [
+        "playthrough",
+        "area-unova-nuvema-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
     }
   ],
   "storyRequirements": [
