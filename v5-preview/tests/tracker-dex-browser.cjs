@@ -309,6 +309,15 @@ async function checkGenderAlignment(icons){
    await learn.getByText('Level-up (2)',{exact:true}).click();
    assert.match(await learn.innerText(),/Tackle.*Lv 1.*Leech Seed.*Lv 7/s);
    assert.match(await learn.innerText(),/Move metadata not imported/);
+   const levelCards=learn.locator('[data-dex-move-group="level"] [data-dex-move-card]');
+   assert.equal(await levelCards.count(),2);
+   assert.deepEqual(await levelCards.locator('[data-dex-move-level]').allTextContents(),['Lv 1','Lv 7']);
+   assert.deepEqual(await levelCards.first().locator('.dex-move-stats small').allTextContents(),['Power','Accuracy','PP']);
+   assert.deepEqual(await levelCards.first().locator('.dex-move-stats b').allTextContents(),['—','—','—']);
+   const grid=learn.locator('[data-dex-move-group="level"] .dex-move-grid');
+   assert.equal(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+   assert.equal(await grid.evaluate(el=>getComputedStyle(el).display),'grid');
+
    assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
    await learn.locator(':scope > summary').click();
    assert.equal(await catching.count(),1);
