@@ -202,3 +202,18 @@ test('Oldale and Johto Lighthouse use explicit historical reports without overri
  }
  a.equal(encounterGapStatus({id:'kanto:glitter-lighthouse'},{pokemon:[]}),'unverified');
 });
+
+test('story and seasonal special notices do not invent a wild pool or current sighting',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapNotice}=require('../v5-area-browser.js');
+ for(const [id,word,source] of [
+ ['unova:n-s-castle','Zekrom','support.pokemmo.com'],
+ ['sinnoh:hallowed-tower','Odd Keystone','forums.pokemmo.com'],
+ ['sinnoh:distortion-world','boss battle','forums.pokemmo.com'],
+ ['sinnoh:spear-pillar','not an active sighting','forums.pokemmo.com']]){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),'story-or-special-review');
+  a.equal(encounterGapNotice(r,q,String,(url,label)=>url+' '+label).includes(word),true);
+  a.equal(encounterGapSource(r).includes(source),true);
+  a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},String,()=>''),'');
+ }
+});
