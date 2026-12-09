@@ -35,3 +35,16 @@ test('public reference status remains separate from unresolved identity and loca
  a.deepEqual(names({dex:'reference',query:'pidg'}),['Pidgey']);
  a.deepEqual(names({dex:'all'}),['Pidgey','Unknown lure','Rattata','Raticate']);
 });
+
+test('documented cave aliases are region-specific and preserve original room details',()=>{
+ const hoenn={id:'hoenn:altering-cave-hoenn',region:'Hoenn',name:'Altering Cave (Hoenn)'},kanto={id:'kanto:altering-cave',region:'Kanto',name:'Altering Cave'},sinnoh={id:'sinnoh:maniac-tunnel',region:'Sinnoh',name:'Maniac Tunnel'};
+ const samples=[{region_name:'Hoenn',location_name:'Altering Cave',type:'Grass'},{region_name:'Kanto',location_name:'Altering Cave',type:'Grass'},{region_name:'Sinnoh',location_name:'Ruin Maniac Cave',location_name_full:'Ruin Maniac Cave · source room 512',type:'Grass'}];
+ const d={...D,displayEncounterRows:()=>samples},idx=new Map([[16,{id:16,name:'Pidgey',locations:[]}]]);
+ const ref=L.publicAreaEncounterIndex([hoenn,kanto,sinnoh],idx,d);
+ a.equal(ref.byRoute.size,3);a.equal(ref.unmatched.size,0);
+ a.equal(ref.byRoute.get(sinnoh.id).get(16).rows[0].location,samples[2].location_name_full);
+ const conflicting=L.publicAreaEncounterIndex([hoenn,kanto,sinnoh,{id:'sinnoh:other',region:'Sinnoh',name:'Ruin Maniac Cave'}],idx,d);
+ a.equal(conflicting.ambiguous.size,1);a.equal(conflicting.byRoute.has(sinnoh.id),false);
+ const missing=L.publicAreaEncounterIndex([kanto,sinnoh],idx,d);
+ a.equal(missing.unmatched.size,1);a.equal(missing.byRoute.get(kanto.id).get(16).rows.length,1);
+});
