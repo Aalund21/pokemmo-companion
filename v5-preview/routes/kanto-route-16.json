@@ -373,10 +373,35 @@
   ],
   "navigationNotes": [
     "Northern Cut detour leads to Fly gift; bicycle not needed there.",
-    "Snorlax blocks main road until flute event. Cycling Road gate requires a bicycle; story access unverified."
+    "Snorlax blocks main road until flute event. Cycling Road gate requires a bicycle; story access unverified.",
+    "Route 16 Snorlax is independent of Route 12. Main-road crossing requires the western encounter cleared and a bicycle; HM Fly remains a separate Cut-gated gift. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_16."
   ],
   "coverage": {
     "items": "Rendered table reviewed; aide reward condition unverified",
     "trainers": "Initial and post-Elite Four tables reviewed; actual payouts and species unresolved"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Celadon City",
+      "to": "Route 17",
+      "via": "Main Cycling Road entrance",
+      "requires": [
+        "Route 16 Snorlax cleared",
+        "Bike"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Resolve the separate western Snorlax before passing the main road. The northern Cut spur to HM Fly is not a Cycling Road traversal."
+    },
+    {
+      "from": "Route 17",
+      "to": "Celadon City",
+      "via": "Main Cycling Road entrance",
+      "requires": [
+        "Route 16 Snorlax cleared",
+        "Bike"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Resolve the separate western Snorlax before passing the main road. The northern Cut spur to HM Fly is not a Cycling Road traversal."
+    }
+  ]
 }
