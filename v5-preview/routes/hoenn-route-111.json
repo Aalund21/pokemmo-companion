@@ -772,7 +772,8 @@
     "Winstrate sequence Victor, Victoria, Vivi, Vicky with no healing break. Trainer Hill offers healing, PC and shop; challenge not implemented per source. Rock Smash barrier north of pond.",
     "Go-Goggles needed for desert; Mirage Tower fossil choice and later Desert Underpass recovery described in prose, not verified as objectives. North: Old Lady rest stop, Mach Bike ledges, two soft-soil patches; exact plot counts unknown.",
     "Grass, rocks, surfing, rods and 5x hordes; Natu and Whiscash lure encounters. Local official encounter export primary.",
-    "Early story itinerary after Wattson: Mauville → Route 111 south → Rock Smash barrier → Route 112 south → Fiery Path → Route 112 north → Route 111 north → Route 113. No Go-Goggles needed for this itinerary. Direct north/south crossing is gated separately. The current area-level graph collapses the repeated Route 111 and 112 visits and cannot yet compute the full bypass as a sector path. Sources: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/ and https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/."
+    "Early story itinerary after Wattson: Mauville → Route 111 south → Rock Smash barrier → Route 112 south → Fiery Path → Route 112 north → Route 111 north → Route 113. No Go-Goggles needed for this itinerary. Direct north/south crossing is gated separately. The reviewed sector itinerary supplies the repeated area visits without assuming a direct shortcut. Sources: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/ and https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/.",
+    "Reviewed sector itinerary explicitly records repeated area IDs through the two Fiery Path mouths; source-listed route only, not tile geometry."
   ],
   "coverage": {
     "items": "Nine table rows; fossil choice prose only",
@@ -950,6 +951,128 @@
       ],
       "requirementMode": "mandatory",
       "note": "Desert access requires Go-Goggles; the southern approach also crosses the rock barrier."
+    }
+  ],
+  "reviewedSectorCrossings": [
+    {
+      "from": "hoenn:mauville-city",
+      "to": "hoenn:route-113",
+      "requires": [
+        "Rock Smash"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "steps": [
+        {
+          "to": "hoenn:route-112",
+          "direction": "South junction after Rock Smash"
+        },
+        {
+          "to": "hoenn:fiery-path",
+          "direction": "South tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-112",
+          "direction": "North tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-111",
+          "direction": "North junction"
+        },
+        {
+          "to": "hoenn:route-113",
+          "direction": "North exit"
+        }
+      ]
+    },
+    {
+      "from": "hoenn:route-113",
+      "to": "hoenn:mauville-city",
+      "requires": [
+        "Rock Smash"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "steps": [
+        {
+          "to": "hoenn:route-112",
+          "direction": "North junction"
+        },
+        {
+          "to": "hoenn:fiery-path",
+          "direction": "North tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-112",
+          "direction": "South tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-111",
+          "direction": "South junction and Rock Smash barrier"
+        },
+        {
+          "to": "hoenn:mauville-city",
+          "direction": "South approach"
+        }
+      ]
+    },
+    {
+      "from": "hoenn:trainer-hill",
+      "to": "hoenn:route-113",
+      "requires": [
+        "Rock Smash"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "steps": [
+        {
+          "to": "hoenn:route-112",
+          "direction": "South junction after Rock Smash"
+        },
+        {
+          "to": "hoenn:fiery-path",
+          "direction": "South tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-112",
+          "direction": "North tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-111",
+          "direction": "North junction"
+        },
+        {
+          "to": "hoenn:route-113",
+          "direction": "North exit"
+        }
+      ]
+    },
+    {
+      "from": "hoenn:route-113",
+      "to": "hoenn:trainer-hill",
+      "requires": [
+        "Rock Smash"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "steps": [
+        {
+          "to": "hoenn:route-112",
+          "direction": "North junction"
+        },
+        {
+          "to": "hoenn:fiery-path",
+          "direction": "North tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-112",
+          "direction": "South tunnel mouth"
+        },
+        {
+          "to": "hoenn:route-111",
+          "direction": "South junction and Rock Smash barrier"
+        },
+        {
+          "to": "hoenn:trainer-hill",
+          "direction": "South approach"
+        }
+      ]
     }
   ]
 }
