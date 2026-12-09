@@ -93,3 +93,18 @@ test('league overview resets failed credit and validates persisted event chronol
  assert.equal(L.completed(future,run,route,now),null);
  assert.equal(L.overview(h,{...run,id:'different'},route,now).state,'not-started');
 });
+
+
+test('Hoenn five exact first-story opponents require confirmed one-attempt wins',()=>{
+ const r=require('../routes/hoenn-ever-grande-city.json'),d=L.definition(r);
+ assert.equal(d.status,'reviewed-roster');assert.equal(d.elite.length,4);
+ assert.equal(d.champion,'npc:hoenn:ever-grande-city:champion-wallace');
+ assert.ok(d.reviewNote);assert.equal(L.definition({...r,trainers:r.trainers.slice(1)}).status,'reference-review');
+ const event=(h,kind,at,opponent=null,extra={})=>L.apply(h,run,r,{kind,at,opponent,eventId:'hoenn'+at,note:'Reviewed actual event',confirmed:true,rosterConfirmed:true,...extra},now);
+ assert.throws(()=>event([],'start',2000,null,{rosterConfirmed:false}));
+ let h=event([],'start',2000);h=event(h,'victory',3000,d.elite[0]);h=event(h,'loss',4000,d.elite[1]);
+ assert.equal(L.completed(h,run,r,now),null);h=event(h,'start',5000);
+ let at=6000;for(const opponent of [...d.elite,d.champion])h=event(h,'victory',at++,opponent);
+ assert.equal(L.completed(h,run,r,now).wins.length,5);
+ assert.equal(A.recordLeagueCompletion([],h,run,r,now).length,6);
+});
