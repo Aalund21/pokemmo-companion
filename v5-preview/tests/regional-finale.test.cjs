@@ -22,3 +22,13 @@ test('wrong-run, early, ambiguous or missing finale evidence stays pending',()=>
  assert.equal(F.status([],[],run,[{id:'hoenn:ever-grande-city',region:'Hoenn',trainers:[]}],'Hoenn',L,now).rows[0].state,'reference-review');
  for(const patch of [{storyComplete:false},{confirmed:false},{at:3000}])assert.throws(()=>F.candidate(evidence,h,run,routes,'Unova',L,{...finish,...patch},now));
 });
+
+
+test('Ghetsis must follow both temporary capture and N in the same run',()=>{
+ const h=completed();
+ for(const [times,expected] of [[[3000,3100,3200],true],[[3100,3000,3200],true],[[3000,3200,3100],false],[[3200,3000,3100],false],[[3200,3100,3000],false],[[3000,3100,1999],false],[[3000,3200,3200],false]]){
+ const events=evidence.map((e,i)=>({...e,at:times[i]}));
+ assert.equal(F.status(events,h,run,routes,'Unova',L,now).ready,expected);
+ if(!expected)assert.throws(()=>F.candidate(events,h,run,routes,'Unova',L,finish,now),/pending/);
+ }
+});
