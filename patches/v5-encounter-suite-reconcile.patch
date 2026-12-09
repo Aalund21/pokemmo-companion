@@ -1,0 +1,71 @@
+diff --git a/v5-preview/tests/dex-ranked-encounters.test.cjs b/v5-preview/tests/dex-ranked-encounters.test.cjs
+index e492d85..1d33ca2 100644
+--- a/v5-preview/tests/dex-ranked-encounters.test.cjs
++++ b/v5-preview/tests/dex-ranked-encounters.test.cjs
+@@ -120,4 +120,4 @@ test('Unova route 2 and 3 samples preserve exact source windows and missing rate
+  }
+- const purrloin=D.displayEncounterRows({id:509});a.equal(purrloin[1].rarity_morning,null);a.equal(purrloin[1].rarity_day,null);
+- const budew=D.displayEncounterRows({id:406});a.ok(budew.every(r=>r.rarity_night===null));
++ const purrloin=D.displayEncounterRows({id:509}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 2').find(r=>r.type==='Sweet Scent horde'&&r.season==='Autumn');a.equal(purrloin.rarity_morning,null);a.equal(purrloin.rarity_day,null);a.equal(purrloin.rarity_night,'50%');
++ const budew=D.displayEncounterRows({id:406}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 3');a.equal(budew.length,2);a.ok(budew.every(r=>r.rarity_night===null));
+ });
+@@ -146,4 +146,4 @@ test('Desert Resort examples preserve inside/outside, seasons, rates and horde s
+  }
+- const sandile=D.displayEncounterRows({id:551});a.equal(sandile.find(r=>r.is_horde_3x).rarity_night,null);a.equal(D.resultEncounterAreas(sandile).single.record.conditions.find(x=>x.key==='condition_subarea').value,'Outside');
+- const trapinch=D.displayEncounterRows({id:328});a.ok(trapinch.every(r=>r.condition_subarea==='Inside'&&r.season==='Summer'));
++ const sandile=D.displayEncounterRows({id:551}).filter(r=>r.region_name==='Unova'&&r.location_name==='Desert Resort');a.equal(sandile.find(r=>r.is_horde_3x).rarity_night,null);a.equal(D.resultEncounterAreas(sandile).single.record.conditions.find(x=>x.key==='condition_subarea').value,'Outside');
++ const trapinch=D.displayEncounterRows({id:328}).filter(r=>r.region_name==='Unova'&&r.location_name==='Desert Resort');a.equal(trapinch.length,2);a.ok(trapinch.every(r=>r.condition_subarea==='Inside'&&r.season==='Summer'));
+ });
+@@ -165,3 +165,3 @@ test('Mistralton Cave card samples keep floor-specific ordinary and five-member
+  for(const [id,single,multi,sub] of [[304,20,5,'2F'],[527,40,3,'1F'],[610,30,null,null]]){
+-  const rows=D.displayEncounterRows({id,locations:[]});const choice=D.resultEncounterAreas(rows);
++  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Mistralton Cave');const choice=D.resultEncounterAreas(rows);
+   a.equal(rows.length,3);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Mistralton Cave');a.equal(choice.single.rate.percent,single);a.equal(choice.multi?.rate?.percent??null,multi);a.equal(choice.hasMulti,multi!==null);
+@@ -171,4 +171,4 @@ test('Mistralton Cave card samples keep floor-specific ordinary and five-member
+  }
+- const woobat=D.resultEncounterAreas(D.displayEncounterRows({id:527}));a.equal(woobat.single.rate.time,'night');
+- const aron=D.resultEncounterAreas(D.displayEncounterRows({id:304}));a.equal(aron.multi.rate.season,'Autumn');
++ const woobat=D.resultEncounterAreas(D.displayEncounterRows({id:527}).filter(r=>r.region_name==='Unova'&&r.location_name==='Mistralton Cave'));a.equal(woobat.single.rate.time,'night');
++ const aron=D.resultEncounterAreas(D.displayEncounterRows({id:304}).filter(r=>r.region_name==='Unova'&&r.location_name==='Mistralton Cave'));a.equal(aron.multi.rate.season,'Autumn');
+ });
+@@ -248,3 +248,3 @@ test('Mt. Moon selected ordinary encounters retain floors, exact time windows an
+  const paras=D.resultEncounterAreas(D.displayEncounterRows({id:46}));a.equal(paras.single.record.conditions.find(x=>x.key==='condition_subarea').value,'B1F');
+- a.equal(D.resultEncounterAreas(D.displayEncounterRows({id:27})).single.area,'Mt. Moon');
++ const sandshrew=D.resultEncounterAreas(D.displayEncounterRows({id:27})).single;a.deepEqual([sandshrew.region,sandshrew.area,sandshrew.rate.percent],['Unova','Relic Castle',25]);
+  a.ok(D.displayEncounterRows({id:27}).some(r=>r.location_name==='Desert Resort'));
+@@ -285,3 +285,3 @@ test('rated encounter samples do not hide earlier unrated community horde leads'
+  a.ok(older.every(r=>r.condition_reference.includes('unverified')));
+- const chosen=D.resultEncounterAreas(rows);a.equal(chosen.single.area,'Victory Road');a.equal(chosen.multi.area,'Victory Road');a.equal(chosen.multi.rate.percent,2.5);
++ const chosen=D.resultEncounterAreas(rows);a.deepEqual([chosen.single.region,chosen.single.area,chosen.single.rate.percent],['Unova','Trial Chamber',20]);a.equal(chosen.multi.area,'Victory Road');a.equal(chosen.multi.rate.percent,2.5);
+  const imported=[{region_name:'Unova',location_name:'Imported',type:'Grass'}];
+@@ -340,3 +340,3 @@ test('National Park and Mt. Mortar preserve matched method, floor and seasonal w
+  a.equal(D.encounterWindow(fish.single.record,{season:'autumn',time:'day'}).status,'mismatch');
+- const ghost=D.displayEncounterRows({id:200})[0];a.equal(ghost.rarity_day,null);a.equal(ghost.rarity_night,'10%');
++ const ghost=D.displayEncounterRows({id:200}).find(r=>r.region_name==='Johto'&&r.location_name==='Mt. Mortar'&&r.condition_subarea==='2F');a.equal(ghost.rarity_day,null);a.equal(ghost.rarity_night,'10%');
+ });
+@@ -369,3 +369,3 @@ test('Mt. Silver Cave rates keep endgame access conditions, distinct floors and
+  for(const [id,count,single,multi] of [[246,5,15,1],[247,4,15,1],[232,6,30,2],[217,4,15,2]]){
+-  const rows=D.displayEncounterRows({id,locations:[]}),choice=D.resultEncounterAreas(rows);
++  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Johto'&&r.location_name==='Mt. Silver Cave'),choice=D.resultEncounterAreas(rows);
+   a.equal(rows.length,count);a.equal(choice.single.area,'Mt. Silver Cave');a.equal(choice.single.region,'Johto');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[5]);
+@@ -519,6 +519,7 @@ test('New regional samples coexist with earlier Kanto records and participate in
+  a.equal(oddish.filter(r=>(r.region_name==='Kanto'&&!['Route 2','Route 3','Route 4','Route 5','Route 6','Route 7','Route 8','Route 9','Route 10','Route 11','Route 12','Route 13','Route 14','Route 15','Route 16','Route 17','Route 18','Route 19','Route 20','Route 21','Route 22','Route 23','Route 24','Route 25','Pallet Town','Viridian City','Cerulean City'].includes(r.location_name))||(r.region_name==='Sinnoh'&&r.location_name==='Eterna Forest')).length,5);a.equal(oddish.filter(r=>r.region_name==='Kanto'&&!['Route 2','Route 3','Route 4','Route 5','Route 6','Route 7','Route 8','Route 9','Route 10','Route 11','Route 12','Route 13','Route 14','Route 15','Route 16','Route 17','Route 18','Route 19','Route 20','Route 21','Route 22','Route 23','Route 24','Route 25','Pallet Town','Viridian City','Cerulean City'].includes(r.location_name)).length,3);a.equal(oddish.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Eterna Forest').length,2);
+- const oddishBest=D.resultEncounterAreas(oddish);a.equal(oddishBest.single.area,'Viridian Forest');a.equal(oddishBest.single.rate.percent,25);a.equal(oddishBest.multi.rate.percent,50);
++ const forest=D.resultEncounterAreas(oddish.filter(r=>r.region_name==='Kanto'&&r.location_name==='Viridian Forest'));a.equal(forest.single.rate.percent,25);
++ const oddishBest=D.resultEncounterAreas(oddish);a.deepEqual([oddishBest.single.region,oddishBest.single.area,oddishBest.single.rate.percent],['Kanto','Route 2',30]);a.equal(oddishBest.multi.area,'Viridian Forest');a.equal(oddishBest.multi.rate.percent,50);
+  const psyduck=D.displayEncounterRows({id:54,locations:[]}).filter(r=>['Seafoam Islands','Ravaged Path'].includes(r.location_name));a.equal(psyduck.length,10);a.equal(psyduck.filter(r=>r.region_name==='Kanto'&&r.location_name==='Seafoam Islands').length,3);a.equal(psyduck.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Ravaged Path').length,7);
+  const best=D.resultEncounterAreas(psyduck);a.equal(best.single.region,'Sinnoh');a.equal(best.single.area,'Ravaged Path');a.equal(best.single.rate.percent,65);a.equal(best.multi.rate.percent,100);a.equal(best.multi.rate.method,'Sweet Scent horde');a.deepEqual(best.multi.hordes,[3]);
+- const kanto=D.resultEncounterAreas(psyduck.filter(r=>r.region_name==='Kanto'));a.equal(kanto.single.area,'Route 6');a.equal(kanto.single.rate.percent,60);a.equal(kanto.multi.rate.percent,5);a.deepEqual(kanto.multi.hordes,[5]);
++ const kanto=D.resultEncounterAreas(D.displayEncounterRows({id:54}).filter(r=>r.region_name==='Kanto'&&r.location_name==='Route 6'));a.equal(kanto.single.area,'Route 6');a.equal(kanto.single.rate.percent,60);a.equal(kanto.multi.rate.percent,5);a.deepEqual(kanto.multi.hordes,[5]);
+  const imported=[{region_name:'Hoenn',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:54,locations:imported}),imported);
+@@ -604,3 +605,3 @@ test('Iron Island water records coexist with older lake and cave records and par
+  const gyara=D.resultEncounterAreas(D.displayEncounterRows({id:130,locations:[]}));a.equal(gyara.single.region,'Sinnoh');a.equal(gyara.single.rate.percent,100);a.equal(gyara.single.area,'Victory Road');const route218=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Route 218'));a.equal(route218.single.rate.percent,75);const previous=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>!['Route 218','Route 219','Victory Road','Canalave City'].includes(r.location_name)));a.equal(previous.single.rate.percent,65);a.ok(['Iron Island','Lake Valor','Lake Acuity','Route 214','Route 212','Route 209','Route 205','Route 228','Route 229','Eterna City','Pastoria City'].includes(previous.single.area));const iron=D.resultEncounterAreas(D.displayEncounterRows({id:130}).filter(r=>r.location_name==='Iron Island'));a.equal(iron.single.rate.season,'Winter');a.equal(gyara.multi.area,'Lake of Rage');a.equal(gyara.multi.rate.percent,5);a.equal(gyara.multi.rate.method,'Surf horde');
+- for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const shoal=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave'));a.equal(shoal.single.area,'Shoal Cave');a.equal(shoal.single.rate.percent,percent);const global=D.resultEncounterAreas(rows);a.equal(global.single.rate.percent,id===364?50:25);if(id===364)a.equal(global.single.area,'Route 230');else a.equal(global.single.area,'Shoal Cave');a.equal(global.multi.rate.percent,horde);}
++ for(const [id,hoennCount,sinnohCount,percent,horde] of [[363,4,1,25,5],[364,4,2,30,5]]){const rows=D.displayEncounterRows({id,locations:[]});a.equal(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave').length,hoennCount);a.equal(rows.filter(r=>r.region_name==='Sinnoh'&&r.location_name==='Iron Island').length,sinnohCount);const shoal=D.resultEncounterAreas(rows.filter(r=>r.region_name==='Hoenn'&&r.location_name==='Shoal Cave'));a.equal(shoal.single.area,'Shoal Cave');a.equal(shoal.single.rate.percent,percent);const global=D.resultEncounterAreas(rows);a.deepEqual([global.single.region,global.single.area,global.single.rate.percent],id===364?['Sinnoh','Route 230',50]:['Unova','Undella Town',30]);a.equal(global.multi.rate.percent,horde);}
+ });
+@@ -685,3 +686,4 @@ test('Ponyta preserves Unova Route 6 and both added Sinnoh routes',()=>{
+  const rows=D.displayEncounterRows({id:77,locations:[]});for(const [region,area,count] of [['Unova','Route 6',1],['Sinnoh','Route 214',4],['Sinnoh','Route 215',4]])a.equal(rows.filter(r=>r.region_name===region&&r.location_name===area).length,count);
+- const prior=D.resultEncounterAreas(rows.filter(r=>!['Route 206','Route 207','Route 210'].includes(r.location_name)));a.ok(['Route 211','Route 214'].includes(prior.single.area));a.equal(prior.single.rate.percent,25);a.equal(prior.multi.rate.percent,5);a.deepEqual(prior.multi.hordes,[5]);const prior210=D.resultEncounterAreas(rows.filter(r=>!['Route 206','Route 207'].includes(r.location_name)));a.equal(prior210.single.area,'Route 210');a.equal(prior210.single.rate.percent,30);a.equal(prior210.multi.rate.percent,5);const best=D.resultEncounterAreas(rows);a.equal(best.single.area,'Route 206');a.equal(best.single.rate.percent,40);a.equal(best.multi.rate.percent,5);
++ const sinnohAndUnova=rows.filter(r=>['Sinnoh','Unova'].includes(r.region_name));
++ const prior=D.resultEncounterAreas(sinnohAndUnova.filter(r=>!['Route 206','Route 207','Route 210'].includes(r.location_name)));a.ok(['Route 211','Route 214'].includes(prior.single.area));a.equal(prior.single.rate.percent,25);a.equal(prior.multi.rate.percent,5);a.deepEqual(prior.multi.hordes,[5]);const prior210=D.resultEncounterAreas(sinnohAndUnova.filter(r=>!['Route 206','Route 207'].includes(r.location_name)));a.equal(prior210.single.area,'Route 210');a.equal(prior210.single.rate.percent,30);a.equal(prior210.multi.rate.percent,5);const best=D.resultEncounterAreas(rows);a.equal(best.single.area,'Route 206');a.equal(best.single.rate.percent,40);a.deepEqual([best.multi.region,best.multi.area,best.multi.rate.percent,best.multi.hordes],['Kanto','Route 22',50,[3]]);
+ });
