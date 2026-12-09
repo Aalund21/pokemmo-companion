@@ -16,7 +16,8 @@ function status(history,attempts,run,routes,region,L,now=Date.now()){
   for(const [i,k] of castleObjectives.entries()){
    const id=JSON.parse(k)[2],ref=i===0?!!r:r?.trainers?.some(t=>t.id===id&&!t.stageUnresolved&&!t.identityUnknown);
    const matches=history.filter(x=>x.runId===run.id&&x.areaId===castle&&x.objective===k&&x.kind===(i===0?'story-action':'trainer-victory')&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now);
-   const done=leagueDone&&ref&&matches.length===1&&matches[0].at>=a.endedAt;
+   const prior=i===2?rows.slice(1):[];
+   const done=leagueDone&&ref&&matches.length===1&&matches[0].at>=a.endedAt&&prior.every(x=>x.state==='done'&&x.at<matches[0].at);
    rows.push({name:['Temporary story capture','Defeat N','Defeat Ghetsis'][i],state:!ref?'reference-review':done?'done':matches.length?'order-review':'pending',at:done?matches[0].at:null});
   }
  }
