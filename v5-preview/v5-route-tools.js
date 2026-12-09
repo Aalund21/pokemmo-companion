@@ -57,6 +57,8 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
    const key=JSON.stringify([cur.id,e.to]);if(seen.has(key)||e.to===cur.prev)continue;
    const r=g.byId.get(cur.id),previous=g.byId.get(cur.prev),next=g.byId.get(e.to),review=(r.throughReview||[]).find(x=>previous&&next&&norm(x.from)===norm(previous.name)&&norm(x.to)===norm(next.name));
    const mode=review&&['mandatory','alternative'].includes(review.requirementMode)?review.requirementMode:'unresolved',requires=Array.isArray(review?.requires)?review.requires:[];
+   // A recorded one-way barrier is never a direct walking shortcut, even in advisory mode.
+   if(review?.requirementMode==='blocked')continue;
    if(review&&(avoidUnreviewedThrough||access&&mode==='mandatory'&&(!requires.length||requires.some(x=>!has(x)))))continue;
    seen.add(key);
    queue.push({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}]:cur.throughWarnings});
