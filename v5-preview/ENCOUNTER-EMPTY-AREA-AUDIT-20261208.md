@@ -1,10 +1,10 @@
 # Public encounter gap audit — 2026-12-08
 
-Base audit: PR #718; follow-ups #720 and historical town review. Original directory audit covered 379 searchable entries, no user import. Updated count from #720: 311 locations contain public encounter rows; 68 do not. The town-only follow-up changes classifications, not encounter records. This is an audit of existing source records, not a live game verification. No area is certified encounter-free solely because its table is empty. Story/special encounters and unavailable features require independent review; no mandatory catch objective is added.
+Base audit: PR #718; follow-ups #720 and historical town review. Original directory audit covered 379 searchable entries, no user import. Updated count from #720: 311 locations contain public encounter rows; 68 do not. Subsequent town and scoped-special follow-ups change classifications, not encounter records. This is an audit of existing source records, not a live game verification. No area is certified encounter-free solely because its table is empty. Story/special encounters and unavailable features require independent review; no mandatory catch objective is added.
 
-- unverified: 30
-- source-no-wild: 33
-- story-or-special-review: 4
+- unverified: 22
+- source-no-wild: 38
+- story-or-special-review: 7
 - source-unavailable: 1
 
 ## Full review queue
@@ -12,7 +12,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Region | Area | Classification | Existing area source |
 |---|---|---|---|
 | Hoenn | Fallarbor Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Fallarbor_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Hoenn | Fortree City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Fortree_City) |
+| Hoenn | Fortree City | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Fortree_City) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Hoenn | Lavaridge Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Hoenn | Littleroot Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Littleroot_Town) |
 | Hoenn | Mauville City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Mauville_City) |
@@ -27,19 +27,19 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Johto | Frontier Access | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Frontier_Access) |
 | Johto | Glitter Lighthouse | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Glitter_Lighthouse) |
 | Johto | Global Terminal | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Global_Terminal) |
-| Johto | Goldenrod City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_City) |
+| Johto | Goldenrod City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_City) |
 | Johto | Goldenrod Radio Tower | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower) |
 | Johto | Goldenrod Tunnel | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Tunnel) |
 | Johto | Indigo Plateau | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)) |
 | Johto | Moomoo Farm | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Moomoo_Farm) |
 | Kanto | Indigo Plateau | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Kanto)) |
-| Kanto | Lavender Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Lavender_Town) |
+| Kanto | Lavender Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Lavender_Town) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Pewter City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Pewter_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Rocket Game Corner | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Rocket_Game_Corner) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Rocket Warehouse | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Rocket_Warehouse) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Saffron City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Saffron_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Seven Island | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Seven_Island_%28Town%29) |
-| Kanto | Silph Co. | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Silph_Co.) |
+| Kanto | Silph Co. | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Silph_Co.) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Kanto | Six Island | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Six_Island_%28Town%29) |
 | Kanto | Underground Route 5-6 | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Underground_Route_5-6) |
 | Kanto | Underground Route 7-8 | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Underground_Route_7-8) |
@@ -47,12 +47,12 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Sinnoh | Battle Frontier | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Sinnoh_Battle_Frontier) |
 | Sinnoh | Distortion World | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Distortion_World) |
 | Sinnoh | Fight Area | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Fight_Area) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Sinnoh | Floaroma Meadow | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow) |
+| Sinnoh | Floaroma Meadow | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Sinnoh | Floaroma Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Floaroma_Town) |
 | Sinnoh | Hallowed Tower | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Hallowed_Tower) |
 | Sinnoh | Hearthome City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Hearthome_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Sinnoh | Jubilife City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Jubilife_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Sinnoh | Oreburgh City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Oreburgh_City) |
+| Sinnoh | Oreburgh City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Oreburgh_City) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Sinnoh | Pal Park | source-unavailable | [Source](https://pokemmo.shoutwiki.com/wiki/Pal_Park) |
 | Sinnoh | Pokémon Mansion | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon_Mansion_(Sinnoh)) |
 | Sinnoh | Sandgem Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Sandgem_Town) |
@@ -66,13 +66,13 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Unova | Accumula Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Accumula_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Anville Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Anville_Town) |
 | Unova | Black City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Black_City) |
-| Unova | Castelia City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Castelia_City) |
+| Unova | Castelia City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Castelia_City) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Lacunosa Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Lacunosa_Town) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Mistralton City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Mistralton_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | N's Castle | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/N%27s_Castle) |
 | Unova | Nacrene City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Nacrene_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Nimbasa City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Nimbasa_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Unova | Nuvema Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Nuvema_Town) |
+| Unova | Nuvema Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Nuvema_Town) · [Historical encounter report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Opelucid City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Opelucid_City) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Unova | Poké Transfer Lab | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9_Transfer_Lab) |
 | Unova | Pokémon League | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Unova_Pok%C3%A9mon_League) |
@@ -81,3 +81,11 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Unova | Tubeline Bridge | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Tubeline_Bridge) |
 
 Prioritize unverified field locations (Spring Path, Verity-related areas only if new contradictory evidence appears, and accessible water/grass sectors); do not copy mainline encounter tables. Town, facility and interior coverage requires source or gameplay confirmation. Existing route notes are the classification evidence; explicit absence reports are not independent present-day verification.
+
+## Scoped special evidence
+
+- Fortree City: historical guide reports a Devon Scope Kecleon interaction; present battle/capture availability needs confirmation.
+- Floaroma Meadow: historical guide restricts its reported encounter method to the honey tree; regional honey-tree data should not be treated as a verified individual tree rate.
+- Silph Co.: historical Lapras gift after the rival battle, not a wild pool.
+- Goldenrod City: area wiki explicitly reports no wild Pokémon, separately from its gift Pokémon.
+- Castelia City: historical city-level absence report; no claim about its separately named sewers or any present-day changes.
