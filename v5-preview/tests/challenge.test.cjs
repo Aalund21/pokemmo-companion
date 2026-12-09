@@ -321,3 +321,15 @@ test('second Kanto and Johto source-reviewed batch preserves exact checkpoint id
  assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='slowpoke-rocket').kind,'review');
  assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='lighthouse-medicine-delivery').kind,'review');
 });
+
+test('source-reviewed Johto and Hoenn checkpoints bind exact first-story targets without assuming access',()=>{
+ for(const [areaId,kind,id,objective] of [["johto:azalea-town","trainers","npc:johto:azalea-town:silver","azalea-silver"],["johto:ecruteak-city","items","surf","ecruteak-surf"],["johto:burned-tower","trainers","npc:johto:burned-tower:rival-silver","burned-tower-silver"],["hoenn:petalburg-woods","trainers","npc:hoenn:petalburg-woods:aqua","petalburg-woods-aqua"],["hoenn:weather-institute","trainers","npc:hoenn:weather-institute:aqua-admin-shelly","weather-shelly"],["hoenn:route-119","trainers","npc:hoenn:route-119:rival-brendan-may","route119-rival"],["hoenn:route-120","items","scope","route120-scope"]]){
+  const region=areaId.startsWith('johto:')?'Johto':'Hoenn',entry={id,name:id},r={id:areaId,region,items:[],trainers:[]};r[kind].push(entry);
+  assert.equal(C.objectiveClass(r,kind,entry,[]),'required');
+  assert.equal(C.storyReferencePlan(region,[r]).find(x=>x.id===objective).kind,'existing');
+  assert.equal(C.storyGuideStatus(make(),r,[]).some(x=>x.id===objective),false);
+  assert.equal(C.areaObjectives(make(),r,{},tools,null).rows.find(x=>x.key===JSON.stringify([areaId,kind,id])).state,'access-review');
+ }
+ assert.equal(C.storyReferencePlan('Hoenn',[]).find(x=>x.id==='petalburg-surf').kind,'review');
+ assert.equal(C.storyReferencePlan('Johto',[]).find(x=>x.id==='slowpoke-rocket').kind,'review');
+});
