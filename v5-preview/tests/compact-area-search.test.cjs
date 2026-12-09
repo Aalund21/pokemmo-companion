@@ -127,3 +127,14 @@ test('historic forum absence reports retain a separate source and cannot suppres
  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{method:'Surf'}]}]}),'listed');
 });
+
+test('additional historical town absence reports are regional and yield to positive evidence',()=>{
+ const {encounterGapStatus,encounterGapSource}=require('../v5-area-browser.js');
+ for(const id of ['kanto:pewter-city','sinnoh:jubilife-city','unova:accumula-town','unova:nacrene-city','unova:nimbasa-city','unova:mistralton-city','unova:lacunosa-town']){
+  const r={id,source:{url:'https://example.org/area'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{method:'Surf'}]}]}),'listed');
+ }
+ a.equal(encounterGapStatus({id:'hoenn:pewter-city'},{pokemon:[]}),'unverified');
+});
