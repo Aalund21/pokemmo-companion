@@ -2,8 +2,8 @@
 
 Base audit: PR #718; follow-ups #720 and historical town review. Original directory audit covered 379 searchable entries, no user import. Updated count from #720: 311 locations contain public encounter rows; 68 do not. Subsequent town and scoped-special follow-ups change classifications, not encounter records. This is an audit of existing source records, not a live game verification. No area is certified encounter-free solely because its table is empty. Story/special encounters and unavailable features require independent review; no mandatory catch objective is added.
 
-- unverified: 16
-- source-no-wild: 39
+- unverified: 14
+- source-no-wild: 41
 - story-or-special-review: 9
 - source-unavailable: 4
 
@@ -17,7 +17,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Hoenn | Littleroot Town | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Littleroot_Town) |
 | Hoenn | Mauville City | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Mauville_City) |
 | Hoenn | Mt. Chimney | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Mt._Chimney) · [Historical forum report](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
-| Hoenn | Oldale Town | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Oldale_Town) |
+| Hoenn | Oldale Town | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Oldale_Town) · [Historical encounter index](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Hoenn | Trainer Hill | source-unavailable | [Source](https://pokemmo.shoutwiki.com/wiki/Trainer_Hill) · [Scoped feature availability report](https://www.reddit.com/r/pokemmo/comments/1tyfpjc/future_plans_for_pokemmo/) |
 | Hoenn | Verdanturf Town | unverified | [Candidate area URL; access blocked](https://pokemmo.shoutwiki.com/wiki/Verdanturf_Town) |
 | Hoenn | Weather Institute | story-or-special-review | [Source](https://pokemmo.shoutwiki.com/wiki/Weather_Institute) · [Historical player gift report](https://www.reddit.com/r/pokemmo/comments/1h69to6/) |
@@ -25,7 +25,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 | Johto | Bellchime Trail | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Bellchime_Trail) |
 | Johto | Embedded Tower | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Embedded_Tower) |
 | Johto | Frontier Access | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Frontier_Access) |
-| Johto | Glitter Lighthouse | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Glitter_Lighthouse) |
+| Johto | Glitter Lighthouse | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Glitter_Lighthouse) · [Historical encounter index](https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/) |
 | Johto | Global Terminal | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Global_Terminal) |
 | Johto | Goldenrod City | source-no-wild | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_City) |
 | Johto | Goldenrod Radio Tower | unverified | [Source](https://pokemmo.shoutwiki.com/wiki/Goldenrod_Radio_Tower) |
@@ -106,3 +106,7 @@ Prioritize unverified field locations (Spring Path, Verity-related areas only if
 - Unova Poké Transfer Lab: historical storyline guide reports the transfer feature not implemented; building access remains unknown.
 - Unova Black City: older inaccessible-area report conflicts in scope with newer player description of the current layout. Keep the area unverified.
 - The category `source-unavailable` concerns a reported feature or facility, not a verified absence of every encounter in the geographic area. Ordinary encounter rows always override the gap notice.
+
+## Additional explicit absence reports
+
+The indexed PokeMMO forum guide explicitly labels Oldale Town and Johto's Lighthouse as having no encounters. These historical reports are not current gameplay observations. The direct forum page was inaccessible to the review tool; the explicit phrases were visible in indexed search results. Do not generalize absence to adjacent routes or other lighthouse locations. Remaining areas lack equally explicit evidence in the sources reviewed; mainline-only encounter maps and missing table entries were rejected.
