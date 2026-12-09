@@ -300,3 +300,19 @@ test('story prerequisites are region scoped, advisory, and independent of comple
  assert.equal(C.storyRequirement(next,'Unova',league).state,'recorded');
  assert.equal(C.storyRequirement(next,'Kanto',league).state,'review-needed');
 });
+
+
+test('gym sequence uses recorded badge identities, not checklist order or rematches',()=>{
+ const run=C.newRun({id:'gyms',name:'Gyms',at:1},100),def={gyms:Array.from({length:8},(_,i)=>'Gym '+i),story:[]};
+ const routes=[{id:'kanto:pewter-city',name:'Pewter',items:[],trainers:[]},{id:'kanto:cinnabar-island',name:'Cinnabar',items:[],trainers:[]},{id:'kanto:pokemon-mansion',name:'Mansion',items:[{id:'secret-key-14',name:'Secret Key'}],trainers:[]}];
+ const progress=C.regionalProgress('Kanto',def,{'Kanto:gym6':true,'Johto:gym0':true,'Kanto:gym0-rematch':true});
+ const seq=C.storySequence(run,routes,{},tools,'Kanto',[],progress);
+ assert.equal(seq.gyms.length,8);assert.equal(seq.gyms.find(x=>x.check==='gym6').state,'done');
+ assert.equal(seq.gyms.find(x=>x.check==='gym0').sequenceState,'order-unreviewed');
+ assert.equal(seq.gyms.find(x=>x.check==='gym1').state,'reference-review');
+ assert.equal(seq.gyms.filter(x=>x.state==='done').length,1);
+ const wrong=C.storySequence(run,routes,{},tools,'Kanto',[],C.regionalProgress('Johto',def,{'Johto:gym0':true}));
+ assert.equal(wrong.gyms.filter(x=>x.state==='done').length,0);
+ const pending=C.storySequence(run,routes,{},tools,'Kanto',[],C.regionalProgress('Kanto',def,{}));
+ assert.equal(pending.gyms.find(x=>x.check==='gym6').sequenceState,'earlier-milestone-pending');
+});
