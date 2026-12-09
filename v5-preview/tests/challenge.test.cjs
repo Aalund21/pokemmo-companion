@@ -252,3 +252,24 @@ test('expanded story guide candidates never become implicit required objectives 
  assert.ok(C.storyReferencePlan('Hoenn',[starter]).some(x=>x.id==='birch-starter'&&x.classification==='unknown'));
  assert.equal(C.sourceNotes(starter).objectives.some(x=>x.id==='birch-starter'),false);
 });
+
+test('advisory story visits require ordered, run-scoped confirmation and never grant completion',()=>{
+ const r={id:'unova:striaton-city',region:'Unova',items:[{id:'fennel-cut',name:'Cut'},{id:'fennel-cgear',name:'C-Gear'}],trainers:[]},run=C.newRun({id:'guide-test',name:'Guide test',at:1},100);
+ const find=(a,h,id)=>C.storyGuideStatus(a,r,h,100).find(x=>x.id===id);
+ assert.equal(C.storyGuideStages(r).length,3);
+ assert.equal(find(run,[],'striaton-cut').state,'later-visit');
+ const input={stage:'after-gym',at:20,confirmed:true,evidence:'Reached next visit'};
+ assert.throws(()=>C.recordStoryGuideVisit(run,r,{...input,stage:'after-dreamyard'},100));
+ assert.throws(()=>C.recordStoryGuideVisit(run,r,{...input,confirmed:false},100));
+ const next=C.recordStoryGuideVisit(run,r,input,100);
+ const event={runId:run.id,areaId:r.id,objective:JSON.stringify([r.id,'items','fennel-cut']),kind:'item-collected',at:30,evidence:'Observed pickup',source:'manual-reviewed-observation'};
+ assert.equal(find(next,[event],'striaton-cut').state,'observed');
+ assert.equal(find(next,[{...event,at:19}],'striaton-cut').state,'awaiting-observation');
+ assert.equal(find(next,[{...event,runId:'other'}],'striaton-cut').state,'awaiting-observation');
+ assert.equal(find(next,[event,event],'striaton-cut').state,'awaiting-observation');
+ assert.equal(find(next,[event],'striaton-cgear').state,'later-visit');
+ assert.equal(C.storyGuideVisit({...next,id:'other'},r,100).valid,false);
+ assert.throws(()=>C.recordStoryGuideVisit(next,r,{...input,stage:'after-dreamyard',at:19},100));
+ assert.equal(C.storyGuideVisit(C.recordStoryGuideVisit(next,r,{...input,stage:'after-dreamyard',at:40},100),r,100).current.id,'after-dreamyard');
+ assert.equal(C.sourceNotes(r).objectives.some(x=>x.id==='striaton-cut'),false);
+});

@@ -20,6 +20,56 @@ function updateRules(run,input){return {...run,rules:rules(input)}}
 function referencePack(){return typeof V5ChallengeReference!=='undefined'?V5ChallengeReference:typeof module==='object'&&module.exports&&typeof require==='function'?require('./v5-challenge-reference.js'):null}
 function sourceObjectives(route){return (referencePack()?.objectives||[]).filter(x=>x.areaId===route.id)}
 function sourceFor(route,kind,id){return sourceObjectives(route).filter(x=>x.targets.some(t=>t[0]===kind&&t[1]===id))}
+
+// Advisory guide visits are deliberately separate from mandatory completion gates.
+function storyGuideStages(route){
+ const by=new Map();
+ for(const x of referencePack()?.storyReviewCandidates||[]){
+  const s=x.visitStage;if(x.areaId!==route.id||!s||!label(s.id)||!label(s.label)||!Number.isInteger(s.order)||s.order<1)continue;
+  const old=by.get(s.order);if(old&&(old.id!==s.id||old.label!==s.label))return [];
+  by.set(s.order,{id:s.id,label:s.label,order:s.order});
+ }
+ const stages=[...by.values()].sort((a,b)=>a.order-b.order);
+ return stages.every((s,i)=>s.order===i+1)&&new Set(stages.map(s=>s.id)).size===stages.length?[{id:'initial',label:'Initial visit',order:0},...stages]:[];
+}
+function storyGuideVisit(run,route,now=Date.now()){
+ const stages=storyGuideStages(route),records=(run.storyGuideVisits||[]).filter(x=>x.areaId===route.id);
+ let current=stages[0]||{id:'initial',label:'Initial visit',order:0},at=run.startedAt;
+ for(const x of records){
+  const next=stages[current.order+1];
+  if(!next||x.runId!==run.id||x.stageId!==next.id||x.order!==next.order||x.confirmed!==true||!label(x.evidence)||!Number.isSafeInteger(x.at)||x.at<at||x.at>now)return {current,at,next:null,valid:false,stages};
+  current=next;at=x.at;
+ }
+ return {current,at,next:stages[current.order+1]||null,valid:true,stages};
+}
+function recordStoryGuideVisit(run,route,input,now=Date.now()){
+ const v=storyGuideVisit(run,route,now),at=time(input.at,now);
+ if(!v.valid||!v.next||input.stage!==v.next.id||input.confirmed!==true||!label(input.evidence)||!Number.isSafeInteger(at)||at<v.at)throw Error('Confirm the next actual story visit with its observation time');
+ return {...run,storyGuideVisits:[...(run.storyGuideVisits||[]),{runId:run.id,areaId:route.id,stageId:v.next.id,order:v.next.order,at,confirmed:true,evidence:input.evidence.trim()}]};
+}
+function storyGuideStatus(run,route,history,now=Date.now()){
+ const visit=storyGuideVisit(run,route,now),candidates=(referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id);
+ return candidates.map(x=>{
+  const stage=x.visitStage,seen=stage?(run.storyGuideVisits||[]).find(y=>y.areaId===route.id&&y.stageId===stage.id&&y.runId===run.id):null;
+  const from=stage?seen?.at:run.startedAt;
+  let state='reference-review',matched=0;
+  if(stage&&!visit.valid)state='visit-review';
+  else if(stage&&(!seen||visit.current.order<stage.order))state='later-visit';
+  else if(x.targets.length){
+   const exact=x.targets.every(([k,id])=>route[k]?.some(y=>y.id===id&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat));
+   if(exact){
+    matched=x.targets.filter(([k,id])=>{
+     const key=JSON.stringify([route.id,k,id]),kind=k==='items'?'item-collected':'trainer-victory';
+     const evidence=(Array.isArray(history)?history:[]).filter(y=>y.runId===run.id&&y.areaId===route.id&&y.objective===key&&y.kind===kind&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)&&label(y.evidence)&&Number.isSafeInteger(y.at)&&y.at>=from&&y.at<=now);
+     return evidence.length===1;
+    }).length;
+    state=matched===x.targets.length?'observed':matched?'partly-observed':'awaiting-observation';
+   }
+  }
+  return {id:x.id,state,matched,total:x.targets.length};
+ });
+}
+
 function storyReferencePlan(region,routes){
  const p=referencePack(),key=String(region||'').toLowerCase(),areas=new Map(routes.map(r=>[r.id,r])),rows=new Map();
  for(const [kind,entries] of [['existing',p?.objectives||[]],['review',p?.storyReviewCandidates||[]],['gym',p?.gymMilestones||[]]])for(const x of entries){
@@ -317,5 +367,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

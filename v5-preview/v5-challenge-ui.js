@@ -53,10 +53,13 @@ function sourcedPanel(run,r,o){
  '<details><summary>Shiny provenance reference notes</summary>'+q.shiny.map(x=>'<p>'+esc(x.note)+'<br>'+links(x)+'</p>').join('')+'</details>','v5challenge-source');
 }
 
-function storyReferencePanel(r){
+function storyReferencePanel(r,run){
  const rows=C.storyReferencePlan(r.region,V5Routes),local=rows.filter(x=>x.areaId===r.id),other=rows.filter(x=>x.areaId!==r.id);
- const entry=x=>'<div class="vrow"><div><b>'+esc(x.id.replace(/-/g,' '))+'</b><small>'+esc(x.area+' · '+(x.kind==='review'?'Needs requirement review':x.kind==='gym'?'Badge reference':'Existing sourced checkpoint')+(x.missing?' · '+x.missing+' unresolved targets':''))+'</small><p>'+esc(x.note)+'</p>'+(x.visitStage?'<small>'+esc('Later visit: '+x.visitStage.label)+'</small>':'')+(x.previous.length?'<small>'+esc('Earlier guide references: '+x.previous.map(y=>y.id.replace(/-/g,' ')).join(' · '))+'</small>':'')+(x.requirements.length?'<small>'+esc(x.requirements.join(' · '))+'</small>':'')+'<small>'+x.sources.map(y=>L(y.url,y.type)).join(' · ')+'</small></div>'+(x.available&&x.areaId!==r.id?'<button type="button" data-challenge-area-open="'+esc(x.areaId)+'">Open area</button>':'')+'</div>';
- return details('Regional story guide — '+r.region,'<p>'+rows.length+' references · '+rows.filter(x=>x.kind==='review').length+' awaiting requirement review. Guide order and candidate requirements are advisory only; no additional completion or access credit is granted.</p>'+(local.length?local.map(entry).join(''):'<p>No additional guide records for this area.</p>')+'<details><summary>Other regional milestones ('+other.length+')</summary>'+other.map(entry).join('')+'</details>','v5challenge-story-guide');
+ const visit=C.storyGuideVisit(run,r),status=new Map(C.storyGuideStatus(run,r,V().drafts.storyEvidenceV5||[]).map(x=>[x.id,x]));
+ const labels={'visit-review':'Review saved visit history','later-visit':'Later visit — not active yet','reference-review':'Needs exact reference review','observed':'All listed actions observed','partly-observed':'Some listed actions observed','awaiting-observation':'Awaiting reviewed action'};
+ const visitCard=visit.stages.length>1?'<p><b>'+esc(visit.current.label)+'</b> · Advisory story visit; does not change required objectives.</p>'+(!visit.valid?'<p>Saved visit history requires review.</p>':visit.next?formC('guide-visit',option('stage','Next actual story visit',[[visit.next.id,visit.next.label]],visit.next.id)+timestamp()+evidence(),'Record actual visit'):'<p>All listed visits recorded.</p>'):'';
+ const entry=x=>'<div class="vrow"><div><b>'+esc(x.id.replace(/-/g,' '))+'</b><small>'+esc(x.area+' · '+(x.kind==='review'?'Needs requirement review':x.kind==='gym'?'Badge reference':'Existing sourced checkpoint')+(x.missing?' · '+x.missing+' unresolved targets':'')+(status.has(x.id)?' · '+labels[status.get(x.id).state]:''))+'</small><p>'+esc(x.note)+'</p>'+(x.visitStage?'<small>'+esc('Later visit: '+x.visitStage.label)+'</small>':'')+(x.previous.length?'<small>'+esc('Earlier guide references: '+x.previous.map(y=>y.id.replace(/-/g,' ')).join(' · '))+'</small>':'')+(x.requirements.length?'<small>'+esc(x.requirements.join(' · '))+'</small>':'')+'<small>'+x.sources.map(y=>L(y.url,y.type)).join(' · ')+'</small></div>'+(x.available&&x.areaId!==r.id?'<button type="button" data-challenge-area-open="'+esc(x.areaId)+'">Open area</button>':'')+'</div>';
+ return details('Regional story guide — '+r.region,'<p>'+rows.length+' references · '+rows.filter(x=>x.kind==='review').length+' awaiting requirement review. Guide order and candidate requirements are advisory only; no additional completion or access credit is granted.</p>'+visitCard+(local.length?local.map(entry).join(''):'<p>No additional guide records for this area.</p>')+'<details><summary>Other regional milestones ('+other.length+')</summary>'+other.map(entry).join('')+'</details>','v5challenge-story-guide');
 }
 function panel(){
  const d=store(),run=d.run,r=route();let body=section('Playthrough challenge','Local advisory rules. The companion never blocks or controls PokeMMO.')+card('Playthrough settings',rulesPanel(run));
@@ -74,7 +77,7 @@ function panel(){
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
- body+=(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r)+returnPanel(run,r,q,o,g,collect);
+ body+=(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
@@ -89,6 +92,7 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)
  else if(k==='area'){if(!V5Routes.some(r=>r.id===f.area))throw Error('Choose exact area');d.area=f.area}
  else if(k==='party'){if(!run)throw Error('Choose active run');const members=Array.from({length:6},(_,i)=>({speciesId:f['species'+i],variant:f['variant'+i],origin:f['origin'+i],stage:f['stage'+i]})).filter(m=>m.speciesId);d.run=C.reviewParty(run,{...f,members},names)}
  else if(!run||!r)throw Error('Choose active run and area');
+ else if(k==='guide-visit'){d.run=C.recordStoryGuideVisit(run,r,f)}
  else if(k==='choice'){d.run=C.chooseObjective(run,r,reviewed(run,r).checks,R,f)}
  else if(k==='story'){if(typeof V5StoryEvidence!=='undefined')throw Error('Record this action in Reviewed story progression');d.run=C.reviewStory(run,r,f)}
  else if(k==='classify'){const x=R.checkpoint([r],f.key);if(!x)throw Error('Choose exact objective');d.run=C.classify(run,r,x.kind,x.entry.id,f)}
