@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 const {fixtureZip}=require('./fixture-zip.cjs'),server=createServer();
 const synthetic={id:1,name:'Bulbasaur',obtainable:true,gender_ratio:127,egg_groups:['field'],evolutions:[],types:['FIRE','WATER'],catch_rate:45,stats:{hp:60,attack:60,defense:60,sp_attack:60,sp_defense:60,speed:60},yields:{ev_attack:1},moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}],abilities:[{id:65,name:'Overgrow',is_hidden:false},{id:34,name:'Chlorophyll',is_hidden:true}],locations:[{region_name:'Kanto',location_name:'Route 4',type:'Surf',season:'Winter',weather:'Rain',min_level:15,max_level:18,rarity_night:'15%'},{region_name:'Kanto',location_name:'Route 6',type:'Grass',rarity_morning:99},{region_name:'Johto',location_name:'Route 29',type:'Grass',season:'Summer',rarity_day:'32%'},{region_name:'Kanto',location_name:'Route 4',location_name_full:'Route 4 (entrance)',type:'Grass',rarity_morning:'12%'},{region_name:'Johto',location_name:'Route 29',type:'Grass',is_horde_5x:true,rarity_night:'25%'}],tiers:[]};
+// Deliberately synthetic values test exact rendering, not real species/move balance.
+const syntheticMoves=[{id:33,name:'Tackle',type:'NORMAL',skill_damage_type:'PHYSICAL',base_power:41,base_accuracy:97,base_pp:34},{id:73,name:'Leech Seed',type:'GRASS',skill_damage_type:'STATUS',base_power:0,base_accuracy:91,base_pp:11}];
 const engine=process.env.V5_TRACKER_TEST_ENGINE||'chromium';
 async function checkGenderAlignment(icons){
  const rows=await icons.evaluateAll(xs=>xs.map(icon=>{
@@ -168,13 +170,13 @@ async function checkGenderAlignment(icons){
     const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
     const before=shape(),rows=[...el.querySelectorAll('[data-dex-type-label-mode]')],modes=rows.map(row=>row.dataset.dexTypeLabelMode);
     const labels=rows.flatMap(row=>{
-     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child'}[row.dataset.dexTypeLabelMode];
+     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child',summary:'.dex-match-summary'}[row.dataset.dexTypeLabelMode];
      return [...row.querySelector(name).querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent);
     });
     const noClipping=rows.every(row=>{
      const mode=row.dataset.dexTypeLabelMode;
-     const chosen=row.children[mode==='full'?1:mode==='readable'?2:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
-     return active.top>=box.top-1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title;
+     const chosen=row.children[mode==='full'?1:mode==='readable'?2:mode==='summary'?3:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
+     return active.top>=box.top-1&&chosen.scrollWidth<=chosen.clientWidth+1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title&&(mode!=='summary'||/^\d+ types?$/.test(chosen.textContent));
     });
     rows.forEach(row=>row.dataset.dexTypeLabelMode='compact');
     const baseline=shape();
@@ -189,6 +191,14 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('.dex-result-art [data-official-art="1"] img').count(),1);
    assert.match(await result.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
    assert.equal(await result.locator('[data-dex-result-eggs] [data-dex-egg-art] img').count(),1);
+   // Verify the displayed egg group text fits the same fixed side rail as the artwork and gender rows.
+   const eggFit=await result.locator('[data-dex-result-eggs]').evaluate(el=>{
+    const bounds=el.getBoundingClientRect(),rail=el.closest('.dex-result-side').getBoundingClientRect();
+    return {horizontal:el.scrollWidth<=el.clientWidth+1,vertical:bounds.bottom<=rail.bottom+1,wrap:getComputedStyle(el).whiteSpace};
+   });
+   assert.deepEqual(eggFit,{horizontal:true,vertical:true,wrap:'normal'});
+   assert.match(await result.locator('[data-dex-result-eggs]').getAttribute('title'),/Monster \/ Grass/);
+
    assert.deepEqual(await result.locator('[data-dex-result-stats] b').allTextContents(),['45','49','49','65','65','45']);
    assert.match(await result.locator('[data-dex-result-ev]').innerText(),/SpA \+1/);
    assert.match(await result.locator('[data-dex-result-evolution]').innerText(),/Ivysaur/);
@@ -243,8 +253,8 @@ async function checkGenderAlignment(icons){
    assert.equal(await bull.locator('[data-dex-egg-art]').count(),0);
    assert.match(await bull.locator('[data-dex-result-eggs]').innerText(),/Monster \/ Grass/);
    await page.evaluate(()=>go('Settings','Game exports'));page.once('dialog',d=>d.accept());
-   await page.locator('#v5File').setInputFiles({name:'synthetic-types.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',[synthetic]]])});
-   await page.waitForFunction(()=>v5Data('species')?.some(x=>x.id===1));
+   await page.locator('#v5File').setInputFiles({name:'synthetic-types.zip',mimeType:'application/zip',buffer:fixtureZip([['info/monsters.json',[synthetic]],['info/skills.json',syntheticMoves]])});
+   await page.waitForFunction(()=>v5Data('species')?.some(x=>x.id===1)&&v5Data('moves')?.some(x=>x.id===33));
    await page.evaluate(()=>go('Adventure','Pokédex'));
    await openFilters();
    await search.fill('Bulba');
@@ -308,8 +318,25 @@ async function checkGenderAlignment(icons){
    await learn.locator(':scope > summary').click();
    await learn.getByText('Level-up (2)',{exact:true}).click();
    assert.match(await learn.innerText(),/Tackle.*Lv 1.*Leech Seed.*Lv 7/s);
-   assert.match(await learn.innerText(),/Move metadata not imported/);
+   assert.doesNotMatch(await learn.locator('[data-dex-move-group="level"]').innerText(),/Move metadata not imported/);
+   const levelCards=learn.locator('[data-dex-move-group="level"] [data-dex-move-card]');
+   assert.equal(await levelCards.count(),2);
+   assert.deepEqual(await levelCards.locator('[data-dex-move-level]').allTextContents(),['Lv 1','Lv 7']);
+   assert.deepEqual(await levelCards.first().locator('.dex-move-stats small').allTextContents(),['Power','Accuracy','PP']);
+   assert.deepEqual(await levelCards.first().locator('.dex-move-stats b').allTextContents(),['41','97','34']);
+   assert.deepEqual(await levelCards.last().locator('.dex-move-stats b').allTextContents(),['0','91','11']);
+   assert.deepEqual(await levelCards.locator('[data-dex-type]').allTextContents(),['Normal','Grass']);
+   assert.notEqual(await levelCards.first().evaluate(el=>getComputedStyle(el).borderLeftColor),await levelCards.last().evaluate(el=>getComputedStyle(el).borderLeftColor));
+   const grid=learn.locator('[data-dex-move-group="level"] .dex-move-grid');
+   assert.equal(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+   assert.equal(await grid.evaluate(el=>getComputedStyle(el).display),'grid');
+   if(width>=390)assert.ok(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length>=2),'Learnset uses multiple columns when room is available');
+
    assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
+   await learn.getByText('Machine (export reference) (1)',{exact:true}).click();
+   const missing=learn.locator('[data-dex-move-group="TM??"] [data-dex-move-card]');
+   assert.deepEqual(await missing.locator('.dex-move-stats b').allTextContents(),['—','—','—']);
+   assert.match(await missing.innerText(),/Move metadata not imported/);
    await learn.locator(':scope > summary').click();
    assert.equal(await catching.count(),1);
    await catching.locator(':scope > summary').click();
