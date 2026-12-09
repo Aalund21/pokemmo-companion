@@ -1024,6 +1024,188 @@
         "playthrough"
       ],
       "note": "Defeat Giratina as a story encounter; do not record a permanent capture."
+    },
+    {
+      "id": "granite-letter",
+      "areaId": "hoenn:granite-cave",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Deliver Devon's letter to Steven during the Dewford story visit."
+    },
+    {
+      "id": "slateport-aqua",
+      "areaId": "hoenn:slateport-city",
+      "classification": "mandatory",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:slateport-city:grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:hoenn:slateport-city:grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Resolve the two museum battles during the Devon delivery."
+    },
+    {
+      "id": "slateport-goods",
+      "areaId": "hoenn:slateport-city",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Finish the delivery to Captain Stern at the museum."
+    },
+    {
+      "id": "petalburg-surf",
+      "areaId": "hoenn:petalburg-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "wally-surf"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Obtain Surf from Wally's father after Norman."
+    },
+    {
+      "id": "weather-shelly",
+      "areaId": "hoenn:weather-institute",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:weather-institute:aqua-admin-shelly"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Shelly to clear the institute occupation."
+    },
+    {
+      "id": "route119-rival",
+      "areaId": "hoenn:route-119",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:route-119:rival-brendan-may"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat the rival after the institute incident."
+    },
+    {
+      "id": "route120-scope",
+      "areaId": "hoenn:route-120",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "scope"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive the scope from Steven to clear invisible obstacles."
+    },
+    {
+      "id": "fortree-gym-blocker",
+      "areaId": "hoenn:fortree-city",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Use the Devon Scope to resolve the obstruction on the gym approach."
+    },
+    {
+      "id": "mossdeep-dive",
+      "areaId": "hoenn:mossdeep-city",
+      "classification": "mandatory",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "dive"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Receive Dive from Steven following the space station incident."
+    },
+    {
+      "id": "seafloor-archie",
+      "areaId": "hoenn:seafloor-cavern",
+      "classification": "mandatory",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Defeat Archie at the story climax inside the cavern."
+    },
+    {
+      "id": "origin-wallace",
+      "areaId": "hoenn:cave-of-origin",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Speak with Wallace and identify Sky Pillar."
+    },
+    {
+      "id": "sky-pillar-rayquaza",
+      "areaId": "hoenn:sky-pillar",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Trigger the Rayquaza story scene; do not record a permanent capture."
+    },
+    {
+      "id": "sootopolis-resolution",
+      "areaId": "hoenn:sootopolis-city",
+      "classification": "mandatory",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough"
+      ],
+      "note": "Resolve the legendary confrontation by speaking to the story characters before the gym."
     }
   ],
   "transitions": [
