@@ -26,8 +26,9 @@ function itemSearch(rows,raw='',status='all',classification='all',floor=''){
 function encounterSummary(e,tags=[]){
  const min=Number.isInteger(e.levelMin)?e.levelMin:null,max=Number.isInteger(e.levelMax)?e.levelMax:null;
  const level=min!==null&&max!==null?'Lv '+min+(min===max?'':'–'+max):min!==null?'Min Lv '+min:max!==null?'Max Lv '+max:'Level unknown';
+ const rates=(e.rarity||[]).flatMap((v,i)=>typeof v==='string'&&/^\s*\d+(?:\.\d+)?%\s*$/.test(v)&&parseFloat(v)<=100?[['Morning','Day','Night'][i]+' '+v]:[]);
  const conditions=(e.conditions||[]).filter(c=>['string','number','boolean'].includes(typeof c.value)&&c.value!==false&&c.value!==0&&String(c.value).trim()).map(c=>String(c.key).replace(/_/g,' ')+': '+c.value);
- return [e.method||'Method unknown',level,e.location,e.hordes?.length?'Hordes ×'+e.hordes.join(' / ×'):'',tags.includes('season')?e.season:'',...conditions,e.source].filter(Boolean).join(' · ');
+ return [e.method||'Method unknown',level,e.location,e.hordes?.length?'Hordes ×'+e.hordes.join(' / ×'):'',tags.includes('season')?e.season:'',...rates,...conditions,e.source].filter(Boolean).join(' · ');
 }
 function areaConnections(graph,id){
  return {out:graph.edges.filter(e=>e.from===id),incoming:graph.edges.filter(e=>e.to===id&&e.from!==id)};
@@ -95,7 +96,7 @@ function searchScreen(u){
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
-let graph, assignCache, storyGateIndex, evidenceRows;
+let graph, assignCache, publicAreaCache, storyGateIndex, evidenceRows;
 const objectiveOptions=[['all','All classifications'],['required','Story required'],['optional','Optional'],['unknown','Needs review']];
 const objectiveRecords=()=>V().drafts.challengeV5?.run?.classifications||[];
 function objectiveTag(r,kind,x,records){return V5Challenge.objectiveClass(r,kind,x,records)}
@@ -146,13 +147,22 @@ function encounterData(r){
  if(!assignCache||assignCache.species!==species||assignCache.signature!==signature)assignCache={species,signature,assigned:V5Locations.encounterAssignments(rs,species,links)};
  return V5Locations.areaCollection(r,species,p().dex||{},V().routeChecksV5||{},A,assignCache.assigned);
 }
+// Keep the public display index separate from challenge/route completion evidence.
+function displayEncounterData(r){
+ const q=encounterData(r),species=v5Data('species');
+ if(!publicAreaCache||publicAreaCache.species!==species){
+  const dexIndex=V5StarterDex.build(names,species||[],rs);
+  publicAreaCache={species,reference:V5Locations.publicAreaEncounterIndex(rs,dexIndex,V5StarterDex)};
+ }
+ return V5Locations.mergePublicAreaReferences(q,r,publicAreaCache.reference);
+}
 function encounterMethods(q){return [...new Set(q.pokemon.flatMap(x=>x.rows.map(e=>e.method).filter(Boolean)))].sort(natural.compare)}
-function encounterResults(r,u,q=encounterData(r)){
+function encounterResults(r,u,q=displayEncounterData(r)){
  const rows=V5Locations.filterAreaCollection(q,{query:u.encounterQuery||'',method:u.encounterMethod||'',dex:u.encounterDex||'all',condition:u.encounterCondition||'all'}).pokemon;
- const status=x=>x.id===null?'Identity unresolved':x.ot?'OT caught':x.seen?'Seen · OT missing':'Not marked seen';
- return '<small role="status">'+rows.length+' of '+q.pokemon.length+' listed Pokémon · '+q.ot+' marked OT</small>'+
+ const status=x=>x.referenceOnly?'Public reference · OT not assessed':x.id===null?'Identity unresolved':x.ot?'OT caught':x.seen?'Seen · OT missing':'Not marked seen';
+ return '<small role="status">'+rows.length+' of '+q.pokemon.length+' listed Pokémon · '+q.ot+' marked OT'+(q.referenceSpecies?' · '+q.referenceSpecies+' public reference species':'')+'</small>'+
  (rows.map(x=>'<div class="ab-list" data-ab-encounter-row>'+row(x.name,status(x),'dex',x.name)+
- '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+'</small>').join('')+'</details></div>').join('')||'<p>No Pokémon match.</p>')+
+ '<details class="ab-encounter-details"><summary>Encounter details ('+x.rows.length+')</summary>'+x.rows.map(e=>'<small>'+esc(encounterSummary(e,V5Locations.encounterTags(e)))+(e.sources?.length?' · '+e.sources.map((url,i)=>L(url,'Source '+(i+1))).join(' · '):'')+'</small>').join('')+'</details></div>').join('')||'<p>No Pokémon match.</p>')+
  '<small>OT status is your existing Pokédex flag, not proof of catching in this area. Conditions are source-listed, not live encounter predictions.</small>';
 }
 function exitContext(){
@@ -199,7 +209,7 @@ function areaRecords(r,kind,u){
   return '<div class="ab-query"><label for="ab-item-search">Find item or gift</label><input id="ab-item-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.itemQuery||'')+'" placeholder="Name, location or kind">'+(floors.length?'<label for="ab-item-floor">Recorded floor</label><select id="ab-item-floor">'+opt('','All floors',u.itemFloor||'')+floors.map(f=>opt(f,f,u.itemFloor||'')).join('')+'</select>':'')+'<label for="ab-item-status">Collection status</label><select id="ab-item-status">'+[['all','All items'],['remaining','Not collected'],['done','Collected'],['review','Alternative / conflict']].map(([v,l])=>opt(v,l,u.itemStatus||'all')).join('')+'</select>'+objectiveFilter('item',u.itemClass)+'</div><div data-ab-item-results>'+itemResults(r,u)+'</div>';
  }
  if(kind==='pokemon'){
-  const q=encounterData(r),methods=encounterMethods(q);
+  const q=displayEncounterData(r),methods=encounterMethods(q);
   if(!q.pokemon.length)return '<p>No encounter references loaded for this area.</p><small>Missing references do not establish that no Pokémon appear here.</small>';
   return '<div class="ab-query"><label for="ab-encounter-search">Find Pokémon</label><input id="ab-encounter-search" type="search" autocomplete="off" maxlength="100" value="'+esc(u.encounterQuery||'')+'" placeholder="Pokémon name"><label for="ab-encounter-method">Encounter method</label><select id="ab-encounter-method">'+opt('','All methods',u.encounterMethod||'')+methods.map(m=>opt(m,m,u.encounterMethod||'')).join('')+'</select><label for="ab-encounter-dex">Pokédex status</label><select id="ab-encounter-dex">'+dexOptions.map(([v,l])=>opt(v,l,u.encounterDex||'all')).join('')+'</select><label for="ab-encounter-condition">Condition</label><select id="ab-encounter-condition">'+conditionOptions.map(([v,l])=>opt(v,l,u.encounterCondition||'all')).join('')+'</select></div><div data-ab-encounter-results>'+encounterResults(r,u,q)+'</div>';
  }
@@ -348,7 +358,7 @@ document.addEventListener('change',e=>{
  if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-item-floor','ab-trainer-classification','ab-item-classification','ab-encounter-method','ab-encounter-dex','ab-encounter-condition'].includes(id))return;
  const u=pstate(),v=e.target.value;
  if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
-  if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(encounterData(r)).includes(v)?v:'';
+  if(id==='ab-encounter-method')u.encounterMethod=encounterMethods(displayEncounterData(r)).includes(v)?v:'';
   if(id==='ab-encounter-dex')u.encounterDex=dexOptions.some(x=>x[0]===v)?v:'all';
   if(id==='ab-encounter-condition')u.encounterCondition=conditionOptions.some(x=>x[0]===v)?v:'all';
   drawEncounters(r,u);
