@@ -93,3 +93,38 @@ test('Lost Tower historical leads preserve unknown numerical rates, levels and h
   a.deepEqual(dex.displayEncounterRows({id,name:'Species',locations:[{type:'Imported'}]}),[{type:'Imported'}]);
  }
 });
+
+test('empty encounter audit exactly matches the current public directory and runtime classifications',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const root=path.join(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8');
+ const routes=vm.runInNewContext(read('v5-route-data.js')+';V5Routes');
+ const html=read('index.html'),start=html.indexOf('const names=`')+13,end=html.indexOf('`',start);
+ const names=html.slice(start,end).trim().split(/\s+/).map(n=>n.replace(/_/g,' '));
+ const dex=require('../v5-starter-dex.js'),browser=require('../v5-area-browser.js'),snapshot=require('../v5-kanto-encounter-snapshot.js');
+ const all=browser.areaBrowseRoutes(routes,L,snapshot),index=L.publicAreaEncounterIndex(all,dex.build(names,[],routes),dex);
+ const empty=all.filter(r=>!index.byRoute.has(r.id)),audit=read('ENCOUNTER-EMPTY-AREA-AUDIT-20261208.md');
+ const key=(region,name)=>JSON.stringify([region,name]);
+ const expected=new Map();
+ for(const line of audit.split('\n')){
+  const match=line.match(/^\| ([^|]+) \| ([^|]+) \| (unverified|source-no-wild|story-or-special-review|source-unavailable) \|/);
+  if(!match)continue;
+  const k=key(match[1],match[2]);
+  a.equal(expected.has(k),false,'Duplicate audit area '+k);
+  expected.set(k,match[3]);
+ }
+ a.equal(expected.size,empty.length);
+ const counts={};
+ for(const r of empty){
+  const k=key(r.region,r.name),status=browser.encounterGapStatus(r,{pokemon:[]});
+  a.equal(expected.get(k),status,'Audit classification mismatch '+k);
+  counts[status]=(counts[status]||0)+1;
+  a.equal(browser.encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+ for(const status of ['unverified','source-no-wild','story-or-special-review','source-unavailable']){
+  const m=audit.match(new RegExp('^- '+status+': (\\d+)$','m'));
+  a.ok(m,'Missing audit count '+status);
+  a.equal(Number(m[1]),counts[status]||0);
+ }
+ a.equal(index.unmatched.size,0);
+ a.equal(index.ambiguous.size,0);
+});
