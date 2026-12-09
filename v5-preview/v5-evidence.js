@@ -450,6 +450,35 @@ function applyTrackerEvent(review,existing,refs,now=Date.now()){
 }
 
 
+// Preview a batch of exact dated actions; victories require a separate rematch confirmation.
+function batchTrackerEvents(rows,existing,refs,{mode='actions',activeRun=false,now=Date.now()}={}){
+ if(!Array.isArray(rows)||!['actions','rematches'].includes(mode))throw Error('Invalid log action batch');
+ let next={events:existing.events||[],dex:existing.dex||{},records:existing.records||{}};
+ let added=0,duplicates=0;const pending=[],groups=new Map(),accepted=[];
+ for(const row of rows){
+  const c=logTrackerEvent(row);
+  if(!c||(mode==='rematches'?(c.kind!=='victory'):c.kind==='victory'))continue;
+  const hits=trackerTargets(c,refs),at=tradePrintedTime(c.printedTime);
+  const reason=c.kind==='water'?'Whole-bed watering needs separate care evidence':mode==='rematches'&&activeRun?'Active earnings run — keep victory and payout together':hits.length!==1?'Exact reference unresolved':!at?'Full unambiguous local date/time unavailable':'';
+  if(reason){pending.push({line:c.line,reason});continue}
+  try{
+   const review=reviewTrackerEvent(c,{confirmed:true,target:hits[0].id,region:hits[0].region,at},refs,now);
+   const g=groups.get(review.key)||[];g.push({review,line:c.line});groups.set(review.key,g);
+  }catch{pending.push({line:c.line,reason:'Invalid or unsupported action'});}
+ }
+ for(const group of groups.values()){
+  const {review,line}=group[0],prior=next.events.filter(x=>x.key===review.key);
+  if([...group.map(x=>x.review),...prior].some(x=>x.qty!==review.qty||x.kind!==review.kind||x.targetId!==review.targetId||x.at!==review.at||labelKey(x.name)!==labelKey(review.name))){
+   for(const x of group)pending.push({line:x.line,reason:'Conflicting action evidence'});continue;
+  }
+  try{
+   const q=applyTrackerEvent(review,next,refs,now);
+   if(q.duplicate)duplicates+=group.length;
+   else{next={events:q.events,dex:q.dex,records:q.records};added++;duplicates+=group.length-1;accepted.push({...review,status:q.status});}
+  }catch{for(const x of group)pending.push({line:x.line,reason:'Action not eligible for the existing tracker'});}
+ }
+ return {...next,added,duplicates,pending,accepted};
+}
 function itemCheckpointCandidates(event,routes,checks={},tools){
  if(event?.kind!=='item'||event.source!=='reviewed-local-log'||!safeLabel(event.name))return [];
  return routes.flatMap(route=>(route.items||[]).filter(x=>labelKey(x.name)===labelKey(event.name)&&!x.repeat&&!x.identityUnknown&&!x.stageUnresolved).map(x=>({key:JSON.stringify([route.id,'items',x.id]),routeId:route.id,region:route.region,area:route.name,name:x.name,location:x.location||'',floor:x.floor||'',kind:x.kind,status:tools.completion(route,'items',x,checks)})));
@@ -604,5 +633,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
 });
