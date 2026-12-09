@@ -373,11 +373,11 @@ function detail(x,completionRow){
  const appearance='<div data-dex-appearance><div class="dex-art-identity" data-dex-combat>'+speciesStatSummary(p,summary)+
   '<div class="dex-sprite" data-dex-center-sprite>'+(art||artFallback)+'</div>'+speciesMatchups(types,hasImportedTypes)+'</div>'+
   (art?variants:'')+'<div class="dex-detail-breeding" data-dex-breeding-identity>'+breedingIdentity.left+breedingIdentity.right+'</div></div>';
- const evolution='<div class="dex-detail-evolution">'+resultEvolution(x,'')+'</div>';
+ const training=resultTraining(x,p,trackerSpeciesMeta(x.id,p).groups,true);
  // Nidoran’s suffix is part of the species name. Color it without adding a second symbol.
  const suffix=x.name.endsWith('♀')?'female':x.name.endsWith('♂')?'male':'';
  const headingName=suffix?'<span aria-label="'+esc(x.name)+'">'+esc(x.name.slice(0,-1))+v5GenderIcon(suffix)+'</span>':esc(x.name);
- return card('<span class="dex-title-heading"><span class="dex-title-identity"><span data-dex-title-name>'+headingName+'</span></span><span>· #'+x.id+'</span></span>','<div data-starter-species-summary>'+identity+appearance+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+evolution+importedLearnset(p,x.id)+encounter+importedCombatSummary(p)+importedSpeciesProfile(p)+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ return card('<span class="dex-title-heading"><span class="dex-title-identity"><span data-dex-title-name>'+headingName+'</span></span><span>· #'+x.id+'</span></span>','<div data-starter-species-summary>'+identity+appearance+training+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x.id)+encounter+importedCombatSummary(p)+importedSpeciesProfile(p)+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
 }
 document.addEventListener('change',e=>{
  const field=e.target.closest('[data-dex-encounter-region]');if(!field||sub!=='Find Pokémon')return;
@@ -520,7 +520,7 @@ function resultEvolution(x,mark){
  const forms=row.forms.map(e=>e.id&&e.id!==x.id?'<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+e.id+'" aria-haspopup="dialog">'+esc(e.name)+'</button>':esc(e.name)).join(' / ');
  return '<span class="dex-result-pair" data-dex-result-evolution><b>'+row.label+'</b><span class="dex-result-value">'+(forms||(row.unresolved?'Names not loaded':'None listed'))+(row.fallback?mark:'')+'</span></span>';
 }
-function resultTraining(x,p,groups){
+function resultTraining(x,p,groups,detail=false){
  const ref=V5DexNationalSummary.trainingReference(x.id);
  const yields=dexBaseStats.map(([,k])=>p?.yields?.['ev_'+k]);
  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
@@ -530,7 +530,7 @@ function resultTraining(x,p,groups){
 
  const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
  const training=(kind,label,value,national,title)=>'<span class="dex-result-pair" data-dex-result-'+kind+' title="'+esc(title+' · '+value)+'"><b>'+label+'</b><span class="dex-result-value">'+esc(value)+(national?mark:'')+'</span></span>';
- return '<span class="dex-result-training">'+training('ev','EV yield',ev,!evImported&&ref,evImported?'PokeMMO import':'National reference')+resultLocation('single',places.single)+
+ return '<span class="'+(detail?'dex-detail-training dex-detail-evolution':'dex-result-training')+'"'+(detail?' data-dex-detail-training':'')+'>'+training('ev','EV yield',ev,!evImported&&ref,evImported?'PokeMMO import':'National reference')+resultLocation('single',places.single)+
   resultEvolution(x,mark)+resultLocation('multi',places.multi,egg)+'</span>';
 }
 function resultPreview(x){
