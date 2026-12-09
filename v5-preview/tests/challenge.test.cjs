@@ -192,3 +192,16 @@ test('stale planned fossil alternative cannot silently unlock progression',()=>{
  run=C.chooseObjective(run,changed,{},t,{key:k('helix'),confirmed:true});
  assert.equal(C.areaObjectives(run,changed,{},t,[]).selected[0].key,k('helix'));
 });
+
+
+test('partially mapped one-of objectives do not require a duplicate story confirmation',()=>{
+ const r={id:'kanto:mt-moon',region:'Kanto',name:'Mt. Moon',trainers:[],items:[{id:'helix',name:'Helix Fossil',choiceGroup:'fossil'}]},k=JSON.stringify([r.id,'items','helix']),run=make('rush'),t={...tools,checkpoint:(rs,key)=>key===k?{route:rs[0],kind:'items',entry:rs[0].items[0]}:null,completion:()=>({done:false,excluded:false,conflict:false})};
+ const q=C.areaObjectives(run,r,{},t,[]);
+ assert.equal(q.rows.filter(x=>x.kind==='story').length,0);
+ assert.ok(q.unresolved.some(x=>x.key===k&&x.state==='choice-review'));
+ const selected=C.chooseObjective(run,r,{},t,{key:k,confirmed:true});
+ assert.equal(C.areaObjectives(selected,r,{},t,[]).selected[0].key,k);
+ assert.ok(C.areaObjectives(run,{...r,items:[]},{},t,[]).unresolved.some(x=>x.kind==='story'));
+ const dreamyard={id:'unova:dreamyard',region:'Unova',items:[],trainers:[{id:'npc:unova:dreamyard:grunt-1',name:'Grunt'}]};
+ assert.ok(C.areaObjectives(run,dreamyard,{},t,[]).unresolved.some(x=>x.kind==='story'));
+});
