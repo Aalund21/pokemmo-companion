@@ -234,13 +234,25 @@ document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logFarm)re
 
 
 const runPayouts=()=>V().drafts.reviewedRunPayoutsV5??=[];
+function runLogExisting(){
+ return {events:appliedEvents(),dex:p().dex,records:V().activity,run:V().drafts.rematchRunsV5?.active,payouts:runPayouts()};
+}
 function logRunPanel(r){
  const active=V().drafts.rematchRunsV5?.active,refs=trackerRefs(),rows=r?.rows||[],wins=rows.map(A.logTrackerEvent).filter(x=>x?.kind==='victory');
  return details('Reviewed log actions — rematch payouts','<p>Match an actual victory to a nearby battle-specific payout line from the same snapshot. Proximity is not proof; confirm the exact opponent, victory time, payout time, amount and actual battle duration. No guessed bonuses or extra income-ledger entries. The existing earnings run and cooldown update together.</p>'+(active?'<p>Active run: '+esc(active.name)+' · '+active.battles.length+' recorded victories</p>'+wins.slice(0,100).map(x=>{
+ const suggestion=A.runPayoutSuggestion(x,rows,runLogExisting(),refs);
+ if(suggestion)return '<details><summary>'+esc(suggestion.name+' · '+suggestion.region+' · '+money(suggestion.gross))+'</summary><p>'+esc('Victory: '+timeText(Date.parse(suggestion.at))+' · payout: '+timeText(Date.parse(suggestion.paidAt))+(suggestion.location?' · '+suggestion.location:''))+'</p><form data-log-run-quick="'+x.line+'">'+field('minutes','Actual battle minutes','','number','min=".1" step=".1" required')+'<label class="check"><input type="checkbox" name="confirmed" required>These are my actual eligible rematch, opponent, payout and local timestamps.</label><button type="submit">Record victory and payout</button></form></details>';
  const hits=A.trackerTargets(x,refs),ps=A.payoutCandidates(x,rows),regions=[...new Set(hits.map(h=>h.region).filter(Boolean))];
  return '<details><summary>'+esc('Line '+x.line+' · '+x.name)+'</summary>'+(hits.length&&ps.length?'<form data-log-run="'+x.line+'">'+grid(select('target','Exact opponent',[['','Choose opponent'],...hits.map(h=>[h.id,[h.name,h.region,h.location].filter(Boolean).join(' · ')])],hits.length===1?hits[0].id:'')+select('region','Actual region',[['','Choose region'],...regions],regions.length===1?regions[0]:'')+select('payoutLine','Actual payout line',[['','Choose payout'],...ps.map(p=>[String(p.line),'Line '+p.line+' · '+money(p.amount)+' · '+(p.printedTime||'time unknown')])],ps.length===1?String(ps[0].line):'')+field('at','Actual victory time','','datetime-local','step="1" required')+field('paidAt','Actual payout time','','datetime-local','step="1" required')+field('gross','Actual gross payout including bonuses',ps.length===1?ps[0].amount:'','number','min="0" step="1" required')+field('minutes','Actual battle minutes','','number','min=".1" step=".1" required'))+'<label class="check"><input type="checkbox" name="confirmed" required>I verified my own actual rematch, exact opponent, matching payout and both timestamps.</label><button type="submit">Record victory and payout</button></form>':'<p>No exact opponent or nearby battle-specific payout; use manual earnings review.</p>')+'</details>';
  }).join(''):'<p>Start an actual earnings run before linking battle payouts.</p>')+'<p>'+runPayouts().length+' previously linked payout records.</p>'+btn('go','Open rematch earnings runs','Dashboard|Routes'),'v5log-run');
 }
+document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logRunQuick)return;e.preventDefault();try{
+ if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
+ const f=formData(b),d=V().drafts.rematchRunsV5,refs=trackerRefs(),existing=runLogExisting(),x=preview.rows.map(A.logTrackerEvent).find(x=>x?.kind==='victory'&&String(x.line)===b.dataset.logRunQuick),suggestion=A.runPayoutSuggestion(x,preview.rows,existing,refs);
+ if(!suggestion)throw Error('Payout suggestion changed; review again');
+ const payout=A.payoutCandidates(x,preview.rows).find(p=>p.line===suggestion.payoutLine),q=A.reviewRunPayout(x,payout,{...suggestion,minutes:f.minutes,confirmed:f.confirmed},existing,refs);
+ d.active=q.run;V().activity=q.records;V().drafts.appliedLogTrackerEventsV5=q.events;V().drafts.reviewedRunPayoutsV5=q.payouts;save();rerender();
+ }catch(err){alert(err.message)}});
 document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logRun)return;e.preventDefault();try{
  if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
  const f=formData(b),d=V().drafts.rematchRunsV5;if(!d?.active||!f.region)throw Error('Choose an active earnings run and actual region');
