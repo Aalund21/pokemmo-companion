@@ -844,10 +844,17 @@ function isSafariEncounter(l){
  const area=String(l?.location_name??l?.area??l?.location_name_full??'').trim();
  return /^(?:Safari Zone|Great Marsh)(?:$|\s*[(·:]|\s+(?:Area|Zone)\b)/i.test(area);
 }
+// Preserve source form IDs, including zero; an ID is not a verified form name.
+function encounterFormLabel(record){
+ const v=record?.conditions?.find(c=>c.key==='condition_form')?.value;
+ if(v===null||v===undefined||v===false)return '';
+ const m=String(v).trim().match(/^(?:Source )?form ID (\d+)$/i);
+ return m?'Form #'+m[1]:'Form: '+String(v);
+}
 function encounterConditionRecord(l,hint=false){
  return {method:typeof l.type==='string'?l.type:typeof l.method==='string'?l.method:null,season:l.season??null,
   rarity:{morning:l.rarity_morning??null,day:l.rarity_day??null,night:l.rarity_night??null},
-  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).concat(isSafariEncounter(l)&&!conditionPresent(l.condition_safari)?[['condition_safari','Safari encounter pool; listed spawn percentage is not capture or flee probability. Confirm entry and current special rotation.']]:[]).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
+  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).concat(isSafariEncounter(l)&&!conditionPresent(l.condition_safari)?[['condition_safari','Safari encounter pool; listed spawn percentage is not capture or flee probability. Confirm entry and current special rotation.']]:[]).concat(!conditionPresent(l.condition_form)&&Number.isInteger(l.form)&&l.form>=0?[['condition_form','Source form ID '+l.form]]:[]).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
   hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
 }
 // An unadorned export value can be an enum. Rank only percentages explicitly marked as such.
@@ -1099,5 +1106,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });
