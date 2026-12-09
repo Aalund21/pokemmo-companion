@@ -876,8 +876,11 @@ function resultEncounterAreas(locations){
  for(const row of Array.isArray(locations)?locations:[]){
   if(!row||typeof row!=='object')continue;
   const record=encounterConditionRecord(row),method=String(record.method??'').trim();
+  // Dynamic or non-ordinary acquisition must not enter either compact ranking,
+  // even when the source advertises a horde or a numeric conditional rate.
+  if(/swarm|alpha|phenomen|event|egg|gift|trade|fossil|static/i.test(method)||record.conditions.some(({key})=>/swarm|alpha|phenomen|event|^condition_special$|^condition_rotation$/i.test(key)))continue;
   if(record.hordes.length||row.is_horde===true||/\bhordes?\b/i.test(method))multi.push(row);
-  else if(method&&!/horde|double|multi|swarm|alpha|phenomen|event|egg|gift|trade|fossil|static/i.test(method)&&!record.conditions.some(({key})=>/horde|swarm|alpha|phenomen|event/i.test(key)))single.push(row);
+  else if(method&&!/horde|double|multi/i.test(method)&&!record.conditions.some(({key})=>/horde/i.test(key)))single.push(row);
  }
  function pick(rows){
   const ranked=rankEncounterAreas(rows);
