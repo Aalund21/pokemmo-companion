@@ -161,6 +161,38 @@
     "area-unova-nuvema-town": {
       "type": "community-wiki",
       "url": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town"
+    },
+    "area-hoenn-rustboro-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Rustboro_City"
+    },
+    "area-hoenn-route-104": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_104"
+    },
+    "area-sinnoh-route-203": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_203"
+    },
+    "area-unova-accumula-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Accumula_Town"
+    },
+    "area-unova-route-2": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_2"
+    },
+    "area-unova-striaton-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Striaton_City"
+    },
+    "area-unova-route-3": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_3"
+    },
+    "area-unova-route-8": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8"
     }
   },
   "objectives": [
@@ -2096,6 +2128,208 @@
         "area-unova-nuvema-town"
       ],
       "note": "Receive the Pokédex after the initial rival encounters."
+    },
+    {
+      "id": "devon-letter",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "stone-letter"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-rustboro-city"
+      ],
+      "note": "Receive the letter for Steven after returning the Devon Goods.",
+      "visitStage": {
+        "id": "devon-return",
+        "label": "Return after the Rusturf rescue",
+        "order": 1
+      }
+    },
+    {
+      "id": "rustboro-rival",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:rustboro:rival"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-rustboro-city"
+      ],
+      "note": "Rival after Devon Goods rescue is source-listed; required battle and victory status unverified.",
+      "visitStage": {
+        "id": "devon-return",
+        "label": "Return after the Rusturf rescue",
+        "order": 1
+      }
+    },
+    {
+      "id": "briney-transport",
+      "areaId": "hoenn:route-104",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-104"
+      ],
+      "note": "Arrange the story boat passage after rescuing Peeko; confirm the actual transport unlock."
+    },
+    {
+      "id": "barry-route203",
+      "areaId": "sinnoh:route-203",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:route-203:barry"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-203"
+      ],
+      "note": "Rival battle following Pokétch acquisition; confirm whether a win is required."
+    },
+    {
+      "id": "accumula-n",
+      "areaId": "unova:accumula-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:accumula-n"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-accumula-town"
+      ],
+      "note": "First N encounter is listed; victory requirement not independently reviewed."
+    },
+    {
+      "id": "route2-bianca",
+      "areaId": "unova:route-2",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:route-2:bianca"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-route-2"
+      ],
+      "note": "Listed rival encounter on Route 2; verify progression after defeat or loss."
+    },
+    {
+      "id": "striaton-cheren",
+      "areaId": "unova:striaton-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:striaton-cheren"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-striaton-city"
+      ],
+      "note": "Listed rival encounter; exact required status and story stage need review."
+    },
+    {
+      "id": "striaton-cut",
+      "areaId": "unova:striaton-city",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "fennel-cut"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-striaton-city"
+      ],
+      "note": "Receive Cut from Fennel after the gym.",
+      "visitStage": {
+        "id": "after-gym",
+        "label": "After Striaton Gym",
+        "order": 1
+      }
+    },
+    {
+      "id": "striaton-cgear",
+      "areaId": "unova:striaton-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "fennel-cgear"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-striaton-city"
+      ],
+      "note": "C-Gear gift after Dreamyard rescue is source-listed; actual PokeMMO requirement for Route 3 needs review.",
+      "visitStage": {
+        "id": "after-dreamyard",
+        "label": "After Dreamyard rescue",
+        "order": 2
+      }
+    },
+    {
+      "id": "route3-cheren",
+      "areaId": "unova:route-3",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:rival-cheren"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-route-3"
+      ],
+      "note": "Listed rival encounter; verify exact mandatory victory behavior."
+    },
+    {
+      "id": "route8-bianca",
+      "areaId": "unova:route-8",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:route-8:rival-bianca"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-route-8"
+      ],
+      "note": "Listed rival battle; verify mandatory victory and Dark Stone gate separately."
     }
   ],
   "transitions": [
@@ -3007,6 +3241,68 @@
       "sourceIds": [
         "playthrough",
         "area-unova-nuvema-town"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "rusturf-devon-goods",
+      "after": "devon-letter",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-rustboro-city"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "devon-letter",
+      "after": "granite-letter",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-rustboro-city"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "rusturf-devon-goods",
+      "after": "briney-transport",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-104"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "briney-transport",
+      "after": "granite-letter",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-route-104"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "unova-gym0",
+      "after": "striaton-cut",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide",
+        "area-unova-striaton-city"
+      ],
+      "status": "guide-order",
+      "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "striaton-cut",
+      "after": "dreamyard-story-grunts",
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-striaton-city",
+        "playthrough"
       ],
       "status": "guide-order",
       "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
