@@ -63,3 +63,18 @@ test('public directory creates searchable encounter-only records without changin
  const search=require('../v5-area-browser.js');
  a.equal(search.areaSearch(search.makeIndex([...canonical,...refs]),'lost cave','Kanto')[0].area.id,refs[0].id);
 });
+
+test('actual area browse directory reconciles all current public encounter keys without changing canonical routes',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const root=path.join(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8');
+ const routes=vm.runInNewContext(read('v5-route-data.js')+';V5Routes');
+ const html=read('index.html'),start=html.indexOf('const names=`')+13,end=html.indexOf('`',start);
+ const names=html.slice(start,end).trim().split(/\s+/).map(n=>n.replace(/_/g,' '));
+ const dex=require('../v5-starter-dex.js'),browser=require('../v5-area-browser.js'),snapshot=require('../v5-kanto-encounter-snapshot.js');
+ const all=browser.areaBrowseRoutes(routes,L,snapshot);
+ const audit=L.publicAreaEncounterIndex(all,dex.build(names,[],routes),dex);
+ a.equal(audit.unmatched.size,0);a.equal(audit.ambiguous.size,0);
+ for(const id of ['reference:unova:guidance-chamber','reference:unova:trial-chamber','reference:sinnoh:honey-tree']){
+  a.equal(routes.some(r=>r.id===id),false);a.equal(all.find(r=>r.id===id).referenceOnly,true);a.equal(audit.byRoute.has(id),true);
+ }
+});
