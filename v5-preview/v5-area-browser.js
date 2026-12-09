@@ -538,6 +538,8 @@ document.addEventListener('click',e=>{
  if(k==='slot')u.slot=u.slot===Number(v)?null:Number(v);
  save();draw(k==='slot'?(u.slot===null?'[data-ab-action="slot"][data-ab-value="'+v+'"]':'slot'):k==='tab'?'[data-ab-action="tab"][aria-pressed="true"]':'title');
 });
+// Expose a read-only summary of the same directory used for exact compact area navigation.
+window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnly})=>({id,region,name,referenceOnly:referenceOnly===true}));
 window.v5OpenCompactArea=function(id){
  if(!byId.has(id))return false;
  open(pstate(),id);save();go('Adventure',route);return true;
