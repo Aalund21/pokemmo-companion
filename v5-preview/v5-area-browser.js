@@ -109,6 +109,17 @@ const gapSourceOverrides=new Map([
  ['unova:black-city','https://forums.pokemmo.com/index.php?/topic/200650-bw-and-b2w2-accurate-layout/&comment=2244377&do=findComment']
 ]);
 const gapUnverifiedNotes=new Map([
+ ["hoenn:mauville-city","Reviewed city records describe the gym and item interactions, not a wild pool. New Mauville is a separate location approached via Route 110 water."],
+ ["hoenn:verdanturf-town","The reviewed source is a TM Charm acquisition reference, not an encounter table. The town reference was inaccessible; encounter coverage remains unknown."],
+ ["johto:global-terminal","The area source describes three floors only. Current functionality, access and encounters are unverified."],
+ ["johto:goldenrod-radio-tower","The reviewed source describes floor layouts and storyline trainer battles, not an ordinary wild encounter table. Do not count trainer teams as wild Pokémon."],
+ ["johto:goldenrod-tunnel","The reviewed area records describe trainer battles, item pickups and NPC services. None establishes a wild encounter pool or its absence."],
+ ["johto:indigo-plateau","The area records describe Johto Elite Four and Champion battles; their teams are not wild encounters. Keep this separate from the Kanto location."],
+ ["kanto:indigo-plateau","The area records describe Kanto Elite Four and rival battles; their teams are not wild encounters. Keep this separate from the Johto location."],
+ ["sinnoh:floaroma-town","The town source was only partially accessible. Floaroma Meadow and its Honey Tree references are separate; do not assign those encounters to the town."],
+ ["unova:pokemon-league","The reviewed area records describe Elite Four and Champion battles. N's Castle is a separate storyline location; no ordinary wild pool is established here."],
+ ["unova:skyarrow-bridge","The reviewed area records describe a story access gate and an item interaction, not wild encounters. Current encounter availability is unverified."],
+ ["unova:tubeline-bridge","The reviewed area records describe trainer battles and a possible scheduled biker event, not a wild pool. Current event and encounter availability are unverified."],
  ['sinnoh:spring-path','Sendoff Spring is a separately named encounter location reached via Spring Path. The path itself has no confirmed encounter table; do not transfer the spring’s rates here.'],
  ['unova:anville-town','The area reference lists items but no encounter table. This is not proof of absence.'],
  ['unova:black-city','Older reports describe the area as inaccessible; a newer player discussion describes Black City as part of the current layout. Neither establishes current access or an ordinary encounter pool.']
