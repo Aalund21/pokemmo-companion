@@ -6,7 +6,7 @@ const config=Object.freeze({
  'johto:indigo-plateau':{elite:['will-1','koga-2','bruno-3','karen-4'],champion:'champion-lance-5',ordered:true},
  'sinnoh:pokemon-league':{elite:['aaron','bertha','flint','lucian'],champion:'champion-cynthia',ordered:true},
  'unova:pokemon-league':{elite:['shauntal-1','marshal-2','grimsley-3','caitlin'],champion:null,ordered:false},
- 'hoenn:ever-grande-city':null
+ 'hoenn:ever-grande-city':{elite:['sidney','phoebe','glacia','drake'],champion:'champion-wallace',ordered:true,reviewNote:'Existing north-building trainer references; documented observed sequence, not proof of enforced room order. Confirm actual first-story roster, sequence and reset behavior before starting.'}
 });
 const owns=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const safe=v=>typeof v==='string'&&v.trim()&&v.length<=120&&!/[\x00-\x1f\x7f]/.test(v);
@@ -15,7 +15,7 @@ function definition(route){
  const c=config[route.id];if(!c)return {areaId:route.id,status:'reference-review'};
  const prefix='npc:'+route.id+':',elite=c.elite.map(x=>prefix+'elite-four-'+x),champion=c.champion?prefix+c.champion:null,ids=[...elite,...(champion?[champion]:[])];
  if(ids.some(id=>route.trainers?.filter(t=>t.id===id&&!t.stageUnresolved&&!t.identityUnknown).length!==1))return {areaId:route.id,status:'reference-review'};
- return {areaId:route.id,status:'reviewed-roster',elite,champion,ordered:c.ordered};
+ return {areaId:route.id,status:'reviewed-roster',elite,champion,ordered:c.ordered,reviewNote:c.reviewNote||null};
 }
 function attempts(history,run,route){return history.filter(x=>x.runId===run.id&&x.areaId===route.id)}
 function nextOpponents(d,a){
