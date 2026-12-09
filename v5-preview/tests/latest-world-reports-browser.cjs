@@ -9,7 +9,8 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
  const initial=[
   report('alpha','01','Older Alpha',4e6),report('alpha','02','Newest Alpha',3e6),
   report('swarm','03','Newest swarm',3e6),
-  report('pheno','04','Newest phenomenon',3e6),
+  report('pheno','04','Dust fixture',3e6,{region:'Unova',area:'Wellspring Cave',phenomenonType:'Dust',expiresAt:null,publicReport:true}),
+  report('pheno','08','Newest phenomenon',2e5,{region:'Unova',area:'Lostlorn Forest',phenomenonType:'Grass',expiresAt:null,publicReport:true}),
   report('rotation','05','Old rotation',2e6,{sections:[{name:'Altering Cave',value:'Fire'}]})];
  try{for(const width of engine==='webkit'?[320,390]:[320,390,1280]){
   const ctx=await browser.newContext({viewport:{width,height:844},hasTouch:width<500,isMobile:width<500,httpCredentials:{username:'beta',password}});
@@ -25,10 +26,14 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
    await page.waitForFunction(()=>!document.querySelector('[data-discord-refresh]').disabled);
   };
   await slot('alpha').getByText('Newest Alpha',{exact:true}).waitFor();
-  a.match(await slot('alpha').innerText(),/estimated window ended/);
+  a.match(await slot('alpha').innerText(),/Window ended/);
   a.equal(await page.getByText('Older Alpha',{exact:true}).count(),0);
   await slot('swarm').getByText('Newest swarm',{exact:true}).waitFor();
   await slot('pheno').getByText('Newest phenomenon',{exact:true}).waitFor();
+  await slot('pheno').getByText('Dust fixture',{exact:true}).waitFor();
+  a.match(await slot('pheno').innerText(),/Grass phenomenon.*Expiry unknown.*Newest phenomenon.*Unova · Lostlorn Forest/s);
+  a.equal(await slot('pheno').locator('[data-countdown]').count(),0);
+  a.equal(await slot('pheno').locator('[data-discord-spot]').first().isVisible(),false);
   a.match(await slot('rotation').innerText(),/Fire/);
   a.equal(await slot('alpha').locator('[data-countdown]').count(),0);
   rows=[];await refresh();
@@ -36,7 +41,7 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
   await slot('swarm').getByText('Newest swarm',{exact:true}).waitFor();
   a.equal(await slot('swarm').locator('[data-countdown]').count(),0);
-  rows=[report('alpha','06','Replacement Alpha',2000),report('rotation','07','Later rotation',1000,{sections:[{name:'Altering Cave',value:'Water'}]})];
+  rows=[report('pheno','09','New Dust fixture',1000,{region:'Unova',area:'Wellspring Cave',phenomenonType:'Dust',expiresAt:null,publicReport:true}),report('alpha','06','Replacement Alpha',2000),report('rotation','07','Later rotation',1000,{sections:[{name:'Altering Cave',value:'Water'}]})];
   await refresh();
   await slot('alpha').getByText('Replacement Alpha',{exact:true}).waitFor();
   a.equal(await slot('alpha').getByText('Newest Alpha',{exact:true}).count(),0);
@@ -45,6 +50,8 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
   a.match(await slot('alpha').innerText(),/Completed/);
   a.match(await slot('swarm').innerText(),/Newest swarm/);
   a.match(await slot('pheno').innerText(),/Newest phenomenon/);
+  await slot('pheno').getByText('New Dust fixture',{exact:true}).waitFor();
+  a.equal(await slot('pheno').getByText('Dust fixture',{exact:true}).count(),0);
   a.match(await slot('rotation').innerText(),/Water/);
   a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);await ctx.close();console.log('Latest world reports '+engine+' passed '+width+'px');
