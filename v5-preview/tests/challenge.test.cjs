@@ -261,3 +261,20 @@ test('regional sequence distinguishes prior evidence, future stages and missing 
  const k=JSON.stringify([routes[1].id,'items','secret']),mock={...tools,completion:(r,kind,x,checks)=>({done:checks[JSON.stringify([r.id,kind,x.id])]===true})};
  assert.equal(C.storySequence(later,routes,{[k]:true},mock,'Johto',[]).rows.find(x=>x.id==='lighthouse-medicine-delivery').sequenceState,'candidate');
 });
+
+
+test('regional progression reads exact recorded badges without inferring field or league access',()=>{
+ const def={gyms:Array.from({length:8},(_,i)=>'Gym '+i),story:['First event','Second event']};
+ const entries=[{region:'Johto',ability:'Surf',status:'unverified',badge:'gym3',badgeName:'Fog'},{region:'Johto',ability:'Cut',status:'candidate',badge:'gym1'},{region:'Kanto',ability:'Surf',status:'candidate'}];
+ const access={status:[{region:'Johto',ability:'cut',available:true,missing:[]},{region:'Kanto',ability:'Surf',available:true,missing:[]}]};
+ const checks={'Johto:gym0':true,'Johto:gym1':true,'Johto:gym3':true,'Johto:gym4':true,'Johto:gym5':'true','Kanto:gym2':true,'Johto:story1':true};
+ const q=C.regionalProgress('Johto',def,checks,access,entries,{ports:{Johto:'Olivine City'}},{badges:5});
+ assert.equal(q.badgeCount,4);assert.equal(q.milestoneCount,1);
+ assert.equal(q.firstTravelBadgeThreshold,'four-recorded');assert.equal(q.port,'Olivine City');
+ assert.equal(q.field.length,2);assert.equal(q.field[0].available,false);assert.equal(q.field[0].badgeRecorded,true);assert.equal(q.field[1].available,true);
+ assert.equal(q.capMismatch,true);assert.equal(q.leagueReported,false);
+ const all=Object.fromEntries(def.gyms.map((_,i)=>['Johto:gym'+i,true]));
+ assert.equal(C.regionalProgress('Johto',def,all,null,entries).leagueReported,false);
+ assert.equal(C.regionalProgress('Johto',def,{},null,entries).field[1].state,'not-reviewed');
+ assert.equal(C.regionalProgress('Kanto',def,checks,access,entries,null,{badges:1,hoOh:true}).hoOhReported,false);
+});
