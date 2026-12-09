@@ -46,6 +46,14 @@ async function checkGenderAlignment(icons){
    assert.equal(await page.locator('#content input[type=search]').count(),1);
    assert.equal(await page.locator('#vsub [data-value="Adventure|Pokédex"]').getAttribute('aria-current'),'page');
    assert.equal(await page.locator('#vsub [data-dex-task-view]').count(),0);
+   await search.fill('Charmander');
+   const formResult=page.locator('.dex-result-rich[data-starter-select="4"] [data-dex-result-single]');
+   assert.match(await formResult.getAttribute('title'),/Form #0/);
+   assert.equal(await formResult.evaluate(row=>{
+    const value=row.querySelector('.dex-result-location-value'),form=value.querySelector('.dex-result-rate'),place=value.querySelector('.dex-result-place');
+    return !!form&&getComputedStyle(value).whiteSpace==='nowrap'&&Math.abs(place.getBoundingClientRect().top-form.getBoundingClientRect().top)<1;
+   }),true,'Charmander’s form stays inline with its encounter location');
+   await search.clear();
    await field('TypeFirst').selectOption('Poison');
    await field('TypeSecond').selectOption('Grass');
    await field('Tier').selectOption('0');
@@ -218,6 +226,11 @@ async function checkGenderAlignment(icons){
      fits:[...el.querySelectorAll('.dex-result-pair')].every(p=>p.scrollWidth<=p.clientWidth+1)};
    });
    assert.deepEqual(resultLayout,{tierAbove:true,pairs:true,colors:6,fits:true});
+   if(width<720)assert.ok(await result.evaluate(el=>{
+    const tier=el.querySelector('[data-dex-result-tier]').getBoundingClientRect(),types=el.querySelector('.dex-result-types').getBoundingClientRect();
+    const ev=el.querySelector('[data-dex-result-ev] b').getBoundingClientRect(),flag=el.querySelector('.dex-progress-flag').getBoundingClientRect();
+    return tier.top-types.bottom>=3&&ev.left-flag.left>=5;
+   }),'Shiny tier clears the type chips and training is inset from the card edge');
    assert.equal(await result.locator('[data-dex-national-training]').count(),2);
    assert.equal(await page.locator('[data-dex-training-source]').isVisible(),true);
    assert.match(await page.locator('[data-dex-training-source]').innerText(),/not verified PokeMMO/);
