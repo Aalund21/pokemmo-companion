@@ -232,9 +232,32 @@ async function farmingWorkflow(page){
  assert.equal(await catalog.locator('[data-berry-lookup]:visible').count(),64);
  assert.equal(await workshop.locator('[data-vdetails="v5berry-audit"],[data-farming-schedule]').count(),0);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await views.getByRole('button',{name:'Plan',exact:true}).click();
+ await lookup.fill('leppa');
+ const berryRow=catalog.locator('[data-berry-lookup]:visible');
+ await berryRow.locator('summary').click();
+ await berryRow.getByRole('button',{name:'Use in planting planner',exact:true}).click();
+ assert.equal(await workshop.getAttribute('data-farming-workshop'),'plan');
  assert.equal(await workshop.getByRole('heading',{name:'Plan watering & harvest',exact:true}).isVisible(),true);
  assert.equal(await workshop.locator('[data-berry-catalog]').count(),0);
+ const cropChoice=workshop.getByRole('combobox',{name:'Choose a berry',exact:true});
+ await cropChoice.selectOption('Leppa');
+ const budget=workshop.locator('[data-berry-budget-output]');
+ assert.match(await budget.innerText(),/sale price/);
+ await workshop.getByRole('spinbutton',{name:'Plots in this batch',exact:true}).fill('2');
+ await workshop.getByText('Optional prices and costs',{exact:true}).click();
+ const priceForm=workshop.locator('form[data-berry-schedule="budget"]');
+ await priceForm.locator('[name="sale"]').fill('100');
+ for(const seed of await priceForm.locator('input[name^="seed"]').all())await seed.fill('10');
+ await priceForm.locator('[name="fee"]').fill('10');
+ await priceForm.locator('[name="extra"]').fill('20');
+ await priceForm.getByRole('button',{name:'Save prices',exact:true}).click();
+ assert.match(await budget.innerText(),/12 berries expected/);
+ assert.equal(await workshop.locator('[data-farming-schedule]').evaluate(x=>x.scrollWidth<=x.clientWidth+1),true);
+ assert.match((await budget.innerText()).replaceAll(',',''),/Projected expenses\s+[^0-9]*200/);
+ assert.match((await budget.innerText()).replaceAll(',',''),/Expected profit\s+[^0-9]*1000/);
+ await cropChoice.selectOption('Chesto');
+ assert.match(await budget.innerText(),/sale price/);
+ assert.doesNotMatch(await budget.innerText(),/Expected profit\s+[^0-9]*1,000/);
  const submit=async(selector,values)=>page.locator(selector).evaluate((f,values)=>{
   const d=f.closest('details');if(d)d.open=true;
   for(const [name,value] of Object.entries(values)){const el=f.elements.namedItem(name);if(!el)throw Error('Missing form field '+name);if(el.type==='checkbox')el.checked=value;else el.value=String(value)}
