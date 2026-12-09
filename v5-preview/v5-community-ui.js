@@ -100,6 +100,8 @@ function panel(){
   h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
  }else if(q.size===1&&q.kind==='dex'){
   h+=dexPanel(d,now,q.period);
+ }else if(q.size===1&&['shiny','encounters'].includes(q.kind)){
+  h+=huntLadderPanel(q,now);
  }else if(q.kind==='playthrough'){
   h+=rankedPanel(a,r,now,q);
  }else{
@@ -107,6 +109,13 @@ function panel(){
   h+=card('How to take part','<p>'+esc(c.target?'Check the challenge schedule for the target format. There is no live event or submission yet.':q.size>1?'This exact team size has no connected team entries. Existing personal records stay separate.':'This competition has no connected event or local scoring yet.')+'</p>'+(jump?btn('go',jump[0],jump[1]):''));
  }
  return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
+}
+function huntLadderPanel(q,now){
+ let totals;
+ try{totals=C.localHuntTotals(V5HuntJournal.load(localStorage,state.current),{period:q.period,now})}
+ catch{return card('My hunt journal progress','<p>Saved hunt journal unavailable. No totals inferred or records changed.</p>'+btn('go','Open Hunt journal','Adventure|Hunt journal'))}
+ const detail=q.kind==='shiny'?'<p><b>'+totals.caught+' logged shiny catches</b></p><p>'+totals.hatched+' shiny hatches · '+totals.fled+' fled · '+totals.fainted+' fainted (not catches).</p>':'<p><b>'+totals.encounters+' logged wild Pokémon encounters</b></p><p>'+totals.battles+' battles · '+totals.eggs+' egg hatches (excluded from wild encounters).</p>';
+ return card('My hunt journal progress',detail+'<p>Private manual entries, grouped by the time logged in the selected UTC period. Active and archived hunts included; not independently verified. Not a public score, species attribution or proof of an actual catch date.</p>'+btn('go','Open Hunt journal','Adventure|Hunt journal'));
 }
 function rankedPanel(a,r,now,q){
  if(a&&q.window.end!==null){
