@@ -345,3 +345,17 @@ test('Celestic and Unova first-story checkpoints use exact area identities and r
  assert.equal(C.storyReferencePlan('Unova',[]).find(x=>x.id==='nuvema-bianca').kind,'review');
  assert.equal(C.storyReferencePlan('Sinnoh',[]).find(x=>x.id==='jubilife-galactic').kind,'review');
 });
+
+test('Hoenn boss and museum story references retain exact identities; Dive remains a later visit',()=>{
+ for(const [areaId,kind,id,objective] of [["hoenn:slateport-city","trainers","npc:hoenn:slateport-city:grunt-1","slateport-aqua"],["hoenn:slateport-city","trainers","npc:hoenn:slateport-city:grunt-2","slateport-aqua"],["hoenn:seafloor-cavern","trainers","npc:hoenn:seafloor-cavern:aqua-admin-archie-deepest-room","seafloor-archie"],["hoenn:mt-chimney","trainers","npc:hoenn:mt-chimney:maxie","chimney-maxie"],["hoenn:magma-hideout","trainers","npc:hoenn:magma-hideout:maxie-18","magma-maxie"],["hoenn:aqua-hideout","trainers","npc:hoenn:aqua-hideout:aqua-admin-matt-9","aqua-matt"]]){
+  const entry={id,name:id},r={id:areaId,region:'Hoenn',items:[],trainers:[]};r[kind].push(entry);
+  assert.equal(C.objectiveClass(r,kind,entry,[]),'required');
+  assert.equal(C.storyReferencePlan('Hoenn',[r]).find(x=>x.id===objective).kind,'existing');
+  assert.equal(C.storyGuideStatus(make(),r,[]).some(x=>x.id===objective),false);
+  assert.equal(C.areaObjectives(make(),r,{},tools,null).rows.find(x=>x.key===JSON.stringify([areaId,kind,id])).state,'access-review');
+ }
+ const r={id:'hoenn:mossdeep-city',region:'Hoenn',items:[{id:'dive',name:'Dive'}],trainers:[]},run=make();
+ assert.equal(C.storyGuideStages(r).at(-1).id,'after-space-center');
+ assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id==='mossdeep-dive').state,'later-visit');
+ assert.equal(C.objectiveClass(r,'items',r.items[0],[]),'unknown');
+});
