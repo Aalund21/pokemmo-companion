@@ -228,31 +228,36 @@ document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logRun)ret
 
 const arrivalsHistory=()=>V().drafts.reviewedLogArrivalsV5??=[];
 const evolutionHistory=()=>V().drafts.reviewedLogEvolutionsV5??=[];
+function contextBatch(r,kind){
+ if(kind==='arrivals')return A.batchArrivals(r?.rows||[],V5Routes,arrivalsHistory());
+ return A.batchEvolutions(r?.rows||[],v5Data('species')||[],names,{dex:p().dex,history:V().drafts.personalEventsV5?.dex||[],events:evolutionHistory()},V5PersonalEvents);
+}
+function contextBatchControls(q,kind,format){
+ return '<p>'+q.added+' ready · '+q.duplicates+' already recorded · '+q.pending.length+' unresolved</p>'+
+ (q.added?'<details><summary>Preview ready records</summary>'+q.accepted.map(x=>'<p>'+esc(format(x))+'</p>').join('')+'</details><button type="button" data-log-context-batch="'+kind+'">Import '+q.added+' '+kind+'</button>':'')+
+ (q.pending.length?'<details><summary>Skipped records — no manual entry required</summary>'+q.pending.map(x=>'<p>Line '+x.line+' · '+esc(x.reason)+'</p>').join('')+'</details>':'');
+}
 function reviewedArrivalPanel(r){
- const rows=(r?.rows||[]).map(A.logLocation).filter(Boolean),history=arrivalsHistory(),latest=A.latestArrival(history,V5Routes);
- return details('Reviewed arrivals — resume area reference','<p>These are historical confirmed arrivals, not a live position. They do not unlock travel, set coordinates, or prove the route taken. Old log entries cannot replace the latest reviewed arrival.</p>'+
+ const history=arrivalsHistory(),latest=A.latestArrival(history,V5Routes),q=contextBatch(r,'arrivals');
+ return details('Reviewed arrivals — resume area reference','<p>Import complete uniquely matched historical arrivals together. Printed dates use this device’s local time zone. This is not a live position, route trace, coordinate or travel unlock.</p>'+
  (latest?'<p><b>Latest reviewed arrival: '+esc(latest.region+' · '+latest.name)+'</b> · '+esc(timeText(latest.at))+'</p>'+(latest.available?'<button type="button" data-reviewed-area-open="'+esc(latest.routeId)+'">Resume last reviewed area</button>':'<p>Reference has changed; review again.</p>'):'<p>No reviewed arrivals yet.</p>')+
- rows.slice(0,100).map(x=>{const hits=A.explicitAreaCandidates(x,V5Routes);return '<details><summary>'+esc('Line '+x.line+' · '+x.name)+'</summary>'+(hits.length?'<form data-log-arrival="'+x.line+'">'+grid(select('routeId','Actual area',[['','Choose area'],...hits.map(h=>[h.id,h.region+' · '+h.name])],hits.length===1?hits[0].id:'')+field('at','Actual arrival time','','datetime-local','step="1" required'))+'<label class="check"><input type="checkbox" name="confirmed" required>I confirmed my own actual arrival at this exact area and time.</label><label class="check"><input type="checkbox" name="open">Open this area after saving</label><button type="submit">Record arrival</button></form>':'<p>No exact area reference; leave unresolved.</p>')+'</details>'}).join('')+
+ contextBatchControls(q,'arrivals',x=>x.region+' · '+x.name+' · '+timeText(x.at))+
  '<h3>Recent reviewed arrivals</h3>'+history.slice(-15).reverse().map(x=>'<div class="vrow"><span>'+esc(x.region+' · '+x.name+' · '+timeText(x.at))+'</span>'+(A.latestArrival([x],V5Routes)?.available?'<button type="button" data-reviewed-area-open="'+esc(x.routeId)+'">Open</button>':'')+'</div>').join(''),'v5log-arrivals');
 }
 function evolutionLogPanel(r){
- const species=v5Data('species')||[],rows=(r?.rows||[]).map(A.logEvolution).filter(Boolean);
- return details('Reviewed evolutions — Pokédex progress','<p>Match exact species names and a direct evolution listed in the imported reference. Nicknames, unresolved forms, unlisted evolutions and other players’ Pokémon are not inferred. Explicit OT credit is optional. No automatic inventory, breeding project, shiny or Alpha change.</p>'+rows.slice(0,100).map(x=>{const h=A.evolutionCandidate(x,species);return '<details><summary>'+esc('Line '+x.line+' · '+x.from+' → '+x.to)+'</summary>'+(h?'<form data-log-evolution="'+x.line+'">'+field('at','Actual evolution time','','datetime-local','step="1" required')+'<label class="check"><input type="checkbox" name="confirmed" required>Verified my actual completed evolution and exact species.</label><label class="check"><input type="checkbox" name="ot">I separately verified original-trainer Pokédex credit.</label><button type="submit">Record evolution</button></form>':'<p>Exact direct evolution not verified by imported reference.</p>')+'</details>'}).join('')+(rows.length?'':'<p>No supported evolution messages in this snapshot.</p>')+
+ const q=contextBatch(r,'evolutions');
+ return details('Reviewed evolutions — Pokédex progress','<p>Batch exact direct evolutions from imported species references. No inferred original-trainer credit, shiny, Alpha, ownership or breeding completion. Existing positive Pokédex flags remain unchanged.</p>'+contextBatchControls(q,'evolutions',x=>x.fromName+' → '+x.toName+' · '+timeText(x.at))+
  '<p>'+evolutionHistory().length+' reviewed evolutions.</p>'+evolutionHistory().slice(-15).reverse().map(x=>'<p>'+esc(x.fromName+' → '+x.toName+' · '+timeText(x.at))+'</p>').join('')+btn('go','Pokédex','Adventure|Pokédex'),'v5log-evolutions');
 }
-document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logArrival&&!b.dataset.logEvolution)return;e.preventDefault();try{
- if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
- const f=formData(b);
- if(b.dataset.logArrival){
- const x=preview.rows.map(A.logLocation).find(x=>x&&String(x.line)===b.dataset.logArrival),q=A.reviewArrival(x,f,V5Routes,arrivalsHistory());
- if(q.duplicate){alert('Arrival already recorded');return}
- V().drafts.reviewedLogArrivalsV5=q.history;save();if(f.open===true){if(!window.v5OpenAreaReference?.(f.routeId))alert('Area reference unavailable');return}
- }else{
- const x=preview.rows.map(A.logEvolution).find(x=>x&&String(x.line)===b.dataset.logEvolution),d=V().drafts.personalEventsV5??={dex:[],farm:[]},q=A.reviewEvolution(x,f,v5Data('species')||[],names,{dex:p().dex,history:d.dex||[],events:evolutionHistory()},V5PersonalEvents);
- if(q.duplicate){alert('Evolution already recorded');return}
- p().dex=q.dex;d.dex=q.history;V().drafts.reviewedLogEvolutionsV5=q.events;save();
- }rerender();
- }catch(err){alert(err.message)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-log-context-batch]');if(!b||previewOwner!==owner()||!preview)return;
+ try{const kind=b.dataset.logContextBatch;if(!['arrivals','evolutions'].includes(kind))return;
+ const q=contextBatch(preview,kind);
+ if(!q.added||!confirm('Import '+q.added+' '+kind+'? Confirm these are your own actual events and printed dates use this device’s local time zone. No live position or original-trainer credit is inferred.'))return;
+ if(kind==='arrivals')V().drafts.reviewedLogArrivalsV5=q.history;
+ else{const d=V().drafts.personalEventsV5??={dex:[],farm:[]};p().dex=q.dex;d.dex=q.history;V().drafts.reviewedLogEvolutionsV5=q.events}
+ save();rerender();
+ }catch(err){alert(err.message)}
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reviewed-area-open]');if(b&&arrivalsHistory().some(x=>x.routeId===b.dataset.reviewedAreaOpen&&A.latestArrival([x],V5Routes)?.available)&&!window.v5OpenAreaReference?.(b.dataset.reviewedAreaOpen))alert('Area reference unavailable')});
 
 
