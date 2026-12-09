@@ -35,15 +35,17 @@ function unboundStory(run,route){
  const bound=x.targets.filter(([k,id])=>route[k]?.some(e=>e.id===id)).length;
  return x.kind==='choose-one'?bound===0:bound<x.targets.length||!x.targets.length;
  }).map(x=>{
- const key=JSON.stringify([route.id,'story',x.id]),done=(run.storyReviews||[]).some(y=>y.key===key&&y.confirmed===true&&y.at>=run.startedAt);
- return {key,name:x.id.replace(/-/g,' '),kind:'story',classification:'required',required:true,wanted:true,state:done?'done':'story-review',note:x.note};
+ const missing=x.targets.filter(([k,id])=>!route[k]?.some(e=>e.id===id)),scope=JSON.stringify([x.kind,missing.map(t=>JSON.stringify(t)).sort()]);
+ const key=JSON.stringify([route.id,'story',x.id]),done=(run.storyReviews||[]).some(y=>y.key===key&&y.confirmed===true&&label(y.evidence)&&Number.isFinite(y.at)&&y.at>=run.startedAt&&(y.scope===scope||(!x.targets.length&&y.scope===undefined)));
+ const name=x.id.replace(/-/g,' ')+(missing.length?' — unmapped: '+missing.map(([k,id])=>id.split(':').pop()).join(', '):'');
+ return {key,name,scope,kind:'story',classification:'required',required:true,wanted:true,state:done?'done':'story-review',note:x.note};
  });
 }
 function reviewStory(run,route,input,now=Date.now()){
  const row=unboundStory(run,route).find(x=>x.key===input.key),at=time(input.at,now);
  if(!row||input.confirmed!==true||at<run.startedAt||!label(input.evidence))throw Error('Confirm actual completed story action, not merely area entry');
  const old=run.storyReviews||[];
- return {...run,storyReviews:[...old.filter(x=>x.key!==row.key),{key:row.key,at,confirmed:true,evidence:input.evidence.trim()}]};
+ return {...run,storyReviews:[...old.filter(x=>x.key!==row.key),{key:row.key,scope:row.scope,at,confirmed:true,evidence:input.evidence.trim()}]};
 }
 
 function objectiveClass(route,kind,x,records=[]){
