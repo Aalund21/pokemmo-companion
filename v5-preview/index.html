@@ -168,7 +168,7 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 @media(max-width:350px){.breed-flow-parents{gap:4px}.breed-flow-node{padding:4px}.breed-flow-stats{gap:1px}.breed-flow-stats>span small{font-size:.51rem}.breed-flow-nav button{font-size:.75rem}}
 
 /* The quick scan uses fixed rows. Full text remains in the Pokémon dialog. */
-.dex-result-card.dex-result-rich{grid-template-rows:88px 33px 22px;gap:4px 5px;align-items:center}
+.dex-result-card.dex-result-rich{grid-template-rows:88px 49px 22px;gap:4px 5px;align-items:center}
 .dex-result-rich .dex-result-side{max-height:88px;overflow:hidden}
 .dex-result-rich :is(.dex-result-eggs,.dex-result-heading strong){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dex-result-rich .dex-result-eggs [data-dex-egg-art]{margin:auto}
@@ -193,7 +193,10 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-evolution-link{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:none}
 .dex-result-training .dex-result-value .dex-evolution-link:first-child{max-width:100%}
 .dex-result-training .dex-result-place{display:block;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.dex-result-training .dex-result-location-value{display:flex;align-items:baseline}
+/* Keep the destination on its own line; a long rate annotation must not shrink it to zero. */
+.dex-result-training .dex-result-pair:is([data-dex-result-single],[data-dex-result-multi]) .dex-result-location-value{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;flex:1;min-width:0}
+.dex-result-training .dex-result-place{min-width:0;max-width:100%}
+.dex-result-training .dex-result-rate{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .dex-progress-flag{border:1px solid var(--border);background:var(--input);text-align:center;white-space:nowrap;min-width:0;border-radius:6px;padding:2px 0;color:var(--muted);font-size:clamp(.59rem,2.65vw,.74rem);line-height:1.25}
 .dex-progress-flag[data-marked="true"]{border-color:var(--accent);color:var(--accent);font-weight:650}
