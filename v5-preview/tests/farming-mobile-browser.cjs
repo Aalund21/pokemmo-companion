@@ -6,6 +6,8 @@ async function workflow(page,origin){
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});
  page.on('dialog',async d=>{if(d.type()==='prompt'&&d.message()==='Trainer name')await d.accept('Synthetic second character');else if(d.type()==='confirm'&&d.message().startsWith('Remove this incorrect seed extraction'))await d.accept();else{errors.push(d.message());await d.dismiss()}});
  await page.goto(origin,{waitUntil:'load'});await page.evaluate(()=>go('Workshop','Farming'));
+ const pane=async name=>{await page.getByRole('group',{name:'Farming views'}).locator('[data-farming-pane="'+name+'"]').click();assert.equal(await page.locator('[data-farming-workshop]').getAttribute('data-farming-workshop'),name)};
+ await pane('more');
  const open=async f=>{await f.evaluate(e=>{for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true})};
  const form=page.locator('form[data-fullberry="supply"]'),panel=page.locator('[data-vdetails="v5-seed-supply"]');
  await form.waitFor({state:'attached'});
@@ -31,12 +33,14 @@ async function workflow(page,origin){
   for(const [name,value] of Object.entries(values)){const el=f.locator('[name="'+name+'"]');const tag=await el.evaluate(e=>e.tagName);if(tag==='SELECT')await el.selectOption(String(value));else await el.fill(String(value));}
   await f.locator('button[type=submit]').click();
  };
+ await pane('crops');
  await enter('plant',{name:'Leppa',location:'Synthetic plot site',plots:4,start:await time(22),growth:20,wilt:8});
  await care('observe').waitFor({state:'attached'});
  await enter('observe',{at:await time(21),checkHours:6,action:'watered',moisture:'dry',inspected:4,note:'Synthetic first watering'});
  await enter('observe',{at:await time(13),checkHours:6,action:'watered',moisture:'moist',inspected:4,note:'Synthetic second watering'});
  await enter('harvest',{at:await time(1),actual:15,harvestedPlots:3,lostPlots:1,coverage:'complete'});
  await page.waitForFunction(()=>V().farmCareV5?.[0]?.harvestEvidence?.actual===15);
+ await pane('more');
  await enter('seed',{name:'Leppa',at:await time(.5),crushed:10,seed0:3,seed5:2});
  await enter('seed',{name:'Leppa',at:await time(.25),crushed:5,seed0:1});
  const evidence=page.locator('[data-vdetails="farm-evidence-v5"]');
@@ -51,16 +55,16 @@ async function workflow(page,origin){
  // Wait for app DOM and actual profile initialization, not unrelated image/network load events.
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>typeof go==='function'&&typeof V==='function'&&V().drafts.fullBerryV5?.seedSupply?.targetLocation==='Synthetic plot site');
- await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');assert.ok(await field('sitesEnabled').isChecked());
+ await page.evaluate(()=>go('Workshop','Farming'));await pane('more');await form.waitFor({state:'attached'});assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');assert.ok(await field('sitesEnabled').isChecked());
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].harvestEvidence.lostPlots),1);
  assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5[0].seeds[5]),2);
  const profile=page.locator('#profile'),original=await profile.inputValue();
  assert.equal(await profile.isVisible(),false);await page.evaluate(()=>go('Settings','Character profile'));
  assert.equal(await profile.isVisible(),true);
- await page.getByRole('button',{name:'+ Trainer',exact:true}).click();await page.evaluate(()=>go('Workshop','Farming'));await form.waitFor({state:'attached'});
+ await page.getByRole('button',{name:'+ Trainer',exact:true}).click();await page.evaluate(()=>go('Workshop','Farming'));await pane('more');await form.waitFor({state:'attached'});
  assert.notEqual(await profile.inputValue(),original);assert.equal(await field('targetLocation').inputValue(),'');assert.equal(await field('sitesEnabled').isChecked(),false);
  assert.equal(await page.evaluate(()=>(V().farmCareV5||[]).length),0);assert.equal(await page.evaluate(()=>(V().farmSeedEvidenceV5||[]).length),0);
- await page.evaluate(()=>go('Settings','Character profile'));await profile.selectOption(original);await page.evaluate(()=>go('Workshop','Farming'));assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
+ await page.evaluate(()=>go('Settings','Character profile'));await profile.selectOption(original);await page.evaluate(()=>go('Workshop','Farming'));await pane('more');assert.equal(await field('targetLocation').inputValue(),'Synthetic plot site');
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),15);assert.equal(await page.evaluate(()=>V().farmSeedEvidenceV5.length),1);
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
 }
