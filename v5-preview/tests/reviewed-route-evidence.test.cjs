@@ -26,3 +26,9 @@ test('recovered Dec 4 observations retain limitations and do not imply a victory
  a.match(rival,/Emboar Lv.40 used Scald/);a.match(rival,/No victory or reward recorded/);
  a.match(rs.find(r=>r.id==='unova:route-6').gameplayEvidence.observations[0].note,/encounter method and exact location not established/);
 });
+
+test('recording timestamps preserve tenths without floating-point noise or minute-boundary overflow',()=>{
+ const source=read('v5-route-library-ui.js'),begin=source.indexOf('function evidenceTime('),end=source.indexOf('function gameplaySectionPanel(',begin);
+ a.ok(begin>=0&&end>begin);const time=new Function(source.slice(begin,end)+'return evidenceTime;')();
+ for(const [n,expected] of [[0,'0:00'],[5.1,'0:05.1'],[38.9,'0:38.9'],[59.96,'1:00'],[60,'1:00'],[150.4,'2:30.4'],[200.6,'3:20.6'],[272,'4:32'],[NaN,'Unknown time'],[-1,'Unknown time'],[null,'Unknown time']])a.equal(time(n),expected);
+});

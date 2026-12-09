@@ -22,6 +22,12 @@ async function reviewedRouteEvidenceWorkflow(page){
   assert.equal(await page.locator('[data-area-evidence-export="'+id+'"]').count(),1);
   assert.match(await page.locator('#content').textContent(),/Reviewed gameplay evidence/);
   assert.match(await page.locator('#content').textContent(),/Uncalibrated/);
+  if(id==='unova:nuvema-town'){
+   const body=await page.locator('#content').textContent();
+   assert.match(body,/Observed sections \(no recorded transitions\)/);
+   assert.match(body,/Dec4-evidence-A 0:00–2:30\.4/);
+   assert.match(body,/Dec4-evidence-A 2:30\.4–3:20\.6/);
+  }
  }
  const facts=await page.evaluate(()=>{const r=V5Routes.find(x=>x.id==='unova:desert-resort'),t=r.trainers.find(t=>t.id.endsWith(':doctor-jerry')),b=r.gameplayEvidence.battleGroups[0].battles[0];return {source:t.listedReward,observed:b.reward,transitions:r.gameplayEvidence.transitions.length}});
  assert.deepEqual(facts,{source:1288,observed:1856,transitions:0});
