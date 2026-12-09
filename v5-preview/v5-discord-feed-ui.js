@@ -6,7 +6,7 @@ let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=f
 const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
 const completed=()=>V().drafts.discordCompletedV5??={};
 const opt=()=>V().ui.discordFeedEnabledV5!==false;
-const relevant=()=>['Overview','Sightings'].includes(sub);
+const relevant=()=>currentModule==='Dashboard'&&sub==='Overview';
 const calendarDialogOpen=()=>!!document.querySelector('.calendar-timeline-dialog[open]');
 const source='https://alpha.pokemmotools.org/';
 const diagnosticLabels={'server-disabled':'Server feed not enabled — Railway configuration required','configuration-invalid':'Server feed configuration invalid','bot-credential-rejected':'Discord bot credential rejected','channel-permission-denied':'Bot cannot read channel — check permissions','channel-not-found':'Discord channel not found','rate-limited':'Discord rate limited — waiting for next refresh','provider-unavailable':'Discord read failed','no-matching-reports':'Messages received but none matched the approved webhook and format','components-format-unrecognized':'Components V2 received; report layout not recognized','trusted-no-embeds':'Trusted messages received without embeds — check Discord Message Content Intent or provider message format','channel-empty':'Channel is empty','not-configured':'Channel/webhook pair not configured','not-fetched':'Not fetched','unsupported':'Unsupported · awaiting validated payload','phenomena-format-pending':'Discord format not verified','public-reports-received':'Alphapedia Phenomena page checked','public-no-reports':'No public phenomenon reports listed','public-feed-unavailable':'Couldn’t read Alphapedia’s Phenomena page'};
@@ -159,13 +159,13 @@ function localReportTools(kind){
  return '<div data-local-sighting-kind="'+kind+'">'+summary+(form?details(label,'<p><small>Saved only for this character. Nothing is posted to the community feed.</small></p>'+form,'world-local-report-'+kind):'')+'</div>';
 }
 function reportGroup(rows,kind,title,newest){
- const matches=rows.filter(r=>r.kind===kind),overview=sub==='Overview',featured=body=>'<div class="discord-featured" data-discord-latest="'+kind+'">'+body+'</div>';
+ const matches=rows.filter(r=>r.kind===kind),overview=!V().ui.discordShowAllV5,featured=body=>'<div class="discord-featured" data-discord-latest="'+kind+'">'+body+'</div>';
  const wrap=body=>'<section class="discord-kind-group" data-discord-group="'+kind+'"><h3>'+title+'</h3>'+body+localReportTools(kind)+'</section>';
  if(kind==='pheno'){
   const byType=phenomena(),selected=byType.length?byType:newest?[newest]:[];
   return wrap(selected.length?featured(selected.map(r=>row(r,true)).join('')):'<p class="discord-empty"><b>No phenomenon report loaded</b><small>'+esc(status(kind))+'</small>'+L(source+'pheno-list','View Alphapedia Phenomena')+'</p>');
  }
- if(kind==='rotation')return wrap(newest?featured(rotation(newest)):'<p class="discord-empty">No community rotation report loaded.</p>');
+ if(kind==='rotation')return wrap((newest?featured(rotation(newest)):'<p class="discord-empty">No community rotation report loaded.</p>')+(window.v5LocalRotationDetails?.()||''));
  if(overview)return wrap(newest?featured(row(newest,true)):'<p class="discord-empty">No community sighting loaded.</p>');
  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
  // Pin the latest only when the existing active list would otherwise hide it.
@@ -195,11 +195,12 @@ window.v5CalendarCommunityWindows=()=>{
 window.v5CalendarCommunityReportLink=reportLink;
 function panel(){
  queueRefresh();lastPaint=paintSignature();
- const rows=snapshot?.reports||[],recent=latest();
- return card('Community world reports','<div class="discord-feed-toolbar"><small>'+L(source,'Alphapedia')+' · Community reports, not verified spawns</small><button type="button" data-discord-refresh'+(busy?' disabled':'')+'>'+(busy?'Refreshing…':'Refresh now')+'</button></div>'+
+ const rows=snapshot?.reports||[],recent=latest(),all=V().ui.discordShowAllV5===true;
+ const extras=['alpha','swarm'].some(kind=>rows.filter(r=>r.kind===kind).length>1);
+ return card('Community world reports','<div class="discord-feed-toolbar"><small>'+L(source,'Alphapedia')+' · Community reports, not verified spawns</small><button type="button" data-discord-refresh'+(busy?' disabled':'')+'>'+(busy?'Refreshing…':'Refresh now')+'</button>'+(extras||all?'<button type="button" data-discord-show-all aria-pressed="'+all+'">'+(all?'Show latest reports':'All reports')+'</button>':'')+'</div>'+
   '<details class="discord-feed-settings" data-vdetails="discord-feed-settings"'+(V().ui['detail:discord-feed-settings']?' open':'')+'><summary>Feed details</summary><small data-discord-refresh-status role="status" aria-live="polite">'+esc(busy?'Checking feed…':refreshCompletedAt?'Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+rows.length+' accepted reports in snapshot'):'Not checked yet')+'</small>'+
   '<ul>'+kinds.map(([kind,title])=>'<li><b>'+title+':</b> '+esc(status(kind))+'</li>').join('')+'</ul><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button></details>'+
-  (error?'<small class="danger">'+esc(error)+'</small>':'')+'<div class="discord-groups">'+kinds.map(([kind,title])=>reportGroup(rows,kind,title,recent[kind])).join('')+'</div>'+(sub==='Overview'?btn('go','All sightings','World|Sightings','quiet'):''));
+  (error?'<small class="danger">'+esc(error)+'</small>':'')+'<div class="discord-groups">'+kinds.map(([kind,title])=>reportGroup(rows,kind,title,recent[kind])).join('')+'</div>');
 }
 async function refresh(manual=false){
  if(busy||(!manual&&(snapshot?.enabled===false||!opt()||!relevant()||document.hidden))||(!manual&&Date.now()-lastAttempt<120000))return;
@@ -210,7 +211,7 @@ async function refresh(manual=false){
  catch(e){error=(e?.message==='Beta authentication required'||e?.message==='Feed route not available in this build'?e.message:'Discord feed unavailable')+'; any cached reports are stale.'}
  finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-show-all],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-show-all')){V().ui.discordShowAllV5=!V().ui.discordShowAllV5;save();rerender();document.querySelector('[data-discord-show-all]')?.focus({preventScroll:true});return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
  const control=document.querySelector('[data-discord-done="'+r.id+'"]'),history=control?.closest('[data-discord-history]');
  if(history)history.open=true;
  control?.focus({preventScroll:!history});return}if(b.dataset.discordHunt){const r=displayedReports().find(x=>x.id===b.dataset.discordHunt&&['alpha','swarm'].includes(x.kind));const a=r&&exactArea(r);if(a)window.v5OpenHuntingTask?.(r.species,a.id);return}if(b.dataset.discordTravel){const r=displayedReports().find(x=>x.id===b.dataset.discordTravel&&['alpha','swarm'].includes(x.kind));if(!r)return;const next=navigationDraft(r,V().drafts.pathGraphV5||{},typeof V5PathGraph==='undefined'?null:V5PathGraph,areas());if(!next)return;V().drafts.pathGraphV5=next;save();go('Adventure','Map connections');return}if(b.dataset.discordArea&&displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordArea)){const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};u.areaDestination={id:b.dataset.discordArea,returnMode:b.dataset.discordAreaMode==='compact'?'compact':'overview'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas')}});
@@ -250,7 +251,7 @@ html[data-theme=light] .discord-completed{background:#d7f5e2;color:#14613a}
 html[data-theme=light] .discord-timing-chip[data-discord-timing=window]{background:#d8f4fb;color:#0d5763}
 `;
 document.head.append(style);
-for(const name of ['Overview','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
+const dashboard=renderers.Overview;if(typeof dashboard==='function')renderers.Overview=()=>panel()+dashboard();
 setInterval(()=>refresh(),120000);
 setInterval(()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

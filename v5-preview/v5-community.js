@@ -167,6 +167,16 @@ function periodsFor(kind){
  const c=catalog[kind];if(!c)throw Error('Unknown competition');
  return kind==='dex'?['month','season','all']:kind==='playthrough'?['week','month','all']:[...new Set(['week','month',...(careerKinds.includes(kind)?['all']:[])])];
 }
+// View preferences, not an event registration or a source of rank data.
+function ladderSelection(input={},now=Date.now()){
+ if(!input||typeof input!=='object')input={};
+ const kind=Object.hasOwn(catalog,input.kind)?input.kind:'playthrough';
+ const periods=periodsFor(kind);
+ const period=periods.includes(input.period)?input.period:catalog[kind].period;
+ const sizes=kind==='playthrough'?[1]:Object.values(divisions).flatMap(([min,max])=>Array.from({length:max-min+1},(_,i)=>min+i));
+ const size=sizes.includes(Number(input.size))?Number(input.size):1;
+ return {kind,period,size,periods,sizes,window:windowFor(period,now)};
+}
 function careerTotals(records,account,{period='all',now=Date.now()}={}){
  const w=windowFor(period,now),eligible=records.filter(x=>x.account===account&&x.state==='verified'&&careerKinds.includes(x.kind)&&token(x.actionKey)&&integer(x.at,w.start,w.end===null?now:Math.min(now,w.end-1)));
  const groups=new Map();for(const x of eligible){const k=JSON.stringify([x.kind,x.actionKey]),a=groups.get(k)||[];a.push(x);groups.set(k,a)}
@@ -307,5 +317,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });

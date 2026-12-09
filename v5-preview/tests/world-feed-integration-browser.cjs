@@ -38,8 +38,10 @@ async function run(page,origin){
  assert.equal(await page.locator('[data-vdetails="overview-local-sightings"]').count(),0);
  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
  const before=reads;
- await page.getByRole('button',{name:'All sightings',exact:true}).click();
- // Automatic refresh on entry should populate reports without a manual click.
+ await page.locator('[data-discord-show-all]').waitFor();
+ await page.getByRole('button',{name:'All reports',exact:true}).click();
+ assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
+ // Show all reports without navigating away or forcing a refresh.
  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
  await alpha.waitFor();await swarm.waitFor();
  const phenomena=page.locator('[data-discord-latest=pheno]');
