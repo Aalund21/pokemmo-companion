@@ -286,3 +286,13 @@ test('regional advisory observation totals use only exact run evidence and separ
  assert.equal(C.regionalGuideProgress(visit,'Unova',[area],[{...event,runId:'other'}],def,{},100).observed,0);
  assert.equal(C.regionalGuideProgress(visit,'Kanto',[area],[event],def,{'Unova:gym0':true},100).badges,0);
 });
+
+test('regional readiness preserves separate field, travel and finale evidence',()=>{
+ const hm={entries:[{region:'Unova',ability:'Cut',status:'candidate',badgeName:'Trio',sources:['x']},{region:'Kanto',ability:'Cut',status:'candidate',sources:['x']}],sources:{x:'https://example.com'}};
+ const travel={ports:{Unova:'Castelia City'},plan:()=>({state:'available',method:'captain',steps:[]}),levelCap:()=>({cap:56,source:'Reference estimate'})};
+ const summary={region:'Unova',badges:8},cap={badges:7},other={region:'Kanto',ready:true,rows:[]};
+ const a=C.regionalGuideReadiness('Unova',summary,hm,{status:[{region:'Kanto',ability:'Cut',available:true}]},travel,{current:'Kanto'},cap,other);
+ assert.equal(a.field.length,1);assert.equal(a.field[0].state,'not-reviewed');assert.equal(a.plan,null);assert.equal(a.finale,null);assert.equal(a.badgeMismatch,true);
+ const b=C.regionalGuideReadiness('Unova',summary,hm,{status:[{region:'Unova',ability:'Cut',available:true}]},travel,{current:'Unova'},cap,{region:'Unova',ready:false,rows:[]});
+ assert.equal(b.field[0].state,'confirmed-available');assert.equal(b.plan.method,'captain');assert.equal(b.finale.ready,false);assert.equal(b.destinations.length,3);
+});
