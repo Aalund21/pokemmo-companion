@@ -217,6 +217,25 @@ function showcasePreview(cards,selected,{showIVs=false,showOrigin=false,showCapt
 // logs into an invented lifetime count.
 // Private journal entry totals by log timestamp; never a competitive score.
 // Reuse dated personal actions only. Conflicting duplicates do not count.
+// The signed manual ledger does not establish gross sales, purchases, or cost basis.
+function localTradingNet(ledger,{period='week',now=Date.now()}={}){
+ const w=windowFor(period,now),groups=new Map();
+ if(!Array.isArray(ledger))throw Error('Saved ledger is unreadable');
+ for(const r of ledger){
+  if(!r||!label(r.id,120))continue;
+  const rows=groups.get(r.id)||[];rows.push({at:r.at,amount:r.amount,cat:r.cat});groups.set(r.id,rows);
+ }
+ let net=0,records=0,conflicts=0;
+ const inWindow=r=>integer(r.at,w.start,Math.min(now,w.end===null?now:w.end-1))&&r.cat==='Trading';
+ for(const rows of groups.values()){
+  if(!rows.some(inWindow))continue;
+  const r=rows[0];
+  if(!integer(r.amount,-1e12,1e12)||rows.some(x=>x.at!==r.at||x.cat!==r.cat||x.amount!==r.amount)){conflicts++;continue}
+  net+=r.amount;records++;
+ }
+ if(!Number.isSafeInteger(net))throw Error('Trading total overflow');
+ return {net,records,conflicts};
+}
 function localActionTotals(history,{kind,period='week',now=Date.now()}={}){
  const w=windowFor(period,now),groups=new Map();
  if(!Array.isArray(history)||!['farming','alpha-catch'].includes(kind))throw Error('Invalid personal action history');
@@ -358,5 +377,5 @@ function reactionCount(rows,owner,card){
  return new Set(rows.filter(r=>r.owner===owner&&r.card===card&&r.viewer!==owner&&r.active!==false).map(r=>r.viewer)).size;
 }
 
-return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localTradingNet,localActionTotals,localHuntTotals,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
 });
