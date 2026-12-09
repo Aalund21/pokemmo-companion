@@ -1833,3 +1833,22 @@ test('expanded Sinnoh lure-only leads remain visible but never become numeric ra
   const rank=D.resultEncounterAreas(leads);a.equal(rank.single.rate,null);a.equal(rank.multi,null);
  }
 });
+
+test('ordinary compact rankings exclude event-only hordes and unverified rotating pools',()=>{
+ const base={region_name:'Kanto',location_name:'Ordinary',type:'Tall Grass',rarity_day:'20%'};
+ const horde={...base,type:'Sweet Scent horde',is_horde_3x:true,rarity_day:'15%'};
+ const specials=[
+  {...horde,location_name:'Swarm',condition_swarm:'Active swarm required',rarity_day:'100%'},
+  {...horde,location_name:'Alpha',type:'Alpha horde',rarity_day:'100%'},
+  {...horde,location_name:'Event',condition_event:'Event only',rarity_day:'100%'},
+  {...horde,location_name:'Phenomenon',condition_phenomenon:'Phenomenon required',rarity_day:'100%'},
+  {...base,location_name:'Rotation',condition_rotation:'Current pool unverified',rarity_day:'100%'},
+  {...base,location_name:'Special',condition_special:'Unverified special encounter',rarity_day:'100%'}
+ ];
+ const rows=[base,horde,...specials],pick=D.resultEncounterAreas(rows);
+ a.equal(pick.single.area,'Ordinary');a.equal(pick.single.rate.percent,20);
+ a.equal(pick.multi.area,'Ordinary');a.equal(pick.multi.rate.percent,15);
+ a.deepEqual(D.resultEncounterAreas(specials),{single:null,multi:null,hasMulti:false});
+ a.equal(D.rankEncounterAreas(specials).length,specials.length);
+ const inactive={...horde,condition_swarm:false};a.equal(D.resultEncounterAreas([inactive]).multi.rate.percent,15);
+});
