@@ -47,13 +47,36 @@ function apply(history,run,route,input,now=Date.now()){
  else if(!nextOpponents(d,next).length){next.status='complete';next.endedAt=at}
  return history.map(x=>x===last?next:x);
 }
-function completed(history,run,route){
- const d=definition(route);if(d?.status!=='reviewed-roster')return null;
- const a=attempts(history,run,route).find(x=>x.status==='complete');
- if(!a)return null;
- const ids=[...d.elite,...(d.champion?[d.champion]:[])];
- if(a.wins.length!==ids.length||ids.some(id=>!a.wins.some(x=>x.id===id)))return null;
- return a;
+function reviewedAttempts(history,run,route,now=Date.now()){
+ const d=definition(route);
+ if(d?.status!=='reviewed-roster'||!Array.isArray(history)||!safe(run?.id)||!Number.isSafeInteger(run.startedAt))return null;
+ const stored=attempts(history,run,route);let replay=[];
+ try{
+ for(const a of stored){
+ if(!Array.isArray(a.events)||!a.events.length||!Array.isArray(a.wins)||a.events.length>d.elite.length+Number(!!d.champion)+2)return null;
+ for(const e of a.events){
+ const before=replay;
+ replay=apply(replay,run,route,{kind:e.kind,at:e.at,opponent:e.opponent,eventId:e.id,note:e.note,confirmed:true,rosterConfirmed:true},now);
+ if(replay===before)return null;
+ }
+ const last=replay.at(-1);
+ if(replay.length!==stored.indexOf(a)+1||last.id!==a.id||last.status!==a.status||last.startedAt!==a.startedAt||last.endedAt!==a.endedAt||JSON.stringify(last.wins)!==JSON.stringify(a.wins))return null;
+ }
+ }catch{return null}
+ return replay;
 }
-return {definition,attempts,nextOpponents,apply,completed};
+function completed(history,run,route,now=Date.now()){
+ const a=reviewedAttempts(history,run,route,now);
+ return a?.find(x=>x.status==='complete')||null;
+}
+function overview(history,run,route,now=Date.now()){
+ const d=definition(route);if(!d)return null;
+ if(d.status!=='reviewed-roster')return {state:'reference-review',rows:[],failed:0,attempts:0};
+ const a=reviewedAttempts(history,run,route,now);
+ if(!a)return {state:'history-review',rows:[],failed:0,attempts:0};
+ const last=a.at(-1),next=nextOpponents(d,last),wins=last?.status==='failed'?[]:last?.wins||[],name=id=>route.trainers.find(x=>x.id===id)?.name||id;
+ const ids=[...d.elite,...(d.champion?[d.champion]:[])];
+ return {state:last?.status==='failed'?'restart-required':last?.status||'not-started',attempts:a.length,failed:a.filter(x=>x.status==='failed').length,total:ids.length,done:wins.length,rows:ids.map(id=>({id,name:name(id),state:wins.some(w=>w.id===id)?'won':next.includes(id)?'next':'pending'})),recent:a.slice(-5).reverse().map(x=>({status:x.status,wins:x.wins.length,startedAt:x.startedAt,endedAt:x.endedAt??null}))};
+}
+return {definition,attempts,nextOpponents,apply,completed,overview,reviewedAttempts};
 });
