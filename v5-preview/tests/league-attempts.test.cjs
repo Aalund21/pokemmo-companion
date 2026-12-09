@@ -76,3 +76,20 @@ test('league path selects only eligible reviewed markers and preserves navigatio
  tools.manualNavigationStatus=()=>({current:false});
  assert.match(A.leaguePath(...args).status,/Confirm current position/);assert.equal(calls,1);
 });
+
+
+test('league overview resets failed credit and validates persisted event chronology',()=>{
+ const d=L.definition(route);let h=apply([],'start',2000);h=apply(h,'victory',3000,d.elite[0]);h=apply(h,'loss',4000,d.elite[1]);
+ let q=L.overview(h,run,route,now);
+ assert.equal(q.state,'restart-required');assert.equal(q.done,0);assert.equal(q.failed,1);assert.equal(q.recent[0].wins,1);assert.equal(q.rows.some(x=>x.state==='next'),false);
+ h=apply(h,'start',5000);q=L.overview(h,run,route,now);assert.equal(q.rows.find(x=>x.state==='next').id,d.elite[0]);
+ let at=6000;for(const opponent of [...d.elite,d.champion])h=apply(h,'victory',at++,opponent);
+ assert.equal(L.overview(h,run,route,now).done,5);assert.ok(L.completed(h,run,route,now));
+ const corrupt=JSON.parse(JSON.stringify(h));corrupt[1].events[1].opponent=d.champion;
+ assert.equal(L.completed(corrupt,run,route,now),null);assert.equal(L.overview(corrupt,run,route,now).state,'history-review');
+ const missing=JSON.parse(JSON.stringify(h));missing[1].events.pop();
+ assert.equal(L.completed(missing,run,route,now),null);
+ const future=JSON.parse(JSON.stringify(h));future[1].endedAt=now+1;
+ assert.equal(L.completed(future,run,route,now),null);
+ assert.equal(L.overview(h,{...run,id:'different'},route,now).state,'not-started');
+});
