@@ -11,12 +11,17 @@ const leagueHistory=()=>V().drafts.leagueAttemptsV5??=[];
 function leaguePanel(r,active){
  const L=V5LeagueAttempts,d=L.definition(r);if(!d)return '';
  if(d.status!=='reviewed-roster')return card('Consecutive League attempt','<p>League roster or battle stage requires reference review. Do not infer completion.</p>');
+ const summary=L.overview(leagueHistory(),active,r);
+ if(summary.state==='history-review')return card('Consecutive League attempt','<p>Saved attempt history does not match the reviewed sequence. Review the record before granting any completion credit or recording another attempt.</p>');
  const a=L.attempts(leagueHistory(),active,r).at(-1),ongoing=a?.status==='active',choices=L.nextOpponents(d,a);
  const name=id=>r.trainers.find(t=>t.id===id)?.name||id;
  const form=(kind,extra='')=>'<form data-v5-league-event="'+kind+'" data-area="'+esc(r.id)+'">'+extra+field('at','Actual event time',dt(Date.now()),'datetime-local','step="1" required')+field('note','Short non-private observation','','text','required maxlength="120"')+'<label class="check"><input type="checkbox" name="confirmed"> Confirm actual first-story attempt event.</label><button type="submit">'+esc(kind==='start'?'Start new attempt':kind==='abandon'?'Record abandonment':'Record '+kind)+'</button></form>';
  let body='<p>One successful consecutive attempt is required. Earlier failed-attempt wins are historical only. '+(d.champion?'Champion must follow the Elite Four.':'This is the Elite Four segment only; subsequent story actions are separate.')+'</p>';
+ if(d.reviewNote)body+='<p>'+esc(d.reviewNote)+'</p>';
  body+='<p>Roster/order requires actual player review before recording. '+(d.ordered?'Listed order: ':'Any order: ')+esc(d.elite.map(name).join(' → '))+'</p>';
- if(a)body+='<p><b>'+esc(a.status)+'</b> · '+a.wins.length+'/'+(d.elite.length+Number(!!d.champion))+' wins in this attempt.</p>';
+ body+='<p><b>'+esc(summary.state==='restart-required'?'Restart required':summary.state)+'</b> · '+summary.done+'/'+summary.total+' wins credited to current attempt.</p>'+summary.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.state==='won'?'Won this attempt':x.state==='next'?'Eligible next battle':'Pending')+'</small></div>').join('');
+ if(summary.state==='restart-required')body+='<p>Previous wins are historical only. Confirm a new attempt to start from zero.</p>';
+ if(summary.recent.length)body+='<details><summary>Attempt history · '+summary.attempts+' attempts · '+summary.failed+' failed</summary>'+summary.recent.map(x=>'<p>'+esc(x.status+' · '+x.wins+' historical wins · '+timeText(x.startedAt))+'</p>').join('')+'</details>';
  if(ongoing)body+=form('victory',select('opponent','Actual defeated opponent',choices.map(id=>[id,name(id)]),choices[0]))+form('loss',select('opponent','Actual opponent',choices.map(id=>[id,name(id)]),choices[0]))+form('abandon');
  else if(a?.status!=='complete')body+=form('start','<label class="check"><input type="checkbox" name="rosterConfirmed"> I verified this roster, order policy and reset behavior for this story attempt.</label>');
  return card('Consecutive League attempt',body);
@@ -94,7 +99,7 @@ document.addEventListener('submit',e=>{
  const r=route(),active=run(),now=Date.now();if(!r||r.id!==e.target.dataset.area||!active)throw Error('Choose the same area and run');
  const f=formData(e.target),L=V5LeagueAttempts,old=leagueHistory(),eventId=crypto.randomUUID?crypto.randomUUID():String(now)+'-'+Math.random().toString(36).slice(2);
  const next=L.apply(old,active,r,{...f,kind,eventId},now);let evidence=history(),nextChecks=V().routeChecksV5||{};
- const completed=L.completed(next,active,r);
+ const completed=L.completed(next,active,r,now);
  if(completed){evidence=A.recordLeagueCompletion(evidence,next,active,r,now);for(const w of completed.wins)nextChecks=R.setCompletion(r,'trainers',w.id,nextChecks,true)}
  V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;save();rerender();
  }catch(err){alert(err.message)}
