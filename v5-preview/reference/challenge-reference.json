@@ -2052,5 +2052,68 @@
       "status": "guide-order",
       "note": "Documented guide order; not independent proof of a universal access restriction."
     }
+  ],
+  "storyRequirements": [
+    {
+      "objectiveId": "dreamyard-story-grunts",
+      "kind": "field",
+      "value": "Cut",
+      "note": "Cut is used to open the ruins.",
+      "status": "guide-order",
+      "sourceIds": [
+        "playthrough",
+        "unova-guide"
+      ]
+    },
+    {
+      "objectiveId": "petalburg-surf",
+      "kind": "badge",
+      "value": "gym4",
+      "note": "Norman precedes receiving Surf.",
+      "status": "guide-order",
+      "sourceIds": [
+        "playthrough"
+      ]
+    },
+    {
+      "objectiveId": "radio-disguise",
+      "kind": "badge-count",
+      "value": 7,
+      "note": "Seven badges precede the disguise encounter.",
+      "status": "guide-order",
+      "sourceIds": [
+        "johto-radio-gate"
+      ]
+    },
+    {
+      "objectiveId": "dragonspiral-n",
+      "kind": "badge",
+      "value": "gym6",
+      "note": "The tower story encounter follows Icirrus Gym.",
+      "status": "guide-order",
+      "sourceIds": [
+        "unova-guide"
+      ]
+    },
+    {
+      "objectiveId": "n-castle-story-zekrom",
+      "kind": "league-stage",
+      "value": "elite-four",
+      "note": "The initial Elite Four sequence precedes the castle; champion rematch completion is not required.",
+      "status": "guide-order",
+      "sourceIds": [
+        "zekrom"
+      ]
+    },
+    {
+      "objectiveId": "seafloor-archie",
+      "kind": "field",
+      "value": "Dive",
+      "note": "Underwater entrance requires Dive; exact route not certified.",
+      "status": "guide-order",
+      "sourceIds": [
+        "playthrough"
+      ]
+    }
   ]
 }
