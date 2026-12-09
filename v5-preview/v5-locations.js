@@ -61,7 +61,12 @@ function createAreaCollectionReader(routes,species,links,dex,checks,tools){
 }
 // Public reference rows are display-only. Never create local species IDs, OT flags,
 // or automatic challenge objectives from a dated public encounter snapshot.
+const publicAreaAliases=new Map([
+ [JSON.stringify(['hoenn','altering cave']),{id:'hoenn:altering-cave-hoenn',name:'Altering Cave (Hoenn)'}], // routes/hoenn-altering-cave-hoenn.json
+ [JSON.stringify(['sinnoh','ruin maniac cave']),{id:'sinnoh:maniac-tunnel',name:'Maniac Tunnel'}] // routes/sinnoh-maniac-tunnel.json: originally Ruin Maniac Cave
+]);
 function publicAreaEncounterIndex(routes,dexIndex,D){
+ const routesById=new Map(routes.map(r=>[r.id,r]));
  const keys=new Map(),byRoute=new Map(),unmatched=new Set(),ambiguous=new Set();
  for(const route of routes){const k=JSON.stringify([locationClean(route.region),locationClean(route.name)]),list=keys.get(k)||[];list.push(route.id);keys.set(k,list);}
  for(const x of dexIndex.values()){
@@ -69,6 +74,9 @@ function publicAreaEncounterIndex(routes,dexIndex,D){
   for(const l of D.displayEncounterRows(x)){
    const sources=D.publicEncounterSources(l);if(!sources.length)continue;
    const candidates=[...new Set([l.location_name,l.location_name_full].filter(Boolean).flatMap(n=>keys.get(JSON.stringify([locationClean(l.region_name),locationClean(n)]))||[]))];
+   // Only these documented aliases; preserve original room/season data and reject competing exact routes.
+   const alias=publicAreaAliases.get(JSON.stringify([locationClean(l.region_name),locationClean(l.location_name)]));
+   if(alias){const target=routesById.get(alias.id);if(target&&locationClean(target.region)===locationClean(l.region_name)&&locationClean(target.name)===locationClean(alias.name)&&!candidates.includes(alias.id))candidates.push(alias.id);}
    const k=locationKey(l);
    if(candidates.length!==1){(candidates.length?ambiguous:unmatched).add(k);continue;}
    const id=candidates[0],group=byRoute.get(id)||new Map(),p=group.get(x.id)||{id:null,nationalId:x.id,name:x.name,obtainable:null,seen:false,ot:false,referenceOnly:true,rows:[]},rec=D.encounterConditionRecord(l);
