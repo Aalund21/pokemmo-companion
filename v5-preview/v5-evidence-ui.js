@@ -274,19 +274,18 @@ function gameplayPanel(){
  '<p>'+btn('go','Review local log','Settings|Offline log review')+' '+btn('go','Route library','Adventure|Route library')+'</p>');
 }
 function challengeLogPanel(r){
- const rows=(r?.rows||[]).map(A.logChallenge).filter(Boolean),latest=A.latestArrival(arrivalsHistory(),V5Routes);
- return details('Reviewed trainer challenges — battle preparation','<p>Exact names only. A previously reviewed area can help rank candidates, but does not establish the location of a later battle. Confirm the trainer and actual area; no automatic victory or stage selection.</p>'+rows.slice(0,100).map(x=>{
- const hits=A.challengeMatches(x,V5Routes).sort((a,b)=>Number(b.routeId===latest?.routeId)-Number(a.routeId===latest?.routeId));
- return '<details><summary>'+esc('Line '+x.line+' · '+x.name)+'</summary>'+(hits.length?'<form data-log-challenge="'+x.line+'">'+grid(select('key','Exact trainer and area',[['','Choose actual trainer'],...hits.map(h=>[h.key,[h.region,h.area,h.name,h.floor,h.location,h.stageUnresolved?'Stage unresolved':''].filter(Boolean).join(' · ')])],hits.length===1?hits[0].key:'')+field('at','Actual challenge time','','datetime-local','step="1" required'))+'<label class="check"><input type="checkbox" name="confirmed" required>I confirmed my personal challenge, exact trainer identity, area and timestamp.</label><label class="check"><input type="checkbox" name="open">Open trainer preparation after saving</label><button type="submit">Record challenge</button></form>':'<p>No exact trainer reference; do not assume opponent identity.</p>')+'</details>';
- }).join('')+(rows.length?'':'<p>No recognized personal challenge messages in this snapshot.</p>')+'<p>'+challengesHistory().length+' reviewed challenge records.</p>','v5log-challenges');
+ const q=A.batchChallenges(r?.rows||[],V5Routes,challengesHistory());
+ return details('Reviewed trainer challenges — battle preparation','<p>Batch exact globally unique trainer challenges with complete printed local timestamps. Ambiguous identities are skipped, not inferred from prior arrivals. No victory, live location or battle stage is inferred.</p>'+
+ contextBatchControls(q,'challenges',x=>x.region+' · '+x.area+' · '+x.name+' · '+timeText(x.at))+
+ '<p>'+challengesHistory().length+' reviewed challenge records.</p>','v5log-challenges');
 }
-document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logChallenge)return;e.preventDefault();try{
- if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
- const f=formData(b),x=preview.rows.map(A.logChallenge).find(x=>x&&String(x.line)===b.dataset.logChallenge),q=A.reviewChallenge(x,f,V5Routes,challengesHistory());
- if(q.duplicate){alert('Challenge already recorded');return}
- V().drafts.reviewedLogChallengesV5=q.history;save();
- if(f.open===true){if(!window.v5OpenAreaCheckpoint?.(f.key))alert('Trainer reference unavailable');return}rerender();
- }catch(err){alert(err.message)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-log-context-batch="challenges"]');if(!b||previewOwner!==owner()||!preview)return;
+ try{
+ const q=A.batchChallenges(preview.rows,V5Routes,challengesHistory());
+ if(!q.added||!confirm('Import '+q.added+' challenges? Confirm these are your own actual trainer challenges and the printed dates use this device’s local time zone. No victory or battle stage is inferred.'))return;
+ V().drafts.reviewedLogChallengesV5=q.history;save();rerender();
+ }catch(err){alert(err.message)}
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gameplay-area],[data-gameplay-checkpoint]');if(!b)return;
  const q=gameplayContext();
  if(b.dataset.gameplayArea&&q.route?.id===b.dataset.gameplayArea){if(!window.v5OpenAreaReference?.(q.route.id))alert('Area reference unavailable')}

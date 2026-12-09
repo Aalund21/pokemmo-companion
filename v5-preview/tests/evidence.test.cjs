@@ -326,3 +326,17 @@ test('batch context imports keep latest unique arrival and preserve dex flags wi
  assert.equal(e.added,1);assert.equal(e.duplicates,1);assert.equal(e.pending.length,2);assert.deepEqual(e.dex[2],{shiny:true,ot:true,seen:true});assert.equal(e.events[0].ot,false);
  assert.equal(A.batchEvolutions(scan.rows,species,names,e,P,now).added,0);
 });
+
+test('batch trainer challenges require exact unique identities and dates and never infer victory',()=>{
+ const now=Date.UTC(2026,11,9),routes=[
+ {id:'a',name:'Route A',region:'Kanto',trainers:[{id:'1',name:'Ace A',stageUnresolved:true},{id:'2',name:'Ace B'},{id:'3',name:'Shared'}]},
+ {id:'b',name:'Route B',region:'Johto',trainers:[{id:'4',name:'Shared'}]}];
+ const row=(line,time,name)=>({line,channel:'battle',printedTime:time,text:'You were challenged by '+name+'!'});
+ const rows=[row(1,'2026-12-07 12:00:00','Ace A'),row(2,'2026-12-07 12:00:00','Ace A'),row(3,'2026-12-07 12:01:00','Shared'),row(4,'12:02:00','Ace B'),row(5,'2026-12-07 12:03:00','Ace A'),row(6,'2026-12-07 12:03:00','Ace B'),row(7,'2026-12-07 12:04:00','Ace B'),row(8,'2026-12-07 12:05:00','Ace A'),row(9,'2026-12-07 12:05:00','Shared')];
+ const q=A.batchChallenges(rows,routes,[],now);
+ assert.equal(q.added,2);assert.equal(q.duplicates,1);assert.equal(q.pending.length,6);
+ assert.equal(q.accepted[0].stageUnresolved,true);assert.equal(q.history[1].name,'Ace B');
+ assert.equal(Object.hasOwn(q.history[0],'victory'),false);
+ const repeat=A.batchChallenges(rows,routes,q.history,now);assert.equal(repeat.added,0);assert.equal(repeat.duplicates,3);
+ const conflict=A.batchChallenges([row(10,'2026-12-07 12:04:00','Ace A')],routes,q.history,now);assert.equal(conflict.added,0);assert.equal(conflict.pending.length,1);
+});

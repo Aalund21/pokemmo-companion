@@ -655,6 +655,30 @@ function reviewChallenge(candidate,input,routes,history,now=Date.now()){
  if(history.length>=2000)throw Error('Challenge review history limit reached');
  return {history:[...history,{key,checkpoint:h.key,routeId:h.routeId,name:h.name,at,source:'reviewed-local-log'}].sort((a,b)=>a.at-b.at),duplicate:false};
 }
+function batchChallenges(rows,routes,history,now=Date.now()){
+ if(!Array.isArray(rows)||!Array.isArray(history))throw Error('Invalid challenge history');
+ let next=history,added=0,duplicates=0;const pending=[],accepted=[],groups=new Map();
+ for(const row of rows){
+  const c=logChallenge(row);if(!c)continue;
+  const at=tradePrintedTime(c.printedTime);
+  if(!at){pending.push({line:c.line,reason:'Full unambiguous local date/time unavailable'});continue}
+  const hits=challengeMatches(c,routes),g=groups.get(at)||[];
+  g.push({c,hit:hits.length===1?hits[0]:null});groups.set(at,g);
+ }
+ for(const [at,g] of groups){
+  if(g.some(x=>!x.hit)||new Set(g.map(x=>x.hit?.key)).size!==1){
+   for(const x of g)pending.push({line:x.c.line,reason:'Exact trainer unresolved or conflicting challenges at the same time'});continue;
+  }
+  const {c,hit}=g[0];
+  try{
+   const q=reviewChallenge(c,{confirmed:true,key:hit.key,at},routes,next,now);
+   next=q.history;
+   if(q.duplicate)duplicates+=g.length;
+   else{added++;duplicates+=g.length-1;accepted.push({...hit,at:Date.parse(at)});}
+  }catch{for(const x of g)pending.push({line:x.c.line,reason:'Challenge conflicts with saved history or is invalid'});}
+ }
+ return {history:next,added,duplicates,pending,accepted};
+}
 function gameplayReference(arrivals,challenges,routes,checks,tools){
  const arrival=latestArrival(arrivals,routes),battle=(challenges||[]).slice().sort((a,b)=>b.at-a.at)[0]||null;
  // A later confirmed arrival supersedes older battle context. Neither is live.
@@ -667,5 +691,5 @@ function gameplayReference(arrivals,challenges,routes,checks,tools){
  return {arrival,battle,route:{id:route.id,name:route.name,region:route.region},trainer:valid?{key:target.key,name:target.entry.name,stageUnresolved:target.entry.stageUnresolved===true}:null,trainers,items,status:battleCurrent?'Latest reviewed challenge':'Latest reviewed arrival'};
 }
 
-return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,gameplayReference};
+return {ownedFlags,mergeFlags,kinds,scan,event,append,channelCandidate,streamState,streamChunk,structuredScan,fileIdentity,discoverFiles,claimFile,readPlan,snapshotText,byteStream,logEncounter,logLocation,locationCandidates,explicitAreaCandidates,encounterExportShape,logTrade,tradeIdentity,reviewTrade,appendTrade,tradePrintedTime,batchTrades,tradePrices,planningQuotes,planningPrices,inventoryEstimate,tradeLots,addTradeLink,reconcileTradeStock,pokemonTradeAttributes,pokemonTradeGroups,correctTradeFee,productionLot,priceTrend,breedingSaleBasis,breedingSaleReview,linkBreedingSale,addMaterialLink,logTrackerEvent,trackerTargets,reviewTrackerEvent,applyTrackerEvent,batchTrackerEvents,itemCheckpointCandidates,reviewItemCheckpoint,logFarmCandidates,reviewFarmLog,logPayout,payoutCandidates,reviewRunPayout,reviewArrival,latestArrival,logEvolution,evolutionCandidate,reviewEvolution,batchArrivals,batchEvolutions,logChallenge,challengeMatches,reviewChallenge,batchChallenges,gameplayReference};
 });
