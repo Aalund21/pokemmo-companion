@@ -160,3 +160,21 @@ test('Master Ball applause is unique, reversible, cannot self-vote or react to p
  const b=C.toggleReaction(a,f,now+1000);assert.equal(C.reactionCount(b,'owner','card'),0);
  assert.equal(C.reactionCount(C.toggleReaction(b,f,now+2000),'owner','card'),1);
 });
+
+test('ladder selection keeps valid UTC periods and exact roster sizes without treating them as entries',()=>{
+ const L=require('../v5-community.js');
+ const now=Date.UTC(2026,11,9);
+ const initial=L.ladderSelection(undefined,now);
+ assert.equal(initial.kind,'playthrough');
+ assert.deepEqual(L.ladderSelection(null,now),initial);
+ assert.equal(initial.period,'all');
+ assert.deepEqual(initial.sizes,[1]);
+ const party=L.ladderSelection({kind:'dex',period:'week',size:'4'},now);
+ assert.equal(party.period,'month');
+ assert.equal(party.size,4);
+ assert.deepEqual(party.window,{start:Date.UTC(2026,11,1),end:Date.UTC(2027,0,1)});
+ assert.equal(L.ladderSelection({kind:'playthrough',size:4},now).size,1);
+ assert.equal(L.ladderSelection({kind:'rematches',period:'week',size:6},now).size,1);
+ assert.equal(L.ladderSelection({kind:'__proto__'},now).kind,'playthrough');
+ assert.equal(Object.hasOwn(party,'rank'),false);
+});

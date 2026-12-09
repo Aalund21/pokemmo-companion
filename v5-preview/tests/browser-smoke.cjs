@@ -437,13 +437,14 @@ async function pokemonWorkflow(page){
  await page.evaluate(()=>go('Settings','Notification setup'));
  const reminder=page.locator('#v5-reminder-preview label.check').filter({hasText:'Synthetic bed 155'}).first();await reminder.locator('input').check();await page.locator('#v5-reminder-preview [name="consent"]').check();await page.locator('#v5-reminder-preview button').click();await page.waitForFunction(()=>document.querySelector('#v5-reminder-preview-result')?.textContent.includes('1 selected reminder(s)'));assert.ok(!(await page.locator('#v5-reminder-preview-result').innerText()).includes('Synthetic bed 155'));await page.locator('#v5-reminder-preview-clear').click();assert.ok((await page.locator('#v5-reminder-preview-result').innerText()).includes('No preview generated'));
  await page.evaluate(()=>go('Adventure','Rotating encounters'));
+ await page.locator('[data-local-sighting-kind="rotation"]').getByText('Add rotation sighting',{exact:true}).click();
  await page.locator('form[data-rotation-evidence="observe"] [name="area"]').fill('Synthetic Area 1');
  await page.locator('form[data-rotation-evidence="observe"] [name="label"]').fill('Synthetic species');
  await page.locator('form[data-rotation-evidence="observe"] [name="confirmed"]').check();
  await page.locator('form[data-rotation-evidence="observe"] button').click();
  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows[0].resetAt),null);
  await page.reload({waitUntil:'load'});
- assert.equal(await page.evaluate(()=>sub),'Rotating encounters');
+ assert.equal(await page.evaluate(()=>sub),'Overview');
  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows.length),1);
  await page.evaluate(()=>go('Settings','Import center'));
  page.once('dialog',d=>d.accept());
@@ -454,11 +455,11 @@ async function pokemonWorkflow(page){
  await page.waitForFunction(()=>document.querySelector('#content [role="status"]')?.textContent.includes('Mixed structured'));
  assert.equal(await page.evaluate(()=>v5Data('items')[0].name),'Smart import item');
  await page.evaluate(()=>go('World','Community callouts'));
- assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Expiry unknown'));
- assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Synthetic sighting'));
- await page.locator('#v5-callout-filter [name="status"]').selectOption('closed');
- await page.locator('#v5-callout-filter button').click();
- assert.equal(await page.locator('#content textarea').count(),0);
+ assert.equal(await page.evaluate(()=>sub),'Import center');
+ assert.equal(await page.locator('#v5-callout-filter').count(),0);
+ assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.some(x=>x.label==='Synthetic sighting')),true);
+ await page.getByRole('button',{name:'Chat log file',exact:true}).click();
+ assert.equal(await page.locator('#v5-log-file').isVisible(),true);
  await page.evaluate(()=>go('Settings','Artwork coverage'));
  await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('Items with exact icon paths'));
  // Synthetic artwork only: exact duplicates across file names, actual local image decode, and coverage UI.
