@@ -26,7 +26,9 @@
     {
       "name": "Jagged Pass",
       "direction": "south; descending trail",
-      "requires": []
+      "requires": [
+        "Mt. Chimney Maxie defeated"
+      ]
     }
   ],
   "items": [
@@ -392,7 +394,8 @@
     }
   ],
   "navigationNotes": [
-    "Cable car from Route 112; crater uphill, Jagged Pass downhill to Route 112 and Lavaridge. First visit Magma battles and Meteorite retrieval; second visit separate trainers. Exact tiles unverified."
+    "Cable car from Route 112; crater uphill, Jagged Pass downhill to Route 112 and Lavaridge. First visit Magma battles and Meteorite retrieval; second visit separate trainers. Exact tiles unverified.",
+    "The initial southbound Jagged Pass exit opens after the summit Maxie battle. This is a story clearance, not a bicycle requirement. PokeMMO forum storyline guide and single-team walkthrough corroborate the sequence."
   ],
   "coverage": {
     "items": "One event pickup",

@@ -530,3 +530,17 @@ test('Hoenn Route 118 separates bank access from its Surf river crossing',()=>{
  for(const e of ['route-119','route-123']){for(const [a,b] of [['mauville-city',e],[e,'mauville-city']]){assert.equal(p(a,b,[]).status,'No sourced chain');assert.equal(p(a,b,['Surf']).status,'Source-listed chain');assert.ok(p(a,b,null).required.includes('Surf'));}assert.equal(p(e,'route-118',[]).steps.length,1);assert.equal(p('route-118',e,[]).steps.length,1);}
  assert.equal(p('route-119','route-123',[]).steps.length,2);assert.equal(p('route-123','route-119',[]).steps.length,2);assert.equal(p('mauville-city','route-118',[]).steps.length,1);
 });
+
+
+test('Hoenn summit clearance, Magma Hideout and optional Fiery Path loot stay separate',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const ids=['hoenn:mt-chimney','hoenn:jagged-pass','hoenn:fiery-path','hoenn:route-112','hoenn:magma-hideout'];const rows=routes.filter(r=>ids.includes(r.id));assert.equal(rows.length,5);
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ const p=(a,b,available)=>A.referencePath(rows,'hoenn:'+a,'hoenn:'+b,{available}),maxie='Mt. Chimney Maxie defeated';
+ assert.equal(p('mt-chimney','jagged-pass',[]).status,'No sourced chain');assert.equal(p('mt-chimney','jagged-pass',[maxie]).steps.length,1);assert.ok(p('mt-chimney','jagged-pass',null).required.includes(maxie));
+ assert.equal(p('jagged-pass','mt-chimney',[]).status,'No sourced chain');assert.equal(p('jagged-pass','mt-chimney',['Acro Bike']).steps.length,1);assert.equal(p('jagged-pass','route-112',[]).steps.length,1);
+ assert.equal(p('jagged-pass','magma-hideout',[]).status,'No sourced chain');assert.equal(p('jagged-pass','magma-hideout',['Magma Emblem']).steps.length,1);
+ assert.equal(p('route-112','fiery-path',[]).steps.length,1);assert.equal(p('fiery-path','route-112',[]).steps.length,1);for(const item of rows.find(r=>r.id==='hoenn:fiery-path').items)assert.ok(item.requires.includes('Strength'));
+ assert.ok(A.travelRequirements(routes).includes(maxie));assert.ok(A.travelRequirements(routes).includes('Magma Emblem'));
+});
