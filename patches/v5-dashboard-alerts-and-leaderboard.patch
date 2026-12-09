@@ -1,0 +1,583 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index e9e26d4..7a36287 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -426,9 +426,11 @@ function v5GenderIcon(sex){
+ const L=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`, btn=(act,label,data='',cl='')=>`<button class="${cl}" data-vact="${esc(act)}" data-value="${esc(data)}">${esc(label)}</button>`, field=(name,label,value='',type='text',extra='')=>`<label class="vfield"><span>${esc(label)}</span><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`, select=(name,label,opts,val)=>`<label class="vfield"><span>${esc(label)}</span><select name="${name}">${opts.map(o=>{let [k,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${String(k)===String(val)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`, form=(id,body,submit='Save')=>`<form data-vform="${id}">${body}<div class="flex vactions"><button class="primary" type="submit">${submit}</button></div></form>`, card=(title,body,cls='')=>`<div class="card ${cls}"><h2>${title}</h2>${body}</div>`, details=(title,body,id)=>`<details class="card" data-vdetails="${id}" ${V().ui['detail:'+id]?'open':''}><summary>${title}</summary><div class="detailbody">${body}</div></details>`, empty=(t='Nothing recorded yet.')=>`<p class="muted">${t}</p>`, pill=(t,cl='')=>`<span class="vpill ${cl}">${esc(t)}</span>`, remove=(kind,id)=>btn('delete','Remove',kind+'|'+id,'quiet'), section=(title,sub)=>`<div class="vheading"><h2>${title}</h2><p>${sub}</p></div>`, grid=x=>`<div class="vgrid">${x}</div>`, linkrow=arr=>`<div class="vlinks">${arr.map(([u,t])=>L(u,t)).join('')}</div>`;
+ let currentModule='Dashboard', sub='Overview';
+-const moduleTabs={Dashboard:['Overview'],Adventure:['Guide','Regions','Pokédex','Collections'],Workshop:['Farming','Breeding','Pokémon','Teams'],World:['Sightings','Reference','Market'],Settings:['Backup','Preferences','Sources','Personal tasks']};
++const moduleTabs={Dashboard:['Overview'],Adventure:['Guide','Regions','Pokédex','Collections'],Workshop:['Farming','Breeding','Pokémon','Teams'],World:['Market','Reference'],Settings:['Backup','Preferences','Sources','Personal tasks']};
+ const originalRender=render; let lastContext=null, restoring=false;
+ function remember(){if(!state?.profiles?.[state.current])return;let u=V().ui;Object.assign(u,{tab,currentModule,sub,region,guideRegion,guideSection,guideMode,guideQuery,dexFilter,query,generation,page});u.guidePositions??={};u.guidePositions[guideRegion]={guideSection,guideMode,guideQuery};}
+ // Preserve historical links and saved views while changing their navigation home.
+ function taskDestination(m,s){
++ if((m==='World'&&['Sightings','Alerts','Rotating encounters'].includes(s))||(m==='Adventure'&&s==='Rotating encounters'))return ['Dashboard','Overview'];
++ if(m==='World'&&s==='Community callouts')return ['Settings','Import center'];
+  if(m==='Dashboard'&&s==='To-do')return ['Settings','Personal tasks'];
+  if(m==='Adventure'&&['Linked reference','Official Dex','Advanced Dex','Encounters'].includes(s))return ['Settings',s];
+@@ -440,5 +442,5 @@ function prepareRaidTimers(u){
+  u.timerFilter='All';u.timerRegion='';u.timerSearch='';
+ }
+-function restoreProfile(){let u=V().ui;if(u.timerFilter==='To do')u.timerFilter='All';tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule){[currentModule,sub]=destination;tab='V4'}if(currentModule==='Dashboard'&&['Timers','Calendar','Raids'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;if(sub==='Raids')prepareRaidTimers(u);sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
++function restoreProfile(){let u=V().ui;if(u.timerFilter==='To do')u.timerFilter='All';tab=u.tab||'Dashboard';currentModule=u.currentModule||'Dashboard';sub=u.sub||'Overview';const destination=taskDestination(currentModule,sub);if(destination[0]!==currentModule||destination[1]!==sub){[currentModule,sub]=destination;tab=currentModule==='Dashboard'&&sub==='Overview'?'Dashboard':'V4'}if(currentModule==='Dashboard'&&['Timers','Calendar','Raids'].includes(sub)){if(sub==='Timers')u['detail:overview-timers']=true;if(sub==='Raids')prepareRaidTimers(u);sub='Overview';tab='Dashboard'}region=regions.includes(u.region)?u.region:'Kanto';guideRegion=regions.includes(u.guideRegion)?u.guideRegion:'Kanto';guideSection=num(u.guideSection);guideMode=u.guideMode||'all';guideQuery=u.guideQuery||'';dexFilter=u.dexFilter||'all';query=u.query||'';generation=u.generation||'all';page=num(u.page);document.documentElement.dataset.theme=u.theme||'dark';document.documentElement.classList.toggle('compact',!!u.compact);}
+ function positionKey(){return tab+'|'+(tab==='Guide'?guideRegion+'|'+guideSection:tab==='Regions'?region:sub)}
+ function keepScroll(){let u=V().ui;u.scrolls??={};u.scrolls[positionKey()]=window.scrollY;remember();save()}
+diff --git a/v5-preview/tests/browser-smoke.cjs b/v5-preview/tests/browser-smoke.cjs
+index 29f8ff5..7c299ad 100644
+--- a/v5-preview/tests/browser-smoke.cjs
++++ b/v5-preview/tests/browser-smoke.cjs
+@@ -438,4 +438,5 @@ async function pokemonWorkflow(page){
+  const reminder=page.locator('#v5-reminder-preview label.check').filter({hasText:'Synthetic bed 155'}).first();await reminder.locator('input').check();await page.locator('#v5-reminder-preview [name="consent"]').check();await page.locator('#v5-reminder-preview button').click();await page.waitForFunction(()=>document.querySelector('#v5-reminder-preview-result')?.textContent.includes('1 selected reminder(s)'));assert.ok(!(await page.locator('#v5-reminder-preview-result').innerText()).includes('Synthetic bed 155'));await page.locator('#v5-reminder-preview-clear').click();assert.ok((await page.locator('#v5-reminder-preview-result').innerText()).includes('No preview generated'));
+  await page.evaluate(()=>go('Adventure','Rotating encounters'));
++ await page.locator('[data-local-sighting-kind="rotation"]').getByText('Add rotation sighting',{exact:true}).click();
+  await page.locator('form[data-rotation-evidence="observe"] [name="area"]').fill('Synthetic Area 1');
+  await page.locator('form[data-rotation-evidence="observe"] [name="label"]').fill('Synthetic species');
+@@ -444,5 +445,5 @@ async function pokemonWorkflow(page){
+  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows[0].resetAt),null);
+  await page.reload({waitUntil:'load'});
+- assert.equal(await page.evaluate(()=>sub),'Rotating encounters');
++ assert.equal(await page.evaluate(()=>sub),'Overview');
+  assert.equal(await page.evaluate(()=>V().drafts.rotationsObservedV5.rows.length),1);
+  await page.evaluate(()=>go('Settings','Import center'));
+@@ -455,9 +456,9 @@ async function pokemonWorkflow(page){
+  assert.equal(await page.evaluate(()=>v5Data('items')[0].name),'Smart import item');
+  await page.evaluate(()=>go('World','Community callouts'));
+- assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Expiry unknown'));
+- assert.ok((await page.locator('#content textarea').first().inputValue()).includes('Synthetic sighting'));
+- await page.locator('#v5-callout-filter [name="status"]').selectOption('closed');
+- await page.locator('#v5-callout-filter button').click();
+- assert.equal(await page.locator('#content textarea').count(),0);
++ assert.equal(await page.evaluate(()=>sub),'Import center');
++ assert.equal(await page.locator('#v5-callout-filter').count(),0);
++ assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.some(x=>x.label==='Synthetic sighting')),true);
++ await page.getByRole('button',{name:'Chat log file',exact:true}).click();
++ assert.equal(await page.locator('#v5-log-file').isVisible(),true);
+  await page.evaluate(()=>go('Settings','Artwork coverage'));
+  await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('Items with exact icon paths'));
+diff --git a/v5-preview/tests/community.test.cjs b/v5-preview/tests/community.test.cjs
+index e6b44f4..4e48329 100644
+--- a/v5-preview/tests/community.test.cjs
++++ b/v5-preview/tests/community.test.cjs
+@@ -161,2 +161,20 @@ test('Master Ball applause is unique, reversible, cannot self-vote or react to p
+  assert.equal(C.reactionCount(C.toggleReaction(b,f,now+2000),'owner','card'),1);
+ });
++
++test('ladder selection keeps valid UTC periods and exact roster sizes without treating them as entries',()=>{
++ const L=require('../v5-community.js');
++ const now=Date.UTC(2026,11,9);
++ const initial=L.ladderSelection(undefined,now);
++ assert.equal(initial.kind,'playthrough');
++ assert.deepEqual(L.ladderSelection(null,now),initial);
++ assert.equal(initial.period,'all');
++ assert.deepEqual(initial.sizes,[1]);
++ const party=L.ladderSelection({kind:'dex',period:'week',size:'4'},now);
++ assert.equal(party.period,'month');
++ assert.equal(party.size,4);
++ assert.deepEqual(party.window,{start:Date.UTC(2026,11,1),end:Date.UTC(2027,0,1)});
++ assert.equal(L.ladderSelection({kind:'playthrough',size:4},now).size,1);
++ assert.equal(L.ladderSelection({kind:'rematches',period:'week',size:6},now).size,1);
++ assert.equal(L.ladderSelection({kind:'__proto__'},now).kind,'playthrough');
++ assert.equal(Object.hasOwn(party,'rank'),false);
++});
+diff --git a/v5-preview/tests/dashboard-roamers-browser.cjs b/v5-preview/tests/dashboard-roamers-browser.cjs
+index deeeb9b..0f90816 100644
+--- a/v5-preview/tests/dashboard-roamers-browser.cjs
++++ b/v5-preview/tests/dashboard-roamers-browser.cjs
+@@ -141,18 +141,24 @@ const password='synthetic-dashboard-only',server=createServer({password});
+   assert.equal(await content.getByRole('checkbox',{name:'Enable reminders for this trainer'}).isChecked(),true);
+   assert.equal(await content.getByLabel('Minutes before due time').inputValue(),'23');
+-  await page.evaluate(()=>go('World','Sightings'));
++  await page.evaluate(()=>go('World','Market'));
+   assert.equal(await title.count(),0);
+-  await content.getByText('Synthetic stale roamer string',{exact:true}).waitFor();
+-  assert.equal(await content.getByRole('heading',{name:'Recent sightings',exact:true}).count(),0);
+-  assert.equal(await content.getByRole('heading',{name:'Live external trackers',exact:true}).count(),1);
+-  const sighting=content.locator('form[data-vform="sighting"]');
+-  await sighting.locator('[name="species"]').fill('Pikachu');
+-  await sighting.locator('[name="location"]').fill('Viridian Forest');
+-  await sighting.getByRole('button',{name:'Save sighting',exact:true}).click();
+-  assert.equal(await page.evaluate(()=>V().sightings.some(s=>s.species==='Pikachu'&&s.location==='Viridian Forest')),true);
++  assert.equal(await content.getByRole('heading',{name:'Community world reports',exact:true}).count(),0);
++  await page.evaluate(()=>go('World','Sightings'));
++  assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
++  assert.equal(await content.getByText('Synthetic stale roamer string',{exact:true}).count(),0);
++  assert.equal(await content.getByRole('heading',{name:'Live external trackers',exact:true}).count(),0);
++  const alpha=content.locator('[data-local-sighting-kind=alpha]');
++  await alpha.getByText('Add alpha sighting',{exact:true}).click();
++  const sighting=alpha.locator('form[data-event-hub="report"]');
++  await sighting.locator('[name="region"]').selectOption('Kanto');
++  await sighting.locator('[name="label"]').fill('Pikachu');
++  await sighting.locator('[name="area"]').fill('Viridian Forest');
++  await sighting.locator('[name="confirmed"]').check();
++  await sighting.getByRole('button',{name:'Save local sighting',exact:true}).click();
++  assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.some(s=>s.label==='Pikachu'&&s.area==='Viridian Forest')),true);
+   assert.equal(await content.getByRole('heading',{name:'Recent sightings',exact:true}).count(),0);
+   await page.reload();
+   await page.waitForFunction(()=>v5ReadState.status==='ready');
+-  assert.equal(await page.evaluate(()=>V().sightings.some(s=>s.species==='Pikachu'&&s.location==='Viridian Forest')),true);
++  assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.some(s=>s.label==='Pikachu'&&s.area==='Viridian Forest')),true);
+   await page.evaluate(()=>go('Settings','Import center'));
+   await content.getByText('Set up your local reference library',{exact:true}).waitFor();
+diff --git a/v5-preview/tests/dex-integration-browser.cjs b/v5-preview/tests/dex-integration-browser.cjs
+index c0b3000..4c2b222 100644
+--- a/v5-preview/tests/dex-integration-browser.cjs
++++ b/v5-preview/tests/dex-integration-browser.cjs
+@@ -54,7 +54,8 @@ async function workflow(page,origin){
+  assert.equal(await page.locator('[data-v5-report-toolbar]').getAttribute('open'),null);
+  await page.evaluate(()=>go('World','Sightings'));
+- const sight=page.locator('form[data-vform="sighting"]');
++ const alpha=page.locator('[data-local-sighting-kind=alpha]');await alpha.getByText('Add alpha sighting',{exact:true}).click();
++ const sight=alpha.locator('form[data-event-hub="report"]');
+  await sight.locator('[name="region"]').selectOption('Unova');
+- const locField=sight.locator('[name="location"]');
++ const locField=sight.locator('[name="area"]');
+  await locField.fill('icir');
+  const locWrap=locField.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]');
+@@ -63,5 +64,5 @@ async function workflow(page,origin){
+  await locField.fill('Custom unlisted area');
+  assert.equal(await locField.inputValue(),'Custom unlisted area');
+- const speciesField=sight.locator('[name="species"]');
++ const speciesField=sight.locator('[name="label"]');
+  await speciesField.fill('pika');
+  await speciesField.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').getByRole('button',{name:'Pikachu',exact:true}).click();
+diff --git a/v5-preview/tests/local-world-clock-browser.cjs b/v5-preview/tests/local-world-clock-browser.cjs
+index 5304b3b..c14593f 100644
+--- a/v5-preview/tests/local-world-clock-browser.cjs
++++ b/v5-preview/tests/local-world-clock-browser.cjs
+@@ -30,5 +30,5 @@ const server=http.createServer((req,res)=>{
+    await widget.waitFor();
+    const original=await widget.elementHandle();
+-   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Sightings'],['Dashboard','Overview']]){
++   for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Market'],['Dashboard','Overview']]){
+     await page.evaluate(([m,v])=>go(m,v),[module,view]);
+     assert.equal(await widget.evaluate((el,initial)=>el===initial&&el.parentElement.firstElementChild===el,original),true);
+diff --git a/v5-preview/tests/mobile-lookup-touch-browser.cjs b/v5-preview/tests/mobile-lookup-touch-browser.cjs
+index 1c56010..f2a6886 100644
+--- a/v5-preview/tests/mobile-lookup-touch-browser.cjs
++++ b/v5-preview/tests/mobile-lookup-touch-browser.cjs
+@@ -55,5 +55,6 @@ async function run(browser,origin,width){
+   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:striaton-city');
+   await page.evaluate(()=>go('World','Sightings'));
+-  const sight=page.locator('form[data-vform="sighting"]'),loc=sight.locator('[name="location"]');
++  const alpha=page.locator('[data-local-sighting-kind=alpha]');await alpha.getByText('Add alpha sighting',{exact:true}).click();
++  const sight=alpha.locator('form[data-event-hub="report"]'),loc=sight.locator('[name="area"]');
+   await sight.locator('[name="region"]').selectOption('Unova');await loc.fill('Icirrus');
+   const wrap=loc.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]');
+diff --git a/v5-preview/tests/raid-wiki-navigation-browser.cjs b/v5-preview/tests/raid-wiki-navigation-browser.cjs
+index 7b07a70..f388a03 100644
+--- a/v5-preview/tests/raid-wiki-navigation-browser.cjs
++++ b/v5-preview/tests/raid-wiki-navigation-browser.cjs
+@@ -44,5 +44,5 @@ const server=createServer(),engine=process.env.V5_RAID_WIKI_ENGINE==='webkit'?we
+   a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
+   await go('World','Raid reference');a.equal(await p.evaluate(()=>currentModule+'|'+sub),'Adventure|Raid reference');
+-  await go('World','Sightings');a.equal(await nav.locator('[data-value="World|Raid reference"]').count(),0);
++  await go('World','Market');a.equal(await nav.locator('[data-value="World|Raid reference"]').count(),0);
+   a.equal(await p.evaluate(()=>JSON.stringify([V().activity,V().drafts.eventHubV5])),snapshot);
+   a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));a.deepEqual(errors,[]);
+diff --git a/v5-preview/tests/rotation-observation-browser.cjs b/v5-preview/tests/rotation-observation-browser.cjs
+index 0c86b13..411c0b0 100644
+--- a/v5-preview/tests/rotation-observation-browser.cjs
++++ b/v5-preview/tests/rotation-observation-browser.cjs
+@@ -17,4 +17,6 @@ async function verify(page,origin){
+   go('Adventure','Rotating encounters');
+  });
++ await page.getByText('Add rotation sighting',{exact:true}).click();
++ await page.getByText('Rotation history & reference',{exact:true}).click();
+  const form=page.locator('form[data-rotation-evidence="observe"]');
+  const choose=form.locator('[name=site]');
+@@ -32,5 +34,5 @@ async function verify(page,origin){
+  for(const region of ['Kanto','Hoenn'])
+   await page.getByText('Altering Cave · '+region+' · Synthetic area',{exact:true}).waitFor();
+- await page.getByRole('link',{name:'Official Shiny Wars 2026 encounter update'}).waitFor();
++ await page.getByRole('link',{name:/Official Shiny Wars 2026 encounter update/}).waitFor();
+  assert.match(await page.getByText(/semi-random daily spawns/).textContent(),/Sky Pillar 2F and 4F/);
+  assert.equal(await page.evaluate(()=>schedules41().filter(r=>r.id.startsWith('rotation:')).length),0);
+diff --git a/v5-preview/tests/task-navigation-browser.cjs b/v5-preview/tests/task-navigation-browser.cjs
+index c769303..56f87d9 100644
+--- a/v5-preview/tests/task-navigation-browser.cjs
++++ b/v5-preview/tests/task-navigation-browser.cjs
+@@ -108,8 +108,31 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
+    await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Companion wiki');
++   await open('World','Market');
++   for(const route of ['Sightings','Rotating encounters','Community callouts','Companion wiki'])
++    assert.equal(await nav.locator('[data-value="World|'+route+'"]').count(),0);
++   assert.equal(await content.getByRole('heading',{name:'Community world reports',exact:true}).count(),0);
++   await nav.getByRole('button',{name:'Leaderboard',exact:true}).click();
++   await content.getByRole('heading',{name:'Leaderboard',exact:true}).waitFor();
++   assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
++   assert.equal(await content.getByText('Report an error — private draft queue',{exact:true}).isVisible(),false);
++   const board=content.locator('form[data-community-board]');
++   await board.locator('[name=kind]').selectOption('dex');
++   await board.locator('[name=period]').selectOption('month');
++   assert.equal(await content.getByText('0 distinct species',{exact:true}).isVisible(),true);
++   await board.locator('[name=size]').selectOption('4');
++   assert.equal(await content.getByText('0 distinct species',{exact:true}).count(),0);
++   await board.locator('[name=kind]').selectOption('rematches');
++   await board.locator('[name=size]').selectOption('1');
++   await content.getByRole('heading',{name:'My gym rematches',exact:true}).waitFor();
+    await open('World','Sightings');
+-   assert.equal(await nav.locator('[data-value="World|Companion wiki"]').count(),0);
+-   await content.getByRole('button',{name:'Open rotations',exact:true}).click();
+-   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'World|Rotating encounters');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
++   await content.getByRole('heading',{name:'Community world reports',exact:true}).waitFor();
++   await open('World','Rotating encounters');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
++   await open('World','Community callouts');
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Import center');
++   await content.getByRole('button',{name:'Chat log file',exact:true}).click();
++   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Offline log review');
++   assert.equal(await content.locator('#v5-log-file').isVisible(),true);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual(errors,[]);
+diff --git a/v5-preview/tests/world-feed-integration-browser.cjs b/v5-preview/tests/world-feed-integration-browser.cjs
+index 441e0be..b482cef 100644
+--- a/v5-preview/tests/world-feed-integration-browser.cjs
++++ b/v5-preview/tests/world-feed-integration-browser.cjs
+@@ -39,6 +39,8 @@ async function run(page,origin){
+  assert.equal(await page.locator('[data-activity-group="raids"]').count(),1);
+  const before=reads;
+- await page.getByRole('button',{name:'All sightings',exact:true}).click();
+- // Automatic refresh on entry should populate reports without a manual click.
++ await page.locator('[data-discord-show-all]').waitFor();
++ await page.getByRole('button',{name:'All reports',exact:true}).click();
++ assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Dashboard|Overview');
++ // Show all reports without navigating away or forcing a refresh.
+  const alpha=page.locator('[data-discord-report="'+alphaId+'"]'),swarm=page.locator('[data-discord-report="'+swarmId+'"]');
+  await alpha.waitFor();await swarm.waitFor();
+diff --git a/v5-preview/v5-callouts-ui.js b/v5-preview/v5-callouts-ui.js
+index 51b072f..a59686d 100644
+--- a/v5-preview/v5-callouts-ui.js
++++ b/v5-preview/v5-callouts-ui.js
+@@ -5,4 +5,4 @@ function panel(){const f=prefs(),rows=A.filter(draft().reports,f);return section
+ document.addEventListener('submit',e=>{if(e.target.id!=='v5-callout-filter')return;e.preventDefault();Object.assign(prefs(),formData(e.target));save();rerender()});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-callout-copy],[data-callout-export]');if(!b)return;const r=draft().reports.find(r=>r.id===(b.dataset.calloutCopy??b.dataset.calloutExport));if(!r)return;try{if(b.dataset.calloutCopy!==undefined){const s=A.format(r);if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable; select the displayed text and copy manually');await navigator.clipboard.writeText(s);const p=document.getElementById('v5-callout-message');if(p)p.textContent='Copied locally; paste manually if desired.'}else if(confirm('Export only this reviewed callout? Inspect labels before sharing.'))downloadText('pokemmo-callout.json',JSON.stringify(A.share(r),null,2),'application/json')}catch(err){alert(err.message)}});
+-moduleTabs.World.push('Community callouts');renderers['Community callouts']=panel;
++// Legacy page is not registered; saved local reports are unchanged and shown on Dashboard.
+ })();
+diff --git a/v5-preview/v5-community-ui.js b/v5-preview/v5-community-ui.js
+index 81055a8..c4ea1f8 100644
+--- a/v5-preview/v5-community-ui.js
++++ b/v5-preview/v5-community-ui.js
+@@ -18,20 +18,12 @@ function auditRules(){
+ window.v5CommunityRulesChanged=auditRules;
+ 
+-function careerPanel(d,now){
+- const periods=['week','month','all'],period=periods.includes(d.careerPeriod)?d.careerPeriod:'all',g=C.localGymTotals(V().drafts.rematchRunsV5?.history||[],V().drafts.appliedLogTrackerEventsV5||[],V5Rematch.kind,now);
+- return card('Career records — '+esc(labels[period]),fC('careerPeriod',select('period','View',[['all','All-time career'],['month','This calendar month'],['week','This calendar week']],period),'View records')+
+- '<p>Long-term boards are separate from seasonal trophies. Counts start with available reviewed evidence; historical gaps are unknown, not zero. Public career ranks require independent verification.</p>'+
+- C.careerKinds.map(k=>'<div class="vrow"><div><b>'+esc(C.catalog[k].label)+'</b><small>'+esc(k==='rematches'?'Saved reviewed victories only':'Public verification not connected')+'</small></div><span>'+esc(k==='rematches'?String(period==='month'?g.month:period==='week'?g.week:g.all):'—')+'</span></div>').join('')+
+- (g.earliest?'<p>Earliest saved gym victory: '+esc(timeText(g.earliest))+'</p>':'<p>No saved qualifying gym victory records found. Earlier wins may be missing.</p>'));
+-}
+-
+-function dexPanel(d,now){
+- const history=C.localDexHistory(d.dexCatches||[],V().drafts.personalEventsV5?.dex||[],V().drafts.appliedLogTrackerEventsV5||[],activeRun()?.catches||[],names,now),period=['month','season','all'].includes(d.dexPeriod)?d.dexPeriod:'month',q=C.dexWindow(history,{period,now}),caught=new Set(q.rows.map(x=>x.speciesId)),query=String(d.dexQuery||'').trim().toLowerCase(),rows=names.map((name,i)=>({name,id:i+1})).filter(x=>!query||x.name.toLowerCase().includes(query)||String(x.id)===query);
++function dexPanel(d,now,period){
++ const history=C.localDexHistory(d.dexCatches||[],V().drafts.personalEventsV5?.dex||[],V().drafts.appliedLogTrackerEventsV5||[],activeRun()?.catches||[],names,now),q=C.dexWindow(history,{period,now}),caught=new Set(q.rows.map(x=>x.speciesId)),query=String(d.dexQuery||'').trim().toLowerCase(),rows=names.map((name,i)=>({name,id:i+1})).filter(x=>!query||x.name.toLowerCase().includes(query)||String(x.id)===query);
+  return card('Timed OT collection challenge','<p>Existing characters are welcome. Each new original-trainer catch within the selected period counts once per species, even if it was already registered in your permanent Pokédex. No need to reset that Pokédex. Prior catches, purchases, gifts and evolutions alone do not count in this catch-only format.</p>'+
+  '<p><b>'+q.count+' distinct species</b> · '+esc(labels[period])+' · local reviewed evidence only. A future published challenge locks only species with reviewed obtainable opportunities during its timeframe. No reviewed event pool is connected yet.</p>'+
+- fC('dexFilter',grid(select('period','Period',[['month','Monthly'],['season','Quarterly season'],['all','All-time']],period)+field('query','Search species',d.dexQuery||'')),'Filter collection')+
++ fC('dexFilter',field('query','Search species',d.dexQuery||''),'Filter collection')+
+  fC('dexCatch',grid(select('speciesId','Exact caught species',[['','Choose species'],...names.map((n,i)=>[String(i+1),n])],'')+field('caughtAt','Actual OT catch date and time','','datetime-local','step="1" required')+select('source','Reviewed evidence source',[['reviewed-ot-summary','Actual Pokémon summary / catch date'],['reviewed-personal','Personal catch observation']],'reviewed-ot-summary'))+ck('confirmed','I personally caught this exact species on this character at this time, and verified OT; not an evolution, gift or purchased Pokémon'),'Record dated OT catch')+
+  '<p>Reviewed personal and offline-log catch histories are also included automatically. An ownership export or OT flag without a verified catch date is insufficient. No automatic reading of undocumented timestamp fields.</p>'+
+- rows.slice(0,60).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(caught.has(x.id)?'Caught during period · '+timeText(q.rows.find(r=>r.speciesId===x.id).caughtAt):'No qualifying catch recorded')+'</small></div>').join('')+(rows.length>60?'<p>Search for more species ('+rows.length+' matching).</p>':''));
++ rows.filter(x=>query||caught.has(x.id)).slice(0,60).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(caught.has(x.id)?'Caught during period · '+timeText(q.rows.find(r=>r.speciesId===x.id).caughtAt):'No qualifying catch recorded')+'</small></div>').join('')+(query&&rows.length>60?'<p>Search for more species ('+rows.length+' matching).</p>':''));
+ }
+ function detailFields(){
+@@ -75,18 +67,68 @@ function timingPanel(a,now){
+ }
+ 
++const competitionRule={money:'Rank by completed in-game amount. No real-money spending.',count:'Rank by qualifying count.',first:'Rank by earliest verified qualifying catch.',iv:'Rank by highest verified six-stat IV total.',elapsed:'Rank by shortest verified time on the same exact ruleset and storyline scope.'};
++let expandedTool=null;
++const details=(title,content)=>'<details'+(title===expandedTool?' open':'')+'><summary>'+esc(title)+'</summary>'+content+'</details>';
++const rosterLabel=n=>n===1?'Solo':n===2?'Duo':n+' players';
++const practiceLinks={
++ profit:['Open Market','World|Market'],sales:['Open Market','World|Market'],spending:['Open Market','World|Market'],
++ shiny:['Open Hunt journal','Adventure|Hunt journal'],target:['Open Hunt journal','Adventure|Hunt journal'],
++ 'target-best':['Open Hunt journal','Adventure|Hunt journal'],
++ 'alpha-discovery':['Open Dashboard reports','Dashboard|Overview'],'alpha-catch':['Open Dashboard reports','Dashboard|Overview'],
++ 'alpha-best':['Open Dashboard reports','Dashboard|Overview'],
++ breeding:['Open Breeding planner','Workshop|Breeding'],farming:['Open Farming','Workshop|Farming'],
++ encounters:['Open Hunt journal','Adventure|Hunt journal']};
++
++function ladderControls(q){
++ return '<form data-community-board aria-label="Leaderboard filters">'+
++ select('kind','Competition',Object.entries(C.catalog).map(([k,c])=>[k,c.label]),q.kind)+
++ grid(select('period','Period',q.periods.map(p=>[p,labels[p]]),q.period)+select('size','Division',q.sizes.map(n=>[String(n),rosterLabel(n)]),String(q.size)))+'</form>';
++}
+ function panel(){
+- auditRules();const d=data(),a=d.ranked,r=activeRun(),now=Date.now();
+- let h=section('Community competitions','Unofficial companion competitions. No official PokeMMO affiliation, live scores, publishing, wagering or rewards. This preview is private to your selected character.')+
+- card('Competition directory','<p>Suggested UTC periods. Separate exact roster-size cohorts; solo, duo, squads of 3–5, teams of 10, large teams of 25–30. No active public events yet.</p>'+Object.entries(C.catalog).map(([k,c])=>{const w=C.windowFor(c.period,now);return '<div class="vrow"><div><b>'+esc(c.label)+'</b><small>'+esc(C.periodsFor(k).map(p=>labels[p]).join(' · ')+(w.end===null?'':' · '+nowText(w.start)+' to '+nowText(w.end)+' (exclusive)')+(c.private?' · Separate opt-in required':'')+(c.target?' · Reviewed target species':'') )+'</small></div><span>Planned</span></div>'}).join(''))+
+- rotationPanel(now)+careerPanel(d,now)+dexPanel(d,now)+showcasePanel(d)+
+- card('Ranked playthrough eligibility',a?'<p><b>'+esc(a.state==='disqualified'?'Disqualified — new eligible character required':'Pending independent verification')+'</b></p><p>Local checks are not proof of a valid game character. Rules are locked; changing them disqualifies this ranked attempt. Practice play remains available.</p>'+timingPanel(a,now)+a.reviews.slice(-20).map(x=>'<p>'+esc(x.result+' · '+x.reason+' · '+timeText(x.at))+'</p>').join('')+
+- (a.state==='disqualified'?'':fC('review',grid(select('result','Reviewed evidence',[['unknown','Unresolved / missing evidence'],['compliant','Confirmed compliant'],['breach','Confirmed actual rule breach']],'unknown')+field('reason','Non-private evidence note','','text','required maxlength="240"'))+ck('confirmed','I have reviewed the actual evidence; an unknown action is not a confirmed breach'),'Record local eligibility review')):r?'<p>Active run: '+esc(r.name)+'</p><p>Ranked registration is a local prototype, not a public entry. A fresh in-game character must be verified separately. One local attempt per selected character; switching profiles does not establish a new game identity.</p>'+fC('rank',select('scope','Storyline scope',[['all-five','All five regions'],...['Kanto','Johto','Hoenn','Sinnoh','Unova']],'all-five')+ck('freshConfirmed','This run began on a fresh eligible character with the selected rules')+ck('consent','I choose to register this local ranked attempt with immutable rules'),'Lock local ranked attempt'):'<p>Start a Playthrough run first.</p>'+btn('go','Playthrough','Adventure|Playthrough'))+
+- card('Community market privacy','<p>Scores for completed in-game spending, sales and realized net profit are distinct. Private transaction records, raw log lines and player identities are never pooled or published in this preview. Any future market price contribution requires separate consent, verified policy and a minimal independently reviewed record. No real-money spending leaderboard.</p>')+
+- card('Report an error — private draft queue','<p>Report a specific map, trainer, item, encounter, story, market or app bug. No private identifiers or raw logs. Reports are never automatically accepted or published. Local duplicate and rate checks are only a first line of defense; trusted server moderation is not yet connected.</p>'+fC('report',grid(select('category','Category',['map','trainer','item','encounter','story','market','bug','other'],'bug')+field('target','Reference ID or screen key','','text','required maxlength="100"')+field('description','Specific error and expected correction','','text','required maxlength="500"'))+ck('confirmed','I confirm this is a genuine report without private player information'),'Save private report draft')+
+- d.reports.slice(-20).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.category+' · '+x.target)+'</b><small>'+esc(x.description)+'</small><small>Local draft · '+esc(timeText(x.at))+'</small></div></div>').join(''));
+- return h;
++ auditRules();const d=data(),a=d.ranked,r=activeRun(),now=Date.now(),q=C.ladderSelection(d.ladder,now),c=C.catalog[q.kind];
++ const w=q.window,when=w.end===null?'All-time':nowText(w.start)+' to '+nowText(w.end)+' (end exclusive)';
++ let h=section('Leaderboard','Pick a competition, play a challenge, and follow your own progress. Own records stay private.')+
++ card(c.label,ladderControls(q)+'<p><b>'+esc(rosterLabel(q.size)+' · '+labels[q.period])+'</b> · '+esc(when)+'</p>'+
++ '<h3>Standings</h3><p><b>Verified standings are not available yet.</b> No public leaderboard or entries are connected. Local progress is not a public rank.</p>'+
++ details('How scoring works','<p>'+esc(competitionRule[c.metric])+'</p>'+
++ (c.target?'<p>This board needs a published, reviewed target. No target is connected yet.</p>':'')+
++ (c.private?'<p>Private trade records are not pooled. Any future market score requires separate opt-in.</p>':'')+
++ (q.kind==='dex'?'<p>Only new dated original-trainer catches count, one per species. Existing Pokédex progress stays intact.</p>':'')+
++ (q.size>1?'<p>Scores would only be compared with other teams of exactly '+q.size+' players.</p>':'')));
++ if(q.size===1&&q.kind==='rematches'){
++  const g=C.localGymTotals(V().drafts.rematchRunsV5?.history||[],V().drafts.appliedLogTrackerEventsV5||[],V5Rematch.kind,now);
++  h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
++ }else if(q.size===1&&q.kind==='dex'){
++  h+=dexPanel(d,now,q.period);
++ }else if(q.kind==='playthrough'){
++  h+=rankedPanel(a,r,now,q);
++ }else{
++  const jump=practiceLinks[q.kind];
++  h+=card('How to take part','<p>'+esc(c.target?'Check the challenge schedule for the target format. There is no live event or submission yet.':q.size>1?'This exact team size has no connected team entries. Existing personal records stay separate.':'This competition has no connected event or local scoring yet.')+'</p>'+(jump?btn('go',jump[0],jump[1]):''));
++ }
++ return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
++}
++function rankedPanel(a,r,now,q){
++ if(a&&q.window.end!==null){
++  const when=a.finishedAt??a.startedAt;
++  if(when<q.window.start||when>=q.window.end){
++   return card('My story challenge','<p>No local attempt in this period.</p>'+details('View saved attempt from a different period',rankedPanel(a,r,now,C.ladderSelection({period:'all'},now))));
++  }
++ }
++ return card('My story challenge',a?'<p><b>'+esc(a.state==='disqualified'?'Disqualified — new eligible character required':'Pending independent verification')+'</b></p><p>Local checks are not proof of a valid game character. Rules are locked; changing them disqualifies this ranked attempt. Practice play remains available.</p>'+timingPanel(a,now)+a.reviews.slice(-20).map(x=>'<p>'+esc(x.result+' · '+x.reason+' · '+timeText(x.at))+'</p>').join('')+
++ (a.state==='disqualified'?'':fC('review',grid(select('result','Reviewed evidence',[['unknown','Unresolved / missing evidence'],['compliant','Confirmed compliant'],['breach','Confirmed actual rule breach']],'unknown')+field('reason','Non-private evidence note','','text','required maxlength="240"'))+ck('confirmed','I have reviewed the actual evidence; an unknown action is not a confirmed breach'),'Record local eligibility review')):r?'<p>Active run: '+esc(r.name)+'</p><p>Ranked registration is a local prototype, not a public entry. A fresh in-game character must be verified separately. One local attempt per selected character; switching profiles does not establish a new game identity.</p>'+fC('rank',select('scope','Storyline scope',[['all-five','All five regions'],...['Kanto','Johto','Hoenn','Sinnoh','Unova']],'all-five')+ck('freshConfirmed','This run began on a fresh eligible character with the selected rules')+ck('consent','I choose to register this local ranked attempt with immutable rules'),'Lock local ranked attempt'):'<p>Start a Playthrough run first.</p>'+btn('go','Playthrough','Adventure|Playthrough'));
++}
++function reportPanel(d){
++ return card('Report an error — private draft queue','<p>Report a specific map, trainer, item, encounter, story, market or app bug. No private identifiers or raw logs. Reports are never automatically accepted or published. Local duplicate and rate checks are only a first line of defense; trusted server moderation is not yet connected.</p>'+fC('report',grid(select('category','Category',['map','trainer','item','encounter','story','market','bug','other'],'bug')+field('target','Reference ID or screen key','','text','required maxlength="100"')+field('description','Specific error and expected correction','','text','required maxlength="500"'))+ck('confirmed','I confirm this is a genuine report without private player information'),'Save private report draft')+
++ (d.reports||[]).slice(-20).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.category+' · '+x.target)+'</b><small>'+esc(x.description)+'</small><small>Local draft · '+esc(timeText(x.at))+'</small></div></div>').join(''));
+ }
+ if(!moduleTabs.World.includes('Community'))moduleTabs.World.push('Community');renderers.Community=panel;
+-document.addEventListener('click',e=>{const b=e.target.closest('[data-community-remove]');if(!b)return;const d=data(),id=b.dataset.communityRemove;if(!(d.showcase||[]).some(x=>x.id===id))return;d.showcase=d.showcase.filter(x=>x.id!==id);d.showcaseSelection=(d.showcaseSelection||[]).filter(x=>x!==id);save();rerender()});
++document.addEventListener('change',e=>{
++ const form=e.target.closest('form[data-community-board]');if(!form)return;
++ const f=formData(form),q=C.ladderSelection(f);
++ data().ladder={kind:q.kind,period:q.period,size:q.size};expandedTool=null;save();rerender();
++ document.querySelector('form[data-community-board]')?.elements.namedItem(e.target.name)?.focus();
++});
++document.addEventListener('click',e=>{const b=e.target.closest('[data-community-remove]');if(!b)return;const d=data(),id=b.dataset.communityRemove;if(!(d.showcase||[]).some(x=>x.id===id))return;d.showcase=d.showcase.filter(x=>x.id!==id);d.showcaseSelection=(d.showcaseSelection||[]).filter(x=>x!==id);expandedTool='Private Pokémon showcase';save();rerender()});
+ document.addEventListener('submit',e=>{const k=e.target.dataset.community;if(!k)return;e.preventDefault();try{
+  const f=formData(e.target),d=data(),r=activeRun(),now=Date.now();
+@@ -100,10 +142,10 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.community;if(!k)
+  if(!d.ranked||d.ranked.state==='disqualified')throw Error('Ranked attempt is not active');
+  d.ranked=C.rankedReview(d.ranked,{key:uid(),result:f.result,reason:f.reason,confirmed:f.confirmed},now);
+- }else if(k==='careerPeriod'){if(!['week','month','all'].includes(f.period))throw Error('Invalid career period');d.careerPeriod=f.period}
+- else if(k==='dexFilter'){if(!['month','season','all'].includes(f.period))throw Error('Invalid collection period');d.dexPeriod=f.period;d.dexQuery=String(f.query||'').slice(0,80)}
++ }else if(k==='dexFilter'){d.dexQuery=String(f.query||'').slice(0,80)}
+  else if(k==='dexCatch'){d.dexCatches=C.addDexCatch(d.dexCatches||[],C.dexCatch({...f,id:uid(),caughtAt:Date.parse(f.caughtAt),ot:true},names,now))}
+  else if(k==='showcaseAdd'){const six=k=>{const raw=Array.from({length:6},(_,i)=>f[k+i]);return raw.every(x=>x===''||x==null)?null:raw.map(x=>x===''||x==null?NaN:Number(x))},list=k=>String(f[k]||'').split(',').map(x=>x.trim()).filter(Boolean);const details={...f,stats:six('stat'),evs:six('ev'),moves:list('moves'),ribbons:list('ribbons')};d.showcase=C.saveShowcase(d.showcase||[],C.showcaseCard({...f,id:uid(),ivs:six('iv'),details},names,now))}
+  else if(k==='showcasePreview'){const cards=d.showcase||[],selected=cards.filter(x=>f['show_'+x.id]===true).map(x=>x.id),prefs={showIVs:f.showIVs===true,showOrigin:f.showOrigin===true,showCaption:f.showCaption===true,showDetails:f.showDetails===true};C.showcasePreview(cards,selected,prefs);d.showcaseSelection=selected;d.showcasePrefs=prefs}
+- else if(k==='report'){d.reports=[...d.reports,C.reportCandidate({...f,id:uid()},d.reports,now)]}
++ else if(k==='report'){d.reports=[...(d.reports||[]),C.reportCandidate({...f,id:uid()},d.reports||[],now)]}
++ expandedTool=k==='report'?'Saved report drafts':k.startsWith('showcase')?'Private Pokémon showcase':null;
+  save();rerender();
+  }catch(err){alert(err.message)}});
+diff --git a/v5-preview/v5-community.js b/v5-preview/v5-community.js
+index aeaf1b2..15bd032 100644
+--- a/v5-preview/v5-community.js
++++ b/v5-preview/v5-community.js
+@@ -168,4 +168,14 @@ function periodsFor(kind){
+  return kind==='dex'?['month','season','all']:kind==='playthrough'?['week','month','all']:[...new Set(['week','month',...(careerKinds.includes(kind)?['all']:[])])];
+ }
++// View preferences, not an event registration or a source of rank data.
++function ladderSelection(input={},now=Date.now()){
++ if(!input||typeof input!=='object')input={};
++ const kind=Object.hasOwn(catalog,input.kind)?input.kind:'playthrough';
++ const periods=periodsFor(kind);
++ const period=periods.includes(input.period)?input.period:catalog[kind].period;
++ const sizes=kind==='playthrough'?[1]:Object.values(divisions).flatMap(([min,max])=>Array.from({length:max-min+1},(_,i)=>min+i));
++ const size=sizes.includes(Number(input.size))?Number(input.size):1;
++ return {kind,period,size,periods,sizes,window:windowFor(period,now)};
++}
+ function careerTotals(records,account,{period='all',now=Date.now()}={}){
+  const w=windowFor(period,now),eligible=records.filter(x=>x.account===account&&x.state==='verified'&&careerKinds.includes(x.kind)&&token(x.actionKey)&&integer(x.at,w.start,w.end===null?now:Math.min(now,w.end-1)));
+@@ -308,4 +318,4 @@ function reactionCount(rows,owner,card){
+ }
+ 
+-return {catalog,divisions,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
++return {catalog,divisions,ladderSelection,eligibleDexPool,rotationTarget,storySchedule,toggleReaction,reactionCount,dexCatch,addDexCatch,dexWindow,localDexHistory,showcaseDetails,careerKinds,periodsFor,careerTotals,natures,showcaseCard,saveShowcase,showcasePreview,localGymTotals,windowFor,event,drawTarget,registration,candidate,rankVerified,rankedStart,rankedReview,rankedTiming,rankedFinish,storyTimeCandidate,checkRules,reportCandidate};
+ });
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index b4d22d0..a696619 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -7,5 +7,5 @@ const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
+ const completed=()=>V().drafts.discordCompletedV5??={};
+ const opt=()=>V().ui.discordFeedEnabledV5!==false;
+-const relevant=()=>['Overview','Sightings'].includes(sub);
++const relevant=()=>currentModule==='Dashboard'&&sub==='Overview';
+ const calendarDialogOpen=()=>!!document.querySelector('.calendar-timeline-dialog[open]');
+ const source='https://alpha.pokemmotools.org/';
+@@ -160,5 +160,5 @@ function localReportTools(kind){
+ }
+ function reportGroup(rows,kind,title,newest){
+- const matches=rows.filter(r=>r.kind===kind),overview=sub==='Overview',featured=body=>'<div class="discord-featured" data-discord-latest="'+kind+'">'+body+'</div>';
++ const matches=rows.filter(r=>r.kind===kind),overview=!V().ui.discordShowAllV5,featured=body=>'<div class="discord-featured" data-discord-latest="'+kind+'">'+body+'</div>';
+  const wrap=body=>'<section class="discord-kind-group" data-discord-group="'+kind+'"><h3>'+title+'</h3>'+body+localReportTools(kind)+'</section>';
+  if(kind==='pheno'){
+@@ -166,5 +166,5 @@ function reportGroup(rows,kind,title,newest){
+   return wrap(selected.length?featured(selected.map(r=>row(r,true)).join('')):'<p class="discord-empty"><b>No phenomenon report loaded</b><small>'+esc(status(kind))+'</small>'+L(source+'pheno-list','View Alphapedia Phenomena')+'</p>');
+  }
+- if(kind==='rotation')return wrap(newest?featured(rotation(newest)):'<p class="discord-empty">No community rotation report loaded.</p>');
++ if(kind==='rotation')return wrap((newest?featured(rotation(newest)):'<p class="discord-empty">No community rotation report loaded.</p>')+(window.v5LocalRotationDetails?.()||''));
+  if(overview)return wrap(newest?featured(row(newest,true)):'<p class="discord-empty">No community sighting loaded.</p>');
+  const q=splitReports(matches,kind,completed(),fresh(kind),Date.now());
+@@ -196,9 +196,10 @@ window.v5CalendarCommunityReportLink=reportLink;
+ function panel(){
+  queueRefresh();lastPaint=paintSignature();
+- const rows=snapshot?.reports||[],recent=latest();
+- return card('Community world reports','<div class="discord-feed-toolbar"><small>'+L(source,'Alphapedia')+' · Community reports, not verified spawns</small><button type="button" data-discord-refresh'+(busy?' disabled':'')+'>'+(busy?'Refreshing…':'Refresh now')+'</button></div>'+
++ const rows=snapshot?.reports||[],recent=latest(),all=V().ui.discordShowAllV5===true;
++ const extras=['alpha','swarm'].some(kind=>rows.filter(r=>r.kind===kind).length>1);
++ return card('Community world reports','<div class="discord-feed-toolbar"><small>'+L(source,'Alphapedia')+' · Community reports, not verified spawns</small><button type="button" data-discord-refresh'+(busy?' disabled':'')+'>'+(busy?'Refreshing…':'Refresh now')+'</button>'+(extras||all?'<button type="button" data-discord-show-all aria-pressed="'+all+'">'+(all?'Show latest reports':'All reports')+'</button>':'')+'</div>'+
+   '<details class="discord-feed-settings" data-vdetails="discord-feed-settings"'+(V().ui['detail:discord-feed-settings']?' open':'')+'><summary>Feed details</summary><small data-discord-refresh-status role="status" aria-live="polite">'+esc(busy?'Checking feed…':refreshCompletedAt?'Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+rows.length+' accepted reports in snapshot'):'Not checked yet')+'</small>'+
+   '<ul>'+kinds.map(([kind,title])=>'<li><b>'+title+':</b> '+esc(status(kind))+'</li>').join('')+'</ul><button type="button" data-discord-toggle>'+ (opt()?'Disable':'Enable')+' refresh</button></details>'+
+-  (error?'<small class="danger">'+esc(error)+'</small>':'')+'<div class="discord-groups">'+kinds.map(([kind,title])=>reportGroup(rows,kind,title,recent[kind])).join('')+'</div>'+(sub==='Overview'?btn('go','All sightings','World|Sightings','quiet'):''));
++  (error?'<small class="danger">'+esc(error)+'</small>':'')+'<div class="discord-groups">'+kinds.map(([kind,title])=>reportGroup(rows,kind,title,recent[kind])).join('')+'</div>');
+ }
+ async function refresh(manual=false){
+@@ -211,5 +212,5 @@ async function refresh(manual=false){
+  finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
+ }
+-document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
++document.addEventListener('click',e=>{const b=e.target.closest('[data-discord-refresh],[data-discord-toggle],[data-discord-show-all],[data-discord-done],[data-discord-area],[data-discord-travel],[data-discord-hunt],[data-discord-local-preview]');if(!b)return;if(b.dataset.discordLocalPreview){const target=b.nextElementSibling;if(!target?.classList.contains('discord-local-map'))return;const opened=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'Preview local map':'Hide local map';target.hidden=opened;if(opened){target.replaceChildren();return}if(displayedReports().some(r=>exactArea(r)?.id===b.dataset.discordLocalPreview))window.v5ShowLocalAreaImage?.(b.dataset.discordLocalPreview,target);return}if(b.hasAttribute('data-discord-show-all')){V().ui.discordShowAllV5=!V().ui.discordShowAllV5;save();rerender();document.querySelector('[data-discord-show-all]')?.focus({preventScroll:true});return}if(b.hasAttribute('data-discord-refresh')){refresh(true);return}if(b.hasAttribute('data-discord-toggle')){V().ui.discordFeedEnabledV5=!opt();save();rerender();if(opt())refresh(true);return}if(b.dataset.discordDone){const r=displayedReports().find(r=>r.id===b.dataset.discordDone&&r.kind!=='rotation');if(!r)return;const records=completed();if(!toggleCompletion(records,r,Date.now()))return;save();rerender();
+  const control=document.querySelector('[data-discord-done="'+r.id+'"]'),history=control?.closest('[data-discord-history]');
+  if(history)history.open=true;
+@@ -251,5 +252,5 @@ html[data-theme=light] .discord-timing-chip[data-discord-timing=window]{backgrou
+ `;
+ document.head.append(style);
+-for(const name of ['Overview','Sightings']){const old=renderers[name];if(typeof old==='function')renderers[name]=()=>panel()+old()}
++const dashboard=renderers.Overview;if(typeof dashboard==='function')renderers.Overview=()=>panel()+dashboard();
+ setInterval(()=>refresh(),120000);
+ setInterval(()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))},15000);
+diff --git a/v5-preview/v5-import-center-ui.js b/v5-preview/v5-import-center-ui.js
+index e52d718..ee888e4 100644
+--- a/v5-preview/v5-import-center-ui.js
++++ b/v5-preview/v5-import-center-ui.js
+@@ -2,5 +2,5 @@
+ 'use strict';
+ let busy=false,message='';
+-function panel(){return section('Import center','Identify supported official exports before opening the correct local importer.')+card('Choose a file','<p>ZIP, JSON, official dump XML, or redacted text logs. Archive contents determine the destination, not the ZIP filename. Existing import confirmations and validation still apply. No data is uploaded. Mixed structured/resource ZIPs must be split to avoid a partial cross-database import.</p><input id="v5-smart-import" type="file" accept=".zip,.json,.xml,.log,.txt" '+(busy?'disabled':'')+'><p role="status">'+esc(message||'Choose one original file')+'</p>'+btn('go','Game exports','Settings|Game exports')+' '+btn('go','Private assets','Settings|Private assets')+' '+btn('go','Offline log review','Settings|Offline log review'))}
++function panel(){return section('Imports','Select a file to identify its local importer.')+card('Choose a file','<p>ZIP, JSON, official dump XML, or redacted text logs. Archive contents determine the destination, not the ZIP filename. Existing import confirmations and validation still apply. No data is uploaded. Mixed structured/resource ZIPs must be split to avoid a partial cross-database import.</p><input id="v5-smart-import" type="file" accept=".zip,.json,.xml,.log,.txt" '+(busy?'disabled':'')+'><p role="status">'+esc(message||'Choose one original file')+'</p>'+btn('go','Game exports','Settings|Game exports')+' '+btn('go','Private assets','Settings|Private assets')+' '+btn('go','Chat log file','Settings|Offline log review','primary'))}
+ document.addEventListener('change',async e=>{if(e.target.id!=='v5-smart-import'||busy||!e.target.files[0])return;const file=e.target.files[0],owner=state.current;busy=true;message='Inspecting file…';rerender();try{const r=await V5ImportCenter.classify(file);if(state.current!==owner||sub!=='Import center')throw Error('Profile or page changed; select the file again');if(r.kind==='mixed')throw Error('Mixed structured and resource ZIP: split into separate archives before importing. Nothing was written.');if(r.kind==='unsupported')throw Error('No supported official export paths found. Nothing was written.');if(r.kind==='log'){message='Redact private messages, then select the log in Offline log review.';go('Settings','Offline log review');return}if(r.kind==='structured'){go('Settings','Game exports');await v5ImportStructured(file)}else if(r.kind==='assets'){go('Settings','Private assets');await globalThis.v5ImportPrivateAssets(file)}message='Opened matching importer. Review its result.'}catch(err){message=err.message}finally{busy=false;if(sub==='Import center')rerender()}});
+ function setupStatus(){
+diff --git a/v5-preview/v5-profile-task-ui.js b/v5-preview/v5-profile-task-ui.js
+index 0dd4bcc..947e63e 100644
+--- a/v5-preview/v5-profile-task-ui.js
++++ b/v5-preview/v5-profile-task-ui.js
+@@ -29,5 +29,4 @@ function profileSetup(){
+   setupCard('Import private assets','Add local sprite and story resources without publishing your files.','Private assets')+
+   setupCard('Back up or restore progress','Save or transfer companion progress with the existing backup tools.','Backup')+
+-  setupCard('Review offline logs','Review a redacted text snapshot you select yourself. This does not watch the game or automatically update trackers.','Offline log review')+
+   setupCard('Check artwork coverage','Check which artwork is available in this browser.','Artwork coverage');
+ }
+diff --git a/v5-preview/v5-rotations-observed-ui.js b/v5-preview/v5-rotations-observed-ui.js
+index a6757d6..bc7e020 100644
+--- a/v5-preview/v5-rotations-observed-ui.js
++++ b/v5-preview/v5-rotations-observed-ui.js
+@@ -13,11 +13,17 @@ function observationForm(compact=false){
+ }
+ window.v5LocalRotationForm=()=>observationForm(true);
+-function panel(){const d=draft(),c=d.calc;let result=null;try{result=A.chance(c)}catch{}return section('Rotating encounters','Reviewed observations, not live server data.')+
+-card('Record Safari and other rotations','<p>Use a Great Marsh slot only when directly observed. Unknown slots may be stale and are not evidence of simultaneous availability. No universal reset time is assumed. Choose the exact region for Altering Cave; older notes with no region remain historical and do not create reminders.</p>'+observationForm()+'<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+(typeof V5ArtUI!=='undefined'?V5ArtUI.namedSpecies(r.label):'')+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+'<button id="v5-rotation-export" type="button">Export observed rotations</button>')+
+-card('What can change','<p>The official encounter update added semi-random daily spawns in Trophy Garden and Great Marsh, updated random encounters in the Johto Safari Zone, and made Altering Cave’s elemental encounters and Pickup contents change by day. It also enabled wild encounters on Sky Pillar '+esc(A.patchReference.skyPillarFloors.join(' and '))+'. Sweet Scent can have its own encounter table; do not use walking encounter rates for it. Check the exact floor and current Wild Locations in your in-game Pokédex. A regional note is not a live sighting, a reset prediction, or a guaranteed spawn.</p><p><a href="'+esc(A.patchReference.source)+'" target="_blank" rel="noopener noreferrer">Official Shiny Wars 2026 encounter update</a></p>')+
+-card('Conditional Legendary Lure calculator','<p>Enter the base legendary chance yourself; it is not verified in the catalog. The 30% relative bonus is a community-reported example, not a guaranteed current mechanic. Only eligible independent encounters count; this does not model steps, capture eligibility, lures consumed, or encounter generation.</p>'+fP('calc',grid(n('base','Base chance per eligible encounter (%)',c.base,0,100,'any')+n('bonus','Relative chance bonus (%)',c.bonus,0,1000,'any')+n('encounters','Eligible encounters',c.encounters,1,1000000,1)),'Calculate')+(result?'<p>Adjusted chance: '+(result.perEncounter*100).toPrecision(5)+'% · at least one: '+(result.atLeastOne*100).toFixed(3)+'% · mean encounters: '+(result.mean===null?'Not finite':result.mean.toFixed(1))+'</p>':'<p>Enter a base chance to calculate; unknown remains unknown.</p>'))}
++function rotationDetails(){const d=draft(),c=d.calc;let result=null;try{result=A.chance(c)}catch{}
++ return details('Rotation history & reference',
++  '<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+
++  (d.rows.length?'<button id="v5-rotation-export" type="button">Export observed rotations</button>':'')+
++  '<p>The official encounter update added semi-random daily spawns in Trophy Garden and Great Marsh, updated random encounters in the Johto Safari Zone, and made Altering Cave’s elemental encounters and Pickup contents change by day. It also enabled wild encounters on Sky Pillar '+esc(A.patchReference.skyPillarFloors.join(' and '))+'. Sweet Scent can have its own encounter table.</p>'+
++  '<p>'+L(A.patchReference.source,'Official Shiny Wars 2026 encounter update')+'</p>'+
++  details('Legendary Lure calculator','<p>Enter a baseline yourself. The 30% relative bonus is a community-reported example, not a guaranteed mechanic.</p>'+fP('calc',grid(n('base','Base chance per eligible encounter (%)',c.base,0,100,'any')+n('bonus','Relative chance bonus (%)',c.bonus,0,1000,'any')+n('encounters','Eligible encounters',c.encounters,1,1000000,1)),'Calculate')+(result?'<p>Adjusted chance: '+(result.perEncounter*100).toPrecision(5)+'% · at least one: '+(result.atLeastOne*100).toFixed(3)+'% · mean encounters: '+(result.mean===null?'Not finite':result.mean.toFixed(1))+'</p>':'<p>Unknown until a base chance is entered.</p>'),'world-lure-calc'),
++  'world-rotation-reference');
++}
++window.v5LocalRotationDetails=rotationDetails;
+ document.addEventListener('submit',e=>{const k=e.target.dataset.rotationEvidence;if(!k)return;e.preventDefault();try{const f=formData(e.target),d=draft();if(k==='observe')d.rows=A.add(d.rows,f);else if(k==='calc'){A.chance(f);d.calc={base:f.base,bonus:f.bonus,encounters:f.encounters}}save();rerender()}catch(err){alert(err.message)}});
+ document.addEventListener('click',e=>{if(e.target.id==='v5-rotation-export'&&confirm('Export local observations? Review before sharing.'))downloadText('pokemmo-observed-rotations.json',JSON.stringify({format:'pokemmo-observed-rotations-v1',observations:draft().rows},null,2),'application/json')});
+ const prev=schedules41;schedules41=function(now=Date.now()){return [...prev(now),...A.reminders(draft().rows,now)].sort((a,b)=>a.at-b.at)};
+-moduleTabs.Adventure.push('Rotating encounters');renderers['Rotating encounters']=panel;
++// Rotation controls are rendered by the Dashboard's Rotations group.
+ })();
+diff --git a/v5-preview/v5-searchable-controls-ui.js b/v5-preview/v5-searchable-controls-ui.js
+index 3eb5139..b1a4be0 100644
+--- a/v5-preview/v5-searchable-controls-ui.js
++++ b/v5-preview/v5-searchable-controls-ui.js
+@@ -17,8 +17,13 @@ const done=new WeakSet();let activeLookup=null,lookupSequence=0;
+ // A null focusout.relatedTarget is common on iOS when tapping a button.
+ // Close from an actual outside pointer or keyboard focus transfer, not a transient blur.
+-// Keep an in-flow suggestion list visible until its form's submit click lands;
+-// otherwise dismissing it during pointerdown moves the submit button out from under the tap.
+-function ownSubmit(wrap,target){const form=wrap.closest('form');return !!(form&&target?.closest?.('button[type="submit"],input[type="submit"]')?.form===form)}
+-document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target)&&!ownSubmit(activeLookup.wrap,e.target))activeLookup.hide()},true);
++// Keep an in-flow list visible until the form control's click lands; dismissing
++// it during pointerdown moves the checkbox or submit out from under a tap.
++function ownCommit(wrap,target){
++ const form=wrap.closest('form'),selector='button[type="submit"],input[type="submit"],input[type="checkbox"],input[type="radio"]';
++ const control=target?.closest?.(selector)||target?.closest?.('label')?.control;
++ return !!(form&&control?.matches(selector)&&control.form===form);
++}
++document.addEventListener('change',e=>{if(activeLookup&&e.target.matches?.('input[type="checkbox"],input[type="radio"]')&&ownCommit(activeLookup.wrap,e.target))activeLookup.hide()});
++document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target)&&!ownCommit(activeLookup.wrap,e.target))activeLookup.hide()},true);
+ function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
+ function attach(control,rows,onPick,search,render=null){
+@@ -42,5 +47,5 @@ function attach(control,rows,onPick,search,render=null){
+  search.addEventListener('input',update);search.addEventListener('focus',()=>{if(!suppressFocus)update()});
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
+- wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget)&&!ownSubmit(wrap,e.relatedTarget))hide()});
++ wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget)&&!ownCommit(wrap,e.relatedTarget))hide()});
+  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
+ }
+@@ -64,6 +69,6 @@ function enhance(){
+  const root=document.getElementById('content');if(!root)return;
+  root.querySelectorAll('select').forEach(enhanceSelect);
+- for(const f of root.querySelectorAll('form[data-vform="sighting"]')){
+-  const loc=f.elements.namedItem('location'),sp=f.elements.namedItem('species');
++ for(const f of root.querySelectorAll('form[data-vform="sighting"],form[data-event-hub="report"]')){
++  const loc=f.elements.namedItem('location')||f.elements.namedItem('area'),sp=f.elements.namedItem('species')||f.elements.namedItem('label');
+   if(loc)enhanceText(loc,'area','region');if(sp)enhanceText(sp,'species');
+  }
+diff --git a/v5-preview/v5-task-navigation.js b/v5-preview/v5-task-navigation.js
+index 1b69557..0d3c688 100644
+--- a/v5-preview/v5-task-navigation.js
++++ b/v5-preview/v5-task-navigation.js
+@@ -18,10 +18,9 @@ const groups={
+  ],
+  World:[
+-  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts']]],
+-  ['Market','Market',[]],
++  ['Market','Market',[]],['Community','Leaderboard',[]],
+  ],
+  Settings:[
+   ['Character profile','Character profile',[['Hunter profile','Hunter profile'],['Collections','Collections']]],
+-  ['Profile setup','Profile setup',[['Import center','Choose a file'],['Game exports','Game exports'],['Private assets','Private assets'],['Backup','Backup'],['Profile transfer','Profile transfer'],['Offline log review','Offline log review']],true],
++  ['Profile setup','Profile setup',[['Import center','Imports'],['Game exports','Game exports'],['Private assets','Private assets'],['Backup','Backup'],['Profile transfer','Profile transfer'],['Offline log review','Chat log review',true]],true],
+   ['Preferences','Preferences',[]],
+  ],
+@@ -29,5 +28,4 @@ const groups={
+ const moves={
+  'Rock revisit timers':['Workshop','Farming'],'Recovery farming loops':['Workshop','Farming'],'Party PP farming':['Workshop','Farming'],'Field healer review':['Workshop','Farming'],
+- 'Rotating encounters':['World','Sightings'],
+  'Hunter profile':['Settings','Character profile'],'Collections':['Settings','Character profile'],
+ };
+@@ -52,6 +50,5 @@ if(typeof journal==='function')renderers['Hunt journal']=()=>journal().replace('
+ const wiki=renderers['Companion wiki'];
+ if(typeof wiki==='function')renderers['Companion wiki']=()=>card('Items & moves','<p>Search for a move or item, then open its acquisition details.</p>'+btn('go','Find items & moves','Adventure|Find items & moves','primary'))+wiki();
+-const sight=renderers.Sightings;
+-if(typeof sight==='function')renderers.Sightings=()=>sight()+card('Rotating encounters','<p>Browse known rotations without treating missing reports as inactive.</p>'+btn('go','Open rotations','World|Rotating encounters'));
++
+ const navButton=(m,route,label,active)=>btn('go',label,m+'|'+route,active===route?'active':'');
+ function grouped(m,active){
+@@ -63,5 +60,5 @@ function grouped(m,active){
+  const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
+  const dex=current?.[0]==='Pokédex';
+- const children=current?.[2].filter(([id])=>pages.includes(id)&&(!dex||id!=='Find Pokémon'))||[];
++ const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon'))||[];
+  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
+  const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
