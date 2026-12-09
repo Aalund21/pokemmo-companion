@@ -59,6 +59,56 @@ function createAreaCollectionReader(routes,species,links,dex,checks,tools){
  const assignment=encounterAssignments(routes,species,links),index=collectionSpeciesIndex(species);
  return route=>areaCollection(route,species,dex,checks,tools,assignment,index);
 }
+// Public reference rows are display-only. Never create local species IDs, OT flags,
+// or automatic challenge objectives from a dated public encounter snapshot.
+const publicAreaAliases=new Map([
+ [JSON.stringify(['hoenn','altering cave']),{id:'hoenn:altering-cave-hoenn',name:'Altering Cave (Hoenn)'}], // routes/hoenn-altering-cave-hoenn.json
+ [JSON.stringify(['sinnoh','ruin maniac cave']),{id:'sinnoh:maniac-tunnel',name:'Maniac Tunnel'}] // routes/sinnoh-maniac-tunnel.json: originally Ruin Maniac Cave
+]);
+// Search-only area records from a dated public directory. Never add these to the
+// canonical route graph or manufacture map, trainer, item or access information.
+function publicReferenceAreas(routes,region,snapshot){
+ const names=new Set(routes.filter(r=>locationClean(r.region)===locationClean(region)).map(r=>locationClean(r.name))),ids=new Set(routes.map(r=>r.id)),out=[];
+ for(const name of snapshot?.areas||[]){
+  if(typeof name!=='string'||!name.trim()||names.has(locationClean(name)))continue;
+  const id='reference:'+locationClean(region)+':'+locationClean(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(ids.has(id))continue;
+  names.add(locationClean(name));ids.add(id);
+  out.push({id,region,name,referenceOnly:true,source:{url:snapshot.source,date:snapshot.snapshotDate},items:[],trainers:[],connections:[]});
+ }
+ return out;
+}
+function publicAreaEncounterIndex(routes,dexIndex,D){
+ const routesById=new Map(routes.map(r=>[r.id,r]));
+ const keys=new Map(),byRoute=new Map(),unmatched=new Set(),ambiguous=new Set();
+ for(const route of routes){const k=JSON.stringify([locationClean(route.region),locationClean(route.name)]),list=keys.get(k)||[];list.push(route.id);keys.set(k,list);}
+ for(const x of dexIndex.values()){
+  if(x.locations?.length)continue;
+  for(const l of D.displayEncounterRows(x)){
+   const sources=D.publicEncounterSources(l);if(!sources.length)continue;
+   const candidates=[...new Set([l.location_name,l.location_name_full].filter(Boolean).flatMap(n=>keys.get(JSON.stringify([locationClean(l.region_name),locationClean(n)]))||[]))];
+   // Only these documented aliases; preserve original room/season data and reject competing exact routes.
+   const alias=publicAreaAliases.get(JSON.stringify([locationClean(l.region_name),locationClean(l.location_name)]));
+   if(alias){const target=routesById.get(alias.id);if(target&&locationClean(target.region)===locationClean(l.region_name)&&locationClean(target.name)===locationClean(alias.name)&&!candidates.includes(alias.id))candidates.push(alias.id);}
+   const k=locationKey(l);
+   if(candidates.length!==1){(candidates.length?ambiguous:unmatched).add(k);continue;}
+   const id=candidates[0],group=byRoute.get(id)||new Map(),p=group.get(x.id)||{id:null,nationalId:x.id,name:x.name,obtainable:null,seen:false,ot:false,referenceOnly:true,rows:[]},rec=D.encounterConditionRecord(l);
+   p.rows.push({source:l.reference_snapshot_date?'Public encounter snapshot · '+l.reference_snapshot_date:'Public reviewed encounter reference',location:l.location_name_full||l.location_name,method:rec.method,levelMin:l.min_level??null,levelMax:l.max_level??null,season:rec.season,rarity:[rec.rarity.morning,rec.rarity.day,rec.rarity.night],hordes:rec.hordes,conditions:rec.conditions,sources:[...sources]});
+   group.set(x.id,p);byRoute.set(id,group);
+  }
+ }
+ return {byRoute,unmatched,ambiguous};
+}
+function mergePublicAreaReferences(q,route,reference){
+ const publicRows=[...(reference.byRoute.get(route.id)?.values()||[])],pokemon=q.pokemon.map(x=>({...x,rows:[...x.rows]}));
+ for(const p of publicRows){
+  const matches=pokemon.filter(x=>locationClean(x.name)===locationClean(p.name));
+  if(matches.length===1&&matches[0].id===null){matches[0].rows.push(...p.rows);matches[0].referenceOnly=true;matches[0].nationalId=p.nationalId;}
+  else if(!matches.length)pokemon.push({...p,rows:[...p.rows]});
+ }
+ pokemon.sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
+ return {...q,pokemon,referenceSpecies:pokemon.filter(x=>x.referenceOnly).length};
+}
 function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
  const reference=ability=>{const k=clean(ability),actual=snapshot?.status?.find(x=>x.region===route.region&&clean(x.ability)===k),ref=hmEntries.find(x=>x.region===route.region&&clean(x.ability)===k);return {ability,missing:actual?.missing||['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null}};
@@ -106,12 +156,12 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  const norm=v=>String(v??'').toLowerCase().trim(),needle=query?norm(query):'',ready=new Map((readiness?.rows||[]).map(x=>[x.item.id,x.status])),pokemon=[];
  // Evaluate each matching encounter row once, retaining order and returning a fresh row array.
  for(const p of q.pokemon){
-  if(!(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null)||needle&&!norm(p.name).includes(needle))continue;
+  if(!(dex==='all'||dex==='missing'&&p.id!==null&&!p.ot||dex==='unseen'&&p.id!==null&&!p.seen||dex==='ot'&&p.ot||dex==='unknown'&&p.id===null&&!p.referenceOnly||dex==='reference'&&p.referenceOnly===true)||needle&&!norm(p.name).includes(needle))continue;
   const rows=p.rows.filter(match);if(rows.length)pokemon.push({...p,rows});
  }
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink};
+ return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;

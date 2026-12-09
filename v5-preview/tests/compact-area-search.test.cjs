@@ -1,4 +1,4 @@
-const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage}=require('../v5-area-browser.js');
+const test=require('node:test'),a=require('node:assert/strict'),{makeIndex,areaSearch,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,encounterGapStatus}=require('../v5-area-browser.js');
 const i=makeIndex([
  {id:'kanto:route-12',name:'Route 12',region:'Kanto'},{id:'kanto:route-1',name:'Route 1',region:'Kanto'},
  {id:'unova:route-1',name:'Route 1',region:'Unova'},{id:'kanto:route-10',name:'Route 10',region:'Kanto'},
@@ -90,7 +90,7 @@ test('exit requirements never imply actual passage',()=>{
 });
 
 test('encounter coverage counts only listed records and keeps unknowns separate',()=>{
- a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
+ a.deepEqual(encounterCoverage({imported:false,pokemon:[{id:null,rows:[{method:null,levelMin:null,levelMax:10}]},{id:1,rows:[{method:'Grass',levelMin:2,levelMax:4}]}]}),{species:2,records:2,imported:false,referenceSpecies:0,unknownIdentity:1,unknownMethod:1,unknownLevel:1});
  a.equal(encounterCoverage({imported:true,pokemon:[]}).species,0);
 });
 
@@ -101,4 +101,119 @@ test('collectible search combines recorded location, kind, floor and checklist w
  a.equal(itemSearch(rows,'potion','all','all','1F').length,0);
  a.equal(itemSearch(rows,'potion').length,1);
  a.equal(itemSearch(rows,'defog','done','all','1F').length,0);
+});
+
+test('area reference summaries preserve explicit morning/day/night rates without inventing enum percentages',()=>{
+ a.match(encounterSummary({method:'Surf',rarity:['10%',99,'2.5%'],source:'Public encounter snapshot · 2026-07-31'}),/Morning 10%.*Night 2\.5%.*Public encounter snapshot/);
+ a.doesNotMatch(encounterSummary({rarity:[99,'130%','Common']}),/99%|130%|Common/);
+});
+
+test('empty encounter coverage respects scoped source notes and never overrides present encounters',()=>{
+ const empty={pokemon:[]},present={pokemon:[{id:null,referenceOnly:true,rows:[{method:'Grass'}]}]};
+ a.equal(encounterGapStatus({id:'sinnoh:snowpoint-city'},empty),'source-no-wild');
+ a.equal(encounterGapStatus({id:'hoenn:sky-pillar'},empty),'unverified');
+ a.equal(encounterGapStatus({id:'unova:n-s-castle'},empty),'story-or-special-review');
+ a.equal(encounterGapStatus({id:'sinnoh:pal-park'},empty),'source-unavailable');
+ a.equal(encounterGapStatus({id:'sinnoh:lost-tower'},empty),'unverified');
+ a.equal(encounterGapStatus({id:'sinnoh:snowpoint-city'},present),'listed');
+ a.equal(encounterCoverage(present).unknownIdentity,0);
+ a.equal(encounterCoverage(present).referenceSpecies,1);
+});
+
+test('historic forum absence reports retain a separate source and cannot suppress listed encounters',()=>{
+ const {encounterGapStatus,encounterGapSource}=require('../v5-area-browser.js');
+ const r={id:'sinnoh:fight-area',source:{url:'https://example.org/area'}};
+ a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+ a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+ a.equal(encounterGapStatus(r,{pokemon:[{rows:[{method:'Surf'}]}]}),'listed');
+});
+
+test('additional historical town absence reports are regional and yield to positive evidence',()=>{
+ const {encounterGapStatus,encounterGapSource}=require('../v5-area-browser.js');
+ for(const id of ['kanto:pewter-city','sinnoh:jubilife-city','unova:accumula-town','unova:nacrene-city','unova:nimbasa-city','unova:mistralton-city','unova:lacunosa-town']){
+  const r={id,source:{url:'https://example.org/area'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{method:'Surf'}]}]}),'listed');
+ }
+ a.equal(encounterGapStatus({id:'hoenn:pewter-city'},{pokemon:[]}),'unverified');
+});
+
+test('scoped special acquisitions remain distinct from ordinary wild encounter absence',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapMessage}=require('../v5-area-browser.js');
+ for(const [id,word] of [['hoenn:fortree-city','Kecleon'],['sinnoh:floaroma-meadow','Honey Tree'],['kanto:silph-co','Lapras']]){
+  const r={id};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'story-or-special-review');
+  a.equal(encounterGapMessage(r,{pokemon:[]}).includes(word),true);
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+ for(const id of ['kanto:lavender-town','sinnoh:oreburgh-city','unova:nuvema-town','unova:castelia-city','johto:goldenrod-city']){
+  const r={id,source:{url:'https://pokemmo.shoutwiki.com/wiki/Goldenrod_City'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),'source-no-wild');
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+  a.match(encounterGapSource(r),id==='johto:goldenrod-city'?/shoutwiki/:/forums\.pokemmo\.com/);
+ }
+});
+
+test('scoped new sources preserve unknown path encounters and gifts',()=>{
+ const {encounterGapStatus,encounterGapMessage,encounterGapSource}=require('../v5-area-browser.js');
+ for(const [id,status,word,source] of [
+  ['sinnoh:sandgem-town','source-no-wild','no wild','shoutwiki'],
+  ['hoenn:littleroot-town','story-or-special-review','starter','shoutwiki'],
+  ['hoenn:weather-institute','story-or-special-review','Castform','reddit'],
+  ['sinnoh:spring-path','unverified','Sendoff Spring','mmobreeder'],
+  ['unova:anville-town','unverified','not proof','pikammo']
+ ]){
+  const r={id,source:{url:'https://example.org'}};
+  a.equal(encounterGapStatus(r,{pokemon:[]}),status);
+  a.equal(encounterGapMessage(r,{pokemon:[]}).includes(word),true);
+  a.equal(encounterGapSource(r).includes(source),true);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+});
+
+test('facility reports render scoped notices without suppressing positive encounter rows',()=>{
+ const {encounterGapStatus,encounterGapNotice}=require('../v5-area-browser.js');
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),link=(url,label)=>url+' '+label;
+ for(const [id,status,word] of [
+ ['hoenn:trainer-hill','source-unavailable','blocked'],
+ ['sinnoh:battle-frontier','source-unavailable','introductory'],
+ ['unova:poke-transfer-lab','source-unavailable','transfer feature'],
+ ['unova:black-city','unverified','Older reports']]){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),status);
+  const html=encounterGapNotice(r,q,esc,link);
+  a.equal(html.includes(word),true);
+  a.equal(html.includes('Encounter review source'),true);
+  a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},esc,link),'');
+ }
+ a.equal(encounterGapNotice({id:'unverified-example'},{pokemon:[]},esc,link).includes('Encounter review source'),false);
+});
+
+test('Oldale and Johto Lighthouse use explicit historical reports without overriding positive evidence',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapNotice}=require('../v5-area-browser.js');
+ for(const id of ['hoenn:oldale-town','johto:glitter-lighthouse']){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),'source-no-wild');
+  a.match(encounterGapSource(r),/forums\.pokemmo\.com/);
+  a.equal(encounterGapNotice(r,q,String,(url,label)=>url+' '+label).includes('not independently verified'),true);
+  a.equal(encounterGapStatus(r,{pokemon:[{rows:[{}]}]}),'listed');
+ }
+ a.equal(encounterGapStatus({id:'kanto:glitter-lighthouse'},{pokemon:[]}),'unverified');
+});
+
+test('story and seasonal special notices do not invent a wild pool or current sighting',()=>{
+ const {encounterGapStatus,encounterGapSource,encounterGapNotice}=require('../v5-area-browser.js');
+ for(const [id,word,source] of [
+ ['unova:n-s-castle','Zekrom','support.pokemmo.com'],
+ ['sinnoh:hallowed-tower','Odd Keystone','forums.pokemmo.com'],
+ ['sinnoh:distortion-world','boss battle','forums.pokemmo.com'],
+ ['sinnoh:spear-pillar','not an active sighting','forums.pokemmo.com']]){
+  const r={id},q={pokemon:[]};
+  a.equal(encounterGapStatus(r,q),'story-or-special-review');
+  a.equal(encounterGapNotice(r,q,String,(url,label)=>url+' '+label).includes(word),true);
+  a.equal(encounterGapSource(r).includes(source),true);
+  a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},String,()=>''),'');
+ }
 });
