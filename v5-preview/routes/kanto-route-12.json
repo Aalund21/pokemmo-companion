@@ -258,10 +258,73 @@
     }
   ],
   "navigationNotes": [
-    "Snorlax story blockade at the junction requires verification. Fishing house service and bridge piers need separate markers."
+    "Snorlax story blockade at the junction requires verification. Fishing house service and bridge piers need separate markers.",
+    "Route 12 Snorlax is independent of the Route 16 encounter. The northern and southern approaches and Route 11 junction must not be combined into an unchecked through route. References: https://pokemmo.fandom.com/wiki/Kanto_Route_12 and https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Lavender Town",
+      "to": "Route 11",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    },
+    {
+      "from": "Lavender Town",
+      "to": "Route 13",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    },
+    {
+      "from": "Route 11",
+      "to": "Lavender Town",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    },
+    {
+      "from": "Route 11",
+      "to": "Route 13",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    },
+    {
+      "from": "Route 13",
+      "to": "Lavender Town",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    },
+    {
+      "from": "Route 13",
+      "to": "Route 11",
+      "via": "Route 12 junction",
+      "requires": [
+        "Route 12 Snorlax cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
+    }
+  ]
 }
