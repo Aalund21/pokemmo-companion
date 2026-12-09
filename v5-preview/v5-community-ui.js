@@ -17,22 +17,14 @@ function auditRules(){
 }
 window.v5CommunityRulesChanged=auditRules;
 
-function careerPanel(d,now){
- const periods=['week','month','all'],period=periods.includes(d.careerPeriod)?d.careerPeriod:'all',g=C.localGymTotals(V().drafts.rematchRunsV5?.history||[],V().drafts.appliedLogTrackerEventsV5||[],V5Rematch.kind,now);
- return card('Career records — '+esc(labels[period]),fC('careerPeriod',select('period','View',[['all','All-time career'],['month','This calendar month'],['week','This calendar week']],period),'View records')+
- '<p>Long-term boards are separate from seasonal trophies. Counts start with available reviewed evidence; historical gaps are unknown, not zero. Public career ranks require independent verification.</p>'+
- C.careerKinds.map(k=>'<div class="vrow"><div><b>'+esc(C.catalog[k].label)+'</b><small>'+esc(k==='rematches'?'Saved reviewed victories only':'Public verification not connected')+'</small></div><span>'+esc(k==='rematches'?String(period==='month'?g.month:period==='week'?g.week:g.all):'—')+'</span></div>').join('')+
- (g.earliest?'<p>Earliest saved gym victory: '+esc(timeText(g.earliest))+'</p>':'<p>No saved qualifying gym victory records found. Earlier wins may be missing.</p>'));
-}
-
-function dexPanel(d,now){
- const history=C.localDexHistory(d.dexCatches||[],V().drafts.personalEventsV5?.dex||[],V().drafts.appliedLogTrackerEventsV5||[],activeRun()?.catches||[],names,now),period=['month','season','all'].includes(d.dexPeriod)?d.dexPeriod:'month',q=C.dexWindow(history,{period,now}),caught=new Set(q.rows.map(x=>x.speciesId)),query=String(d.dexQuery||'').trim().toLowerCase(),rows=names.map((name,i)=>({name,id:i+1})).filter(x=>!query||x.name.toLowerCase().includes(query)||String(x.id)===query);
+function dexPanel(d,now,period){
+ const history=C.localDexHistory(d.dexCatches||[],V().drafts.personalEventsV5?.dex||[],V().drafts.appliedLogTrackerEventsV5||[],activeRun()?.catches||[],names,now),q=C.dexWindow(history,{period,now}),caught=new Set(q.rows.map(x=>x.speciesId)),query=String(d.dexQuery||'').trim().toLowerCase(),rows=names.map((name,i)=>({name,id:i+1})).filter(x=>!query||x.name.toLowerCase().includes(query)||String(x.id)===query);
  return card('Timed OT collection challenge','<p>Existing characters are welcome. Each new original-trainer catch within the selected period counts once per species, even if it was already registered in your permanent Pokédex. No need to reset that Pokédex. Prior catches, purchases, gifts and evolutions alone do not count in this catch-only format.</p>'+
  '<p><b>'+q.count+' distinct species</b> · '+esc(labels[period])+' · local reviewed evidence only. A future published challenge locks only species with reviewed obtainable opportunities during its timeframe. No reviewed event pool is connected yet.</p>'+
- fC('dexFilter',grid(select('period','Period',[['month','Monthly'],['season','Quarterly season'],['all','All-time']],period)+field('query','Search species',d.dexQuery||'')),'Filter collection')+
+ fC('dexFilter',field('query','Search species',d.dexQuery||''),'Filter collection')+
  fC('dexCatch',grid(select('speciesId','Exact caught species',[['','Choose species'],...names.map((n,i)=>[String(i+1),n])],'')+field('caughtAt','Actual OT catch date and time','','datetime-local','step="1" required')+select('source','Reviewed evidence source',[['reviewed-ot-summary','Actual Pokémon summary / catch date'],['reviewed-personal','Personal catch observation']],'reviewed-ot-summary'))+ck('confirmed','I personally caught this exact species on this character at this time, and verified OT; not an evolution, gift or purchased Pokémon'),'Record dated OT catch')+
  '<p>Reviewed personal and offline-log catch histories are also included automatically. An ownership export or OT flag without a verified catch date is insufficient. No automatic reading of undocumented timestamp fields.</p>'+
- rows.slice(0,60).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(caught.has(x.id)?'Caught during period · '+timeText(q.rows.find(r=>r.speciesId===x.id).caughtAt):'No qualifying catch recorded')+'</small></div>').join('')+(rows.length>60?'<p>Search for more species ('+rows.length+' matching).</p>':''));
+ rows.filter(x=>query||caught.has(x.id)).slice(0,60).map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(caught.has(x.id)?'Caught during period · '+timeText(q.rows.find(r=>r.speciesId===x.id).caughtAt):'No qualifying catch recorded')+'</small></div>').join('')+(query&&rows.length>60?'<p>Search for more species ('+rows.length+' matching).</p>':''));
 }
 function detailFields(){
  const statNames=['HP','Attack','Defense','Sp. Attack','Sp. Defense','Speed'];
@@ -74,20 +66,70 @@ function timingPanel(a,now){
  (t.complete?'<p>Completion time is locked. Pending independent review; this is not a verified public result.</p>':'');
 }
 
+const competitionRule={money:'Rank by completed in-game amount. No real-money spending.',count:'Rank by qualifying count.',first:'Rank by earliest verified qualifying catch.',iv:'Rank by highest verified six-stat IV total.',elapsed:'Rank by shortest verified time on the same exact ruleset and storyline scope.'};
+let expandedTool=null;
+const details=(title,content)=>'<details'+(title===expandedTool?' open':'')+'><summary>'+esc(title)+'</summary>'+content+'</details>';
+const rosterLabel=n=>n===1?'Solo':n===2?'Duo':n+' players';
+const practiceLinks={
+ profit:['Open Market','World|Market'],sales:['Open Market','World|Market'],spending:['Open Market','World|Market'],
+ shiny:['Open Hunt journal','Adventure|Hunt journal'],target:['Open Hunt journal','Adventure|Hunt journal'],
+ 'target-best':['Open Hunt journal','Adventure|Hunt journal'],
+ 'alpha-discovery':['Open Dashboard reports','Dashboard|Overview'],'alpha-catch':['Open Dashboard reports','Dashboard|Overview'],
+ 'alpha-best':['Open Dashboard reports','Dashboard|Overview'],
+ breeding:['Open Breeding planner','Workshop|Breeding'],farming:['Open Farming','Workshop|Farming'],
+ encounters:['Open Hunt journal','Adventure|Hunt journal']};
+
+function ladderControls(q){
+ return '<form data-community-board aria-label="Leaderboard filters">'+
+ select('kind','Competition',Object.entries(C.catalog).map(([k,c])=>[k,c.label]),q.kind)+
+ grid(select('period','Period',q.periods.map(p=>[p,labels[p]]),q.period)+select('size','Division',q.sizes.map(n=>[String(n),rosterLabel(n)]),String(q.size)))+'</form>';
+}
 function panel(){
- auditRules();const d=data(),a=d.ranked,r=activeRun(),now=Date.now();
- let h=section('Community competitions','Unofficial companion competitions. No official PokeMMO affiliation, live scores, publishing, wagering or rewards. This preview is private to your selected character.')+
- card('Competition directory','<p>Suggested UTC periods. Separate exact roster-size cohorts; solo, duo, squads of 3–5, teams of 10, large teams of 25–30. No active public events yet.</p>'+Object.entries(C.catalog).map(([k,c])=>{const w=C.windowFor(c.period,now);return '<div class="vrow"><div><b>'+esc(c.label)+'</b><small>'+esc(C.periodsFor(k).map(p=>labels[p]).join(' · ')+(w.end===null?'':' · '+nowText(w.start)+' to '+nowText(w.end)+' (exclusive)')+(c.private?' · Separate opt-in required':'')+(c.target?' · Reviewed target species':'') )+'</small></div><span>Planned</span></div>'}).join(''))+
- rotationPanel(now)+careerPanel(d,now)+dexPanel(d,now)+showcasePanel(d)+
- card('Ranked playthrough eligibility',a?'<p><b>'+esc(a.state==='disqualified'?'Disqualified — new eligible character required':'Pending independent verification')+'</b></p><p>Local checks are not proof of a valid game character. Rules are locked; changing them disqualifies this ranked attempt. Practice play remains available.</p>'+timingPanel(a,now)+a.reviews.slice(-20).map(x=>'<p>'+esc(x.result+' · '+x.reason+' · '+timeText(x.at))+'</p>').join('')+
- (a.state==='disqualified'?'':fC('review',grid(select('result','Reviewed evidence',[['unknown','Unresolved / missing evidence'],['compliant','Confirmed compliant'],['breach','Confirmed actual rule breach']],'unknown')+field('reason','Non-private evidence note','','text','required maxlength="240"'))+ck('confirmed','I have reviewed the actual evidence; an unknown action is not a confirmed breach'),'Record local eligibility review')):r?'<p>Active run: '+esc(r.name)+'</p><p>Ranked registration is a local prototype, not a public entry. A fresh in-game character must be verified separately. One local attempt per selected character; switching profiles does not establish a new game identity.</p>'+fC('rank',select('scope','Storyline scope',[['all-five','All five regions'],...['Kanto','Johto','Hoenn','Sinnoh','Unova']],'all-five')+ck('freshConfirmed','This run began on a fresh eligible character with the selected rules')+ck('consent','I choose to register this local ranked attempt with immutable rules'),'Lock local ranked attempt'):'<p>Start a Playthrough run first.</p>'+btn('go','Playthrough','Adventure|Playthrough'))+
- card('Community market privacy','<p>Scores for completed in-game spending, sales and realized net profit are distinct. Private transaction records, raw log lines and player identities are never pooled or published in this preview. Any future market price contribution requires separate consent, verified policy and a minimal independently reviewed record. No real-money spending leaderboard.</p>')+
- card('Report an error — private draft queue','<p>Report a specific map, trainer, item, encounter, story, market or app bug. No private identifiers or raw logs. Reports are never automatically accepted or published. Local duplicate and rate checks are only a first line of defense; trusted server moderation is not yet connected.</p>'+fC('report',grid(select('category','Category',['map','trainer','item','encounter','story','market','bug','other'],'bug')+field('target','Reference ID or screen key','','text','required maxlength="100"')+field('description','Specific error and expected correction','','text','required maxlength="500"'))+ck('confirmed','I confirm this is a genuine report without private player information'),'Save private report draft')+
- d.reports.slice(-20).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.category+' · '+x.target)+'</b><small>'+esc(x.description)+'</small><small>Local draft · '+esc(timeText(x.at))+'</small></div></div>').join(''));
- return h;
+ auditRules();const d=data(),a=d.ranked,r=activeRun(),now=Date.now(),q=C.ladderSelection(d.ladder,now),c=C.catalog[q.kind];
+ const w=q.window,when=w.end===null?'All-time':nowText(w.start)+' to '+nowText(w.end)+' (end exclusive)';
+ let h=section('Leaderboard','Pick a competition, play a challenge, and follow your own progress. Own records stay private.')+
+ card(c.label,ladderControls(q)+'<p><b>'+esc(rosterLabel(q.size)+' · '+labels[q.period])+'</b> · '+esc(when)+'</p>'+
+ '<h3>Standings</h3><p><b>Verified standings are not available yet.</b> No public leaderboard or entries are connected. Local progress is not a public rank.</p>'+
+ details('How scoring works','<p>'+esc(competitionRule[c.metric])+'</p>'+
+ (c.target?'<p>This board needs a published, reviewed target. No target is connected yet.</p>':'')+
+ (c.private?'<p>Private trade records are not pooled. Any future market score requires separate opt-in.</p>':'')+
+ (q.kind==='dex'?'<p>Only new dated original-trainer catches count, one per species. Existing Pokédex progress stays intact.</p>':'')+
+ (q.size>1?'<p>Scores would only be compared with other teams of exactly '+q.size+' players.</p>':'')));
+ if(q.size===1&&q.kind==='rematches'){
+  const g=C.localGymTotals(V().drafts.rematchRunsV5?.history||[],V().drafts.appliedLogTrackerEventsV5||[],V5Rematch.kind,now);
+  h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
+ }else if(q.size===1&&q.kind==='dex'){
+  h+=dexPanel(d,now,q.period);
+ }else if(q.kind==='playthrough'){
+  h+=rankedPanel(a,r,now,q);
+ }else{
+  const jump=practiceLinks[q.kind];
+  h+=card('How to take part','<p>'+esc(c.target?'Check the challenge schedule for the target format. There is no live event or submission yet.':q.size>1?'This exact team size has no connected team entries. Existing personal records stay separate.':'This competition has no connected event or local scoring yet.')+'</p>'+(jump?btn('go',jump[0],jump[1]):''));
+ }
+ return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
+}
+function rankedPanel(a,r,now,q){
+ if(a&&q.window.end!==null){
+  const when=a.finishedAt??a.startedAt;
+  if(when<q.window.start||when>=q.window.end){
+   return card('My story challenge','<p>No local attempt in this period.</p>'+details('View saved attempt from a different period',rankedPanel(a,r,now,C.ladderSelection({period:'all'},now))));
+  }
+ }
+ return card('My story challenge',a?'<p><b>'+esc(a.state==='disqualified'?'Disqualified — new eligible character required':'Pending independent verification')+'</b></p><p>Local checks are not proof of a valid game character. Rules are locked; changing them disqualifies this ranked attempt. Practice play remains available.</p>'+timingPanel(a,now)+a.reviews.slice(-20).map(x=>'<p>'+esc(x.result+' · '+x.reason+' · '+timeText(x.at))+'</p>').join('')+
+ (a.state==='disqualified'?'':fC('review',grid(select('result','Reviewed evidence',[['unknown','Unresolved / missing evidence'],['compliant','Confirmed compliant'],['breach','Confirmed actual rule breach']],'unknown')+field('reason','Non-private evidence note','','text','required maxlength="240"'))+ck('confirmed','I have reviewed the actual evidence; an unknown action is not a confirmed breach'),'Record local eligibility review')):r?'<p>Active run: '+esc(r.name)+'</p><p>Ranked registration is a local prototype, not a public entry. A fresh in-game character must be verified separately. One local attempt per selected character; switching profiles does not establish a new game identity.</p>'+fC('rank',select('scope','Storyline scope',[['all-five','All five regions'],...['Kanto','Johto','Hoenn','Sinnoh','Unova']],'all-five')+ck('freshConfirmed','This run began on a fresh eligible character with the selected rules')+ck('consent','I choose to register this local ranked attempt with immutable rules'),'Lock local ranked attempt'):'<p>Start a Playthrough run first.</p>'+btn('go','Playthrough','Adventure|Playthrough'));
+}
+function reportPanel(d){
+ return card('Report an error — private draft queue','<p>Report a specific map, trainer, item, encounter, story, market or app bug. No private identifiers or raw logs. Reports are never automatically accepted or published. Local duplicate and rate checks are only a first line of defense; trusted server moderation is not yet connected.</p>'+fC('report',grid(select('category','Category',['map','trainer','item','encounter','story','market','bug','other'],'bug')+field('target','Reference ID or screen key','','text','required maxlength="100"')+field('description','Specific error and expected correction','','text','required maxlength="500"'))+ck('confirmed','I confirm this is a genuine report without private player information'),'Save private report draft')+
+ (d.reports||[]).slice(-20).reverse().map(x=>'<div class="vrow"><div><b>'+esc(x.category+' · '+x.target)+'</b><small>'+esc(x.description)+'</small><small>Local draft · '+esc(timeText(x.at))+'</small></div></div>').join(''));
 }
 if(!moduleTabs.World.includes('Community'))moduleTabs.World.push('Community');renderers.Community=panel;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-community-remove]');if(!b)return;const d=data(),id=b.dataset.communityRemove;if(!(d.showcase||[]).some(x=>x.id===id))return;d.showcase=d.showcase.filter(x=>x.id!==id);d.showcaseSelection=(d.showcaseSelection||[]).filter(x=>x!==id);save();rerender()});
+document.addEventListener('change',e=>{
+ const form=e.target.closest('form[data-community-board]');if(!form)return;
+ const f=formData(form),q=C.ladderSelection(f);
+ data().ladder={kind:q.kind,period:q.period,size:q.size};expandedTool=null;save();rerender();
+ document.querySelector('form[data-community-board]')?.elements.namedItem(e.target.name)?.focus();
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-community-remove]');if(!b)return;const d=data(),id=b.dataset.communityRemove;if(!(d.showcase||[]).some(x=>x.id===id))return;d.showcase=d.showcase.filter(x=>x.id!==id);d.showcaseSelection=(d.showcaseSelection||[]).filter(x=>x!==id);expandedTool='Private Pokémon showcase';save();rerender()});
 document.addEventListener('submit',e=>{const k=e.target.dataset.community;if(!k)return;e.preventDefault();try{
  const f=formData(e.target),d=data(),r=activeRun(),now=Date.now();
  if(k==='rank'){
@@ -99,12 +141,12 @@ document.addEventListener('submit',e=>{const k=e.target.dataset.community;if(!k)
  }else if(k==='review'){
  if(!d.ranked||d.ranked.state==='disqualified')throw Error('Ranked attempt is not active');
  d.ranked=C.rankedReview(d.ranked,{key:uid(),result:f.result,reason:f.reason,confirmed:f.confirmed},now);
- }else if(k==='careerPeriod'){if(!['week','month','all'].includes(f.period))throw Error('Invalid career period');d.careerPeriod=f.period}
- else if(k==='dexFilter'){if(!['month','season','all'].includes(f.period))throw Error('Invalid collection period');d.dexPeriod=f.period;d.dexQuery=String(f.query||'').slice(0,80)}
+ }else if(k==='dexFilter'){d.dexQuery=String(f.query||'').slice(0,80)}
  else if(k==='dexCatch'){d.dexCatches=C.addDexCatch(d.dexCatches||[],C.dexCatch({...f,id:uid(),caughtAt:Date.parse(f.caughtAt),ot:true},names,now))}
  else if(k==='showcaseAdd'){const six=k=>{const raw=Array.from({length:6},(_,i)=>f[k+i]);return raw.every(x=>x===''||x==null)?null:raw.map(x=>x===''||x==null?NaN:Number(x))},list=k=>String(f[k]||'').split(',').map(x=>x.trim()).filter(Boolean);const details={...f,stats:six('stat'),evs:six('ev'),moves:list('moves'),ribbons:list('ribbons')};d.showcase=C.saveShowcase(d.showcase||[],C.showcaseCard({...f,id:uid(),ivs:six('iv'),details},names,now))}
  else if(k==='showcasePreview'){const cards=d.showcase||[],selected=cards.filter(x=>f['show_'+x.id]===true).map(x=>x.id),prefs={showIVs:f.showIVs===true,showOrigin:f.showOrigin===true,showCaption:f.showCaption===true,showDetails:f.showDetails===true};C.showcasePreview(cards,selected,prefs);d.showcaseSelection=selected;d.showcasePrefs=prefs}
- else if(k==='report'){d.reports=[...d.reports,C.reportCandidate({...f,id:uid()},d.reports,now)]}
+ else if(k==='report'){d.reports=[...(d.reports||[]),C.reportCandidate({...f,id:uid()},d.reports||[],now)]}
+ expandedTool=k==='report'?'Saved report drafts':k.startsWith('showcase')?'Private Pokémon showcase':null;
  save();rerender();
  }catch(err){alert(err.message)}});
 })();

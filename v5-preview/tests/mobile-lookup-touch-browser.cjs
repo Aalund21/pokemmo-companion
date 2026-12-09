@@ -54,7 +54,8 @@ async function run(browser,origin,width){
   await page.locator('[data-area-atlas="unova:striaton-city"]').waitFor();await fit(page,width,'Striaton workspace');
   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:striaton-city');
   await page.evaluate(()=>go('World','Sightings'));
-  const sight=page.locator('form[data-vform="sighting"]'),loc=sight.locator('[name="location"]');
+  const alpha=page.locator('[data-local-sighting-kind=alpha]');await alpha.getByText('Add alpha sighting',{exact:true}).click();
+  const sight=alpha.locator('form[data-event-hub="report"]'),loc=sight.locator('[name="area"]');
   await sight.locator('[name="region"]').selectOption('Unova');await loc.fill('Icirrus');
   const wrap=loc.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]');
   await loc.evaluate(el=>el.dispatchEvent(new FocusEvent('focusout',{bubbles:true,relatedTarget:null})));

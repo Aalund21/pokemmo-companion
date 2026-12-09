@@ -17,18 +17,16 @@ const groups={
   ['Breeding','Breeding',[]],['Pokémon','Builds',[]],['Teams','Teams',[]],
  ],
  World:[
-  ['Sightings','Alerts',[['Rotating encounters','Rotating encounters'],['Community callouts','Community callouts']]],
-  ['Market','Market',[]],
+  ['Market','Market',[]],['Community','Leaderboard',[]],
  ],
  Settings:[
   ['Character profile','Character profile',[['Hunter profile','Hunter profile'],['Collections','Collections']]],
-  ['Profile setup','Profile setup',[['Import center','Choose a file'],['Game exports','Game exports'],['Private assets','Private assets'],['Backup','Backup'],['Profile transfer','Profile transfer'],['Offline log review','Offline log review']],true],
+  ['Profile setup','Profile setup',[['Import center','Imports'],['Game exports','Game exports'],['Private assets','Private assets'],['Backup','Backup'],['Profile transfer','Profile transfer'],['Offline log review','Chat log review',true]],true],
   ['Preferences','Preferences',[]],
  ],
 };
 const moves={
  'Rock revisit timers':['Workshop','Farming'],'Recovery farming loops':['Workshop','Farming'],'Party PP farming':['Workshop','Farming'],'Field healer review':['Workshop','Farming'],
- 'Rotating encounters':['World','Sightings'],
  'Hunter profile':['Settings','Character profile'],'Collections':['Settings','Character profile'],
 };
 function place(from,to,key){
@@ -51,8 +49,7 @@ const journal=renderers['Hunt journal'];
 if(typeof journal==='function')renderers['Hunt journal']=()=>journal().replace('data-value="Adventure|Hunter profile"','data-value="Settings|Character profile"');
 const wiki=renderers['Companion wiki'];
 if(typeof wiki==='function')renderers['Companion wiki']=()=>card('Items & moves','<p>Search for a move or item, then open its acquisition details.</p>'+btn('go','Find items & moves','Adventure|Find items & moves','primary'))+wiki();
-const sight=renderers.Sightings;
-if(typeof sight==='function')renderers.Sightings=()=>sight()+card('Rotating encounters','<p>Browse known rotations without treating missing reports as inactive.</p>'+btn('go','Open rotations','World|Rotating encounters'));
+
 const navButton=(m,route,label,active)=>btn('go',label,m+'|'+route,active===route?'active':'');
 function grouped(m,active){
  const pages=[...new Set(moduleTabs[m])], available=groups[m]?.filter(([route])=>pages.includes(route));
@@ -62,7 +59,7 @@ function grouped(m,active){
  const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
  const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
  const dex=current?.[0]==='Pokédex';
- const children=current?.[2].filter(([id])=>pages.includes(id)&&(!dex||id!=='Find Pokémon'))||[];
+ const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon'))||[];
  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
  const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
  const settingsDex=m==='Settings'?dexTools.filter(([id])=>pages.includes(id)):[];
