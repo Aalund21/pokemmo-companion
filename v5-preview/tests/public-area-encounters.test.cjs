@@ -48,3 +48,18 @@ test('documented cave aliases are region-specific and preserve original room det
  const missing=L.publicAreaEncounterIndex([kanto,sinnoh],idx,d);
  a.equal(missing.unmatched.size,1);a.equal(missing.byRoute.get(kanto.id).get(16).rows.length,1);
 });
+
+test('public directory creates searchable encounter-only records without changing canonical routes',()=>{
+ const canonical=[{id:'kanto:route-1',region:'Kanto',name:'Route 1'},{id:'hoenn:lost-cave',region:'Hoenn',name:'Lost Cave'}];
+ const snapshot={areas:['Route 1','Lost Cave',' lost cave ','Bond Bridge'],source:'https://example.org/reference',snapshotDate:'2026-07-31'};
+ const refs=L.publicReferenceAreas(canonical,'Kanto',snapshot);
+ a.deepEqual(refs.map(x=>x.id),['reference:kanto:lost-cave','reference:kanto:bond-bridge']);
+ a.equal(canonical.length,2);a.equal(refs[0].referenceOnly,true);a.deepEqual(refs[0].connections,[]);a.deepEqual(refs[0].items,[]);a.deepEqual(refs[0].trainers,[]);
+ a.equal(refs[0].source.date,snapshot.snapshotDate);
+ const idx=new Map([[16,{id:16,name:'Pidgey',locations:[]}]]);
+ const d={...D,displayEncounterRows:()=>[{region_name:'Kanto',location_name:'Lost Cave',location_name_full:'Lost Cave · room 1',type:'Grass'}]};
+ const result=L.publicAreaEncounterIndex([...canonical,...refs],idx,d);
+ a.equal(result.byRoute.size,1);a.equal(result.byRoute.has(refs[0].id),true);a.equal(result.byRoute.has(canonical[1].id),false);
+ const search=require('../v5-area-browser.js');
+ a.equal(search.areaSearch(search.makeIndex([...canonical,...refs]),'lost cave','Kanto')[0].area.id,refs[0].id);
+});
