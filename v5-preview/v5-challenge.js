@@ -47,6 +47,20 @@ function recordStoryGuideVisit(run,route,input,now=Date.now()){
  if(!v.valid||!v.next||input.stage!==v.next.id||input.confirmed!==true||!label(input.evidence)||!Number.isSafeInteger(at)||at<v.at)throw Error('Confirm the next actual story visit with its observation time');
  return {...run,storyGuideVisits:[...(run.storyGuideVisits||[]),{runId:run.id,areaId:route.id,stageId:v.next.id,order:v.next.order,at,confirmed:true,evidence:input.evidence.trim()}]};
 }
+// Only exact later-visit bindings can be removed from the current visit's route.
+function storyGuideTarget(run,route,kind,id,now=Date.now()){
+ const key=JSON.stringify([route.id,kind,id]),p=referencePack();
+ if(sourceFor(route,kind,id).length||(run.classifications||[]).some(x=>x.key===key&&x.confirmed===true))return null;
+ const refs=(p?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.targets.some(([k,t])=>k===kind&&t===id));
+ if(!refs.length||refs.some(x=>!x.visitStage))return null;
+ const stage=refs[0].visitStage;
+ if(refs.some(x=>x.visitStage.id!==stage.id||x.visitStage.order!==stage.order))return {state:'visit-review',label:'Conflicting visit reference'};
+ const visit=storyGuideVisit(run,route,now);
+ if(!visit.valid||!visit.stages.some(s=>s.id===stage.id&&s.order===stage.order))return {state:'visit-review',label:stage.label};
+ if(visit.current.order<stage.order)return {state:'future-stage',label:stage.label};
+ const seen=(run.storyGuideVisits||[]).find(x=>x.areaId===route.id&&x.runId===run.id&&x.stageId===stage.id);
+ return seen?{state:'active',label:stage.label,at:seen.at}:{state:'visit-review',label:stage.label};
+}
 function storyGuideStatus(run,route,history,now=Date.now()){
  const visit=storyGuideVisit(run,route,now),candidates=(referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id);
  return candidates.map(x=>{
@@ -168,11 +182,20 @@ function areaObjectives(run,route,checks,tools,access=null){
  const key=JSON.stringify([route.id,kind,x.id]),classification=objectiveClass(route,kind,x,run.classifications),c=tools.completion(route,kind,x,checks),wanted=p[kind]==='all'||classification==='required';
  const gate=access===null?{status:'Not evaluated',allowed:false}:tools.objectiveAccess({valid:true,key,kind,route,entry:x},access);
  let state=c.conflict?'choice-conflict':c.done?'done':c.excluded?'alternative-excluded':x.repeat?'repeatable':x.identityUnknown||x.stageUnresolved?'identity-review':!wanted?(classification==='unknown'?'classification-review':'skipped-optional'):x.choiceGroup&&validChoices.get(JSON.stringify([route.id,x.choiceGroup]))!==key?(validChoices.has(JSON.stringify([route.id,x.choiceGroup]))?'choice-pending':'choice-review'):!gate.allowed?'access-review':'selected';
+ const visit=!x.repeat&&!x.identityUnknown&&!x.stageUnresolved&&!x.choiceGroup?storyGuideTarget(run,route,kind,x.id):null;
+ if(!['choice-conflict','alternative-excluded'].includes(state)&&visit){
+  if(visit.state==='future-stage')state='future-stage';
+  else if(visit.state==='visit-review')state='visit-review';
+  else if(c.done&&Array.isArray(run.storyVisitEvidence)){
+   const observations=run.storyVisitEvidence.filter(y=>y.key===key&&y.at>=visit.at);
+   if(observations.length!==1)state='visit-evidence-review';
+  }
+ }
  if(state==='access-review'&&classification==='optional'&&policy(run)!=='strict'&&deferredHere(run,route.id,key))state='deferred';
- rows.push({key,kind,name:x.name,classification,state,required:classification==='required',wanted,access:gate.status,choiceGroup:x.choiceGroup??null,source:sourceFor(route,kind,x.id).map(y=>y.note).join(' · ')});
+ rows.push({key,kind,name:x.name,classification,state,required:classification==='required',wanted,access:gate.status,choiceGroup:x.choiceGroup??null,source:sourceFor(route,kind,x.id).map(y=>y.note).join(' · '),...(visit?{visit:visit.label}:{})});
  }
  rows.push(...unboundStory(run,route));
- return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review'].includes(x.state))};
+ return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review','visit-review','visit-evidence-review'].includes(x.state))};
 }
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
@@ -327,7 +350,7 @@ function revisitObjective(run,routeId,key){
 }
 function deferredHere(run,routeId,key){return (run.deferrals||[]).find(x=>x.routeId===routeId&&x.key===key)}
 function progressSummary(run,objectives,gate){
- const rows=objectives.rows,ordinary=rows.filter(x=>!['repeatable','alternative-excluded','skipped-optional'].includes(x.state)&&(x.wanted||x.state==='classification-review'||x.state==='identity-review'));
+ const rows=objectives.rows,ordinary=rows.filter(x=>!['repeatable','alternative-excluded','skipped-optional','future-stage'].includes(x.state)&&(x.wanted||['classification-review','identity-review','visit-review','visit-evidence-review'].includes(x.state)));
  const groups=new Map(),singles=[];
  for(const x of ordinary){if(x.choiceGroup){const arr=groups.get(x.choiceGroup)||[];arr.push(x);groups.set(x.choiceGroup,arr)}else singles.push(x)}
  const groupRows=[...groups.values()].map(a=>({state:a.some(x=>x.state==='choice-conflict')?'choice-conflict':a.some(x=>x.state==='done')?'done':a.every(x=>x.state==='deferred')?'deferred':'choice-review'}));
@@ -364,7 +387,7 @@ function returnQueue(run,routes,collectionFor,checks,tools,access,dex={},fromId=
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
  const storyBlocked=Array.isArray(settings.blockedObjectives)?settings.blockedObjectives:[],blockedKeys=new Set(storyBlocked.map(x=>x.key));
- const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&r.state!=='done'&&r.state!=='alternative-excluded'&&r.state!=='skipped-optional'))};
+ const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&!['done','alternative-excluded','skipped-optional','future-stage'].includes(r.state)))};
  if(!start.current)return {...out,status:'Confirm current position on a reviewed grid'};
  const linked=tools.mappedObjectives([route],maps,checks),targets=[];
  for(const row of objectives.selected){
@@ -399,5 +422,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,storyGuideStatus,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

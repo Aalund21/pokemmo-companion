@@ -359,3 +359,19 @@ test('Hoenn boss and museum story references retain exact identities; Dive remai
  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id==='mossdeep-dive').state,'later-visit');
  assert.equal(C.objectiveClass(r,'items',r.items[0],[]),'unknown');
 });
+
+test('later story targets stay out of current visit routing but retain review requirements',()=>{
+ const r={id:'unova:striaton-city',region:'Unova',items:[{id:'fennel-cut',name:'Cut'},{id:'fennel-cgear',name:'C-Gear'}],trainers:[]};
+ const run=C.newRun({id:'later-test',name:'Later visit',at:1},100),t={...tools,completion:(r,k,x,checks)=>({done:checks[JSON.stringify([r.id,k,x.id])]===true,conflict:false,excluded:false})},g={rows:[]},key=JSON.stringify([r.id,'items','fennel-cut']);
+ const rows=(v,checks={})=>C.areaObjectives(v,r,checks,t,[]);
+ assert.equal(rows(run).rows[0].state,'future-stage');
+ assert.equal(rows(run).unresolved.length,0);
+ assert.equal(C.progressSummary(run,rows(run),g).total,0);
+ const v=C.recordStoryGuideVisit(run,r,{stage:'after-gym',at:20,confirmed:true,evidence:'Confirmed return'},100);
+ assert.equal(rows(v).rows[0].state,'classification-review');
+ assert.equal(rows(v).rows[1].state,'future-stage');
+ assert.equal(rows({...v,storyVisitEvidence:[{key,at:19}]},{[key]:true}).rows[0].state,'visit-evidence-review');
+ assert.equal(rows({...v,storyVisitEvidence:[{key,at:30}]},{[key]:true}).rows[0].state,'done');
+ assert.equal(rows({...v,id:'other'}).rows[0].state,'visit-review');
+ assert.equal(rows(C.classify(run,r,'items','fennel-cut',{status:'required',confirmed:true,evidence:'Verified earlier action'})).rows[0].state,'selected');
+});
