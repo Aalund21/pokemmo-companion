@@ -500,3 +500,21 @@ test('Kanto Snorlax references distinguish two separate blockades and optional F
  assert.ok(A.travelRequirements(routes).includes(e));assert.ok(A.travelRequirements(routes).includes(w));
  for(const r of [east,west])assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
 });
+
+test('Saffron Tea gates and distinct underground bypasses preserve normal walking and Cut-only pickups',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const gate='Saffron guards given Tea',id=x=>'kanto:'+x,city=id('saffron-city'),pairs=[['cerulean-city','route-5','vermilion-city','route-6','underground-route-5-6'],['celadon-city','route-7','lavender-town','route-8','underground-route-7-8']];
+ const subset=routes.filter(r=>r.id===city||pairs.flat().map(id).includes(r.id));
+ for(const [a,ra,b,rb,tunnel] of pairs){
+  for(const [from,to] of [[a,b],[b,a]]){
+   const q=A.referencePath(subset,id(from),id(to),{available:[]});
+   assert.equal(q.status,'Source-listed chain');assert.ok(q.steps.some(e=>e.to===id(tunnel)));assert.ok(!q.steps.some(e=>e.to===city));assert.equal(q.required.length,0);
+   const open=A.referencePath(subset,id(from),city,{available:[gate]});assert.equal(open.status,'Source-listed chain');assert.ok(open.required.includes(gate));
+   assert.equal(A.referencePath(subset,id(from),city,{available:['Cut','Tea']}).status,'No sourced chain');
+  }
+  for(const route of [ra,rb]){assert.equal(A.referencePath(subset,city,id(route),{available:[]}).status,'No sourced chain');assert.equal(A.referencePath(subset,city,id(route),{available:[gate]}).steps.length,1)}
+ }
+ const r8=subset.find(r=>r.id===id('route-8'));assert.ok(r8.items.filter(i=>['rawst','lum','leppa'].includes(i.id)).every(i=>i.requires.includes('Cut')));
+ assert.ok(A.travelRequirements(routes).includes(gate));
+ for(const key of ["route-5","route-6","route-7","route-8","saffron-city","cerulean-city","vermilion-city","celadon-city","lavender-town"]){const r=routes.find(x=>x.id===id(key));assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+key+'.json'),'utf8'))))}
+});
