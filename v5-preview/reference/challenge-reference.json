@@ -57,6 +57,74 @@
     "johto-radio-gate": {
       "type": "staff-reply",
       "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F200655-pokemmo-johto-goldenrod-city-underground-bug%2F=&comment=2244089&do=findComment"
+    },
+    "all-region-guide-2018": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=1940726&do=findComment"
+    },
+    "johto-walkthrough": {
+      "type": "community-guide",
+      "url": "https://pokemmo.wiki/guides/pokemmo-johto-walkthrough"
+    },
+    "rocket-hq-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Team_Rocket_HQ"
+    },
+    "area-kanto-pallet-town": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Pallet_Town"
+    },
+    "area-johto-lake-of-rage": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Lake_of_Rage"
+    },
+    "area-johto-team-rocket-hq": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Team_Rocket_HQ"
+    },
+    "area-johto-dragon-s-den": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Dragon%27s_Den"
+    },
+    "area-hoenn-mt-chimney": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Mt._Chimney"
+    },
+    "area-hoenn-magma-hideout": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Magma_Hideout"
+    },
+    "area-hoenn-aqua-hideout": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Aqua_Hideout"
+    },
+    "area-sinnoh-floaroma-meadow": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Floaroma_Meadow"
+    },
+    "area-sinnoh-eterna-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Eterna_City"
+    },
+    "area-sinnoh-veilstone-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City"
+    },
+    "area-sinnoh-route-210": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_210"
+    },
+    "area-unova-wellspring-cave": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Wellspring_Cave"
+    },
+    "area-unova-route-4": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4"
+    },
+    "area-unova-opelucid-city": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Opelucid_City"
     }
   },
   "objectives": [
@@ -1461,6 +1529,283 @@
         "playthrough"
       ],
       "note": "Reach the story confrontation with Alder and Ghetsis after Dragonspiral Tower."
+    },
+    {
+      "id": "pallet-dex",
+      "areaId": "kanto:pallet-town",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "oak-dex"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-pallet-town"
+      ],
+      "note": "Obtain the Pokédex after the early parcel errand.",
+      "visitStage": {
+        "id": "parcel-return",
+        "label": "Return with Oak's Parcel",
+        "order": 1
+      }
+    },
+    {
+      "id": "rage-lance",
+      "areaId": "johto:lake-of-rage",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-johto-lake-of-rage"
+      ],
+      "note": "Resolve the lake story and meet Lance before the hideout."
+    },
+    {
+      "id": "hq-passwords",
+      "areaId": "johto:team-rocket-hq",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-johto-team-rocket-hq"
+      ],
+      "note": "Obtain the required passwords; exact grunt grouping remains unverified."
+    },
+    {
+      "id": "hq-signal",
+      "areaId": "johto:team-rocket-hq",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "johto-walkthrough",
+        "area-johto-team-rocket-hq"
+      ],
+      "note": "Shut down the signal by resolving the Electrode encounters; not ordinary trainer wins."
+    },
+    {
+      "id": "hq-whirlpool",
+      "areaId": "johto:team-rocket-hq",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "b2f-hm-whirlpool"
+        ]
+      ],
+      "sourceIds": [
+        "rocket-hq-wiki",
+        "area-johto-team-rocket-hq"
+      ],
+      "note": "Receive Whirlpool from Lance after shutting down the signal."
+    },
+    {
+      "id": "dragon-den-trial",
+      "areaId": "johto:dragon-s-den",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "johto-walkthrough",
+        "area-johto-dragon-s-den"
+      ],
+      "note": "Complete the shrine trial after Clair; do not infer badge receipt from the gym battle alone."
+    },
+    {
+      "id": "chimney-maxie",
+      "areaId": "hoenn:mt-chimney",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mt-chimney:maxie"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-mt-chimney"
+      ],
+      "note": "Resolve the first-story Magma boss confrontation."
+    },
+    {
+      "id": "magma-maxie",
+      "areaId": "hoenn:magma-hideout",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:magma-hideout:maxie-18"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-magma-hideout"
+      ],
+      "note": "Defeat Maxie during the hideout story."
+    },
+    {
+      "id": "aqua-matt",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:aqua-hideout:aqua-admin-matt-9"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-aqua-hideout"
+      ],
+      "note": "Defeat Matt to clear the Wailmer obstruction; source-listed area note."
+    },
+    {
+      "id": "floaroma-grunts",
+      "areaId": "sinnoh:floaroma-meadow",
+      "kind": "battle-all",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:floaroma-meadow:galactic-grunt-a"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:floaroma-meadow:galactic-grunt-b"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-sinnoh-floaroma-meadow"
+      ],
+      "note": "Defeat the two grunts for the key."
+    },
+    {
+      "id": "floaroma-key",
+      "areaId": "sinnoh:floaroma-meadow",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "works-key"
+        ]
+      ],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-sinnoh-floaroma-meadow"
+      ],
+      "note": "Acquire the Works Key before entering Windworks."
+    },
+    {
+      "id": "eterna-rescue",
+      "areaId": "sinnoh:eterna-city",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-sinnoh-eterna-city"
+      ],
+      "note": "Resolve Galactic building rescue; exact separate interior trainer bindings missing."
+    },
+    {
+      "id": "veilstone-dex-rescue",
+      "areaId": "sinnoh:veilstone-city",
+      "kind": "battle-all",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:veilstone-city:galactic-grunt-1"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:veilstone-city:galactic-grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-veilstone-city"
+      ],
+      "note": "Help recover the rival's Pokédex after the gym; confirm actual encounter.",
+      "visitStage": {
+        "id": "after-veilstone-gym",
+        "label": "Return after Veilstone Gym",
+        "order": 1
+      }
+    },
+    {
+      "id": "route210-charm",
+      "areaId": "sinnoh:route-210",
+      "kind": "collect",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "items",
+          "charm"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-210"
+      ],
+      "note": "Obtain Old Charm for the Celestic errand.",
+      "visitStage": {
+        "id": "psyduck-clearance",
+        "label": "Return with Cynthia's medicine",
+        "order": 1
+      }
+    },
+    {
+      "id": "wellspring-rescue",
+      "areaId": "unova:wellspring-cave",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-wellspring-cave"
+      ],
+      "note": "Resolve the Plasma stolen Pokémon rescue; exact individual grunt grouping unresolved."
+    },
+    {
+      "id": "route4-cheren",
+      "areaId": "unova:route-4",
+      "kind": "battle",
+      "classification": "mandatory",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:route-4:rival-cheren"
+        ]
+      ],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-route-4"
+      ],
+      "note": "Win the documented rival encounter."
+    },
+    {
+      "id": "opelucid-dialogue",
+      "areaId": "unova:opelucid-city",
+      "kind": "story-action",
+      "classification": "mandatory",
+      "targets": [],
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-opelucid-city"
+      ],
+      "note": "Complete the Drayden house story dialogue before the gym; source-listed area note."
     }
   ],
   "transitions": [
@@ -2159,6 +2504,147 @@
       ],
       "status": "guide-order",
       "note": "Existing guide sequence and regional checklist; advisory, not a confirmed universal access gate."
+    },
+    {
+      "before": "rage-lance",
+      "after": "hq-passwords",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-johto-lake-of-rage",
+        "area-johto-team-rocket-hq"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "hq-passwords",
+      "after": "hq-signal",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-johto-team-rocket-hq",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "hq-signal",
+      "after": "hq-whirlpool",
+      "sourceIds": [
+        "johto-walkthrough",
+        "area-johto-team-rocket-hq",
+        "rocket-hq-wiki"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "hq-whirlpool",
+      "after": "dragon-den-trial",
+      "sourceIds": [
+        "rocket-hq-wiki",
+        "area-johto-team-rocket-hq",
+        "johto-walkthrough",
+        "area-johto-dragon-s-den"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "chimney-maxie",
+      "after": "magma-maxie",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-mt-chimney",
+        "area-hoenn-magma-hideout"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "magma-maxie",
+      "after": "aqua-matt",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-hoenn-magma-hideout",
+        "playthrough",
+        "area-hoenn-aqua-hideout"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "aqua-matt",
+      "after": "mossdeep-dive",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-aqua-hideout"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "floaroma-grunts",
+      "after": "floaroma-key",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-sinnoh-floaroma-meadow"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "floaroma-key",
+      "after": "windworks-mars",
+      "sourceIds": [
+        "all-region-guide-2018",
+        "area-sinnoh-floaroma-meadow",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "eterna-cut",
+      "after": "eterna-rescue",
+      "sourceIds": [
+        "playthrough",
+        "all-region-guide-2018",
+        "area-sinnoh-eterna-city"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "route-210-psyduck",
+      "after": "route210-charm",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-210"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "route210-charm",
+      "after": "celestic-grunt",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-route-210"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
+    },
+    {
+      "before": "opelucid-dialogue",
+      "after": "unova-gym7",
+      "sourceIds": [
+        "unova-guide",
+        "area-unova-opelucid-city",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order derived from existing PokeMMO route references and guide; not a verified universal gate."
     }
   ],
   "storyRequirements": [
