@@ -100,6 +100,8 @@ function panel(){
   h+=card('My gym rematches','<p><b>'+g[q.period]+' recorded wins</b> · '+esc(labels[q.period])+' · Private reviewed progress.</p><p>Only saved victories count here; earlier wins may be missing.</p>'+btn('go','Open rematch timers','Dashboard|Timers'));
  }else if(q.size===1&&q.kind==='dex'){
   h+=dexPanel(d,now,q.period);
+ }else if(q.size===1&&['sales','spending'].includes(q.kind)){
+  h+=importedMarketPanel(q,now);
  }else if(q.size===1&&q.kind==='profit'){
   h+=tradingNetPanel(q,now);
  }else if(q.size===1&&['farming','alpha-catch'].includes(q.kind)){
@@ -114,12 +116,21 @@ function panel(){
  }
  return h+details('Challenge schedule',rotationPanel(now))+details('Private Pokémon showcase',showcasePanel(d))+details('Saved report drafts',reportPanel(d));
 }
+function importedMarketPanel(q,now){
+ let v;
+ try{v=C.localImportedMarketVolume(V().drafts.reviewedGtlTransactionsV5??[],{period:q.period,now})}catch{return card('My imported market transactions','<p>Saved GTL history unavailable. No totals inferred.</p>'+btn('go','Import chat log','Settings|Offline log review'))}
+ const sale=q.kind==='sales';
+ return card('My imported market transactions','<p><b>'+esc(String(sale?v.sales:v.purchases))+' Pokéyen '+(sale?'gross sales':'gross purchases')+'</b></p><p>'+(sale?v.saleCount:v.purchaseCount)+' completed records · '+esc(labels[q.period])+'</p>'+
+ '<p>'+v.unknownFees+' transactions with unknown fees across both sides in this period. Gross amounts exclude fees; they do not establish realized profit.</p>'+
+ (v.conflicts?'<p>'+v.conflicts+' conflicting records excluded.</p>':'')+
+ '<p>Automatically uses your existing private reviewed GTL imports. Manual ledger entries, quotes, listings and public scores are not included. No additional transaction entry required.</p>'+btn('go','Import chat log','Settings|Offline log review')+' '+btn('go','Open Market','World|Market'));
+}
 function tradingNetPanel(q,now){
  let totals;
  try{totals=C.localTradingNet(V().ledger,{period:q.period,now})}catch{return card('My recorded trading net','<p>Saved ledger unavailable. No totals inferred or records changed.</p>'+btn('go','Open Market','World|Market'))}
  return card('My recorded trading net','<p><b>'+esc(String(totals.net))+' Pokéyen net change</b></p><p>'+totals.records+' saved Trading-category records · '+esc(labels[q.period])+'</p>'+
  (totals.conflicts?'<p>'+totals.conflicts+' conflicting records excluded; review your ledger.</p>':'')+
- '<p>Private signed ledger changes by record timestamp, not verified realized profit. Gross sales, purchase amounts and cost basis cannot be inferred. Quotes, other income categories and public scores are excluded.</p>'+btn('go','Open Market','World|Market'));
+ '<p>Private signed ledger changes by record timestamp, not verified realized profit. Imported gross sales and purchases have their own competition categories. This separate manual ledger total is never added to those records, and cost basis is not inferred. Quotes, other income categories and public scores are excluded.</p>'+btn('go','Open Market','World|Market'));
 }
 function personalActionLadder(q,now){
  const farm=q.kind==='farming',history=V().drafts.personalEventsV5?.[farm?'farm':'dex']??[];

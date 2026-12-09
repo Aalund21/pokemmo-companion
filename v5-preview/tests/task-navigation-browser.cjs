@@ -145,6 +145,17 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.getByText('300 Pokéyen net change',{exact:true}).waitFor();
    await board.locator('[name=kind]').selectOption('sales');
    assert.equal(await content.getByRole('heading',{name:'My recorded trading net',exact:true}).count(),0);
+   await content.getByText('0 Pokéyen gross sales',{exact:true}).waitFor();
+   await page.evaluate(()=>{const at=Date.now()-1000,rows=[];for(const [side,total,fee] of [['sell',1500,null],['buy',600,0]]){const trade={side,kind:'item',subjectId:1,name:'Synthetic item',quantity:2,total,unit:total/2,fee,at,reference:null,source:'reviewed-local-gtl-log',priceComparable:true};trade.key=JSON.stringify([side,trade.kind,trade.subjectId,trade.quantity,total,at,null]);rows.push(trade)}V().drafts.reviewedGtlTransactionsV5=rows;save();rerender()});
+   await content.getByText('1500 Pokéyen gross sales',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('spending');
+   await content.getByText('600 Pokéyen gross purchases',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('profit');
+   await content.getByText('300 Pokéyen net change',{exact:true}).waitFor();
+   await board.locator('[name=kind]').selectOption('sales');
+   await board.locator('[name=size]').selectOption('2');
+   assert.equal(await content.getByRole('heading',{name:'My imported market transactions',exact:true}).count(),0);
+
 
    assert.equal(await content.getByText('Verified standings are not available yet.',{exact:true}).isVisible(),true);
    await open('World','Sightings');

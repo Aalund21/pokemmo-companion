@@ -383,6 +383,16 @@ async function pokemonWorkflow(page){
  const logPreview=await page.locator('#content').textContent();
  assert.match(logPreview,/unfinished final line ignored/);
  assert.doesNotMatch(logPreview,/Alpha private|Alpha public|\[Battle\] Incomplete/);
+ const tradeFixture={name:'synthetic-trades.log',mimeType:'text/plain',buffer:Buffer.from('[2020-01-01 12:00:00] [System] GTL: You bought 1 x Synthetic specimen for 1000 total!\\n[2020-01-01 12:01:00] [System] GTL: You sold 1 x Synthetic specimen for 1500 total!\\n[12:02:00] [System] GTL: You sold 1 x Synthetic specimen for 2000 total!\\n'.replaceAll('\\n','\n'))};
+ page.once('dialog',d=>d.accept());
+ await page.locator('#v5-log-file').setInputFiles(tradeFixture);
+ await page.getByText('2 ready · 0 already saved · 1 incomplete or conflicting',{exact:true}).waitFor();
+ assert.equal(await page.locator('form[data-log-gtl]').count(),0);
+ page.once('dialog',d=>d.accept());
+ await page.locator('#v5-gtl-batch').click();
+ await page.getByText('0 ready · 2 already saved · 1 incomplete or conflicting',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>V().drafts.reviewedGtlTransactionsV5.map(r=>[r.side,r.total,r.fee])),[['buy',1000,null],['sell',1500,null]]);
+
  await page.locator('#v5-log-event [name="label"]').fill('Synthetic reviewed event');
  await page.locator('#v5-log-event [name="at"]').fill('2020-01-01T12:00');
  await page.locator('#v5-log-event button').click();
