@@ -206,13 +206,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-log-checkp
 
 
 const farmLogApplied=()=>V().drafts.farmLogAppliedV5??=[];
+function farmBatch(r){
+ return A.batchFarmLog(r?.rows||[],V().farmCareV5||[],V().drafts.personalEventsV5?.farm||[],farmLogApplied(),BERRIES,V5PersonalEvents);
+}
 function farmLogPanel(r){
  const batches=V().farmCareV5||[],rows=(r?.rows||[]).map(A.logTrackerEvent).filter(x=>x&&['water','harvest'].includes(x.kind));
- return details('Reviewed log actions — berry bed care','<p>Choose the actual existing crop care bed, including its location and plot count. Only confirm when the action covers the whole bed. Single-plot watering and partial harvests must stay in the individual plot tracker. The log does not establish moisture, a safe watering interval, or yield predictions. Enter your next inspection interval explicitly. Harvest closes only the selected bed; no inventory changes.</p>'+rows.slice(0,100).map(x=>{
+ const q=farmBatch(r),batch=q.added?'<details><summary>Review '+q.added+' whole-bed actions together</summary><p>Confirm every action covered the entire listed bed. Watering reuses your previously chosen inspection interval; confirm it still applies. Partial actions do not belong here.</p>'+q.accepted.map(x=>'<p>'+esc(x.name+' · '+x.location+' · '+x.plots+' plots · '+timeText(x.at)+' · '+(x.kind==='water'?'Watered; inspect in '+x.checkHours+' h':'Harvested '+x.quantity))+'</p>').join('')+'<button type="button" data-farm-log-batch="true">Confirm '+q.added+' whole-bed actions</button></details>':'';
+ return details('Reviewed log actions — berry bed care',batch+'<p>'+q.pending.length+' unresolved · '+q.duplicates+' duplicate actions.</p><details><summary>Optional individual bed review</summary><p>Choose the actual existing crop care bed, including its location and plot count. Only confirm when the action covers the whole bed. Single-plot watering and partial harvests must stay in the individual plot tracker. The log does not establish moisture, a safe watering interval, or yield predictions. Enter your next inspection interval explicitly. Harvest closes only the selected bed; no inventory changes.</p>'+rows.slice(0,100).map(x=>{
  const hits=A.logFarmCandidates(x,batches,BERRIES);
  return '<details><summary>'+esc('Line '+x.line+' · '+x.kind+' · '+x.name+(x.qty===null?'':' × '+x.qty))+'</summary><p>'+esc(x.printedTime||'Time not recorded')+'</p>'+(hits.length?'<form data-log-farm="'+x.line+'">'+grid(select('batchId','Actual whole crop bed',[['','Choose exact bed'],...hits.map(b=>[b.id,b.location+' · '+b.name+' · '+b.plots+' plots · planted '+timeText(b.start)])],'')+field('at','Actual local action time','','datetime-local','step="1" required')+(x.kind==='water'?field('checkHours','Hours until next inspection','','number','min=".25" max="48" step=".25" required'):field('quantity','Actual total harvested',x.qty??'','number','min="1" step="1" required')))+'<label class="check"><input type="checkbox" name="confirmed" required>My own completed action for the entire exact bed, timestamp and quantity or inspection deadline verified.</label><button type="submit">Apply crop action</button></form>':'<p>No exact active whole-bed match. Review existing crop care records or the individual plot tracker.</p>')+'</details>';
- }).join('')+(rows.length?'':'<p>No recognized watering or harvest messages in this snapshot.</p>')+'<p>'+farmLogApplied().length+' applied log-based bed actions.</p>'+btn('go','Review crop care batches','Dashboard|Reviewed events')+' '+btn('go','Open farming','Workshop|Farming'),'v5log-farm');
+ }).join('')+(rows.length?'':'<p>No recognized watering or harvest messages in this snapshot.</p>')+'</details><p>'+farmLogApplied().length+' applied log-based bed actions.</p>'+btn('go','Review crop care batches','Dashboard|Reviewed events')+' '+btn('go','Open farming','Workshop|Farming'),'v5log-farm');
 }
+document.addEventListener('click',e=>{if(!e.target.closest('[data-farm-log-batch]')||previewOwner!==owner()||!preview)return;
+ try{
+ const q=farmBatch(preview);
+ if(!q.added||!confirm('Confirm all '+q.added+' listed actions covered the entire exact bed, printed dates use this device’s local time zone, and reused inspection intervals remain appropriate?'))return;
+ const d=V().drafts.personalEventsV5??={dex:[],farm:[]};
+ V().farmCareV5=q.batches;d.farm=q.history;V().drafts.farmLogAppliedV5=q.appliedEvents;save();rerender();
+ }catch(err){alert(err.message)}
+});
 document.addEventListener('submit',e=>{const b=e.target;if(!b.dataset.logFarm)return;e.preventDefault();try{
  if(previewOwner!==owner()||!preview)throw Error('Select a log belonging to this character first');
  const x=preview.rows.map(A.logTrackerEvent).find(x=>x&&String(x.line)===b.dataset.logFarm),d=V().drafts.personalEventsV5??={dex:[],farm:[]};
