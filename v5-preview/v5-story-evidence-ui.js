@@ -76,7 +76,15 @@ document.addEventListener('submit',e=>{
  const f=formData(e.target),r=route(),active=run(),now=Date.now();
  if(!r||!active)throw Error('Choose exact area and active run');
  const input={...f,kind:{victory:'trainer-victory',item:'item-collected',story:'story-action','story-victory':'story-action','story-capture':'story-action'}[f.outcome],result:['victory','story-victory'].includes(f.outcome)?'victory':f.outcome==='story-capture'?'capture':null,stage:['victory','story-victory'].includes(f.outcome)?'story':null,actionCompleted:['item','story','story-victory','story-capture'].includes(f.outcome)};
- const old=history(),next=A.record(old,active,r,R,C,input,now);if(next===old)return alert('Already recorded');
+ const old=history(),prior=old.find(x=>x.runId===active.id&&x.objective===input.objective);
+ if(input.kind==='story-action'&&prior){
+  const row=C.areaObjectives(A.reviewedRun(old,active),r,A.checks(old,active),R,null).rows.find(x=>x.kind==='story'&&x.key===input.objective);
+  if(row?.scope!==undefined&&prior.scope!==row.scope){
+   if(!confirm('Re-review this exact story action? The saved checkpoint scope no longer matches. Only confirm an actual observed outcome.'))return;
+   input.replaceScope=true;
+  }
+ }
+ const next=A.record(old,active,r,R,C,input,now);if(next===old)return alert('Already recorded');
  // Update the existing character-wide checklist only after the exact run-scoped evidence passes validation.
  let nextRun=active,nextChecks=V().routeChecksV5||{};
  if(input.kind==='story-action')nextRun=C.reviewStory(active,r,{key:input.objective,at:input.at,confirmed:true,evidence:input.evidence},now);

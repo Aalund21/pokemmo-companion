@@ -29,14 +29,14 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
  const key=input.objective;
  if(leagueCheckpoint(route,key))throw Error('Use consecutive league attempt tracking for this opponent');
- let name;
+ let name,scope;
  if(input.kind==='story-action'){
   const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);
   if(!hit||input.actionCompleted!==true)throw Error('Dialogue alone does not prove a completed story action');
   const kind=storyKind(C,route,key);
   if(['battle','battle-all'].includes(kind)&&(input.result!=='victory'||input.stage!=='story'))throw Error('Confirm actual required story victory, not dialogue alone');
   if(kind==='temporary-capture'&&input.result!=='capture')throw Error('Confirm actual temporary story capture, not dialogue alone');
-  name=hit.name;
+  name=hit.name;scope=hit.scope;
  }else{
   const hit=tools.checkpoint([route],key),kind=input.kind==='trainer-victory'?'trainers':'items';
   if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
@@ -47,12 +47,19 @@ function record(history,run,route,tools,C,input,now=Date.now()){
   if(prior.conflict||prior.excluded)throw Error('Conflicting mutually exclusive objective');
  }
  const existing=old.find(x=>x.objective===key);
- if(existing){if(existing.kind===input.kind&&existing.at===at&&existing.evidence===input.evidence.trim())return history;throw Error('Objective already recorded; review original evidence')}
+ if(existing){
+  if(existing.kind===input.kind&&existing.at===at&&existing.evidence===input.evidence.trim()&&existing.scope===scope)return history;
+  // Re-review is explicit, scoped, and preserves the original observation chronology.
+  if(input.kind==='story-action'&&existing.kind==='story-action'&&existing.areaId===route.id&&existing.scope!==scope&&typeof scope==='string'&&input.replaceScope===true&&at>=existing.at&&old.filter(x=>x.objective===key).length===1){
+   return history.map(x=>x===existing?{...x,name,at,evidence:input.evidence.trim(),scope,source:'manual-reviewed-observation'}:x);
+  }
+  throw Error('Objective already recorded; review original evidence');
+ }
  if(history.length>=10000)throw Error('Story evidence history limit reached');
- return [...history,{runId:run.id,areaId:route.id,objective:key,kind:input.kind,name,at,evidence:input.evidence.trim(),source:'manual-reviewed-observation'}];
+ return [...history,{runId:run.id,areaId:route.id,objective:key,kind:input.kind,name,at,evidence:input.evidence.trim(),...(scope!==undefined?{scope}:{}),source:'manual-reviewed-observation'}];
 }
 function reviewedRun(history,run){
- const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence}));
+ const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence,...(typeof x.scope==='string'?{scope:x.scope}:{})}));
  return {...run,storyReviews:story};
 }
 // Shared challenge/atlas view: character-wide checkmarks are not run evidence.
