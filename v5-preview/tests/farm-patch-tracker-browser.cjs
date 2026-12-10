@@ -54,6 +54,7 @@ async function run(browser,width,url){
  await bed.getByRole('button',{name:'Log planting now'}).click();
  assert.match(await bed.innerText(),/Leppa · 12 planted/);
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/1 tracked · 5 untracked/);
+ const attention=tracker.locator('[data-patch-attention]');assert.match(await attention.innerText(),/1 need reading/);
  assert.equal(await recipe.textContent(),leppa);
  assert.equal(await bed.locator('select[name="berry"]').count(),0);
  assert.equal(await planting.textContent(),leppaDetails);
@@ -73,8 +74,10 @@ async function run(browser,width,url){
  await bed.locator('[data-farm-drops="1"]').click();
  await page.evaluate(()=>{const b=V().farmCareV5[0];b.dropReading.at=Date.now()-901000;window.dispatchEvent(new Event('focus'))});
  assert.match(await bed.getByRole('status').innerText(),/Recheck the drops before watering/);
+ assert.match(await attention.innerText(),/0 low at last check · 1 need reading/);
  assert.equal(await bed.locator('[data-farm-drops="1"]').getAttribute('aria-pressed'),'true');
  await bed.locator('[data-farm-drops="mixed"]').click();
+ assert.match(await attention.innerText(),/1 mixed/);
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].observation),null);
  await tracker.locator('[data-farm-patch-filter="location"]').selectOption('Synthetic second area');
  assert.equal(await cards.count(),1);assert.equal(await cards.first().locator('select[name="berry"]').count(),1);

@@ -116,11 +116,26 @@ function inspectDrops(batch,now=Date.now()){
  if(reading.level==='0'||reading.level==='1')return 'Low · Water growing plants now.';
  return 'Leave it for now · Recheck when the drops are low.';
 }
+// Mutually exclusive categories from the existing advice rules, never inferred live soil state.
+function patchCareState(batch,now=Date.now()){
+ if(!batch||batch.done)return 'untracked';
+ if(Number.isFinite(batch.start)&&batch.start>0&&batch.start<=now&&Number.isFinite(batch.growth)&&batch.growth>=1&&batch.growth<=168&&now>=batch.start+batch.growth*H)return 'maturity';
+ const r=batch.dropReading;
+ if(!r||!dropCodes.includes(r.level)||!Number.isFinite(r.at)||r.at>now||now-r.at>=readingMinutes*M)return 'check';
+ if(r.level==='mixed')return 'mixed';
+ if(r.level==='flooded')return 'flooded';
+ if(r.level==='0'||r.level==='1')return 'low';
+ return 'leave';
+}
+function patchAttention(keys,batches,now=Date.now()){
+ const counts={maturity:0,check:0,mixed:0,flooded:0,low:0,leave:0,untracked:0};
+ for(const key of new Set(keys.filter(Boolean)))counts[patchCareState(patchBatch(batches,key),now)]++;
+ return counts;
+}
 // Re-evaluate saved observations; never extrapolate moisture or confirm maturity.
 function patchAdvice(batch,now=Date.now()){
  if(!batch||batch.done)return '';
- const maturity=Number.isFinite(batch.start)&&batch.start>0&&batch.start<=now&&Number.isFinite(batch.growth)&&batch.growth>=1&&batch.growth<=168&&now>=batch.start+batch.growth*H;
- if(maturity)return 'Check maturity in game. If ready, harvest instead of watering.';
+ if(patchCareState(batch,now)==='maturity')return 'Check maturity in game. If ready, harvest instead of watering.';
  return (batch.dropReading?'At check: ':'')+inspectDrops(batch,now);
 }
 function recordDrops(batch,level,at=Date.now()){
@@ -131,6 +146,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

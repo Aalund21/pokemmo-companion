@@ -71,3 +71,19 @@ test('patch advice expires and estimated maturity takes priority without changin
  assert.equal(A.patchAdvice({...low,done:start+2000},start+3000),'');
  assert.match(A.patchAdvice({...low,growth:null},start+7200000),/Recheck the drops/);
 });
+
+test('area attention counts exclusive care states without inferring live moisture',()=>{
+ const b={...batch,growth:2},at=start+1000;
+ const rows=['1','5','mixed','flooded','2'].map((level,i)=>({...A.recordDrops(b,level,at),patchKey:String(i)}));
+ rows.push({...b,patchKey:'missing'},{...b,patchKey:'mature',growth:1,start:start-3600000+500},{...b,patchKey:'closed',done:at});
+ // Use a positive start for the estimated maturity fixture.
+ rows[6].start=start;rows[6].growth=1;
+ const now=start+3600000;
+ // Keep other readings fresh and their growth periods incomplete.
+ for(let i=0;i<5;i++)rows[i].dropReading.at=now-1000;
+ const keys=['0','1','2','3','4','missing','mature','closed','0'];
+ assert.deepEqual(A.patchAttention(keys,rows,now),{maturity:1,check:1,mixed:1,flooded:1,low:1,leave:2,untracked:1});
+ assert.equal(A.patchAttention(keys,rows,now+900000).check,6);
+ assert.equal(A.patchCareState({...b,dropReading:{level:'1',at:now+1}},now),'check');
+ assert.equal(A.patchCareState({...rows[0],growth:1},now),'maturity');
+});
