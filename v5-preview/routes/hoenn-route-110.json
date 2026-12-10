@@ -27,8 +27,8 @@
     },
     {
       "name": "Route 103",
-      "direction": "west",
-      "requires": null
+      "direction": "west; eastern bank only",
+      "requires": []
     },
     {
       "name": "Slateport City",
@@ -373,6 +373,7 @@
     "map": "No verified tile coordinates"
   },
   "navigationNotes": [
-    "Devon Goods delivery is a source-listed story gate; lower road and optional Cycling Road require separate verification."
+    "Devon Goods delivery is a source-listed story gate; lower road and optional Cycling Road require separate verification.",
+    "The western branch enters Route 103 on its eastern bank on foot; Surf is needed to cross the river toward Oldale, not to reach the eastern bank. Source: https://pokemmo.fandom.com/wiki/Route_103 ."
   ]
 }

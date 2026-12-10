@@ -830,3 +830,23 @@ test('Acuity Lakefront road remains open before the separate Rock Climb lake asc
  assert.deepEqual(p('lake-acuity','acuity-lakefront',['Rock Climb']).required,['Rock Climb']);
  assert.equal(rows.find(r=>r.id===id('acuity-lakefront')).connections.find(c=>c.name==='Route 217').requires,null);
 });
+
+test('Route 103 east bank is reachable on foot without implying river or cave access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const rows=routes.filter(x=>['route-110','route-103','oldale-town','altering-cave-hoenn'].map(id).includes(x.id)),p=(a,b,available)=>A.referencePath(rows,id(a),id(b),{available});
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ assert.deepEqual(p('route-110','route-103',[]).required,[]);
+ assert.match(p('route-110','route-103',[]).steps[0].direction,/eastern bank/);
+ assert.deepEqual(p('oldale-town','route-103',[]).required,[]);
+ for(const [a,b] of [['route-110','oldale-town'],['oldale-town','route-110']]){
+  assert.equal(p(a,b,[]).status,'No sourced chain');
+  assert.deepEqual(p(a,b,['Surf']).required,['Surf']);
+  assert.equal(p(a,b,['Surf']).steps.length,2);
+ }
+ for(const a of ['oldale-town','route-110','route-103']){
+  assert.equal(p(a,'altering-cave-hoenn',[]).status,'No sourced chain');
+  assert.equal(p(a,'altering-cave-hoenn',['Surf']).status,'No sourced chain');
+ }
+ assert.equal(p('route-103','altering-cave-hoenn',null).unknownRequirements,true);
+});
