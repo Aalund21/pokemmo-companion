@@ -40,3 +40,8 @@ test('official reference keeps floor identity and does not assert optional wild 
  assert.equal(A.patchReference.resetAt,undefined);
  assert.equal(A.patchReference.species,undefined);
 });
+
+test('Safari historical candidates retain replaced slots and exact site and area scope',()=>{
+ const f={site:'great-marsh',area:'Great Marsh (Area 1)',label:'Synthetic A',slot:'1',at:now-3000,confirmed:true};let rows=A.add([],f,now);rows=A.add(rows,{...f,slot:'2'},now);rows=A.add(rows,{...f,area:' great marsh (area 1) ',label:'synthetic a',at:now-2000},now);rows=A.add(rows,{...f,label:'Synthetic B',at:now-1000},now);rows=A.add(rows,{...f,area:'Great Marsh (Area 2)',label:'Other'},now);rows=A.add(rows,{...f,area:'Area 1',label:'Shorthand'},now);rows=A.add(rows,{...f,site:'johto-safari',slot:'unknown',label:'Johto only'},now);
+ rows.push({...rows[0],label:' SYNTHETIC A '},{...rows[0],site:'altering-cave'},{...rows[0],at:NaN});const before=JSON.stringify(rows),history=A.safariHistory(rows),area=history.find(x=>x.site==='great-marsh'&&x.area.toLowerCase()==='great marsh (area 1)');assert.equal(history.length,4);assert.equal(area.candidates.length,2);assert.equal(area.candidates[0].label,'Synthetic B');const a=area.candidates[1];assert.equal(a.reports,3);assert.equal(a.observedTimes,2);assert.equal(a.firstAt,now-3000);assert.equal(a.lastAt,now-2000);assert.deepEqual(a.slots,['1','2']);assert.equal(a.probability,undefined);assert.equal(a.active,undefined);assert.equal(JSON.stringify(rows),before);assert.match(A.safariMechanics['great-marsh'].description,/20%/);assert.equal(A.reminders(rows.filter(r=>Number.isFinite(r.at)),now).length,0);
+});

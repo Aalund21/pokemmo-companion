@@ -11,7 +11,7 @@ async function verify(page,origin){
   const at=Date.now()-60000;
   V().drafts.rotationsObservedV5={
    rows:[{site:'altering-cave',area:'Historical fixture',label:'Synthetic prior type',
-    slot:'unknown',at,resetAt:Date.now()+1800000}],
+    slot:'unknown',at,resetAt:Date.now()+1800000},{site:'great-marsh',area:'Great Marsh (Area 1)',label:'Synthetic previous Safari',slot:'1',at:at-1000,resetAt:null},{site:'great-marsh',area:'Great Marsh (Area 1)',label:'Synthetic replacement Safari',slot:'1',at,resetAt:null}],
    calc:{base:'',bonus:30,encounters:1000}
   };
   go('Adventure','Rotating encounters');
@@ -34,6 +34,10 @@ async function verify(page,origin){
  for(const region of ['Kanto','Hoenn'])
   await page.getByText('Altering Cave · '+region+' · Synthetic area',{exact:true}).waitFor();
  await page.getByRole('link',{name:/Official Shiny Wars 2026 encounter update/}).waitFor();
+ await page.getByText('Safari historical candidates',{exact:true}).click();
+ await page.getByText('Great Marsh · Sinnoh · Great Marsh (Area 1) — 2 historical candidates',{exact:true}).click();
+ await page.getByText('Synthetic previous Safari',{exact:true}).waitFor();
+ await page.getByText('Synthetic replacement Safari',{exact:true}).last().waitFor();
  assert.match(await page.getByText(/semi-random daily spawns/).textContent(),/Sky Pillar 2F and 4F/);
  assert.equal(await page.evaluate(()=>schedules41().filter(r=>r.id.startsWith('rotation:')).length),0);
  await page.reload();
