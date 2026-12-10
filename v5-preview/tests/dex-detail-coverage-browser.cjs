@@ -6,7 +6,7 @@ const host=createServer();
  try{
  const engine=process.env.DEX_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(process.env.DEX_CHROMIUM?{executablePath:process.env.DEX_CHROMIUM}:{});
- try{for(const width of [320,390,1280]){
+ try{for(const width of engine===webkit?[320,390,430]:[320,390,430,1280]){
   const page=await browser.newPage({viewport:{width,height:812},hasTouch:width<500,isMobile:width<500});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -16,12 +16,36 @@ const host=createServer();
   const close=async p=>p.getByRole('button',{name:'Close Pokémon details'}).click();
   await page.evaluate(()=>go('Adventure','Find Pokémon'));
   let p=await open(286,'Breloom');
+  const stats=p.locator('[data-dex-base-stats]');
+  a.match(await stats.getAttribute('aria-label'),/National reference/);
+  a.equal(await stats.locator('[data-dex-stat-meter]').count(),6);
+  const atk=stats.locator('[data-dex-stat="attack"]');
+  a.equal(await atk.locator('dd').innerText(),'130');
+  a.equal(await atk.getAttribute('data-dex-stat-meter'),'130');
+  a.equal(await atk.evaluate(el=>el.style.getPropertyValue('--dex-stat-fill')),'50.98%');
+  const catchOverview=p.locator('.dex-catch-overview');
+  a.match(await catchOverview.innerText(),/PokeMMO catch rate:.*Not loaded/s);
+  a.match(await catchOverview.locator('[data-dex-ball-advice]').innerText(),/Best ball depends on your setup/);
+  a.ok(await catchOverview.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.children].every(n=>n.scrollWidth<=n.clientWidth+1)));
+  a.match(await p.locator('[data-dex-shiny-catch]').innerText(),/No separate rate verified.*1 in 30,000/s);
   await p.locator('[data-dex-detail-jump="ability"]').click();
   a.match(await p.locator('[data-dex-combat-summary]').innerText(),/Effect Spore.*Ordinary.*Poison Heal.*Ordinary.*Technician.*Hidden/s);
   await p.locator('[data-dex-detail-jump="moves"]').click();
   const grid=p.locator('[data-dex-move-group="level"]');
   a.equal(await grid.evaluate(n=>n.open),true);
   a.equal(await grid.locator('[data-dex-move-card]').count(),24);
+  const layout=await grid.locator('.dex-move-grid').evaluate(el=>{
+   const cards=[...el.querySelectorAll('[data-dex-move-card]')],box=n=>n.getBoundingClientRect();
+   const first=box(cards[0]),second=box(cards[1]),third=box(cards[2]);
+   return {columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    leftToRight:second.left>first.left&&Math.abs(second.top-first.top)<1&&Math.abs(third.left-first.left)<1&&third.top>first.top,
+    noOverflow:cards.every(c=>c.scrollWidth<=c.clientWidth+1&&[...c.querySelectorAll('.dex-move-heading,.dex-move-type,.dex-move-stats>span')].every(n=>n.scrollWidth<=n.clientWidth+1)),
+    levels:cards.map(c=>Number(c.querySelector('[data-dex-move-level]')?.textContent.replace('Lv ','')))};
+  });
+  a.equal(layout.columns,2,'two move columns at '+width);
+  a.equal(layout.leftToRight,true);
+  a.equal(layout.noOverflow,true,'move names and statistics fit at '+width);
+  a.deepEqual(layout.levels,[...layout.levels].sort((a,b)=>a-b));
   const punch=grid.locator('[data-dex-move-card]').filter({hasText:'Force Palm'});
   a.match(await punch.innerText(),/Lv 28.*Power\s*60.*Accuracy\s*100.*PP\s*10/s);
   await close(p);
@@ -57,10 +81,15 @@ const host=createServer();
   await p.getByRole('link',{name:'Check the species reference'}).waitFor();
   await close(p);
   await page.evaluate(async()=>{
-   const s={id:9001,name:'Breloom',obtainable:true,stats:{},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};
+   const s={id:9001,name:'Breloom',obtainable:true,stats:{hp:80},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};
    await v5Write({species:[s]},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
   });
   p=await open(286,'Breloom');
+  const importedStats=p.locator('[data-dex-base-stats]');
+  a.match(await importedStats.getAttribute('aria-label'),/PokeMMO base stats/);
+  a.equal(await importedStats.locator('[data-dex-stat-meter]').count(),1);
+  a.equal(await importedStats.locator('[data-dex-stat="hp"] dd').innerText(),'80');
+  a.equal(await importedStats.locator('[data-dex-stat="attack"] dd').innerText(),'—');
   const ability=p.locator('[data-dex-combat-summary]');
   a.doesNotMatch(await ability.innerText(),/Poison Heal/);
   await p.locator('[data-dex-detail-jump="moves"]').click();

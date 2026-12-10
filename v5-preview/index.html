@@ -96,7 +96,7 @@ img,svg,canvas{max-inline-size:100%}
 [data-dex-standard-catch],[data-dex-shiny-catch],[data-dex-encounter-locations]{margin:12px 0}
 [data-dex-learnset]>summary,[data-dex-encounter-locations]>summary{min-height:36px;align-content:center}
 .dex-detail-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.dex-detail-shortcuts button{min-height:44px;padding:5px 9px}.dex-ability-list{display:flex;flex-wrap:wrap;gap:5px 12px;list-style:none;padding:0;margin:5px 0}.dex-ability-list li{min-width:0}.dex-ability-list small{display:inline;font-size:.75em}.dex-reference-count{color:var(--muted)}
-.dex-move-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr));gap:5px;margin:5px 0}
+.dex-move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
 .dex-move-card{min-width:0;padding:6px;border:1px solid var(--border);border-left:3px solid var(--dex-move-color,var(--muted));border-radius:5px;background:var(--panel)}
 .dex-move-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;font-size:.78rem;line-height:1.2}
 .dex-move-heading>b{overflow-wrap:anywhere;min-width:0}
@@ -104,11 +104,18 @@ img,svg,canvas{max-inline-size:100%}
 .dex-move-type{margin:3px 0;line-height:1.2}.dex-move-type{display:flex;align-items:center;flex-wrap:wrap;gap:3px}.dex-move-category{font-size:.62rem;color:var(--muted);line-height:1.15}.dex-move-type .dex-type-chip{font-size:.66rem;padding:1px 4px}
 .dex-move-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;text-align:center}
 .dex-move-stats>span{display:grid;gap:1px;min-width:0;background:var(--bg);border-radius:3px;padding:3px 1px;line-height:1.15}
-.dex-move-stats small{font-size:.58rem;letter-spacing:-.02em}.dex-move-stats b{font-size:.78rem;font-variant-numeric:tabular-nums}
+.dex-move-stats small{font-size:.58rem;letter-spacing:-.02em;overflow-wrap:anywhere}.dex-move-stats b{font-size:.78rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .dex-move-missing{display:block;font-size:.65rem;margin-top:3px}
 
 .dex-ranked-area{margin:9px 0 12px}.dex-ranked-area h4{margin:0}
 [data-dex-standard-catch]>p,[data-dex-shiny-catch]>p{margin:5px 0;line-height:1.4}
+.dex-catch-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:4px 0}
+.dex-catch-overview>p{min-width:0;margin:0;padding:5px 6px;border:1px solid var(--border);border-radius:6px;background:var(--input);font-size:.78rem;line-height:1.3;overflow-wrap:anywhere}
+.dex-catch-overview>p>b{display:inline}
+.dex-catch-overview>p>small{font-size:.69rem}
+@media(min-width:480px){.dex-catch-overview:has(>p:nth-child(2)){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+[data-dex-standard-catch]>details{margin-block:4px}
+[data-dex-shiny-catch]>p{font-size:.78rem;line-height:1.3}
 
 .dex-row-badges{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px;overflow-wrap:anywhere;font-size:.68rem;line-height:1.2;font-weight:600}
 .dex-row-badges [data-dex-row-eggs],.dex-row-badges [data-dex-row-types]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px}
@@ -308,6 +315,8 @@ button.dex-evolution-stage{color:var(--accent);text-decoration:underline}
 .dex-detail-breeding .dex-side-ev{justify-items:center;text-align:center;overflow-wrap:anywhere}
 .dex-detail-evolution [data-dex-result-evolution]{grid-column:1/-1;display:flex;align-items:baseline;gap:6px}
 .dex-art-identity .dex-stat-grid dt,.dex-art-identity .dex-stat-grid dd{color:var(--dex-result-stat)}
+/* Decorative meter on a fixed 0–255 reference scale; retain the exact numeric stat. */
+.dex-art-identity .dex-stat-grid [data-dex-stat-meter]{background:linear-gradient(to right,var(--dex-result-stat,var(--accent)) var(--dex-stat-fill),var(--border) var(--dex-stat-fill)) left bottom/100% 2px no-repeat}
 [data-dex-stat="hp"]{--dex-result-stat:#82dd9f}[data-dex-stat="attack"]{--dex-result-stat:#ff9b8a}[data-dex-stat="defense"]{--dex-result-stat:#ffce79}[data-dex-stat="sp_attack"]{--dex-result-stat:#96caff}[data-dex-stat="sp_defense"]{--dex-result-stat:#d6b7ff}[data-dex-stat="speed"]{--dex-result-stat:#7cddd9}
 .dex-encounter-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .dex-encounter-filters .vfield{min-width:0}

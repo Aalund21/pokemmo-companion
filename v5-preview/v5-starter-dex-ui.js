@@ -208,7 +208,11 @@ function speciesStatSummary(p,ref){
  const {imported,values,total}=statData(p,ref);
  const source=imported?'PokeMMO base stats (imported)':'National reference base stats';
  return '<section data-dex-base-stats aria-label="'+source+'"><div class="dex-stats-heading"><strong>Base stats</strong>'+(total!==null?'<small>BST '+total+'</small>':'')+'</div>'+
- (values?'<dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>'<div data-dex-stat="'+k+'"><dt>'+label+'</dt><dd>'+(values[i]??'—')+'</dd></div>').join('')+'</dl>':'<small>Not loaded</small>')+'</section>';
+ (values?'<dl class="dex-stat-grid">'+dexBaseStats.map(([label,k],i)=>{
+  const n=values[i],known=Number.isInteger(n)&&n>0;
+  const meter=known?' data-dex-stat-meter="'+n+'" style="--dex-stat-fill:'+Math.min(100,n/255*100).toFixed(2)+'%"':'';
+  return '<div data-dex-stat="'+k+'"'+meter+'><dt>'+label+'</dt><dd>'+(n??'—')+'</dd></div>';
+ }).join('')+'</dl>':'<small>Not loaded</small>')+'</section>';
 }
 const matchupAbbr={normal:'Nor',fighting:'Fgt',flying:'Fly',poison:'Psn',ground:'Grd',rock:'Rck',bug:'Bug',ghost:'Gho',steel:'Stl',fire:'Fir',water:'Wat',grass:'Grs',electric:'Ele',psychic:'Psy',ice:'Ice',dragon:'Drg',dark:'Drk'};
 const matchupTiny={normal:'No',fighting:'Ft',flying:'Fl',poison:'Po',ground:'Gr',rock:'Ro',bug:'Bu',ghost:'Gh',steel:'St',fire:'Fi',water:'Wa',grass:'Gs',electric:'El',psychic:'Ps',ice:'Ic',dragon:'Dr',dark:'Dk'};
@@ -453,9 +457,10 @@ function detail(x,completionRow){
  const identity='<div data-dex-species-identity class="dex-species-type-line"><span class="dex-result-types" aria-label="'+esc(typing.label)+'">'+speciesTypeChips(types)+'</span><small data-dex-generation>Gen '+x.generation+'</small>'+shinyTierTag(x,true)+'</div>';
  const catchRef=typeof V5CatchRateCards==='undefined'?null:V5CatchRateCards,catchData={types,catch_rate:p?.catch_rate,referenceTypes:!hasImportedTypes};
  const advice=catchRef?.ballAdvice(catchData);
- const catching='<section data-dex-standard-catch><h3>Standard catching</h3>'+
+ const catching='<section data-dex-standard-catch><h3>Standard catching</h3><div class="dex-catch-overview">'+
   (p&&catchRef?catchRef.baseLabel(p.catch_rate):'<p data-v5-catch-base><b>PokeMMO catch rate:</b> Not loaded</p>')+
-  (advice?'<p><b>Best ball depends on your setup.</b> '+esc(advice.opening)+'; '+esc(advice.followUp)+'. '+esc(advice.special)+(advice.verifyTypes?' Verify the actual Pokémon’s typing.':'')+'</p>'+catchRef.panel(catchData,{ratingShown:true}):'')+'</section>';
+  (advice?'<p data-dex-ball-advice><b>Best ball depends on your setup.</b> '+esc(advice.opening)+'; '+esc(advice.followUp)+'. '+esc(advice.special)+(advice.verifyTypes?' Verify the actual Pokémon’s typing.':'')+'</p>':'')+'</div>'+
+  (advice?catchRef.panel(catchData,{ratingShown:true}):'')+'</section>';
  const shiny='<section data-dex-shiny-catch><h3>Shiny catching</h3><p><b>Shiny catch chance:</b> No separate rate verified. The calculator above estimates ordinary wild catches only, not special encounter rules.</p>'+
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
