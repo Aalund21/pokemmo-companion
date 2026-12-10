@@ -902,3 +902,23 @@ test('Dragon’s Den entry needs Clair victory and Surf, not Rising Badge or Whi
  assert.deepEqual(Array.from(p(null).required),['Surf','Clair defeated']);
  assert.equal(rows.find(r=>r.id===id('dragon-s-den')).connections[0].requires,null);
 });
+
+
+test('recorded Clair trainer completion supplies the Dragon’s Den story requirement without persisting an extra selection',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),from='johto:blackthorn-city',to='johto:dragon-s-den';
+ const city=rows.find(x=>x.id===from),t=city.trainers.find(x=>x.name==='Gym Leader Clair'),k=JSON.stringify([from,'trainers',t.id]);
+ const run=c=>A.referencePath(rows,from,to,{available:['Surf',...A.recordedTravelRequirements(rows,c)]}).status;
+ assert.deepEqual(A.recordedTravelRequirements(rows,{}),[]);assert.equal(run({}),'No sourced chain');
+ const marked=A.setCompletion(city,'trainers',t.id,{},true);
+ assert.deepEqual(A.recordedTravelRequirements(rows,marked),['Clair defeated']);assert.equal(run(marked),'Source-listed chain');
+ assert.equal(run(A.setCompletion(city,'trainers',t.id,marked,false)),'No sourced chain');
+ assert.equal(run({[k]:'true'}),'No sourced chain');
+ assert.deepEqual(A.recordedTravelRequirements(rows.filter(x=>x.id!==from),marked),[]);
+ assert.deepEqual(A.recordedTravelRequirements([...rows,city],marked),[]);
+ assert.deepEqual(A.recordedTravelRequirements(rows,{[JSON.stringify([from,'items',t.id])]:true}),[]);
+ assert.equal(A.referencePath(rows,from,to,{available:A.recordedTravelRequirements(rows,marked)}).status,'No sourced chain');
+ const src=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
+ assert.match(src,/recorded=A\.recordedTravelRequirements\(rs,checks\(\)\)/);
+ assert.match(src,/!recorded\.includes\(x\)&&f\['hm'\+i\]===true/);
+});
