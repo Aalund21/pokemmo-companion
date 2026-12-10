@@ -654,10 +654,35 @@
     }
   ],
   "navigationNotes": [
-    "Separate tall grass, river and bike-only sections. Institute first-floor PC and rest service reported; confirm exact service tiles. Feebas special fishing tiles not inferred."
+    "Separate tall grass, river and bike-only sections. Institute first-floor PC and rest service reported; confirm exact service tiles. Feebas special fishing tiles not inferred.",
+    "The Weather Institute reference and reviewed storyline objectives weather-shelly and route119-rival distinguish clearing the occupation from the subsequent rival battle. Do not gate arrival at the institute or infer a reverse requirement. Source: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945 ."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Route 118",
+      "to": "Fortree City",
+      "via": "Weather Institute and rival checkpoints",
+      "requires": [
+        "Weather Institute Aqua cleared",
+        "Route 119 rival defeated"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Conventional first-story approach requires clearing the institute and then defeating the rival; alternate travel and exact walking geometry remain unreviewed."
+    },
+    {
+      "from": "Weather Institute",
+      "to": "Fortree City",
+      "via": "Weather Institute and rival checkpoints",
+      "requires": [
+        "Weather Institute Aqua cleared",
+        "Route 119 rival defeated"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Conventional first-story approach requires clearing the institute and then defeating the rival; alternate travel and exact walking geometry remain unreviewed."
+    }
+  ]
 }

@@ -626,3 +626,20 @@ test('Route 210 story clearance is distinct from Defog and Twist Mountain badge 
   assert.equal(A.referencePath(synthetic,id(from),id(to),{available:[gate]}).status,'Source-listed chain');
  }
 });
+
+test('Hoenn Route 119 separates the institute occupation and rival from partial area access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const subset=routes.filter(r=>['route-118','route-119','weather-institute','fortree-city'].map(id).includes(r.id)),r=subset.find(x=>x.id===id('route-119'));
+ assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-route-119.json'),'utf8'))));
+ const gates=['Weather Institute Aqua cleared','Route 119 rival defeated'],p=(a,b,o={})=>A.referencePath(subset,id(a),id(b),o);
+ const synthetic=subset.map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
+ for(const from of ['route-118','weather-institute']){
+  const q=p(from,'fortree-city'),s=available=>A.referencePath(synthetic,id(from),id('fortree-city'),{available});
+  assert.equal(q.status,'Source-listed chain');assert.deepEqual(q.required,gates);assert.equal(q.unknownRequirements,true);
+  assert.equal(p(from,'route-119').required.length,0);assert.equal(p('fortree-city',from).required.length,0);
+  assert.equal(p(from,'fortree-city',{available:gates}).status,'No sourced chain');
+  for(const available of [[],[gates[0]],[gates[1]]])assert.equal(s(available).status,'No sourced chain');
+  assert.equal(s(gates).status,'Source-listed chain');
+ }
+});
