@@ -95,6 +95,10 @@ async function run(browser,width,url){
  assert.match(await actual.innerText(),/Leppa · 65 recorded berries/);
  assert.match(await actual.innerText(),/Extracting and selling seeds gives the higher modeled return/);
  assert.match(await actual.innerText(),/Not current inventory/);
+ const repeat=actual.locator('[data-patch-recorded-replant]');
+ assert.match(await repeat.innerText(),/Repeat the same 12-plot recipe/);
+ assert.match(await repeat.innerText(),/Reserve 12 of the recorded berries/);
+ assert.match(await repeat.innerText(),/Remaining berries: 53/);
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/0 tracked · 6 untracked/);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),0);
  await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
