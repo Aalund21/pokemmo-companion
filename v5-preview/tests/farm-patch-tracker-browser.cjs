@@ -23,6 +23,12 @@ async function run(browser,width,url){
  });
  const cards=tracker.locator('[data-farm-patch-key]');assert.equal(await cards.count(),6);
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/6 patches · 72 plots · 0 tracked · 6 untracked/);
+ const jump=tracker.locator('[data-patch-jump]');
+ assert.equal(await jump.locator('option[data-patch-name]').count(),6);
+ const lastKey=await cards.last().getAttribute('data-farm-patch-key');
+ await jump.selectOption(lastKey);
+ assert.equal(await cards.last().locator('[data-patch-heading]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await jump.inputValue(),'');
  const bed=cards.first();
  assert.match(await bed.innerText(),/12 plots/);
  const recipe=bed.locator('[data-patch-recipe]');
@@ -75,9 +81,19 @@ async function run(browser,width,url){
  await page.evaluate(()=>{const b=V().farmCareV5[0];b.dropReading.at=Date.now()-901000;window.dispatchEvent(new Event('focus'))});
  assert.match(await bed.getByRole('status').innerText(),/Recheck the drops before watering/);
  assert.match(await attention.innerText(),/0 low at last check · 1 need reading/);
+ assert.match(await jump.locator('option[data-patch-name="Northwest"]').innerText(),/Needs reading/);
  assert.equal(await bed.locator('[data-farm-drops="1"]').getAttribute('aria-pressed'),'true');
  await bed.locator('[data-farm-drops="mixed"]').click();
  assert.match(await attention.innerText(),/1 mixed/);
+ assert.match(await jump.locator('option[data-patch-name="Northwest"]').innerText(),/Mixed/);
+ // Estimated maturity must update both area summaries and the jump label without a rerender.
+ await page.evaluate(()=>{const b=V().farmCareV5[0];b.start=Date.now()-(b.growth+1)*3600000;window.dispatchEvent(new Event('focus'))});
+ assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/1 to check for maturity/);
+ assert.match(await attention.innerText(),/1 check maturity/);
+ assert.match(await jump.locator('option[data-patch-name="Northwest"]').innerText(),/Check maturity/);
+ await page.evaluate(()=>{const b=V().farmCareV5[0];b.start=Date.now()-2000;window.dispatchEvent(new Event('focus'))});
+ assert.doesNotMatch(await tracker.locator('[data-patch-area-summary]').innerText(),/to check for maturity/);
+ assert.match(await attention.innerText(),/0 check maturity/);
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].observation),null);
  await tracker.locator('[data-farm-patch-filter="location"]').selectOption('Synthetic second area');
  assert.equal(await cards.count(),1);assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
