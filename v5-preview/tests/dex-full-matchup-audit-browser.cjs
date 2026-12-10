@@ -52,13 +52,14 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     });
     const side=card.querySelector('.dex-result-side'),egg=card.querySelector('[data-dex-result-eggs]'),ratios=card.querySelector('[data-dex-result-ratios]');
     const within=(n,container,tolerance=1)=>{if(!n||!container)return false;const r=box(n),c=box(container);return r.left>=c.left-tolerance&&r.right<=c.right+tolerance&&r.top>=c.top-tolerance&&r.bottom<=c.bottom+tolerance;};
-    if(!within(egg,side)||!within(ratios,side))issues.push('side rail content outside reserved space');
+    if(!within(egg,side))issues.push('egg group outside reserved side rail');
+    if(!within(ratios,side))issues.push('gender label outside reserved side rail');
     if(egg&&(egg.scrollWidth>egg.clientWidth+1||egg.scrollHeight>egg.clientHeight+1))issues.push('egg group text clipped');
     if(ratios&&[...ratios.querySelectorAll(':scope > span')].some(n=>!within(n,side)))issues.push('gender ratio clipped');
     if(egg&&meta.groups.length&&!(egg.textContent||'').includes(meta.groups.join(' / ')))issues.push('egg group label mismatch');
     if(id===3){
      const ev=card.querySelector('[data-dex-result-ev] .dex-result-value');
-     if(!ev||!(/SpA\s*\+2\s*·\s*SpD\s*\+1/).test(ev.textContent)||ev.scrollWidth>ev.clientWidth+1)issues.push('Venusaur EV values clipped or missing');
+     if(!ev||!(/SpA\s*\+2\s*·\s*SpD\s*\+1/).test(ev.textContent)||ev.scrollWidth>ev.clientWidth+1||!within(ev,card.querySelector('[data-dex-result-ev]'))||!within(ev,card.querySelector('.dex-result-training')))issues.push('Venusaur EV values clipped or missing');
     }
     const rank=card.querySelector('[data-dex-bst-rank]'),match=card.querySelector('[data-dex-type-matchups]');
     if(!rank||!match||box(rank).right>box(match).left+1)issues.push('rank crosses matchup boundary');
