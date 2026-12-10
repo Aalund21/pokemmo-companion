@@ -78,12 +78,13 @@ function patchState(bed,now){
  const observed=b.dropReading;
  const drops=Array.from({length:6},(_,i)=>'<button type="button" data-farm-drops="'+i+'" aria-label="'+i+' of 5 drops" aria-pressed="'+(observed?.level===String(i))+'">'+dropIcon(i>0)+'<span>'+i+'</span></button>').join('');
  const extra=['flooded','mixed'].map(code=>'<button type="button" data-farm-drops="'+code+'" aria-pressed="'+(observed?.level===code)+'">'+dropTitle(code)+'</button>').join('');
- return '<p><b>'+esc(b.name)+'</b> · '+b.plots+' planted</p>'+recipeLine(b.name)+plantingLine(b.name,b.plots,b.growth)+patchForecast(b.name,b.plots)+timing
+ return '<p><b>'+esc(b.name)+'</b> · '+b.plots+' planted</p>'+timing
   +'<div role="group" aria-label="Water drops for '+esc(bed.plots[0].patch)+'">'+drops+'</div><div class="patch-water-extra">'+extra+'</div>'
   +'<p role="status" data-patch-advice>'+esc(now>=b.start+b.growth*3600000?'Check maturity in game. If ready, harvest instead of watering.':(observed?'At check: ':'')+A.inspectDrops(b,now))+'</p>'
   +(observed?'<small data-patch-last>Last reading: '+esc(dropTitle(observed.level)+' · '+timeText(observed.at))+'</small>':'')
-  +'<div class="patch-water-extra">'+action('close',b.id,'Clear crop')+'</div>'
-  +details('Log harvest',formC('patchHarvest',hidden('id',b.id)+n('actual','Total berries harvested from this patch',0,0,10000000),'Save harvest total'),'patch-harvest-'+b.id);
+  +details('Log harvest',formC('patchHarvest',hidden('id',b.id)+n('actual','Total berries harvested from this patch',0,0,10000000),'Save harvest total'),'patch-harvest-'+b.id)
+  +recipeLine(b.name)+plantingLine(b.name,b.plots,b.growth)+patchForecast(b.name,b.plots)
+  +'<div class="patch-water-extra">'+action('close',b.id,'Clear crop')+'</div>';
 }
 function lastHarvestLine(key){
  const h=A.lastPatchHarvest(batches(),key);
