@@ -39,3 +39,25 @@ Dragonspiral Tower 4F and 6F: seven existing sampled battles, nine observed Pok�
 First seek already-authorized recordings or current PokeMMO source cards, before requesting a replay. For each unresolved encounter, verify the floor/location, trainer identity (or explicitly identify only a group), battle stage, observed species and displayed level. If available, distinguish actual payout, moves shown, held item or ability from absent evidence. Match the exact canonical identity before changing a roster. For indistinguishable grunts preserve observation order separately and require additional identity evidence. Do not publish raw media or account records. No game interaction, automated client access or scraped private data.
 
 After verified evidence, update the exact record rather than create duplicates, retain source and stage scope, run the existing roster and audit tests, and rerun the counts. This batch does not reduce missing slots or invent any current team facts.
+
+## December 10 refresh — deployed beta 2f4e45a
+
+Scoped scan of 348 areas, 1,631 trainer records and 25 active mandatory battle objectives at exact deployed commit 2f4e45a71ab891a9b4d6112ca83615a2a012dba5. All 29 distinct trainer targets resolve; 12 base teams and four starter-variant records are fully named, 13 base teams have 23 unnamed slots. This is not a full metadata audit.
+
+| Area | Exact trainer ID suffix (within npc:region:area:) | Listed levels of unnamed slots |
+|---|---|---|
+| Kanto Pokémon Tower | team-rocket-grunt-1-7f | 25,25,25 |
+| Kanto Pokémon Tower | team-rocket-grunt-2-7f | 26,26 |
+| Kanto Pokémon Tower | team-rocket-grunt-3-7f | 23,23,23,23 |
+| Johto Ecruteak | rocket-grunt | 18 |
+| Hoenn Petalburg Woods | aqua | 9 |
+| Hoenn Slateport | grunt-1 | 15 |
+| Hoenn Slateport | grunt-2 | 14,14 |
+| Sinnoh Floaroma Meadow | galactic-grunt-a | 13 |
+| Sinnoh Floaroma Meadow | galactic-grunt-b | 11,11 |
+| Sinnoh Celestic Town | galactic-grunt | 30,32 |
+| Unova Dreamyard | grunt-1 | 10 |
+| Unova Dreamyard | grunt-2 | 10 |
+| Unova Castelia City | team-plasma-grunt | 17,17 |
+
+Pokémon Tower: [older wiki](https://pokemmo.fandom.com/wiki/Pok%C3%A9mon_Tower) indexed levels, not readable species; direct fetch blocked. [MMOBreeder](https://mmobreeder.com/locations/kanto-pokemon-tower) labels trainer data as FireRed/LeafGreen, so reject as MMO roster evidence. [PikaMMO NPC index](https://www.pikammo.fr/Pokemmo/en/npcs) retrieved list does not name Rocket Grunt. [2026 Kanto gameplay guide](https://www.youtube.com/watch?v=koRUa29Aacg) chapter 34:30 is an uninspected footage lead. Ecruteak older wiki level 12 conflicts with current source-listed 18; both list 480 payout. No correction without evidence. See PR #503 comments for other source exclusions. Prioritize existing public footage; no owner replay or manual input required. Zero species slots resolved, no runtime changes.
