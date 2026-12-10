@@ -1,0 +1,160 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index b70c47f..59e33ed 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -223,5 +223,12 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-training .dex-result-location-value :is(.dex-result-place,.dex-result-rate){display:inline;white-space:inherit}
+ .dex-result-region{margin-inline-end:.2em;text-decoration:none;font-weight:700}
+-@media(max-width:719px){.dex-result-rich .dex-result-tier{margin-block-start:4px}}
++/* Keep the tier and rank on one line in the existing header. */
++.dex-result-badges{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;margin-block-start:3px}
++.dex-result-rich .dex-result-badges .dex-result-tier{margin:0}
++.dex-result-bst{white-space:nowrap;color:var(--accent);font-weight:650;font-size:.59rem;line-height:1.15;font-variant-numeric:tabular-nums}
++.dex-result-rich .dex-result-badges{flex:none}
++@media(max-width:719px){.dex-result-rich .dex-result-heading{grid-template-columns:minmax(116px,2fr) minmax(0,3fr)}}
++.dex-result-training{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
++[data-dex-result-ev] [data-dex-stat]{color:var(--dex-result-stat)}
+ .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .dex-progress-flag{border:1px solid var(--border);background:var(--input);text-align:center;white-space:nowrap;min-width:0;border-radius:6px;padding:2px 0;color:var(--muted);font-size:clamp(.59rem,2.65vw,.74rem);line-height:1.25}
+diff --git a/v5-preview/tests/dex-compact-evolution-browser.cjs b/v5-preview/tests/dex-compact-evolution-browser.cjs
+index 82128eb..60b7bc7 100644
+--- a/v5-preview/tests/dex-compact-evolution-browser.cjs
++++ b/v5-preview/tests/dex-compact-evolution-browser.cjs
+@@ -12,9 +12,25 @@ const server=createServer();
+   const search=page.locator('[data-starter-dex] [name=query]');
+   const result=id=>page.locator('[data-starter-select="'+id+'"]'),row=(card,type)=>card.locator('[data-dex-result-'+type+']');
++  await search.fill('bulbasaur');
++  const bulb=result(1),rank=bulb.locator('[data-dex-bst-rank]'),tier=bulb.locator('[data-dex-result-tier]');
++  a.equal(await rank.innerText(),'BST #492');
++  a.match(await rank.getAttribute('aria-label'),/492 of 649 · 318 total/);
++  const [tierBox,rankBox]=await Promise.all([tier.boundingBox(),rank.boundingBox()]);
++  a.ok(rankBox.x>=tierBox.x+tierBox.width&&Math.abs(rankBox.y-tierBox.y)<3,'rank stays beside tier');
++  const header=await rank.evaluate(el=>el.closest('.dex-result-heading').firstElementChild.getBoundingClientRect().right);
++  a.ok(rankBox.x+rankBox.width<=header+1,'rank fits within header column at '+width+' '+JSON.stringify({tierBox,rankBox,header}));
++  a.match(await row(bulb,'single').innerText(),/Single.*Kanto.*Viridian Forest/s);
++  const location=await row(bulb,'single').locator('.dex-result-region').evaluate(el=>({right:el.getBoundingClientRect().right,limit:el.closest('.dex-result-location-value').getBoundingClientRect().right}));
++  a.ok(location.right<=location.limit,'full region fits within the row');
++  const statColor=await bulb.locator('[data-dex-result-stat="sp_attack"] b').evaluate(el=>getComputedStyle(el).color);
++  const evColor=await row(bulb,'ev').locator('[data-dex-stat="sp_attack"]').evaluate(el=>getComputedStyle(el).color);
++  a.equal(evColor,statColor);
++  await search.fill('ivysaur');
++  a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
+   await search.fill('pidge');
+   const pidgey=result(16),pidgeot=result(18),next=row(pidgey,'evolution').getByRole('button',{name:'Pidgeotto',exact:true});
+   a.match(await row(pidgey,'single').innerText(),/Single.*Route 1.*50%/s);
+   a.match(await row(pidgey,'single').getAttribute('title'),/not a confirmed global best/);
+-  a.match(await row(pidgey,'multi').innerText(),/Multi.*Route 1.*100%/s);
++  a.match(await row(pidgey,'multi').innerText(),/Multi.*Kanto.*Route 1.*100%/s);
+   a.match(await row(pidgey,'multi').getAttribute('title'),/Autumn.*Sweet Scent.*3×/);
+   a.match(await row(result(17),'single').innerText(),/Single.*Five Isle Meadow.*45%/s);
+diff --git a/v5-preview/tests/dex-national-stat-summary.test.cjs b/v5-preview/tests/dex-national-stat-summary.test.cjs
+index 6249a31..fec1b09 100644
+--- a/v5-preview/tests/dex-national-stat-summary.test.cjs
++++ b/v5-preview/tests/dex-national-stat-summary.test.cjs
+@@ -31,2 +31,13 @@ test('National training references include six EVs and reciprocal direct Gen I
+  a.equal(r(650),null); r(1).next.push(649);a.deepEqual(r(1).next,[2]);
+ });
++test('Base-stat rank compares all default forms by the six-stat sum and keeps ties',()=>{
++ const {baseStatRank}=require('../v5-dex-national-summary.js');
++ const totals=Array.from({length:649},(_,i)=>get(i+1).total);
++ for(let id=1;id<=649;id++){
++  const total=totals[id-1];
++  a.deepEqual(baseStatRank(id),{total,count:649,rank:1+totals.filter(v=>v>total).length});
++ }
++ a.deepEqual(baseStatRank(493),{rank:1,total:720,count:649});
++ a.deepEqual(baseStatRank(1),{rank:492,total:318,count:649});
++ for(const id of [0,650,1.5,'1'])a.equal(baseStatRank(id),null);
++});
+diff --git a/v5-preview/tests/encounter-release-browser.cjs b/v5-preview/tests/encounter-release-browser.cjs
+index b4acbd8..335d3c0 100644
+--- a/v5-preview/tests/encounter-release-browser.cjs
++++ b/v5-preview/tests/encounter-release-browser.cjs
+@@ -17,14 +17,14 @@ const server=createServer();
+     await search.fill('unown');await single(201).waitFor();
+     a.match(await single(201).innerText(),/Solaceon Ruins.*100%.*Form #3/s);
+-    a.equal(await single(201).locator('abbr').innerText(),'S');
+-    a.equal(await single(201).locator('abbr').getAttribute('title'),'Sinnoh');
++    a.equal(await single(201).locator('.dex-result-region').innerText(),'Sinnoh');
++    a.equal(await single(201).locator('.dex-result-region').getAttribute('title'),'Sinnoh');
+     a.match(await single(201).getAttribute('title'),/not a combined species probability/);
+     await search.fill('psyduck');await single(54).waitFor();
+     a.match(await single(54).innerText(),/Safari Zone.*100% spawn/s);
+-    a.equal(await single(54).locator('abbr').innerText(),'H');
+-    a.equal(await single(54).locator('abbr').getAttribute('title'),'Hoenn');
++    a.equal(await single(54).locator('.dex-result-region').innerText(),'Hoenn');
++    a.equal(await single(54).locator('.dex-result-region').getAttribute('title'),'Hoenn');
+     a.match(await single(54).getAttribute('title'),/capture and flee probabilities are separate/);
+     a.match(await card(54).locator('[data-dex-result-multi]').innerText(),/Oreburgh Gate.*100%/s);
+-    a.equal(await card(54).locator('[data-dex-result-multi] abbr').innerText(),'S');
++    a.equal(await card(54).locator('[data-dex-result-multi] .dex-result-region').innerText(),'Sinnoh');
+     await card(54).locator('[data-starter-card-open]').click();
+     const popup=page.getByRole('dialog',{name:'Psyduck details'});await popup.waitFor();
+diff --git a/v5-preview/v5-dex-national-summary.js b/v5-preview/v5-dex-national-summary.js
+index 1f2b897..b70f19e 100644
+--- a/v5-preview/v5-dex-national-summary.js
++++ b/v5-preview/v5-dex-national-summary.js
+@@ -183,4 +183,16 @@ function trainingReference(id){
+  return {evs:Array.from({length:6},(_,i)=>(effort[id-1]>>(2*i))&3),previous:priorSpecies[id-1]||null,next:(nextSpecies[id]||[]).slice()};
+ }
+-return {get,breedingReference,trainingReference,eggGroupName,source};
++// Rank each default form once against the same reference, regardless of search or imports.
++let rankByTotal;
++function baseStatRank(id){
++ if(!Number.isInteger(id)||id<1||id>data.length)return null;
++ const total=statsTotal(data[id-1]);
++ if(!rankByTotal){
++  rankByTotal=new Map();
++  data.map(statsTotal).sort((a,b)=>b-a).forEach((n,i)=>{if(!rankByTotal.has(n))rankByTotal.set(n,i+1)});
++ }
++ return {rank:rankByTotal.get(total),total,count:data.length};
++}
++function statsTotal(row){return row[1].reduce((sum,n)=>sum+n,0);}
++return {get,breedingReference,trainingReference,eggGroupName,source,baseStatRank};
+ });
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 66c8f7e..8e04fc2 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -603,5 +603,5 @@ function resultLocation(kind,spot,egg=null,detail=false){
+  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
+  const regionName=['Kanto','Johto','Hoenn','Sinnoh','Unova'].find(r=>r.toLowerCase()===String(spot?.region||'').toLowerCase());
+- const initial=regionName&&!egg&&spot?.area?(detail?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span> · ':'<abbr class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName[0])+'</abbr> '):'';
++ const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span>'+(detail?' · ':' '):'';
+  const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area):esc(name);
+  const safari=!!spot&&D.isSafariEncounter(spot),form=D.encounterFormLabel(spot?.record);
+@@ -610,5 +610,5 @@ function resultLocation(kind,spot,egg=null,detail=false){
+   ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?form+' · Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
+   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
+- return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+initial+place+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
++ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+region+place+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
+ }
+ let compactEvolutionIndex=null,compactEvolutions;
+@@ -624,8 +624,9 @@ function speciesEvYield(x,p,detail=false){
+  const yields=dexBaseStats.map(([,k])=>p?.yields?.['ev_'+k]);
+  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
+- const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[dexCompactStats[i]+' +'+n]:[]);
++ const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[{stat:dexBaseStats[i][1],label:dexCompactStats[i]+' +'+n}]:[]);
+  const mark='<sup data-dex-national-training aria-label="National reference">*</sup>';
+- const ev=evList.length?evList.join(' · '):evImported?'None listed':ref?'None':'Not loaded';
+- return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+esc(ev)+(!evImported&&ref?mark:'')+'</span></span>';
++ const ev=evList.length?evList.map(entry=>entry.label).join(' · '):evImported?'None listed':ref?'None':'Not loaded';
++ const colored=evList.length?evList.map(({stat,label})=>'<span data-dex-stat="'+stat+'">'+esc(label)+'</span>').join(' · '):esc(ev);
++ return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+colored+(!evImported&&ref?mark:'')+'</span></span>';
+ }
+ function resultTraining(x,p,groups,detail=false){
+@@ -645,5 +646,7 @@ function resultPreview(x){
+  const ratioValue=(sex,n)=>'<span>'+v5GenderIcon(sex)+n+'%</span>';
+  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);
+- const tierTag=shinyTierTag(x);
++ const bst=V5DexNationalSummary.baseStatRank(x.id);
++ const rankLabel=bst?'National default-form base-stat total rank '+bst.rank+' of '+bst.count+' · '+bst.total+' total · Ties share rank':'';
++ const tierTag='<span class="dex-result-badges">'+shinyTierTag(x)+(bst?'<span class="dex-result-bst" data-dex-bst-rank="'+bst.rank+'" title="'+esc(rankLabel)+'" aria-label="'+esc(rankLabel)+'">BST #'+bst.rank+'</span>':'')+'</span>';
+  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
+  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
+@@ -678,5 +681,5 @@ function resultList(I,u,completion){
+  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
+  (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+(rows||emptySearch(I,u))+
+- '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. Artwork © The Pokémon Company · PokéAPI.</p></details>'+
++ '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. BST rank compares the six-stat total of all 649 national default forms (ties share rank). Artwork © The Pokémon Company · PokéAPI.</p></details>'+
+  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
+ }
