@@ -284,15 +284,17 @@ function importedLearnset(p,x){
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
- const sections=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level')).map(([k,ms])=>{
+ const methods=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level'));
+ const controls=methods.length>1?'<div class="dex-move-methods" role="group" aria-label="How to learn moves">'+methods.map(([k,ms],i)=>'<button type="button" data-dex-move-method="'+esc(k)+'" aria-pressed="'+(i===0)+'">'+esc(labels[k]||'Other')+' <span>'+ms.length+'</span></button>').join('')+'</div>':'';
+ const sections=methods.map(([k,ms],i)=>{
   const list=k==='level'?[...ms].sort((a,b)=>(a.level??Infinity)-(b.level??Infinity)||a.name.localeCompare(b.name)):ms;
-  return '<details data-dex-move-group="'+esc(k)+'"><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary><div class="dex-move-grid">'+list.map(m=>{
+  return '<details data-dex-move-group="'+esc(k)+'"'+(methods.length>1&&i!==0?' hidden':'')+'><summary>'+esc(labels[k]||'Other')+' ('+list.length+')</summary><div class="dex-move-grid">'+list.map(m=>{
    const type=String(m.type??'').trim().toLowerCase(),color=Object.hasOwn(speciesTypeColors,type)?speciesTypeColors[type]:null;
    const stat=(label,value)=>'<span><small>'+label+'</small><b>'+esc(value??'—')+'</b></span>';
    return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
   }).join('')+'</div></details>';
  }).join('');
- return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>Public level-up reference only; other methods not loaded. '+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>Public level-up reference only; other methods not loaded. '+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l){
  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
@@ -484,14 +486,24 @@ function detail(x,completionRow){
  const headingName=suffix?'<span aria-label="'+esc(x.name)+'">'+esc(x.name.slice(0,-1))+v5GenderIcon(suffix)+'</span>':esc(x.name);
  return card('<span class="dex-title-heading"><span class="dex-title-identity"><span data-dex-title-name>'+headingName+'</span></span><span>· #'+x.id+'</span></span>','<div data-starter-species-summary>'+identity+appearance+shortcuts+speciesAbilities(p,x)+training+evolutionChain(x)+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x)+encounter+importedSpeciesProfile(p)+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
 }
+function selectDexMoveMethod(root,key){
+ const groups=[...root.querySelectorAll('[data-dex-move-group]')];
+ if(!groups.some(g=>g.dataset.dexMoveGroup===key))return false;
+ const controls=[...root.querySelectorAll('[data-dex-move-method]')];
+ for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.dexMoveMethod===key));
+ for(const g of groups){const selected=g.dataset.dexMoveGroup===key;g.hidden=controls.length>0&&!selected;g.open=selected;}
+ return true;
+}
 document.addEventListener('click',e=>{
+ const method=e.target.closest('[data-dex-move-method]');
+ if(method){const root=method.closest('[data-dex-learnset]');if(root)selectDexMoveMethod(root,method.dataset.dexMoveMethod);return;}
  const jump=e.target.closest('[data-dex-detail-jump]'),pane=jump?.closest('[data-starter-species-summary]');
  if(pane){
   const selectors={ability:'[data-dex-combat-summary] h3',moves:'[data-dex-learnset]',encounters:'[data-dex-encounter-locations]'};
   const target=pane.querySelector(selectors[jump.dataset.dexDetailJump]);if(!target)return;
   if(target.matches('details'))target.open=true;
   if(jump.dataset.dexDetailJump==='moves'){
-   const level=target.querySelector('[data-dex-move-group="level"]');if(level)level.open=true;
+   const first=target.querySelector('[data-dex-move-group="level"]')||target.querySelector('[data-dex-move-group]');if(first)selectDexMoveMethod(target,first.dataset.dexMoveGroup);
   }
   const focus=target.matches('details')?target.querySelector(':scope > summary'):target;
   focus?.focus({preventScroll:true});focus?.scrollIntoView({block:'start'});
