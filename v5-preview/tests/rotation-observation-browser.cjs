@@ -44,6 +44,38 @@ async function verify(page,origin){
  await page.getByText('Altering Cave · Kanto · Synthetic area',{exact:true}).waitFor();
  await page.getByText('Altering Cave · Hoenn · Synthetic area',{exact:true}).waitFor();
  await history.waitFor();
+ // Exercise exact-area Safari shortcuts and private observations in the location atlas.
+ await page.waitForFunction(()=>v5ReadState.owner===state.current&&v5ReadState.status==='ready');
+ await page.evaluate(()=>{
+  v5Owner=state.current;
+  const loc=(name,rate)=>({region_name:'Sinnoh',location_name:name,type:'Grass',rarity_day:rate,min_level:20,max_level:20});
+  v5Loaded.species={data:[{id:1,name:'Synthetic low rate',locations:[loc('Great Marsh (Area 1)','5%'),loc('Great Marsh Gate','5%'),loc('Great Marsh','5%')]},{id:2,name:'Synthetic high rate',locations:[loc('Great Marsh (Area 1)','30%')]},{id:3,name:'Synthetic unknown rate',locations:[loc('Great Marsh (Area 1)','Rare')]}]};
+  V().ui['detail:v5-location-safari']=true;go('Adventure','Location atlas');
+ });
+ const safari=page.locator('form[data-location-v5="safari"]');
+ const chooseArea=name=>safari.locator('[name=key]').selectOption(JSON.stringify(['Sinnoh',name]));
+ const openArea=()=>safari.getByRole('button',{name:'Open Safari area'}).click();
+ await chooseArea('Great Marsh (Area 1)');await openArea();
+ await page.getByText('Safari rotation observations',{exact:true}).click();
+ const reports=page.locator('details[data-vdetails^="v5-safari-reports-"]');
+ await reports.getByText('Synthetic replacement Safari',{exact:true}).waitFor();
+ assert.equal(await reports.getByText('Synthetic previous Safari',{exact:true}).count(),0);
+ assert.match(await reports.innerText(),/Reset unknown/);
+ await page.getByText('Record rotation observation',{exact:true}).click();
+ const localForm=page.locator('form[data-rotation-evidence="observe"]');
+ assert.equal(await localForm.locator('[name=site]').inputValue(),'great-marsh');
+ assert.equal(await localForm.locator('[name=area]').inputValue(),'Great Marsh (Area 1)');
+ assert.equal(await page.getByRole('button',{name:'Open exact area reference'}).count(),0);
+ const encounterForm=page.locator('form[data-location-v5="encounters"]');
+ await encounterForm.locator('[name=rankTime]').selectOption('day');await encounterForm.getByRole('button',{name:'Filter',exact:true}).click();
+ const rows=page.locator('[data-location-species]');
+ assert.deepEqual(await rows.evaluateAll(bs=>bs.map(b=>b.dataset.locationSpecies)),['2','1','3']);
+ await chooseArea('Great Marsh Gate');await openArea();
+ assert.equal(await page.getByText('Record rotation observation',{exact:true}).count(),0);
+ assert.match(await page.locator('#content').innerText(),/Gate area: not an inside-Safari encounter/);
+ await chooseArea('Great Marsh');await openArea();
+ await page.getByRole('button',{name:'Open exact area reference'}).click();
+ assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'sinnoh:great-marsh');
  assert.deepEqual(errors,[]);
 }
 (async()=>{
