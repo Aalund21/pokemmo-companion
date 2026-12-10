@@ -683,7 +683,8 @@ test('Lilycove ocean departures and Route 103 bank crossing have separate Surf g
   const pair=routes.filter(x=>[id('lilycove-city'),id(to)].includes(x.id));
   for(const [a,b] of [['lilycove-city',to],[to,'lilycove-city']]){
    const p=o=>A.referencePath(pair,id(a),id(b),o);
-   assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Surf']);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,'Source-listed chain');
+   const gate=to==='route-124'?'Lilycove Aqua Hideout cleared':'Slateport submarine theft witnessed',req=a==='lilycove-city'?['Surf',gate]:['Surf'];
+   assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,req);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,a==='lilycove-city'?'No sourced chain':'Source-listed chain');assert.equal(p({available:req}).status,'Source-listed chain');
   }
  }
  const subset=routes.filter(x=>['route-103','route-110','oldale-town'].map(id).includes(x.id)).map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
@@ -769,4 +770,16 @@ test('Johto Safari approach opens on Amphy healing, not potion possession or opt
  assert.deepEqual(p('cianwood-city','route-41',{available:['Surf']}).required,['Surf']);
  assert.equal(p('route-47','embedded-tower',{available:[]}).status,'No sourced chain');
  assert.equal(pair.find(x=>x.id===id('safari-zone-gate')).connections.find(x=>x.name==='Safari Zone').requires,null);
+});
+
+test('Lilycove submarine and Wailmer story requirements are independent and directional',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const subset=routes.filter(x=>['lilycove-city','route-124','aqua-hideout'].map(id).includes(x.id)),p=(a,b,o)=>A.referencePath(subset,id(a),id(b),o);
+ const theft='Slateport submarine theft witnessed',clear='Lilycove Aqua Hideout cleared';
+ assert.equal(p('lilycove-city','route-124',{available:['Surf',theft]}).status,'No sourced chain');
+ assert.deepEqual(p('lilycove-city','route-124',{available:['Surf',theft,clear]}).required,['Surf',clear]);
+ assert.equal(p('lilycove-city','aqua-hideout',{available:['Surf',clear]}).status,'No sourced chain');
+ assert.deepEqual(p('lilycove-city','aqua-hideout',{available:['Surf',theft]}).required,['Surf',theft]);
+ for(const start of ['route-124','aqua-hideout'])assert.deepEqual(p(start,'lilycove-city',{available:['Surf']}).required,['Surf']);
 });
