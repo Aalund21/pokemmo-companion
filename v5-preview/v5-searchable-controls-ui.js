@@ -50,7 +50,7 @@ function attach(control,rows,onPick,search,render=null){
  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
 }
 function enhanceSelect(el){
- if(el.hasAttribute('data-v5-native-select')||el.multiple||el.size>1||(el.options.length<25&&!el.form?.matches('form[data-workspace-area-switch]'))||done.has(el))return;
+ if(el.hasAttribute('data-v5-native-select')||el.multiple||el.size>1||(el.options.length<25&&!el.hasAttribute('data-v5-search-select')&&!el.form?.matches('form[data-workspace-area-switch]'))||done.has(el))return;
  const search=make('input');search.type='search';search.placeholder='Type to find an option';search.autocomplete='off';search.setAttribute('data-v5-option-search','');
  attach(el,()=>Array.from(el.options).filter(o=>o.value&&!o.disabled&&!o.parentElement.disabled).map(o=>({value:o.value,label:(o.parentElement.tagName==='OPTGROUP'?o.parentElement.label+' · ':'')+o.textContent,search:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:''})),r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.isConnected&&el.form?.matches('form[data-workspace-area-switch]'))el.form.requestSubmit()},search);
 }

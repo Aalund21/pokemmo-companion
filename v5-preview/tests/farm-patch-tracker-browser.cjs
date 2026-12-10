@@ -11,6 +11,12 @@ async function run(browser,width,url){
  await setup.getByText('Register a berry patch in bulk',{exact:true}).click();
  const custom=setup.locator('form[data-plot-review="patch"]');
  const areaSelect=custom.locator('[data-farm-area-select]');
+ const lookup=custom.locator('.v5-lookup').filter({has:areaSelect});
+ await lookup.locator('[data-v5-option-search]').fill('sinnoh route 205');
+ await lookup.getByRole('button',{name:/Sinnoh · Route 205 \(/}).click();
+ assert.equal(await custom.locator('[name="location"]').inputValue(),'Route 205');
+ assert.equal(await custom.locator('[name="region"]').inputValue(),'Sinnoh');
+ assert.equal(await areaSelect.inputValue(),'');
  await areaSelect.selectOption(JSON.stringify(['Hoenn','Route 104']));
  assert.equal(await custom.locator('[name="region"]').inputValue(),'Hoenn');
  assert.equal(await custom.locator('[name="location"]').inputValue(),'Route 104');
