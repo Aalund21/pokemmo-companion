@@ -15,3 +15,25 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(A.moveDetails({id:5},{skill_damage_type:'SPECIAL'}).category,'Special');
  a.equal(A.moveDetails({id:5},{skill_damage_type:'Status',base_power:0}).power,0);
 });
+
+test('public ability names cover the 649 base species without promising releases or inferring undisclosed slots',()=>{
+ const a=require('node:assert/strict'),R=require('../v5-dex-public-abilities.js');
+ const rows=Array.from({length:649},(_,i)=>R.get(i+1));
+ a.ok(rows.every(r=>r?.rows.length>0));
+ a.equal(rows.flatMap(r=>r.rows).length,1629);
+ a.deepEqual(R.get(286).rows.map(x=>[x.name,x.slot,x.slotSource]),[
+  ['Effect Spore','ordinary','community'],['Poison Heal','ordinary','community'],['Technician','hidden','community']
+ ]);
+ a.ok(!R.get(255).rows.some(x=>x.name==='Speed Boost'));
+ a.ok(R.get(130).rows.some(x=>x.name==='Moxie'&&x.slot==='hidden'&&x.slotSource==='national'));
+ a.equal(R.get(650),null);
+});
+
+test('the reviewed Breloom level-up reference is explicit and does not invent TM or egg entries',()=>{
+ const a=require('node:assert/strict'),fallback=A.selectLearnset(286,undefined,new Map());
+ a.equal(fallback.rows.length,24);
+ a.deepEqual(fallback.rows.filter(x=>x.name==='Mach Punch').map(x=>x.level),[1,23]);
+ a.deepEqual([fallback.rows[15].power,fallback.rows[15].accuracy,fallback.rows[15].pp],[60,100,10]);
+ a.ok(fallback.rows.every(x=>x.method==='level'));
+ a.equal(A.selectLearnset(286,[],new Map()).rows.length,0);
+});
