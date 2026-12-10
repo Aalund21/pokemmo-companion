@@ -83,8 +83,12 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
    if(!extract||total<extract.total-1e-6)extract={berries:n,toolTotal:n*tool,foregone:n*perBerry,topup,short,total};
   }
  }
+ // Compare full-cycle modeled profit using the recipe's saved replacement cost.
+ // These are not historical cash expenses; extractor costs are already deducted from saleSeeds.
+ const profitBerries=buy!==null&&saleBerries!==null?saleBerries-buy:null;
+ const profitSeeds=buy!==null&&saleSeeds!==null?saleSeeds-buy:null;
  const replantGuide=buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
- return {yieldRange,expected,need,buy,saleBerries,saleSeeds,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
+ return {yieldRange,expected,need,buy,saleBerries,saleSeeds,profitBerries,profitSeeds,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
 }
 function compare(berries,settings,prices,sales,fee=0,overrides={}){
  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
