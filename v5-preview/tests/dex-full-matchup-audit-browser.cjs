@@ -1,0 +1,88 @@
+/* Audits compact cards against the reviewed base roster and 17-type matrix, no imports. */
+const a=require('node:assert/strict'),{createHash}=require('node:crypto'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'?webkit:chromium;
+const rosterDigest='10be530173dfd67b92a033476ce47c2a1bb9af2d5b94529f325874fba56edf91';
+const matrixDigest='a89ec103e9f756e6efc24c9af302879498183700b2ad0c4dbce5b22756efcd99';
+const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+server.address().port,b=await engine.launch();
+ try{for(const width of engine===webkit?[320,390,430]:[320,390,430,1280]){
+  const page=await b.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await page.goto(origin);await page.waitForFunction(()=>v5ReadState.status==='ready');
+  await page.evaluate(()=>go('Adventure','Find Pokémon'));
+  const dataset=await page.evaluate(()=>{
+   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim();
+   const all=V5DexDetail.types;
+   return {
+    roster:names.map((name,i)=>[i+1,norm(name),[...v5DexTrackerMeta(i+1).types].sort()]),
+    matrix:[all,all.map(attack=>[attack,all.map(defender=>V5DexDetail.match(attack,[defender]))])]
+   };
+  });
+  a.equal(dataset.roster.length,649);
+  a.equal(digest(dataset.roster),rosterDigest);
+  a.equal(digest(dataset.matrix),matrixDigest);
+  const ids=new Set(),bad=[];
+  for(let pageNo=0;pageNo<22;pageNo++){
+   // Wait for the compact-label fitter on all populated rows, including off-screen cards.
+   await page.waitForFunction(()=>[...document.querySelectorAll('.dex-match-labels')].every(el=>el.dataset.dexTypeLabelMode));
+   const rows=await page.locator('[data-starter-select]').evaluateAll(cards=>cards.map(card=>{
+    const id=Number(card.dataset.starterSelect),box=n=>n.getBoundingClientRect();
+    const meta=v5DexTrackerMeta(id),expected=V5DexDetail.defense(meta.types.map(t=>t.toUpperCase()));
+    const groups=[[[4,2],'Weak'],[[.5,.25],'Resist'],[[0],'Immune']];
+    const observed=[...card.querySelectorAll('[data-dex-type-matchups] .dex-match-line')];
+    const typing=[...card.querySelectorAll('.dex-result-heading .dex-result-types [data-dex-type]')].map(x=>x.dataset.dexType);
+    const issues=[];
+    if(typing.join('/')!==meta.types.join('/'))issues.push('typing');
+    if(observed.length!==3)issues.push('missing matchup rows');
+    observed.forEach((row,i)=>{
+     const [mults,label]=groups[i],title=row.querySelector('b'),labels=row.querySelector('.dex-match-labels');
+     const target=mults.flatMap(m=>expected.find(r=>r.mult===m).types.map(t=>t.toLowerCase())).sort();
+     if(title?.textContent!==label)issues.push(label+' title');
+     if(!target.length){if(!row.querySelector('.dex-match-none'))issues.push(label+' empty marker');return;}
+     const modes={compact:0,full:1,readable:2,tiny:3,swatches:4},mode=labels?.dataset.dexTypeLabelMode,shown=labels?.children[modes[mode]];
+     if(!shown||getComputedStyle(shown).visibility==='hidden'||getComputedStyle(shown).opacity==='0'){
+      issues.push(label+' invisible');return;
+     }
+     const chips=[...shown.querySelectorAll('[data-dex-type]')];
+     if(chips.map(n=>n.dataset.dexType).sort().join('/')!==target.join('/'))issues.push(label+' chip identities');
+     if(chips.some(n=>box(n).width<1||box(n).right>box(labels).right+.1))issues.push(label+' clipped chips');
+    });
+    const rank=card.querySelector('[data-dex-bst-rank]'),match=card.querySelector('[data-dex-type-matchups]');
+    if(!rank||!match||box(rank).right>box(match).left+1)issues.push('rank crosses matchup boundary');
+    return {id,issues};
+   }));
+   for(const row of rows){a.ok(!ids.has(row.id),'duplicate ID '+row.id);ids.add(row.id);if(row.issues.length)bad.push(row);}
+   if(pageNo<21)await page.locator('[data-starter-page="'+(pageNo+1)+'"]').click();
+  }
+  a.equal(ids.size,649);
+  a.equal(bad.length,0,JSON.stringify({width,count:bad.length,examples:bad.slice(0,16)}));
+  a.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(width===390){
+   const detail=await page.evaluate(async()=>{
+    const seen=new Set(),issues=[];
+    for(let i=0;i<names.length;i++){
+     const id=i+1,types=v5DexTrackerMeta(id).types,combo=types.slice().sort().join('/');
+     if(seen.has(combo))continue;
+     seen.add(combo);
+     if(!v5OpenRequestedSpecies(names[i])){issues.push({id,reason:'navigation'});continue;}
+     const popup=document.querySelector('#starter-dex-popup[data-species="'+id+'"]');
+     const header=popup?.querySelector('[data-dex-species-identity]');
+     const rows=popup?.querySelector('[data-dex-combat] [data-dex-type-matchups]');
+     const shown=header?[...header.querySelectorAll('[data-dex-type]')].map(n=>n.dataset.dexType):[];
+     const expected=V5DexDetail.defense(types.map(t=>t.toUpperCase())).filter(r=>r.mult!==1).flatMap(r=>r.types.map(t=>[r.mult,t.toLowerCase()].join(':'))).sort();
+     const actual=rows?[...rows.querySelectorAll('[data-dex-damage-multiplier] [data-dex-type]')].map(n=>[n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier,n.dataset.dexType].join(':')).sort():[];
+     if(shown.join('/')!==types.join('/')||actual.join('/')!==expected.join('/'))issues.push({id,reason:'detailed typings or matchups'});
+     if(seen.size%10===0)await new Promise(requestAnimationFrame);
+    }
+    return {count:seen.size,issues};
+   });
+   a.equal(detail.count,106);
+   a.deepEqual(detail.issues,[]);
+  }
+  a.deepEqual(errors,[]);
+  await page.close();console.log('Audited all 649 rendered cards and 289 chart cells at '+width+'px'+(width===390?' plus 106 detailed-card type combinations':''));
+ }}finally{await b.close();server.close()}
+})().catch(err=>{console.error(err);server.close();process.exitCode=1});

@@ -3,10 +3,15 @@ const server=createServer();
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url='http://127.0.0.1:'+server.address().port,b=await chromium.launch();
- try{for(const width of [320,390,1280]){
+ try{for(const width of [320,390,430,1280]){
   const page=await b.newPage({viewport:{width,height:812},isMobile:width<500,hasTouch:width<500});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
+  await page.route('**/*',r=>{
+   const target=r.request().url();
+   if(target.startsWith(url+'/'))return r.continue();
+   if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//.test(target))return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24"/></svg>'});
+   return r.abort();
+  });
   await page.goto(url+'/');await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(()=>go('Adventure','Find Pokémon'));
   const search=page.locator('[data-starter-dex] [name=query]');
@@ -25,8 +30,61 @@ const server=createServer();
   const statColor=await bulb.locator('[data-dex-result-stat="sp_attack"] b').evaluate(el=>getComputedStyle(el).color);
   const evColor=await row(bulb,'ev').locator('[data-dex-stat="sp_attack"]').evaluate(el=>getComputedStyle(el).color);
   a.equal(evColor,statColor);
+  const eggFit=await bulb.locator('[data-dex-result-eggs] img').evaluate(img=>{
+   const a=img.getBoundingClientRect(),b=img.parentElement.getBoundingClientRect();
+   return a.bottom<=b.bottom+.5&&a.top>=b.top-.5&&a.left>=b.left-.5&&a.right<=b.right+.5;
+  });
+  a.equal(eggFit,true,'egg art stays inside its box');
+  await search.fill('charmander');
+  const charm=result(4),charmOpen=charm.locator('[data-starter-card-open]');
+  a.doesNotMatch(await row(charm,'single').innerText(),/Form #0/i);
+  await charmOpen.click();
+  const chain=page.locator('[data-dex-evolution-chain]');
+  a.deepEqual(await chain.locator('.dex-evolution-stage > span:last-child').allTextContents(),['Charmander','Charmeleon','Charizard']);
+  a.equal(await chain.locator('img').count(),3);
+  a.deepEqual(await chain.locator('[data-dex-evolution-method="pokemmo-reference"]').allTextContents(),['Level 16','Level 36']);
+  a.equal(await chain.locator('[data-from="5"][data-to="6"]').getAttribute('aria-label'),'From Charmeleon: Level 36');
+  await chain.getByRole('button',{name:'View Charizard details'}).click();
+  await page.getByRole('dialog',{name:'Charizard details'}).waitFor();
+  a.equal((await chain.locator('[aria-current=true]').innerText()).trim(),'Charizard');
+  await page.getByRole('button',{name:'Close Pokémon details'}).click();
+  a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
+  await search.fill('magnemite');
+  const dense=result(81);
+  await dense.locator('[data-dex-type-label-mode]').first().waitFor();
+  a.doesNotMatch(await dense.locator('[data-dex-type-matchups]').innerText(),/\d+ types?/);
+  a.ok(await dense.locator('[data-dex-type-label-mode]').evaluateAll(rows=>rows.every(row=>{
+   const mode=row.dataset.dexTypeLabelMode,i={compact:0,full:1,readable:2,tiny:3,swatches:4}[mode],shown=row.children[i];
+   return shown.scrollWidth<=shown.clientWidth+1
+     &&[...shown.querySelectorAll('[data-dex-type]')].length===row.firstElementChild.querySelectorAll('[data-dex-type]').length;
+  })),'every matchup gets a visible label or per-type color chip at '+width);
   await search.fill('ivysaur');
   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
+  for(const [name,id] of [['Jigglypuff',39],['Wigglytuff',40]]){
+   await search.fill(name);
+   const mon=result(id);
+   a.deepEqual(await mon.locator('.dex-result-types .dex-type-chip').allTextContents(),['Normal']);
+   a.match(await mon.locator('[data-dex-result-eggs]').innerText(),/Fairy/,'Fairy egg group is unrelated and remains');
+   for(const [damage,type] of [['2','fighting'],['0','ghost']]){
+    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]:visible').count(),1);
+   }
+   a.doesNotMatch(await mon.locator('[data-dex-type-matchups]').innerText(),/Not available/);
+   await mon.locator('[data-starter-card-open]').click();
+   const dialog=page.getByRole('dialog',{name:name+' details'});
+   a.deepEqual(await dialog.locator('[data-dex-species-identity] .dex-type-chip').allTextContents(),['Normal']);
+   a.equal(await dialog.locator('[data-dex-damage-multiplier="0"] [data-dex-type="ghost"]').count(),1);
+   await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
+  }
+  const filters=page.locator('.dex-search-filters');
+  await filters.locator('summary').first().click();
+  const first=filters.locator('select[name=typeFirst]');
+  a.equal(await first.locator('option[value="Fairy"]').count(),0);
+  await first.selectOption('Normal');
+  a.equal(await result(40).count(),1,'PokeMMO typing also drives search');
+  await first.selectOption('Fire');
+  a.equal(await result(40).count(),0);
+  await first.selectOption('');
+  await filters.locator('[data-dex-filter-done]').click();
   await search.fill('pidge');
   const pidgey=result(16),pidgeot=result(18),next=row(pidgey,'evolution').getByRole('button',{name:'Pidgeotto',exact:true});
   a.match(await row(pidgey,'single').innerText(),/Single.*Route 1.*50%/s);
@@ -69,6 +127,16 @@ const server=createServer();
   a.equal(new Set(sizes).size,1,'branching evolutions never enlarge a result card');
   await result(133).locator('[data-starter-card-open]').click();
   a.equal(await page.locator('#starter-dex-popup .dex-detail-evolution button').count(),await branches.count());
+  a.equal(await chain.locator('.dex-evolution-stage').count(),1+await branches.count());
+  a.match(await chain.locator('[data-to="134"]').innerText(),/Water Stone/);
+  a.match(await chain.locator('[data-to="197"]').innerText(),/friendship at night/);
+  a.match(await chain.locator('[data-to="471"]').innerText(),/Ice Rock/);
+  a.ok(await chain.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'long branch method labels fit dialog');
+  await page.locator('[data-dex-popup-close]').click();
+  await search.fill('tentacool');
+  await result(72).locator('[data-starter-card-open]').click();
+  a.match(await chain.locator('[data-dex-evolution-method="national-reference"]').innerText(),/Level 30/);
+  a.match(await chain.innerText(),/National reference method; confirm in PokeMMO/);
   await page.locator('[data-dex-popup-close]').click();
   await search.fill('rattata');
   a.match(await row(result(19),'single').innerText(),/Sprout Tower.*95%/s);

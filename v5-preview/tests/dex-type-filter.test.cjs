@@ -29,3 +29,24 @@ test('empty states distinguish unlisted type pairs from other filters',()=>{
  assert.match(F.emptyMessage('Water','Water',false),/No Water-type Pokémon/);
  assert.equal(F.emptyMessage('','',false),'No Pokémon match your filters.');
 });
+test('every Fairy-bearing National row uses its reviewed PokeMMO base-species type',()=>{
+ const National=require('../v5-dex-national-summary.js'),detail=require('../v5-dex-detail.js');
+ const checked=[];
+ for(let id=1;id<=649;id++){
+  const raw=National.get(id).types;
+  if(!raw.includes('fairy'))continue;
+  const result=F.cardTyping(id,null,raw);
+  assert.equal(result.kind,'pokemmo-reference',String(id));
+  assert.ok(result.url);
+  assert.doesNotThrow(()=>detail.defense(result.types.map(t=>t.toUpperCase())));
+  assert.ok(National.get(id).types.includes('fairy'),'do not alter raw National data');
+  checked.push(id);
+ }
+ assert.deepEqual(checked,[35,36,39,40,122,173,174,175,176,183,184,209,210,280,281,282,298,303,439,468,546,547]);
+ for(const id of [39,40,174])assert.deepEqual(F.cardTyping(id,null,['normal','fairy']).types,['normal']);
+ assert.deepEqual(F.cardTyping(468,null,['fairy','flying']).types,['normal','flying']);
+ assert.deepEqual(F.cardTyping(303,null,['steel','fairy']).types,['steel']);
+ assert.deepEqual(F.cardTyping(39,[' WATER '],['normal','fairy']).types,['water']);
+ assert.equal(F.cardTyping(39,['normal','fairy'],['normal','fairy']).kind,'pokemmo-reference');
+ assert.equal(F.cardTyping(42,null,['fairy']).kind,'unknown','do not guess missing partner types');
+});
