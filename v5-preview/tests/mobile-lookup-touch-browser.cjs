@@ -24,7 +24,7 @@ async function run(browser,origin,width){
   assert.ok(await page.evaluate(()=>document.querySelector('form[data-starter-dex]').closest('.card').nextElementSibling.querySelector('[data-dex-live-results]')));
   const snorlax=page.locator('[data-starter-select="143"]');assert.match(await snorlax.innerText(),/normal/i);assert.equal(await snorlax.locator('[data-official-art="143"]').count(),1);
   await result.tap();
-  await popup.locator('[data-official-art="143"]').getByText('Artwork unavailable',{exact:true}).waitFor();
+  await popup.locator('.dex-sprite [data-official-art="143"]').getByText('Artwork unavailable',{exact:true}).waitFor();
   assert.equal(await popup.getAttribute('aria-label'),'Snorlax details');
   const bounds=await popup.boundingBox();assert.ok(bounds.x>0&&bounds.width<width);
   await page.touchscreen.tap(1,Math.floor(bounds.y+bounds.height/2));
@@ -34,9 +34,9 @@ async function run(browser,origin,width){
   await query.fill('Fe');await query.press('a');await query.press('r');
   const fearow=page.getByRole('button',{name:'View Fearow details',exact:true});await fearow.waitFor();
   await fearow.tap();
-  await popup.locator('[data-official-art="22"]').waitFor();
+  await popup.locator('.dex-sprite [data-official-art="22"]').waitFor();
   const variant=page.locator('[data-dex-art-variant="alpha"]');await variant.tap();
-  await page.locator('#starter-dex-detail [data-official-art="22"][data-art-variant="alpha"]').waitFor();
+  await page.locator('#starter-dex-detail .dex-sprite [data-official-art="22"][data-art-variant="alpha"]').waitFor();
   assert.equal(await variant.getAttribute('aria-pressed'),'true');
   await fit(page,width,'Fearow alpha detail');
   const buttons=await page.locator('.dex-art-variants button').evaluateAll(bs=>bs.map(b=>({width:b.clientWidth,height:b.getBoundingClientRect().height,scroll:b.scrollWidth,top:b.getBoundingClientRect().top})));
