@@ -869,3 +869,21 @@ test('Route 230 shore arrivals do not imply a Surf-free sea crossing',()=>{
   assert.equal(A.referencePath(synthetic,id(a),id(b),{available:[]}).status,'No sourced chain');
  }
 });
+
+test('Route 227 southern arrival is separate from the Stark Mountain bicycle crossing',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'sinnoh:'+x;
+ const rows=routes.filter(x=>['route-226','route-227','stark-mountain'].map(id).includes(x.id)),p=(a,b,available,rr=rows)=>A.referencePath(rr,id(a),id(b),{available});
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ assert.deepEqual(p('route-226','route-227',[]).required,[]);
+ assert.equal(p('route-226','route-227',[]).status,'Source-listed chain');
+ assert.equal(p('route-226','stark-mountain',[]).status,'No sourced chain');
+ assert.deepEqual(p('route-226','stark-mountain',['Bike']).required,['Bike']);
+ assert.equal(p('route-226','stark-mountain',['Bike']).steps.length,2);
+ assert.equal(p('route-226','stark-mountain',['Bike']).throughWarnings[0].requirementMode,'mandatory');
+ assert.equal(p('route-226','stark-mountain',['Rock Climb']).status,'No sourced chain');
+ const synthetic=rows.map(x=>x.id===id('route-227')?{...x,connections:x.connections.map(c=>({...c,requires:[]}))}:x);
+ assert.equal(p('route-226','stark-mountain',[],synthetic).status,'No sourced chain');
+ assert.equal(p('stark-mountain','route-227',[]).status,'No sourced chain');
+ assert.deepEqual(Array.from(rows.find(x=>x.id===id('route-227')).connections.find(c=>c.name==='Route 226').requires),['Bike']);
+});
