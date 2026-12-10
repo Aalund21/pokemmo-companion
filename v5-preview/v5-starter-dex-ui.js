@@ -657,7 +657,7 @@ function resultLocation(kind,spot,egg=null,detail=false){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
  const regionName=['Kanto','Johto','Hoenn','Sinnoh','Unova'].find(r=>r.toLowerCase()===String(spot?.region||'').toLowerCase());
- const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span>'+(detail?' · ':' '):'';
+ const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(detail?regionName:regionName[0])+'</span>'+(detail?' · ':' '):'';
  const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area):esc(name);
  const safari=!!spot&&D.isSafariEncounter(spot),formLabel=D.encounterFormLabel(spot?.record),form=formLabel==='Form #0'?'':formLabel;
  const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(form?' · '+form:''):[safari?'Safari':'',form].filter(Boolean).map(v=>' · '+v).join('');
