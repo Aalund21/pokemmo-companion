@@ -54,7 +54,8 @@ async function checkGenderAlignment(icons){
    const formResult=page.locator('.dex-result-rich[data-starter-select="4"] [data-dex-result-single]');
    assert.doesNotMatch(await formResult.getAttribute('title'),/Form #0|form ID 0/i);
    assert.doesNotMatch(await formResult.innerText(),/Form #0/i);
-   assert.match(await formResult.innerText(),/Kanto.*Route 3/s);
+   assert.match(await formResult.innerText(),/\bK\s+Route 3/s);
+   assert.equal(await formResult.locator('.dex-result-region').getAttribute('title'),'Kanto');
    await search.clear();
    await field('TypeFirst').selectOption('Poison');
    await field('TypeSecond').selectOption('Grass');
