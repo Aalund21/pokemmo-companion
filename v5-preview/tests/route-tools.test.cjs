@@ -885,5 +885,5 @@ test('Route 227 southern arrival is separate from the Stark Mountain bicycle cro
  const synthetic=rows.map(x=>x.id===id('route-227')?{...x,connections:x.connections.map(c=>({...c,requires:[]}))}:x);
  assert.equal(p('route-226','stark-mountain',[],synthetic).status,'No sourced chain');
  assert.equal(p('stark-mountain','route-227',[]).status,'No sourced chain');
- assert.deepEqual(rows.find(x=>x.id===id('route-227')).connections.find(c=>c.name==='Route 226').requires,['Bike']);
+ assert.deepEqual(Array.from(rows.find(x=>x.id===id('route-227')).connections.find(c=>c.name==='Route 226').requires),['Bike']);
 });
