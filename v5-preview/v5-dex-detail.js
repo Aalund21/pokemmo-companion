@@ -116,8 +116,78 @@ const V5DexDetail=(function dex(){
   [36,"Seed Bomb","GRASS","Physical",80,100,15],
   [40,"Spore","GRASS","Status",null,100,15]
  ];
+ const oshawottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/oshawott','https://mmobreeder.com/pokemon/oshawott']);
+ const oshawott=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [5,"Tail Whip","NORMAL","Status",null,100,30],
+  [7,"Water Gun","WATER","Special",40,100,25],
+  [11,"Soak","WATER","Status",null,100,20],
+  [11,"Water Sport","WATER","Status",null,null,15],
+  [13,"Focus Energy","NORMAL","Status",null,null,30],
+  [17,"Razor Shell","WATER","Physical",75,95,10],
+  [19,"Fury Cutter","BUG","Physical",40,95,20],
+  [23,"Water Pulse","WATER","Special",60,100,20],
+  [25,"Aerial Ace","FLYING","Physical",60,null,20],
+  [25,"Revenge","FIGHTING","Physical",60,100,10],
+  [25,"Slash","NORMAL","Physical",70,100,20],
+  [29,"Aqua Jet","WATER","Physical",40,100,20],
+  [31,"Encore","NORMAL","Status",null,100,5],
+  [35,"Aqua Tail","WATER","Physical",90,90,10],
+  [37,"Retaliate","NORMAL","Physical",70,100,5],
+  [41,"Swords Dance","NORMAL","Status",null,null,20],
+  [43,"Hydro Pump","WATER","Special",110,80,5]
+ ];
+ const dewottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/dewott','https://mmobreeder.com/pokemon/dewott']);
+ const dewott=[
+  [1,"Soak","WATER","Status",null,100,20],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Water Gun","WATER","Special",40,100,25],
+  [1,"Water Sport","WATER","Status",null,null,15],
+  [5,"Tail Whip","NORMAL","Status",null,100,30],
+  [7,"Water Gun","WATER","Special",40,100,25],
+  [11,"Water Sport","WATER","Status",null,null,15],
+  [13,"Focus Energy","NORMAL","Status",null,null,30],
+  [18,"Razor Shell","WATER","Physical",75,95,10],
+  [21,"Fury Cutter","BUG","Physical",40,95,20],
+  [25,"Slash","NORMAL","Physical",70,100,20],
+  [26,"Water Pulse","WATER","Special",60,100,20],
+  [29,"Aerial Ace","FLYING","Physical",60,null,20],
+  [29,"Revenge","FIGHTING","Physical",60,100,10],
+  [34,"Aqua Jet","WATER","Physical",40,100,20],
+  [37,"Encore","NORMAL","Status",null,100,5],
+  [42,"Aqua Tail","WATER","Physical",90,90,10],
+  [45,"Retaliate","NORMAL","Physical",70,100,5],
+  [50,"Swords Dance","NORMAL","Status",null,null,20],
+  [53,"Hydro Pump","WATER","Special",110,80,5]
+ ];
+ const samurottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/samurott','https://mmobreeder.com/pokemon/samurott']);
+ const samurott=[
+  [1,"Megahorn","BUG","Physical",120,85,10],
+  [1,"Soak","WATER","Status",null,100,20],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Water Gun","WATER","Special",40,100,25],
+  [1,"Water Sport","WATER","Status",null,null,15],
+  [5,"Tail Whip","NORMAL","Status",null,100,30],
+  [7,"Water Gun","WATER","Special",40,100,25],
+  [11,"Water Sport","WATER","Status",null,null,15],
+  [13,"Focus Energy","NORMAL","Status",null,null,30],
+  [18,"Razor Shell","WATER","Physical",75,95,10],
+  [21,"Fury Cutter","BUG","Physical",40,95,20],
+  [25,"Water Pulse","WATER","Special",60,100,20],
+  [29,"Aerial Ace","FLYING","Physical",60,null,20],
+  [29,"Revenge","FIGHTING","Physical",60,100,10],
+  [34,"Aqua Jet","WATER","Physical",40,100,20],
+  [36,"Slash","NORMAL","Physical",70,100,20],
+  [39,"Encore","NORMAL","Status",null,100,5],
+  [46,"Aqua Tail","WATER","Physical",90,90,10],
+  [51,"Retaliate","NORMAL","Physical",70,100,5],
+  [58,"Swords Dance","NORMAL","Status",null,null,20],
+  [63,"Hydro Pump","WATER","Special",110,80,5]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>

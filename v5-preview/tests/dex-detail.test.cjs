@@ -45,3 +45,20 @@ test('reviewed grass family level-up references preserve methods, repeated level
  a.deepEqual(A.reviewedLearnset(3).rows.filter(m=>m.name==='Petal Dance').map(m=>m.level),[1,32]);
  a.ok(!A.reviewedLearnset(3).rows.some(m=>m.name==='Power Whip'));
 });
+
+test('reviewed Oshawott family keeps each species level and imported overrides distinct',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,aquaTail] of [[501,18,35],[502,21,42],[503,22,46]]){
+  const r=A.selectLearnset(id,null,catalog);
+  a.equal(r.kind,'public');a.equal(r.rows.length,count);a.equal(r.sourceURLs.length,2);
+  a.ok(r.rows.every(x=>x.method==='level'&&x.pp>0));
+  a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);
+  const m=r.rows.find(x=>x.name==='Aqua Tail');
+  a.deepEqual([m.level,m.type,m.category,m.power,m.accuracy,m.pp],[aquaTail,'WATER','Physical',90,90,10]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+ const rows=A.reviewedLearnset(503).rows;
+ a.deepEqual(rows.filter(x=>x.name==='Slash').map(x=>x.level),[36]);
+ a.deepEqual(rows.filter(x=>x.name==='Water Gun').map(x=>x.level),[1,7]);
+ a.equal(rows.find(x=>x.name==='Aerial Ace').accuracy,null);
+});
