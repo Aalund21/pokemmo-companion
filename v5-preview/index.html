@@ -196,6 +196,9 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-eggs [data-dex-egg-art]{margin:auto}
 /* Fit both egg groups into the fixed quick-scan side rail without ellipses. */
 .dex-result-rich .dex-result-side{width:100%;grid-template-rows:auto minmax(0,1fr) auto;height:88px;align-content:stretch;gap:1px}
+.dex-result-rich .dex-result-ratios{max-width:100%;min-width:0;text-align:center;justify-items:center;white-space:normal;overflow-wrap:anywhere}
+.dex-result-rich .dex-result-ratios>span{white-space:nowrap;max-width:100%}
+.dex-result-rich .dex-result-ratios:not(:has(>span)){font-size:clamp(.56rem,2.2vw,.66rem)}
 .dex-result-rich .dex-result-art{min-height:0;width:100%;height:100%;overflow:hidden}
 .dex-result-rich .dex-result-art [data-official-art]{min-height:0;height:100%;max-width:100%}
 .dex-result-rich .dex-result-art img{max-height:100%;width:auto;object-fit:contain}
@@ -267,6 +270,11 @@ button.dex-evolution-stage{color:var(--accent);text-decoration:underline}
 @media(max-width:719px){.dex-result-rich .dex-result-heading{grid-template-columns:minmax(116px,2fr) minmax(0,3fr)}}
 .dex-result-training{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
 [data-dex-result-ev] [data-dex-stat]{color:var(--dex-result-stat)}
+/* Keep multiple EV values visible without widening the fixed training columns. */
+.dex-result-training [data-dex-result-ev]{align-items:baseline}
+.dex-result-training [data-dex-result-ev] .dex-result-value{white-space:normal;overflow:visible;min-width:0;line-height:1.05}
+.dex-result-training [data-dex-result-ev] [data-dex-stat]{display:inline-block;white-space:nowrap}
+@media(max-width:380px){.dex-result-training [data-dex-result-ev]{gap:2px}.dex-result-training [data-dex-result-ev] .dex-result-value{font-size:.60rem}}
 .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .dex-progress-flag{border:1px solid var(--border);background:var(--input);text-align:center;white-space:nowrap;min-width:0;border-radius:6px;padding:2px 0;color:var(--muted);font-size:clamp(.59rem,2.65vw,.74rem);line-height:1.25}
 .dex-progress-flag[data-marked="true"]{border-color:var(--accent);color:var(--accent);font-weight:650}
