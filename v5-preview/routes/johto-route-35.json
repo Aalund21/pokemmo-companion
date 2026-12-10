@@ -37,7 +37,9 @@
     {
       "name": "Route 36",
       "direction": "shortcut",
-      "requires": null
+      "requires": [
+        "Cut"
+      ]
     }
   ],
   "items": [
@@ -310,7 +312,8 @@
     }
   ],
   "navigationNotes": [
-    "Southern gate mail delivery; verify exact quest and return. Short path around pond and park entrance."
+    "Southern gate mail delivery; verify exact quest and return. Short path around pond and park entrance.",
+    "The direct northeastern shortcut to Route 36 requires Cut. The National Park entrance and its alternate route are separate; the Sudowoodo story restriction remains unresolved. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-johto.html ."
   ],
   "coverage": {
     "items": "Visible source table reviewed; unlabeled Surf row omitted, mail location unknown",
