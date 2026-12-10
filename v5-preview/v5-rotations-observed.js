@@ -48,5 +48,19 @@ function safariHistory(rows){
  return [...areas.values()].sort((a,b)=>b.lastAt-a.lastAt||a.site.localeCompare(b.site)||a.area.localeCompare(b.area)).map(a=>({site:a.site,area:a.area,lastAt:a.lastAt,candidates:[...a.candidates.values()].sort((x,y)=>y.lastAt-x.lastAt||x.label.localeCompare(y.label)).map(g=>({label:g.label,firstAt:g.firstAt,lastAt:g.lastAt,reports:g.reports,observedTimes:g.times.size,slots:[...g.slots].sort()}))}));
 }
 
-return {safariHistory,safariMechanics,sites,siteInfo,patchReference,observation,add,status,latest,reminders,chance};
+// Keep exact full area identity; equal-time conflicting labels remain visible.
+// Unknown slots cannot displace a verified slot or establish active presence.
+function safariAreaObservations(site,area,rows){
+ if(!Object.hasOwn(safariMechanics,site)||!normLabel(area))return [];
+ const groups=new Map();
+ for(const r of Array.isArray(rows)?rows:[]){
+  if(!r||r.site!==site||normLabel(r.area)!==normLabel(area)||!normLabel(r.label)||!Number.isFinite(r.at)||r.at<=0)continue;
+  const slot=site==='great-marsh'&&['1','2'].includes(r.slot)?r.slot:'unknown',label=normLabel(r.label),key=JSON.stringify([slot,slot==='unknown'?label:'']);
+  let g=groups.get(key);if(!g||r.at>g.at){g={at:r.at,rows:new Map()};groups.set(key,g)}else if(r.at<g.at)continue;
+  if(!g.rows.has(label))g.rows.set(label,{...r,slot});
+ }
+ return [...groups.values()].flatMap(g=>[...g.rows.values()].map(r=>({...r,conflictingLabels:g.rows.size>1}))).sort((a,b)=>b.at-a.at||a.slot.localeCompare(b.slot)||a.label.localeCompare(b.label));
+}
+
+return {safariAreaObservations,safariHistory,safariMechanics,sites,siteInfo,patchReference,observation,add,status,latest,reminders,chance};
 });
