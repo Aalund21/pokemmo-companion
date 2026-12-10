@@ -1,0 +1,6 @@
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),A=require('../v5-route-tools.js');
+test('Kanto Lorelei and Bruno retain distinct level-100 rematch reference teams and initial battles',()=>{
+const routes=vm.runInNewContext(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const r=routes.find(r=>r.id==='kanto:indigo-plateau');a.equal(JSON.stringify(r),JSON.stringify(require('../routes/kanto-indigo-plateau.json')));
+for(const name of ['Lorelei','Bruno','Lance']){const t=r.trainers.find(t=>t.name==='Elite Four '+name);a.equal(t.team.length,5);a.equal(A.battleStages(t).length,9);a.equal(A.selectBattleStage(t,'initial').team,t.team);for(const s of t.rematchStages){a.equal(s.team.length,6);a.equal(s.listedReward,0);a.match(s.rotation,/Independent team selection/);a.equal(A.selectBattleStage(t,'rematch:'+s.stage).battleStageReference,s.source);for(const p of s.team){a.equal(p.level,100);a.ok(p.moves.length>=3&&p.moves.length<=4);}}}
+const l=r.trainers.find(t=>t.name==='Elite Four Lorelei'),b=r.trainers.find(t=>t.name==='Elite Four Bruno');a.equal(l.rematchStages[1].team[1].moves.length,3);a.equal(b.rematchStages[1].team[1].ability,null);a.equal(b.rematchStages[2].team[2].ability,null);
+});
