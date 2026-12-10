@@ -92,13 +92,22 @@ async function assertFits(chart){
   a.match(await requirements.getByRole('listitem').filter({hasText:'Everstone'}).innerText(),/Set a unit price[\s\S]*×5/);
   await parentsButton.click();
   a.match(await requirements.innerText(),/32 Pokémon to buy or farm · Budget incomplete/);
-  a.match(await requirements.innerText(),/Female Breloom family/);
-  a.match(await requirements.innerText(),/Male compatible breeder[\s\S]*Fairy or Grass egg group|Male compatible breeder[\s\S]*Grass or Fairy egg group/);
+  a.match(await requirements.textContent(),/Female Breloom family/);
+  a.match(await requirements.textContent(),/Male Compatible breeder(?:Fairy or Grass|Grass or Fairy)/);
   a.match(await requirements.innerText(),/Adamant/);
   const parentRows=await requirements.getByRole('listitem').allTextContents();
   a.equal(parentRows.reduce((n,row)=>n+Number(row.match(/×(\d+)$/)[1]),0),32);
   a.ok(parentRows.length<32,'Group duplicate requirements without collapsing distinct IVs or genders');
-  a.ok(await requirements.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  const compactParents=async()=>requirements.evaluate(panel=>{
+   const list=panel.querySelector('ul'),cards=[...list.children],columns=getComputedStyle(list).gridTemplateColumns;
+   const statColors=['rgb(57, 238, 152)','rgb(255, 100, 111)','rgb(255, 154, 73)','rgb(203, 148, 255)','rgb(255, 223, 80)','rgb(89, 187, 255)'];
+   const chips=[...list.querySelectorAll('[data-breed-parent-iv]')],p=panel.getBoundingClientRect(),d=panel.closest('dialog').getBoundingClientRect();
+   return {twoColumns:columns.split(' ').length===2&&cards[0].getBoundingClientRect().top===cards[1].getBoundingClientRect().top,
+    visible:p.bottom<=d.bottom&&cards.every(c=>c.getBoundingClientRect().bottom<=p.bottom+.5),
+    noScroll:panel.scrollWidth<=panel.clientWidth+1&&panel.scrollHeight<=panel.clientHeight+1,
+    colored:chips.length>0&&chips.every(el=>/^31 (HP|Atk|Def|SpA|SpD|Spe) IV$/.test(el.textContent)&&getComputedStyle(el).color===statColors[Number(el.dataset.breedParentIv)])};
+  });
+  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
   await shop.getByRole('button',{name:'Back to chart'}).click();
   await shop.getByRole('heading',{name:'Entire breeding flowchart'}).waitFor();
   a.equal(await parentsButton.evaluate(el=>el===document.activeElement),true);
@@ -113,8 +122,18 @@ async function assertFits(chart){
   a.match(await requirements.getByRole('listitem').filter({hasText:'Everstone'}).innerText(),/¥5,000 each · ¥25,000 subtotal/);
   await parentsButton.click();
   a.match(await requirements.innerText(),/Est\. ¥224,000 if buying/);
+  a.match(await requirements.innerText(),/¥7,000 each · ¥[\d,]+/);
+  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
   await shop.getByRole('button',{name:'Close',exact:true}).click();
   a.equal(await page.evaluate(()=>V().breeds.length),0,'Reading shopping lists never saves the plan');
+  // Reproduce the screenshot's priced Eevee example using a disposable draft.
+  await page.evaluate(()=>{Object.assign(V().drafts.breed,{species:'Eevee',nature:'Modest',parentCost:200});rerender()});
+  await shopTrigger.click();await parentsButton.click();
+  a.match(await requirements.textContent(),/Female Eevee family/);
+  a.match(await requirements.innerText(),/32 Pokémon to buy or farm · Est. ¥6,400 if buying/);
+  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
+  await shop.getByRole('button',{name:'Close',exact:true}).click();
+  await page.evaluate(()=>{Object.assign(V().drafts.breed,{species:'Breloom',nature:'Adamant'});rerender()});
   await page.evaluate(()=>{Object.assign(V().drafts.breed,{stoneCost:0,parentCost:0,genderCost:0});rerender()});
   const stock=page.locator('[data-breed-starting-list]');
   a.equal(await stock.locator('.breed-flow-stock').count(),32);
@@ -126,6 +145,15 @@ async function assertFits(chart){
   a.equal(await outcome.innerText(),'Offspring: Adamant · 31 HP IV');
   a.equal(await outcome.getAttribute('title'),'Expected offspring: Adamant · 31 HP IV');
   await assertOutcomesFit(stock);
+  const compact=await stock.locator('.breed-stock-pair-parents').evaluateAll(groups=>groups.map(g=>{
+   const children=[...g.children],r=g.getBoundingClientRect(),bounds=children.map(c=>c.getBoundingClientRect());
+   return {count:children.length,columns:getComputedStyle(g).gridTemplateColumns.split(' ').length,
+    fit:children.every(c=>c.scrollWidth<=c.clientWidth+1&&[...c.querySelectorAll('.breed-flow-stats>span')].every(n=>n.scrollWidth<=n.clientWidth+1)),
+    sideBySide:children.length!==2||Math.abs(bounds[0].top-bounds[1].top)<1&&bounds[1].left>bounds[0].left&&bounds.every(b=>b.width<r.width*.55),
+    colored:children.every(c=>[...c.querySelectorAll('[data-breed-stat]')].length===6&&[...c.querySelectorAll('[data-breed-stat]')].every(n=>n.style.getPropertyValue('--breed-ink')&&n.querySelector('b').textContent.trim()!==''))};
+  }));
+  a.ok(compact.length>0&&compact.some(x=>x.count===2));
+  a.ok(compact.every(x=>x.columns===2&&x.fit&&x.sideBySide&&x.colored),JSON.stringify(compact));
   const allOutcomes=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>el.title));
   a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
   a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
