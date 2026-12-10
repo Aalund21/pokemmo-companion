@@ -3,6 +3,14 @@ const V5Locations=(function locations(){
  const norm=x=>String(x??'').trim().toLowerCase();
  function browse(idx,{region='',query=''}={}){const rows=[];for(const [key,entries] of idx.places){const [r,name]=JSON.parse(key);if(region&&r!==region||query&&!norm(name).includes(norm(query)))continue;rows.push({key,region:r,name,count:entries.length,species:new Set(entries.map(x=>x.species.id)).size})}return rows.sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name))}
  function encounters(idx,key,{method='',query='',season='',horde='all'}={}){return (idx.places.get(key)||[]).filter(x=>(!method||x.record.type===method)&&(!query||norm(x.species.name).includes(norm(query)))&&(!season||x.record.season===season)&&(horde==='all'||horde==='3'&&x.record.is_horde_3x===true||horde==='5'&&x.record.is_horde_5x===true));}
+ // Safari shortcut uses exact imported location keys, never parent-area guesses.
+ function safariAreaInfo(region,name){
+  if(typeof name!=='string'||!name.trim()||!['Kanto','Johto','Hoenn','Sinnoh'].includes(region))return null;
+  const gate=/\bgate\b/i.test(name),marsh=/\bgreat marsh\b/i.test(name),safari=/\bsafari zone\b|\b(?:johto|kanto|hoenn) safari\b/i.test(name);
+  if(!(region==='Sinnoh'?marsh:safari))return null;
+  return {gate,site:gate?null:region==='Sinnoh'?'great-marsh':region==='Johto'?'johto-safari':null};
+ }
+ function safariAreas(idx){return browse(idx).flatMap(x=>{const info=safariAreaInfo(x.region,x.name);return info?[{...x,...info}]:[]})}
  function routeProgress(route,checks){const count=(kind)=>{const a=route[kind]||[];return {total:a.length,done:a.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true).length}};return {items:count('items'),trainers:count('trainers')}}
  function checkKey(route,kind,id){if(!['items','trainers'].includes(kind)||!(route[kind]||[]).some(x=>x.id===id))throw Error('Unknown route checkpoint');return JSON.stringify([route.id,kind,id])}
 const locationClean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -162,6 +170,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
+ return {safariAreas,safariAreaInfo,browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
