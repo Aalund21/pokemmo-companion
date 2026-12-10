@@ -32,7 +32,8 @@ function evolutionText(e,idx){const code=e.type||'UNKNOWN',v=e.val;switch(code){
 function itemLinks(idx,itemId){const item=idx.it.get(itemId);if(!item)return null;const match=/^(TM|HM)\s*-\s*(.+)$/i.exec(item.name);const candidates=match?[...idx.mv.values()].filter(m=>norm(m.name)===norm(match[2])):[];return {item,held:idx.holders.get(itemId)||[],evolutions:idx.evolutionItems.get(itemId)||[],machine:candidates.length===1?{kind:match[1],move:candidates[0],learners:(idx.learners.get(candidates[0].id)||[]).filter(x=>x.record.type==='TM??')}:null,machineUnresolved:!!match&&candidates.length!==1};}
 function collectionCount(idx,tracked,kind){const map=kind==='items'?idx.it:idx.sp;let marked=0,available=0,availableMarked=0;for(const [k,p] of map){let r=tracked[String(k)];if(r?.collected===true)marked++;if(kind==='species'&&p.obtainable===true){available++;if(r?.collected===true)availableMarked++}}return {total:map.size,marked,available,availableMarked};}
 function record(input,idx){if(!['items','species'].includes(input.kind)||!id(input.id)||!(input.kind==='items'?idx.it:idx.sp).has(input.id))throw Error('Unknown catalog record');const quantity=Number(input.quantity);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)throw Error('Quantity must be a nonnegative whole number');return {collected:input.collected===true,quantity,note:String(input.note??'').slice(0,500)}}
-function acquisition(input,idx){const item=Number(input.itemId);if(!id(item)||!idx.it.has(item))throw Error('Unknown item');if(!['Shop','Wild held item','Ground item','Hidden item','NPC gift','Reward','Crafting','Other'].includes(input.method))throw Error('Choose acquisition method');let location=String(input.location??'').trim(),source=String(input.source??'').trim(),note=String(input.note??'').trim(),region=String(input.region??'').trim();if(!location||!source||location.length>200||source.length>500||note.length>1000||region.length>80)throw Error('Location and source required');return {itemId:item,method:input.method,region,location,source,note,verification:input.confirmed===true?'Player confirmed':'Unverified reference'};}
+const acquisitionMethods=Object.freeze(['Shop','Wild held item','Thief / Covet','Pickup ability','Direct wild reward','Rock Smash reward','Repeatable NPC reward','Ground item','Hidden item','NPC gift','Reward','Crafting','Other']);
+function acquisition(input,idx){const item=Number(input.itemId);if(!id(item)||!idx.it.has(item))throw Error('Unknown item');if(!acquisitionMethods.includes(input.method))throw Error('Choose acquisition method');let location=String(input.location??'').trim(),source=String(input.source??'').trim(),note=String(input.note??'').trim(),region=String(input.region??'').trim();if(!location||!source||location.length>200||source.length>500||note.length>1000||region.length>80)throw Error('Location and source required');return {itemId:item,method:input.method,region,location,source,note,verification:input.confirmed===true?'Player confirmed':'Unverified reference'};}
 function acquisitionCoverage(idx,notes=[],routes=[]){
  const nameKey=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const names=new Map(),records=new Map(),unmatched=[];
@@ -46,7 +47,9 @@ function acquisitionCoverage(idx,notes=[],routes=[]){
 }
 function acquisitionMatches(r,filter='all',query=''){
  if(!r)return false;
- if(!['all','noEvidence','noLocation','confirmed','held','route','reference'].includes(filter))throw Error('Invalid acquisition filter');
+ const method=typeof filter==='string'&&filter.startsWith('method:')?filter.slice(7):null;
+ if(method!==null?!acquisitionMethods.includes(method):!['all','noEvidence','noLocation','confirmed','held','route','reference'].includes(filter))throw Error('Invalid acquisition filter');
+ if(method!==null){const q=norm(query);return [...r.confirmed,...r.references].some(x=>x.method===method&&(!q||[x.region,x.location,x.method].some(v=>norm(v).includes(q))));}
  if(filter==='noEvidence'&&r.hasEvidence||filter==='noLocation'&&r.hasLocation||filter==='confirmed'&&!r.confirmed.length||filter==='held'&&!r.held.length||filter==='route'&&!r.routes.length||filter==='reference'&&!r.references.length)return false;
  const q=norm(query);if(!q)return true;
  const scoped=['held','route','confirmed','reference'].includes(filter);
@@ -132,6 +135,6 @@ function farmingAreaReference(routes,region,area){
  const matches=list(routes).filter(x=>norm(x.region)===norm(region)&&norm(x.name)===norm(area)&&typeof x.id==='string'&&x.id.trim());
  return matches.length===1?matches[0].id:null;
 }
-return {farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {acquisitionMethods,farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
