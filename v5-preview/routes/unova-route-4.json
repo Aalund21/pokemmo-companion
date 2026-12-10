@@ -669,7 +669,8 @@
     }
   ],
   "navigationNotes": [
-    "Deep sand encounter terrain; reported Insect Badge gate blocks northern continuation. Cheren battle table not fully reviewed."
+    "Deep sand encounter terrain; reported Insect Badge gate blocks northern continuation. Cheren battle table not fully reviewed.",
+    "The northbound through route from Castelia to Nimbasa has a source-listed Insect Badge checkpoint. Partial access and other approach requirements remain unresolved. Source: https://pokemmo.fandom.com/wiki/Unova_Route_4."
   ],
   "coverage": {
     "items": "Partial source review, additional items unknown",
@@ -695,6 +696,18 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "throughReview": [
+    {
+      "from": "Castelia City",
+      "to": "Nimbasa City",
+      "via": "Northern road checkpoint",
+      "requires": [
+        "Insect Badge"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed story gate; other approach requirements and exact geometry remain unresolved."
     }
   ]
 }
