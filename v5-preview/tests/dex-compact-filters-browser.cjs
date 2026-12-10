@@ -44,7 +44,29 @@ const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'
   await rows.first().locator('[data-starter-card-open]').click();
   await page.getByRole('dialog',{name:'Bulbasaur details'}).waitFor();
   await page.getByRole('button',{name:'Close Pokémon details'}).click();
-  assert.equal(await input.inputValue(),'Bulba');assert.deepEqual(errors,[]);
+  assert.equal(await input.inputValue(),'Bulba');
+  await page.evaluate(async()=>{
+   const s={id:9001,name:'Bulbasaur',obtainable:true,stats:{hp:99,attack:99,defense:99,sp_attack:99,sp_defense:99,speed:99},yields:{},types:['GRASS','POISON'],egg_groups:['Monster','Plant'],moves:[],abilities:[],locations:[]};
+   await v5Write({species:[s]},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
+  });
+  await input.fill('Bulba');
+  const marker=rows.first().locator('[data-dex-bst-reference]');
+  assert.match(await marker.innerText(),/BST #\d+\*/);
+  assert.match(await page.locator('[data-dex-bst-source]').innerText(),/National stats, not imported stats/);
+  assert.ok(await rows.first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'imported rank fits at '+width);
+  const cmp=page.locator('[data-dex-comparison]');
+  await cmp.locator(':scope > summary').click();
+  await cmp.locator('[data-dex-compare-input="left"]').fill('Bulbasaur');
+  await cmp.locator('[data-dex-compare-input="right"]').fill('Ivysaur');
+  assert.equal(await cmp.locator('[data-dex-compare-higher]').count(),0);
+  assert.match(await cmp.locator('[data-dex-compare-source-note]').innerText(),/Different stat sources/);
+  assert.match(await cmp.locator('[data-dex-comparison-output]').innerText(),/PokeMMO import.*National stats/s);
+  await cmp.getByRole('button',{name:'Swap',exact:true}).click();
+  assert.equal(await cmp.locator('[data-dex-compare-higher]').count(),0);
+  await cmp.locator('[data-dex-compare-input="right"]').fill('Venusaur');
+  assert.equal(await cmp.locator('[data-dex-compare-source-note]').count(),0);
+  assert.ok(await cmp.locator('[data-dex-compare-higher]').count()>0);
+  assert.deepEqual(errors,[]);
   console.log('Compact filters and fixed missing-portrait columns passed at '+width+'px');
   await page.close();
  }}finally{await b.close();server.close()}
