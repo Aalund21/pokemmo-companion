@@ -19,7 +19,11 @@ async function run(browser,width,url){
  assert.equal(await custom.locator('[name="region"]').inputValue(),'Unova');
  assert.equal(await custom.locator('[name="location"]').inputValue(),'Abundant Shrine');
  assert.equal(await custom.locator('[name="confirmed"]').isChecked(),false);
- assert.equal(await areaSelect.locator('optgroup[label="Sinnoh"] option').count(),18);
+ assert.equal(await areaSelect.locator('optgroup[label="Sinnoh"] option').count(),20);
+ assert.match(await areaSelect.locator('option').filter({hasText:'Route 205 ('}).innerText(),/at least 2 reported plots/);
+ assert.match(await areaSelect.locator('option').filter({hasText:'Route 207 ('}).innerText(),/at least 4 reported plots/);
+ await areaSelect.selectOption(JSON.stringify(['Sinnoh','Route 205']));
+ assert.equal(await custom.locator('[name="location"]').inputValue(),'Route 205');
  await areaSelect.selectOption(JSON.stringify(['Sinnoh','Route 210']));
  assert.equal(await custom.locator('[name="region"]').inputValue(),'Sinnoh');
  assert.equal(await custom.locator('[name="location"]').inputValue(),'Route 210');
