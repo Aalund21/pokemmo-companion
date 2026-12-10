@@ -27,14 +27,16 @@
       "name": "Route 124",
       "direction": "east",
       "requires": [
-        "Surf"
+        "Surf",
+        "Lilycove Aqua Hideout cleared"
       ]
     },
     {
       "name": "Aqua Hideout",
       "direction": "coastal approach",
       "requires": [
-        "Surf"
+        "Surf",
+        "Slateport submarine theft witnessed"
       ]
     }
   ],
@@ -364,7 +366,8 @@
   ],
   "navigationNotes": [
     "Department store access follows rival battle. Harbor, hotel, contest facilities and move deleter are distinct services; contest rewards and mechanics require verification.",
-    "Surf applies to the coastal approach to Aqua Hideout and the eastward ocean departure to Route 124. The submarine theft and Wailmer blockade are distinct story prerequisites, not resolved by Surf alone. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment ."
+    "Surf applies to the coastal approach to Aqua Hideout and the eastward ocean departure to Route 124. The submarine theft and Wailmer blockade are distinct story prerequisites, not resolved by Surf alone. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment .",
+    "For the conventional forward story route, witness the Slateport submarine theft before entering Aqua Hideout, then clear the hideout (Matt and submarine departure) before the eastbound Wailmer blockade opens. Neither Surf alone nor witnessing the theft clears the ocean departure. Reverse travel and exact blocker tiles are separate. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ ."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
