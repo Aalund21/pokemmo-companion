@@ -33,8 +33,8 @@
     },
     {
       "name": "Altering Cave (Hoenn)",
-      "direction": "north",
-      "requires": []
+      "direction": "north; bank approach and eligibility unreviewed",
+      "requires": null
     }
   ],
   "items": [
@@ -400,7 +400,8 @@
   ],
   "navigationNotes": [
     "West, water crossing and east are separate sections; do not infer tile continuity.",
-    "The eastern bank can be approached from Route 110 without crossing the river; the Oldale shortcut crosses water. Keep the unresolved partial approach and conservative generic outward connection; no inferred exact landing tiles. Sources: https://pokemmo.fandom.com/wiki/Route_103 and https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment ."
+    "The eastern bank can be approached from Route 110 without crossing the river; the Oldale shortcut crosses water. Keep the unresolved partial approach and conservative generic outward connection; no inferred exact landing tiles. Sources: https://pokemmo.fandom.com/wiki/Route_103 and https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment .",
+    "The east-bank walk from Route 110 is separately reviewed. The generic outward Route 110 connection remains conservatively Surf-gated because a start at Route 103 does not identify the bank. The Altering Cave bank and PokeMMO-specific unlock remain unreviewed; no automatic unconditional entrance. Source: https://pokemmo.fandom.com/wiki/Route_103 ."
   ],
   "coverage": {
     "items": "Selected source-listed entries; completeness unverified",
