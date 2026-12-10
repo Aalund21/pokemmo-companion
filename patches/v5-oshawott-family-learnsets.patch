@@ -1,0 +1,116 @@
+diff --git a/v5-preview/LEARNSET-SOURCE-AUDIT-20261208.md b/v5-preview/LEARNSET-SOURCE-AUDIT-20261208.md
+index af0b71a..9823651 100644
+--- a/v5-preview/LEARNSET-SOURCE-AUDIT-20261208.md
++++ b/v5-preview/LEARNSET-SOURCE-AUDIT-20261208.md
+@@ -17,2 +17,5 @@ The offline audit script is for locally supplied, already authorized JSON only;
+ ## 2026-12-09 Central follow-up
+ The reviewed fallback now covers five species (Bulbasaur 20, Ivysaur 23, Venusaur 24, Shroomish 13, Breloom 24) and 104 level-up rows. Ivysaur, Venusaur and Shroomish were cross-checked against their individual PikaMMO and MMOBreeder pages; these community presentations may share upstream data. Level-up only, no TM/tutor/egg/evolution claims. Venusaur's evolution-only Power Whip is deliberately not included. Shroomish Spore at level 40 is also listed on https://pokemmo.shoutwiki.com/wiki/Shroomish. Existing explicit imported arrays, even empty, remain authoritative. 644 species still lack bundled reviewed level-up rows. No automated retrieval or private data.
++
++## 2026-12-10 Central follow-up: Oshawott family
++Added 61 community-corroborated level-up rows: Oshawott 18, Dewott 21, Samurott 22 (eight species and 165 bundled rows total). Each row matches the species pages on PikaMMO and MMOBreeder on level, identity, type, category, power, accuracy and PP; the sources may share upstream data. Preserve same-move later levels and multiple different moves at one level. Samurott's level 36 Slash is listed once here; no separate evolution entry is bundled. No purported game-client verification, encounter changes, or TM, tutor, egg or evolution coverage. Imported lists, including explicitly empty ones, still take precedence.
+diff --git a/v5-preview/tests/dex-detail.test.cjs b/v5-preview/tests/dex-detail.test.cjs
+index edc7a42..57e1ef1 100644
+--- a/v5-preview/tests/dex-detail.test.cjs
++++ b/v5-preview/tests/dex-detail.test.cjs
+@@ -46,2 +46,19 @@ test('reviewed grass family level-up references preserve methods, repeated level
+  a.ok(!A.reviewedLearnset(3).rows.some(m=>m.name==='Power Whip'));
+ });
++
++test('reviewed Oshawott family keeps each species level and imported overrides distinct',()=>{
++ const a=require('node:assert/strict'),catalog=new Map();
++ for(const [id,count,aquaTail] of [[501,18,35],[502,21,42],[503,22,46]]){
++  const r=A.selectLearnset(id,null,catalog);
++  a.equal(r.kind,'public');a.equal(r.rows.length,count);a.equal(r.sourceURLs.length,2);
++  a.ok(r.rows.every(x=>x.method==='level'&&x.pp>0));
++  a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);
++  const m=r.rows.find(x=>x.name==='Aqua Tail');
++  a.deepEqual([m.level,m.type,m.category,m.power,m.accuracy,m.pp],[aquaTail,'WATER','Physical',90,90,10]);
++  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
++ }
++ const rows=A.reviewedLearnset(503).rows;
++ a.deepEqual(rows.filter(x=>x.name==='Slash').map(x=>x.level),[36]);
++ a.deepEqual(rows.filter(x=>x.name==='Water Gun').map(x=>x.level),[1,7]);
++ a.equal(rows.find(x=>x.name==='Aerial Ace').accuracy,null);
++});
+diff --git a/v5-preview/v5-dex-detail.js b/v5-preview/v5-dex-detail.js
+index eb4af7b..fe3489a 100644
+--- a/v5-preview/v5-dex-detail.js
++++ b/v5-preview/v5-dex-detail.js
+@@ -117,6 +117,76 @@ const V5DexDetail=(function dex(){
+   [40,"Spore","GRASS","Status",null,100,15]
+  ];
++ const oshawottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/oshawott','https://mmobreeder.com/pokemon/oshawott']);
++ const oshawott=[
++  [1,"Tackle","NORMAL","Physical",40,100,35],
++  [5,"Tail Whip","NORMAL","Status",null,100,30],
++  [7,"Water Gun","WATER","Special",40,100,25],
++  [11,"Soak","WATER","Status",null,100,20],
++  [11,"Water Sport","WATER","Status",null,null,15],
++  [13,"Focus Energy","NORMAL","Status",null,null,30],
++  [17,"Razor Shell","WATER","Physical",75,95,10],
++  [19,"Fury Cutter","BUG","Physical",40,95,20],
++  [23,"Water Pulse","WATER","Special",60,100,20],
++  [25,"Aerial Ace","FLYING","Physical",60,null,20],
++  [25,"Revenge","FIGHTING","Physical",60,100,10],
++  [25,"Slash","NORMAL","Physical",70,100,20],
++  [29,"Aqua Jet","WATER","Physical",40,100,20],
++  [31,"Encore","NORMAL","Status",null,100,5],
++  [35,"Aqua Tail","WATER","Physical",90,90,10],
++  [37,"Retaliate","NORMAL","Physical",70,100,5],
++  [41,"Swords Dance","NORMAL","Status",null,null,20],
++  [43,"Hydro Pump","WATER","Special",110,80,5]
++ ];
++ const dewottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/dewott','https://mmobreeder.com/pokemon/dewott']);
++ const dewott=[
++  [1,"Soak","WATER","Status",null,100,20],
++  [1,"Tackle","NORMAL","Physical",40,100,35],
++  [1,"Tail Whip","NORMAL","Status",null,100,30],
++  [1,"Water Gun","WATER","Special",40,100,25],
++  [1,"Water Sport","WATER","Status",null,null,15],
++  [5,"Tail Whip","NORMAL","Status",null,100,30],
++  [7,"Water Gun","WATER","Special",40,100,25],
++  [11,"Water Sport","WATER","Status",null,null,15],
++  [13,"Focus Energy","NORMAL","Status",null,null,30],
++  [18,"Razor Shell","WATER","Physical",75,95,10],
++  [21,"Fury Cutter","BUG","Physical",40,95,20],
++  [25,"Slash","NORMAL","Physical",70,100,20],
++  [26,"Water Pulse","WATER","Special",60,100,20],
++  [29,"Aerial Ace","FLYING","Physical",60,null,20],
++  [29,"Revenge","FIGHTING","Physical",60,100,10],
++  [34,"Aqua Jet","WATER","Physical",40,100,20],
++  [37,"Encore","NORMAL","Status",null,100,5],
++  [42,"Aqua Tail","WATER","Physical",90,90,10],
++  [45,"Retaliate","NORMAL","Physical",70,100,5],
++  [50,"Swords Dance","NORMAL","Status",null,null,20],
++  [53,"Hydro Pump","WATER","Special",110,80,5]
++ ];
++ const samurottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/samurott','https://mmobreeder.com/pokemon/samurott']);
++ const samurott=[
++  [1,"Megahorn","BUG","Physical",120,85,10],
++  [1,"Soak","WATER","Status",null,100,20],
++  [1,"Tackle","NORMAL","Physical",40,100,35],
++  [1,"Tail Whip","NORMAL","Status",null,100,30],
++  [1,"Water Gun","WATER","Special",40,100,25],
++  [1,"Water Sport","WATER","Status",null,null,15],
++  [5,"Tail Whip","NORMAL","Status",null,100,30],
++  [7,"Water Gun","WATER","Special",40,100,25],
++  [11,"Water Sport","WATER","Status",null,null,15],
++  [13,"Focus Energy","NORMAL","Status",null,null,30],
++  [18,"Razor Shell","WATER","Physical",75,95,10],
++  [21,"Fury Cutter","BUG","Physical",40,95,20],
++  [25,"Water Pulse","WATER","Special",60,100,20],
++  [29,"Aerial Ace","FLYING","Physical",60,null,20],
++  [29,"Revenge","FIGHTING","Physical",60,100,10],
++  [34,"Aqua Jet","WATER","Physical",40,100,20],
++  [36,"Slash","NORMAL","Physical",70,100,20],
++  [39,"Encore","NORMAL","Status",null,100,5],
++  [46,"Aqua Tail","WATER","Physical",90,90,10],
++  [51,"Retaliate","NORMAL","Physical",70,100,5],
++  [58,"Swords Dance","NORMAL","Status",null,null,20],
++  [63,"Hydro Pump","WATER","Special",110,80,5]
++ ];
+  function reviewedLearnset(id){
+-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:null;
++  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
+   if(!pair)return null;
+   const [sourceURLs,list]=pair;
