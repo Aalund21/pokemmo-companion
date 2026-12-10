@@ -115,6 +115,9 @@ const patchCareLabels={maturity:'Check maturity',check:'Needs reading',mixed:'Mi
 function patchJumpLabel(name,key,rows,now){
  return name+' · '+patchCareLabels[A.patchCareState(A.patchBatch(rows,key),now)];
 }
+function patchAreaSummaryText(summary){
+ return summary.patches+' patches · '+summary.plots+' plots · '+summary.active+' tracked · '+summary.empty+' untracked'+(summary.maturityChecks?' · '+summary.maturityChecks+' to check for maturity':'');
+}
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
  const regionsHere=[...new Set(beds.map(b=>b.plots[0].region))];
@@ -125,7 +128,7 @@ function patchTracker(){
  const now=Date.now();
  const selected=areaBeds.filter(b=>b.plots[0].location===location);
  const summary=A.patchAreaSummary(selected,batches(),now);
- const summaryLine='<p class="muted" data-patch-area-summary>'+summary.patches+' patches · '+summary.plots+' plots · '+summary.active+' tracked · '+summary.empty+' untracked'+(summary.maturityChecks?' · '+summary.maturityChecks+' to check for maturity':'')+'</p>';
+ const summaryLine='<p class="muted" data-patch-area-summary>'+esc(patchAreaSummaryText(summary))+'</p>';
  const jump='<label>Jump to patch<select data-patch-jump><option value="">Choose a patch</option>'+selected.map(b=>'<option value="'+esc(b.key)+'" data-patch-name="'+esc(b.plots[0].patch)+'">'+esc(patchJumpLabel(b.plots[0].patch,b.key,batches(),now))+'</option>').join('')+'</select></label>';
  const rows=selected.map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3 tabindex="-1" data-patch-heading>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+lastHarvestLine(b.key)+patchState(b,now)+'</article>').join('');
  return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
@@ -200,6 +203,12 @@ function refreshPatchAdvice(){
  for(const option of document.querySelectorAll('[data-patch-jump] option[data-patch-name]')){
   const next=patchJumpLabel(option.dataset.patchName,option.value,rows,now);
   if(option.textContent!==next)option.textContent=next;
+ }
+ const area=document.querySelector('[data-patch-area-summary]');
+ if(area){
+  const keys=new Set(Array.from(cards,c=>c.dataset.farmPatchKey));
+  const next=patchAreaSummaryText(A.patchAreaSummary(packedBeds().filter(b=>keys.has(b.key)),rows,now));
+  if(area.textContent!==next)area.textContent=next;
  }
  const attention=document.querySelector('[data-patch-attention]');
  if(attention){
