@@ -432,7 +432,8 @@
     }
   ],
   "navigationNotes": [
-    "Dark Stone gate before bridge. Winter freezes puddles; confirm seasonal collision. Weather rock gifts mentioned in prose; schedule unverified."
+    "Dark Stone gate before bridge. Winter freezes puddles; confirm seasonal collision. Weather rock gifts mentioned in prose; schedule unverified.",
+    "The bridge approach is source-listed as gated by obtaining the Dark Stone; this is separate from Bianca's encounter and does not gate arrival at Route 8 or the Moor. Sources: https://pokemmo.fandom.com/wiki/Unova_Route_8 and https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
@@ -458,6 +459,28 @@
       "itemIds": [],
       "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
       "verification": "Community reference; current gameplay and exact tile unverified"
+    }
+  ],
+  "throughReview": [
+    {
+      "from": "Icirrus City",
+      "to": "Tubeline Bridge",
+      "via": "Tubeline Bridge checkpoint",
+      "requires": [
+        "Dark Stone obtained"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed story gate; other approach requirements and exact geometry remain unresolved."
+    },
+    {
+      "from": "Moor of Icirrus",
+      "to": "Tubeline Bridge",
+      "via": "Tubeline Bridge checkpoint",
+      "requires": [
+        "Dark Stone obtained"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed story gate; other approach requirements and exact geometry remain unresolved."
     }
   ]
 }
