@@ -33,6 +33,13 @@ const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'
   await toggle.click();await clear.click();assert.equal(await toggle.getAttribute('aria-label'),'Filters');
   assert.equal(await input.inputValue(),'Bulba');
   assert.equal(await type.inputValue(),'');assert.equal(await egg.inputValue(),'');
+  await form.locator('[name=region]').selectOption('Kanto');
+  if(!await form.locator('[name=method]').isVisible())await more.click();
+  await form.locator('[name=method]').fill('Tall Grass');
+  assert.deepEqual(await rows.evaluateAll(xs=>xs.map(el=>el.dataset.starterSelect)),['1']);
+  await form.locator('[name=evidence]').selectOption('local');
+  assert.equal(await rows.count(),0);
+  await clear.click();
   await done.click();
   await rows.first().locator('[data-starter-card-open]').click();
   await page.getByRole('dialog',{name:'Bulbasaur details'}).waitFor();

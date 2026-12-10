@@ -729,7 +729,7 @@ function resultPreview(x){
  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);
  const bst=V5DexNationalSummary.baseStatRank(x.id);
  const rankLabel=bst?'National default-form base-stat total rank '+bst.rank+' of '+bst.count+' · '+bst.total+' total · Ties share rank':'';
- const tierTag='<span class="dex-result-badges">'+shinyTierTag(x)+(bst?'<span class="dex-result-bst" data-dex-bst-rank="'+bst.rank+'" title="'+esc(rankLabel)+'" aria-label="'+esc(rankLabel)+'">BST #'+bst.rank+'</span>':'')+'</span>';
+ const tierTag='<span class="dex-result-badges">'+shinyTierTag(x)+(bst?'<span class="dex-result-bst" data-dex-bst-rank="'+bst.rank+'" title="'+esc(rankLabel)+'" aria-label="'+esc(rankLabel)+'"'+(imported?' data-dex-bst-reference':'')+'>BST #'+bst.rank+(imported?'*':'')+'</span>':'')+'</span>';
  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
@@ -742,7 +742,7 @@ function matchTypes(x,types){return !types.length||types.every(t=>window.v5DexTr
 function searchMatches(I,u,completion){
  const types=[...new Set([u.typeFirst,u.typeSecond].filter(t=>typeChoices.includes(t)))].map(t=>t.toLowerCase());
  const missing=progressFields.find(([k])=>'missing-'+k===u.completion)?.[0];
- return D.search(I,u).filter(x=>{
+ return D.search(I,{...u,includePublicEncounters:true}).filter(x=>{
   const completionMatches=missing?!progressMarked(x.id,missing):u.completion==='ot'?progressMarked(x.id,'ot')||D.completionFilter(completion.rows.get(x.id),'ot'):D.completionFilter(completion.rows.get(x.id),u.completion||'all');
   if(!completionMatches||!matchTypes(x,types)||u.eggGroup&&!window.v5DexTrackerMeta(x.id).groups.includes(u.eggGroup))return false;
   const tier=u.tier&&typeof V5ShinyTiers!=='undefined'?V5ShinyTiers.lookup(x.name)?.tier:null;
@@ -760,7 +760,7 @@ function resultList(I,u,completion){
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
  const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');
  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
- (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+(rows||emptySearch(I,u))+
+ (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+(rows.includes('data-dex-bst-reference')?'<small data-dex-bst-source>* BST rank uses National stats, not imported stats.</small>':'')+(rows||emptySearch(I,u))+
  '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. BST rank compares the six-stat total of all 649 national default forms (ties share rank). Artwork © The Pokémon Company · PokéAPI.</p></details>'+
  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
 }
@@ -793,13 +793,14 @@ function refreshComparison(panel){
  const typing=[x,y].map(z=>v5DexTrackerMeta(z.id).typing);
  const compareRows=dexBaseStats.map(([label,key],i)=>[label,key,raw[0].values?.[i],raw[1].values?.[i]]);
  compareRows.push(['Total','',raw[0].total,raw[1].total]);
- const better=(n,other)=>Number.isFinite(n)&&Number.isFinite(other)&&n>other?' data-dex-compare-higher aria-label="'+n+', higher"':'';
+ const sameSource=raw[0].imported===raw[1].imported;
+ const better=(n,other)=>sameSource&&Number.isFinite(n)&&Number.isFinite(other)&&n>other?' data-dex-compare-higher aria-label="'+n+', higher"':'';
  const header=(z,i)=>'<th scope="col"><button type="button" class="dex-compare-species" aria-label="'+esc(z.name)+'" data-starter-card-open="'+z.id+'">'+resultArt(z)+'<span>'+esc(z.name)+'</span></button><span class="dex-result-types">'+speciesTypeChips(typing[i].types)+'</span><small>'+ (raw[i].imported?'PokeMMO import':'National stats')+'</small></th>';
  const table='<table class="dex-compare-table" aria-label="Base stat comparison"><thead><tr><th scope="col">Base stat</th>'+header(x,0)+header(y,1)+'</tr></thead><tbody>'+
  compareRows.map(([label,k,a,b])=>'<tr'+(k?' data-dex-stat="'+k+'"':'')+'><th scope="row">'+label+'</th><td'+better(a,b)+'>'+esc(a??'—')+'</td><td'+better(b,a)+'>'+esc(b??'—')+'</td></tr>').join('')+'</tbody></table>';
  const defenses=typing.map(t=>{try{return new Map(V5DexDetail.defense(t.types.map(x=>x.toUpperCase())).flatMap(g=>g.types.map(x=>[x,g.mult])))}catch{return new Map()}});
  const ratios=V5DexDetail.types.filter(t=>defenses.some(m=>m.has(t)&&m.get(t)!==1)).map(t=>'<tr><th scope="row">'+speciesTypeChips([t])+'</th>'+defenses.map(m=>'<td>'+esc(m.has(t)?m.get(t)+'×':'—')+'</td>').join('')+'</tr>').join('');
- output.innerHTML=table+'<details class="dex-compare-defense"><summary>Defensive type matchups</summary>'+
+ output.innerHTML=(sameSource?'':'<p data-dex-compare-source-note>Different stat sources; higher-value highlights are disabled.</p>')+table+'<details class="dex-compare-defense"><summary>Defensive type matchups</summary>'+
   (ratios?'<table class="dex-compare-table" aria-label="Defensive type matchup comparison"><thead><tr><th scope="col">Incoming type</th><th scope="col">'+esc(x.name)+'</th><th scope="col">'+esc(y.name)+'</th></tr></thead><tbody>'+ratios+'</tbody></table>':'<p>No matchup data to compare.</p>')+
   '<small>Type chart only; abilities and battle conditions can change damage.</small></details>';
 }
