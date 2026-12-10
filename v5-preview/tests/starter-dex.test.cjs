@@ -149,3 +149,21 @@ test('learnset and linked species maps reuse the current reference snapshot with
  const index=new Map([[1,{id:1,imported:{id:9001}}],[2,{id:2,imported:null}]]);const linked=species(index);
  assert.equal(linked.get(9001).id,1);assert.equal(linked.size,1);assert.equal(species(index),linked);assert.equal(species(new Map()).size,0);
 });
+
+
+test('opt-in Pokédex search matches displayed public encounters without converting them to local evidence',()=>{
+ const I=D.build(names,[],[]);
+ for(const [name,region,method] of [['Bulbasaur','Kanto','Tall Grass'],['Jigglypuff','Unova','Shaking Grass'],['Psyduck','Sinnoh','Surf'],['Shroomish','Hoenn','Tall Grass'],['Totodile','Johto','Tall Grass']]){
+  const f={query:name,region,method};
+  assert.equal(D.search(I,f).length,0);
+  assert.equal(D.search(I,{...f,includePublicEncounters:true})[0]?.name,name);
+  assert.equal(D.search(I,{...f,includePublicEncounters:true,evidence:'local'}).length,0);
+  assert.equal(D.search(I,{...f,includePublicEncounters:true,evidence:'unresolved'})[0]?.name,name);
+ }
+ const p={id:9001,name:'Bulbasaur',locations:[{region_name:'Hoenn',type:'Tall Grass'},{region_name:'Kanto',type:'Surf'}]},J=D.build(names,[p],[]);
+ assert.equal(D.search(J,{query:'Bulbasaur',region:'Kanto',method:'Tall Grass',includePublicEncounters:true}).length,0);
+ assert.equal(D.search(J,{query:'Bulbasaur',region:'Kanto',method:'Surf',includePublicEncounters:true,evidence:'local'})[0]?.name,'Bulbasaur');
+ const H=D.build(names,[],[{id:'synthetic',region:'Hoenn',name:'Synthetic',encounterSectors:[{name:'test',lure:[{species:'Bulbasaur',method:'Surf'}]}]}]);
+ assert.equal(D.search(H,{query:'Bulbasaur',region:'Kanto',method:'Tall Grass',includePublicEncounters:true,evidence:'local'}).length,0);
+ assert.equal(D.search(H,{query:'Bulbasaur',region:'Hoenn',method:'Surf',includePublicEncounters:true,evidence:'local'})[0]?.name,'Bulbasaur');
+});
