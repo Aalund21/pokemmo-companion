@@ -54,7 +54,7 @@ const V5BreedingChart=(()=>{
    :shop.parentCount+' Pokémon to buy or farm · '+(shop.parentCost==null?'Budget incomplete':'Est. '+currency(shop.parentCost)+' if buying'));
   add('small',isItem
    ?'Whole plan, before subtracting items you own. Prices come from Edit target & costs, not live listings. Daycare fees are separate.'
-   :'Starting parents only. If more than one egg group is listed, any one is enough. A named family is required where shown.');
+   :'Starting parents only. Any listed egg group works; named families are required.');
   const list=add('ul','');list.className='breed-shopping-rows';
   for(const row of rows){
    const li=add('li','',list),info=add('div','',li);
@@ -65,11 +65,20 @@ const V5BreedingChart=(()=>{
     add('small',row.unitPrice==null?'Set a unit price in Edit target & costs':currency(row.unitPrice)+' each · '+currency(row.subtotal)+' subtotal',info);
    }else{
     const name=add('strong','',info);
-    if(['Female','Male'].includes(row.gender)&&typeof v5GenderIcon==='function')name.innerHTML=v5GenderIcon(row.gender.toLowerCase())+' ';
-    name.append(document.createTextNode([row.gender,row.family||'compatible breeder'].join(' ')));
-    add('small',row.groups.length?row.groups.join(' or ')+' egg group':'Egg group not verified',info);
-    add('small',[row.ivs.length?'31 '+row.ivs.map(i=>labels[i]).join(' / ')+' IV':'No perfect IV required',row.nature].filter(Boolean).join(' · '),info);
-    if(row.unitPrice!=null)add('small',currency(row.unitPrice)+' each · '+currency(row.subtotal)+' if bought',info);
+    if(['Female','Male'].includes(row.gender)&&typeof v5GenderIcon==='function'){
+     name.innerHTML=v5GenderIcon(row.gender.toLowerCase())+' ';
+     add('span',row.gender+' ',name).className='breed-parent-gender';
+    }else name.append(document.createTextNode(row.gender+' '));
+    name.append(document.createTextNode(row.family||'Compatible breeder'));
+    add('small',row.groups.length?row.groups.join(' or '):'Egg group not verified',info);
+    const traits=add('div','',info);traits.className='breed-parent-traits';
+    for(const stat of row.ivs){
+     const iv=add('span','31 '+labels[stat]+' IV',traits);
+     iv.dataset.breedParentIv=stat;iv.style.setProperty('--breed-iv-ink',pipColors[stat]);
+    }
+    if(!row.ivs.length)add('span','Any IV',traits);
+    if(row.nature)add('span',row.nature,traits);
+    if(row.unitPrice!=null)add('small',currency(row.unitPrice)+' each · '+currency(row.subtotal),info);
    }
    add('b','×'+row.qty,li);
   }
@@ -109,11 +118,11 @@ const V5BreedingChart=(()=>{
    const title=header.querySelector('h2'),hint=d.querySelector('[data-breed-chart-hint]'),layout=d.querySelector('.breed-chart-layout');
    const panel=document.createElement('section');panel.className='breed-shopping-panel';panel.tabIndex=0;panel.hidden=true;
    panel.setAttribute('aria-label','Shopping requirements');d.append(panel);
-   const back=document.createElement('button');back.type='button';back.textContent='Back to chart';back.hidden=true;
+   const back=document.createElement('button');back.type='button';back.className='breed-shopping-back';back.textContent='Back to chart';back.hidden=true;
    panel.before(back);
    const controls=[...actions.querySelectorAll('button')];let mode='';
    function showList(next,restore){
-    mode=next;hint.hidden=layout.hidden=!!mode;panel.hidden=back.hidden=!mode;
+    mode=next;d.dataset.breedShoppingMode=mode;panel.dataset.breedShoppingPanel=mode;hint.hidden=layout.hidden=!!mode;panel.hidden=back.hidden=!mode;
     for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.breedShopping===mode));
     title.textContent=mode==='items'?'Item shopping list':mode==='parents'?'Starting parent shopping list':'Entire breeding flowchart';
     if(mode){renderShopping(panel,mode,shopping);panel.scrollTop=0;}
