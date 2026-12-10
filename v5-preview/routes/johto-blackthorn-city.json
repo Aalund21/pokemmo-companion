@@ -31,9 +31,10 @@
     },
     {
       "name": "Dragon's Den",
-      "direction": "behind gym",
+      "direction": "behind gym; after Clair battle",
       "requires": [
-        "Surf"
+        "Surf",
+        "Clair defeated"
       ]
     },
     {
@@ -730,7 +731,8 @@
   "navigationNotes": [
     "Gym opens after Rocket storyline according to source; badge reportedly requires Dragon's Den after Clair.",
     "Route 45 descent reported one-way; reverse access not assumed.",
-    "Tutor availability and fees require PokeMMO confirmation; wiki prose and separate tutor reference may differ."
+    "Tutor availability and fees require PokeMMO confirmation; wiki prose and separate tutor reference may differ.",
+    "Defeat Clair before the cave entrance opens; Surf reaches the cave. The Rising Badge is awarded after the interior challenge, and Whirlpool is not an entrance requirement. PokeMMO sources: https://pokemmo.fandom.com/wiki/Dragon%27s_Den and https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/ ."
   ],
   "coverage": {
     "items": "Rendered city item table reviewed; gift conditions unverified",
