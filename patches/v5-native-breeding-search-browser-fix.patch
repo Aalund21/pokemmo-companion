@@ -1,0 +1,25 @@
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index d28fa5c..416c9c1 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -44,11 +44,16 @@ async function assertFits(chart){
+   const setup=page.locator('form[data-vform="breed"]'),setupToggle=page.getByText('Edit target & costs',{exact:true});
+   await setupToggle.click();
+-  const targetInput=setup.getByRole('textbox',{name:'Pokémon family / target'});
++  // Native suggestions can change the accessibility role across engines.
++  const targetInput=setup.locator('input[name="species"]');
+   const suggestions=setup.locator('.v5-lookup-results');
+-  a.equal(await targetInput.getAttribute('list'),null);
+-  await targetInput.fill('Brelo');
++  a.deepEqual(await targetInput.evaluate(input=>({
++   id:input.list?.id,
++   original:[...input.list?.options||[]].some(o=>o.value==='Breloom'),
++   typo:[...input.list?.options||[]].some(o=>o.value==='Breolom')
++  })),{id:'v5-native-species',original:true,typo:false});
++  await targetInput.fill('Breolom');
+   const match=suggestions.getByRole('button',{name:'Breloom',exact:true});
+   await match.waitFor();
+-  a.equal(await targetInput.inputValue(),'Brelo','Typing never commits a suggestion');
++  a.equal(await targetInput.inputValue(),'Breolom','Typing a misspelling never commits a correction');
+   if(width<500)await match.tap();else await match.click();
+   a.equal(await targetInput.inputValue(),'Breloom');
