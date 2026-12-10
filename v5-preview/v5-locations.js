@@ -11,6 +11,11 @@ const V5Locations=(function locations(){
   return {gate,site:gate?null:region==='Sinnoh'?'great-marsh':region==='Johto'?'johto-safari':null};
  }
  function safariAreas(idx){return browse(idx).flatMap(x=>{const info=safariAreaInfo(x.region,x.name);return info?[{...x,...info}]:[]})}
+ // Rank individual source rows only, not combined species probabilities.
+ function safariEncounterOrder(rows,time,percent){
+  if(!['morning','day','night'].includes(time))return rows;
+  return rows.map((row,i)=>({row,i,rate:percent(row.record,time)})).sort((a,b)=>(b.rate??-1)-(a.rate??-1)||a.i-b.i).map(x=>x.row);
+ }
  function routeProgress(route,checks){const count=(kind)=>{const a=route[kind]||[];return {total:a.length,done:a.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true).length}};return {items:count('items'),trainers:count('trainers')}}
  function checkKey(route,kind,id){if(!['items','trainers'].includes(kind)||!(route[kind]||[]).some(x=>x.id===id))throw Error('Unknown route checkpoint');return JSON.stringify([route.id,kind,id])}
 const locationClean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -170,6 +175,6 @@ function filterAreaCollection(q,{dex='all',method='',query='',items='all',itemSt
  return {pokemon,items:q.items.filter(x=>(!itemFloor||itemFloor==='@unknown'&&!x.item.floor||x.item.floor===itemFloor)&&(itemAccess==='all'||(ready.get(x.item.id)||'unevaluated')===itemAccess)&&(items==='all'||x.item.kind===items)&&(itemStatus==='all'||itemStatus==='remaining'&&!x.done&&!x.excluded||itemStatus==='done'&&x.done||itemStatus==='repeatable'&&x.repeatable))};
 }
 
- return {safariAreas,safariAreaInfo,browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
+ return {safariEncounterOrder,safariAreas,safariAreaInfo,browse,encounters,routeProgress,checkKey,areaCollection,createAreaCollectionReader,filterAreaCollection,collectionReadiness,revisitAreas,encounterTags,areaEncounterAudit,encounterAssignments,reviewedLocationLink,publicReferenceAreas,publicAreaEncounterIndex,mergePublicAreaReferences};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Locations;
