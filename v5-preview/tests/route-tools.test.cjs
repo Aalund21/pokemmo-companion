@@ -753,3 +753,20 @@ test('Hoenn Route 128 waterfall ascent and southern League approach are separate
  const q=A.referencePath([...pair,league],id('route-128'),league.id);
  assert.equal(q.status,'Source-listed chain');assert.ok(q.steps.some(s=>s.to===id('victory-road')));assert.equal(q.unknownRequirements,true);
 });
+
+test('Johto Safari approach opens on Amphy healing, not potion possession or optional HMs',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'johto:'+x,gate="Jasmine's Amphy healed";
+ const pair=routes.filter(x=>['cianwood-city','cliff-edge-gate','route-47','route-48','safari-zone-gate','safari-zone','route-41','embedded-tower'].map(id).includes(x.id)),p=(f,t,o)=>A.referencePath(pair,id(f),id(t),o);
+ for(const name of ['cianwood-city','cliff-edge-gate','route-47'])assert.equal(JSON.stringify(pair.find(x=>x.id===id(name))),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/johto-'+name+'.json'),'utf8'))));
+ for(const start of ['cianwood-city','cliff-edge-gate']){
+  assert.equal(p(start,'route-48',{available:[]}).status,'No sourced chain');
+  assert.equal(p(start,'route-48',{available:['SecretPotion']}).status,'No sourced chain');
+  assert.equal(p(start,'route-48',{available:[gate]}).status,'Source-listed chain');
+  assert.deepEqual(p(start,'route-48',{available:[gate]}).required,[gate]);
+ }
+ assert.deepEqual(p('cianwood-city','safari-zone-gate',{available:[gate]}).required,[gate]);
+ assert.deepEqual(p('cianwood-city','route-41',{available:['Surf']}).required,['Surf']);
+ assert.equal(p('route-47','embedded-tower',{available:[]}).status,'No sourced chain');
+ assert.equal(pair.find(x=>x.id===id('safari-zone-gate')).connections.find(x=>x.name==='Safari Zone').requires,null);
+});
