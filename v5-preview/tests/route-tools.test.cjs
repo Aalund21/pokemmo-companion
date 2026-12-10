@@ -585,3 +585,24 @@ test('Dark Cave reverse ledges block advisory travel and Coronet separates south
  for(const [a,b] of [['route-207','route-208'],['route-208','route-207']]){const x=p(a,b,[]);assert.equal(x.steps.length,2);assert.equal(x.unknownRequirements,false);assert.equal(x.required.length,0);assert.equal(p(a,'spear-pillar',['Surf','Strength','Rock Climb']).status,'No sourced chain');assert.equal(p(a,'spear-pillar',['Surf','Strength','Rock Climb',gate]).steps.length,2);}assert.ok(A.travelRequirements(routes).includes(gate));
  for(const id of ['johto:dark-cave','sinnoh:mt-coronet','sinnoh:route-208']){const r=routes.find(x=>x.id===id);assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))));}
 });
+
+test('Unova northern Route 4 and Route 8 bridge story gates remain directional and advisory until approaches are reviewed',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'unova:'+x;
+ for(const [area,from,to,gate,names] of [
+  ['route-4','castelia-city','nimbasa-city','Insect Badge',['castelia-city','route-4','nimbasa-city','desert-resort']],
+  ['route-8','icirrus-city','tubeline-bridge','Dark Stone obtained',['icirrus-city','route-8','moor-of-icirrus','tubeline-bridge']],
+  ['route-8','moor-of-icirrus','tubeline-bridge','Dark Stone obtained',['icirrus-city','route-8','moor-of-icirrus','tubeline-bridge']]
+ ]){
+  const subset=routes.filter(r=>names.map(id).includes(r.id)),r=subset.find(x=>x.id===id(area));
+  assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/unova-'+area+'.json'),'utf8'))));
+  const p=(a,b,options={})=>A.referencePath(subset,id(a),id(b),options);
+  const q=p(from,to);assert.equal(q.status,'Source-listed chain');assert.ok(q.required.includes(gate));assert.equal(q.unknownRequirements,true);
+  assert.equal(p(from,area).required.includes(gate),false);
+  assert.equal(p(from,to,{available:[gate]}).status,'No sourced chain','Unreviewed approaches remain unresolved even with story access');
+  assert.equal(p(to,from).required.includes(gate),false,'Do not infer a reverse story gate');
+  const synthetic=subset.map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
+  assert.equal(A.referencePath(synthetic,id(from),id(to),{available:[]}).status,'No sourced chain');
+  assert.equal(A.referencePath(synthetic,id(from),id(to),{available:[gate]}).status,'Source-listed chain');
+ }
+});
