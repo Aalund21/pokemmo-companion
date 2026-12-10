@@ -59,7 +59,7 @@ function recordedHarvestSales(quantity,{prices=[],sale,fee,toolCost,recovery,min
  const saleGuide=best===null?'unpriced':best<=0||target!==null&&best+1e-6<quantity*target?'hold':Math.abs(saleBerries-saleSeeds)<1e-6?'tie':saleBerries>saleSeeds?'berries':'seeds';
  return {quantity,saleBerries,saleSeeds,extractorTotal,saleGuide};
 }
-function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minNet}={}){
+function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minNet,availableHarvest}={}){
  const r=b?.seeds??b?.alternatives?.[0];
  if(!Array.isArray(r)||!r.length||!r.every(i=>Number.isInteger(i)&&i>=0&&i<10)
     ||!Number.isInteger(plots)||plots<1||plots>1000||!Number.isFinite(b.min)||!Number.isFinite(b.max)||b.min<0||b.max<b.min||b.max>100)return null;
@@ -67,6 +67,10 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
  const keep=feeRate!==null&&feeRate<=100?1-feeRate/100:null;
  const perBerry=price!==null&&keep!==null?price*keep:null;
  const yieldRange=[Math.floor(plots*b.min),Math.floor(plots*b.max)],expected=Math.floor(plots*(b.min+b.max)/2);
+ // Explicit quantity only changes the replant constraint, not forecast sales or yield.
+ // The existing catalog bounds imply at most 100,000 berries in one modeled patch.
+ if(availableHarvest!==undefined&&(!Number.isSafeInteger(availableHarvest)||availableHarvest<0||availableHarvest>100000))return null;
+ const available=availableHarvest??expected;
  const need=Array.from({length:10},(_,i)=>r.filter(j=>j===i).length*plots);
  const sum=amounts=>{
   let total=0;
@@ -95,11 +99,11 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
    const favorable=target(.05),typical=target(0),cautious=target(-.05);
    reserveEstimate={low:favorable.count,typical:typical.count,high:cautious.count,
     seed:cautious.i,rate:rates[cautious.i],need:need[cautious.i]};
-   if(typical.count!==null&&typical.count<=expected)fullReserve=typical.count;
+   if(typical.count!==null&&typical.count<=available)fullReserve=typical.count;
   }
   // Compare a partial extraction plus buying shortages, versus buying everything.
   // Charge foregone net berry sales and one extractor per berry; ignore surplus credit.
-  if(tool!==null&&perBerry!==null)for(let n=1,max=fullReserve??expected;n<=max;n++){
+  if(tool!==null&&perBerry!==null)for(let n=1,max=fullReserve??available;n<=max;n++){
    const out=output(n),short=need.map((v,i)=>Math.max(0,v-out[i])),topup=sum(short);
    if(topup===null)continue;
    const total=n*(tool+perBerry)+topup;
@@ -117,8 +121,8 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
   return {quantity,berries:buy!==null&&perBerry!==null?quantity*perBerry-buy:null,
    seeds:buy!==null&&tool!==null&&keep!==null&&value!==null?value*keep-quantity*tool-buy:null};
  });
- const replantGuide=buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
- return {yieldRange,expected,need,buy,saleBerries,saleSeeds,profitBerries,profitSeeds,profitScenarios,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
+ const replantGuide=buy!==null&&available===0?'buy':buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
+ return {yieldRange,expected,available,need,buy,saleBerries,saleSeeds,profitBerries,profitSeeds,profitScenarios,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
 }
 function compare(berries,settings,prices,sales,fee=0,overrides={}){
  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
