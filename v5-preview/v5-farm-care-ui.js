@@ -42,7 +42,8 @@ function patchForecast(name,plots){
   +'<details><summary>Sell, hold or replant</summary>'
   +'<p><b>'+esc(sale)+'</b></p><p>Sell berries: '+m(q.saleBerries)+' · Sell extracted seeds: '+m(q.saleSeeds)+'</p>'
   +'<p>Planting seed replacement cost: '+m(q.buy)+'</p><p><b>Estimated cycle profit:</b> Sell berries '+m(q.profitBerries)+' · Extract and sell seeds '+m(q.profitSeeds)+'</p>'
-  +'<small>Uses the displayed recipe at saved seed prices, not your actual historical cash spending. Excludes other unrecorded costs.</small>'
+  +'<p><b>Harvest scenarios:</b> '+q.profitScenarios.map(s=>s.quantity+' berries: berry profit '+m(s.berries)+' · seed profit '+m(s.seeds)).join('<br>')+'</p>'
+  +'<small>Low/high harvest scenarios use the same saved prices and sampled seed recovery, not guaranteed profit bounds. Uses the displayed recipe at saved seed prices, not your actual historical cash spending. Excludes other unrecorded costs.</small>'
   +'<p>One Seed Extractor per berry: '+m(q.tool)+' each · '+m(q.extractorTotal)+' for the estimated harvest.</p>'
   +'<p><b>Next planting: '+esc(next)+'</b></p><p>'+list(q.need)+'</p><p>Buy all seeds: '+m(q.buy)+' · Extract and top up: '+m(q.extract?.total??null)+'</p>'
   +(q.extract?'<p>Extract '+q.extract.berries+' berries: '+m(q.extract.toolTotal)+' in extractors + '+m(q.extract.foregone)+' in forgone berry sales'+(q.extract.topup?' + '+m(q.extract.topup)+' to buy missing seeds':'')+'.'+(q.extract.short.some(Boolean)?' Missing seeds: '+list(q.extract.short)+'.':'')+'</p>':'')
