@@ -221,6 +221,7 @@ async function checkGenderAlignment(icons){
    assert.match(await result.locator('[data-dex-result-evolution]').innerText(),/Ivysaur/);
    assert.equal(await result.locator('[data-dex-result-tier]').innerText(),'✦ Shiny Tier 0');
    assert.match(await result.locator('[data-dex-result-egg-odds]').innerText(),/Egg Shiny.*1 in 30,000/s);
+   assert.equal(await result.locator('[data-dex-result-egg-odds] .dex-result-region').count(),0);
    const resultLayout=await result.evaluate(el=>{
     const box=s=>el.querySelector(s).getBoundingClientRect(),style=s=>getComputedStyle(el.querySelector(s));
     const aligned=(a,b)=>Math.abs(box(a).top-box(b).top)<1&&style(a).fontSize===style(b).fontSize&&style(a).fontWeight===style(b).fontWeight;
@@ -383,6 +384,11 @@ async function checkGenderAlignment(icons){
    assert.match(await result.locator('[data-dex-result-single]').getAttribute('title'),/Published 2026-11-19/);
    assert.match(await result.locator('[data-dex-result-multi]').innerText(),/Multi.*Route 29.*25%/s);
    assert.match(await result.locator('[data-dex-result-multi]').getAttribute('title'),/5× horde/);
+   for(const kind of ['single','multi']){
+    const region=result.locator('[data-dex-result-'+kind+'] .dex-result-region');
+    assert.equal(await region.innerText(),'J');
+    assert.equal(await region.getAttribute('title'),'Johto');
+   }
    assert.equal(await result.locator('[data-dex-result-egg-odds]').count(),0);
    assert.equal(await page.locator('.dex-result-rich[data-starter-select="1"] [data-dex-national-training]').count(),0);
    assert.doesNotMatch(await speciesProfile.innerText(),/Gender:|Egg groups:/);
