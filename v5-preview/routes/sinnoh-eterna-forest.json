@@ -26,7 +26,9 @@
     {
       "name": "Old Chateau",
       "direction": "northeast",
-      "requires": null
+      "requires": [
+        "Cut"
+      ]
     }
   ],
   "items": [
@@ -267,7 +269,8 @@
     }
   ],
   "navigationNotes": [
-    "Escort state changes battle format and healing. Moss Rock lies in the western forest. Ignore unrelated Pewter infobox entry."
+    "Escort state changes battle format and healing. Moss Rock lies in the western forest. Ignore unrelated Pewter infobox entry.",
+    "Cut is scoped to the Old Chateau entrance; the main forest story traversal is separate. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "Source-listed checkpoints, not exhaustive or game-verified",

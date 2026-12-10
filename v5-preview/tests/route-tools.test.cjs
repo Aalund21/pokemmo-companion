@@ -658,3 +658,18 @@ test('Hoenn Scorched Slab Surf gate is scoped to the cave approach in both direc
  assert.equal(r.connections.find(x=>x.name==='Fortree City').requires,null);
  assert.equal(r.connections.find(x=>x.name==='Route 121').requires,null);
 });
+
+test('Reviewed forest and sea approaches preserve six explicit field-move gates in both directions',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const cases=[["sinnoh:eterna-forest","sinnoh:old-chateau","Cut"],["johto:cianwood-city","johto:route-41","Surf"],["hoenn:route-121","hoenn:route-122","Surf"],["hoenn:mossdeep-city","hoenn:route-124","Surf"],["hoenn:mossdeep-city","hoenn:route-125","Surf"],["hoenn:mossdeep-city","hoenn:route-127","Surf"]];
+ for(const [from,to,gate] of cases){
+  const pair=routes.filter(x=>[from,to].includes(x.id)),r=pair.find(x=>x.id===from);
+  assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+from.replace(':','-')+'.json'),'utf8'))));
+  for(const [a,b] of [[from,to],[to,from]]){
+   const p=o=>A.referencePath(pair,a,b,o);
+   assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,[gate]);
+   assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:[gate]}).status,'Source-listed chain');
+  }
+ }
+});
