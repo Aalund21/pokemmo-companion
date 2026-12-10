@@ -27,18 +27,21 @@
     {
       "name": "Snowpoint City",
       "direction": "east",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Lake Acuity",
-      "direction": "north",
-      "requires": null
+      "direction": "north; elevated lake entrance after Icicle Badge",
+      "requires": [
+        "Rock Climb"
+      ]
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Source distinguishes this lakefront from Route 217 Ice Rock: Eevee does not evolve into Glaceon here. Official encounter import remains primary."
+    "Source distinguishes this lakefront from Route 217 Ice Rock: Eevee does not evolve into Glaceon here. Official encounter import remains primary.",
+    "The ordinary road east to Snowpoint is accessible before Candice; the elevated Lake Acuity entrance is reached after her battle using Rock Climb. Route 217 approach and city return are separate from lake access. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "No item table on source; completeness unknown",
