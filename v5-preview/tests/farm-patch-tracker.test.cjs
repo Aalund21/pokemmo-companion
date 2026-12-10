@@ -60,3 +60,14 @@ test('area summary counts registered patches once, separates untracked from matu
  assert.equal(A.patchAreaSummary(beds,[{...growing,done:start+1}],start+7200000).empty,2);
  assert.equal(A.patchAreaSummary(beds,[{...growing,growth:null}],start+7200000).maturityChecks,0);
 });
+
+test('patch advice expires and estimated maturity takes priority without changing the reading',()=>{
+ const growing={...batch,growth:2};
+ const low=A.recordDrops(growing,'1',start+1000);
+ assert.match(A.patchAdvice(low,start+1000),/Water growing/);
+ assert.match(A.patchAdvice(low,start+901000),/Recheck the drops/);
+ assert.match(A.patchAdvice(low,start+7200000),/Check maturity in game/);
+ assert.equal(low.dropReading.level,'1');
+ assert.equal(A.patchAdvice({...low,done:start+2000},start+3000),'');
+ assert.match(A.patchAdvice({...low,growth:null},start+7200000),/Recheck the drops/);
+});

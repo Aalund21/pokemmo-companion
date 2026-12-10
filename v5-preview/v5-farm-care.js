@@ -116,6 +116,13 @@ function inspectDrops(batch,now=Date.now()){
  if(reading.level==='0'||reading.level==='1')return 'Low · Water growing plants now.';
  return 'Leave it for now · Recheck when the drops are low.';
 }
+// Re-evaluate saved observations; never extrapolate moisture or confirm maturity.
+function patchAdvice(batch,now=Date.now()){
+ if(!batch||batch.done)return '';
+ const maturity=Number.isFinite(batch.start)&&batch.start>0&&batch.start<=now&&Number.isFinite(batch.growth)&&batch.growth>=1&&batch.growth<=168&&now>=batch.start+batch.growth*H;
+ if(maturity)return 'Check maturity in game. If ready, harvest instead of watering.';
+ return (batch.dropReading?'At check: ':'')+inspectDrops(batch,now);
+}
 function recordDrops(batch,level,at=Date.now()){
  if(!batch?.patchKey||batch.done||!dropCodes.includes(level)||!Number.isSafeInteger(at)||at<batch.start||at<(batch.dropReading?.at??batch.start))throw Error('Choose an active patch and a valid droplet level.');
  return {...batch,dropReading:{level,at}};
@@ -124,6 +131,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

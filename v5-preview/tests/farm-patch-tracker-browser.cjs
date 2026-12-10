@@ -61,6 +61,12 @@ async function run(browser,width,url){
   assert.equal(await button.getAttribute('aria-pressed'),'true');
  }
  assert.equal(await bed.locator('[data-patch-last]').count(),1);
+ // Refresh an aged reading in place, including after returning from another app.
+ await bed.locator('[data-farm-drops="1"]').click();
+ await page.evaluate(()=>{const b=V().farmCareV5[0];b.dropReading.at=Date.now()-901000;window.dispatchEvent(new Event('focus'))});
+ assert.match(await bed.getByRole('status').innerText(),/Recheck the drops before watering/);
+ assert.equal(await bed.locator('[data-farm-drops="1"]').getAttribute('aria-pressed'),'true');
+ await bed.locator('[data-farm-drops="mixed"]').click();
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].observation),null);
  await tracker.locator('[data-farm-patch-filter="location"]').selectOption('Synthetic second area');
  assert.equal(await cards.count(),1);assert.equal(await cards.first().locator('select[name="berry"]').count(),1);
