@@ -795,7 +795,7 @@ function createReferenceMapLookup(build){
   return current.map;
  };
 }
-function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
+function search(index,{query='',generation='all',region='',method='',evidence='all',includePublicEncounters=false}={}){
  const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q),id=numeric?Number(q.replace(/^#/,'')):null;
  const genFilter=generation==='all'?null:Number(generation),regionKey=region?norm(region):'',methodKey=method?norm(method):'';
  const encounterMatches=(r,m)=>(!region||norm(r)===regionKey)&&(!method||norm(m).includes(methodKey));
@@ -804,7 +804,10 @@ function search(index,{query='',generation='all',region='',method='',evidence='a
   if(generation!=='all'&&p.generation!==genFilter)continue;
   if(q&&(numeric?p.id!==id:!norm(p.name).includes(key)))continue;
   if(evidence==='imported'&&!p.imported||evidence==='unresolved'&&(p.locations.length||p.hints.length)||evidence==='local'&&!(p.locations.length||p.hints.length))continue;
-  if((region||method)&&!p.locations.some(l=>encounterMatches(l.region_name,l.type))&&!p.hints.some(l=>encounterMatches(l.region,l.method)))continue;
+  if(region||method){
+   const locations=includePublicEncounters&&evidence!=='local'?displayEncounterRows(p):p.locations;
+   if(!locations.some(l=>encounterMatches(l.region_name,l.type??(includePublicEncounters&&evidence!=='local'?l.method:null)))&&!p.hints.some(l=>encounterMatches(l.region,l.method)))continue;
+  }
   results.push(p);
  }
  return results;
