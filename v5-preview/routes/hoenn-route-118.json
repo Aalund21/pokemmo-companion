@@ -30,7 +30,7 @@
     },
     {
       "name": "Route 123",
-      "direction": "east",
+      "direction": "east; western Berry Master section",
       "requires": []
     }
   ],

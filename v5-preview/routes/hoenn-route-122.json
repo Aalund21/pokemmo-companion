@@ -27,7 +27,7 @@
     },
     {
       "name": "Route 123",
-      "direction": "south",
+      "direction": "south; eastern section via Surf",
       "requires": [
         "Surf"
       ]

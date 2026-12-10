@@ -20,7 +20,7 @@
   "connections": [
     {
       "name": "Route 118",
-      "direction": "west",
+      "direction": "west; exit toward Berry Master and Route 118",
       "requires": []
     }
   ],
@@ -562,7 +562,8 @@
     }
   ],
   "navigationNotes": [
-    "Eastern approach from Route 122 requires Surf; one-way westward ledges prevent an assumed reverse through-route. Western Berry Master garden accessible from Route 118. Source lists 12 plantable spots arranged as six pairs. Daily Berry Master gifts explicitly described as not implemented in PokeMMO. Exact plot and terrain coordinates pending."
+    "Eastern approach from Route 122 requires Surf; one-way westward ledges prevent an assumed reverse through-route. Western Berry Master garden accessible from Route 118. Source lists 12 plantable spots arranged as six pairs. Daily Berry Master gifts explicitly described as not implemented in PokeMMO. Exact plot and terrain coordinates pending.",
+    "PokeMMO walkthrough corroborates the eastern approach and westward ledge descent; the western Berry Master area is separately accessible from Route 118. A route ending at Route 123 does not establish access to both sections. No reverse pier edge or exact ledge tile is verified. Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html and https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-123 ."
   ],
   "coverage": {
     "items": "Eleven supplied item rows; precise terrain unverified",
