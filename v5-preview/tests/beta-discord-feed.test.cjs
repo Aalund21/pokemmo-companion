@@ -104,7 +104,16 @@ test('fresh unfinished encounters rank above unknown or stale and history cannot
  const active={...base,id:'123456789012345680'},done={...base,id:'123456789012345681',observedAt:now-1000},unknown={...base,id:'123456789012345682',observedAt:now-100,expiresAt:null},expired={...base,id:'123456789012345683',expiresAt:now};
  const records={};api.toggleCompletion(records,done,now);
  const q=api.splitReports([unknown,done,expired,active],'swarm',records,true,now);
- a.equal(q.live.map(x=>x.r.id).join(','),active.id+','+unknown.id);a.equal(q.history.length,2);
+ a.equal(q.live.map(x=>x.r.id).join(','),[active.id,unknown.id,done.id].join(','));
+ a.equal(q.history.map(x=>x.r.id).join(','),expired.id);
+ a.equal(api.reportState(done,records,true,now).completion,'done');
+ a.equal(api.reportState(done,records,true,now).history,false);
+ a.equal(api.reportState(done,records,false,now).history,true);
+ a.equal(api.reportState(done,records,true,now+1000).history,true);
+ a.equal(api.splitReports([unknown,done,expired,active],'swarm',records,false,now).history.map(x=>x.r.id).sort().join(','),[done.id,expired.id].sort().join(','));
+ a.equal(api.toggleCompletion(records,done,now),true);
+ a.equal(api.reportState(done,records,true,now).completion,'open');
+ a.equal(api.splitReports([unknown,done,expired,active],'swarm',records,true,now).live.map(x=>x.r.id).join(','),[done.id,active.id,unknown.id].join(','));
  a.equal(api.reportState(active,records,false,now).timing,'stale');a.equal(api.reportState(unknown,records,true,now).timing,'unknown');
  a.equal(api.reportState(active,records,true,now+1000).history,true);
  a.equal(api.splitReports([active],'alpha',records,true,now).live.length,0);
