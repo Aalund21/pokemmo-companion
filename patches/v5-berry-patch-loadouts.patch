@@ -1,0 +1,253 @@
+diff --git a/v5-preview/tests/farm-patch-tracker-browser.cjs b/v5-preview/tests/farm-patch-tracker-browser.cjs
+index c37d189..c07b04d 100644
+--- a/v5-preview/tests/farm-patch-tracker-browser.cjs
++++ b/v5-preview/tests/farm-patch-tracker-browser.cjs
+@@ -152,4 +152,42 @@ async function run(browser,width,url){
+  assert.match(await bed.innerText(),/Oran · 12 planted/);
+  assert.match(await bed.getByRole('status').innerText(),/Check the drops/);
++ const second=cards.nth(1).locator('select[name=berry]'),third=cards.nth(2).locator('select[name=berry]');
++ await second.selectOption('Leppa');await third.selectOption('Pecha');
++ const loadouts=tracker.locator('[data-patch-loadouts]'),manager=loadouts.locator('[data-patch-loadout-manage]');
++ await manager.locator('summary').click();
++ await manager.getByRole('textbox',{name:'Loadout name'}).fill('Mixed berry run');
++ await manager.getByRole('button',{name:'Save choices'}).click();
++ const picker=loadouts.getByRole('combobox',{name:'Berry loadout'}),status=loadouts.getByRole('status');
++ assert.match(await status.innerText(),/Saved Mixed berry run/);
++ assert.equal(await page.evaluate(()=>V().drafts.farmPatchLoadoutsV5[0].crops.length),3);
++ await second.selectOption('Oran');
++ const original=await page.evaluate(()=>JSON.stringify({batches:V().farmCareV5,timers:upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:'))}));
++ await picker.selectOption('Mixed berry run');
++ assert.equal(await second.inputValue(),'Leppa');assert.equal(await third.inputValue(),'Pecha');
++ assert.match(await cards.nth(1).locator('[data-patch-recipe]').innerText(),/Spicy/);
++ assert.match(await status.innerText(),/Filled 2 patch choices.*Skipped 1 active/);
++ assert.equal(await page.evaluate(()=>JSON.stringify({batches:V().farmCareV5,timers:upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:'))})),original);
++ await tracker.locator('[data-farm-patch-filter=location]').selectOption('Synthetic second area');
++ assert.equal(await picker.count(),0,'same patch name in different area cannot reuse this loadout');
++ await tracker.locator('[data-farm-patch-filter=location]').selectOption('Mistralton City');
++ await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
++ assert.equal(await picker.locator('option[value="Mixed berry run"]').count(),1);
++ assert.equal(await second.inputValue(),'Leppa');
++ const originalProfile=await page.evaluate(()=>state.current);
++ await page.evaluate(()=>{state.profiles['Loadout fixture B']=blank();switchLocalProfile('Loadout fixture B')});
++ await page.waitForFunction(()=>v5ReadState.status==='ready'&&v5ReadState.owner==='Loadout fixture B');
++ await page.evaluate(()=>go('Workshop','Farming'));
++ assert.equal(await picker.count(),0,'new character does not inherit loadouts');
++ await page.evaluate(owner=>switchLocalProfile(owner),originalProfile);
++ await page.waitForFunction(owner=>v5ReadState.status==='ready'&&v5ReadState.owner===owner,originalProfile);
++ await page.evaluate(()=>go('Workshop','Farming'));
++ await picker.selectOption('Mixed berry run');
++ await manager.locator('summary').click();
++ await page.evaluate(()=>{window.confirm=()=>true});
++ await manager.getByRole('button',{name:'Delete selected loadout'}).click();
++ assert.equal(await picker.count(),0);
++ assert.match(await status.innerText(),/Deleted Mixed berry run/);
++ assert.equal(await second.inputValue(),'Leppa','removing a preset is not clearing a planting selection');
++ assert.equal(await tracker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  assert.deepEqual(errors,[]);await page.close();console.log('Patch tracker passed at '+width+'px');
+ }
+diff --git a/v5-preview/tests/farm-patch-tracker.test.cjs b/v5-preview/tests/farm-patch-tracker.test.cjs
+index 9b2f3e9..3199926 100644
+--- a/v5-preview/tests/farm-patch-tracker.test.cjs
++++ b/v5-preview/tests/farm-patch-tracker.test.cjs
+@@ -88,2 +88,24 @@ test('area attention counts exclusive care states without inferring live moistur
+  assert.equal(A.patchCareState({...rows[0],growth:1},now),'maturity');
+ });
++
++test('named loadouts save exact patch choices within one area and skip active or stale patches',()=>{
++ const A=require('../v5-farm-care.js');
++ const area={region:'Unova',location:'Mistralton City'},other={region:'Hoenn',location:'Route 104'};
++ const bed=(key,scope=area)=>({key,plots:[scope]});
++ const beds=[bed('a'),bed('b'),bed('c'),bed('d',other)],allowed=['Leppa','Oran','Pecha'];
++ const choice=(key,berry)=>({key,berry});
++ const first=A.savePatchLoadout([],area,' Leppa  run ',[choice('a','Leppa'),choice('b','Oran'),choice('c','Pecha'),choice('d','Oran'),choice('a','Pecha')],beds,allowed);
++ assert.deepEqual(first,[{...area,name:'Leppa run',crops:[choice('a','Leppa'),choice('b','Oran'),choice('c','Pecha')]}]);
++ assert.throws(()=>A.savePatchLoadout(first,area,'leppa run',[choice('a','Oran')],beds,allowed),/already exists/);
++ const replaced=A.savePatchLoadout(first,area,'Leppa run',[choice('b','Oran')],beds,allowed,{overwrite:true});
++ assert.equal(first[0].crops.length,3,'saving does not mutate prior loadouts');
++ assert.deepEqual(replaced[0].crops,[choice('b','Oran')]);
++ const both=A.savePatchLoadout(first,other,'Leppa run',[choice('d','Oran')],beds,allowed);
++ assert.equal(A.patchLoadoutsFor(both,area).length,1); assert.equal(A.patchLoadoutsFor(both,other).length,1);
++ assert.throws(()=>A.savePatchLoadout(first,area,'Bad choices',[choice('d','Oran'),choice('a','Invented')],beds,allowed),/at least one/);
++ const active={patchKey:'a',done:0,name:'Oran',dropReading:{level:'4',at:123}};
++ const result=A.resolvePatchLoadout(first[0],area,beds.filter(b=>b.key!=='c'),[active],allowed);
++ assert.deepEqual(result,{choices:[choice('b','Oran')],active:1,missing:1});
++ assert.equal(active.dropReading.level,'4');assert.equal(active.name,'Oran');
++ assert.deepEqual(A.resolvePatchLoadout(first[0],other,beds,[],allowed).choices,[]);
++});
+diff --git a/v5-preview/v5-farm-care-ui.js b/v5-preview/v5-farm-care-ui.js
+index 0121da9..8c42f9d 100644
+--- a/v5-preview/v5-farm-care-ui.js
++++ b/v5-preview/v5-farm-care-ui.js
+@@ -9,4 +9,37 @@ function carePanel(){
+ const packedBeds=()=>V5PlotReview.beds(V().drafts.plotReviewV5?.plots||[]);
+ const berryOptions=()=>[['','Choose a berry'],...BERRIES.map(b=>b.name)];
++const berryNames=()=>BERRIES.map(b=>b.name);
++const patchChoices=()=>V().drafts.farmPatchChoicesV5??={};
++const patchLoadouts=()=>V().drafts.farmPatchLoadoutsV5??=[];
++function patchLoadoutArea(section){
++ return {region:section.querySelector('[data-farm-patch-filter="region"]').value,location:section.querySelector('[data-farm-patch-filter="location"]').value};
++}
++function patchLoadoutPanel(region,location){
++ const rows=A.patchLoadoutsFor(patchLoadouts(),{region,location});
++ return '<section class="patch-loadouts" data-patch-loadouts>'+ (rows.length?
++  '<label>Berry loadout<select data-patch-loadout-select><option value="">Choose a saved loadout</option>'+
++   rows.map(r=>'<option value="'+esc(r.name)+'">'+esc(r.name+' · '+r.crops.length+' patches')+'</option>').join('')+'</select></label>':'')+
++  '<p class="muted" role="status" data-patch-loadout-status></p>'+
++  '<details data-patch-loadout-manage><summary>'+(rows.length?'Save or manage loadouts':'Save a berry loadout')+'</summary>'+
++   '<p>Save the crop choices on these patch cards. A loadout fills choices only; it never logs planting.</p>'+
++   '<form data-patch-loadout-save><label>Loadout name<input name="name" maxlength="48" required placeholder="e.g. Leppa run"></label><button type="submit">Save choices</button></form>'+
++   (rows.length?'<button type="button" data-patch-loadout-delete disabled>Delete selected loadout</button>':'')+'</details></section>';
++}
++function showPatchLoadoutStatus(tracker,text){
++ tracker.querySelector('[data-patch-loadout-status]').textContent=text;
++}
++function refreshPatchLoadoutPanel(tracker,area,status,selected=''){
++ tracker.querySelector('[data-patch-loadouts]').outerHTML=patchLoadoutPanel(area.region,area.location);
++ showPatchLoadoutStatus(tracker,status);
++ const picker=tracker.querySelector('[data-patch-loadout-select]');
++ if(picker){picker.value=selected;tracker.querySelector('[data-patch-loadout-delete]').disabled=!picker.value;picker.focus();}
++ else tracker.querySelector('[data-patch-loadout-manage]>summary').focus();
++}
++function updatePatchBerryPreview(form,berry,plots){
++ form.querySelector('[data-patch-recipe]').textContent=patchRecipe(berry);
++ form.querySelector('[data-patch-planting-details]').textContent=patchPlantingDetails(berry,plots);
++ form.querySelector('[data-patch-forecast]').innerHTML=patchForecast(berry,plots);
++}
++
+ const hidden=(name,value)=>'<input type="hidden" name="'+name+'" value="'+esc(value)+'">';
+ const dropTitle=code=>code==='mixed'?'Mixed':code==='flooded'?'Flooded / flashing':code+' / 5';
+@@ -75,5 +108,5 @@ function patchState(bed,now){
+  const b=A.patchBatch(batches(),bed.key);
+  if(!b){
+-  const last=A.lastPatchBerry(batches(),bed.key);
++  const last=Object.hasOwn(patchChoices(),bed.key)?patchChoices()[bed.key]:A.lastPatchBerry(batches(),bed.key);
+   return '<form data-farm-patch="plant">'+hidden('key',bed.key)+select('berry','Berry planted in this patch',berryOptions(),last)+recipeLine(last)+plantingLine(last,bed.plots.length)+'<div data-patch-forecast>'+patchForecast(last,bed.plots.length)+'</div><button type="submit">Log planting now</button></form>';
+  }
+@@ -132,8 +165,28 @@ function patchTracker(){
+  const jump='<label>Jump to patch<select data-patch-jump><option value="">Choose a patch</option>'+selected.map(b=>'<option value="'+esc(b.key)+'" data-patch-name="'+esc(b.plots[0].patch)+'">'+esc(patchJumpLabel(b.plots[0].patch,b.key,batches(),now))+'</option>').join('')+'</select></label>';
+  const rows=selected.map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3 tabindex="-1" data-patch-heading>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+lastHarvestLine(b.key)+patchState(b,now)+'</article>').join('');
+- return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
+-  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p class="muted" data-patch-attention>'+esc(patchAttentionText(selected.map(b=>b.key),batches(),now))+'</p>'+jump+'<p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
++ return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-loadouts]{min-width:0;margin:7px 0}[data-patch-loadouts] :is(select,input){width:100%;max-width:100%;min-width:0}[data-patch-loadouts] [data-patch-loadout-status]:empty{display:none}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
++  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p class="muted" data-patch-attention>'+esc(patchAttentionText(selected.map(b=>b.key),batches(),now))+'</p>'+patchLoadoutPanel(region,location)+jump+'<p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
+ }
+ document.addEventListener('change',e=>{
++ const load=e.target.closest('[data-patch-loadout-select]');
++ if(load){
++  const tracker=load.closest('[data-patch-tracker]'),area=patchLoadoutArea(tracker);
++  tracker.querySelector('[data-patch-loadout-delete]').disabled=!load.value;
++  if(!load.value)return;
++  const row=A.patchLoadoutsFor(patchLoadouts(),area).find(r=>r.name===load.value);
++  if(!row)return;
++  const beds=packedBeds(),plan=A.resolvePatchLoadout(row,area,beds,batches(),berryNames());
++  const forms=new Map([...tracker.querySelectorAll('form[data-farm-patch="plant"]')].map(f=>[f.elements.key.value,f]));
++  const counts=new Map(beds.map(b=>[b.key,b.plots.length]));
++  for(const {key,berry} of plan.choices){
++   const form=forms.get(key);if(!form)continue;
++   form.elements.berry.value=berry;patchChoices()[key]=berry;
++   updatePatchBerryPreview(form,berry,counts.get(key));
++  }
++  if(plan.choices.length)save();
++  showPatchLoadoutStatus(tracker,(plan.choices.length?'Filled '+plan.choices.length+' patch '+(plan.choices.length===1?'choice.':'choices.'):'No available patch choices to fill.')+
++   (plan.active?' Skipped '+plan.active+' active.':'')+(plan.missing?' Skipped '+plan.missing+' unavailable.':''));
++  return;
++ }
+  const jump=e.target.closest('[data-patch-jump]');
+  if(jump){
+@@ -148,8 +201,9 @@ document.addEventListener('change',e=>{
+  if(berry){
+   const key=berry.form.elements.key.value,bed=packedBeds().find(x=>x.key===key);
+-  berry.form.querySelector('[data-patch-recipe]').textContent=patchRecipe(berry.value);
+-  if(bed){
+-   berry.form.querySelector('[data-patch-planting-details]').textContent=patchPlantingDetails(berry.value,bed.plots.length);
+-   berry.form.querySelector('[data-patch-forecast]').innerHTML=patchForecast(berry.value,bed.plots.length);
++  if(bed&&!A.patchBatch(batches(),key)&&(!berry.value||berryNames().includes(berry.value))){
++   patchChoices()[key]=berry.value;save();
++   updatePatchBerryPreview(berry.form,berry.value,bed.plots.length);
++   const tracker=berry.closest('[data-patch-tracker]'),load=tracker.querySelector('[data-patch-loadout-select]');
++   if(load){load.value='';tracker.querySelector('[data-patch-loadout-delete]').disabled=true;showPatchLoadoutStatus(tracker,'');}
+   }
+   return;
+@@ -163,4 +217,16 @@ document.addEventListener('change',e=>{
+ });
+ document.addEventListener('submit',e=>{
++ if(e.target.matches('form[data-patch-loadout-save]')){
++  e.preventDefault();
++  const tracker=e.target.closest('[data-patch-tracker]'),area=patchLoadoutArea(tracker),name=A.patchLoadoutName(e.target.elements.name.value),beds=packedBeds();
++  const crops=beds.map(b=>({key:b.key,berry:A.patchBatch(batches(),b.key)?.name??(Object.hasOwn(patchChoices(),b.key)?patchChoices()[b.key]:A.lastPatchBerry(batches(),b.key))}));
++  const exists=A.patchLoadoutsFor(patchLoadouts(),area).some(r=>r.name.toLowerCase()===name.toLowerCase());
++  try{
++   if(exists&&!confirm('Replace the saved loadout "'+name+'"?'))return;
++   V().drafts.farmPatchLoadoutsV5=A.savePatchLoadout(patchLoadouts(),area,name,crops,beds,berryNames(),{overwrite:exists});
++   save();refreshPatchLoadoutPanel(tracker,area,'Saved '+name+'.',name);
++  }catch(err){showPatchLoadoutStatus(tracker,err.message)}
++  return;
++ }
+  if(e.target.dataset.farmPatch==='economics'){
+   e.preventDefault();
+@@ -178,8 +244,18 @@ document.addEventListener('submit',e=>{
+   const plots=bed.plots,details=V5Catalog.berryTooltipEvidence[berry.name],at=Date.now();
+   const b={id:uid(),patchKey:bed.key,name:berry.name,location:bed.label,plots:plots.length,start:at,growth:details?.growth??berry.hours,wilt:details?.wiltHours??8,observation:null,done:0};
+-  A.inspect(b,settings(),at);batches().push(b);save();rerender();
++  A.inspect(b,settings(),at);batches().push(b);delete patchChoices()[bed.key];save();rerender();
+  }catch(err){alert(err.message)}
+ });
+ document.addEventListener('click',e=>{
++ const remove=e.target.closest('[data-patch-loadout-delete]');
++ if(remove){
++  const tracker=remove.closest('[data-patch-tracker]'),area=patchLoadoutArea(tracker),name=tracker.querySelector('[data-patch-loadout-select]').value;
++  const row=A.patchLoadoutsFor(patchLoadouts(),area).find(r=>r.name===name);
++  if(row&&confirm('Delete the saved loadout "'+name+'"?')){
++   V().drafts.farmPatchLoadoutsV5=patchLoadouts().filter(r=>r!==row);
++   save();refreshPatchLoadoutPanel(tracker,area,'Deleted '+name+'.');
++  }
++  return;
++ }
+  const el=e.target.closest('[data-farm-drops]');if(!el)return;
+  const card=el.closest('[data-farm-patch-key]'),b=A.patchBatch(batches(),card.dataset.farmPatchKey);
+diff --git a/v5-preview/v5-farm-care.js b/v5-preview/v5-farm-care.js
+index d9a980f..600e229 100644
+--- a/v5-preview/v5-farm-care.js
++++ b/v5-preview/v5-farm-care.js
+@@ -73,4 +73,34 @@ function patchBatch(batches, key){
+  return batches.find(b=>b.patchKey===key&&!b.done)||null;
+ }
++// Loadouts contain planting choices, never batches, observations, or timer state.
++const samePatchArea=(row,area)=>!!row&&!!area&&row.region===area.region&&row.location===area.location;
++const patchLoadoutName=name=>typeof name==='string'?name.trim().replace(/\s+/g,' '):'';
++function patchLoadoutsFor(rows,area){
++ return (Array.isArray(rows)?rows:[]).filter(r=>samePatchArea(r,area)&&patchLoadoutName(r.name)&&Array.isArray(r.crops));
++}
++function patchLoadoutCrops(crops,beds,area,berryNames){
++ const keys=new Set(beds.filter(b=>samePatchArea(b.plots?.[0],area)).map(b=>b.key)),allowed=new Set(berryNames),out=new Map();
++ for(const crop of Array.isArray(crops)?crops:[])if(keys.has(crop?.key)&&allowed.has(crop.berry)&&!out.has(crop.key))out.set(crop.key,crop.berry);
++ return [...out].map(([key,berry])=>({key,berry}));
++}
++function savePatchLoadout(rows,area,name,crops,beds,berryNames,{overwrite=false}={}){
++ name=patchLoadoutName(name);
++ if(!name||name.length>48||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(name))throw Error('Enter a loadout name up to 48 characters.');
++ if(!area?.region||!area.location)throw Error('Choose a region and area first.');
++ crops=patchLoadoutCrops(crops,beds,area,berryNames);
++ if(!crops.length)throw Error('Choose at least one berry on your patch cards first.');
++ rows=Array.isArray(rows)?rows:[];
++ const i=rows.findIndex(r=>samePatchArea(r,area)&&patchLoadoutName(r.name).toLowerCase()===name.toLowerCase());
++ if(i>=0&&!overwrite)throw Error('A loadout with that name already exists in this area.');
++ if(i<0&&rows.length>=100)throw Error('You’ve reached 100 loadouts on this character. Remove one before saving another.');
++ const next={region:area.region,location:area.location,name,crops};
++ return i<0?[...rows,next]:rows.map((r,j)=>j===i?next:r);
++}
++function resolvePatchLoadout(row,area,beds,batches,berryNames){
++ if(!samePatchArea(row,area))return {choices:[],active:0,missing:0};
++ const eligible=patchLoadoutCrops(row.crops,beds,area,berryNames);
++ const choices=eligible.filter(c=>!patchBatch(batches,c.key));
++ return {choices,active:eligible.length-choices.length,missing:Math.max(0,(row.crops?.length||0)-eligible.length)};
++}
+ // Counts only the selected registered patches. Maturity is modeled, never confirmed.
+ function patchAreaSummary(beds,batches,now=Date.now()){
+@@ -147,5 +177,5 @@ function harvestPatch(batch,actual,at=Date.now()){
+  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
+ }
+-return {patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
++return {patchLoadoutName,patchLoadoutsFor,savePatchLoadout,resolvePatchLoadout,patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+ })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;
