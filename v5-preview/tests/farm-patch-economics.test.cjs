@@ -53,3 +53,17 @@ test('cycle profit is independently gated by known cost and proceeds',()=>{
  const noTool=A.patchHarvestDecision(b,{...sample,toolCost:''});
  assert.equal(noTool.profitBerries,-8760);assert.equal(noTool.profitSeeds,null);
 });
+
+test('low and high harvest scenarios include replacement cost and variable extraction costs',()=>{
+ const q=A.patchHarvestDecision(b,sample);
+ assert.deepEqual(q.profitScenarios,[{quantity:60,berries:-9900,seeds:18450},{quantity:84,berries:-7620,seeds:32070}]);
+});
+test('harvest scenarios preserve unknown data and loss-making extraction',()=>{
+ const q=A.patchHarvestDecision(b,{...sample,toolCost:1000});
+ assert.ok(q.profitScenarios[1].seeds<q.profitScenarios[0].seeds);
+ const noRecovery=A.patchHarvestDecision(b,{...sample,recovery:null});
+ assert.deepEqual(noRecovery.profitScenarios.map(s=>s.seeds),[null,null]);
+ assert.deepEqual(noRecovery.profitScenarios.map(s=>s.berries),[-9900,-7620]);
+ const noPrice=A.patchHarvestDecision(b,{...sample,prices:[300,'']});
+ assert.ok(noPrice.profitScenarios.every(s=>s.berries===null&&s.seeds===null));
+});
