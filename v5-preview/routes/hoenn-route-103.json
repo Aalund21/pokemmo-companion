@@ -399,12 +399,35 @@
     }
   ],
   "navigationNotes": [
-    "West, water crossing and east are separate sections; do not infer tile continuity."
+    "West, water crossing and east are separate sections; do not infer tile continuity.",
+    "The eastern bank can be approached from Route 110 without crossing the river; the Oldale shortcut crosses water. Keep the unresolved partial approach and conservative generic outward connection; no inferred exact landing tiles. Sources: https://pokemmo.fandom.com/wiki/Route_103 and https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment ."
   ],
   "coverage": {
     "items": "Selected source-listed entries; completeness unverified",
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Route 110",
+      "to": "Oldale Town",
+      "via": "Route 103 water crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is needed to cross between the eastern and western banks; arriving at either bank is separate. Exact portal geometry is not reviewed."
+    },
+    {
+      "from": "Oldale Town",
+      "to": "Route 110",
+      "via": "Route 103 water crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Surf is needed to cross between the eastern and western banks; arriving at either bank is separate. Exact portal geometry is not reviewed."
+    }
+  ]
 }

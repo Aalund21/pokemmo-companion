@@ -129,7 +129,8 @@ test('Violet, Rustboro and Dreamyard preserve floor and source restrictions',()=
 
 test('known split areas flag intermediate forest crossings and strict review excludes unverified shortcuts',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
- let q=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city');assert.equal(q.throughWarnings.length,1);assert.equal(q.throughWarnings[0].via,'Petalburg Woods');const strict=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true});assert.equal(strict.status,'Source-listed chain');assert.equal(strict.throughWarnings.length,0);assert.ok(strict.steps.length>q.steps.length);assert.ok(!strict.steps.some(e=>e.to==='hoenn:route-104'));assert.ok(strict.steps.some(e=>e.to==='hoenn:fiery-path'));const directOnly=routes.filter(r=>['hoenn:petalburg-city','hoenn:route-104','hoenn:rustboro-city'].includes(r.id));assert.equal(A.referencePath(directOnly,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true}).status,'No sourced chain');
+ let q=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city');assert.equal(q.throughWarnings.length,1);assert.equal(q.throughWarnings[0].via,'Petalburg Woods');const strict=A.referencePath(routes,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true});assert.equal(strict.status,'No sourced chain');assert.equal(strict.throughWarnings.length,0);assert.equal(strict.steps.length,0); // The former inland detour crosses the now-reviewed Route 103 water gate; strict mode excludes through-review crossings.
+ const priorCoverage=routes.map(r=>r.id==='hoenn:route-103'?{...r,throughReview:[]}:r),historical=A.referencePath(priorCoverage,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true});assert.equal(historical.status,'Source-listed chain');assert.equal(historical.throughWarnings.length,0);assert.ok(historical.steps.length>q.steps.length);assert.ok(!historical.steps.some(e=>e.to==='hoenn:route-104'));assert.ok(historical.steps.some(e=>e.to==='hoenn:fiery-path'));assert.ok(historical.steps.some(e=>e.to==='hoenn:route-103'));const directOnly=routes.filter(r=>['hoenn:petalburg-city','hoenn:route-104','hoenn:rustboro-city'].includes(r.id));assert.equal(A.referencePath(directOnly,'hoenn:petalburg-city','hoenn:rustboro-city',{avoidUnreviewedThrough:true}).status,'No sourced chain');
  q=A.referencePath(routes,'kanto:viridian-city','kanto:pewter-city');assert.equal(q.throughWarnings[0].via,'Viridian Forest');assert.equal(q.throughWarnings[0].requires[0],'Cut');
  assert.equal(A.referencePath(routes,'kanto:route-2','kanto:pewter-city').throughWarnings.length,0);
  assert.equal(A.referencePath(routes,'hoenn:rustboro-city','hoenn:petalburg-city').throughWarnings.length,1);
@@ -672,4 +673,23 @@ test('Reviewed forest and sea approaches preserve six explicit field-move gates 
    assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:[gate]}).status,'Source-listed chain');
   }
  }
+});
+
+test('Lilycove ocean departures and Route 103 bank crossing have separate Surf gates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ for(const name of ['lilycove-city','route-103'])assert.equal(JSON.stringify(routes.find(x=>x.id===id(name))),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-'+name+'.json'),'utf8'))));
+ for(const to of ['route-124','aqua-hideout']){
+  const pair=routes.filter(x=>[id('lilycove-city'),id(to)].includes(x.id));
+  for(const [a,b] of [['lilycove-city',to],[to,'lilycove-city']]){
+   const p=o=>A.referencePath(pair,id(a),id(b),o);
+   assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Surf']);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,'Source-listed chain');
+  }
+ }
+ const subset=routes.filter(x=>['route-103','route-110','oldale-town'].map(id).includes(x.id)).map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
+ const p=(a,b,o)=>A.referencePath(subset,id(a),id(b),o);
+ for(const [a,b] of [['route-110','oldale-town'],['oldale-town','route-110']]){
+  assert.equal(p(a,b).status,'Source-listed chain');assert.deepEqual(p(a,b).required,['Surf']);assert.equal(p(a,b,{available:[]}).status,'No sourced chain');assert.equal(p(a,b,{available:['Surf']}).status,'Source-listed chain');
+ }
+ for(const a of ['route-110','oldale-town'])assert.equal(p(a,'route-103',{available:[]}).status,'Source-listed chain');
 });
