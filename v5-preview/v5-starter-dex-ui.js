@@ -742,7 +742,7 @@ function matchTypes(x,types){return !types.length||types.every(t=>window.v5DexTr
 function searchMatches(I,u,completion){
  const types=[...new Set([u.typeFirst,u.typeSecond].filter(t=>typeChoices.includes(t)))].map(t=>t.toLowerCase());
  const missing=progressFields.find(([k])=>'missing-'+k===u.completion)?.[0];
- return D.search(I,u).filter(x=>{
+ return D.search(I,{...u,includePublicEncounters:true}).filter(x=>{
   const completionMatches=missing?!progressMarked(x.id,missing):u.completion==='ot'?progressMarked(x.id,'ot')||D.completionFilter(completion.rows.get(x.id),'ot'):D.completionFilter(completion.rows.get(x.id),u.completion||'all');
   if(!completionMatches||!matchTypes(x,types)||u.eggGroup&&!window.v5DexTrackerMeta(x.id).groups.includes(u.eggGroup))return false;
   const tier=u.tier&&typeof V5ShinyTiers!=='undefined'?V5ShinyTiers.lookup(x.name)?.tier:null;
