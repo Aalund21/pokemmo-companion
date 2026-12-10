@@ -577,10 +577,33 @@
     }
   ],
   "navigationNotes": [
-    "Psyduck gate requires story medicine. Fog visibility can be improved by Defog; source says optional. No bike in deep grass; review log crossings."
+    "Psyduck gate requires story medicine. Fog visibility can be improved by Defog; source says optional. No bike in deep grass; review log crossings.",
+    "Onward access to Celestic Town from the southern or eastern approach requires actually clearing the Psyduck, not simply possessing medicine or Defog. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ ."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Solaceon Town",
+      "to": "Celestic Town",
+      "via": "Psyduck blockade",
+      "requires": [
+        "Route 210 Psyduck cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed story clearance; Defog is optional and exact walking geometry remains unreviewed."
+    },
+    {
+      "from": "Route 215",
+      "to": "Celestic Town",
+      "via": "Psyduck blockade",
+      "requires": [
+        "Route 210 Psyduck cleared"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Source-listed story clearance; Defog is optional and exact walking geometry remains unreviewed."
+    }
+  ]
 }
