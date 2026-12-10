@@ -1,0 +1,164 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 59e33ed..385ef3f 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -351,6 +351,8 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
+ .dex-result-rich>.dex-result-arrow{grid-area:1/3;min-width:0}
+ .dex-result-rich>.dex-result-training{grid-row:2}
+-.dex-result-rich>.dex-progress-flags{grid-row:3}
+-.dex-result-rich .dex-progress-flag{overflow:hidden;text-overflow:ellipsis}
++.dex-result-rich>.dex-progress-flags{grid-row:3;position:relative;z-index:2;pointer-events:none}
++.dex-result-rich .dex-progress-flag{min-height:22px;margin:0;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
++.dex-result-rich .dex-progress-flag:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
++.dex-result-rich .dex-progress-flag[aria-disabled="true"]{cursor:default}
+ .v5-ev-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:4px;margin:8px 0}.v5-ev-stat-group{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:6px;border-top:1px solid var(--border);padding:6px 0}.v5-ev-berry{min-width:0;overflow-wrap:anywhere;font-size:12px}.v5-ev-berry span,.v5-ev-berry small{display:block}.v5-ev-spots{min-width:0}.v5-ev-spot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px 0;font-size:12px;overflow-wrap:anywhere}.v5-ev-spot small{display:block;font-size:11px}.v5-ev-spot button{padding:6px;min-height:44px}.v5-ev-quick-head{font-size:12px;font-weight:bold;padding:4px}.v5-ev-spots summary{font-size:12px}.v5-ev-spots details .v5-ev-spot{border-top:1px solid var(--border)}
+ </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div id="v5OverviewCalendar" hidden></div><div id="v5SettingsHeader" hidden><div class="eyebrow">Unofficial • isolated development preview • V5</div><div class="spread"><h1>MMO Companion</h1><span class="tag" id="saved">Local save</span></div><div class="flex" style="margin-top:12px"><select id="profile" aria-label="Character profile" style="flex:1"></select><button id="newProfile">+ Trainer</button></div></div><div id="vsub" class="vsub" role="navigation" aria-label="Section navigation"></div><section id="content"></section></main><nav id="nav" aria-label="Main navigation"></nav><script src="v5-core.js"></script><script>
+diff --git a/v5-preview/tests/dex-unified-entry-browser.cjs b/v5-preview/tests/dex-unified-entry-browser.cjs
+index 6f619ff..e36dd34 100644
+--- a/v5-preview/tests/dex-unified-entry-browser.cjs
++++ b/v5-preview/tests/dex-unified-entry-browser.cjs
+@@ -15,4 +15,5 @@ const mon=(id,species_name,flags={})=>({object_id:'synthetic-'+id,species_id:id,
+   const marks=page.locator('dialog [data-dex-mark-progress]');
+   const card=id=>page.locator('[data-starter-select="'+id+'"]');
++  const flag=(id,k)=>card(id).locator('[data-dex-mark-progress='+k+']');
+   const open=async id=>card(id).locator('[data-starter-card-open]').click();
+   const close=async()=>page.locator('[data-dex-popup-close]').click();
+@@ -21,10 +22,33 @@ const mon=(id,species_name,flags={})=>({object_id:'synthetic-'+id,species_id:id,
+   await input.fill('pidge');
+   const sizes=await page.locator('[data-starter-select]').evaluateAll(xs=>xs.map(card=>card.getBoundingClientRect().height));a.equal(new Set(sizes).size,1);
+-  await open(17);a.equal(await pressed('Caught'),'false');a.equal(await pressed('Owned'),'false');
++  for(const key of ['seen','caught','ot','owned','shiny','alpha']){
++   const inline=flag(17,key);
++   a.equal(await inline.getAttribute('aria-pressed'),'false');
++   if(width<500)await inline.tap();else await inline.press('Space');
++   a.equal(await inline.getAttribute('aria-pressed'),'true');
++   a.equal(await page.locator('dialog').count(),0,'tapping a badge does not open details');
++   a.equal(await inline.evaluate(el=>document.activeElement===el),true);
++  }
++  const after=await card(17).evaluate(el=>el.getBoundingClientRect().height);
++  a.equal(after,sizes[0],'progress edits never resize the card');
++  await open(17);
++  for(const key of ['Seen','Caught','OT','Owned','Shiny','Alpha'])a.equal(await pressed(key),'true','popup uses the same flags');
+   const hero=page.locator('dialog .dex-art-identity[data-dex-combat]');
+   a.ok(await hero.evaluate(el=>{const [stats,art,types]=Array.from(el.children,n=>n.getBoundingClientRect());return stats.right<=art.left&&art.right<=types.left}));
+   await marks.filter({hasText:/\bCaught$/}).click();
+-  a.equal(await pressed('Caught'),'true');a.equal(await pressed('OT'),'false');a.equal(await pressed('Owned'),'false');
+-  await close();a.match(await card(17).locator('[data-dex-progress]').innerText(),/✓ Caught/);
++  a.equal(await pressed('Caught'),'false');
++  await close();
++  a.equal(await flag(17,'caught').getAttribute('aria-pressed'),'false');
++  await flag(17,'caught').click();
++  a.match(await card(17).locator('[data-dex-progress]').innerText(),/✓ Caught/);
++  const filters=page.locator('.dex-search-filters');
++  await filters.locator('summary').first().click();
++  await filters.locator('.dex-extra-filters summary').click();
++  await filters.locator('select[name=completion]').selectOption('missing-caught');
++  a.equal(await card(17).count(),0);
++  await flag(18,'caught').click();
++  a.equal(await card(18).count(),0,'a newly marked species leaves the Missing Caught results');
++  a.equal(await input.evaluate(el=>document.activeElement===el),true,'filter removal returns focus to search');
++  await filters.locator('select[name=completion]').selectOption('all');
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+   a.equal(await input.count(),1);await input.fill('pidge');await open(17);a.equal(await pressed('Caught'),'true');await close();
+@@ -35,9 +59,21 @@ const mon=(id,species_name,flags={})=>({object_id:'synthetic-'+id,species_id:id,
+   await page.evaluate(()=>{window.confirm=()=>true});
+   await file.setInputFiles({name:'synthetic-owned.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({
+-   party:[mon(16,'Pidgey',{shiny:true})],pc:[],accountPC:[mon(18,'Pidgeot',{shiny:true,alpha:true})]
++   party:[mon(16,'Pidgey',{shiny:true})],pc:[mon(19,'Rattata',{alpha:true})],accountPC:[mon(18,'Pidgeot',{shiny:true,alpha:true})]
+   }))});
+-  await page.waitForFunction(()=>v5Data('owned')?.records.length===2);
++  await page.waitForFunction(()=>v5Data('owned')?.records.length===3);
+   await page.getByText(/Imported: owned/).waitFor();
+   await dex();await input.fill('pidge');
++  for(const key of ['seen','owned','shiny']){
++   a.equal(await flag(16,key).getAttribute('aria-pressed'),'true');
++   a.equal(await flag(16,key).getAttribute('aria-disabled'),'true');
++   await flag(16,key).evaluate(el=>el.click());
++   a.equal(await flag(16,key).getAttribute('aria-pressed'),'true','imported facts cannot be unchecked manually');
++  }
++  a.equal(await flag(16,'caught').getAttribute('aria-pressed'),'false');
++  a.equal(await flag(16,'ot').getAttribute('aria-pressed'),'false');
++  await input.fill('rattata');
++  a.equal(await flag(19,'alpha').getAttribute('aria-pressed'),'true');
++  a.equal(await flag(19,'alpha').getAttribute('aria-disabled'),'true');
++  await input.fill('pidge');
+   await open(16);a.equal(await pressed('Owned'),'true');a.equal(await pressed('Seen'),'true');a.equal(await pressed('Shiny'),'true');a.equal(await pressed('Caught'),'false');a.equal(await pressed('OT'),'false');await close();
+   await open(18);a.equal(await pressed('Owned'),'false');a.equal(await pressed('Shiny'),'false');a.equal(await pressed('Alpha'),'false');await close();
+diff --git a/v5-preview/tests/tracker-dex-browser.cjs b/v5-preview/tests/tracker-dex-browser.cjs
+index e412e1e..ee458e8 100644
+--- a/v5-preview/tests/tracker-dex-browser.cjs
++++ b/v5-preview/tests/tracker-dex-browser.cjs
+@@ -464,10 +464,10 @@ async function checkGenderAlignment(icons){
+    assert.deepEqual(await bull.locator('.dex-result-types .dex-type-chip').allTextContents(),['Fire','Water'],'Official reference imports are intentionally shared');
+    await opener.click();
+-   const seen=page.locator('[data-dex-mark-progress="seen"]'),caught=page.locator('[data-dex-mark-progress="caught"]');
++   const seen=popup.locator('[data-dex-mark-progress="seen"]'),caught=popup.locator('[data-dex-mark-progress="caught"]');
+    assert.equal(await seen.getAttribute('aria-pressed'),'false');
+    await seen.click();await caught.click();
+    assert.equal(await seen.getAttribute('aria-pressed'),'true');
+    assert.equal(await caught.getAttribute('aria-pressed'),'true');
+-   assert.equal(await page.locator('[data-dex-mark-progress="ot"]').getAttribute('aria-pressed'),'false');
++   assert.equal(await popup.locator('[data-dex-mark-progress="ot"]').getAttribute('aria-pressed'),'false');
+    await page.evaluate(name=>switchLocalProfile(name),profile);
+    await page.waitForFunction(name=>v5ReadState.status==='ready'&&v5ReadState.owner===name&&v5Data('species')?.some(x=>x.id===1),profile);
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 8e04fc2..eb0b042 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -24,23 +24,30 @@ function progressIndex(){
+ function progressEvidenceFor(id){const known=progressIndex(),found=known.observed[id];return {...found,owned:!!found,caught:known.caught.has(id)};}
+ function progressMarked(id,field){return p().dex?.[id]?.[field]===true||progressEvidenceFor(id)[field]===true;}
+-function progressMarkup(x,editable=false){
++function progressMarkup(x,inline=false){
+  const saved=p().dex?.[x.id],evidence=progressEvidenceFor(x.id);
+  return '<div class="dex-progress-flags" data-dex-progress aria-label="Character Pokédex progress">'+progressFields.map(([field,label,info])=>{
+-  const observed=evidence[field]===true,manual=saved?.[field]===true,marked=observed||manual,tag=editable?'button':'span';
++  const observed=evidence[field]===true,manual=saved?.[field]===true,marked=observed||manual;
+   const desc=label+(marked?' marked':' not recorded')+' · '+info+(observed?' · From a local record':'');
+-  return '<'+tag+' class="dex-progress-flag" data-marked="'+marked+'" title="'+esc(desc)+'" aria-label="'+esc(editable?label:desc)+'"'+
+-   (editable?' type="button" data-dex-mark-progress="'+field+'" aria-pressed="'+marked+'"'+(observed?' aria-disabled="true"':''):'')+'><span aria-hidden="true">'+(marked?'✓':'–')+' </span>'+label+'</'+tag+'>';
++  return '<button class="dex-progress-flag" type="button" data-dex-mark-progress="'+field+'" data-marked="'+marked+'" title="'+esc(desc)+'" aria-label="'+esc(inline?x.name+': '+label:label)+'" aria-pressed="'+marked+'"'+
++   (observed?' aria-disabled="true"':'')+'><span aria-hidden="true">'+(marked?'✓':'–')+' </span>'+label+'</button>';
+  }).join('')+'</div>';
+ }
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-dex-mark-progress]'),field=el?.dataset.dexMarkProgress;
+- if(!el||el.getAttribute('aria-disabled')==='true'||sub!=='Find Pokémon'||openSpecies?.owner!==state.current||!progressFields.some(([key])=>key===field))return;
+- const species=index().get(openSpecies.id),footer=el.closest('.dex-progress-footer');
+- if(!species||!footer||Number(el.closest('dialog')?.dataset.species)!==species.id)return;
+- const dex=p().dex,old=dex[species.id]||{};
+- dex[species.id]={...old,[field]:old[field]!==true};save();
+- footer.querySelector('[data-dex-progress]').outerHTML=progressMarkup(species,true);
+- footer.querySelector('[data-dex-mark-progress="'+field+'"]')?.focus({preventScroll:true});
+- refreshResults();
++ if(!el||sub!=='Find Pokémon'||!progressFields.some(([key])=>key===field))return;
++ const footer=el.closest('#starter-dex-popup .dex-progress-footer');
++ const result=el.closest('[data-dex-live-results] [data-starter-select]');
++ const id=Number(footer?footer.closest('dialog').dataset.species:result?.dataset.starterSelect),species=index().get(id);
++ if(!species||(!result&&(!footer||openSpecies?.owner!==state.current||openSpecies.id!==id))||progressEvidenceFor(id)[field]===true)return;
++ const dex=p().dex,old=dex[id]||{};
++ dex[id]={...old,[field]:old[field]!==true};save();
++ const selector='[data-dex-mark-progress="'+field+'"]',rowSelector='[data-dex-live-results] [data-starter-select="'+id+'"]';
++ if(footer)footer.querySelector('[data-dex-progress]').outerHTML=progressMarkup(species);
++ if(prefs().completion&&prefs().completion!=='all')refreshResults();
++ else {
++  const row=document.querySelector(rowSelector)?.querySelector('[data-dex-progress]');
++  if(row)row.outerHTML=progressMarkup(species,true);
++ }
++ (footer?.querySelector(selector)||document.querySelector(rowSelector+' '+selector)||document.querySelector('[data-starter-dex] [name="query"]'))?.focus({preventScroll:true});
+ });
+ 
+@@ -654,5 +661,5 @@ function resultPreview(x){
+   '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
+   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
+-  '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x);
++  '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x,true);
+ }
+ const typeChoices=[...V5DexTypeFilter.types,'Fairy'];
+@@ -684,5 +691,5 @@ function resultList(I,u,completion){
+  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
+ }
+-function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species="'+x.id+'" aria-label="'+esc(x.name)+' details"><div class="dex-popup-bar"><button type="button" data-dex-popup-close autofocus aria-label="Close Pokémon details">Close ×</button></div><div id="starter-dex-detail">'+detail(x,row)+'</div><footer class="dex-progress-footer"><div><strong>Character progress</strong><span title="A check is recorded; a dash is not recorded. Owned uses the last snapshot, not live data.">Local to this character</span></div>'+progressMarkup(x,true)+'</footer></dialog>';}
++function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species="'+x.id+'" aria-label="'+esc(x.name)+' details"><div class="dex-popup-bar"><button type="button" data-dex-popup-close autofocus aria-label="Close Pokémon details">Close ×</button></div><div id="starter-dex-detail">'+detail(x,row)+'</div><footer class="dex-progress-footer"><div><strong>Character progress</strong><span title="A check is recorded; a dash is not recorded. Owned uses the last snapshot, not live data.">Local to this character</span></div>'+progressMarkup(x)+'</footer></dialog>';}
+ const filterDefaults={typeFirst:'',typeSecond:'',tier:'',eggGroup:'',generation:'all',region:'',method:'',evidence:'all',completion:'all'};
+ const activeFilters=u=>Object.entries(filterDefaults).filter(([key,def])=>String(u[key]??def).trim()!==def).length;
