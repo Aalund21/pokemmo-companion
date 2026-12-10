@@ -2,7 +2,8 @@
 (function(root){
 'use strict';
 const HOUR=3600000;
-const kind=id=>typeof id==='string'&&id.startsWith('gym:')&&!['gym:Unova:0','gym:Kanto:7'].includes(id)?'gym':typeof id==='string'&&id.startsWith('npc:')?'trainer':null;
+const leagueOpponent=id=>typeof id==='string'&&/^npc:(?:kanto|johto|hoenn|sinnoh|unova):(?:indigo-plateau|ever-grande-city|pokemon-league):(?:elite-four|champion)-/.test(id);
+const kind=id=>typeof id==='string'&&id.startsWith('gym:')&&!['gym:Unova:0','gym:Kanto:7'].includes(id)?'gym':typeof id==='string'&&id.startsWith('npc:')&&!leagueOpponent(id)?'trainer':null;
 function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now()){
   const type=kind(activity.id);if(!type)throw Error('Not an individual rematch opponent');
   const s=Object.hasOwn(records,activity.id)?records[activity.id]:{},last=Number(s.last)||0;
@@ -205,5 +206,5 @@ function travelReview(from,to,routes,tools,available=null){
  return checked.status==='Source-listed chain'?{...checked,status:'Source chain with listed field access — verify story gates'}:{...q,status:'No chain with confirmed field access / reviewed transitions'};
 }
 
-const api={kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+const api={leagueOpponent,kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
