@@ -6,7 +6,7 @@ const host=createServer();
  try{
  const engine=process.env.DEX_ENGINE==='webkit'?webkit:chromium;
  const browser=await engine.launch(process.env.DEX_CHROMIUM?{executablePath:process.env.DEX_CHROMIUM}:{});
- try{for(const width of [320,390,1280]){
+ try{for(const width of engine===webkit?[320,390,430]:[320,390,430,1280]){
   const page=await browser.newPage({viewport:{width,height:812},hasTouch:width<500,isMobile:width<500});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -22,6 +22,18 @@ const host=createServer();
   const grid=p.locator('[data-dex-move-group="level"]');
   a.equal(await grid.evaluate(n=>n.open),true);
   a.equal(await grid.locator('[data-dex-move-card]').count(),24);
+  const layout=await grid.locator('.dex-move-grid').evaluate(el=>{
+   const cards=[...el.querySelectorAll('[data-dex-move-card]')],box=n=>n.getBoundingClientRect();
+   const first=box(cards[0]),second=box(cards[1]),third=box(cards[2]);
+   return {columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    leftToRight:second.left>first.left&&Math.abs(second.top-first.top)<1&&Math.abs(third.left-first.left)<1&&third.top>first.top,
+    noOverflow:cards.every(c=>c.scrollWidth<=c.clientWidth+1&&[...c.querySelectorAll('.dex-move-heading,.dex-move-type,.dex-move-stats>span')].every(n=>n.scrollWidth<=n.clientWidth+1)),
+    levels:cards.map(c=>Number(c.querySelector('[data-dex-move-level]')?.textContent.replace('Lv ','')))};
+  });
+  a.equal(layout.columns,2,'two move columns at '+width);
+  a.equal(layout.leftToRight,true);
+  a.equal(layout.noOverflow,true,'move names and statistics fit at '+width);
+  a.deepEqual(layout.levels,[...layout.levels].sort((a,b)=>a-b));
   const punch=grid.locator('[data-dex-move-card]').filter({hasText:'Force Palm'});
   a.match(await punch.innerText(),/Lv 28.*Power\s*60.*Accuracy\s*100.*PP\s*10/s);
   await close(p);
