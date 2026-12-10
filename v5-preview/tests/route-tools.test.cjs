@@ -673,3 +673,22 @@ test('Reviewed forest and sea approaches preserve six explicit field-move gates 
   }
  }
 });
+
+test('Lilycove ocean departures and Route 103 bank crossing have separate Surf gates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ for(const name of ['lilycove-city','route-103'])assert.equal(JSON.stringify(routes.find(x=>x.id===id(name))),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-'+name+'.json'),'utf8'))));
+ for(const to of ['route-124','aqua-hideout']){
+  const pair=routes.filter(x=>[id('lilycove-city'),id(to)].includes(x.id));
+  for(const [a,b] of [['lilycove-city',to],[to,'lilycove-city']]){
+   const p=o=>A.referencePath(pair,id(a),id(b),o);
+   assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Surf']);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,'Source-listed chain');
+  }
+ }
+ const subset=routes.filter(x=>['route-103','route-110','oldale-town'].map(id).includes(x.id)).map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
+ const p=(a,b,o)=>A.referencePath(subset,id(a),id(b),o);
+ for(const [a,b] of [['route-110','oldale-town'],['oldale-town','route-110']]){
+  assert.equal(p(a,b).status,'Source-listed chain');assert.deepEqual(p(a,b).required,['Surf']);assert.equal(p(a,b,{available:[]}).status,'No sourced chain');assert.equal(p(a,b,{available:['Surf']}).status,'Source-listed chain');
+ }
+ for(const a of ['route-110','oldale-town'])assert.equal(p(a,'route-103',{available:[]}).status,'Source-listed chain');
+});

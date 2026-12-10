@@ -26,12 +26,16 @@
     {
       "name": "Route 124",
       "direction": "east",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     },
     {
       "name": "Aqua Hideout",
       "direction": "coastal approach",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     }
   ],
   "items": [
@@ -359,7 +363,8 @@
     }
   ],
   "navigationNotes": [
-    "Department store access follows rival battle. Harbor, hotel, contest facilities and move deleter are distinct services; contest rewards and mechanics require verification."
+    "Department store access follows rival battle. Harbor, hotel, contest facilities and move deleter are distinct services; contest rewards and mechanics require verification.",
+    "Surf applies to the coastal approach to Aqua Hideout and the eastward ocean departure to Route 124. The submarine theft and Wailmer blockade are distinct story prerequisites, not resolved by Surf alone. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment ."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
