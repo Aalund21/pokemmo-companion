@@ -28,12 +28,12 @@ function capture(w,input,species,moves){
  const spec=species.filter(x=>x.id===input.speciesId);
  if(spec.length!==1||!integer(input.level,1,100))throw Error('Choose observed species and level');
  const optional=(v,max)=>{if(v==null||v==='')return null;const x=norm(v);if(!x||x.length>max)throw Error('Invalid optional evidence text');return x};
- const vector=(v,min,max)=>{if(v==null)return null;if(!Array.isArray(v)||v.length!==6||v.some(n=>n!==null&&!integer(n,min,max)))throw Error('Invalid six-stat vector');return v.map(n=>n??null)};
+ const vector=(v,min,max)=>{if(v==null)return null;if(!Array.isArray(v)||v.length!==6||Array.from(v).some(n=>n!==null&&!integer(n,min,max)))throw Error('Invalid six-stat vector');return v.map(n=>n??null)};
  const stats=vector(input.stats,1,9999),iv=vector(input.iv,0,31),ev=vector(input.ev,0,252),nature=optional(input.nature,60),statSource=optional(input.statSource,200);
  if(ev&&ev.reduce((s,x)=>s+(x??0),0)>510)throw Error('EV total exceeds 510');
  if((stats||iv||ev||nature)&&!statSource)throw Error('Independently documented source required for numerical stats, IVs, EVs or nature');
  const moveIds=input.moveIds??[];
- if(!Array.isArray(moveIds)||moveIds.length>4||new Set(moveIds).size!==moveIds.length||moveIds.some(id=>moves.filter(m=>m.id===id).length!==1))throw Error('Choose up to four independently observed move IDs');
+ if(!Array.isArray(moveIds)||moveIds.length>4||new Set(moveIds).size!==moveIds.length||Array.from(moveIds).some(id=>moves.filter(m=>m.id===id).length!==1))throw Error('Choose up to four independently observed move IDs');
  return {schema:1,scopeKey:key(w),routeId:w.routeId,trainerId:w.trainerId,starter:w.starter,gameVersion:w.gameVersion,sourceKey:w.sourceKey,slot:input.slot,speciesId:spec[0].id,species:spec[0].name,level:input.level,stats,iv,ev,nature,statSource,ability:optional(input.ability,120),item:optional(input.item,120),moveIds:[...moveIds],evidence:norm(input.evidence),note:norm(input.note),method:'Manually reviewed storyline opponent'};
 }
 function roster(w,records,species,moves){
