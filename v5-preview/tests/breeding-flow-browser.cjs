@@ -47,10 +47,11 @@ async function assertFits(chart){
   const suggestions=setup.locator('.v5-lookup-results');
   a.equal(await targetInput.evaluate(el=>el.list?.options.length),649,'native suggestions contain the full catalog');
   a.ok(await targetInput.evaluate(el=>Array.from(el.list.options,o=>o.value).includes('Breloom')),'native suggestions include the desired species');
-  await targetInput.fill('Brelo');
+  a.ok(await targetInput.evaluate(el=>!Array.from(el.list.options,o=>o.value).includes('Breolom')),'typo is not a native catalog value');
+  await targetInput.fill('Breolom');
   const match=suggestions.getByRole('button',{name:'Breloom',exact:true});
   await match.waitFor();
-  a.equal(await targetInput.inputValue(),'Brelo','Typing never commits a suggestion');
+  a.equal(await targetInput.inputValue(),'Breolom','Typing a misspelling never commits a correction');
   if(width<500)await match.tap();else await match.click();
   a.equal(await targetInput.inputValue(),'Breloom');
   a.equal(await suggestions.isVisible(),false);
