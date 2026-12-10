@@ -722,3 +722,34 @@ test('Battle Frontier conventional Artisan Cave approach requires Surf without a
  }
  assert.ok(r.navigationNotes.some(n=>n.includes('Wailmer Pail')&&n.includes('Sudowoodo')));
 });
+
+test('Sendoff Spring conventional cave approach requires Rock Climb, not blanket Surf',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'sinnoh:'+x;
+ const pair=routes.filter(x=>['sendoff-spring','turnback-cave','spring-path'].map(id).includes(x.id)),r=pair.find(x=>x.id===id('sendoff-spring'));
+ assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/sinnoh-sendoff-spring.json'),'utf8'))));
+ const p=o=>A.referencePath(pair,id('sendoff-spring'),id('turnback-cave'),o);
+ assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Rock Climb']);
+ assert.equal(p({available:[]}).status,'No sourced chain');
+ assert.equal(p({available:['Surf']}).status,'No sourced chain');
+ assert.equal(p({available:['Rock Climb']}).status,'Source-listed chain');
+ assert.equal(r.connections.find(c=>c.name==='Spring Path').requires,null);
+ assert.equal(pair.find(x=>x.id===id('turnback-cave')).connections.find(c=>c.name==='Sendoff Spring').requires,null);
+ assert.ok(r.navigationNotes.some(n=>n.includes('post-League')&&n.includes('reverse traversal')));
+});
+
+test('Hoenn Route 128 waterfall ascent and southern League approach are separate gates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const pair=routes.filter(x=>['route-128','ever-grande-city','route-127','route-129','seafloor-cavern','victory-road'].map(id).includes(x.id));
+ for(const name of ['route-128','ever-grande-city'])assert.deepEqual(JSON.stringify(pair.find(x=>x.id===id(name))),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-'+name+'.json'),'utf8'))));
+ const p=(a,b,o)=>A.referencePath(pair,id(a),id(b),o);
+ assert.equal(p('route-128','ever-grande-city',{available:['Surf']}).status,'No sourced chain');
+ assert.deepEqual(p('route-128','ever-grande-city',{available:['Surf','Waterfall']}).required,['Surf','Waterfall']);
+ for(const target of ['route-127','route-129'])assert.deepEqual(p('route-128',target,{available:['Surf']}).required,['Surf']);
+ assert.deepEqual(p('route-128','seafloor-cavern',{available:['Surf','Dive']}).required,['Surf','Dive']);
+ // Synthetic League target proves that the first arrival cannot shortcut the cave if this target is later added; no actual League access is promoted.
+ const league={id:id('pokemon-league'),region:'Hoenn',name:'Pokémon League',connections:[]};
+ const q=A.referencePath([...pair,league],id('route-128'),league.id);
+ assert.equal(q.status,'Source-listed chain');assert.ok(q.steps.some(s=>s.to===id('victory-road')));assert.equal(q.unknownRequirements,true);
+});

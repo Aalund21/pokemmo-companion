@@ -26,14 +26,17 @@
     {
       "name": "Turnback Cave",
       "direction": "lake shore entrance",
-      "requires": null
+      "requires": [
+        "Rock Climb"
+      ]
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
     "Located east of Route 214 via Spring Path. Source describes Turnback Cave becoming accessible after Hall of Fame; verify PokeMMO-specific story gate. Grass, surf, fishing and horde sectors; official local import primary. Ignore erroneous Pewter City link.",
-    "Complete owner PDF confirms Surf and Rock Climb source labels and post-Hall-of-Fame cave access claim. Central lake and raised terrain visible. No fixed pickup table; Griseous Orb prose not a confirmed PokeMMO item objective."
+    "Complete owner PDF confirms Surf and Rock Climb source labels and post-Hall-of-Fame cave access claim. Central lake and raised terrain visible. No fixed pickup table; Griseous Orb prose not a confirmed PokeMMO item objective.",
+    "The conventional approach from Sendoff Spring to Turnback Cave uses Rock Climb twice. Keep the Spring Path approach, lake Surf activities, cave interior and post-League story availability separate; reverse traversal and exact tiles are not established by this source. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/#elComment_1506905 ."
   ],
   "coverage": {
     "items": "No item table in complete source",

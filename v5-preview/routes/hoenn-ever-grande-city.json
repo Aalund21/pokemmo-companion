@@ -3676,10 +3676,21 @@
     }
   ],
   "navigationNotes": [
-    "South Pokémon Center above waterfall; north League after traversing Victory Road. Eight badges for Elite Four. Crafting NPC on east side of Pokémon Center exchanges ingredients. Source lists surfing, fishing and horde encounters; official local import primary. No item or trainer table on complete city page."
+    "South Pokémon Center above waterfall; north League after traversing Victory Road. Eight badges for Elite Four. Crafting NPC on east side of Pokémon Center exchanges ingredients. Source lists surfing, fishing and horde encounters; official local import primary. No item or trainer table on complete city page.",
+    "The southern arrival and northern League building are separated by Victory Road. Do not infer a direct through shortcut from the sea or a northern Fly landing before it is unlocked. The League destination itself is not a standalone route record at this revision. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/#elComment_1506905 ."
   ],
   "coverage": {
     "items": "No item table in complete source",
     "trainers": "Five source-listed Hoenn league first-battle rosters and eight level-100 rematch reference teams per opponent (community wiki, CC BY 4.0). Drake first-battle moves, abilities and items added. Gameplay verification remains pending."
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Route 128",
+      "to": "Pokémon League",
+      "via": "Victory Road between city sectors",
+      "requires": [],
+      "requirementMode": "blocked",
+      "note": "A first walking arrival from the sea must traverse Victory Road; direct city-sector shortcut is not supported. Northern Fly arrival is separate and its unlock is unreviewed."
+    }
+  ]
 }
