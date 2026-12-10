@@ -42,3 +42,13 @@ test('navigation accepts only real entities, preserves search and limits history
  assert.ok(catalog.counts.move>=200);
  assert.ok(catalog.search('','item',10).rows.length<=10);
 });
+
+test('name suggestions use only cataloged names from the selected reference category',()=>{
+ const moves=catalog.suggestionNames('move'),items=catalog.suggestionNames('item');
+ assert.ok(moves.some(r=>r.value==='False Swipe'));
+ assert.ok(!items.some(r=>r.value==='False Swipe'));
+ assert.ok(items.some(r=>r.value==='Potion'));
+ assert.ok(catalog.suggestionNames('all').some(r=>r.value==='False Swipe'));
+ assert.ok(!catalog.suggestionNames('all').some(r=>r.value==='Shopping Mall Nine'));
+ assert.deepEqual(catalog.suggestionNames('unknown'),[]);
+});

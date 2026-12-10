@@ -43,9 +43,10 @@ async function assertFits(chart){
   await page.evaluate(()=>go('Workshop','Breeding'));
   const setup=page.locator('form[data-vform="breed"]'),setupToggle=page.getByText('Edit target & costs',{exact:true});
   await setupToggle.click();
-  const targetInput=setup.getByRole('textbox',{name:'Pokémon family / target'});
+  const targetInput=setup.getByLabel('Pokémon family / target',{exact:true});
   const suggestions=setup.locator('.v5-lookup-results');
-  a.equal(await targetInput.getAttribute('list'),null);
+  a.equal(await targetInput.evaluate(el=>el.list?.options.length),649,'native suggestions contain the full catalog');
+  a.ok(await targetInput.evaluate(el=>Array.from(el.list.options,o=>o.value).includes('Breloom')),'native suggestions include the desired species');
   await targetInput.fill('Brelo');
   const match=suggestions.getByRole('button',{name:'Breloom',exact:true});
   await match.waitFor();

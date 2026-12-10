@@ -5,6 +5,7 @@
  };
  let catalog;
  const index=()=>catalog??=A.build(V5Routes);
+ window.v5WikiNameSuggestions=kind=>index().suggestionNames(kind);
  const prefs=()=>A.navigation(V().ui.wikiAcquisitionV5,index());
  const set=s=>{V().ui.wikiAcquisitionV5=s;save()};
  const link=(id,label)=>'<button type="button" data-wiki-acquisition-open="'+esc(id)+'" style="text-decoration:underline;overflow-wrap:anywhere;text-align:left;white-space:normal">'+esc(label)+'</button>';

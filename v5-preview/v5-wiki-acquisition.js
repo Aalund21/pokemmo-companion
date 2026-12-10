@@ -100,7 +100,7 @@
    }
    return {total:pool.length,rows:pool.slice(0,Math.max(1,Math.min(60,limit|0))).map(({id,kind,name,region})=>({id,kind,name,region}))};
   }
-  return {detail,search,has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
+  return {detail,search,suggestionNames:kind=>[...nodes.values()].filter(n=>kind==='all'?n.kind!=='area':n.kind===kind).map(n=>({value:n.name,label:n.name,search:n.region||''})),has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
  }
  function navigation(raw,index){
   const data=raw&&typeof raw==='object'?raw:{};
