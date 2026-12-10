@@ -134,7 +134,8 @@ async function run(browser,width,url){
  await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
  assert.match(await bed.innerText(),/Last reading: Mixed/);assert.equal(await bed.getByRole('button',{name:'Mixed'}).getAttribute('aria-pressed'),'true');
  assert.equal(await tracker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);
+ const overflow=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:window.innerWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>window.innerWidth+2}).slice(0,12).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}))}));
+ assert.ok(overflow.width<=overflow.viewport+2,JSON.stringify(overflow));
  await bed.locator('summary').filter({hasText:'Log harvest'}).click();
  await bed.locator('input[name="actual"]').fill('65');
  await bed.getByRole('button',{name:'Save harvest total'}).click();
