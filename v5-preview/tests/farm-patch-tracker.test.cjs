@@ -36,3 +36,18 @@ test('last berry follows planting time, exact patch, and empty history',()=>{
  assert.equal(A.lastPatchBerry(rows,'unknown'),'');
  assert.equal(A.lastPatchBerry([{...batch,patchKey:undefined}],undefined),'');
 });
+
+test('last actual harvest uses exact patch and completion time, not latest planting',()=>{
+ const h={...batch,plots:12,done:start+100,outcome:'harvested',actual:65};
+ const later={...h,name:'Oran',start:start+20,done:start+120,actual:0};
+ const rows=[later,h,{...h,done:start+200,patchKey:'elsewhere'},{...h,done:start+300,outcome:'cleared'},{...h,start:start+400,done:0}];
+ assert.deepEqual(A.lastPatchHarvest(rows,batch.patchKey),{name:'Oran',total:0,plots:12,at:start+120,perPlanted:0});
+ assert.equal(A.lastPatchHarvest([h],batch.patchKey).perPlanted,65/12);
+});
+test('last actual harvest ignores malformed totals, missing plot counts and invalid chronology',()=>{
+ const h={...batch,plots:12,done:start+100,outcome:'harvested',actual:65};
+ assert.equal(A.lastPatchHarvest([{...h,actual:''},{...h,actual:-1},{...h,plots:0},{...h,done:start-1},{...h,actual:1.5}],batch.patchKey),null);
+ assert.equal(A.lastPatchHarvest([h],'different'),null);
+ assert.equal(A.lastPatchHarvest([h],''),null);
+ assert.equal(A.lastPatchHarvest(null,batch.patchKey),null);
+});
