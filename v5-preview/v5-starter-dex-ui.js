@@ -602,14 +602,14 @@ function resultLocation(kind,spot,egg=null,detail=false){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
  const regionName=['Kanto','Johto','Hoenn','Sinnoh','Unova'].find(r=>r.toLowerCase()===String(spot?.region||'').toLowerCase());
- const initial=regionName&&!egg&&spot?.area?(detail?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span> · ':'<abbr class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName[0])+'</abbr> '):'';
+ const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span>'+(detail?' · ':' '):'';
  const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area):esc(name);
  const safari=!!spot&&D.isSafariEncounter(spot),form=D.encounterFormLabel(spot?.record);
  const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(form?' · '+form:''):[safari?'Safari':'',form].filter(Boolean).map(v=>' · '+v).join('');
  const title=egg?'No multi encounter is listed in the loaded references; that is not proof none exists. Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
   ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?form+' · Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
- return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+initial+place+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
+ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+region+place+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
 }
 let compactEvolutionIndex=null,compactEvolutions;
 function resultEvolution(x,mark){
@@ -623,10 +623,11 @@ function speciesEvYield(x,p,detail=false){
  const ref=V5DexNationalSummary.trainingReference(x.id);
  const yields=dexBaseStats.map(([,k])=>p?.yields?.['ev_'+k]);
  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
- const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[dexCompactStats[i]+' +'+n]:[]);
+ const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[{stat:dexBaseStats[i][1],label:dexCompactStats[i]+' +'+n}]:[]);
  const mark='<sup data-dex-national-training aria-label="National reference">*</sup>';
- const ev=evList.length?evList.join(' · '):evImported?'None listed':ref?'None':'Not loaded';
- return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+esc(ev)+(!evImported&&ref?mark:'')+'</span></span>';
+ const ev=evList.length?evList.map(entry=>entry.label).join(' · '):evImported?'None listed':ref?'None':'Not loaded';
+ const colored=evList.length?evList.map(({stat,label})=>'<span data-dex-stat="'+stat+'">'+esc(label)+'</span>').join(' · '):esc(ev);
+ return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+colored+(!evImported&&ref?mark:'')+'</span></span>';
 }
 function resultTraining(x,p,groups,detail=false){
  const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
@@ -644,7 +645,9 @@ function resultPreview(x){
  const {ratio,groups}=meta,{imported,values}=statData(p,ref);
  const ratioValue=(sex,n)=>'<span>'+v5GenderIcon(sex)+n+'%</span>';
  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);
- const tierTag=shinyTierTag(x);
+ const bst=V5DexNationalSummary.baseStatRank(x.id);
+ const rankLabel=bst?'National default-form base-stat total rank '+bst.rank+' of '+bst.count+' · '+bst.total+' total · Ties share rank':'';
+ const tierTag='<span class="dex-result-badges">'+shinyTierTag(x)+(bst?'<span class="dex-result-bst" data-dex-bst-rank="'+bst.rank+'" title="'+esc(rankLabel)+'" aria-label="'+esc(rankLabel)+'">BST #'+bst.rank+'</span>':'')+'</span>';
  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
@@ -677,7 +680,7 @@ function resultList(I,u,completion){
  const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');
  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
  (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+(rows||emptySearch(I,u))+
- '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. Artwork © The Pokémon Company · PokéAPI.</p></details>'+
+ '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. BST rank compares the six-stat total of all 649 national default forms (ties share rank). Artwork © The Pokémon Company · PokéAPI.</p></details>'+
  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
 }
 function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species="'+x.id+'" aria-label="'+esc(x.name)+' details"><div class="dex-popup-bar"><button type="button" data-dex-popup-close autofocus aria-label="Close Pokémon details">Close ×</button></div><div id="starter-dex-detail">'+detail(x,row)+'</div><footer class="dex-progress-footer"><div><strong>Character progress</strong><span title="A check is recorded; a dash is not recorded. Owned uses the last snapshot, not live data.">Local to this character</span></div>'+progressMarkup(x,true)+'</footer></dialog>';}

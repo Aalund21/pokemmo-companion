@@ -30,3 +30,14 @@ test('National training references include six EVs and reciprocal direct Gen Iâ€
  }
  a.equal(r(650),null); r(1).next.push(649);a.deepEqual(r(1).next,[2]);
 });
+test('Base-stat rank compares all default forms by the six-stat sum and keeps ties',()=>{
+ const {baseStatRank}=require('../v5-dex-national-summary.js');
+ const totals=Array.from({length:649},(_,i)=>get(i+1).total);
+ for(let id=1;id<=649;id++){
+  const total=totals[id-1];
+  a.deepEqual(baseStatRank(id),{total,count:649,rank:1+totals.filter(v=>v>total).length});
+ }
+ a.deepEqual(baseStatRank(493),{rank:1,total:720,count:649});
+ a.deepEqual(baseStatRank(1),{rank:492,total:318,count:649});
+ for(const id of [0,650,1.5,'1'])a.equal(baseStatRank(id),null);
+});

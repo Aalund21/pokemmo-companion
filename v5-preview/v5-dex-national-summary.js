@@ -182,5 +182,17 @@ function trainingReference(id){
  if(!Number.isInteger(id)||id<1||id>649)return null;
  return {evs:Array.from({length:6},(_,i)=>(effort[id-1]>>(2*i))&3),previous:priorSpecies[id-1]||null,next:(nextSpecies[id]||[]).slice()};
 }
-return {get,breedingReference,trainingReference,eggGroupName,source};
+// Rank each default form once against the same reference, regardless of search or imports.
+let rankByTotal;
+function baseStatRank(id){
+ if(!Number.isInteger(id)||id<1||id>data.length)return null;
+ const total=statsTotal(data[id-1]);
+ if(!rankByTotal){
+  rankByTotal=new Map();
+  data.map(statsTotal).sort((a,b)=>b-a).forEach((n,i)=>{if(!rankByTotal.has(n))rankByTotal.set(n,i+1)});
+ }
+ return {rank:rankByTotal.get(total),total,count:data.length};
+}
+function statsTotal(row){return row[1].reduce((sum,n)=>sum+n,0);}
+return {get,breedingReference,trainingReference,eggGroupName,source,baseStatRank};
 });
