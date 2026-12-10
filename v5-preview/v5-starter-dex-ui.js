@@ -767,6 +767,51 @@ function resultList(I,u,completion){
 function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species="'+x.id+'" aria-label="'+esc(x.name)+' details"><div class="dex-popup-bar"><button type="button" data-dex-popup-close autofocus aria-label="Close Pokémon details">Close ×</button></div><div id="starter-dex-detail">'+detail(x,row)+'</div><footer class="dex-progress-footer"><div><strong>Character progress</strong><span title="A check is recorded; a dash is not recorded. Owned uses the last snapshot, not live data.">Local to this character</span></div>'+progressMarkup(x)+'</footer></dialog>';}
 const filterDefaults={typeFirst:'',typeSecond:'',tier:'',eggGroup:'',generation:'all',region:'',method:'',evidence:'all',completion:'all'};
 const activeFilters=u=>Object.entries(filterDefaults).filter(([key,def])=>String(u[key]??def).trim()!==def).length;
+function comparisonPanel(){
+ const input=(slot,label)=>'<label class="vfield"><span>'+label+'</span><input type="text" data-dex-compare-input="'+slot+'" placeholder="Name or #"></label>';
+ return '<details data-dex-comparison><summary>Compare Pokémon</summary><div class="dex-compare-pickers">'+input('left','First Pokémon')+input('right','Second Pokémon')+
+  '</div><div class="dex-compare-actions"><button type="button" data-dex-compare-action="swap">Swap</button><button type="button" data-dex-compare-action="clear">Reset</button></div><div data-dex-comparison-output><p>Choose two Pokémon to compare base stats and type matchups.</p></div></details>';
+}
+function compareSpeciesName(input,I){
+ const text=input?.trim()||'';
+ if(!text)return null;
+ const number=text.match(/^#?(\d{1,3})$/);
+ if(number)return I.get(Number(number[1]))??null;
+ const matches=[...I.values()].filter(x=>D.norm(x.name)===D.norm(text));
+ return matches.length===1?matches[0]:null;
+}
+const comparisonRenderKeys=new WeakMap();
+function refreshComparison(panel){
+ const input=slot=>panel.querySelector('[data-dex-compare-input="'+slot+'"]'),I=index(),left=input('left').value,right=input('right').value;
+ const key=JSON.stringify([left,right]);if(comparisonRenderKeys.get(panel)===key)return;comparisonRenderKeys.set(panel,key);
+ const x=compareSpeciesName(left,I),y=compareSpeciesName(right,I);
+ const output=panel.querySelector('[data-dex-comparison-output]');
+ if(!x||!y||x.id===y.id){
+  output.innerHTML='<p role="status">'+(x&&y?'Choose two different Pokémon.':input('left').value&&input('right').value?'Finish both names or pick from the suggestions.':'Choose two Pokémon to compare base stats and type matchups.')+'</p>';return;
+ }
+ const raw=[x,y].map(z=>statData(z.imported,V5DexNationalSummary.get(z.id)));
+ const typing=[x,y].map(z=>v5DexTrackerMeta(z.id).typing);
+ const compareRows=dexBaseStats.map(([label,key],i)=>[label,key,raw[0].values?.[i],raw[1].values?.[i]]);
+ compareRows.push(['Total','',raw[0].total,raw[1].total]);
+ const better=(n,other)=>Number.isFinite(n)&&Number.isFinite(other)&&n>other?' data-dex-compare-higher aria-label="'+n+', higher"':'';
+ const header=(z,i)=>'<th scope="col"><button type="button" class="dex-compare-species" aria-label="'+esc(z.name)+'" data-starter-card-open="'+z.id+'">'+resultArt(z)+'<span>'+esc(z.name)+'</span></button><span class="dex-result-types">'+speciesTypeChips(typing[i].types)+'</span><small>'+ (raw[i].imported?'PokeMMO import':'National stats')+'</small></th>';
+ const table='<table class="dex-compare-table" aria-label="Base stat comparison"><thead><tr><th scope="col">Base stat</th>'+header(x,0)+header(y,1)+'</tr></thead><tbody>'+
+ compareRows.map(([label,k,a,b])=>'<tr'+(k?' data-dex-stat="'+k+'"':'')+'><th scope="row">'+label+'</th><td'+better(a,b)+'>'+esc(a??'—')+'</td><td'+better(b,a)+'>'+esc(b??'—')+'</td></tr>').join('')+'</tbody></table>';
+ const defenses=typing.map(t=>{try{return new Map(V5DexDetail.defense(t.types.map(x=>x.toUpperCase())).flatMap(g=>g.types.map(x=>[x,g.mult])))}catch{return new Map()}});
+ const ratios=V5DexDetail.types.filter(t=>defenses.some(m=>m.has(t)&&m.get(t)!==1)).map(t=>'<tr><th scope="row">'+speciesTypeChips([t])+'</th>'+defenses.map(m=>'<td>'+esc(m.has(t)?m.get(t)+'×':'—')+'</td>').join('')+'</tr>').join('');
+ output.innerHTML=table+'<details class="dex-compare-defense"><summary>Defensive type matchups</summary>'+
+  (ratios?'<table class="dex-compare-table" aria-label="Defensive type matchup comparison"><thead><tr><th scope="col">Incoming type</th><th scope="col">'+esc(x.name)+'</th><th scope="col">'+esc(y.name)+'</th></tr></thead><tbody>'+ratios+'</tbody></table>':'<p>No matchup data to compare.</p>')+
+  '<small>Type chart only; abilities and battle conditions can change damage.</small></details>';
+}
+document.addEventListener('input',e=>{const panel=e.target.closest('[data-dex-comparison]');if(panel&&!e.isComposing&&e.target.matches('[data-dex-compare-input]'))refreshComparison(panel)});
+document.addEventListener('change',e=>{const panel=e.target.closest('[data-dex-comparison]');if(panel&&e.target.matches('[data-dex-compare-input]'))refreshComparison(panel)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-dex-compare-action]'),p=b?.closest('[data-dex-comparison]');if(!p)return;
+ const [a,c]=p.querySelectorAll('[data-dex-compare-input]');
+ if(b.dataset.dexCompareAction==='swap')[a.value,c.value]=[c.value,a.value];
+ else{a.value='';c.value='';a.focus();}
+ refreshComparison(p);
+});
 let filterView=null;
 function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5DexTrackerMeta).coverage,completion=completionIndex(I),
  x=openSpecies?.owner===state.current?I.get(openSpecies.id):null,count=activeFilters(u),view=filterView?.owner===state.current?filterView:null;
@@ -780,7 +825,7 @@ function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5D
  const search=card('Find Pokémon','<form data-starter-dex="1" class="dex-inline-search"><div class="dex-search-entry"><input type="search" name="query" aria-label="Pokémon name or National number" value="'+esc(u.query)+'" placeholder="Name or number" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div>'+
   '<details class="dex-search-filters" '+(view?.open?'open':'')+'><summary aria-label="'+(count?'Filters, '+count+' active':'Filters')+'">Filters<span data-dex-filter-count '+(count?'':'hidden')+'>'+count+'</span></summary>'+
   '<div class="dex-filter-panel"><div class="dex-filter-grid">'+mainFields+'</div><details class="dex-extra-filters" '+(view?.advanced?'open':'')+'><summary>More filters</summary><div class="dex-filter-grid">'+otherFields+'</div></details>'+
-  '<div class="dex-filter-actions"><button type="button" data-dex-filter-clear '+(count?'':'disabled')+'>Clear filters</button><button type="button" class="primary" data-dex-filter-done>Done</button></div></div></details></form>');
+  '<div class="dex-filter-actions"><button type="button" data-dex-filter-clear '+(count?'':'disabled')+'>Clear filters</button><button type="button" class="primary" data-dex-filter-done>Done</button></div></div></details></form>'+comparisonPanel());
  const results=card('Search results','<div data-dex-live-results>'+resultList(I,u,completion)+'</div>');
  const popup=x?popupMarkup(x,completion.rows.get(x.id)):'';
  return search+results+popup+'<details class="card dex-reference-overview"><summary>Pokédex coverage, completion & regional itinerary</summary>'+card('Reference coverage','<p>'+c.national+' national names · '+c.imported+' imported detail records · '+c.namedEncounters+' species with local location evidence · '+c.withoutLocalLocations+' missing local location evidence.</p><small>Not all national species are obtainable in PokeMMO. Public sources are links, not an offline complete data snapshot.</small>') +card('Pokédex completion overview','<p>'+completion.counts.ot+' OT marked · '+completion.counts.seen+' seen only · '+completion.counts.unmarked+' unmarked · '+completion.counts.unresolved+' identity unresolved.</p><p>'+completion.counts.withEvidence+' species with listed acquisition evidence · '+completion.counts.alternatives+' with multiple method categories · '+completion.counts.noEvidence+' with no local acquisition evidence.</p><small>These acquisition totals use resolved import identities. The checkmarks on each card use this character’s base-species progress. National totals are not a count of obtainable species.</small>') +regionalItineraryPanel(I,completion)+'</details>';
