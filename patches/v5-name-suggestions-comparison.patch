@@ -1,0 +1,333 @@
+diff --git a/docs/reference/native-name-suggestions-2026-12-10.md b/docs/reference/native-name-suggestions-2026-12-10.md
+new file mode 100644
+index 0000000..c771f51
+--- /dev/null
++++ b/docs/reference/native-name-suggestions-2026-12-10.md
+@@ -0,0 +1,6 @@
++# Native name suggestions and Pokédex comparison
++The [Alphapedia comparison page](https://alpha.pokemmotools.org/pokedex/compare) associates both search inputs with one native datalist of 649 Pokémon names. This explains why Safari can offer the site's Pokémon names near the keyboard. Websites supply suggestions but do not control the OS prediction dictionary or the exact presentation. [WebKit documents iOS datalist differences](https://webkit.org/blog/18325/webkit-features-for-safari-27-0/). The native keyboard bar is not covered by Playwright on Linux.
++
++Companion uses its existing local names, not Alphapedia's data: Pokédex search and comparison, Hunting, Breeding, Wiki acquisition item/move searches (filtered by category), and Farming's berry plan and patch selectors. Regular Pokédex queries continue to filter the live results with no added list. On a miss, the in-app list can suggest up to five near names for one missing, extra, incorrect or transposed letter. No typo selection happens without a deliberate tap or keyboard action. Berry suggestions only choose what to preview; they do not plant a patch. The original native picker remains available. Wiki results reflect only the routes and names already indexed.
++
++Comparison is a disclosure in Pokédex, not a new top-level screen. It supports names and national numbers, requires two distinct exact species, and shows stats, totals, types and a conditional multiplier table. Imported data is labeled and incomplete stats stay missing. National stats are comparison references, matchup data ignores ability/move effects, and no encounter or moveset claims are added. No new remote requests, game access or account data.
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 64722ab..ed768cb 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -33,4 +33,5 @@ img,svg,canvas{max-inline-size:100%}
+ }
+ 
++[data-dex-comparison]{margin-top:9px}[data-dex-comparison]>summary,.dex-compare-defense>summary{min-height:36px;align-content:center}.dex-compare-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dex-compare-pickers>*{min-width:0}.dex-compare-pickers input{width:100%;min-width:0}.dex-compare-actions{display:flex;gap:8px;margin:6px 0}.dex-compare-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0}.dex-compare-table td,.dex-compare-table th{padding:4px 3px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid var(--border);font-size:.9rem}.dex-compare-table th:first-child{width:30%;text-align:left}.dex-compare-table [data-dex-compare-higher]{font-weight:800;color:var(--accent)}.dex-compare-table .dex-result-types{justify-content:center;flex-wrap:wrap}.dex-compare-table small{display:block}.dex-compare-species{display:grid;justify-items:center;width:100%;padding:2px;white-space:normal;overflow-wrap:anywhere}
+ .dex-search-main{display:flex;align-items:end;flex-wrap:wrap;gap:8px}.dex-search-main>.vfield,.dex-search-main>.v5-lookup{flex:1 1 240px;min-width:0}.dex-search-main>button{flex:0 1 auto}.dex-search-filters{margin-top:8px}.dex-search-filters summary{min-height:44px;display:flex;align-items:center;color:var(--muted)}.dex-search-filters summary::before{content:'▸';margin-right:6px}.dex-search-filters[open]>summary::before{content:'▾'}.dex-result-card{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;margin:6px 0;padding:12px;min-height:52px;white-space:normal}.dex-result-card>span:first-child{min-width:0;overflow-wrap:anywhere}.dex-result-card small{display:block;margin-top:4px}.dex-result-card[aria-current="true"]{border-color:var(--accent)}.dex-reference-overview>summary{min-height:44px}
+ @media(max-width:640px){.dex-search-main{display:grid;grid-template-columns:minmax(0,1fr)}.dex-search-main>button{width:100%}.dex-search-main .v5-lookup-results{max-height:min(220px,35dvh)}}
+diff --git a/v5-preview/tests/dex-name-suggestions-browser.cjs b/v5-preview/tests/dex-name-suggestions-browser.cjs
+new file mode 100644
+index 0000000..1c1bc9d
+--- /dev/null
++++ b/v5-preview/tests/dex-name-suggestions-browser.cjs
+@@ -0,0 +1,73 @@
++/* Real browser regression. Native input.list is checked; OS keyboard chrome is not emulated. */
++const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
++const srv=createServer();
++(async()=>{
++ await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+srv.address().port;
++ try{
++  const engine=process.env.SUG_ENGINE==='webkit'?webkit:chromium;
++  const b=await engine.launch();
++  try{for(const width of [320,390,1280]){
++   const p=await b.newPage({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500});
++   p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
++   await p.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
++   await p.goto(url+'/');await p.waitForFunction(()=>v5ReadState.status==='ready');
++   await p.evaluate(()=>go('Adventure','Find Pokémon'));
++   const main=p.getByLabel('Pokémon name or National number');
++   const values=x=>x.evaluate(el=>Array.from(el.list?.options??[],o=>o.value));
++   a.equal((await values(main)).length,649);
++   a.ok((await values(main)).includes('Pidgey'));
++   await main.fill('Pikahcu');
++   await main.press('ArrowDown');
++   await p.keyboard.press('Enter');
++   a.equal(await main.inputValue(),'Pikachu');
++   await p.locator('[data-starter-select="25"]').waitFor();
++   const compare=p.locator('[data-dex-comparison]');
++   await compare.getByText('Compare Pokémon',{exact:true}).click();
++   const first=compare.getByLabel('First Pokémon'),second=compare.getByLabel('Second Pokémon');
++   a.equal(await first.getAttribute('list'),await main.getAttribute('list'));
++   await first.fill('Pidgey');await second.fill('Charizard');
++   const table=compare.getByRole('table',{name:'Base stat comparison'});
++   await table.getByRole('button',{name:'Pidgey',exact:true}).waitFor();
++   a.match(await table.innerText(),/Speed\s*56\s*100/);
++   await compare.getByText('Defensive type matchups',{exact:true}).click();
++   const defenses=compare.getByRole('table',{name:'Defensive type matchup comparison'});
++   a.match(await defenses.locator('tbody tr').filter({has: p.getByText('Rock',{exact:true})}).innerText(),/2×\s+4×/);
++   await compare.getByRole('button',{name:'Swap',exact:true}).click();
++   a.equal(await first.inputValue(),'Charizard');
++   await table.getByRole('button',{name:'Pidgey',exact:true}).click();
++   const popup=p.getByRole('dialog',{name:'Pidgey details'});
++   await popup.getByRole('button',{name:'Close Pokémon details'}).click();
++   a.equal(await first.inputValue(),'Charizard');
++   a.ok(await p.evaluate(()=>document.scrollingElement.scrollWidth<=document.scrollingElement.clientWidth+1),'no horizontal overflow');
++   await compare.getByRole('button',{name:'Reset',exact:true}).click();
++   a.equal(await second.inputValue(),'');
++   await second.fill('Missing species');await first.fill('Pikachu');
++   a.equal(await table.count(),0);
++   await second.fill('025');
++   await compare.getByText('Choose two different Pokémon.').waitFor();
++
++   await p.evaluate(()=>go('Adventure','Find items & moves'));
++   const wiki=p.locator('[data-wiki-acquisition-search]'),kind=wiki.locator('[name=kind]'),q=wiki.locator('[name=query]');
++   await kind.selectOption('move');
++   a.ok((await values(q)).includes('False Swipe'));
++   await kind.selectOption('item');
++   a.ok((await values(q)).includes('Potion'));
++   a.ok(!(await values(q)).includes('False Swipe'));
++   await q.fill('Potoin');
++   await wiki.getByRole('button',{name:'Potion',exact:true}).click();
++   a.equal(await q.inputValue(),'Potion');
++
++   await p.evaluate(()=>go('Workshop','Farming'));
++   const farm=p.locator('[data-farming-pane="plan"]');
++   if(await farm.count())await farm.click();
++   const berry=p.locator('[data-berry-plan-crop]');
++   await berry.waitFor();
++   const suggest=berry.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]').locator('[data-v5-option-search]');
++   a.ok((await values(suggest)).includes('Leppa Berry'));
++   await suggest.fill('Leppa Berry');await suggest.evaluate(e=>e.dispatchEvent(new Event('change',{bubbles:true})));
++   a.equal(await berry.inputValue(),'Leppa');
++   a.deepEqual(errors,[]);console.log(width,'PASS shared suggestions, typo, comparison, item/move filters, berry selection');
++   await p.close();
++  }}finally{await b.close()}
++ }finally{srv.close()}
++})().catch(e=>{console.error(e);process.exitCode=1});
+diff --git a/v5-preview/tests/wiki-acquisition.test.cjs b/v5-preview/tests/wiki-acquisition.test.cjs
+index 574725a..d72ae59 100644
+--- a/v5-preview/tests/wiki-acquisition.test.cjs
++++ b/v5-preview/tests/wiki-acquisition.test.cjs
+@@ -43,2 +43,12 @@ test('navigation accepts only real entities, preserves search and limits history
+  assert.ok(catalog.search('','item',10).rows.length<=10);
+ });
++
++test('name suggestions use only cataloged names from the selected reference category',()=>{
++ const moves=catalog.suggestionNames('move'),items=catalog.suggestionNames('item');
++ assert.ok(moves.some(r=>r.value==='False Swipe'));
++ assert.ok(!items.some(r=>r.value==='False Swipe'));
++ assert.ok(items.some(r=>r.value==='Potion'));
++ assert.ok(catalog.suggestionNames('all').some(r=>r.value==='False Swipe'));
++ assert.ok(!catalog.suggestionNames('all').some(r=>r.value==='Shopping Mall Nine'));
++ assert.deepEqual(catalog.suggestionNames('unknown'),[]);
++});
+diff --git a/v5-preview/v5-searchable-controls-ui.js b/v5-preview/v5-searchable-controls-ui.js
+index a892e39..456f844 100644
+--- a/v5-preview/v5-searchable-controls-ui.js
++++ b/v5-preview/v5-searchable-controls-ui.js
+@@ -3,5 +3,22 @@
+ // Preserve native form controls, values and validation. Suggestions never commit implicitly.
+ const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+-function matches(rows,q){
++const loose=s=>norm(s).replace(/[^\p{L}\p{N}♀♂]/gu,'');
++function near(a,b){
++ if(a.length<3||a.length>80||Math.abs(a.length-b.length)>1||a===b)return false;
++ let i=0;while(i<a.length&&a[i]===b[i])i++;
++ if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
++ const [long,short]=a.length>b.length?[a,b]:[b,a];return long.slice(i+1)===short.slice(i);
++}
++const species=()=>names.map((n,i)=>({value:n,label:n,search:String(i+1)}));
++function nativeSuggestions(el,rows,shared){
++ const id='v5-native-'+(shared||++lookupSequence);
++ let list=document.getElementById(id);
++ if(!list){list=make('datalist');list.id=id;(shared?document.body:el.parentNode).append(list)}
++ const update=()=>{list.replaceChildren(...[...new Set(rows().map(r=>r.value))].filter(Boolean).map(v=>{const o=make('option');o.value=v;return o}))};
++ if(!list.options.length)update();
++ el.setAttribute('list',id);
++ return update;
++}
++function matches(rows,q,typos=false){
+  const query=norm(q),words=query.split(/\s+/).filter(Boolean);if(!words.length)return [];
+  const tokens=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+@@ -12,5 +29,15 @@ function matches(rows,q){
+   return 3;
+  };
+- return rows.filter(r=>words.every(w=>norm(r.label+' '+(r.search||'')).includes(w))).map(r=>({r,rank:rank(r)})).sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).map(x=>x.r);
++ const found=[];
++ for(const r of rows){
++  if(words.every(w=>norm(r.label+' '+(r.search||'')).includes(w)))found.push({r,rank:rank(r)});
++  else if(typos){
++   const ask=loose(query),option=loose(r.value);
++   if(ask&&option===ask)found.push({r,rank:0});
++   else if(near(ask,option))found.push({r,rank:4});
++   else if(near(ask,option.slice(0,ask.length)))found.push({r,rank:5});
++  }
++ }
++ return found.sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).map(x=>x.r);
+ }
+ const done=new WeakSet();let activeLookup=null,lookupSequence=0;
+@@ -27,5 +54,5 @@ document.addEventListener('change',e=>{if(activeLookup&&e.target.matches?.('inpu
+ document.addEventListener('pointerdown',e=>{if(activeLookup&&!activeLookup.wrap.contains(e.target)&&!ownCommit(activeLookup.wrap,e.target))activeLookup.hide()},true);
+ function make(tag,txt){const n=document.createElement(tag);if(txt)n.textContent=txt;return n}
+-function attach(control,rows,onPick,search,render=null){
++function attach(control,rows,onPick,search,render=null,settings={}){
+  if(done.has(control))return;done.add(control);
+  const label=control.closest('label'),anchor=label||control;
+@@ -35,4 +62,5 @@ function attach(control,rows,onPick,search,render=null){
+  if(search!==control){const searchLabel=make('label','Search '+(label?.querySelector('span')?.textContent||control.getAttribute('aria-label')||control.name||'options'));searchLabel.className='vfield v5-lookup-search';searchLabel.append(search);wrap.prepend(searchLabel)}
+  wrap.append(results,status);
++ if(settings.native){const refresh=nativeSuggestions(search,settings.nativeRows||rows,settings.native===true?null:settings.native);if(settings.dynamic)control.form?.addEventListener('change',e=>{if(e.target!==search){refresh();if(document.activeElement===search)update()}})}
+  let suppressFocus=false;
+  const current={wrap,hide};
+@@ -40,18 +68,28 @@ function attach(control,rows,onPick,search,render=null){
+  function update(){
+   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
++  const options=rows(),plain=settings.typoOnly?matches(options,q):null;
++  if((plain?.length??0)>0||(settings.native&&options.some(r=>norm(r.value)===norm(q)||norm(r.label)===norm(q)))){hide();return}
+   if(activeLookup&&activeLookup!==current)activeLookup.hide();activeLookup=current;
+-  const all=matches(rows(),q),found=all.slice(0,12);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=all.length?all.length+(all.length===1?' matching suggestion':' matching suggestions')+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
++  const all=matches(options,q,!!settings.native),found=all.slice(0,settings.native?5:12);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=all.length?all.length+(all.length===1?' matching suggestion':' matching suggestions')+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
+   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
+   for(const item of found){const b=make('button',item.label);b.type='button';if(render){const html=render(item);if(html){b.innerHTML=html;b.classList.add('dex-result-card');b.setAttribute('aria-label',item.label)}}b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
+  }
+- search.addEventListener('input',update);search.addEventListener('focus',()=>{if(!suppressFocus)update()});
+- wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
++ search.addEventListener('input',e=>{if(!e.isComposing)update()});
++ search.addEventListener('compositionend',update);
++ search.addEventListener('focus',()=>{if(!suppressFocus)update()});
++ if(settings.commitExact)search.addEventListener('change',()=>{
++  const exact=rows().filter(r=>(norm(r.value)===norm(search.value)||norm(r.label)===norm(search.value)));
++  if(exact.length===1){hide();if(search!==control)search.value='';onPick(exact[0])}
++ });
++ wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();e.stopPropagation();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
+  wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget)&&!ownCommit(wrap,e.relatedTarget))hide()});
+  if(search!==control)search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.focus()}});
+ }
+ function enhanceSelect(el){
+- if(el.hasAttribute('data-v5-native-select')||el.multiple||el.size>1||(el.options.length<25&&!el.hasAttribute('data-v5-search-select')&&!el.form?.matches('form[data-workspace-area-switch]'))||done.has(el))return;
++ const berryLabel=v=>/\bberry$/i.test(v)?v:v+' Berry';
++ const berry=el.matches('[data-berry-plan-crop],form[data-farm-patch="plant"] select[name="berry"]');
++ if(el.hasAttribute('data-v5-native-select')||el.multiple||el.size>1||(el.options.length<25&&!berry&&!el.hasAttribute('data-v5-search-select')&&!el.form?.matches('form[data-workspace-area-switch]'))||done.has(el))return;
+  const search=make('input');search.type='search';search.placeholder='Type to find an option';search.autocomplete='off';search.setAttribute('data-v5-option-search','');
+- attach(el,()=>Array.from(el.options).filter(o=>o.value&&!o.disabled&&!o.parentElement.disabled).map(o=>({value:o.value,label:(o.parentElement.tagName==='OPTGROUP'?o.parentElement.label+' · ':'')+o.textContent,search:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:''})),r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.isConnected&&el.form?.matches('form[data-workspace-area-switch]'))el.form.requestSubmit()},search);
++ attach(el,()=>Array.from(el.options).filter(o=>o.value&&!o.disabled&&!o.parentElement.disabled).map(o=>({value:o.value,label:(o.parentElement.tagName==='OPTGROUP'?o.parentElement.label+' · ':'')+(berry?berryLabel(o.textContent):o.textContent),search:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:''})),r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.isConnected&&el.form?.matches('form[data-workspace-area-switch]'))el.form.requestSubmit()},search,null,berry?{native:'berries',commitExact:true,nativeRows:()=>Array.from(el.options).filter(o=>o.value).map(o=>({value:berryLabel(o.value)}))}:{});
+ }
+ function areaRows(region){
+@@ -61,8 +99,12 @@ function areaRows(region){
+  return [...out.values()];
+ }
+-function enhanceText(el,kind,regionName){
++function enhanceText(el,kind,regionName,native=false){
+  if(done.has(el))return;
+- const rows=()=>kind==='species'?names.map(n=>({value:n,label:n})):areaRows(el.form?.elements.namedItem(regionName)?.value||'');
+- attach(el,rows,r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},el);
++ const rows=kind==='species'?species:()=>areaRows(el.form?.elements.namedItem(regionName)?.value||'');
++ attach(el,rows,r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},el,null,native?{native:'species'}:{});
++}
++function enhanceNamedSpecies(el,main){
++ attach(el,species,r=>{el.value=r.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},
++  el,null,{native:'species',typoOnly:main});
+ }
+ function enhance(){
+@@ -76,12 +118,20 @@ function enhance(){
+   const el=f.elements.namedItem('species');
+   if(el&&typeof names!=='undefined'){
+-   enhanceText(el,'species');
+-   // The in-page suggestions replace browser datalist UI, which is inconsistent on phones.
+-   el.removeAttribute('list');
++   enhanceText(el,'species',null,true);
+   }
+  }
+  for(const f of root.querySelectorAll('form[data-hunting-task-search]')){
+   const el=f.elements.namedItem('species');
+-  if(el&&typeof names!=='undefined')attach(el,()=>names.map((n,i)=>({value:n,label:n+' · #'+(i+1),search:n+' '+(i+1)})),r=>{el.value=r.value;f.requestSubmit()},el);
++  if(el&&typeof names!=='undefined')attach(el,()=>species().map(r=>({...r,label:r.label+' · #'+r.search})),r=>{el.value=r.value;f.requestSubmit()},el,null,{native:'species',nativeRows:species});
++ }
++ for(const el of root.querySelectorAll('form[data-starter-dex] input[name="query"],[data-dex-compare-input]')){
++  const main=el.name==='query';
++  enhanceNamedSpecies(el,main);
++ }
++ for(const f of root.querySelectorAll('form[data-wiki-acquisition-search]')){
++  const el=f.elements.namedItem('query');
++  if(!el||typeof window.v5WikiNameSuggestions!=='function')continue;
++  const rows=()=>window.v5WikiNameSuggestions(f.elements.namedItem('kind')?.value||'all');
++  attach(el,rows,r=>{el.value=r.value;f.requestSubmit()},el,null,{native:true,dynamic:true});
+  }
+  for(const f of root.querySelectorAll('form[data-route-library]')){const el=f.elements.namedItem('q');if(el)attach(el,()=>areaRows(f.elements.namedItem('region')?.value||''),r=>{el.value=r.value;const region=f.elements.namedItem('region');if(region)region.value=r.label.split(' · ')[0];if(r.id)window.v5OpenAreaWorkspace?.(r.id)},el)}
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 9c23c6e..152a74f 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -732,4 +732,49 @@ function popupMarkup(x,row){return '<dialog id="starter-dex-popup" data-species=
+ const filterDefaults={typeFirst:'',typeSecond:'',tier:'',eggGroup:'',generation:'all',region:'',method:'',evidence:'all',completion:'all'};
+ const activeFilters=u=>Object.entries(filterDefaults).filter(([key,def])=>String(u[key]??def).trim()!==def).length;
++function comparisonPanel(){
++ const input=(slot,label)=>'<label class="vfield"><span>'+label+'</span><input type="text" data-dex-compare-input="'+slot+'" placeholder="Name or #"></label>';
++ return '<details data-dex-comparison><summary>Compare Pokémon</summary><div class="dex-compare-pickers">'+input('left','First Pokémon')+input('right','Second Pokémon')+
++  '</div><div class="dex-compare-actions"><button type="button" data-dex-compare-action="swap">Swap</button><button type="button" data-dex-compare-action="clear">Reset</button></div><div data-dex-comparison-output><p>Choose two Pokémon to compare base stats and type matchups.</p></div></details>';
++}
++function compareSpeciesName(input,I){
++ const text=input?.trim()||'';
++ if(!text)return null;
++ const number=text.match(/^#?(\d{1,3})$/);
++ if(number)return I.get(Number(number[1]))??null;
++ const matches=[...I.values()].filter(x=>D.norm(x.name)===D.norm(text));
++ return matches.length===1?matches[0]:null;
++}
++const comparisonRenderKeys=new WeakMap();
++function refreshComparison(panel){
++ const input=slot=>panel.querySelector('[data-dex-compare-input="'+slot+'"]'),I=index(),left=input('left').value,right=input('right').value;
++ const key=JSON.stringify([left,right]);if(comparisonRenderKeys.get(panel)===key)return;comparisonRenderKeys.set(panel,key);
++ const x=compareSpeciesName(left,I),y=compareSpeciesName(right,I);
++ const output=panel.querySelector('[data-dex-comparison-output]');
++ if(!x||!y||x.id===y.id){
++  output.innerHTML='<p role="status">'+(x&&y?'Choose two different Pokémon.':input('left').value&&input('right').value?'Finish both names or pick from the suggestions.':'Choose two Pokémon to compare base stats and type matchups.')+'</p>';return;
++ }
++ const raw=[x,y].map(z=>statData(z.imported,V5DexNationalSummary.get(z.id)));
++ const typing=[x,y].map(z=>v5DexTrackerMeta(z.id).typing);
++ const compareRows=dexBaseStats.map(([label,key],i)=>[label,key,raw[0].values?.[i],raw[1].values?.[i]]);
++ compareRows.push(['Total','',raw[0].total,raw[1].total]);
++ const better=(n,other)=>Number.isFinite(n)&&Number.isFinite(other)&&n>other?' data-dex-compare-higher aria-label="'+n+', higher"':'';
++ const header=(z,i)=>'<th scope="col"><button type="button" class="dex-compare-species" aria-label="'+esc(z.name)+'" data-starter-card-open="'+z.id+'">'+resultArt(z)+'<span>'+esc(z.name)+'</span></button><span class="dex-result-types">'+speciesTypeChips(typing[i].types)+'</span><small>'+ (raw[i].imported?'PokeMMO import':'National stats')+'</small></th>';
++ const table='<table class="dex-compare-table" aria-label="Base stat comparison"><thead><tr><th scope="col">Base stat</th>'+header(x,0)+header(y,1)+'</tr></thead><tbody>'+
++ compareRows.map(([label,k,a,b])=>'<tr'+(k?' data-dex-stat="'+k+'"':'')+'><th scope="row">'+label+'</th><td'+better(a,b)+'>'+esc(a??'—')+'</td><td'+better(b,a)+'>'+esc(b??'—')+'</td></tr>').join('')+'</tbody></table>';
++ const defenses=typing.map(t=>{try{return new Map(V5DexDetail.defense(t.types.map(x=>x.toUpperCase())).flatMap(g=>g.types.map(x=>[x,g.mult])))}catch{return new Map()}});
++ const ratios=V5DexDetail.types.filter(t=>defenses.some(m=>m.has(t)&&m.get(t)!==1)).map(t=>'<tr><th scope="row">'+speciesTypeChips([t])+'</th>'+defenses.map(m=>'<td>'+esc(m.has(t)?m.get(t)+'×':'—')+'</td>').join('')+'</tr>').join('');
++ output.innerHTML=table+'<details class="dex-compare-defense"><summary>Defensive type matchups</summary>'+
++  (ratios?'<table class="dex-compare-table" aria-label="Defensive type matchup comparison"><thead><tr><th scope="col">Incoming type</th><th scope="col">'+esc(x.name)+'</th><th scope="col">'+esc(y.name)+'</th></tr></thead><tbody>'+ratios+'</tbody></table>':'<p>No matchup data to compare.</p>')+
++  '<small>Type chart only; abilities and battle conditions can change damage.</small></details>';
++}
++document.addEventListener('input',e=>{const panel=e.target.closest('[data-dex-comparison]');if(panel&&!e.isComposing&&e.target.matches('[data-dex-compare-input]'))refreshComparison(panel)});
++document.addEventListener('change',e=>{const panel=e.target.closest('[data-dex-comparison]');if(panel&&e.target.matches('[data-dex-compare-input]'))refreshComparison(panel)});
++document.addEventListener('click',e=>{
++ const b=e.target.closest('[data-dex-compare-action]'),p=b?.closest('[data-dex-comparison]');if(!p)return;
++ const [a,c]=p.querySelectorAll('[data-dex-compare-input]');
++ if(b.dataset.dexCompareAction==='swap')[a.value,c.value]=[c.value,a.value];
++ else{a.value='';c.value='';a.focus();}
++ refreshComparison(p);
++});
+ let filterView=null;
+ function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5DexTrackerMeta).coverage,completion=completionIndex(I),
+@@ -745,5 +790,5 @@ function panel(){const u=prefs(),I=index(),c=searchReferenceOptions(I,window.v5D
+   '<details class="dex-search-filters" '+(view?.open?'open':'')+'><summary aria-label="'+(count?'Filters, '+count+' active':'Filters')+'">Filters<span data-dex-filter-count '+(count?'':'hidden')+'>'+count+'</span></summary>'+
+   '<div class="dex-filter-panel"><div class="dex-filter-grid">'+mainFields+'</div><details class="dex-extra-filters" '+(view?.advanced?'open':'')+'><summary>More filters</summary><div class="dex-filter-grid">'+otherFields+'</div></details>'+
+-  '<div class="dex-filter-actions"><button type="button" data-dex-filter-clear '+(count?'':'disabled')+'>Clear filters</button><button type="button" class="primary" data-dex-filter-done>Done</button></div></div></details></form>');
++  '<div class="dex-filter-actions"><button type="button" data-dex-filter-clear '+(count?'':'disabled')+'>Clear filters</button><button type="button" class="primary" data-dex-filter-done>Done</button></div></div></details></form>'+comparisonPanel());
+  const results=card('Search results','<div data-dex-live-results>'+resultList(I,u,completion)+'</div>');
+  const popup=x?popupMarkup(x,completion.rows.get(x.id)):'';
+diff --git a/v5-preview/v5-wiki-acquisition-ui.js b/v5-preview/v5-wiki-acquisition-ui.js
+index 1b3ee49..5c42007 100644
+--- a/v5-preview/v5-wiki-acquisition-ui.js
++++ b/v5-preview/v5-wiki-acquisition-ui.js
+@@ -6,4 +6,5 @@
+  let catalog;
+  const index=()=>catalog??=A.build(V5Routes);
++ window.v5WikiNameSuggestions=kind=>index().suggestionNames(kind);
+  const prefs=()=>A.navigation(V().ui.wikiAcquisitionV5,index());
+  const set=s=>{V().ui.wikiAcquisitionV5=s;save()};
+diff --git a/v5-preview/v5-wiki-acquisition.js b/v5-preview/v5-wiki-acquisition.js
+index 2fc8396..e297f5d 100644
+--- a/v5-preview/v5-wiki-acquisition.js
++++ b/v5-preview/v5-wiki-acquisition.js
+@@ -101,5 +101,5 @@
+    return {total:pool.length,rows:pool.slice(0,Math.max(1,Math.min(60,limit|0))).map(({id,kind,name,region})=>({id,kind,name,region}))};
+   }
+-  return {detail,search,has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
++  return {detail,search,suggestionNames:kind=>[...nodes.values()].filter(n=>kind==='all'?n.kind!=='area':n.kind===kind).map(n=>({value:n.name,label:n.name,search:n.region||''})),has:id=>nodes.has(id),counts:Object.fromEntries(kinds.map(k=>[k,[...nodes.values()].filter(n=>n.kind===k).length]))};
+  }
+  function navigation(raw,index){
