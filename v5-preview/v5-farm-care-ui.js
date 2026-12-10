@@ -93,11 +93,19 @@ function patchState(bed,now){
 function lastHarvestLine(key){
  const h=A.lastPatchHarvest(batches(),key);
  if(!h)return '';
- const q=V5Catalog.recordedHarvestSales(h.total,patchSaleInputs(h.name).options);
+ const {options}=patchSaleInputs(h.name);
+ const q=V5Catalog.recordedHarvestSales(h.total,options);
+ const berry=BERRIES.find(b=>b.name===h.name);
+ const replant=V5Catalog.patchHarvestDecision(berry,{plots:h.plots,...options,availableHarvest:h.total});
  const m=v=>v===null?'Not priced':esc(money(v));
+ const seedList=a=>esc(a.map((v,i)=>v?v+' × '+SEEDS[i]:'').filter(Boolean).join(' · '));
+ const repeat=replant?'<div data-patch-recorded-replant><p><b>Repeat the same '+h.plots+'-plot recipe:</b></p><p>Buy all seeds: '+m(replant.buy)+' · Extract and top up: '+m(replant.extract?.total??null)+'</p>'
+  +'<p>'+esc({buy:'Buy the seeds.',extract:'Reserve '+(replant.extract?.berries??0)+' of the recorded berries for extraction.',tie:'Buying or extracting costs about the same.',unpriced:'Not enough data to compare replanting costs.'}[replant.replantGuide])+'</p>'
+  +(replant.extract&&replant.replantGuide!=='buy'?'<p>Estimated extractor expense: '+m(replant.extract.toolTotal)+' · Remaining berries: '+(h.total-replant.extract.berries)+(replant.extract.short.some(Boolean)?' · Buy missing seeds: '+seedList(replant.extract.short):'')+'</p>':'')
+  +(replant.reserveEstimate?.high===null||replant.reserveEstimate?.high>h.total?'<p>The cautious seed reserve may exceed this recorded harvest. Plan backup seeds.</p>':'')+'</div>':'';
  const guidance={none:'No berries harvested.',berries:'Selling berries gives the higher modeled return.',seeds:'Extracting and selling seeds gives the higher modeled return.',hold:'Hold for now at these saved prices.',tie:'Both options give about the same return.',unpriced:'Not enough data to compare sales.'};
  return '<p class="muted" data-patch-last-harvest>Last harvest: '+esc(h.name)+' · '+h.total+' berries / '+h.plots+' planted ('+Number(h.perPlanted.toFixed(2))+' per planted plot) · '+esc(timeText(h.at))+'</p>'
-  +(q?'<details data-patch-recorded-sales><summary>Last harvest selling options</summary><p>'+esc(h.name)+' · '+q.quantity+' recorded berries</p><p>'+esc(guidance[q.saleGuide])+'</p><p>Sell berries: '+m(q.saleBerries)+' · Extract and sell seeds: '+m(q.saleSeeds)+'</p><p>Extractor cost: '+m(q.extractorTotal)+'</p><small>Uses saved prices and sampled recovery; assumes the full recorded harvest is available. Not current inventory, actual sales, or next planting profit.</small></details>':'');
+  +(q?'<details data-patch-recorded-sales><summary>Last harvest selling options</summary><p>'+esc(h.name)+' · '+q.quantity+' recorded berries</p><p>'+esc(guidance[q.saleGuide])+'</p><p>Sell berries: '+m(q.saleBerries)+' · Extract and sell seeds: '+m(q.saleSeeds)+'</p><p>Extractor cost: '+m(q.extractorTotal)+'</p>'+repeat+'<small>Uses saved prices and sampled recovery; assumes the full recorded harvest is available. Selling everything and reserving berries are separate alternatives. Not current inventory, actual sales, or next planting profit.</small></details>':'');
 }
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
