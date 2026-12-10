@@ -49,6 +49,11 @@ async function run(browser,width,url){
  assert.equal(await recipe.textContent(),leppa);
  assert.equal(await bed.locator('select[name="berry"]').count(),0);
  assert.equal(await planting.textContent(),leppaDetails);
+ // Care and harvest actions must precede the planning details on an active patch.
+ assert.equal(await bed.evaluate(el=>{
+  const drops=el.querySelector('[data-farm-drops]'),harvest=Array.from(el.querySelectorAll('summary')).find(x=>x.textContent.trim()==='Log harvest'),recipe=el.querySelector('[data-patch-recipe]');
+  return !!(drops&&harvest&&recipe&&(drops.compareDocumentPosition(harvest)&Node.DOCUMENT_POSITION_FOLLOWING)&&(harvest.compareDocumentPosition(recipe)&Node.DOCUMENT_POSITION_FOLLOWING));
+ }),true);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),1);
  for(const [code,label] of [['1',/Water growing/],['5',/Leave it alone/],['flooded',/Do not water/],['mixed',/separately/]]){
   const button=bed.locator('[data-farm-drops="'+code+'"]');await button.click();
