@@ -34,9 +34,10 @@
     },
     {
       "name": "Ever Grande City",
-      "direction": "east",
+      "direction": "east; ascent to southern Pokémon Center",
       "requires": [
-        "Surf"
+        "Surf",
+        "Waterfall"
       ]
     },
     {
@@ -338,7 +339,8 @@
   ],
   "navigationNotes": [
     "Surface and underwater sectors are distinct. Ever Grande City has additional inland access conditions not established by this page.",
-    "PDF includes seasonal encounter rates and horde rows; imported official encounter data remains primary. Seasonal icons and ordinary trainer sprites were not transcribed."
+    "PDF includes seasonal encounter rates and horde rows; imported official encounter data remains primary. Seasonal icons and ordinary trainer sprites were not transcribed.",
+    "The conventional eastward approach to the southern Ever Grande City Pokémon Center includes climbing the waterfall. Arrival in the sea below is not the same destination; other Route 128 sea exits and the Dive branch remain separate. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/#elComment_1506905 ."
   ],
   "coverage": {
     "items": "Five source-listed hidden pickups reviewed from supplied desktop PDF",
