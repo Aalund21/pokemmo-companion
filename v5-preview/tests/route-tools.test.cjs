@@ -814,3 +814,19 @@ test('Route 123 keeps western Berry Master and eastern Surf approaches separate'
  assert.equal(p('route-118','route-122',['Surf']).status,'No sourced chain');
  assert.equal(p('route-123','route-122',['Surf']).status,'No sourced chain');
 });
+
+test('Acuity Lakefront road remains open before the separate Rock Climb lake ascent',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'sinnoh:'+x;
+ const rows=routes.filter(x=>['acuity-lakefront','lake-acuity','route-217','snowpoint-city'].map(id).includes(x.id)),p=(a,b,available)=>A.referencePath(rows,id(a),id(b),{available});
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ assert.deepEqual(p('route-217','snowpoint-city',[]).required,[]);
+ assert.equal(p('route-217','snowpoint-city',[]).steps.length,2);
+ assert.equal(p('snowpoint-city','acuity-lakefront',[]).status,'Source-listed chain');
+ for(const a of ['route-217','snowpoint-city','acuity-lakefront']){
+  assert.equal(p(a,'lake-acuity',[]).status,'No sourced chain');
+  assert.deepEqual(p(a,'lake-acuity',['Rock Climb']).required,['Rock Climb']);
+ }
+ assert.deepEqual(p('lake-acuity','acuity-lakefront',['Rock Climb']).required,['Rock Climb']);
+ assert.equal(rows.find(r=>r.id===id('acuity-lakefront')).connections.find(c=>c.name==='Route 217').requires,null);
+});

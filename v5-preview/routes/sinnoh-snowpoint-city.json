@@ -22,7 +22,7 @@
     {
       "name": "Acuity Lakefront",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Snowpoint Temple",
@@ -679,7 +679,8 @@
     }
   ],
   "navigationNotes": [
-    "Candice awards Icicle Badge; gym separate. Port provides transport to Fight Area according to source; story eligibility unverified. Source lists no wild encounters in city."
+    "Candice awards Icicle Badge; gym separate. Port provides transport to Fight Area according to source; story eligibility unverified. Source lists no wild encounters in city.",
+    "Ordinary westward return to Acuity Lakefront precedes the separate Rock Climb ascent to Lake Acuity. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "No item table on source; completeness unknown",

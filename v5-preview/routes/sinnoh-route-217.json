@@ -27,7 +27,7 @@
     {
       "name": "Acuity Lakefront",
       "direction": "north",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -348,7 +348,8 @@
     }
   ],
   "navigationNotes": [
-    "Blizzard limits visibility and movement. Northeast Ice Rock is listed as a Glaceon evolution location; verify actual game condition. Source lists Maylene dialogue at entry."
+    "Blizzard limits visibility and movement. Northeast Ice Rock is listed as a Glaceon evolution location; verify actual game condition. Source lists Maylene dialogue at entry.",
+    "The conventional northbound story route reaches Acuity Lakefront before the Snowpoint gym and does not require Rock Climb; the lake entrance itself does. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
