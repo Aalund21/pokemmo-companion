@@ -26,6 +26,16 @@ const host=createServer();
   a.match(await punch.innerText(),/Lv 28.*Power\s*60.*Accuracy\s*100.*PP\s*10/s);
   await close(p);
 
+  p=await open(285,'Shroomish');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  const sh=p.locator('[data-dex-move-group="level"]');
+  a.equal(await sh.locator('[data-dex-move-card]').count(),13);
+  const spore=sh.locator('[data-dex-move-card]').filter({has:page.getByText('Spore',{exact:true})});
+  a.equal(await spore.count(),1);
+  a.equal(await spore.locator('[data-dex-move-level]').innerText(),'Lv 40');
+  a.match(await spore.innerText(),/Accuracy\s*100.*PP\s*15/s);
+  await close(p);
+
   p=await open(54,'Psyduck');
   await p.locator('[data-dex-detail-jump="encounters"]').click();
   a.match(await p.locator('[data-dex-encounter-coverage]').innerText(),/Bundled encounter references/);

@@ -47,8 +47,77 @@ const V5DexDetail=(function dex(){
   [39,'Sky Uppercut','FIGHTING','Physical',85,90,15],[44,'Seed Bomb','GRASS','Physical',80,100,15],
   [50,'Dynamic Punch','FIGHTING','Physical',100,50,5],[55,'Focus Punch','FIGHTING','Physical',150,100,20]
  ];
+ const ivysaurSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/ivysaur','https://mmobreeder.com/pokemon/ivysaur']);
+ const ivysaur=[
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Leech Seed","GRASS","Status",null,90,10],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Vine Whip","GRASS","Physical",45,100,25],
+  [3,"Growl","NORMAL","Status",null,100,40],
+  [3,"Vine Whip","GRASS","Physical",45,100,25],
+  [6,"Growth","NORMAL","Status",null,null,20],
+  [9,"Leech Seed","GRASS","Status",null,90,10],
+  [12,"Razor Leaf","GRASS","Physical",55,95,25],
+  [14,"Poison Powder","POISON","Status",null,75,35],
+  [14,"Sleep Powder","GRASS","Status",null,75,15],
+  [20,"Seed Bomb","GRASS","Physical",80,100,15],
+  [22,"Take Down","NORMAL","Physical",90,85,20],
+  [30,"Magical Leaf","GRASS","Special",60,null,20],
+  [30,"Sweet Scent","NORMAL","Status",null,100,20],
+  [35,"Synthesis","GRASS","Status",null,null,5],
+  [40,"Amnesia","PSYCHIC","Status",null,null,20],
+  [40,"Worry Seed","GRASS","Status",null,100,10],
+  [42,"Sludge Wave","POISON","Special",95,100,10],
+  [45,"Double-Edge","NORMAL","Physical",120,100,15],
+  [45,"Power Whip","GRASS","Physical",120,85,10],
+  [50,"Solar Beam","GRASS","Special",120,100,10]
+ ];
+ const venusaurSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/venusaur','https://mmobreeder.com/pokemon/venusaur']);
+ const venusaur=[
+  [1,"Amnesia","PSYCHIC","Status",null,null,20],
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Leech Seed","GRASS","Status",null,90,10],
+  [1,"Petal Dance","GRASS","Special",120,100,10],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Vine Whip","GRASS","Physical",45,100,25],
+  [3,"Growl","NORMAL","Status",null,100,40],
+  [3,"Vine Whip","GRASS","Physical",45,100,25],
+  [6,"Growth","NORMAL","Status",null,null,20],
+  [9,"Leech Seed","GRASS","Status",null,90,10],
+  [12,"Razor Leaf","GRASS","Physical",55,95,25],
+  [14,"Poison Powder","POISON","Status",null,75,35],
+  [14,"Sleep Powder","GRASS","Status",null,75,15],
+  [20,"Seed Bomb","GRASS","Physical",80,100,15],
+  [22,"Take Down","NORMAL","Physical",90,85,20],
+  [30,"Magical Leaf","GRASS","Special",60,null,20],
+  [30,"Sweet Scent","NORMAL","Status",null,100,20],
+  [32,"Petal Dance","GRASS","Special",120,100,10],
+  [35,"Synthesis","GRASS","Status",null,null,5],
+  [42,"Sludge Wave","POISON","Special",95,100,10],
+  [44,"Worry Seed","GRASS","Status",null,100,10],
+  [45,"Double-Edge","NORMAL","Physical",120,100,15],
+  [55,"Solar Beam","GRASS","Special",120,100,10]
+ ];
+ const shroomishSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/shroomish','https://mmobreeder.com/pokemon/shroomish']);
+ const shroomish=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [5,"Stun Spore","GRASS","Status",null,75,30],
+  [8,"Leech Seed","GRASS","Status",null,90,10],
+  [12,"Mega Drain","GRASS","Special",40,100,15],
+  [15,"Headbutt","NORMAL","Physical",70,100,15],
+  [19,"Poison Powder","POISON","Status",null,75,35],
+  [22,"Worry Seed","GRASS","Status",null,100,10],
+  [26,"Giga Drain","GRASS","Special",75,100,10],
+  [29,"Growth","NORMAL","Status",null,null,20],
+  [33,"Toxic","POISON","Status",null,90,10],
+  [36,"Seed Bomb","GRASS","Physical",80,100,15],
+  [40,"Spore","GRASS","Status",null,100,15]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===286?[breloomSources,breloom]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
