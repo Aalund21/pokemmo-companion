@@ -20,8 +20,10 @@ async function run(browser,width,url){
  const recipe=bed.locator('[data-patch-recipe]');
  assert.equal(await bed.locator('select[name="berry"]').inputValue(),'');
  assert.equal(await recipe.textContent(),'');
+ const planting=bed.locator('[data-patch-planting-details]');assert.equal(await planting.textContent(),'');
  await bed.locator('select[name="berry"]').selectOption('Leppa');
  const leppa=await recipe.textContent();assert.match(leppa,/Seeds per plot: .*Spicy/);
+ const leppaDetails=await planting.textContent();assert.match(leppaDetails,/Growth: 20 h/);assert.match(leppaDetails,/Patch seed total: 12 ×/);
  assert.match(await bed.innerText(),/Estimated harvest: 60–84 berries/);
  let decisions=bed.getByText('Sell, hold or replant',{exact:true});
  await decisions.click();
@@ -46,6 +48,7 @@ async function run(browser,width,url){
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/1 tracked · 5 untracked/);
  assert.equal(await recipe.textContent(),leppa);
  assert.equal(await bed.locator('select[name="berry"]').count(),0);
+ assert.equal(await planting.textContent(),leppaDetails);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),1);
  for(const [code,label] of [['1',/Water growing/],['5',/Leave it alone/],['flooded',/Do not water/],['mixed',/separately/]]){
   const button=bed.locator('[data-farm-drops="'+code+'"]');await button.click();
@@ -77,6 +80,7 @@ async function run(browser,width,url){
  assert.equal(await recipe.textContent(),leppa);
  await bed.locator('select[name="berry"]').selectOption('Oran');
  const oran=await recipe.textContent();assert.match(oran,/Seeds per plot: /);assert.notEqual(oran,leppa);
+ assert.match(await planting.textContent(),/Growth: 16 h/);assert.notEqual(await planting.textContent(),leppaDetails);
  assert.equal(await page.evaluate(()=>V().farmCareV5.length),1);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),0);
  await bed.getByRole('button',{name:'Log planting now'}).click();
