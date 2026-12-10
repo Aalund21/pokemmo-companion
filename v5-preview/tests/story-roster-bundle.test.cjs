@@ -12,8 +12,10 @@ test('all ordinary bundled initial trainer references support strict scope; know
  }}
  assert.equal(regions.size,5);
  assert.ok(checks>0);
- // Four special encounters require phase or partner evidence; Alder has no initial story battle.
+ // Four special encounters require phase or partner evidence; three post-story opponents have no initial story battle.
  const expected=[
+  'sinnoh:stark-mountain / npc:sinnoh:stark-mountain:commander-jupiter / : Post-story opponent is not an initial storyline battle',
+  'sinnoh:stark-mountain / npc:sinnoh:stark-mountain:commander-mars / : Post-story opponent is not an initial storyline battle',
   'unova:pokemon-league / npc:unova:pokemon-league:champion-alder / : Post-story opponent is not an initial storyline battle',
   'johto:bell-tower / npc:johto:bell-tower:roof-ho-oh-boss-encounter / : Special battle requires phase- or partner-specific evidence scope',
   'johto:team-rocket-hq / npc:johto:team-rocket-hq:b1f-executive-ariana / : Special battle requires phase- or partner-specific evidence scope',
