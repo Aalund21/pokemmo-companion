@@ -19,7 +19,7 @@ function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now
 }
 function registration(route,trainer,activities){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- if(!route?.region||!route.name||!trainer?.name||kind(trainer.id)!=='trainer'||(trainer.rematchListed!==true||trainer.stageUnresolved===true))throw Error('Choose a source-listed rematchable trainer');
+ if(!route?.region||!route.name||!trainer?.name||kind(trainer.id)!=='trainer'||trainer.gymActivityId||trainer.identityUnknown===true||(trainer.rematchListed!==true||trainer.stageUnresolved===true))throw Error('Choose a source-listed rematchable trainer');
  const sameId=activities.filter(a=>a.id===trainer.id);
  if(sameId.length)return {status:sameId.length===1?'Registered':'Conflicting identity',matches:sameId.map(a=>a.id),activity:null};
  const sameName=activities.filter(a=>kind(a.id)==='trainer'&&a.region===route.region&&norm(a.name)===norm(trainer.name));
@@ -73,6 +73,13 @@ function eligibleOpponentIds(activities,completedRegions){
 function opponentReference(activity,routes,tools){
  if(!kind(activity?.id))return {status:'Not an individual opponent',target:null,area:null};
  if(kind(activity.id)==='gym'){
+  const striaton=activity.region==='Unova'&&/^gym:Unova:striaton-(cilan|chili|cress)$/.exec(activity.id);
+  if(striaton){
+   const hits=routes.flatMap(route=>route.id==='unova:striaton-city'&&route.region==='Unova'?(route.trainers||[]).filter(t=>t.gymActivityId==='gym:Unova:0'&&t.rematchListed===true&&!t.stageUnresolved&&!t.identityUnknown).map(t=>({route,t})):[]);
+   if(hits.length!==1)return {status:'Striaton gym identity requires review',target:null,area:null};
+   const {route,t}=hits[0],name=striaton[1],stage=(t.rematchStages||[]).find(s=>typeof s.stage==='string'&&s.stage.toLowerCase().startsWith(name+' '));
+   return {status:stage?'Linked '+name+' roster references; select actual rotation':'Roster not reviewed for '+name+'; shared gym reference only',target:tools.checkpoint(routes,JSON.stringify([route.id,'trainers',t.id])),area:route,preferredStage:stage?'rematch:'+stage.stage:null};
+  }
   const hits=routes.flatMap(route=>route.region===activity.region?(route.trainers||[]).filter(t=>t.gymActivityId===activity.id&&t.rematchListed===true&&!t.stageUnresolved&&!t.identityUnknown).map(t=>({route,t})):[]);
   if(hits.length===1){const {route,t}=hits[0];return {status:'Linked gym roster reference; select actual rematch team',target:tools.checkpoint(routes,JSON.stringify([route.id,'trainers',t.id])),area:route};}
   if(hits.length>1)return {status:'Conflicting gym identities; review required',target:null,area:null};

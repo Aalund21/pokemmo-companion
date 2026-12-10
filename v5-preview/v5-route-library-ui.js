@@ -9,7 +9,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-library-re
 
 function rematchRegistration(r,t){
  if(V5Rematch.leagueOpponent(t.id))return '<p>League opponent — use the Elite Four planner, not individual trainer cooldowns.</p>';
- if(t.stageUnresolved)return '<p>Mixed source battle stages — verify rematch identity before registering.</p>';if(t.rematchListed!==true)return '';
+ if(t.stageUnresolved||t.identityUnknown)return '<p>Mixed or unresolved source battle identity — verify before registering.</p>';if(t.rematchListed!==true)return '';
+ if(t.gymActivityId){const rows=activities().filter(x=>x.region===r.region&&V5Rematch.kind(x.id)==='gym'&&(t.gymActivityId==='gym:Unova:0'?/^gym:Unova:striaton-(cilan|chili|cress)$/.test(x.id):x.id===t.gymActivityId));return rows.length?'<p>Gym rematches use the existing individual gym timers.</p>'+rows.map(x=>'<button type="button" data-library-rematch-timer="'+esc(x.id)+'">Open '+esc(x.name)+' timer</button>').join(''):'<p>Gym rematch timer unavailable; review regional activities.</p>';}
  const q=V5Rematch.registration(r,t,activities()),ref=esc(key(r,'trainers',t));
  return '<p>'+esc(q.status)+(q.matches.length?' · '+esc(q.matches.map(id=>activities().find(a=>a.id===id)?.name||id).join(', ')):'')+'</p>'+(q.activity?'<button type="button" data-library-register-rematch="'+ref+'">Confirm rematchable and add to timers</button>':'<small>Review the existing record in Timers before adding another.</small>')+(q.matches.length===1&&q.status==='Registered'?'<button type="button" data-library-rematch-timer="'+esc(q.matches[0])+'">Open individual rematch timer</button>':'');
 }
