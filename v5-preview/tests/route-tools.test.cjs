@@ -922,3 +922,13 @@ test('recorded Clair trainer completion supplies the Dragon’s Den story requir
  assert.match(src,/recorded=A\.recordedTravelRequirements\(rs,checks\(\)\)/);
  assert.match(src,/!recorded\.includes\(x\)&&f\['hm'\+i\]===true/);
 });
+
+test('historical rematch guide reports remain identity-scoped and separate from eligibility or payout',()=>{
+ const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ids=["unova:shopping-mall-nine","unova:route-10","unova:route-13","sinnoh:route-214","sinnoh:route-215","sinnoh:route-222","sinnoh:route-212","sinnoh:route-226","sinnoh:route-225","sinnoh:route-210","sinnoh:route-229"];
+ const routes=ids.map(id=>JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+id.replace(':','-')+'.json'),'utf8'))),before=JSON.stringify(routes),q=A.rematchGuideReview(routes);
+ a.equal(q.length,26);a.equal(new Set(q.map(x=>x.trainerId)).size,26);a.equal(q.filter(x=>x.differentPayouts).length,12);
+ const r=routes.find(x=>x.id==='sinnoh:route-214'),t=r.trainers.find(x=>x.name==='PI Carlos'),stages=JSON.stringify(A.battleStages(t)),lead=A.rematchGuideReference(r,t);
+ a.deepEqual(lead.reports.map(x=>x.payout),[9000,9000]);a.equal(lead.listedEligibility,t.rematchListed);a.equal(lead.differentPayouts,false);a.equal(A.rematchGuideReference({...r,id:'sinnoh:route-215'},t),null);a.equal(A.rematchGuideReference({...r,trainers:[...r.trainers,{...t,id:'other'}]},t),null);a.equal(A.rematchGuideReference(r,{...t,id:'wrong'}),null);a.equal(JSON.stringify(A.battleStages(t)),stages);a.equal(JSON.stringify(routes),before);
+ const u=routes.find(x=>x.id==='unova:route-10'),j=u.trainers.find(x=>x.name==='Ace Trainer Johan');a.equal(A.rematchGuideReference(u,j).differentPayouts,true);a.equal(A.rematchGuideReference(u,j).eligibilityConflict,true);
+ const html=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');a.ok(html.includes('+rematchGuideReviewPanel()'));a.ok(html.includes('+rematchGuidePanel(r,t)'));
+});
