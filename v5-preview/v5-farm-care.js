@@ -80,6 +80,18 @@ function lastPatchBerry(batches,key){
  }
  return typeof latest?.name==='string'?latest.name:'';
 }
+// The most recent explicitly harvested batch, not the most recent planting or clear action.
+function lastPatchHarvest(batches,key){
+ if(!key||!Array.isArray(batches))return null;
+ let latest=null;
+ for(const row of batches){
+  if(row?.patchKey!==key||row.outcome!=='harvested'||typeof row.name!=='string'||!row.name.trim()||
+     !Number.isFinite(row.start)||!Number.isFinite(row.done)||row.done<=0||row.done<row.start||
+     !Number.isSafeInteger(row.actual)||row.actual<0||!Number.isSafeInteger(row.plots)||row.plots<1)continue;
+  if(!latest||row.done>latest.done||(row.done===latest.done&&row.start>latest.start))latest=row;
+ }
+ return latest?{name:latest.name,total:latest.actual,plots:latest.plots,at:latest.done,perPlanted:latest.actual/latest.plots}:null;
+}
 function inspectDrops(batch,now=Date.now()){
  const reading=batch?.dropReading;
  if(!reading||!dropCodes.includes(reading.level)||!Number.isFinite(reading.at)||reading.at>now)return 'Check the drops in game.';
@@ -98,6 +110,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;
