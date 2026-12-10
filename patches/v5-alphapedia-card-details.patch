@@ -1,0 +1,276 @@
+diff --git a/docs/reference/alphapedia-card-maps-2026-12-10.md b/docs/reference/alphapedia-card-maps-2026-12-10.md
+new file mode 100644
+index 0000000..2a7cd24
+--- /dev/null
++++ b/docs/reference/alphapedia-card-maps-2026-12-10.md
+@@ -0,0 +1,20 @@
++# Alphapedia map and report handoff — 2026-12-10 UTC
++
++The existing authorized Discord feed parses region, area, approach, reported HMs, ability, male ratio, egg group, moveset, shiny tier, timing estimates and route-illustration presence from supported reports. Calendar formerly omitted some of those approved display fields. The last-sighting cache formerly kept only the compact fields when a report dropped out of the snapshot.
++
++The [public Alphapedia Alpha List for Unova Route 18 and Qwilfish](https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18) was opened and verified: the species and exact area are selected, and the provider displays its own map in the matching group. The provider's public homepage uses the same named filters on Alpha and Swarm lists; for the latest call it additionally uses the provider event timestamp. Do not substitute Discord's receipt time for the provider timestamp. The public Phenomena list shows its own bounded `map` selector on some public links; preserve only a currently documented-by-example opaque map ID, never a raw media URL.
++
++Cards link to the provider's own public location view; they do not automatically fetch, embed, mirror, or distribute the provider's or a private guild's images. The existing opt-in Discord original-report link is still used for exact original illustrations when enabled; it is not newly exposed in stale caches. Existing private or permitted local area maps stay behind the local preview. Neither a provider image nor an area illustration supplies verified in-app routing geometry. Reporter names, private media URLs, signed attachment tokens, and raw payloads are excluded.
++
++Sources: [maintainer announcement](https://forums.pokemmo.com/index.php?/topic/197731-alphapedia-real-time-alphaswarm-pok%C3%A9mon-notifications-and-history-for-pc-mobile/) and [Alphapedia terms](https://alpha.pokemmotools.org/terms). The terms cover limited personal/noncommercial bot use and do not establish rights to mirror the maps or ingest the full catalog. Continue using the scoped feed. Full site data or inline map artwork would need a separately reviewed provider export/access path and applicable artwork permission.
++
++## v7 redesign ideas worth adapting
++
++Source: publisher's changelog (open **v7.0** in the [site footer](https://alpha.pokemmotools.org/)), the live filtered Alpha List above, and the [Unova Route 18 reference](https://alpha.pokemmotools.org/route/unova/route-18). Observed 2026-12-10 UTC; v7 describes the redesign, not a PokeMMO production patch.
++
++1. **Inspect a sighting without losing your place.** Keep a selectable list and a persistent details pane on wide screens; expand the selected card inline on phones. Keep the current Calendar popup in place until that interaction is explicitly changed. Preserve title, focus, selected filters, and list position when the feed updates. Reuse the same report/map component rather than building another alerts page.
++2. **Use canonical area destinations across the app.** Route aliases and Sevii names in Pokédex, Guide, and sightings should resolve to exact region + area identifiers. Prefer a short reviewed alias table; never guess among duplicate route names. The public Route 18 page also demonstrates season tabs and method/horde controls together; the app already has encounter filters, so reuse those rather than adding a parallel filter page.
++3. **Apply corrections to the existing report.** The maintainer describes updating the original notification for supported Alpha corrections. Retain event identity and replace the displayed data for that ID, rather than adding an extra Calendar sighting. Make clear when a correction changes the encounter identity; preserve the app's existing rule that completion must be reconfirmed then.
++4. **Later, one search for common lookups.** Their homepage searches multiple reference categories from one field. Borrow grouped Pokémon, area, and item results only if it can reuse the existing indexes. Keep advanced search syntax optional and avoid another menu.
++
++The outbound source links, fuller approved report fields, and same-report refresh handling are covered by this patch. The layout and alias suggestions are follow-up ideas, not implemented by this patch.
+diff --git a/v5-preview/beta-discord-feed.cjs b/v5-preview/beta-discord-feed.cjs
+index 4e726de..b603f79 100644
+--- a/v5-preview/beta-discord-feed.cjs
++++ b/v5-preview/beta-discord-feed.cjs
+@@ -1,3 +1,4 @@
+ 'use strict';
++const {phenoMapId}=require('./v5-latest-world-reports.js');
+ // Read only explicitly configured channel/webhook pairs. No general channel or user data retained.
+ const SOURCE='https://alpha.pokemmotools.org/',KINDS=['alpha','swarm','pheno','rotation'],REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],id=v=>typeof v==='string'&&/^\d{17,20}$/.test(v);
+@@ -168,5 +169,8 @@ function parsePublicPhenomena(markup,receivedAt,now=receivedAt){
+   // Site reports an age, not an exact timestamp or a confirmed despawn time.
+   const id=String(observedAt).padStart(13,'0')+String(index)+'00000';
+-  rows.set(type,{id,kind:'pheno',phenomenonType:type,title:species,species,region:'Unova',area:location,observedAt,expiresAt:null,source:'Alphapedia',sourceUrl:SOURCE,publicReport:true});
++  // The public list's bounded map selector is not a media URL or a location coordinate.
++  const map=route.searchParams.getAll('map');
++  const mapId=map.length===1?phenoMapId(map[0]):'';
++  rows.set(type,{id,kind:'pheno',phenomenonType:type,title:species,species,region:'Unova',area:location,observedAt,expiresAt:null,source:'Alphapedia',sourceUrl:SOURCE,publicReport:true,...(mapId?{phenoMapId:mapId}:{})});
+  }
+  return [...rows.values()];
+diff --git a/v5-preview/tests/beta-discord-feed.test.cjs b/v5-preview/tests/beta-discord-feed.test.cjs
+index 3378c28..4d6f106 100644
+--- a/v5-preview/tests/beta-discord-feed.test.cjs
++++ b/v5-preview/tests/beta-discord-feed.test.cjs
+@@ -275,4 +275,8 @@ test('public Phenomena accepts only the visible four-type layout and leaves expi
+  a.equal(Object.hasOwn(rows[0],'messageUrl'),false);
+  a.doesNotMatch(JSON.stringify(rows),/not-a-map-to-import|card-active-pheno/);
++ const publicMap=dust.replace('not-a-map-to-import','Wu1Lc1l');
++ a.equal(parsePublicPhenomena(page(publicMap),now)[0].phenoMapId,'Wu1Lc1l');
++ a.equal(parsePublicPhenomena(page(publicMap.replace('Wu1Lc1l','Wu1Lc1l&amp;map=Zz0Zz0Z')),now)[0].phenoMapId,undefined);
++ a.equal(parsePublicPhenomena(page(publicMap.replace('Wu1Lc1l','https%3A%2F%2Fexample.invalid%2Fa.png')),now)[0].phenoMapId,undefined);
+  a.equal(parsePublicPhenomena(page(dust+dust),now),null);
+  a.equal(parsePublicPhenomena(page(dust.replace('type=Dust','type=Grass')),now),null);
+diff --git a/v5-preview/tests/calendar-timeline-browser.cjs b/v5-preview/tests/calendar-timeline-browser.cjs
+index 4c6948e..52d88d4 100644
+--- a/v5-preview/tests/calendar-timeline-browser.cjs
++++ b/v5-preview/tests/calendar-timeline-browser.cjs
+@@ -32,5 +32,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    const u=r.request().url();
+    if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now},pheno:{last:now}},reports:[
+-    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Pokémon Tower',region:'Kanto',hm:'Surf',approach:'Enter from Lavender Town',moves:['Shadow Ball'],observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
++    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Qwilfish',area:'Route 18',region:'Unova',hm:'Strength, Surf',moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],maleRatio:50,eggGroup:'Water B',ability:'Intimidate',shinyTier:'2',hasRouteIllustration:true,nextAlphaWindow:{from:now+3600000,to:now+5*3600000},observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+     {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
+     {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
+@@ -79,5 +79,5 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+   const dialog=page.getByRole('dialog');
+   for(const [event,detail] of [
+-   [/Fixture Alpha/,/Pokémon Tower[\s\S]*Enter from Lavender Town[\s\S]*Surf[\s\S]*Shadow Ball/],
++   [/Fixture Alpha/,/Route 18[\s\S]*Strength, Surf[\s\S]*Intimidate[\s\S]*Water B[\s\S]*50%[\s\S]*Shiny tier[\s\S]*Aqua Jet[\s\S]*Estimate only/],
+    [/Fixture Swarm/,/Viridian Forest/],
+    [/Fixture Dust Cloud/,/Route 4/],
+@@ -93,5 +93,11 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
+    a.equal(await page.evaluate(()=>sub),'Overview');
+    a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+-   if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
++   if(event.source==='Fixture Alpha'){
++    a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
++    const map=dialog.locator('.cal-sighting-map-section');
++    a.equal(await map.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18');
++    a.equal(await map.locator('img').count(),0,'No provider image is loaded in the app');
++    a.equal(await map.getByRole('link',{name:'Original illustration'}).isVisible(),true);
++   }
+    await dialog.locator('.calendar-event-kind').click();
+    a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
+diff --git a/v5-preview/tests/latest-world-reports.test.cjs b/v5-preview/tests/latest-world-reports.test.cjs
+index ac5623d..4a40709 100644
+--- a/v5-preview/tests/latest-world-reports.test.cjs
++++ b/v5-preview/tests/latest-world-reports.test.cjs
+@@ -16,2 +16,17 @@ test('future and malformed reports cannot replace a verified latest entry; known
+  a.equal(all.pheno,undefined);
+ });
++test('public map filters and verified display facts survive a missing snapshot without private map URLs',()=>{
++ const alpha={...report('alpha','08',20,'Route 18'),region:'Unova',species:'Qwilfish',ability:'Intimidate',eggGroup:'Water B',maleRatio:50,shinyTier:'2',
++  moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],hasRouteIllustration:true,nextAlphaWindow:{from:55,to:75},image:{url:'https://private.invalid/map'}};
++ const saved=R.choose([alpha],null,40),r=R.choose([],saved,80).alpha;
++ a.deepEqual(R.reportFacts(r),[['Ability','Intimidate'],['Egg group','Water B'],['Male ratio','50%'],['Shiny tier','2']]);
++ a.deepEqual(R.alphaWindow(r),{from:55,to:75});a.equal(r.moves.length,4);
++ a.equal(R.alphapediaLocationUrl(r),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18');
++ a.equal(r.image,undefined);a.equal(r.messageUrl,undefined);a.equal(r.hasRouteIllustration,true);
++ const swarm={kind:'swarm',region:'Sinnoh',area:'Iron Island',species:'Lucario'};
++ a.equal(R.alphapediaLocationUrl(swarm),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
++ const pheno={kind:'pheno',region:'Unova',area:"Challenger's Cave",phenomenonType:'Dust',publicReport:true,phenoMapId:'Wu1Lc1l'};
++ a.equal(new URL(R.alphapediaLocationUrl(pheno)).searchParams.get('map'),'Wu1Lc1l');
++ a.equal(new URL(R.alphapediaLocationUrl({...pheno,phenoMapId:'https://bad.invalid/'})).searchParams.has('map'),false);
++ a.equal(R.alphapediaLocationUrl({...pheno,publicReport:false}),'');
++});
+diff --git a/v5-preview/tests/world-feed-integration-browser.cjs b/v5-preview/tests/world-feed-integration-browser.cjs
+index b482cef..7a1642f 100644
+--- a/v5-preview/tests/world-feed-integration-browser.cjs
++++ b/v5-preview/tests/world-feed-integration-browser.cjs
+@@ -87,4 +87,5 @@ async function run(page,origin){
+  const spot=swarm.locator('[data-discord-spot="area-only"]');
+  assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
++ assert.equal(await spot.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
+  assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
+  assert.equal(await secondSwarm.getByRole('link',{name:/Original illustration/}).count(),0);
+diff --git a/v5-preview/v5-calendar-timeline-ui.js b/v5-preview/v5-calendar-timeline-ui.js
+index a8ced67..21dbaf9 100644
+--- a/v5-preview/v5-calendar-timeline-ui.js
++++ b/v5-preview/v5-calendar-timeline-ui.js
+@@ -176,11 +176,20 @@ function sightingDetails(e){
+   (r.approach?'<div><dt>Reported approach</dt><dd>'+esc(r.approach)+'</dd></div>':'')+
+   (r.hm?'<div><dt>Reported HMs</dt><dd>'+esc(r.hm)+'</dd></div>':'');
+- const data=[r.ability?'Ability: '+r.ability:'',r.notes].filter(Boolean);
+- const extra=data.length||r.moves?.length?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
+-  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+data.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'';
++ const fields=globalThis.V5LatestWorldReports?.reportFacts(r)||[];
++ const data=fields.map(([key,value])=>'<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
++ const nextAlpha=globalThis.V5LatestWorldReports?.alphaWindow(r);
++ const extra=data||r.notes||r.moves?.length||nextAlpha?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
++  (data?'<dl class="cal-sighting-facts">'+data+'</dl>':'')+
++  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+
++  (nextAlpha?'<p><b>Reported next Alpha window:</b> '+esc(timeText(nextAlpha.from)+' – '+timeText(nextAlpha.to))+' · Estimate only</p>':'')+
++  (r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</details>':'';
+  const normalized=x=>String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  const matches=r.region&&r.area&&typeof V5Routes!=='undefined'?V5Routes.filter(a=>normalized(a.region)===normalized(r.region)&&normalized(a.name)===normalized(r.area)):[];
+  const areaId=matches.length===1&&typeof window.v5ShowLocalAreaImage==='function'?matches[0].id:null;
+- const map=areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'';
++ const locationLink=e.community?globalThis.v5CommunityProviderLocationLink?.(r)||'':'';
++ const exactLink=e.community&&(r.hasRouteIllustration||r.hasReportMedia)?globalThis.v5CalendarCommunityReportLink?.(r,'Original illustration')||'':'';
++ const map=areaId||locationLink||exactLink?'<section class="cal-sighting-map-section"><h4>Map</h4>'+
++  (locationLink||exactLink?'<p class="cal-sighting-source">'+[locationLink,exactLink].filter(Boolean).join(' · ')+'</p>':'')+
++  (areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'')+'</section>':'';
+  const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';
+  const link=e.community?window.v5CalendarCommunityReportLink?.(r)||'':'';
+diff --git a/v5-preview/v5-discord-feed-ui.js b/v5-preview/v5-discord-feed-ui.js
+index a696619..3c2adab 100644
+--- a/v5-preview/v5-discord-feed-ui.js
++++ b/v5-preview/v5-discord-feed-ui.js
+@@ -3,5 +3,5 @@
+ 'use strict';
+ const kinds=[['alpha','Alphas'],['swarm','Swarms'],['pheno','Phenomena'],['rotation','Rotations']];
+-let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=false,refreshCompletedAt=0;
++let snapshot=null,busy=false,lastAttempt=0,error='',lastPaint='',refreshQueued=false,refreshCompletedAt=0,reportFingerprint='',reportRevision=0;
+ const areas=()=>typeof V5Routes!=='undefined'?V5Routes:[];
+ const completed=()=>V().drafts.discordCompletedV5??={};
+@@ -55,4 +55,10 @@ function isCurrent(r){
+ function exactArea(r){const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';const region=norm(r.region),area=norm(r.area);if(!region||!area)return null;const a=areas().filter(x=>norm(x.region)===region&&norm(x.name)===area);return a.length===1?a[0]:null}
+ function reportLink(r,label='Original Discord report'){return typeof r.messageUrl==='string'&&/^https:\/\/discord\.com\/channels\/\d{17,20}\/\d{17,20}\/\d{17,20}$/.test(r.messageUrl)&&r.messageUrl.endsWith('/'+r.id)?L(r.messageUrl,label):''}
++function providerLocationLink(r){
++ const url=V5LatestWorldReports.alphapediaLocationUrl(r);
++ if(!url)return '';
++ const map=r.hasRouteIllustration===true||r.hasReportMedia===true||!!V5LatestWorldReports.phenoMapId(r.phenoMapId);
++ return L(url,map?'Open location and map on Alphapedia':'Open location on Alphapedia');
++}
+ function navigationDraft(r,old,graph,all){
+  const area=exactArea(r);if(!area||!graph)return null;
+@@ -110,10 +116,11 @@ function row(r,featured=false,embedded=false){
+  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
+  const gallery=V5ArtworkSources.gallery(r.species),hunt=!pheno&&area&&typeof globalThis.v5OpenHuntingTask==='function'&&ref?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Hunting</button>':'';
+- const detail=[r.ability?'Ability: '+r.ability:'',r.eggGroup?'Egg group: '+r.eggGroup:'',Number.isFinite(r.maleRatio)?'Male ratio: '+r.maleRatio+'%':'',r.notes,r.shinyTier!==''&&r.shinyTier!=null?'Shiny tier: '+r.shinyTier:''].filter(Boolean);
++ const detail=[...V5LatestWorldReports.reportFacts(r).map(([k,v])=>k+': '+v),r.notes].filter(Boolean);
+  const mapButton=area&&!embedded?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
+  const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
++ const providerMap=providerLocationLink(r);
+  const location='<div class="discord-spot-preview" data-discord-spot="area-only"><b>'+esc(r.area)+'</b>'+
+   '<small>Exact spot not verified</small>'+(r.approach?'<small>Reported approach: '+esc(r.approach)+'</small>':'')+
+-  encounterAccess(r,area)+(reportedImage?'<div class="discord-spot-actions">'+reportedImage+'</div>':'')+(area?'<button type="button" data-discord-local-preview="'+esc(area.id)+'" aria-expanded="false">Preview local map</button><div class="discord-local-map" hidden aria-live="polite"></div>':'')+'</div>';
++  encounterAccess(r,area)+(providerMap||reportedImage?'<div class="discord-spot-actions">'+providerMap+reportedImage+'</div>':'')+(area?'<button type="button" data-discord-local-preview="'+esc(area.id)+'" aria-expanded="false">Preview local map</button><div class="discord-local-map" hidden aria-live="polite"></div>':'')+'</div>';
+  const fullDetails='<details class="discord-report-details"'+(embedded?' open':'')+'><summary>Report details</summary><small>'+esc(stateLabel)+' · '+esc(timeText(r.observedAt))+(publicReport?' (approx.)':'')+'</small>'+
+   location+detail.map(x=>'<small>'+esc(x)+'</small>').join('')+
+@@ -141,5 +148,5 @@ function rotation(r){
+   (active?'<small>Estimated next rotation '+clockMarkup(r.expiresAt)+'</small>':'')+reportLink(r)+'</article>';
+ }
+-function paintSignature(){return JSON.stringify([kinds.map(([kind])=>status(kind)),(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
++function paintSignature(){return JSON.stringify([reportRevision,kinds.map(([kind])=>status(kind)),(snapshot?.reports||[]).map(r=>[r.id,fresh(r.kind),Number.isFinite(r.expiresAt)&&r.expiresAt<=Date.now(),r.nextAlphaWindow?.to<=Date.now()])])}
+ function queueRefresh(){
+  if(refreshQueued||busy||snapshot?.enabled===false||!opt()||!relevant()||document.hidden||Date.now()-lastAttempt<120000)return;
+@@ -194,4 +201,5 @@ window.v5CalendarCommunityWindows=()=>{
+ };
+ window.v5CalendarCommunityReportLink=reportLink;
++window.v5CommunityProviderLocationLink=providerLocationLink;
+ function panel(){
+  queueRefresh();lastPaint=paintSignature();
+@@ -208,5 +216,5 @@ async function refresh(manual=false){
+  for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=true;b.textContent='Refreshing…'}
+  for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Checking feed…';
+- try{const res=await fetch('/api/discord-world-feed',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(40000)});if(!res.ok)throw Error(res.status===401?'Beta authentication required':res.status===404?'Feed route not available in this build':'Feed endpoint unavailable');const x=await res.json();if(!Array.isArray(x.reports)||!x.status)throw Error('Invalid feed response');snapshot=x;error='';latest()}
++ try{const res=await fetch('/api/discord-world-feed',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(40000)});if(!res.ok)throw Error(res.status===401?'Beta authentication required':res.status===404?'Feed route not available in this build':'Feed endpoint unavailable');const x=await res.json();if(!Array.isArray(x.reports)||!x.status)throw Error('Invalid feed response');const signature=JSON.stringify(x.reports);if(signature!==reportFingerprint){reportRevision++;reportFingerprint=signature}snapshot=x;error='';latest()}
+  catch(e){error=(e?.message==='Beta authentication required'||e?.message==='Feed route not available in this build'?e.message:'Discord feed unavailable')+'; any cached reports are stale.'}
+  finally{busy=false;refreshCompletedAt=Date.now();for(const b of document.querySelectorAll('[data-discord-refresh]')){b.disabled=false;b.textContent='Refresh now'}for(const el of document.querySelectorAll('[data-discord-refresh-status]'))el.textContent='Last checked '+timeText(refreshCompletedAt)+(error?' · Check failed':' · '+(snapshot?.reports||[]).length+' accepted reports in snapshot');if(relevant()&&!calendarDialogOpen()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))rerender()}
+diff --git a/v5-preview/v5-latest-world-reports.js b/v5-preview/v5-latest-world-reports.js
+index c4c060e..6cbfb6e 100644
+--- a/v5-preview/v5-latest-world-reports.js
++++ b/v5-preview/v5-latest-world-reports.js
+@@ -4,4 +4,35 @@
+ const kinds=['alpha','swarm','pheno','rotation'],phenomenonTypes=['Dust','Grass','Shadow','Water'];
+ const trim=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
++const publicSource='https://alpha.pokemmotools.org/';
++const phenoMapId=s=>typeof s==='string'&&/^[A-Za-z0-9]{5,10}$/.test(s)?s:'';
++function alphapediaLocationUrl(report){
++ const r=report||{},area=trim(r.area,120),region=trim(r.region,30),species=trim(r.species,80);
++ // Reuse verified public filters, not a Discord timestamp or an inferred exact spawn.
++ if(r.kind==='alpha'||r.kind==='swarm'){
++  if(!area||!species||!['Kanto','Johto','Hoenn','Sinnoh','Unova'].includes(region))return '';
++  const result=new URL(r.kind==='alpha'?'alpha-list':'swarm-list',publicSource);
++  result.search=new URLSearchParams({pokemon:species,region,location:area}).toString();
++  return result.href;
++ }
++ if(r.kind==='pheno'&&r.publicReport===true&&area&&phenomenonTypes.includes(r.phenomenonType)){
++  const result=new URL('pheno-list',publicSource),map=phenoMapId(r.phenoMapId);
++  result.search=new URLSearchParams({location:area,type:r.phenomenonType,...(map?{map}:{})}).toString();
++  return result.href;
++ }
++ return '';
++}
++function reportFacts(r){
++ const facts=[];
++ if(typeof r?.ability==='string'&&r.ability)facts.push(['Ability',r.ability]);
++ if(typeof r?.eggGroup==='string'&&r.eggGroup)facts.push(['Egg group',r.eggGroup]);
++ if(Number.isFinite(r?.maleRatio)&&r.maleRatio>=0&&r.maleRatio<=100)facts.push(['Male ratio',r.maleRatio+'%']);
++ if(/^\d{1,2}$/.test(String(r?.shinyTier??'')))facts.push(['Shiny tier',String(r.shinyTier)]);
++ return facts;
++}
++function alphaWindow(r){
++ const from=r?.nextAlphaWindow?.from,to=r?.nextAlphaWindow?.to;
++ return r?.kind==='alpha'&&Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=r.observedAt&&to>from&&to<=r.observedAt+48*3600000?{from,to}:null;
++}
++
+ function clean(r,now){
+  if(!r||!kinds.includes(r.kind)||typeof r.id!=='string'||!/^\d{17,20}$/.test(r.id)||
+@@ -17,5 +48,22 @@ function clean(r,now){
+  const title=trim(r.title||r.species,100),region=trim(r.region,30),area=trim(r.area,120);
+  if(!title||!region||!area)return null;
+- return {id,kind,observedAt,expiresAt,title,region,area,species:trim(r.species,80),approach:trim(r.approach,180),hm:trim(r.hm,160),...(kind==='pheno'&&phenomenonTypes.includes(r.phenomenonType)?{phenomenonType:r.phenomenonType,publicReport:r.publicReport===true}:{})};
++ const out={id,kind,observedAt,expiresAt,title,region,area,species:trim(r.species,80),approach:trim(r.approach,180),hm:trim(r.hm,160)};
++ if(kind==='alpha'||kind==='swarm'){
++  const ability=trim(r.ability,100),eggGroup=trim(r.eggGroup,100),next=alphaWindow(r);
++  const moves=(Array.isArray(r.moves)?r.moves:[]).slice(0,8).map(m=>trim(m,100)).filter(Boolean);
++  if(ability)out.ability=ability;
++  if(eggGroup)out.eggGroup=eggGroup;
++  if(Number.isFinite(r.maleRatio)&&r.maleRatio>=0&&r.maleRatio<=100)out.maleRatio=r.maleRatio;
++  if(/^\d{1,2}$/.test(String(r.shinyTier??'')))out.shinyTier=String(r.shinyTier);
++  if(moves.length)out.moves=moves;
++  if(next)out.nextAlphaWindow=next;
++  if(r.hasRouteIllustration===true)out.hasRouteIllustration=true;
++  if(r.hasReportMedia===true)out.hasReportMedia=true;
++ }
++ if(kind==='pheno'&&phenomenonTypes.includes(r.phenomenonType)){
++  out.phenomenonType=r.phenomenonType;out.publicReport=r.publicReport===true;
++  if(out.publicReport&&phenoMapId(r.phenoMapId))out.phenoMapId=r.phenoMapId;
++ }
++ return out;
+ }
+ function compare(a,b){
+@@ -39,4 +87,4 @@ function choosePhenomena(rows,prior,now){
+  return state;
+ }
+-return {clean,choose,choosePhenomena,compare};
++return {clean,choose,choosePhenomena,compare,alphapediaLocationUrl,phenoMapId,reportFacts,alphaWindow};
+ });
