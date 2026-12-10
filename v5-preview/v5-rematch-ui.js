@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rematch-pa
  if(b.dataset.rematchQueue){const u=V().ui.rematchReviewV5??={ids:[],region:'',type:'',q:''};if(!u.ids.includes(a.id)&&u.ids.length<100)u.ids.push(a.id);V().ui['detail:v5rematch-review']=true;save();rerender();return}
  const r=referenceFor(a);
  if(b.dataset.rematchMap&&r.target){V().ui.atlasCheckpointV5=r.target.key;V().ui['detail:v5atlas-checkpoint-link']=true;save();go('Adventure','Map atlas');return}
- if(b.dataset.rematchReference&&r.target){window.v5OpenAreaCheckpoint?.(r.target.key);return}
+ if(b.dataset.rematchReference&&r.target){window.v5OpenAreaCheckpoint?.(r.target.key,{stage:r.preferredStage});return}
  if(b.dataset.rematchCandidate&&r.candidate){window.v5OpenAreaCheckpoint?.(r.candidate);return}
  if(b.dataset.rematchArea&&r.area){window.v5OpenAreaReference?.(r.area.id);return}
  }catch(err){alert(err.message)}});
