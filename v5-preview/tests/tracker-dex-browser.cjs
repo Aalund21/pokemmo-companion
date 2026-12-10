@@ -52,11 +52,9 @@ async function checkGenderAlignment(icons){
    assert.equal(await page.locator('#vsub [data-dex-task-view]').count(),0);
    await search.fill('Charmander');
    const formResult=page.locator('.dex-result-rich[data-starter-select="4"] [data-dex-result-single]');
-   assert.match(await formResult.getAttribute('title'),/Form #0/);
-   assert.equal(await formResult.evaluate(row=>{
-    const value=row.querySelector('.dex-result-location-value'),form=value.querySelector('.dex-result-rate'),place=value.querySelector('.dex-result-place');
-    return !!form&&getComputedStyle(value).whiteSpace==='nowrap'&&Math.abs(place.getBoundingClientRect().top-form.getBoundingClientRect().top)<1;
-   }),true,'Charmander’s form stays inline with its encounter location');
+   assert.doesNotMatch(await formResult.getAttribute('title'),/Form #0|form ID 0/i);
+   assert.doesNotMatch(await formResult.innerText(),/Form #0/i);
+   assert.match(await formResult.innerText(),/Kanto.*Route 3/s);
    await search.clear();
    await field('TypeFirst').selectOption('Poison');
    await field('TypeSecond').selectOption('Grass');
@@ -189,13 +187,13 @@ async function checkGenderAlignment(icons){
     const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
     const before=shape(),rows=[...el.querySelectorAll('[data-dex-type-label-mode]')],modes=rows.map(row=>row.dataset.dexTypeLabelMode);
     const labels=rows.flatMap(row=>{
-     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child',summary:'.dex-match-summary'}[row.dataset.dexTypeLabelMode];
+     const name={full:'.dex-match-expanded',readable:'.dex-match-readable',compact:'.dex-match-units:first-child',tiny:'.dex-match-tiny',swatches:'.dex-match-swatches'}[row.dataset.dexTypeLabelMode];
      return [...row.querySelector(name).querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent);
     });
     const noClipping=rows.every(row=>{
      const mode=row.dataset.dexTypeLabelMode;
-     const chosen=row.children[mode==='full'?1:mode==='readable'?2:mode==='summary'?3:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
-     return active.top>=box.top-1&&chosen.scrollWidth<=chosen.clientWidth+1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title&&(mode!=='summary'||/^\d+ types?$/.test(chosen.textContent));
+     const chosen=row.children[mode==='full'?1:mode==='readable'?2:mode==='tiny'?3:mode==='swatches'?4:0],box=row.getBoundingClientRect(),active=chosen.getBoundingClientRect();
+     return active.top>=box.top-1&&chosen.scrollWidth<=chosen.clientWidth+1&&getComputedStyle(row).overflow==='hidden'&&!!row.closest('.dex-match-line').title&&(mode!=='swatches'||chosen.querySelectorAll('[data-dex-type]').length===row.firstElementChild.querySelectorAll('[data-dex-type]').length);
     });
     rows.forEach(row=>row.dataset.dexTypeLabelMode='compact');
     const baseline=shape();
@@ -463,12 +461,12 @@ async function checkGenderAlignment(icons){
    await search.fill('Bulbasaur');
    assert.deepEqual(await bull.locator('.dex-result-types .dex-type-chip').allTextContents(),['Fire','Water'],'Official reference imports are intentionally shared');
    await opener.click();
-   const seen=page.locator('[data-dex-mark-progress="seen"]'),caught=page.locator('[data-dex-mark-progress="caught"]');
+   const seen=popup.locator('[data-dex-mark-progress="seen"]'),caught=popup.locator('[data-dex-mark-progress="caught"]');
    assert.equal(await seen.getAttribute('aria-pressed'),'false');
    await seen.click();await caught.click();
    assert.equal(await seen.getAttribute('aria-pressed'),'true');
    assert.equal(await caught.getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('[data-dex-mark-progress="ot"]').getAttribute('aria-pressed'),'false');
+   assert.equal(await popup.locator('[data-dex-mark-progress="ot"]').getAttribute('aria-pressed'),'false');
    await page.evaluate(name=>switchLocalProfile(name),profile);
    await page.waitForFunction(name=>v5ReadState.status==='ready'&&v5ReadState.owner===name&&v5Data('species')?.some(x=>x.id===1),profile);
    await page.evaluate(()=>go('Adventure','Pokédex'));

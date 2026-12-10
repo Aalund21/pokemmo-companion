@@ -690,6 +690,75 @@ function resultEvolutionLookup(index,importedById,reference){
  }
  return byId;
 }
+// These are source-listed PokeMMO requirements, not indiscriminate mainline overrides.
+const commonEvolutionMethods=new Map([
+ ...[[1,2,16],[2,3,32],[4,5,16],[5,6,36],[7,8,16],[8,9,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/2427-pokemon-evolution-guide-1st-gen-only/']]),
+ ...[[16,17,18],[17,18,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/106910-pokedex-pokemmo-version/']]),
+ ...[[134,'Use a Water Stone'],[135,'Use a Thunder Stone'],[136,'Use a Fire Stone'],
+ [196,'Level up with high friendship in daytime'],[197,'Level up with high friendship at night'],
+ [470,'Level up near a Moss Rock'],[471,'Level up near an Ice Rock']].map(([to,text])=>['133:'+to,[text,'https://pokemmo.fandom.com/wiki/Eevee']])
+]);
+function evolutionRequirements(from,to,importedById,nationalLevel,describe){
+ const fallback=commonEvolutionMethods.get(from.id+':'+to.id);
+ if(Array.isArray(from.imported?.evolutions)){
+  const rows=from.imported.evolutions.filter(e=>{
+   if(!e||Number.isInteger(e.id)&&importedById.get(e.id)===null)return false;
+   return evolutionNames([e],importedById).some(name=>norm(name)===norm(to.name));
+  });
+  // Location/happiness enums omit user-facing details; match both the Eevee edge and enum.
+  const eeveeCode=from.id===133?({196:'HAPPINESS_DAY',197:'HAPPINESS_NIGHT',470:'LEVEL_LOCATION_2',471:'LEVEL_LOCATION_3'})[to.id]:null;
+  const usesReference=!!(fallback&&eeveeCode&&rows.some(e=>e.type===eeveeCode));
+  const methods=rows.map(e=>usesReference&&e.type===eeveeCode?fallback[0]:describe(e)).filter(Boolean);
+  if(methods.length)return {methods:[...new Set(methods)],kind:'imported',source:usesReference?fallback[1]:undefined};
+  return {methods:[],kind:'unknown'};
+ }
+ if(fallback)return {methods:[fallback[0]],kind:'pokemmo-reference',source:fallback[1]};
+ const level=nationalLevel(from.id,to.id);
+ return level==null?{methods:[],kind:'unknown'}:{methods:['Level '+level],kind:'national-reference'};
+}
+// Show the whole connected family, including siblings of the selected branch.
+function evolutionFamily(lookup,id){
+ if(!lookup.has(id))return null;
+ const next=new Map(),parents=new Map();
+ for(const [from,row] of lookup){
+  const children=[...new Set(row.outgoing.filter(e=>e.id&&lookup.has(e.id)&&e.id!==from).map(e=>e.id))];
+  next.set(from,children);
+  for(const to of children){
+   if(!parents.has(to))parents.set(to,[]);
+   parents.get(to).push(from);
+  }
+ }
+ const family=new Set([id]),queue=[id];
+ for(let i=0;i<queue.length;i++){
+  for(const neighbor of [...next.get(queue[i]),...(parents.get(queue[i])||[])]){
+   if(family.has(neighbor))continue;
+   if(family.size>=32)return null; // malformed or ambiguous import
+   family.add(neighbor);queue.push(neighbor);
+  }
+ }
+ if(family.size<2)return null;
+ const roots=queue.filter(i=>!parents.has(i)).sort((a,b)=>a-b);
+ const rendered=new Set();
+ function node(i,ancestors){
+  if(ancestors.has(i))return null;
+  rendered.add(i);
+  const path=new Set([...ancestors,i]),children=[];
+  for(const child of next.get(i)){
+   // A shared descendant after two parents is still shown on both branches.
+   if(++steps>64)return null;
+   const n=node(child,path);
+   if(!n)return null;
+   children.push(n);
+  }
+  return {id:i,children};
+ }
+ let steps=0;
+ const tree=roots.map(i=>node(i,new Set()));
+ if(tree.some(n=>!n)||rendered.size!==family.size)return null;
+ const reference=queue.some(i=>!lookup.get(i).imported&&next.get(i).length);
+ const partial=queue.some(i=>lookup.get(i).unresolved||lookup.get(i).outgoing.some(e=>!e.id||e.id===i));
+ return {roots:tree,reference,partial};
+}
 // Reference-only snapshot for detail panels. Preserve the existing first-ID
 // behavior for species names; never cache owned records or completion state.
 function createDetailReferenceLookup(build){
@@ -1118,5 +1187,5 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  return result;
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

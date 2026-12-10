@@ -72,6 +72,36 @@ const readingMinutes=15; // UI freshness limit, not a game mechanic.
 function patchBatch(batches, key){
  return batches.find(b=>b.patchKey===key&&!b.done)||null;
 }
+// Loadouts contain planting choices, never batches, observations, or timer state.
+const samePatchArea=(row,area)=>!!row&&!!area&&row.region===area.region&&row.location===area.location;
+const patchLoadoutName=name=>typeof name==='string'?name.trim().replace(/\s+/g,' '):'';
+function patchLoadoutsFor(rows,area){
+ return (Array.isArray(rows)?rows:[]).filter(r=>samePatchArea(r,area)&&patchLoadoutName(r.name)&&Array.isArray(r.crops));
+}
+function patchLoadoutCrops(crops,beds,area,berryNames){
+ const keys=new Set(beds.filter(b=>samePatchArea(b.plots?.[0],area)).map(b=>b.key)),allowed=new Set(berryNames),out=new Map();
+ for(const crop of Array.isArray(crops)?crops:[])if(keys.has(crop?.key)&&allowed.has(crop.berry)&&!out.has(crop.key))out.set(crop.key,crop.berry);
+ return [...out].map(([key,berry])=>({key,berry}));
+}
+function savePatchLoadout(rows,area,name,crops,beds,berryNames,{overwrite=false}={}){
+ name=patchLoadoutName(name);
+ if(!name||name.length>48||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(name))throw Error('Enter a loadout name up to 48 characters.');
+ if(!area?.region||!area.location)throw Error('Choose a region and area first.');
+ crops=patchLoadoutCrops(crops,beds,area,berryNames);
+ if(!crops.length)throw Error('Choose at least one berry on your patch cards first.');
+ rows=Array.isArray(rows)?rows:[];
+ const i=rows.findIndex(r=>samePatchArea(r,area)&&patchLoadoutName(r.name).toLowerCase()===name.toLowerCase());
+ if(i>=0&&!overwrite)throw Error('A loadout with that name already exists in this area.');
+ if(i<0&&rows.length>=100)throw Error('You’ve reached 100 loadouts on this character. Remove one before saving another.');
+ const next={region:area.region,location:area.location,name,crops};
+ return i<0?[...rows,next]:rows.map((r,j)=>j===i?next:r);
+}
+function resolvePatchLoadout(row,area,beds,batches,berryNames){
+ if(!samePatchArea(row,area))return {choices:[],active:0,missing:0};
+ const eligible=patchLoadoutCrops(row.crops,beds,area,berryNames);
+ const choices=eligible.filter(c=>!patchBatch(batches,c.key));
+ return {choices,active:eligible.length-choices.length,missing:Math.max(0,(row.crops?.length||0)-eligible.length)};
+}
 // Counts only the selected registered patches. Maturity is modeled, never confirmed.
 function patchAreaSummary(beds,batches,now=Date.now()){
  const result={patches:0,plots:0,active:0,empty:0,maturityChecks:0};
@@ -146,6 +176,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {patchLoadoutName,patchLoadoutsFor,savePatchLoadout,resolvePatchLoadout,patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

@@ -220,7 +220,7 @@ async function workflow(page,origin){
  assert.match(await page.locator('[data-vdetails="dex-itinerary-prep"]').textContent(),/Ultra Ball × 5 planned maximum throws/);
  const before=await page.evaluate(()=>JSON.stringify(p().dex));
  await page.evaluate(()=>v5OpenRequestedSpecies('Vaporeon'));
- const detail=page.locator('#starter-dex-detail');await detail.locator('[data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('[data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
+ const detail=page.locator('#starter-dex-detail');await detail.locator('.dex-sprite [data-art-variant="normal"]').waitFor();await detail.locator('[data-dex-art-variant="shiny-alpha"]').click();assert.match(await detail.locator('.dex-sprite [data-official-art] img').getAttribute('src'),/\/shiny\/134\.png$/);await detail.locator('[data-dex-art-variant="normal"]').click();assert.match(await detail.textContent(),/Evolution and breeding acquisition planning/);assert.match(await detail.textContent(),/Eevee/);
  assert.equal(await page.evaluate(()=>JSON.stringify(p().dex)),before);
  // Follow a real imported evolution link while a dialog is already open.
  await page.evaluate(()=>v5OpenRequestedSpecies('Eevee'));
