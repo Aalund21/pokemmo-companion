@@ -643,3 +643,18 @@ test('Hoenn Route 119 separates the institute occupation and rival from partial 
   assert.equal(s(gates).status,'Source-listed chain');
  }
 });
+
+test('Hoenn Scorched Slab Surf gate is scoped to the cave approach in both directions',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const pair=routes.filter(x=>[id('route-120'),id('scorched-slab')].includes(x.id)),r=pair.find(x=>x.id===id('route-120'));
+ assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-route-120.json'),'utf8'))));
+ for(const [from,to] of [['route-120','scorched-slab'],['scorched-slab','route-120']]){
+  const p=o=>A.referencePath(pair,id(from),id(to),o);
+  assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Surf']);
+  assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,'Source-listed chain');
+ }
+ assert.equal(r.items.find(x=>x.id==='scope').requires,null);
+ assert.equal(r.connections.find(x=>x.name==='Fortree City').requires,null);
+ assert.equal(r.connections.find(x=>x.name==='Route 121').requires,null);
+});

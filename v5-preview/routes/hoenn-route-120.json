@@ -37,7 +37,9 @@
     {
       "name": "Scorched Slab",
       "direction": "cave approach",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     }
   ],
   "items": [
@@ -474,7 +476,8 @@
     }
   ],
   "navigationNotes": [
-    "Five invisible Kecleon positions reported; record each obstacle and Devon Scope state separately."
+    "Five invisible Kecleon positions reported; record each obstacle and Devon Scope state separately.",
+    "Surf is required for the separate lake approach to Scorched Slab, not for reaching Steven on the north bridge. Devon Scope is awarded after the Kecleon encounter; the Fortree Gym obstruction is a separate story interaction. Exact approach tiles are unreviewed. Sources: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ and https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-120 ."
   ],
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
