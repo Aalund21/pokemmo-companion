@@ -1866,3 +1866,33 @@ test('form-specific rates retain explicit source identifiers without aggregating
  const unown=D.resultEncounterAreas(D.displayEncounterRows({id:201,locations:[]})).single;
  a.equal(unown.rate.percent,100);a.equal(D.encounterFormLabel(unown.record),'Form #3');
 });
+
+test('Historical scoped encounter fixtures retain explicit conditions and exact row counts',()=>{
+ const local=(id,region,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name===region&&r.location_name===area);
+ const p=local(509,'Unova','Route 2').find(r=>r.type==='Sweet Scent horde'&&r.season==='Autumn');
+ a.deepEqual([p.rarity_morning,p.rarity_day,p.rarity_night],[null,null,'50%']);
+ const budew=local(406,'Unova','Route 3');a.equal(budew.length,2);a.ok(budew.every(r=>r.rarity_night===null));
+ const trapinch=local(328,'Unova','Desert Resort');a.equal(trapinch.length,2);a.ok(trapinch.every(r=>r.condition_subarea==='Inside'&&r.season==='Summer'));
+ const ghost=local(200,'Johto','Mt. Mortar').filter(r=>r.condition_subarea==='2F');
+ a.equal(ghost.length,1);a.deepEqual([ghost[0].rarity_day,ghost[0].rarity_night],[null,'10%']);
+ const k=D.resultEncounterAreas(local(54,'Kanto','Route 6'));
+ a.deepEqual([k.single.area,k.single.rate.percent,k.multi.rate.percent,k.multi.hordes],['Route 6',60,5,[5]]);
+});
+test('Additional expanded-directory rankings keep exact region and horde size after snapshot expansion',()=>{
+ const cases=[
+  [27,['Hoenn','Route 113',30],['Kanto','Route 8',5,[3]]],
+  [621,['Unova','Trial Chamber',20],['Unova','Victory Road',2.5,[5]]],
+  [43,['Johto','Ilex Forest',35],['Hoenn','Route 103',100,[3]]],
+  [363,['Hoenn','Shoal Cave',30],['Hoenn','Route 104',50,[3]]],
+  [364,['Sinnoh','Route 230',50],['Hoenn','Route 125',5,[5]]]
+ ];
+ for(const [id,s,m] of cases){
+  const rows=D.displayEncounterRows({id,locations:[]}),rank=D.resultEncounterAreas(rows);
+  a.deepEqual([rank.single.region,rank.single.area,rank.single.rate.percent],s);
+  a.deepEqual([rank.multi.region,rank.multi.area,rank.multi.rate.percent,rank.multi.hordes],m);
+  for(const choice of [rank.single,rank.multi]){
+   const supporting=rows.filter(r=>r.region_name===choice.region&&r.location_name===choice.area&&r.type===choice.rate.method&&[r.rarity_morning,r.rarity_day,r.rarity_night].includes(choice.rate.percent+'%'));
+   a.ok(supporting.length>0);a.ok(supporting.every(r=>D.publicEncounterSources(r).length>0));
+  }
+ }
+});
