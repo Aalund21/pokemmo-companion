@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const oldActivities=activities,oldStatus=status,oldRemaining=remainingWins,oldNext=nextAt,oldCard=actCard;
-activities=function(){return oldActivities().filter(a=>a.id!=='gym:Kanto:7').flatMap(a=>a.id==='gym:Unova:0'?['Cilan','Chili','Cress'].map(name=>({...a,id:'gym:Unova:striaton-'+name.toLowerCase(),name:name+' — Striaton'})):[a]);};
+activities=function(){return oldActivities().filter(a=>a.id!=='gym:Kanto:7'&&!V5Rematch.leagueOpponent(a.id)).flatMap(a=>a.id==='gym:Unova:0'?['Cilan','Chili','Cress'].map(name=>({...a,id:'gym:Unova:striaton-'+name.toLowerCase(),name:name+' — Striaton'})):[a]);};
 const manualConfirmed=()=>V().rematchRegions??={};
 const unlockRows=()=>V5Rematch.regionalUnlocks(regionData,p().checks||{},manualConfirmed());
 const confirmed=()=>V5Rematch.unlockFlags(unlockRows());
