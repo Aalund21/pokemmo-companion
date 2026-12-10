@@ -1,0 +1,206 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 64722ab..1c5ccb5 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -130,4 +130,12 @@ img,svg,canvas{max-inline-size:100%}
+ .breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:6px;background:none;border:0;padding:0;position:static}
+ .breed-chart-dialog header button{min-height:34px;padding:3px 9px;font-size:.78rem}.breed-chart-dialog h2{margin:0;font-size:.96rem}.breed-chart-dialog>p{font-size:.69rem;line-height:1.18;color:var(--muted);margin:2px 0 5px}
++.breed-shopping-actions{display:flex;gap:3px;flex:none;margin-inline-start:auto}
++.breed-chart-dialog .breed-shopping-actions button{padding-inline:5px;white-space:nowrap}
++.breed-shopping-actions [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
++.breed-chart-dialog [hidden]{display:none!important}
++.breed-shopping-panel{max-height:min(67dvh,420px);overflow:auto;overscroll-behavior:contain;padding:0 4px;margin-top:4px}
++.breed-shopping-panel p{margin:4px 0;font-weight:700}.breed-shopping-panel small{display:block;color:var(--muted)}
++.breed-shopping-rows{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px;padding:0;margin:6px 0}
++.breed-shopping-rows li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:6px;overflow-wrap:anywhere;padding:5px 7px;border-radius:6px;background:var(--input);border:1px solid var(--border);font-size:.85rem}
+ .breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
+ .breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+@@ -794,4 +802,16 @@ function guidedBreedTemplate(r,f){
+   '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Parent A must carry the target family; an unassigned starting Parent B is an egg-group-compatible male, not a required exact species. Species art is a reference until the actual parent or hatch is known. Verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
+ }
++function guidedBreedShopping(r,f,view){
++ const priced=(raw,fallback)=>{const n=Math.max(0,num(raw,fallback));return n>0&&Number.isFinite(n)?n:null};
++ const itemUses=r.pairs.flatMap(pair=>pair.items.map(name=>({
++  name,stat:BR.indexOf(name),unitPrice:name==='Everstone'?priced(f.stoneCost,0):priced(f.braceCost,10000)
++ })));
++ const parents=r.leaves.map(n=>{
++  const used=view.use.get(n.id),identity=guidedBreedIdentity(n,view,used?.j??0);
++  return {gender:n.gender==='Any'?'Any gender':n.gender,family:identity.flexible?'':identity.species+' family',
++   groups:view.groups,ivs:n.stats,nature:n.nature?f.nature:'',unitPrice:priced(f.parentCost,0)};
++ });
++ return V5BreedingChart.shoppingSummary(itemUses,parents);
++}
+ function guidedBreedSignature(r,f){return JSON.stringify([r.sp,f.nature,r.nodes.map(n=>[n.id,n.stats,n.nature,n.gender]),f.braceCost,f.stoneCost,f.genderCost,f.parentCost])}
+ function guidedBreedSelect(root,i,control){
+@@ -812,8 +832,8 @@ document.addEventListener('click',e=>{
+  if(!root||sub!=='Breeding')return;
+  const f=V().drafts.breed,r=breedEstimate(f);
+- const nodes=guidedBreedView(r).chart;
++ const view=guidedBreedView(r),nodes=view.chart;
+  const current=Number(root.dataset.guidedBreedFlow);
+  if(trigger.hasAttribute('data-guided-breed-picker'))V5BreedingChart.picker(trigger,{nodes,current,choose:i=>{if(root.isConnected&&sub==='Breeding')guidedBreedSelect(root,i,trigger)}});
+- else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true)});
++ else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true),shopping:guidedBreedShopping(r,f,view)});
+ });
+ document.addEventListener('click',e=>{
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index d28fa5c..9ad74bf 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -78,4 +78,41 @@ async function assertFits(chart){
+   await breeding.locator('[data-breed-offspring] [data-breed-image-slot]').scrollIntoViewIfNeeded();
+   await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
++
++  const shopTrigger=breeding.getByRole('button',{name:'Entire flowchart'});
++  await shopTrigger.click();
++  const shop=page.locator('dialog.breed-chart-dialog');
++  const itemsButton=shop.getByRole('button',{name:'Item shopping list'});
++  const parentsButton=shop.getByRole('button',{name:'Starting parent shopping list'});
++  const requirements=shop.getByRole('region',{name:'Shopping requirements'});
++  await itemsButton.click();
++  await shop.getByRole('heading',{name:'Item shopping list'}).waitFor();
++  a.match(await requirements.innerText(),/62 items required · Total incomplete/);
++  a.match(await requirements.getByRole('listitem').filter({hasText:'Everstone'}).innerText(),/Set a unit price[\s\S]*×5/);
++  await parentsButton.click();
++  a.match(await requirements.innerText(),/32 Pokémon to buy or farm · Budget incomplete/);
++  a.match(await requirements.innerText(),/Female Breloom family/);
++  a.match(await requirements.innerText(),/Male compatible breeder[\s\S]*Fairy or Grass egg group|Male compatible breeder[\s\S]*Grass or Fairy egg group/);
++  a.match(await requirements.innerText(),/Adamant/);
++  const parentRows=await requirements.getByRole('listitem').allTextContents();
++  a.equal(parentRows.reduce((n,row)=>n+Number(row.match(/×(\d+)$/)[1]),0),32);
++  a.ok(parentRows.length<32,'Group duplicate requirements without collapsing distinct IVs or genders');
++  a.ok(await requirements.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
++  await shop.getByRole('button',{name:'Back to chart'}).click();
++  await shop.getByRole('heading',{name:'Entire breeding flowchart'}).waitFor();
++  a.equal(await parentsButton.evaluate(el=>el===document.activeElement),true);
++  await assertFits(shop);
++  await shop.getByRole('button',{name:'Close',exact:true}).click();
++  await shop.waitFor({state:'hidden'});
++  a.equal(await shopTrigger.evaluate(el=>el===document.activeElement),true);
++  // Rates come from the plan, not the example screenshot or a live service.
++  await page.evaluate(()=>{Object.assign(V().drafts.breed,{stoneCost:5000,parentCost:7000,genderCost:2500});rerender()});
++  await shopTrigger.click();await itemsButton.click();
++  a.match(await requirements.innerText(),/Est\. ¥595,000/);
++  a.match(await requirements.getByRole('listitem').filter({hasText:'Everstone'}).innerText(),/¥5,000 each · ¥25,000 subtotal/);
++  await parentsButton.click();
++  a.match(await requirements.innerText(),/Est\. ¥224,000 if buying/);
++  await shop.getByRole('button',{name:'Close',exact:true}).click();
++  a.equal(await page.evaluate(()=>V().breeds.length),0,'Reading shopping lists never saves the plan');
++  await page.evaluate(()=>{Object.assign(V().drafts.breed,{stoneCost:0,parentCost:0,genderCost:0});rerender()});
+   const stock=page.locator('[data-breed-starting-list]');
+   a.equal(await stock.locator('.breed-flow-stock').count(),32);
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index 28d2147..97a47fa 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -25,5 +25,56 @@ const V5BreedingChart=(()=>{
+    '<p class="breed-chart-note">'+(status?'<b>'+status+'</b> · ':'')+note+'</p>';
+  }
+- function open(trigger,{nodes,current,card}) {
++ // Aggregate consumed items and starting leaves only; a Pokémon produced
++ // inside the tree is never a second shopping requirement.
++ function shoppingSummary(itemUses,startingParents){
++  const aggregate=(rows,key)=>{
++   const buckets=new Map();
++   for(const row of rows){
++    const id=key(row),entry=buckets.get(id)||{...row,qty:0};
++    entry.qty++;buckets.set(id,entry);
++   }
++   return [...buckets.values()].map(row=>({...row,subtotal:row.unitPrice==null?null:row.unitPrice*row.qty}));
++  };
++  const items=aggregate(itemUses,r=>JSON.stringify([r.name,r.unitPrice]))
++   .sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
++  const parents=aggregate(startingParents,r=>JSON.stringify([r.family,r.groups,r.gender,r.ivs,r.nature,r.unitPrice]))
++   .sort((a,b)=>Number(!!b.family)-Number(!!a.family)||b.qty-a.qty||a.gender.localeCompare(b.gender));
++  const cost=rows=>rows.every(r=>r.subtotal!==null)?rows.reduce((sum,r)=>sum+r.subtotal,0):null;
++  return {items,parents,itemCount:itemUses.length,parentCount:startingParents.length,itemCost:cost(items),parentCost:cost(parents)};
++ }
++ function renderShopping(panel,kind,shop){
++  const currency=n=>n==null?'Not priced':'¥'+n.toLocaleString();
++  const isItem=kind==='items',rows=isItem?shop.items:shop.parents;
++  const add=(tag,value,parent=panel)=>{
++   const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;
++  };
++  panel.replaceChildren();
++  add('p',isItem
++   ?shop.itemCount+' items required · '+(shop.itemCost==null?'Total incomplete · '+currency(rows.reduce((n,r)=>n+(r.subtotal??0),0))+' priced':'Est. '+currency(shop.itemCost))
++   :shop.parentCount+' Pokémon to buy or farm · '+(shop.parentCost==null?'Budget incomplete':'Est. '+currency(shop.parentCost)+' if buying'));
++  add('small',isItem
++   ?'Whole plan, before subtracting items you own. Prices come from Edit target & costs, not live listings. Daycare fees are separate.'
++   :'Starting parents only. If more than one egg group is listed, any one is enough. A named family is required where shown.');
++  const list=add('ul','');list.className='breed-shopping-rows';
++  for(const row of rows){
++   const li=add('li','',list),info=add('div','',li);
++   if(isItem){
++    const name=add('strong',row.name,info);
++    const ink=heldSignal(row.name,row.stat)?.ink;
++    if(ink){name.className='breed-flow-held';name.style.setProperty('--breed-ink',ink)}
++    add('small',row.unitPrice==null?'Set a unit price in Edit target & costs':currency(row.unitPrice)+' each · '+currency(row.subtotal)+' subtotal',info);
++   }else{
++    const name=add('strong','',info);
++    if(['Female','Male'].includes(row.gender)&&typeof v5GenderIcon==='function')name.innerHTML=v5GenderIcon(row.gender.toLowerCase())+' ';
++    name.append(document.createTextNode([row.gender,row.family||'compatible breeder'].join(' ')));
++    add('small',row.groups.length?row.groups.join(' or ')+' egg group':'Egg group not verified',info);
++    add('small',[row.ivs.length?'31 '+row.ivs.map(i=>labels[i]).join(' / ')+' IV':'No perfect IV required',row.nature].filter(Boolean).join(' · '),info);
++    if(row.unitPrice!=null)add('small',currency(row.unitPrice)+' each · '+currency(row.subtotal)+' if bought',info);
++   }
++   add('b','×'+row.qty,li);
++  }
++  if(!rows.length)add('p',isItem?'No held items needed.':'No outside parents needed.');
++ }
++ function open(trigger,{nodes,current,card,shopping}) {
+   if(!nodes.length||nodes.length>255||typeof HTMLDialogElement==='undefined')return;
+   const by=new Map(nodes.map((n,i)=>[n.id,{...n,i}]));
+@@ -46,10 +97,30 @@ const V5BreedingChart=(()=>{
+   const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog';
+   d.setAttribute('aria-labelledby','breed-chart-heading');
+-  d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" autofocus>Close</button></header>'+
+-   '<p>Tap a step. Bright dots mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
++  d.innerHTML='<header><h2 id="breed-chart-heading">Entire breeding flowchart</h2><button type="button" data-breed-chart-close autofocus>Close</button></header>'+
++   (shopping?'<div class="breed-shopping-actions" role="group" aria-label="Plan shopping"><button type="button" data-breed-shopping="items" aria-label="Item shopping list" aria-pressed="false">Items <b>'+shopping.itemCount+'</b></button><button type="button" data-breed-shopping="parents" aria-label="Starting parent shopping list" aria-pressed="false">Parents <b>'+shopping.parentCount+'</b></button></div>':'')+
++   '<p data-breed-chart-hint>Tap a step. Bright dots mark 31 IVs; the chip below shows the offspring’s next held item.</p>'+
+    '<div class="breed-chart-layout"><div class="breed-chart-board" role="group" aria-label="Breeding steps"></div>'+
+    '<section class="breed-chart-detail" aria-label="Selected step"><div class="breed-chart-stepbar">'+
+    '<h3></h3><div><button type="button" data-breed-chart-shift="-1" aria-label="Previous step">‹</button> '+
+    '<button type="button" data-breed-chart-shift="1" aria-label="Next step">›</button></div></div><div data-breed-chart-preview></div></section></div>';
++  if(shopping){
++   const header=d.querySelector('header'),close=header.querySelector('button'),actions=d.querySelector('.breed-shopping-actions');
++   header.insertBefore(actions,close);
++   const title=header.querySelector('h2'),hint=d.querySelector('[data-breed-chart-hint]'),layout=d.querySelector('.breed-chart-layout');
++   const panel=document.createElement('section');panel.className='breed-shopping-panel';panel.tabIndex=0;panel.hidden=true;
++   panel.setAttribute('aria-label','Shopping requirements');d.append(panel);
++   const back=document.createElement('button');back.type='button';back.textContent='Back to chart';back.hidden=true;
++   panel.before(back);
++   const controls=[...actions.querySelectorAll('button')];let mode='';
++   function showList(next,restore){
++    mode=next;hint.hidden=layout.hidden=!!mode;panel.hidden=back.hidden=!mode;
++    for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.breedShopping===mode));
++    title.textContent=mode==='items'?'Item shopping list':mode==='parents'?'Starting parent shopping list':'Entire breeding flowchart';
++    if(mode){renderShopping(panel,mode,shopping);panel.scrollTop=0;}
++    if(restore)restore.focus({preventScroll:true});
++   }
++   for(const control of controls)control.addEventListener('click',()=>showList(mode===control.dataset.breedShopping?'':control.dataset.breedShopping),{signal});
++   back.addEventListener('click',()=>showList('',controls.find(b=>b.dataset.breedShopping===mode)),{signal});
++  }
+   const board=d.querySelector('.breed-chart-board'),detail=d.querySelector('.breed-chart-detail');
+   const heading=detail.querySelector('h3'),previewSlot=detail.querySelector('[data-breed-chart-preview]'),shifts=[...detail.querySelectorAll('[data-breed-chart-shift]')];
+@@ -139,5 +210,5 @@ const V5BreedingChart=(()=>{
+  function mount(trigger,d,controller){
+   const {signal}=controller;
+-  d.querySelector('header button').addEventListener('click',()=>d.close(),{signal});
++  d.querySelector('[data-breed-chart-close]').addEventListener('click',()=>d.close(),{signal});
+   const outside=e=>{
+    if(e.target!==d)return false;
+@@ -164,5 +235,5 @@ const V5BreedingChart=(()=>{
+   const d=document.createElement('dialog');active=d;d.className='breed-chart-dialog breed-picker-dialog';
+   d.setAttribute('aria-labelledby','breed-picker-heading');
+-  d.innerHTML='<header><h2 id="breed-picker-heading">Jump to breeding step</h2><button type="button" autofocus>Close</button></header><div class="breed-picker-list"></div>';
++  d.innerHTML='<header><h2 id="breed-picker-heading">Jump to breeding step</h2><button type="button" data-breed-chart-close autofocus>Close</button></header><div class="breed-picker-list"></div>';
+   const list=d.querySelector('.breed-picker-list'),buttons=nodes.map((node,i)=>{
+    const row=document.createElement('button'),text=document.createElement('span'),tile=document.createElement('span');
+@@ -184,4 +255,4 @@ const V5BreedingChart=(()=>{
+  }
+ 
+- return {open,picker,preview,heldSignal,referenceTile};
++ return {open,picker,preview,heldSignal,referenceTile,shoppingSummary};
+ })();
