@@ -126,6 +126,15 @@ async function assertFits(chart){
   a.equal(await outcome.innerText(),'Offspring: Adamant · 31 HP IV');
   a.equal(await outcome.getAttribute('title'),'Expected offspring: Adamant · 31 HP IV');
   await assertOutcomesFit(stock);
+  const compact=await stock.locator('.breed-stock-pair-parents').evaluateAll(groups=>groups.map(g=>{
+   const children=[...g.children],r=g.getBoundingClientRect(),bounds=children.map(c=>c.getBoundingClientRect());
+   return {count:children.length,columns:getComputedStyle(g).gridTemplateColumns.split(' ').length,
+    fit:children.every(c=>c.scrollWidth<=c.clientWidth+1&&[...c.querySelectorAll('.breed-flow-stats>span')].every(n=>n.scrollWidth<=n.clientWidth+1)),
+    sideBySide:children.length!==2||Math.abs(bounds[0].top-bounds[1].top)<1&&bounds[1].left>bounds[0].left&&bounds.every(b=>b.width<r.width*.55),
+    colored:children.every(c=>[...c.querySelectorAll('[data-breed-stat]')].length===6&&[...c.querySelectorAll('[data-breed-stat]')].every(n=>n.style.getPropertyValue('--breed-ink')&&n.querySelector('b').textContent.trim()!==''))};
+  }));
+  a.ok(compact.length>0&&compact.some(x=>x.count===2));
+  a.ok(compact.every(x=>x.columns===2&&x.fit&&x.sideBySide&&x.colored),JSON.stringify(compact));
   const allOutcomes=await stock.locator('[data-breed-stock-outcome]').evaluateAll(rows=>rows.map(el=>el.title));
   a.ok(allOutcomes.some(t=>t.includes('31 IVs in')&&!t.includes('Adamant')),'ordinary pairings do not claim the target nature');
   a.equal(allOutcomes.length,new Set(await stock.locator('[data-breed-reference-step]').evaluateAll(items=>items.map(x=>x.dataset.breedReferenceStep))).size);
