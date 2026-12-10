@@ -87,3 +87,25 @@ test('area attention counts exclusive care states without inferring live moistur
  assert.equal(A.patchCareState({...b,dropReading:{level:'1',at:now+1}},now),'check');
  assert.equal(A.patchCareState({...rows[0],growth:1},now),'maturity');
 });
+
+test('named loadouts save exact patch choices within one area and skip active or stale patches',()=>{
+ const A=require('../v5-farm-care.js');
+ const area={region:'Unova',location:'Mistralton City'},other={region:'Hoenn',location:'Route 104'};
+ const bed=(key,scope=area)=>({key,plots:[scope]});
+ const beds=[bed('a'),bed('b'),bed('c'),bed('d',other)],allowed=['Leppa','Oran','Pecha'];
+ const choice=(key,berry)=>({key,berry});
+ const first=A.savePatchLoadout([],area,' Leppa  run ',[choice('a','Leppa'),choice('b','Oran'),choice('c','Pecha'),choice('d','Oran'),choice('a','Pecha')],beds,allowed);
+ assert.deepEqual(first,[{...area,name:'Leppa run',crops:[choice('a','Leppa'),choice('b','Oran'),choice('c','Pecha')]}]);
+ assert.throws(()=>A.savePatchLoadout(first,area,'leppa run',[choice('a','Oran')],beds,allowed),/already exists/);
+ const replaced=A.savePatchLoadout(first,area,'Leppa run',[choice('b','Oran')],beds,allowed,{overwrite:true});
+ assert.equal(first[0].crops.length,3,'saving does not mutate prior loadouts');
+ assert.deepEqual(replaced[0].crops,[choice('b','Oran')]);
+ const both=A.savePatchLoadout(first,other,'Leppa run',[choice('d','Oran')],beds,allowed);
+ assert.equal(A.patchLoadoutsFor(both,area).length,1); assert.equal(A.patchLoadoutsFor(both,other).length,1);
+ assert.throws(()=>A.savePatchLoadout(first,area,'Bad choices',[choice('d','Oran'),choice('a','Invented')],beds,allowed),/at least one/);
+ const active={patchKey:'a',done:0,name:'Oran',dropReading:{level:'4',at:123}};
+ const result=A.resolvePatchLoadout(first[0],area,beds.filter(b=>b.key!=='c'),[active],allowed);
+ assert.deepEqual(result,{choices:[choice('b','Oran')],active:1,missing:1});
+ assert.equal(active.dropReading.level,'4');assert.equal(active.name,'Oran');
+ assert.deepEqual(A.resolvePatchLoadout(first[0],other,beds,[],allowed).choices,[]);
+});
