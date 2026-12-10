@@ -222,7 +222,14 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-training .dex-result-pair .dex-result-location-value{display:block;flex:1;min-width:0}
 .dex-result-training .dex-result-location-value :is(.dex-result-place,.dex-result-rate){display:inline;white-space:inherit}
 .dex-result-region{margin-inline-end:.2em;text-decoration:none;font-weight:700}
-@media(max-width:719px){.dex-result-rich .dex-result-tier{margin-block-start:4px}}
+/* Keep the tier and rank on one line in the existing header. */
+.dex-result-badges{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;margin-block-start:3px}
+.dex-result-rich .dex-result-badges .dex-result-tier{margin:0}
+.dex-result-bst{white-space:nowrap;color:var(--accent);font-weight:650;font-size:.59rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.dex-result-rich .dex-result-badges{flex:none}
+@media(max-width:719px){.dex-result-rich .dex-result-heading{grid-template-columns:minmax(116px,2fr) minmax(0,3fr)}}
+.dex-result-training{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+[data-dex-result-ev] [data-dex-stat]{color:var(--dex-result-stat)}
 .dex-progress-flags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .dex-progress-flag{border:1px solid var(--border);background:var(--input);text-align:center;white-space:nowrap;min-width:0;border-radius:6px;padding:2px 0;color:var(--muted);font-size:clamp(.59rem,2.65vw,.74rem);line-height:1.25}
 .dex-progress-flag[data-marked="true"]{border-color:var(--accent);color:var(--accent);font-weight:650}
