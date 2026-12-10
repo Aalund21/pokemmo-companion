@@ -167,3 +167,32 @@ test('opt-in Pokédex search matches displayed public encounters without convert
  assert.equal(D.search(H,{query:'Bulbasaur',region:'Kanto',method:'Tall Grass',includePublicEncounters:true,evidence:'local'}).length,0);
  assert.equal(D.search(H,{query:'Bulbasaur',region:'Hoenn',method:'Surf',includePublicEncounters:true,evidence:'local'})[0]?.name,'Bulbasaur');
 });
+
+
+test('Pokédex comparisons do not rank mixed stat sources and visibly identify National BST rank beside imported stats',()=>{
+ const src=fs.readFileSync(path.join(__dirname,'../v5-starter-dex-ui.js'),'utf8');
+ const between=(a,b)=>{const from=src.indexOf(a),to=src.indexOf(b,from);assert.ok(from>=0&&to>from);return src.slice(from,to)};
+ const stats=between('const dexBaseStats=','function speciesStatSummary('),preview=between('function resultPreview(','const tierChoices='),compare=between('function compareSpeciesName(','document.addEventListener(\'input\',e=>{const panel=e.target.closest(\'[data-dex-comparison]\')');
+ const render=new Function('D',stats+preview+compare+`
+ const I=new Map(),refs=new Map();
+ const V5DexNationalSummary={get:id=>refs.get(id),baseStatRank:id=>({rank:87,count:649,total:528})};
+ const index=()=>I,v5DexTrackerMeta=()=>({typing:{types:['water']},types:['water'],groups:[],ratio:null});
+ const window={v5DexTrackerMeta},V5DexDetail={types:[],defense:()=>[]};
+ const esc=v=>String(v),resultArt=()=>'',speciesTypeChips=()=>'',shinyTierTag=()=>'',speciesMatchups=()=>'',resultTraining=()=>'',progressMarkup=()=>'',v5GenderIcon=()=>'',dexEgg=()=>'';
+ return (left,right)=>{
+  I.set(1,{id:1,name:'Left',imported:left.imported});I.set(2,{id:2,name:'Right',imported:right.imported});refs.set(1,{stats:left.national});refs.set(2,{stats:right.national});
+  const output={},panel={querySelector:q=>q.includes('left')?{value:'Left'}:q.includes('right')?{value:'Right'}:output};
+  refreshComparison(panel);return {comparison:output.innerHTML,preview:resultPreview(I.get(1))};
+ };`)(D);
+ const source=(n,imported=false)=>({national:Array(6).fill(n),imported:imported?{stats:Object.fromEntries(['hp','attack','defense','sp_attack','sp_defense','speed'].map(k=>[k,n]))}:null});
+ const high=source(100),low=source(90),highLocal=source(100,true),lowLocal=source(90,true);
+ const winners=s=>(s.match(/data-dex-compare-higher/g)||[]).length;
+ for(const [a,b] of [[highLocal,low],[high,lowLocal]]){
+  const x=render(a,b);assert.equal(winners(x.comparison),0);assert.match(x.comparison,/data-dex-compare-source-note/);assert.doesNotMatch(x.comparison,/aria-label="[^"]*, higher"/);
+ }
+ for(const [a,b] of [[high,low],[highLocal,lowLocal]]){const x=render(a,b);assert.equal(winners(x.comparison),7);assert.doesNotMatch(x.comparison,/data-dex-compare-source-note/);}
+ assert.equal(winners(render(low,low).comparison),0);
+ const partial={...lowLocal,imported:{stats:{hp:90}}},p=render(highLocal,partial);assert.equal(winners(p.comparison),1);assert.match(p.comparison,/>—<\/td>/);
+ assert.match(render(highLocal,low).preview,/data-dex-bst-reference>BST #87\*/);assert.doesNotMatch(render(high,low).preview,/data-dex-bst-reference/);
+ assert.match(src,/BST rank uses National stats, not imported stats/);
+});
