@@ -80,3 +80,13 @@ test('recorded harvest handles zero, invalid and missing prices without invented
  assert.equal(A.recordedHarvestSales(65,{...sample,fee:''}).saleGuide,'unpriced');
  for(const n of [-1,1.5,'65',10000001])assert.equal(A.recordedHarvestSales(n,sample),null);
 });
+
+test('actual replant quantity caps extraction and preserves independent forecast',()=>{
+ const q=A.patchHarvestDecision(b,{...sample,availableHarvest:10});
+ assert.equal(q.available,10);assert.equal(q.expected,72);assert.equal(q.saleBerries,6840);
+ assert.equal(q.fullReserve,null);assert.equal(q.extract.berries,10);assert.deepEqual(q.extract.short.slice(0,2),[14,7]);assert.equal(q.replantGuide,'extract');
+ const zero=A.patchHarvestDecision(b,{...sample,availableHarvest:0});assert.equal(zero.extract,null);assert.equal(zero.replantGuide,'buy');
+ const larger=A.patchHarvestDecision(b,{...sample,recovery:[.25,.1,0,0,0,0,0,0,0,0],availableHarvest:150});
+ assert.equal(larger.fullReserve,120);assert.ok(larger.extract.berries<=150);
+ for(const n of [-1,1.5,'65',100001])assert.equal(A.patchHarvestDecision(b,{...sample,availableHarvest:n}),null);
+});
