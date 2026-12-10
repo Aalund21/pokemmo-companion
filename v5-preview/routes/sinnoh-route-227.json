@@ -154,10 +154,23 @@
     }
   ],
   "navigationNotes": [
-    "Bike required to cross small rocks and planks; Rock Climb accesses valley ponds. Southern healing house. Directional ledges and grass form mountain approach; no exact tiles inferred."
+    "Bike required to cross small rocks and planks; Rock Climb accesses valley ponds. Southern healing house. Directional ledges and grass form mountain approach; no exact tiles inferred.",
+    "Separate the southern entrance from the onward bicycle crossing; Rock Climb side detours are not a blanket entrance requirement. Generic outward edges remain conservative and the reverse mountain approach is unreviewed. Source: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "Five source rows",
     "trainers": "Four source cards"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Route 226",
+      "to": "Stark Mountain",
+      "via": "Route 227 bicycle crossing",
+      "requires": [
+        "Bike"
+      ],
+      "requirementMode": "mandatory",
+      "note": "Southern arrival precedes the bicycle jumps; the conventional northbound path uses a bike. Rock Climb side pickups and exact return path are not newly asserted."
+    }
+  ]
 }

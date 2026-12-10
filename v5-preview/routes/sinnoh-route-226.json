@@ -25,8 +25,8 @@
     },
     {
       "name": "Route 227",
-      "direction": "north",
-      "requires": null
+      "direction": "north; southern Route 227 approach",
+      "requires": []
     },
     {
       "name": "Route 228",
@@ -216,7 +216,8 @@
     }
   ],
   "navigationNotes": [
-    "Cliff route with Surf around rocks and island house. Meister offers German Magikarp for Finneon according to source; trade and foreign Pokédex option not asserted as verified. Rock Climb reaches upper Survival Area; Surf and Rock Climb listed for navigation. Exact directional through-path requirements unverified."
+    "Cliff route with Surf around rocks and island house. Meister offers German Magikarp for Finneon according to source; trade and foreign Pokédex option not asserted as verified. Rock Climb reaches upper Survival Area; Surf and Rock Climb listed for navigation. Exact directional through-path requirements unverified.",
+    "The conventional northbound route reaches southern Route 227 before the bicycle crossing toward Stark Mountain. Source: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html ."
   ],
   "coverage": {
     "items": "Eight listed rows",
