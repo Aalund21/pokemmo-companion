@@ -107,6 +107,10 @@ function lastHarvestLine(key){
  return '<p class="muted" data-patch-last-harvest>Last harvest: '+esc(h.name)+' · '+h.total+' berries / '+h.plots+' planted ('+Number(h.perPlanted.toFixed(2))+' per planted plot) · '+esc(timeText(h.at))+'</p>'
   +(q?'<details data-patch-recorded-sales><summary>Last harvest selling options</summary><p>'+esc(h.name)+' · '+q.quantity+' recorded berries</p><p>'+esc(guidance[q.saleGuide])+'</p><p>Sell berries: '+m(q.saleBerries)+' · Extract and sell seeds: '+m(q.saleSeeds)+'</p><p>Extractor cost: '+m(q.extractorTotal)+'</p>'+repeat+'<small>Uses saved prices and sampled recovery; assumes the full recorded harvest is available. Selling everything and reserving berries are separate alternatives. Not current inventory, actual sales, or next planting profit.</small></details>':'');
 }
+function patchAttentionText(keys,rows,now){
+ const c=A.patchAttention(keys,rows,now);
+ return [c.maturity+' check maturity',c.low+' low at last check',c.check+' need reading',c.mixed+' mixed',c.flooded+' flooded',c.leave+' leave for now'].join(' · ');
+}
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
  const regionsHere=[...new Set(beds.map(b=>b.plots[0].region))];
@@ -120,7 +124,7 @@ function patchTracker(){
  const summaryLine='<p class="muted" data-patch-area-summary>'+summary.patches+' patches · '+summary.plots+' plots · '+summary.active+' tracked · '+summary.empty+' untracked'+(summary.maturityChecks?' · '+summary.maturityChecks+' to check for maturity':'')+'</p>';
  const rows=selected.map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+lastHarvestLine(b.key)+patchState(b,now)+'</article>').join('');
  return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
-  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
+  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p class="muted" data-patch-attention>'+esc(patchAttentionText(selected.map(b=>b.key),batches(),now))+'</p><p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
 }
 document.addEventListener('change',e=>{
  const berry=e.target.closest('form[data-farm-patch="plant"] select[name="berry"]');
@@ -167,6 +171,7 @@ document.addEventListener('click',e=>{
   for(const button of card.querySelectorAll('[data-farm-drops]'))button.setAttribute('aria-pressed',String(button===el));
   const status=card.querySelector('[data-patch-advice]');
   status.textContent=A.patchAdvice(b);
+  refreshPatchAdvice();
   let last=card.querySelector('[data-patch-last]');
   if(!last){last=document.createElement('small');last.dataset.patchLast='';status.after(last)}
   last.textContent='Last reading: '+dropTitle(b.dropReading.level)+' · '+timeText(b.dropReading.at);
@@ -178,6 +183,11 @@ function refreshPatchAdvice(){
  const cards=document.querySelectorAll('[data-patch-tracker] [data-farm-patch-key]');
  if(!cards.length)return;
  const rows=batches(),now=Date.now();
+ const attention=document.querySelector('[data-patch-attention]');
+ if(attention){
+  const next=patchAttentionText(Array.from(cards,c=>c.dataset.farmPatchKey),rows,now);
+  if(attention.textContent!==next)attention.textContent=next;
+ }
  for(const card of cards){
   const status=card.querySelector('[data-patch-advice]');
   if(!status)continue;
