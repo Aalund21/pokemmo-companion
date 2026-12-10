@@ -32,9 +32,26 @@ const V5DexDetail=(function dex(){
   [33,'Power Whip','GRASS','Physical',120,85,10],[36,'Solar Beam','GRASS','Special',120,100,10],
   [40,'Amnesia','PSYCHIC','Status',null,null,20],[42,'Sludge Wave','POISON','Special',95,100,10]
  ];
+ const breloomSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/breloom','https://mmobreeder.com/pokemon/breloom']);
+ const breloom=[
+  [1,'Absorb','GRASS','Special',20,100,25],[1,'Growth','NORMAL','Status',null,null,20],
+  [1,'Leech Seed','GRASS','Status',null,90,10],[1,'Mach Punch','FIGHTING','Physical',40,100,30],
+  [1,'Poison Powder','POISON','Status',null,75,35],[1,'Stun Spore','GRASS','Status',null,75,30],
+  [1,'Tackle','NORMAL','Physical',40,100,35],[1,'Toxic','POISON','Status',null,90,10],
+  [5,'Stun Spore','GRASS','Status',null,75,30],[8,'Leech Seed','GRASS','Status',null,90,10],
+  [12,'Mega Drain','GRASS','Special',40,100,15],[15,'Headbutt','NORMAL','Physical',70,100,15],
+  [19,'Feint','NORMAL','Physical',30,100,10],[22,'Counter','FIGHTING','Physical',null,100,20],
+  [23,'Mach Punch','FIGHTING','Physical',40,100,30],[28,'Force Palm','FIGHTING','Physical',60,100,10],
+  [33,'Mind Reader','NORMAL','Status',null,null,5],[33,'Worry Seed','GRASS','Status',null,100,10],
+  [39,'Brick Break','FIGHTING','Physical',75,100,15],[39,'Drain Punch','FIGHTING','Physical',75,100,10],
+  [39,'Sky Uppercut','FIGHTING','Physical',85,90,15],[44,'Seed Bomb','GRASS','Physical',80,100,15],
+  [50,'Dynamic Punch','FIGHTING','Physical',100,50,5],[55,'Focus Punch','FIGHTING','Physical',150,100,20]
+ ];
  function reviewedLearnset(id){
-  if(id!==1)return null;
-  return {sourceURLs:reviewedMoveSources,rows:bulbasaur.map(([level,name,type,category,power,accuracy,pp])=>
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===286?[breloomSources,breloom]:null;
+  if(!pair)return null;
+  const [sourceURLs,list]=pair;
+  return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
    ({level,name,type,category,power,accuracy,pp,method:'level',known:true,publicReference:true}))};
  }
  function selectLearnset(id,imported,catalog){

@@ -240,12 +240,20 @@ function speciesMatchups(types,source,compact=false){
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
 }
-function importedCombatSummary(p){
- if(!p||typeof V5DexDetail==='undefined')return '';
- const abilityRows=V5DexDetail.abilityRows(p);
- const labels={ordinary:'Ordinary',hidden:'Hidden',unknown:'Slot not specified'};
- const abilities=abilityRows.length?abilityRows.map(a=>'<span><b>'+esc(a.name)+'</b> <small>('+esc(labels[a.slot]||labels.unknown)+')</small></span>').join(' · '):'Not listed in this export';
- return '<div data-dex-combat-summary><p><b>Abilities:</b> '+abilities+'</p></div>';
+function dexPublicEntry(x){
+ return V5DexPublicAbilities.get(x.id)?.speciesURL||x.sourceURL;
+}
+function speciesAbilities(p,x){
+ const imported=Array.isArray(p?.abilities),ref=imported?null:V5DexPublicAbilities.get(x.id);
+ const rows=imported?V5DexDetail.abilityRows(p):ref?.rows||[];
+ const label=a=>a.slot==='unknown'?'Slot not verified':(a.slot==='hidden'?'Hidden':'Ordinary')+(a.slotSource==='national'?' · National reference':'');
+ const item=a=>{
+  const name=esc(a.name),link=imported&&!a.identityConflict?'<button type="button" data-dex-ability-guide="'+esc(a.key)+'">'+name+'</button>':a.url?L(a.url,a.name):'<b>'+name+'</b>';
+  return '<li>'+link+' <small>('+esc(label(a))+')</small></li>';
+ };
+ return '<section data-dex-combat-summary aria-label="Abilities"><h3 tabindex="-1">Abilities</h3>'+
+  (rows.length?'<ul class="dex-ability-list">'+rows.map(item).join('')+'</ul>':'<p>'+(imported?'No abilities listed in your export.':'No abilities loaded.')+'</p>')+
+  (ref?'<small>'+(ref.speciesURL?L(ref.speciesURL,'Community reference'):'Names from '+L(V5DexPublicAbilities.wiki,'PokeMMO Wiki')+'; slot hints use '+L(V5DexPublicAbilities.national,'National data'))+'. A listed ability does not prove it can be unlocked in PokeMMO.</small>':'')+'</section>';
 }
 const profileTargets=D.createReferenceMapLookup(I=>new Map([...I.values()].filter(x=>x.imported).map(x=>[x.imported.id,x])));
 const learnsetCatalog=D.createReferenceMapLookup(moves=>new Map(moves.map(m=>[m.id,m])));
@@ -261,13 +269,14 @@ function importedSpeciesProfile(p){
  const held=Array.isArray(p.held_items)?p.held_items:[];
  return '<details data-dex-species-profile><summary>Species profile &amp; next evolutions</summary><p><b>Experience group:</b> '+esc(p.exp_type_name??'Unknown')+' · <b>PvP tier:</b> '+esc(tiers.join(' / ')||'Not listed')+'</p><p><b>Height / weight (export units):</b> '+esc(p.height??'Unknown')+' / '+esc(p.weight??'Unknown')+'</p><p><b>Possible wild held items:</b> '+esc(held.map(y=>y.name||I.it.get(y.id)?.name||'#'+y.id).join(' / ')||'Not listed')+'<br><small>Possible holders, not confirmed drop rates.</small></p><h4>Next evolutions</h4>'+(rows||'<p>No outgoing evolution listed in this export.</p>')+'<small>Imported relationships only. Check actual evolution requirements, move or ability retention and eligibility before evolving.</small></details>';
 }
-function importedLearnset(p,id){
+function importedLearnset(p,x){
+ const id=x.id;
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
  const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog);
  const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
- if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
+ if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon. '+L(dexPublicEntry(x),'Check the species reference')+'</p></details>';
  const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
@@ -378,13 +387,14 @@ function activeEncounterFilterCount(f){return encounterFilterFields.filter(key=>
 function encounterFilterSummary(f){const n=activeEncounterFilterCount(f);return 'Advanced filters'+(n?' ('+n+' active)':'')}
 function encounterAreaPanel(x,hunt,other){
  const f=encounterFilterValues(x),key='dex-encounters-'+x.id;
+ const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
  const control=(field,label,options,value)=>'<label class="vfield">'+label+'<select data-dex-encounter-'+field+' aria-label="'+label+'">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
  return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+
   '<details class="dex-encounter-filter-menu" data-vdetails="dex-encounter-filters"><summary data-dex-encounter-filter-summary>'+encounterFilterSummary(f)+'</summary><div class="dex-encounter-filters">'+
   control('region','Encounter region',[['','All regions'],...regions.map(n=>[n,n])],f.region)+
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
   control('method','Encounter method',[['','All methods'],...f.methods.map(n=>[n,n])],f.method)+'</div></details>'+
-  '<small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates. Rates from different encounter methods or pools are not directly comparable; coverage may be incomplete.</small>'+
+  '<p class="dex-reference-count" data-dex-encounter-coverage>'+esc(source)+'.</p><small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates. Rates from different encounter methods or pools are not directly comparable; coverage may be incomplete.</small>'+
   '<div data-dex-ranked-results>'+rankedEncounterRows(x,f)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
 function trackerSpeciesMeta(id,p){
@@ -429,6 +439,10 @@ window.v5DexTrackerBadges=(m,id)=>{
 
 function detail(x,completionRow){
  const p=x.imported,loc=x.locations,ev=evolutionContext(x);
+ const moves=Array.isArray(p?.moves)?p.moves.length:V5DexDetail.reviewedLearnset(x.id)?.rows.length||0;
+ const count=D.displayEncounterRows(x).length;
+ const shortcuts='<div class="dex-detail-shortcuts" role="group" aria-label="Pokémon detail shortcuts">'+
+  [['ability','Abilities',null],['moves','Moves',moves],['encounters','Encounters',count]].map(([key,label,n])=>'<button type="button" data-dex-detail-jump="'+key+'">'+label+(n?' · '+n:'')+'</button>').join('')+'</div>';
  const artVariant=['normal','shiny','alpha','shiny-alpha'].includes(prefs().artVariant)?prefs().artVariant:'normal';
  const art=V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names,artVariant),112,{captions:false}):'';
  const variants='<div class="dex-art-variants" role="group" aria-label="Artwork variant">'+[['normal','Normal'],['shiny','Shiny'],['alpha','Alpha'],['shiny-alpha','Shiny Alpha']].map(([v,label])=>'<button type="button" data-dex-art-variant="'+v+'" aria-pressed="'+(v===artVariant)+'">'+label+'</button>').join('')+'</div>';
@@ -463,8 +477,30 @@ function detail(x,completionRow){
  // Nidoran’s suffix is part of the species name. Color it without adding a second symbol.
  const suffix=x.name.endsWith('♀')?'female':x.name.endsWith('♂')?'male':'';
  const headingName=suffix?'<span aria-label="'+esc(x.name)+'">'+esc(x.name.slice(0,-1))+v5GenderIcon(suffix)+'</span>':esc(x.name);
- return card('<span class="dex-title-heading"><span class="dex-title-identity"><span data-dex-title-name>'+headingName+'</span></span><span>· #'+x.id+'</span></span>','<div data-starter-species-summary>'+identity+appearance+training+evolutionChain(x)+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x.id)+encounter+importedCombatSummary(p)+importedSpeciesProfile(p)+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
+ return card('<span class="dex-title-heading"><span class="dex-title-identity"><span data-dex-title-name>'+headingName+'</span></span><span>· #'+x.id+'</span></span>','<div data-starter-species-summary>'+identity+appearance+shortcuts+speciesAbilities(p,x)+training+evolutionChain(x)+catching+shiny+(typeof V5ShinyOdds==='undefined'?'':V5ShinyOdds.panel({compact:true}))+importedLearnset(p,x)+encounter+importedSpeciesProfile(p)+'</div>'+'<details data-dex-advanced data-vdetails="dex-advanced-'+x.id+'" '+(V().ui['detail:dex-advanced-'+x.id]?'open':'')+'><summary>Details &amp; acquisition planning</summary>'+advanced+'</details>'+sources);
 }
+document.addEventListener('click',e=>{
+ const jump=e.target.closest('[data-dex-detail-jump]'),pane=jump?.closest('[data-starter-species-summary]');
+ if(pane){
+  const selectors={ability:'[data-dex-combat-summary] h3',moves:'[data-dex-learnset]',encounters:'[data-dex-encounter-locations]'};
+  const target=pane.querySelector(selectors[jump.dataset.dexDetailJump]);if(!target)return;
+  if(target.matches('details'))target.open=true;
+  if(jump.dataset.dexDetailJump==='moves'){
+   const level=target.querySelector('[data-dex-move-group="level"]');if(level)level.open=true;
+  }
+  const focus=target.matches('details')?target.querySelector(':scope > summary'):target;
+  focus?.focus({preventScroll:true});focus?.scrollIntoView({block:'start'});
+  return;
+ }
+ const button=e.target.closest('[data-dex-ability-guide]');
+ if(!button?.closest('#starter-dex-detail'))return;
+ const p=index().get(prefs().selected)?.imported;
+ const q=V5DexDetail.abilityLookup(detailReference(),p?.id,button.dataset.dexAbilityGuide);if(!q)return;
+ Object.assign(V().ui.referenceV5??={}, {kind:'species',q:'',page:0,filter:'all',selected:p.id,spFilter:'all',spQuery:'',ability:{speciesId:p.id,key:q.ability.key,page:0}});
+ V().ui['detail:v5refform'+p.id]=true;
+ dismissSpecies();save();go('Adventure','Linked reference');
+ queueMicrotask(()=>{const guide=document.querySelector('[data-ref-ability-guide]');guide?.focus({preventScroll:true});guide?.scrollIntoView({block:'nearest'})});
+});
 function refreshEncounterResults(panel,x,focusKey){
  const results=panel.querySelector('[data-dex-ranked-results]'),f=encounterFilterValues(x);
  if(results)results.innerHTML=rankedEncounterRows(x,f);

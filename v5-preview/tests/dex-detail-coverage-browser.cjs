@@ -1,0 +1,66 @@
+/* Fresh and synthetic-import profile regression. No private records or remote requests. */
+const a=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const host=createServer();
+(async()=>{
+ await new Promise(r=>host.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+host.address().port;
+ try{
+ const engine=process.env.DEX_ENGINE==='webkit'?webkit:chromium;
+ const browser=await engine.launch(process.env.DEX_CHROMIUM?{executablePath:process.env.DEX_CHROMIUM}:{});
+ try{for(const width of [320,390,1280]){
+  const page=await browser.newPage({viewport:{width,height:812},hasTouch:width<500,isMobile:width<500});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await page.goto(origin+'/');await page.waitForFunction(()=>v5ReadState.status==='ready');
+  const search=page.locator('[data-starter-dex] [name=query]');
+  const open=async(id,q)=>{await search.fill(q);await page.locator('[data-starter-select="'+id+'"] [data-starter-card-open]').click();return page.getByRole('dialog',{name:q+' details',exact:true})};
+  const close=async p=>p.getByRole('button',{name:'Close Pokémon details'}).click();
+  await page.evaluate(()=>go('Adventure','Find Pokémon'));
+  let p=await open(286,'Breloom');
+  await p.locator('[data-dex-detail-jump="ability"]').click();
+  a.match(await p.locator('[data-dex-combat-summary]').innerText(),/Effect Spore.*Ordinary.*Poison Heal.*Ordinary.*Technician.*Hidden/s);
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  const grid=p.locator('[data-dex-move-group="level"]');
+  a.equal(await grid.evaluate(n=>n.open),true);
+  a.equal(await grid.locator('[data-dex-move-card]').count(),24);
+  const punch=grid.locator('[data-dex-move-card]').filter({hasText:'Force Palm'});
+  a.match(await punch.innerText(),/Lv 28.*Power\s*60.*Accuracy\s*100.*PP\s*10/s);
+  await close(p);
+
+  p=await open(54,'Psyduck');
+  await p.locator('[data-dex-detail-jump="encounters"]').click();
+  a.match(await p.locator('[data-dex-encounter-coverage]').innerText(),/Bundled encounter references/);
+  const panel=p.locator('[data-dex-encounter-locations]'),table=panel.getByRole('table');
+  const regionSort=table.getByRole('button',{name:'Region',exact:true});
+  await regionSort.click();a.equal(await table.getByRole('columnheader',{name:/Region/}).getAttribute('aria-sort'),'ascending');
+  await table.getByRole('button',{name:/Region/}).click();a.equal(await table.getByRole('columnheader',{name:/Region/}).getAttribute('aria-sort'),'descending');
+  await panel.getByText('Advanced filters',{exact:true}).click();
+  await panel.getByLabel('Encounter region').selectOption('Sinnoh');
+  const regions=await panel.locator('[data-dex-encounter-row]').evaluateAll(rs=>rs.map(r=>r.firstElementChild.textContent));
+  a.ok(regions.length>0&&regions.every(x=>x==='Sinnoh'));
+  await panel.getByLabel('Encounter group').selectOption('5');
+  a.ok(await panel.locator('[data-dex-encounter-row]').count()>0);
+  a.ok(await table.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'table fits at '+width);
+  await close(p);
+
+  p=await open(25,'Pikachu');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  await p.getByRole('link',{name:'Check the species reference'}).waitFor();
+  await close(p);
+  await page.evaluate(async()=>{
+   const s={id:9001,name:'Breloom',obtainable:true,stats:{},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};
+   await v5Write({species:[s]},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
+  });
+  p=await open(286,'Breloom');
+  const ability=p.locator('[data-dex-combat-summary]');
+  a.doesNotMatch(await ability.innerText(),/Poison Heal/);
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  await p.getByText('No move entries listed in this export.').waitFor();
+  await ability.getByRole('button',{name:'Technician',exact:true}).click();
+  const guide=page.getByRole('region',{name:'Ability acquisition guide'});
+  await guide.getByText('Technician · Breloom',{exact:true}).waitFor();
+  await guide.getByText(/not evidence of hidden-ability access/).waitFor();
+  a.deepEqual(errors,[]);console.log(width,'PASS abilities, move grid, sortable/filterable encounters, import precedence & guide');
+  await page.close();
+ }}finally{await browser.close()}
+ }finally{host.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
