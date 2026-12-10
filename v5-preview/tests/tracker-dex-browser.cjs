@@ -392,7 +392,8 @@ async function checkGenderAlignment(icons){
    const learn=page.locator('#starter-dex-detail [data-dex-learnset]');
    assert.equal(await learn.count(),1);
    await learn.locator(':scope > summary').click();
-   await learn.getByText('Level-up (2)',{exact:true}).click();
+   await learn.locator('[data-dex-move-method="level"]').click();
+   assert.equal(await learn.locator('[data-dex-move-method="level"]').getAttribute('aria-pressed'),'true');
    assert.match(await learn.innerText(),/Tackle.*Lv 1.*Leech Seed.*Lv 7/s);
    assert.doesNotMatch(await learn.locator('[data-dex-move-group="level"]').innerText(),/Move metadata not imported/);
    const levelCards=learn.locator('[data-dex-move-group="level"] [data-dex-move-card]');
@@ -409,8 +410,11 @@ async function checkGenderAlignment(icons){
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).display),'grid');
    if(width>=390)assert.ok(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length>=2),'Learnset uses multiple columns when room is available');
 
-   assert.match(await learn.innerText(),/Machine \(export reference\) \(1\)/);
-   await learn.getByText('Machine (export reference) (1)',{exact:true}).click();
+   const machine=learn.locator('[data-dex-move-method="TM??"]');
+   assert.match(await machine.innerText(),/Machine \(export reference\) 1/);
+   await machine.click();
+   assert.equal(await machine.getAttribute('aria-pressed'),'true');
+   assert.equal(await learn.locator('[data-dex-move-group="level"]').isVisible(),false);
    const missing=learn.locator('[data-dex-move-group="TM??"] [data-dex-move-card]');
    assert.deepEqual(await missing.locator('.dex-move-stats b').allTextContents(),['—','—','—']);
    assert.match(await missing.innerText(),/Move metadata not imported/);
