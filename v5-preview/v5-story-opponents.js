@@ -5,6 +5,7 @@ const norm=x=>typeof x==='string'?x.normalize('NFKC').trim().replace(/\s+/g,' ')
 const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 function scope(route,trainer,battle,starter,gameVersion){
  const version=norm(gameVersion),variants=battle?.teamVariants||[];
+ if(trainer?.postStoryOnly===true||battle?.postStoryOnly===true)throw Error('Post-story opponent is not an initial storyline battle');
  if(!route?.id||!trainer?.id||battle?.id!==trainer.id||battle?.battleStageId!=='initial'||!version||version.length>160)throw Error('Select an initial storyline trainer battle and exact game version');
  if([trainer,battle].some(t=>t.battleGroup||t.battlePhases!=null&&(!Array.isArray(t.battlePhases)||t.battlePhases.length)||t.partnerTeam!=null&&(!Array.isArray(t.partnerTeam)||t.partnerTeam.length)))throw Error('Special battle requires phase- or partner-specific evidence scope');
  if(!Array.isArray(battle.team)||battle.team.length>6)throw Error('Unsupported source roster size');
