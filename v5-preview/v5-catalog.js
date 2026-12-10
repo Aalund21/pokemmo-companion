@@ -87,8 +87,15 @@ function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minN
  // These are not historical cash expenses; extractor costs are already deducted from saleSeeds.
  const profitBerries=buy!==null&&saleBerries!==null?saleBerries-buy:null;
  const profitSeeds=buy!==null&&saleSeeds!==null?saleSeeds-buy:null;
+ // Endpoint scenarios at catalog low/high harvest, with the same saved prices and sampled rates.
+ // Not a statistical interval: seed recovery and sale prices may vary independently.
+ const profitScenarios=yieldRange.map(quantity=>{
+  const value=rates?sum(output(quantity)):null;
+  return {quantity,berries:buy!==null&&perBerry!==null?quantity*perBerry-buy:null,
+   seeds:buy!==null&&tool!==null&&keep!==null&&value!==null?value*keep-quantity*tool-buy:null};
+ });
  const replantGuide=buy===null||!extract?'unpriced':Math.abs(buy-extract.total)<1e-6?'tie':buy<extract.total?'buy':'extract';
- return {yieldRange,expected,need,buy,saleBerries,saleSeeds,profitBerries,profitSeeds,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
+ return {yieldRange,expected,need,buy,saleBerries,saleSeeds,profitBerries,profitSeeds,profitScenarios,saleGuide,extractorTotal,fullReserve,reserveEstimate,extract,replantGuide,tool,perBerry,hasRecovery:!!rates};
 }
 function compare(berries,settings,prices,sales,fee=0,overrides={}){
  if(!Array.isArray(berries)||berries.length>500)throw Error('Invalid berry catalog');let cache=new Map(),out=[];
