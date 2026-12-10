@@ -48,6 +48,8 @@ const host=createServer();
   a.deepEqual(layout.levels,[...layout.levels].sort((a,b)=>a-b));
   const punch=grid.locator('[data-dex-move-card]').filter({hasText:'Force Palm'});
   a.match(await punch.innerText(),/Lv 28.*Power\s*60.*Accuracy\s*100.*PP\s*10/s);
+  const normal=grid.locator('[data-dex-move-card]').filter({has:page.getByText('Tackle',{exact:true})}).first();
+  a.notEqual(await punch.evaluate(n=>getComputedStyle(n).backgroundColor),await normal.evaluate(n=>getComputedStyle(n).backgroundColor));
   await close(p);
 
   p=await open(285,'Shroomish');
@@ -82,7 +84,9 @@ const host=createServer();
   await close(p);
   await page.evaluate(async()=>{
    const s={id:9001,name:'Breloom',obtainable:true,stats:{hp:80},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};
-   await v5Write({species:[s]},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
+   const b={...s,id:1,name:'Bulbasaur',moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}]};
+   const moves=[{id:33,name:'Tackle',type:'NORMAL',skill_damage_type:'PHYSICAL',base_power:41,base_accuracy:97,base_pp:34},{id:73,name:'Leech Seed',type:'GRASS',skill_damage_type:'STATUS',base_power:0,base_accuracy:91,base_pp:11}];
+   await v5Write({species:[s,b],moves},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
   });
   p=await open(286,'Breloom');
   const importedStats=p.locator('[data-dex-base-stats]');
@@ -98,7 +102,26 @@ const host=createServer();
   const guide=page.getByRole('region',{name:'Ability acquisition guide'});
   await guide.getByText('Technician · Breloom',{exact:true}).waitFor();
   await guide.getByText(/not evidence of hidden-ability access/).waitFor();
-  a.deepEqual(errors,[]);console.log(width,'PASS abilities, move grid, sortable/filterable encounters, import precedence & guide');
+  await page.evaluate(()=>go('Adventure','Find Pokémon'));
+  p=await open(1,'Bulbasaur');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  const learn=p.locator('[data-dex-learnset]'),level=learn.locator('[data-dex-move-method="level"]'),machine=learn.locator('[data-dex-move-method="TM??"]');
+  a.equal(await level.getAttribute('aria-pressed'),'true');
+  a.equal(await machine.getAttribute('aria-pressed'),'false');
+  a.match(await learn.innerText(),/Tackle.*Leech Seed/s);
+  a.doesNotMatch(await learn.innerText(),/Swords Dance|Sludge Wave|Public level-up reference/);
+  a.ok(await learn.locator('[data-dex-move-method]').evaluateAll(ns=>ns.every(n=>n.getBoundingClientRect().height>=44)));
+  if(width<500)await machine.tap();else await machine.press('Space');
+  a.equal(await machine.getAttribute('aria-pressed'),'true');
+  a.equal(await level.getAttribute('aria-pressed'),'false');
+  a.match(await learn.innerText(),/Swords Dance/);
+  a.doesNotMatch(await learn.innerText(),/Leech Seed/);
+  a.match(await learn.innerText(),/Move metadata not imported/);
+  await level.click();
+  a.match(await learn.innerText(),/Tackle.*Power\s*41.*Accuracy\s*97.*PP\s*34.*Leech Seed/s);
+  a.doesNotMatch(await learn.innerText(),/Swords Dance/);
+  await close(p);
+  a.deepEqual(errors,[]);console.log(width,'PASS abilities, move grid, method switching, sortable/filterable encounters, import precedence & guide');
   await page.close();
  }}finally{await browser.close()}
  }finally{host.close()}
