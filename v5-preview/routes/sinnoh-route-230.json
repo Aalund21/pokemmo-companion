@@ -194,10 +194,33 @@
     }
   ],
   "navigationNotes": [
-    "Central island pickups require Surf and Rock Smash; western Fight Area shore has berry patch. Source National Pokédex gate unverified for PokeMMO."
+    "Central island pickups require Surf and Rock Smash; western Fight Area shore has berry patch. Source National Pokédex gate unverified for PokeMMO.",
+    "Separate shore arrival from the east-west sea crossing. Generic outward connections remain conservatively Surf-gated when the starting shore is unspecified; no new post-League access condition or exact tiles inferred. PokeMMO sources: https://forums.pokemmo.com/index.php?/profile/444282-farbarbalu/ and https://mmobreeder.com/locations/sinnoh-sea-route-230 ."
   ],
   "coverage": {
     "items": "Four listed rows, all require Surf and Rock Smash",
     "trainers": "Six cards; later rematch teams absent"
-  }
+  },
+  "throughReview": [
+    {
+      "from": "Fight Area",
+      "to": "Route 229",
+      "via": "Route 230 sea crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "The shore can be reached separately from the water crossing; exact landing tiles and Battle Zone eligibility remain unverified."
+    },
+    {
+      "from": "Route 229",
+      "to": "Fight Area",
+      "via": "Route 230 sea crossing",
+      "requires": [
+        "Surf"
+      ],
+      "requirementMode": "mandatory",
+      "note": "The shore can be reached separately from the water crossing; exact landing tiles and Battle Zone eligibility remain unverified."
+    }
+  ]
 }
