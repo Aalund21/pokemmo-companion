@@ -21,13 +21,16 @@
     {
       "name": "Artisan Cave",
       "direction": "cave access",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Source lists post-League S.S. Tidal access, Scott and Frontier Pass. Facilities listed: Factory, Arena, Dome, Pike, Palace, Pyramid and Tower; current availability requires game confirmation. Victory and Winning ribbons are challenge awards, not fixed loot. Official encounter import remains primary."
+    "Source lists post-League S.S. Tidal access, Scott and Frontier Pass. Facilities listed: Factory, Arena, Dome, Pike, Palace, Pyramid and Tower; current availability requires game confirmation. Victory and Winning ribbons are challenge awards, not fixed loot. Official encounter import remains primary.",
+    "The conventional Artisan Cave entrance requires Surf and clearing the Sudowoodo obstacle using a Wailmer Pail. Keep the latter as a separate story/item prerequisite, not another HM or a guarantee of access after learning Surf. Reverse entrance from the Battle Tower exit and exact portal geometry are unreviewed. Sources: https://forums.pokemmo.com/index.php?/topic/125446-the-frontier-compendium/ and https://forums.pokemmo.com/index.php?/topic/69251-battle-frontier-guide/ ."
   ],
   "coverage": {
     "items": "Two event ribbon references, not fixed pickups",

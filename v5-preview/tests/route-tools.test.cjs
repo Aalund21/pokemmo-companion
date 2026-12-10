@@ -710,3 +710,15 @@ test('Johto Route 35 direct shortcut requires Cut without gating National Park',
   const p=A.referencePath(subset,id(a),id(b),{available:[]});assert.equal(p.status,'Source-listed chain');assert.ok(p.steps.some(e=>e.to===id('national-park')));assert.equal(p.required.length,0);
  }
 });
+
+test('Battle Frontier conventional Artisan Cave approach requires Surf without adding a Wailmer Pail HM',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const pair=routes.filter(x=>['battle-frontier','artisan-cave'].map(id).includes(x.id)),r=pair.find(x=>x.id===id('battle-frontier'));
+ assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-battle-frontier.json'),'utf8'))));
+ for(const [a,b] of [['battle-frontier','artisan-cave'],['artisan-cave','battle-frontier']]){
+  const p=o=>A.referencePath(pair,id(a),id(b),o);
+  assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Surf']);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Surf']}).status,'Source-listed chain');
+ }
+ assert.ok(r.navigationNotes.some(n=>n.includes('Wailmer Pail')&&n.includes('Sudowoodo')));
+});
