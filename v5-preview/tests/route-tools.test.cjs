@@ -783,3 +783,19 @@ test('Lilycove submarine and Wailmer story requirements are independent and dire
  assert.deepEqual(p('lilycove-city','aqua-hideout',{available:['Surf',theft]}).required,['Surf',theft]);
  for(const start of ['route-124','aqua-hideout'])assert.deepEqual(p(start,'lilycove-city',{available:['Surf']}).required,['Surf']);
 });
+
+test('Sky Pillar story tower access is distinct from Route 131 ocean traversal',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'hoenn:'+x;
+ const pair=routes.filter(x=>['route-131','sky-pillar','route-130','pacifidlog-town'].map(id).includes(x.id)),p=(a,b,o)=>A.referencePath(pair,id(a),id(b),o),gate='Wallace directed player to Sky Pillar';
+ for(const name of ['route-131','sky-pillar'])assert.equal(JSON.stringify(pair.find(x=>x.id===id(name))),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/hoenn-'+name+'.json'),'utf8'))));
+ assert.deepEqual(p('route-131','sky-pillar').required,['Surf',gate]);
+ assert.equal(p('route-131','sky-pillar',{available:['Surf']}).status,'No sourced chain');
+ assert.equal(p('route-131','sky-pillar',{available:[gate]}).status,'No sourced chain');
+ assert.equal(p('route-131','sky-pillar',{available:['Surf',gate]}).status,'Source-listed chain');
+ for(const x of ['route-130','pacifidlog-town']){
+  assert.equal(p('route-131',x,{available:['Surf']}).status,'Source-listed chain');
+  assert.deepEqual(p('route-131',x,{available:['Surf']}).required,['Surf']);
+ }
+ assert.equal(pair.find(x=>x.id===id('sky-pillar')).connections.find(c=>c.name==='Route 131').requires,null);
+});

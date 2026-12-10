@@ -35,9 +35,10 @@
     },
     {
       "name": "Sky Pillar",
-      "direction": "north entrance",
+      "direction": "north; conventional story tower access",
       "requires": [
-        "Surf"
+        "Surf",
+        "Wallace directed player to Sky Pillar"
       ]
     }
   ],
@@ -151,7 +152,8 @@
     }
   ],
   "navigationNotes": [
-    "Ocean passage between Route 130 and Pacifidlog; entrance to Sky Pillar lies north. Story-specific entry to Sky Pillar needs verification."
+    "Ocean passage between Route 130 and Pacifidlog; entrance to Sky Pillar lies north. Story-specific entry to Sky Pillar needs verification.",
+    "The first story tower visit follows speaking to Wallace in Cave of Origin and selecting Sky Pillar. Keep the ocean passage to Pacifidlog and Route 130 separate. This gate models the conventional story tower destination, not the outer cave mouth or an exact barrier tile. PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html ."
   ],
   "coverage": {
     "items": "No item section in reviewed source; not proof of no pickups",
