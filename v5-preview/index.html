@@ -130,6 +130,14 @@ img,svg,canvas{max-inline-size:100%}
 .breed-chart-dialog{box-sizing:border-box;width:min(calc(100% - 12px),780px);max-width:none;max-height:calc(100dvh - 12px);overflow:clip;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px}
 .breed-chart-dialog::backdrop{background:#060f19cc}.breed-chart-dialog header{display:flex;justify-content:space-between;align-items:center;gap:6px;background:none;border:0;padding:0;position:static}
 .breed-chart-dialog header button{min-height:34px;padding:3px 9px;font-size:.78rem}.breed-chart-dialog h2{margin:0;font-size:.96rem}.breed-chart-dialog>p{font-size:.69rem;line-height:1.18;color:var(--muted);margin:2px 0 5px}
+.breed-shopping-actions{display:flex;gap:3px;flex:none;margin-inline-start:auto}
+.breed-chart-dialog .breed-shopping-actions button{padding-inline:5px;white-space:nowrap}
+.breed-shopping-actions [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.breed-chart-dialog [hidden]{display:none!important}
+.breed-shopping-panel{max-height:min(67dvh,420px);overflow:auto;overscroll-behavior:contain;padding:0 4px;margin-top:4px}
+.breed-shopping-panel p{margin:4px 0;font-weight:700}.breed-shopping-panel small{display:block;color:var(--muted)}
+.breed-shopping-rows{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px;padding:0;margin:6px 0}
+.breed-shopping-rows li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:6px;overflow-wrap:anywhere;padding:5px 7px;border-radius:6px;background:var(--input);border:1px solid var(--border);font-size:.85rem}
 .breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
 .breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
 .breed-chart-board button{position:absolute;display:grid;grid-template-rows:minmax(0,1fr) 4px minmax(3px,.58fr);align-items:center;gap:1px;transform:translate(-50%,-50%);width:min(var(--breed-chart-node-width),48px);height:min(29px,calc(var(--breed-chart-row) - 2px));min-width:0;min-height:0;padding:0 1px 1px;border:1px solid var(--border);border-radius:4px;background:var(--panel);color:var(--text);font-size:min(clamp(.56rem,2.45vw,.76rem),var(--breed-chart-label));line-height:1;touch-action:manipulation;user-select:none}
@@ -794,6 +802,18 @@ function guidedBreedTemplate(r,f){
   '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
   '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Parent A must carry the target family; an unassigned starting Parent B is an egg-group-compatible male, not a required exact species. Species art is a reference until the actual parent or hatch is known. Verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
 }
+function guidedBreedShopping(r,f,view){
+ const priced=(raw,fallback)=>{const n=Math.max(0,num(raw,fallback));return n>0&&Number.isFinite(n)?n:null};
+ const itemUses=r.pairs.flatMap(pair=>pair.items.map(name=>({
+  name,stat:BR.indexOf(name),unitPrice:name==='Everstone'?priced(f.stoneCost,0):priced(f.braceCost,10000)
+ })));
+ const parents=r.leaves.map(n=>{
+  const used=view.use.get(n.id),identity=guidedBreedIdentity(n,view,used?.j??0);
+  return {gender:n.gender==='Any'?'Any gender':n.gender,family:identity.flexible?'':identity.species+' family',
+   groups:view.groups,ivs:n.stats,nature:n.nature?f.nature:'',unitPrice:priced(f.parentCost,0)};
+ });
+ return V5BreedingChart.shoppingSummary(itemUses,parents);
+}
 function guidedBreedSignature(r,f){return JSON.stringify([r.sp,f.nature,r.nodes.map(n=>[n.id,n.stats,n.nature,n.gender]),f.braceCost,f.stoneCost,f.genderCost,f.parentCost])}
 function guidedBreedSelect(root,i,control){
  const f=V().drafts.breed,r=breedEstimate(f);
@@ -812,10 +832,10 @@ document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-guided-breed-chart],[data-guided-breed-picker]'),root=trigger?.closest('[data-guided-breed-flow]');
  if(!root||sub!=='Breeding')return;
  const f=V().drafts.breed,r=breedEstimate(f);
- const nodes=guidedBreedView(r).chart;
+ const view=guidedBreedView(r),nodes=view.chart;
  const current=Number(root.dataset.guidedBreedFlow);
  if(trigger.hasAttribute('data-guided-breed-picker'))V5BreedingChart.picker(trigger,{nodes,current,choose:i=>{if(root.isConnected&&sub==='Breeding')guidedBreedSelect(root,i,trigger)}});
- else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true)});
+ else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true),shopping:guidedBreedShopping(r,f,view)});
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guided-breed-step],[data-guided-breed-shift]'),root=b?.closest('[data-guided-breed-flow]');
