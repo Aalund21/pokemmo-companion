@@ -11,7 +11,8 @@ async function run(browser,width,url){
  await setup.getByText('Register a berry patch in bulk',{exact:true}).click();
  const custom=setup.locator('form[data-plot-review="patch"]');
  const areaSelect=custom.locator('[data-farm-area-select]');
- const lookup=custom.locator('.v5-lookup').filter({has:areaSelect});
+ // The has locator is evaluated relative to each candidate wrapper, not the form.
+ const lookup=custom.locator('.v5-lookup').filter({has:page.locator('[data-farm-area-select]')});
  await lookup.locator('[data-v5-option-search]').fill('sinnoh route 205');
  await lookup.getByRole('button',{name:/Sinnoh · Route 205 \(/}).click();
  assert.equal(await custom.locator('[name="location"]').inputValue(),'Route 205');
