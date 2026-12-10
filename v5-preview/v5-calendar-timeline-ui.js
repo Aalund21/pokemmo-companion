@@ -175,13 +175,22 @@ function sightingDetails(e){
   (r.slot&&r.slot!=='unknown'?'<div><dt>Slot</dt><dd>'+esc(r.slot)+'</dd></div>':'')+
   (r.approach?'<div><dt>Reported approach</dt><dd>'+esc(r.approach)+'</dd></div>':'')+
   (r.hm?'<div><dt>Reported HMs</dt><dd>'+esc(r.hm)+'</dd></div>':'');
- const data=[r.ability?'Ability: '+r.ability:'',r.notes].filter(Boolean);
- const extra=data.length||r.moves?.length?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
-  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+data.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'';
+ const fields=globalThis.V5LatestWorldReports?.reportFacts(r)||[];
+ const data=fields.map(([key,value])=>'<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
+ const nextAlpha=globalThis.V5LatestWorldReports?.alphaWindow(r);
+ const extra=data||r.notes||r.moves?.length||nextAlpha?'<details class="cal-sighting-extra"><summary>Report details</summary>'+
+  (data?'<dl class="cal-sighting-facts">'+data+'</dl>':'')+
+  (r.moves?.length?'<p><b>Reported moves:</b> '+esc(r.moves.join(', '))+'</p>':'')+
+  (nextAlpha?'<p><b>Reported next Alpha window:</b> '+esc(timeText(nextAlpha.from)+' – '+timeText(nextAlpha.to))+' · Estimate only</p>':'')+
+  (r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</details>':'';
  const normalized=x=>String(x||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const matches=r.region&&r.area&&typeof V5Routes!=='undefined'?V5Routes.filter(a=>normalized(a.region)===normalized(r.region)&&normalized(a.name)===normalized(r.area)):[];
  const areaId=matches.length===1&&typeof window.v5ShowLocalAreaImage==='function'?matches[0].id:null;
- const map=areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'';
+ const locationLink=e.community?globalThis.v5CommunityProviderLocationLink?.(r)||'':'';
+ const exactLink=e.community&&(r.hasRouteIllustration||r.hasReportMedia)?globalThis.v5CalendarCommunityReportLink?.(r,'Original illustration')||'':'';
+ const map=areaId||locationLink||exactLink?'<section class="cal-sighting-map-section"><h4>Map</h4>'+
+  (locationLink||exactLink?'<p class="cal-sighting-source">'+[locationLink,exactLink].filter(Boolean).join(' · ')+'</p>':'')+
+  (areaId?'<details class="cal-sighting-extra" data-cal-sighting-map><summary>Preview local map</summary><div hidden aria-live="polite"></div></details>':'')+'</section>':'';
  const line=e.community&&e.current===false?'Last reported · current status unverified':r.endedAt?'Marked ended':e.until>Date.now()?'Within reported window · verify in game':Number.isFinite(r.expiresAt)||Number.isFinite(r.resetAt)?'Reported window ended · recheck in game':'No end time reported';
  const link=e.community?window.v5CalendarCommunityReportLink?.(r)||'':'';
  return {areaId,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+

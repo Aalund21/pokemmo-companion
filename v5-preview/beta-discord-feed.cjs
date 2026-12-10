@@ -1,4 +1,5 @@
 'use strict';
+const {phenoMapId}=require('./v5-latest-world-reports.js');
 // Read only explicitly configured channel/webhook pairs. No general channel or user data retained.
 const SOURCE='https://alpha.pokemmotools.org/',KINDS=['alpha','swarm','pheno','rotation'],REGIONS=['Kanto','Johto','Hoenn','Sinnoh','Unova'],id=v=>typeof v==='string'&&/^\d{17,20}$/.test(v);
 // Only an exact Discord webhook URL is recognized. Its secret suffix is discarded,
@@ -167,7 +168,10 @@ function parsePublicPhenomena(markup,receivedAt,now=receivedAt){
   if(observedAt<=0||observedAt>now||now-observedAt>48*3600000)continue;
   // Site reports an age, not an exact timestamp or a confirmed despawn time.
   const id=String(observedAt).padStart(13,'0')+String(index)+'00000';
-  rows.set(type,{id,kind:'pheno',phenomenonType:type,title:species,species,region:'Unova',area:location,observedAt,expiresAt:null,source:'Alphapedia',sourceUrl:SOURCE,publicReport:true});
+  // The public list's bounded map selector is not a media URL or a location coordinate.
+  const map=route.searchParams.getAll('map');
+  const mapId=map.length===1?phenoMapId(map[0]):'';
+  rows.set(type,{id,kind:'pheno',phenomenonType:type,title:species,species,region:'Unova',area:location,observedAt,expiresAt:null,source:'Alphapedia',sourceUrl:SOURCE,publicReport:true,...(mapId?{phenoMapId:mapId}:{})});
  }
  return [...rows.values()];
 }
