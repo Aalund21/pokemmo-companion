@@ -1,0 +1,187 @@
+diff --git a/v5-preview/tests/dex-compact-evolution-browser.cjs b/v5-preview/tests/dex-compact-evolution-browser.cjs
+index 1fd1855..c9d12b9 100644
+--- a/v5-preview/tests/dex-compact-evolution-browser.cjs
++++ b/v5-preview/tests/dex-compact-evolution-browser.cjs
+@@ -61,4 +61,29 @@ const server=createServer();
+   await search.fill('ivysaur');
+   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
++  for(const [name,id] of [['Jigglypuff',39],['Wigglytuff',40]]){
++   await search.fill(name);
++   const mon=result(id);
++   a.deepEqual(await mon.locator('.dex-result-types .dex-type-chip').allTextContents(),['Normal']);
++   a.match(await mon.locator('[data-dex-result-eggs]').innerText(),/Fairy/,'Fairy egg group is unrelated and remains');
++   for(const [damage,type] of [['2','fighting'],['0','ghost']]){
++    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]:visible').count(),1);
++   }
++   a.doesNotMatch(await mon.locator('[data-dex-type-matchups]').innerText(),/Not available/);
++   await mon.locator('[data-starter-card-open]').click();
++   const dialog=page.getByRole('dialog',{name:name+' details'});
++   a.deepEqual(await dialog.locator('[data-dex-species-identity] .dex-type-chip').allTextContents(),['Normal']);
++   a.equal(await dialog.locator('[data-dex-damage-multiplier="0"] [data-dex-type="ghost"]').count(),1);
++   await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
++  }
++  const filters=page.locator('.dex-search-filters');
++  await filters.locator('summary').first().click();
++  const first=filters.locator('select[name=typeFirst]');
++  a.equal(await first.locator('option[value="Fairy"]').count(),0);
++  await first.selectOption('Normal');
++  a.equal(await result(40).count(),1,'PokeMMO typing also drives search');
++  await first.selectOption('Fire');
++  a.equal(await result(40).count(),0);
++  await first.selectOption('');
++  await filters.locator('[data-dex-filter-done]').click();
+   await search.fill('pidge');
+   const pidgey=result(16),pidgeot=result(18),next=row(pidgey,'evolution').getByRole('button',{name:'Pidgeotto',exact:true});
+diff --git a/v5-preview/tests/dex-type-filter.test.cjs b/v5-preview/tests/dex-type-filter.test.cjs
+index 04f97d3..ce35857 100644
+--- a/v5-preview/tests/dex-type-filter.test.cjs
++++ b/v5-preview/tests/dex-type-filter.test.cjs
+@@ -30,2 +30,23 @@ test('empty states distinguish unlisted type pairs from other filters',()=>{
+  assert.equal(F.emptyMessage('','',false),'No Pokémon match your filters.');
+ });
++test('every Fairy-bearing National row uses its reviewed PokeMMO base-species type',()=>{
++ const National=require('../v5-dex-national-summary.js'),detail=require('../v5-dex-detail.js');
++ const checked=[];
++ for(let id=1;id<=649;id++){
++  const raw=National.get(id).types;
++  if(!raw.includes('fairy'))continue;
++  const result=F.cardTyping(id,null,raw);
++  assert.equal(result.kind,'pokemmo-reference',String(id));
++  assert.ok(result.url);
++  assert.doesNotThrow(()=>detail.defense(result.types.map(t=>t.toUpperCase())));
++  assert.ok(National.get(id).types.includes('fairy'),'do not alter raw National data');
++  checked.push(id);
++ }
++ assert.deepEqual(checked,[35,36,39,40,122,173,174,175,176,183,184,209,210,280,281,282,298,303,439,468,546,547]);
++ for(const id of [39,40,174])assert.deepEqual(F.cardTyping(id,null,['normal','fairy']).types,['normal']);
++ assert.deepEqual(F.cardTyping(468,null,['fairy','flying']).types,['normal','flying']);
++ assert.deepEqual(F.cardTyping(303,null,['steel','fairy']).types,['steel']);
++ assert.deepEqual(F.cardTyping(39,[' WATER '],['normal','fairy']).types,['water']);
++ assert.equal(F.cardTyping(39,['normal','fairy'],['normal','fairy']).kind,'pokemmo-reference');
++ assert.equal(F.cardTyping(42,null,['fairy']).kind,'unknown','do not guess missing partner types');
++});
+diff --git a/v5-preview/v5-dex-type-filter.js b/v5-preview/v5-dex-type-filter.js
+index 24d9342..d086257 100644
+--- a/v5-preview/v5-dex-type-filter.js
++++ b/v5-preview/v5-dex-type-filter.js
+@@ -5,4 +5,28 @@ const V5DexTypeFilter=(function(){
+  const norm=x=>typeof x==='string'?x.trim().toLowerCase():'';
+  const known=new Map(types.map(t=>[norm(t),t]));
++ // Exact base-species types transcribed from the PokeMMO-specific roster:
++ // https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon, checked 2026-12-10.
++ // Cover every Fairy-bearing default row in the separate National reference.
++ const pokemmoTypeSource='https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9mon';
++ const pokemmoTypes=new Map([
++  ...[35,36,39,40,173,174,175,209,210,298].map(id=>[id,['normal']]),
++  ...[122,280,281,282,439].map(id=>[id,['psychic']]),
++  ...[176,468].map(id=>[id,['normal','flying']]),
++  ...[183,184].map(id=>[id,['water']]),
++  [303,['steel']],[546,['grass']],[547,['grass']]
++ ]);
++ function validTypeList(values){
++  if(!Array.isArray(values)||!values.length||values.length>2)return null;
++  const lower=values.map(norm);
++  return lower.every(t=>known.has(t))&&new Set(lower).size===lower.length?lower:null;
++ }
++ function cardTyping(id,imported,national){
++  const fromImport=validTypeList(imported);
++  if(fromImport)return {types:fromImport,kind:'import',label:'Imported Pokémon types'};
++  const reviewed=pokemmoTypes.get(id);
++  if(reviewed)return {types:reviewed.slice(),kind:'pokemmo-reference',label:'PokeMMO reference types',url:pokemmoTypeSource};
++  const fallback=validTypeList(national);
++  return fallback?{types:fallback,kind:'national-reference',label:'National reference types'}:{types:[],kind:'unknown',label:'Types not loaded'};
++ }
+  function selected(...input){return [...new Set(input.map(x=>known.get(norm(x))).filter(Boolean))];}
+  function match(entry,first='',second=''){
+@@ -35,5 +59,5 @@ const V5DexTypeFilter=(function(){
+   return '<div class="vgrid">'+picker('typeFirst','Type 1',first,legacy?'dex-type-first':'')+picker('typeSecond','Type 2 (optional)',second,legacy?'dex-type-second':'')+'</div><small>'+(enabled?'One type includes single- and dual-type Pokémon. Two different types must both match, in either order.':'Import PokeMMO Pokédex data to search by type.')+'</small>';
+  }
+- return {types,selected,match,legacyIndex,legacyMatch,fields,emptyMessage};
++ return {types,cardTyping,selected,match,legacyIndex,legacyMatch,fields,emptyMessage};
+ })();
+ if(typeof module!=='undefined'&&module.exports)module.exports=V5DexTypeFilter;
+diff --git a/v5-preview/v5-starter-dex-ui.js b/v5-preview/v5-starter-dex-ui.js
+index 6d23466..2415b71 100644
+--- a/v5-preview/v5-starter-dex-ui.js
++++ b/v5-preview/v5-starter-dex-ui.js
+@@ -1,5 +1,12 @@
+ (function(){
+ 'use strict';
+-const D=V5StarterDex,empty=Object.freeze([]),prefs=()=>V().ui.starterDexV5??={query:'',generation:'all',region:'',method:'',evidence:'all',page:0,selected:null};
++const D=V5StarterDex,empty=Object.freeze([]);
++const typeChoices=V5DexTypeFilter.types;
++function prefs(){
++ const u=V().ui.starterDexV5??={query:'',generation:'all',region:'',method:'',evidence:'all',page:0,selected:null};
++ // Clear obsolete saved Fairy filters without changing either search or egg-group preferences.
++ for(const key of ['typeFirst','typeSecond'])if(u[key]&&!typeChoices.includes(u[key])){u[key]='';u.page=0;}
++ return u;
++}
+ let cache=null,acquisitionCache=null,evolutionLookupCache=null,openSpecies=null;
+ const detailReferenceLookup=D.createDetailReferenceLookup((...args)=>V5Reference.index(...args));
+@@ -207,5 +214,5 @@ const matchupAbbr={normal:'Nor',fighting:'Fgt',flying:'Fly',poison:'Psn',ground:
+ const matchupTiny={normal:'No',fighting:'Ft',flying:'Fl',poison:'Po',ground:'Gr',rock:'Ro',bug:'Bu',ghost:'Gh',steel:'St',fire:'Fi',water:'Wa',grass:'Gs',electric:'El',psychic:'Ps',ice:'Ic',dragon:'Dr',dark:'Dk'};
+ const matchupShortNames={fighting:'Fight',flying:'Fly',ground:'Grnd',electric:'Elec',psychic:'Psych'};
+-function speciesMatchups(types,imported,compact=false){
++function speciesMatchups(types,source,compact=false){
+  const normalized=Array.isArray(types)?types.map(t=>String(t).trim().toUpperCase()):[];
+  let groups;try{groups=V5DexDetail.defense(normalized)}catch{groups=[]}
+@@ -231,5 +238,5 @@ function speciesMatchups(types,imported,compact=false){
+   return '<span class="dex-match-line"'+(compact?' title="'+esc(label+': '+(fullText||'None listed'))+'"':'')+'><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
+  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
+- const title=imported?'Imported Pokémon types':'National reference types';
++ const title=source;
+  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
+ }
+@@ -385,10 +392,9 @@ function trackerSpeciesMeta(id,p){
+  const g=typeof V5DexDetail==='undefined'?null:V5DexDetail.genderProfile(p?.gender_ratio);
+  const importedGroups=Array.isArray(p?.egg_groups)?[...new Set(p.egg_groups.map(N.eggGroupName).filter(Boolean))]:[];
+- const importedTypes=Array.isArray(p?.types)?p.types.filter(t=>typeof t==='string'&&t.trim()):[];
+- const types=(importedTypes.length?importedTypes:N.get(id)?.types||[]).map(t=>t.trim().toLowerCase());
++ const typing=V5DexTypeFilter.cardTyping(id,p?.types,N.get(id)?.types);
+  const ratio=g?.known?V5DexDetail.genderPercentages(p.gender_ratio):b?.gender||null;
+  const female=b?.gender?.female,male=b?.gender?.male,refSymbols=[male>0?'♂':'',female>0?'♀':''].filter(Boolean).join(' ');
+  const refGender=b?{label:b.gender.genderless?'Genderless':male+'% male / '+female+'% female',symbols:refSymbols}:null;
+- return {gender:g?.known?g:refGender,ratio,groups:importedGroups.length?importedGroups:b?.eggGroups||[],types,refGender:!g?.known&&!!refGender,refGroups:!importedGroups.length&&!!b?.eggGroups.length,refTypes:!importedTypes.length&&!!types.length};
++ return {gender:g?.known?g:refGender,ratio,groups:importedGroups.length?importedGroups:b?.eggGroups||[],types:typing.types,typing,refGender:!g?.known&&!!refGender,refGroups:!importedGroups.length&&!!b?.eggGroups.length};
+ }
+ let trackerMetaIndex=null,trackerMetaCache=new Map();
+@@ -418,5 +424,5 @@ window.v5DexTrackerBadges=(m,id)=>{
+  const genders=m.gender?'<span data-dex-row-gender title="'+esc(m.gender.label+source('refGender'))+'" aria-label="'+esc(m.gender.label)+'">'+(m.gender.symbols?dexSymbols(m.gender):esc(m.gender.label))+'</span>':'';
+  const groups=m.groups.length?'<span data-dex-row-eggs title="'+esc('Egg Groups'+source('refGroups'))+'">'+egg+' '+esc(m.groups.join(' / '))+'</span>':'';
+- const types=m.types.length?'<span data-dex-row-types title="'+esc('Types'+source('refTypes'))+'">'+speciesTypeChips(m.types)+'</span>':'';
++ const types=m.types.length?'<span data-dex-row-types title="'+esc(m.typing.label)+'">'+speciesTypeChips(m.types)+'</span>':'';
+  return '<span class="dex-row-badges" id="dex-row-badges-'+id+'">'+groups+genders+types+'</span>';
+ };
+@@ -429,7 +435,7 @@ function detail(x,completionRow){
+  const breedingIdentity=speciesBreedingIdentity(p,x.id);
+  const artFallback=typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'';
+- const summary=V5DexNationalSummary.get(x.id),nationalTypes=summary?.types||[],hasImportedTypes=!!p?.types?.length;
+- const types=hasImportedTypes?p.types:nationalTypes;
+- const identity='<div data-dex-species-identity class="dex-species-type-line"><span class="dex-result-types" aria-label="'+(hasImportedTypes?'Imported PokeMMO types':'National reference types')+'">'+speciesTypeChips(types)+'</span><small data-dex-generation>Gen '+x.generation+'</small>'+shinyTierTag(x,true)+'</div>';
++ const summary=V5DexNationalSummary.get(x.id),typing=window.v5DexTrackerMeta(x.id).typing;
++ const {types}=typing,hasImportedTypes=typing.kind==='import';
++ const identity='<div data-dex-species-identity class="dex-species-type-line"><span class="dex-result-types" aria-label="'+esc(typing.label)+'">'+speciesTypeChips(types)+'</span><small data-dex-generation>Gen '+x.generation+'</small>'+shinyTierTag(x,true)+'</div>';
+  const catchRef=typeof V5CatchRateCards==='undefined'?null:V5CatchRateCards,catchData={types,catch_rate:p?.catch_rate,referenceTypes:!hasImportedTypes};
+  const advice=catchRef?.ballAdvice(catchData);
+@@ -449,8 +455,8 @@ function detail(x,completionRow){
+   (p?evolutionPlanningPanel(x,ev)+breedingPanel(x)+abilityItemsPanel(x):'');
+  const advanced=setup+dataDetails+acquisition+(p&&typeof V5ArtUI!=='undefined'?'<h4>Imported artwork</h4>'+V5ArtUI.namedSpecies(x.name)+'<div class="flex vactions">'+btn('go','Check artwork coverage','Settings|Artwork coverage')+'</div>':'');
+- const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(!hasImportedTypes&&types.length?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+(resultEggOdds(x,trackerSpeciesMeta(x.id,p).groups,resultEncounters(x).hasMulti)?'<li>'+L(V5ShinyOdds.eggOdds().source,'PokeMMO staff: baseline odds for eligible eggs')+'</li>':'')+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, types, EV yields and Gen I–V evolution relationships are PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
++ const sources='<details data-dex-card-sources data-vdetails="dex-sources-'+x.id+'" '+(V().ui['detail:dex-sources-'+x.id]?'open':'')+'><summary>Sources</summary><ul><li>'+L(x.sourceURL,'PokeMMO Wiki: '+x.name)+'</li>'+(summary?'<li>'+L(summary.source,'PokéAPI National reference data')+'</li>':'')+(typeof V5ShinyOdds!=='undefined'?'<li>'+L(V5ShinyOdds.source,'Official PokeMMO Shiny encounter odds')+'</li>':'')+(typeof V5ShinyTiers!=='undefined'?'<li>'+L(V5ShinyTiers.source,'Shiny Wars 2026 tiers')+'</li>':'')+x.hints.filter(l=>l.source).map(l=>'<li>'+L(l.source,'Lure reference: '+l.region+' · '+l.area)+'</li>').join('')+(typing.url?'<li>'+L(typing.url,'PokeMMO base-species typings')+'</li>':typing.kind==='national-reference'?'<li>Types use National reference data; PokeMMO forms may differ.</li>':'')+breedingIdentity.notes+(resultEggOdds(x,trackerSpeciesMeta(x.id,p).groups,resultEncounters(x).hasMulti)?'<li>'+L(V5ShinyOdds.eggOdds().source,'PokeMMO staff: baseline odds for eligible eggs')+'</li>':'')+'<li>Matchups use the base PokeMMO 17-type chart. Abilities, moves and battle conditions can change damage.</li>'+(summary?'<li>Without an applicable import, base stats, EV yields and Gen I–V evolution relationships use PokéAPI National reference data, not verified PokeMMO values or availability.</li>':'')+
+   (art?'<li>Artwork © The Pokémon Company · PokéAPI. Appearance previews, including the illustrative Alpha aura, do not confirm obtainable forms.</li>':'')+'</ul></details>';
+  const appearance='<div data-dex-appearance><div class="dex-art-identity" data-dex-combat>'+speciesStatSummary(p,summary)+
+-  '<div class="dex-sprite" data-dex-center-sprite>'+(art||artFallback)+'</div>'+speciesMatchups(types,hasImportedTypes)+'</div>'+
++  '<div class="dex-sprite" data-dex-center-sprite>'+(art||artFallback)+'</div>'+speciesMatchups(types,typing.label)+'</div>'+
+   (art?variants:'')+'<div class="dex-detail-breeding" data-dex-breeding-identity>'+breedingIdentity.left+speciesEvYield(x,p,true)+breedingIdentity.right+'</div></div>';
+  const training=resultTraining(x,p,trackerSpeciesMeta(x.id,p).groups,true);
+@@ -692,9 +698,8 @@ function resultPreview(x){
+  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
+   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
+-  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,!meta.refTypes,true)+'</span>'+
++  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,meta.typing.label,true)+'</span>'+
+   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
+   '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x,true);
+ }
+-const typeChoices=[...V5DexTypeFilter.types,'Fairy'];
+ const tierChoices=['0','1','2','3','4','5','6','7','unlisted'];
+ function matchTypes(x,types){return !types.length||types.every(t=>window.v5DexTrackerMeta(x.id).types.includes(t));}
