@@ -887,3 +887,18 @@ test('Route 227 southern arrival is separate from the Stark Mountain bicycle cro
  assert.equal(p('stark-mountain','route-227',[]).status,'No sourced chain');
  assert.deepEqual(Array.from(rows.find(x=>x.id===id('route-227')).connections.find(c=>c.name==='Route 226').requires),['Bike']);
 });
+
+test('Dragon’s Den entry needs Clair victory and Surf, not Rising Badge or Whirlpool',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'johto:'+x;
+ const rows=routes.filter(x=>['blackthorn-city','dragon-s-den','blackthorn-gym','ice-path','route-45'].map(id).includes(x.id)),p=(available)=>A.referencePath(rows,id('blackthorn-city'),id('dragon-s-den'),{available});
+ const city=rows.find(x=>x.id===id('blackthorn-city'));
+ assert.equal(JSON.stringify(city),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/johto-blackthorn-city.json'),'utf8'))));
+ for(const access of [[],['Surf'],['Clair defeated'],['Surf','Whirlpool'],['Surf','Rising Badge']])assert.equal(p(access).status,'No sourced chain');
+ for(const access of [['Surf','Clair defeated'],['Surf','Clair defeated','Whirlpool']]){
+  assert.equal(p(access).status,'Source-listed chain');
+  assert.deepEqual(Array.from(p(access).required),['Surf','Clair defeated']);
+ }
+ assert.deepEqual(Array.from(p(null).required),['Surf','Clair defeated']);
+ assert.equal(rows.find(r=>r.id===id('dragon-s-den')).connections[0].requires,null);
+});
