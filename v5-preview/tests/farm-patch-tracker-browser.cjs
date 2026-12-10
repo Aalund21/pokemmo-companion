@@ -35,6 +35,8 @@ async function run(browser,width,url){
  assert.match(await bed.innerText(),/Extract and sell seeds/);
  assert.match(await bed.innerText(),/Planting seed replacement cost:/);
  assert.match(await bed.innerText(),/Estimated cycle profit:/);
+ assert.match(await bed.innerText(),/Harvest scenarios:.*60 berries:/s);
+ assert.match(await bed.innerText(),/84 berries: berry profit/);
  assert.match(await bed.innerText(),/keep about 12 berries to extract/);
  assert.match(await bed.innerText(),/Berry reserve: About 12 berries \(~12–13\)/);
 
