@@ -25,6 +25,13 @@ module.exports={build};
 if(require.main===module){
  const fs=require('node:fs'),paths=process.argv.slice(2);
  if(paths.length!==4)throw Error('Usage: node build-compact-learnsets.cjs species.json moves.json national-names.json provenance.json');
- const input=paths.map(p=>JSON.parse(fs.readFileSync(p,'utf8')));
- process.stdout.write(JSON.stringify(build(...input))+'\n');
+ const {createHash}=require('node:crypto');
+ const [speciesBytes,movesBytes,namesBytes,provenanceBytes]=paths.map(p=>fs.readFileSync(p));
+ const provenance=JSON.parse(provenanceBytes.toString('utf8'));
+ const blobSha=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ for(const [label,bytes,claimed] of [['species',speciesBytes,provenance?.speciesBlob],['moves',movesBytes,provenance?.movesBlob]]){
+  if(blobSha(bytes)!==claimed)throw Error('Source '+label+' blob SHA mismatch');
+ }
+ const input=[speciesBytes,movesBytes,namesBytes].map(bytes=>JSON.parse(bytes.toString('utf8')));
+ process.stdout.write(JSON.stringify(build(...input,provenance))+'\n');
 }

@@ -30,3 +30,23 @@ test('compact builder rejects inconsistent move names, type or nonlevel levels',
  species[0].moves[2].level=7;
  a.throws(()=>build(species,moves,names,provenance),/inconsistent/);
 });
+
+test('CLI verifies exact raw Git blob identities before emitting a snapshot',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process'),{createHash}=require('node:crypto');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'compact-learnsets-'));
+ try{
+  const {species,moves}=fixture();
+  const files=['species','moves','names','provenance'].map(n=>path.join(dir,n+'.json'));
+  const speciesBytes=Buffer.from(JSON.stringify(species)+'\n'),movesBytes=Buffer.from(JSON.stringify(moves)+'\n');
+  const sha=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const actual={...provenance,speciesBlob:sha(speciesBytes),movesBlob:sha(movesBytes)};
+  for(const [i,bytes] of [speciesBytes,movesBytes,JSON.stringify(names),JSON.stringify(actual)].entries())fs.writeFileSync(files[i],bytes);
+  const run=()=>spawnSync(process.execPath,[require.resolve('../build-compact-learnsets.cjs'),...files],{encoding:'utf8'});
+  const good=run();a.equal(good.status,0,good.stderr);a.deepEqual(JSON.parse(good.stdout).provenance,actual);
+  for(const [i,label,bytes] of [[0,'species',speciesBytes],[1,'moves',movesBytes]]){
+   fs.writeFileSync(files[i],Buffer.concat([bytes,Buffer.from(' ')]));
+   const bad=run();a.notEqual(bad.status,0);a.equal(bad.stdout,'');a.match(bad.stderr,new RegExp('Source '+label+' blob SHA mismatch'));
+   fs.writeFileSync(files[i],bytes);
+  }
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
