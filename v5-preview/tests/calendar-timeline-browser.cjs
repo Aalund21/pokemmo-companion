@@ -31,7 +31,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   await page.route('**/*',r=>{
    const u=r.request().url();
    if(u===origin+'/api/discord-world-feed')return r.fulfill({json:{enabled:true,status:{alpha:{last:now,supported:true,configured:true},swarm:{last:now},pheno:{last:now}},reports:[
-    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Gengar',area:'Pokémon Tower',region:'Kanto',hm:'Surf',approach:'Enter from Lavender Town',moves:['Shadow Ball'],observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
+    {id:'123456789012345678',kind:'alpha',title:'Fixture Alpha',species:'Qwilfish',area:'Route 18',region:'Unova',hm:'Strength, Surf',moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],maleRatio:50,eggGroup:'Water B',ability:'Intimidate',shinyTier:'2',hasRouteIllustration:true,nextAlphaWindow:{from:now+3600000,to:now+5*3600000},observedAt:now-600000,expiresAt:now+3600000,messageUrl:'https://discord.com/channels/123456789012345671/123456789012345672/123456789012345678'},
     {id:'123456789012345679',kind:'swarm',title:'Fixture Swarm',species:'Pikachu',region:'Kanto',area:'Viridian Forest',observedAt:now-600000,expiresAt:now+3600000},
     {id:'123456789012345680',kind:'pheno',title:'Fixture Dust Cloud',region:'Unova',area:'Route 4',observedAt:now-500000,expiresAt:now+3600000},
     {id:'123456789012345681',kind:'swarm',title:'Expired fixture',area:'Route 2',region:'Unova',observedAt:now-700000,expiresAt:now-1000},
@@ -78,7 +78,7 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
   a.deepEqual((await cal.locator('[data-cal-track]').evaluateAll(xs=>xs.map(x=>x.dataset.calTrack))).slice(0,3),['sighting','reset','personal']);
   const dialog=page.getByRole('dialog');
   for(const [event,detail] of [
-   [/Fixture Alpha/,/Pokémon Tower[\s\S]*Enter from Lavender Town[\s\S]*Surf[\s\S]*Shadow Ball/],
+   [/Fixture Alpha/,/Route 18[\s\S]*Strength, Surf[\s\S]*Intimidate[\s\S]*Water B[\s\S]*50%[\s\S]*Shiny tier[\s\S]*Aqua Jet[\s\S]*Estimate only/],
    [/Fixture Swarm/,/Viridian Forest/],
    [/Fixture Dust Cloud/,/Route 4/],
    [/Fixture Phenomenon/,/Route 2[\s\S]*Channel\s+3/]
@@ -92,7 +92,13 @@ const password='synthetic-calendar-test-only',server=createServer({password}),en
    a.equal(await dialog.locator('.cal-sighting-detail').count(),1);
    a.equal(await page.evaluate(()=>sub),'Overview');
    a.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-   if(event.source==='Fixture Alpha')a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
+   if(event.source==='Fixture Alpha'){
+    a.match(await dialog.getByRole('link',{name:'Original Discord report'}).getAttribute('href'),/123456789012345678$/);
+    const map=dialog.locator('.cal-sighting-map-section');
+    a.equal(await map.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18');
+    a.equal(await map.locator('img').count(),0,'No provider image is loaded in the app');
+    a.equal(await map.getByRole('link',{name:'Original illustration'}).isVisible(),true);
+   }
    await dialog.locator('.calendar-event-kind').click();
    a.equal(await dialog.isVisible(),true,'Clicks inside details must not dismiss');
    await tapBackdrop(page,dialog,width);

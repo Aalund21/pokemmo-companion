@@ -274,6 +274,10 @@ test('public Phenomena accepts only the visible four-type layout and leaves expi
   ['Dust','Example Dust','Unova','Wellspring Cave',now-120000,null,true],['Water','Example Water','Unova','Route 1',now-910000,null,true]]);
  a.equal(Object.hasOwn(rows[0],'messageUrl'),false);
  a.doesNotMatch(JSON.stringify(rows),/not-a-map-to-import|card-active-pheno/);
+ const publicMap=dust.replace('not-a-map-to-import','Wu1Lc1l');
+ a.equal(parsePublicPhenomena(page(publicMap),now)[0].phenoMapId,'Wu1Lc1l');
+ a.equal(parsePublicPhenomena(page(publicMap.replace('Wu1Lc1l','Wu1Lc1l&amp;map=Zz0Zz0Z')),now)[0].phenoMapId,undefined);
+ a.equal(parsePublicPhenomena(page(publicMap.replace('Wu1Lc1l','https%3A%2F%2Fexample.invalid%2Fa.png')),now)[0].phenoMapId,undefined);
  a.equal(parsePublicPhenomena(page(dust+dust),now),null);
  a.equal(parsePublicPhenomena(page(dust.replace('type=Dust','type=Grass')),now),null);
  a.equal(parsePublicPhenomena(page(dust.replace('Wellspring%20Cave','Route%209')),now),null);

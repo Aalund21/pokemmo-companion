@@ -86,6 +86,7 @@ async function run(page,origin){
  assert.equal(await swarm.getByText(/© The Pokémon Company/).isVisible(),true);
  const spot=swarm.locator('[data-discord-spot="area-only"]');
  assert.match(await spot.innerText(),/Iron Island[\s\S]*Exact spot not verified/);
+ assert.equal(await spot.getByRole('link',{name:'Open location and map on Alphapedia'}).getAttribute('href'),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
  assert.match(await spot.getByRole('link',{name:/Original illustration/}).getAttribute('href'),new RegExp('/'+swarmId+'$'));
  assert.equal(await secondSwarm.getByRole('link',{name:/Original illustration/}).count(),0);
  const preview=spot.getByRole('button',{name:'Preview local map',exact:true}),local=spot.locator('.discord-local-map');

@@ -15,3 +15,18 @@ test('future and malformed reports cannot replace a verified latest entry; known
  a.equal(all.alpha.id,old.id);a.deepEqual(all.rotation.sections,[{name:'Altering Cave',value:'Water',undiscovered:false}]);
  a.equal(all.pheno,undefined);
 });
+test('public map filters and verified display facts survive a missing snapshot without private map URLs',()=>{
+ const alpha={...report('alpha','08',20,'Route 18'),region:'Unova',species:'Qwilfish',ability:'Intimidate',eggGroup:'Water B',maleRatio:50,shinyTier:'2',
+  moves:['Aqua Jet','Poison Jab','Bounce','Swords Dance'],hasRouteIllustration:true,nextAlphaWindow:{from:55,to:75},image:{url:'https://private.invalid/map'}};
+ const saved=R.choose([alpha],null,40),r=R.choose([],saved,80).alpha;
+ a.deepEqual(R.reportFacts(r),[['Ability','Intimidate'],['Egg group','Water B'],['Male ratio','50%'],['Shiny tier','2']]);
+ a.deepEqual(R.alphaWindow(r),{from:55,to:75});a.equal(r.moves.length,4);
+ a.equal(R.alphapediaLocationUrl(r),'https://alpha.pokemmotools.org/alpha-list?pokemon=Qwilfish&region=Unova&location=Route+18');
+ a.equal(r.image,undefined);a.equal(r.messageUrl,undefined);a.equal(r.hasRouteIllustration,true);
+ const swarm={kind:'swarm',region:'Sinnoh',area:'Iron Island',species:'Lucario'};
+ a.equal(R.alphapediaLocationUrl(swarm),'https://alpha.pokemmotools.org/swarm-list?pokemon=Lucario&region=Sinnoh&location=Iron+Island');
+ const pheno={kind:'pheno',region:'Unova',area:"Challenger's Cave",phenomenonType:'Dust',publicReport:true,phenoMapId:'Wu1Lc1l'};
+ a.equal(new URL(R.alphapediaLocationUrl(pheno)).searchParams.get('map'),'Wu1Lc1l');
+ a.equal(new URL(R.alphapediaLocationUrl({...pheno,phenoMapId:'https://bad.invalid/'})).searchParams.has('map'),false);
+ a.equal(R.alphapediaLocationUrl({...pheno,publicReport:false}),'');
+});
