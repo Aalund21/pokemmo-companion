@@ -3,12 +3,20 @@ const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright
 const server=createServer();
 async function run(browser,width,url){
  const page=await browser.newPage({viewport:{width,height:840}}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push(d.message());return d.dismiss()});
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{if(d.message()!=='72 added · 0 already registered')errors.push(d.message());return d.dismiss()});
  await page.goto(url);await page.evaluate(()=>go('Workshop','Farming'));
  const tracker=page.locator('[data-patch-tracker]');await tracker.waitFor();
  assert.match(await tracker.innerText(),/Register the area/);
+ const setup=page.locator('[data-berry-quick-setup]');await setup.waitFor();
+ await setup.getByText('Mistralton City — 72-plot recorded sweep',{exact:true}).click();
+ const preset=setup.locator('form[data-plot-review="mistralton"]');
+ await preset.locator('input[name="confirmed"]').check();
+ await preset.getByRole('button',{name:'Register Mistralton preset'}).click();
+ assert.equal(await page.evaluate(()=>V().drafts.plotReviewV5.plots.length),72);
+ assert.equal(await tracker.locator('[data-farm-patch-key]').count(),6);
+ assert.match(await setup.innerText(),/72 \/ 72 preset plot identities registered/);
  await page.evaluate(()=>{
-  const v=V();let plots=V5PlotReview.mistraltonPreset([],true,uid).plots;
+  const v=V();let plots=v.drafts.plotReviewV5.plots;
   plots=V5PlotReview.patchPlots(plots,{region:'Unova',location:'Synthetic second area',patch:'Northwest',rows:1,columns:2,confirmed:true},uid).plots;
   plots=V5PlotReview.patchPlots(plots,{region:'Hoenn',location:'Synthetic Hoenn farm',patch:'Northwest',rows:1,columns:2,confirmed:true},uid).plots;
   v.drafts.plotReviewV5={plots,observations:[],links:[]};save();rerender();
