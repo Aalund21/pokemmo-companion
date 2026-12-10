@@ -91,6 +91,10 @@ async function run(browser,width,url){
  await bed.getByRole('button',{name:'Save harvest total'}).click();
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),65);
  assert.match(await bed.locator('[data-patch-last-harvest]').innerText(),/65 berries \/ 12 planted \(5.42 per planted plot\)/);
+ const actual=bed.locator('[data-patch-recorded-sales]');await actual.locator('summary').click();
+ assert.match(await actual.innerText(),/Leppa · 65 recorded berries/);
+ assert.match(await actual.innerText(),/Extracting and selling seeds gives the higher modeled return/);
+ assert.match(await actual.innerText(),/Not current inventory/);
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/0 tracked · 6 untracked/);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),0);
  await page.reload();await page.evaluate(()=>go('Workshop','Farming'));

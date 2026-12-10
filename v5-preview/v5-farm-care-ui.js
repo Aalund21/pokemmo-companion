@@ -30,11 +30,15 @@ function patchPlantingDetails(name,plots,growthOverride){
 }
 const plantingLine=(name,plots,growth)=>'<p class="muted" data-patch-planting-details aria-live="polite">'+esc(patchPlantingDetails(name,plots,growth))+'</p>';
 const econPrefs=()=>V().drafts.farmPatchEconomicsV5||{};
+function patchSaleInputs(name){
+ const prices=V().drafts.fullBerryV5||{},cfg=econPrefs(),samples=A.evidenceSummary([],V().farmSeedEvidenceV5||[]).find(x=>x.name.toLowerCase()===name.toLowerCase());
+ return {samples,options:{prices:prices.prices||[],sale:prices.sale?.[name],fee:prices.feeSaved===true||Number(prices.fee)>0?prices.fee:'',toolCost:cfg.tool??prices.seedSupply?.toolCost,recovery:samples?.seedPerBerry,minNet:cfg.target}};
+}
 function patchForecast(name,plots){
  const berry=BERRIES.find(b=>b.name===name);
  if(!berry)return '';
- const prices=V().drafts.fullBerryV5||{},cfg=econPrefs(),samples=A.evidenceSummary([],V().farmSeedEvidenceV5||[]).find(x=>x.name.toLowerCase()===name.toLowerCase());
- const q=V5Catalog.patchHarvestDecision(berry,{plots,prices:prices.prices||[],sale:prices.sale?.[name],fee:prices.feeSaved===true||Number(prices.fee)>0?prices.fee:'',toolCost:cfg.tool??prices.seedSupply?.toolCost,recovery:samples?.seedPerBerry,minNet:cfg.target});
+ const {samples,options}=patchSaleInputs(name);
+ const q=V5Catalog.patchHarvestDecision(berry,{plots,...options});
  if(!q)return '';
  const m=v=>v===null?'Not priced':esc(money(v)),list=a=>esc(a.map((v,i)=>v?v+' × '+SEEDS[i]:'').filter(Boolean).join(' · '));
  const sale={berries:'Sell berries at these prices.',seeds:'Extract and sell seeds at these prices.',hold:'Hold for now. Neither option meets your minimum or returns a positive amount.',tie:'Both sales give about the same return.',unpriced:'Not enough data to compare sales. Hold off on deciding.'}[q.saleGuide];
@@ -88,7 +92,12 @@ function patchState(bed,now){
 }
 function lastHarvestLine(key){
  const h=A.lastPatchHarvest(batches(),key);
- return h?'<p class="muted" data-patch-last-harvest>Last harvest: '+esc(h.name)+' · '+h.total+' berries / '+h.plots+' planted ('+Number(h.perPlanted.toFixed(2))+' per planted plot) · '+esc(timeText(h.at))+'</p>':'';
+ if(!h)return '';
+ const q=V5Catalog.recordedHarvestSales(h.total,patchSaleInputs(h.name).options);
+ const m=v=>v===null?'Not priced':esc(money(v));
+ const guidance={none:'No berries harvested.',berries:'Selling berries gives the higher modeled return.',seeds:'Extracting and selling seeds gives the higher modeled return.',hold:'Hold for now at these saved prices.',tie:'Both options give about the same return.',unpriced:'Not enough data to compare sales.'};
+ return '<p class="muted" data-patch-last-harvest>Last harvest: '+esc(h.name)+' · '+h.total+' berries / '+h.plots+' planted ('+Number(h.perPlanted.toFixed(2))+' per planted plot) · '+esc(timeText(h.at))+'</p>'
+  +(q?'<details data-patch-recorded-sales><summary>Last harvest selling options</summary><p>'+esc(h.name)+' · '+q.quantity+' recorded berries</p><p>'+esc(guidance[q.saleGuide])+'</p><p>Sell berries: '+m(q.saleBerries)+' · Extract and sell seeds: '+m(q.saleSeeds)+'</p><p>Extractor cost: '+m(q.extractorTotal)+'</p><small>Uses saved prices and sampled recovery; assumes the full recorded harvest is available. Not current inventory, actual sales, or next planting profit.</small></details>':'');
 }
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};

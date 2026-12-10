@@ -67,3 +67,16 @@ test('harvest scenarios preserve unknown data and loss-making extraction',()=>{
  const noPrice=A.patchHarvestDecision(b,{...sample,prices:[300,'']});
  assert.ok(noPrice.profitScenarios.every(s=>s.berries===null&&s.seeds===null));
 });
+
+test('recorded harvest sale comparison uses actual quantity, not the forecast',()=>{
+ const q=A.recordedHarvestSales(65,sample);
+ assert.equal(q.quantity,65);assert.equal(q.saleBerries,6175);assert.equal(q.extractorTotal,3250);
+ assert.equal(q.saleSeeds,36555);assert.equal(q.saleGuide,'seeds');
+ assert.equal(A.recordedHarvestSales(65,{...sample,minNet:600}).saleGuide,'hold');
+});
+test('recorded harvest handles zero, invalid and missing prices without invented proceeds',()=>{
+ assert.deepEqual(A.recordedHarvestSales(0,{}),{quantity:0,saleBerries:0,saleSeeds:0,extractorTotal:0,saleGuide:'none'});
+ assert.equal(A.recordedHarvestSales(65,{...sample,recovery:null}).saleSeeds,null);
+ assert.equal(A.recordedHarvestSales(65,{...sample,fee:''}).saleGuide,'unpriced');
+ for(const n of [-1,1.5,'65',10000001])assert.equal(A.recordedHarvestSales(n,sample),null);
+});

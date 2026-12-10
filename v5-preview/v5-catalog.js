@@ -36,6 +36,29 @@ function planBudget(b,{plots,prices=[],sale,fee,extra=0}={}){
  return {plots:validPlots?count:null,quantity,recipe:estimateRow.recipe??b.seeds??b.alternatives?.[0]??[],seedCost,expenses,fees,revenue,profit,range,missing};
 }
 // Same-harvest decisions for one patch. Quote-based scenario, not a price forecast.
+// Recorded harvest quantity is not current inventory or an executed sale.
+function recordedHarvestSales(quantity,{prices=[],sale,fee,toolCost,recovery,minNet}={}){
+ if(!Number.isSafeInteger(quantity)||quantity<0||quantity>10000000)return null;
+ if(!quantity)return {quantity,saleBerries:0,saleSeeds:0,extractorTotal:0,saleGuide:'none'};
+ const price=quote(sale),feeRate=quote(fee),tool=quote(toolCost),target=quote(minNet);
+ const keep=feeRate!==null&&feeRate<=100?1-feeRate/100:null;
+ const saleBerries=price!==null&&keep!==null?quantity*price*keep:null;
+ const extractorTotal=tool!==null?quantity*tool:null;
+ let outputValue=null;
+ if(Array.isArray(recovery)&&recovery.length===10&&recovery.every(x=>Number.isFinite(x)&&x>=0&&x<=100)){
+  outputValue=0;
+  for(let i=0;i<10;i++){
+   const n=Math.floor(quantity*recovery[i]+1e-9);
+   if(!n)continue;
+   const p=quote(prices[i]);if(p===null){outputValue=null;break}
+   outputValue+=n*p;
+  }
+ }
+ const saleSeeds=extractorTotal!==null&&keep!==null&&outputValue!==null?outputValue*keep-extractorTotal:null;
+ const best=saleBerries!==null&&saleSeeds!==null?Math.max(saleBerries,saleSeeds):null;
+ const saleGuide=best===null?'unpriced':best<=0||target!==null&&best+1e-6<quantity*target?'hold':Math.abs(saleBerries-saleSeeds)<1e-6?'tie':saleBerries>saleSeeds?'berries':'seeds';
+ return {quantity,saleBerries,saleSeeds,extractorTotal,saleGuide};
+}
 function patchHarvestDecision(b,{plots,prices=[],sale,fee,toolCost,recovery,minNet}={}){
  const r=b?.seeds??b?.alternatives?.[0];
  if(!Array.isArray(r)||!r.length||!r.every(i=>Number.isInteger(i)&&i>=0&&i<10)
@@ -398,6 +421,6 @@ function berryAudit(berries,items){
  const extras=[...refs].filter(([k])=>!names.has(k)).flatMap(([,a])=>a.map(i=>({id:i.id,name:i.name})));
  return {source:berryAuditSource,counts,rows,extras,itemsImported:items!==undefined};
 }
-return {patchHarvestDecision,farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
+return {recordedHarvestSales,patchHarvestDecision,farmSites,adaptiveSeedSupply,scheduledRecurringSeedSupply,recurringSeedSupply,scheduledSeedSupply,mixedSeedSupply,seedSupply,berryAudit,berryAuditSource,berryTooltipEvidence,strategies,presets,page,estimate,planBudget,compare};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Catalog;
