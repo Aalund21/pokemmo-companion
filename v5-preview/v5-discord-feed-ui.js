@@ -81,7 +81,7 @@ function toggleCompletion(records,r,now){
 function reportState(r,records,isFresh,now){
  const completion=completionState(records,r);
  const timing=Number.isFinite(r.expiresAt)&&r.expiresAt<=now?'expired':!isFresh?'stale':Number.isFinite(r.expiresAt)?'window':'unknown';
- return {completion,timing,history:timing==='expired'||(completion==='done'&&(r.kind!=='alpha'||timing==='stale'))};
+ return {completion,timing,history:timing==='expired'||(completion==='done'&&(!['alpha','swarm'].includes(r.kind)||timing==='stale'))};
 }
 function splitReports(rows,kind,records,isFresh,now){
  const live=[],history=[];
@@ -179,7 +179,7 @@ function reportGroup(rows,kind,title,newest){
  const pinned=newest&&!q.live.some(e=>e.r.id===newest.id)?newest:null;
  const history=q.history.filter(x=>x.r.id!==pinned?.id);
  const open=q.live.filter(x=>x.state.timing==='window'&&x.state.completion!=='done').length,uncertain=q.live.filter(x=>x.state.timing!=='window'&&x.state.completion!=='done').length;
- const swarmNote=kind==='swarm'?'<details class="discord-coverage"><summary>Feed coverage</summary><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+q.history.length+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></details>':'';
+ const swarmNote=kind==='swarm'?'<details class="discord-coverage"><summary>Feed coverage</summary><small data-discord-swarm-coverage>'+open+' open estimated '+(open===1?'window':'windows')+' · '+uncertain+' uncertain or stale · '+(q.history.length+q.live.filter(x=>x.state.completion==='done').length)+' past or completed. Based on the latest 20 notifications available in this feed, not every swarm in the game.</small></details>':'';
  return wrap((pinned?featured(row(pinned,true)):'')+
   (q.live.length?'<div class="discord-featured">'+q.live.slice(0,20).map(x=>row(x.r)).join('')+'</div>':pinned?'':'<p class="discord-empty">No community sighting loaded.</p>')+
   (history.length?'<details data-discord-history="'+kind+'"><summary>'+(kind==='alpha'?'Past or stale completed reports':'Completed / past estimated windows')+' ('+history.length+')</summary>'+history.slice(0,20).map(x=>row(x.r)).join('')+'</details>':'')+swarmNote);

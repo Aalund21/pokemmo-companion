@@ -144,6 +144,17 @@ async function run(page,origin){
  const form=page.locator('form[data-pathgraph="find"]');
  assert.equal(await form.locator('[name="from"]').inputValue(),'');
  assert.equal(await form.locator('[name="to"]').inputValue(),await page.evaluate(()=>V5PathGraph.key('Sinnoh','Iron Island')));
+ // Like Alpha, a completed fresh Swarm stays visible below unfinished reports.
+ await page.evaluate(()=>go('World','Sightings'));
+ const swarmOrder=()=>page.locator('[data-discord-report]').evaluateAll(xs=>xs.map(x=>x.dataset.discordReport)).then(ids=>ids.filter(id=>[swarmId,secondSwarmId].includes(id)));
+ await swarm.getByRole('button',{name:'Mark done',exact:true}).click();
+ assert.equal(await swarm.isVisible(),true);
+ assert.equal(await swarm.locator('.discord-completed').innerText(),'✓ Completed');
+ assert.equal(await swarm.locator('[data-countdown]').count(),0);
+ assert.deepEqual(await swarmOrder(),[secondSwarmId,swarmId]);
+ assert.equal(await secondSwarm.locator('.discord-completed').count(),0);
+ assert.equal(await pastSwarm.isVisible(),false);
+ assert.match(await coverage.textContent(),/1 open estimated window · 0 uncertain or stale · 2 past or completed/);
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
  await page.evaluate(()=>go('World','Sightings'));await page.locator('[data-discord-refresh]').click();
  await swarm.waitFor();
@@ -153,7 +164,16 @@ async function run(page,origin){
  assert.deepEqual(await alphaOrder(),[secondAlphaId,alphaId]);
  await alpha.getByRole('button',{name:'Undo completion',exact:true}).click();
  await alpha.getByRole('button',{name:'Mark done',exact:true}).waitFor();
- assert.match(await coverage.textContent(),/2 open estimated windows/);
+ assert.equal(await swarm.isVisible(),true);
+ assert.equal(await swarm.locator('.discord-completed').innerText(),'✓ Completed');
+ assert.deepEqual(await swarmOrder(),[secondSwarmId,swarmId]);
+ assert.match(await coverage.textContent(),/1 open estimated window · 0 uncertain or stale · 2 past or completed/);
+ await swarm.getByRole('button',{name:'Undo completion',exact:true}).click();
+ assert.equal(await swarm.locator('.discord-completed').count(),0);
+ assert.equal(await swarm.locator('[data-countdown]').count(),1);
+ assert.deepEqual(await swarmOrder(),[swarmId,secondSwarmId]);
+ assert.equal(await pastSwarm.isVisible(),false);
+ assert.match(await coverage.textContent(),/2 open estimated windows · 0 uncertain or stale · 1 past or completed/);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
 }
 (async()=>{const server=createServer({password,username,discordConfig,discordFetch});let browser;try{
