@@ -21,7 +21,9 @@
     {
       "name": "Route 41",
       "direction": "east",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     },
     {
       "name": "Cliff Edge Gate",
@@ -754,7 +756,8 @@
     }
   ],
   "navigationNotes": [
-    "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access."
+    "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access.",
+    "The eastward sea crossing from Cianwood into Route 41 requires Surf; Whirlpool is separate island access, not a blanket sea requirement. Reference: https://pokemmo.fandom.com/wiki/Johto_Route_41 ."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",

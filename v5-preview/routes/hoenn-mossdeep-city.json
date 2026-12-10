@@ -21,17 +21,23 @@
     {
       "name": "Route 124",
       "direction": "west",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     },
     {
       "name": "Route 125",
       "direction": "north",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     },
     {
       "name": "Route 127",
       "direction": "south",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     },
     {
       "name": "Mossdeep Space Center",
@@ -740,7 +746,8 @@
     }
   ],
   "navigationNotes": [
-    "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle."
+    "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle.",
+    "Surf applies to the west, north and south ocean departures toward Routes 124, 125 and 127; Dive and Space Center story objectives remain separate. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ ."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",

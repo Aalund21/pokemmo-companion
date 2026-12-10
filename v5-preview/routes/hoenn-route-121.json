@@ -36,7 +36,9 @@
     {
       "name": "Route 122",
       "direction": "south",
-      "requires": null
+      "requires": [
+        "Surf"
+      ]
     }
   ],
   "items": [
@@ -501,7 +503,8 @@
     }
   ],
   "navigationNotes": [
-    "Safari entrance and southern shoreline require separate interaction points. Unspecified rematch stage not assigned a badge threshold."
+    "Safari entrance and southern shoreline require separate interaction points. Unspecified rematch stage not assigned a badge threshold.",
+    "Surf is required for the southern water approach to Route 122; do not apply it to land travel along Route 121. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment ."
   ],
   "coverage": {
     "items": "Source-listed checkpoints, gameplay verification pending",
