@@ -72,6 +72,10 @@ function patchState(bed,now){
   +'<div class="patch-water-extra">'+action('close',b.id,'Clear crop')+'</div>'
   +details('Log harvest',formC('patchHarvest',hidden('id',b.id)+n('actual','Total berries harvested from this patch',0,0,10000000),'Save harvest total'),'patch-harvest-'+b.id);
 }
+function lastHarvestLine(key){
+ const h=A.lastPatchHarvest(batches(),key);
+ return h?'<p class="muted" data-patch-last-harvest>Last harvest: '+esc(h.name)+' · '+h.total+' berries / '+h.plots+' planted ('+Number(h.perPlanted.toFixed(2))+' per planted plot) · '+esc(timeText(h.at))+'</p>':'';
+}
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
  const regionsHere=[...new Set(beds.map(b=>b.plots[0].region))];
@@ -80,7 +84,7 @@ function patchTracker(){
  const choices=[...new Set(areaBeds.map(b=>b.plots[0].location))].sort();
  const location=choices.includes(prefs.location)?prefs.location:choices[0];
  const now=Date.now();
- const rows=areaBeds.filter(b=>b.plots[0].location===location).map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+patchState(b,now)+'</article>').join('');
+ const rows=areaBeds.filter(b=>b.plots[0].location===location).map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+lastHarvestLine(b.key)+patchState(b,now)+'</article>').join('');
  return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
   +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div><p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
 }
