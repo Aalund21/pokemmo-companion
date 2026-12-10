@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(2,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(4,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -36,4 +36,12 @@ test('the reviewed Breloom level-up reference is explicit and does not invent TM
  a.deepEqual([fallback.rows[15].power,fallback.rows[15].accuracy,fallback.rows[15].pp],[60,100,10]);
  a.ok(fallback.rows.every(x=>x.method==='level'));
  a.equal(A.selectLearnset(286,[],new Map()).rows.length,0);
+});
+
+test('reviewed grass family level-up references preserve methods, repeated levels and imports',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count] of [[2,23],[3,24],[285,13]]){const r=A.selectLearnset(id,null,catalog);a.equal(r.kind,'public');a.equal(r.rows.length,count);a.equal(r.sourceURLs.length,2);a.equal(new Set(r.rows.map(m=>m.level+'|'+m.name)).size,count);a.ok(r.rows.every(m=>m.method==='level'&&m.pp>0));a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});}
+ const sh=A.reviewedLearnset(285).rows.find(m=>m.name==='Spore');a.deepEqual([sh.level,sh.type,sh.category,sh.power,sh.accuracy,sh.pp],[40,'GRASS','Status',null,100,15]);
+ a.deepEqual(A.reviewedLearnset(3).rows.filter(m=>m.name==='Petal Dance').map(m=>m.level),[1,32]);
+ a.ok(!A.reviewedLearnset(3).rows.some(m=>m.name==='Power Whip'));
 });
