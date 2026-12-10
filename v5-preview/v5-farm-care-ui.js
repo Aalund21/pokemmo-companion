@@ -80,7 +80,7 @@ function patchState(bed,now){
  const extra=['flooded','mixed'].map(code=>'<button type="button" data-farm-drops="'+code+'" aria-pressed="'+(observed?.level===code)+'">'+dropTitle(code)+'</button>').join('');
  return '<p><b>'+esc(b.name)+'</b> · '+b.plots+' planted</p>'+timing
   +'<div role="group" aria-label="Water drops for '+esc(bed.plots[0].patch)+'">'+drops+'</div><div class="patch-water-extra">'+extra+'</div>'
-  +'<p role="status" data-patch-advice>'+esc(now>=b.start+b.growth*3600000?'Check maturity in game. If ready, harvest instead of watering.':(observed?'At check: ':'')+A.inspectDrops(b,now))+'</p>'
+  +'<p role="status" data-patch-advice>'+esc(A.patchAdvice(b,now))+'</p>'
   +(observed?'<small data-patch-last>Last reading: '+esc(dropTitle(observed.level)+' · '+timeText(observed.at))+'</small>':'')
   +details('Log harvest',formC('patchHarvest',hidden('id',b.id)+n('actual','Total berries harvested from this patch',0,0,10000000),'Save harvest total'),'patch-harvest-'+b.id)
   +recipeLine(b.name)+plantingLine(b.name,b.plots,b.growth)+patchForecast(b.name,b.plots)
@@ -149,12 +149,29 @@ document.addEventListener('click',e=>{
   Object.assign(b,A.recordDrops(b,el.dataset.farmDrops));save();
   for(const button of card.querySelectorAll('[data-farm-drops]'))button.setAttribute('aria-pressed',String(button===el));
   const status=card.querySelector('[data-patch-advice]');
-  status.textContent=Date.now()>=b.start+b.growth*3600000?'Check maturity in game. If ready, harvest instead of watering.':'At check: '+A.inspectDrops(b);
+  status.textContent=A.patchAdvice(b);
   let last=card.querySelector('[data-patch-last]');
   if(!last){last=document.createElement('small');last.dataset.patchLast='';status.after(last)}
   last.textContent='Last reading: '+dropTitle(b.dropReading.level)+' · '+timeText(b.dropReading.at);
  }catch(err){alert(err.message)}
 });
+// Refresh only visible patch advice; don't rerender forms, reset focus or save state.
+function refreshPatchAdvice(){
+ if(document.hidden)return;
+ const cards=document.querySelectorAll('[data-patch-tracker] [data-farm-patch-key]');
+ if(!cards.length)return;
+ const rows=batches(),now=Date.now();
+ for(const card of cards){
+  const status=card.querySelector('[data-patch-advice]');
+  if(!status)continue;
+  const b=A.patchBatch(rows,card.dataset.farmPatchKey);
+  const next=A.patchAdvice(b,now);
+  if(next&&status.textContent!==next)status.textContent=next;
+ }
+}
+document.addEventListener('visibilitychange',refreshPatchAdvice);
+window.addEventListener('focus',refreshPatchAdvice);
+setInterval(refreshPatchAdvice,15000);
 let cache=null;
 function rankPanel(){let f=draft(),out='';if(f.run&&f.candidates.length)try{let cfg=settings(),sig=JSON.stringify([state.current,cfg,f.candidates,Math.floor(Date.now()/900000)]);if(cache?.sig!==sig)cache={sig,rows:A.rank(f.candidates,cfg)};out=cache.rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc(x.best?'Plant '+timeText(x.best.plant)+' · harvest '+timeText(x.best.harvest):'No schedule fits')+'</small><small>Low yield profit '+money(x.lowNet)+' · expected '+money(x.expectedNet)+'</small></div><div>'+ (x.perDay===null?'Unavailable':money(x.perDay)+'/day')+'</div></div>').join('')}catch(e){out='<p>'+esc(e.message)+'</p>'}
  return details('Compare schedule-adjusted crop profits','<p>Compare one completed batch per candidate using your saved weekly availability. Profit/day includes time waiting to plant and harvest, not a guaranteed recurring income. Each candidate uses manual prices, yield and per-plot seed opportunity cost; no live GTL or multi-crop optimization.</p>'+formC('candidate',grid(field('name','Berry','','text','required maxlength="80"')+select('strategy','Timing strategy',Object.entries(S.presets).map(([k,p])=>[k,p.name]),'leppa')+n('plots','Available plots',10,1,100000)+n('low','Low berries / plot',4,0,100,.1)+n('expected','Expected berries / plot',6,0,100,.1)+n('price','Sell price / berry',0,0,1000000000)+n('seedCost','Seed value / plot',0,0,1000000000)+n('fee','Sales fee %',0,0,100,.1)+n('other','Other batch costs',0,0,1000000000)),'Add crop estimate')+f.candidates.map((x,i)=>'<div class="vrow"><span>'+esc(x.name)+' · '+x.plots+' plots</span>'+action('removeCandidate',String(i),'Remove')+'</div>').join('')+action('rank','','Compare estimated profits')+out,'v5farmrank');
