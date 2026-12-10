@@ -14,6 +14,7 @@ async function run(browser,width,url){
   v.drafts.plotReviewV5={plots,observations:[],links:[]};save();rerender();
  });
  const cards=tracker.locator('[data-farm-patch-key]');assert.equal(await cards.count(),6);
+ assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/6 patches · 72 plots · 0 tracked · 6 untracked/);
  const bed=cards.first();
  assert.match(await bed.innerText(),/12 plots/);
  const recipe=bed.locator('[data-patch-recipe]');
@@ -42,6 +43,7 @@ async function run(browser,width,url){
 
  await bed.getByRole('button',{name:'Log planting now'}).click();
  assert.match(await bed.innerText(),/Leppa · 12 planted/);
+ assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/1 tracked · 5 untracked/);
  assert.equal(await recipe.textContent(),leppa);
  assert.equal(await bed.locator('select[name="berry"]').count(),0);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),1);
@@ -66,6 +68,8 @@ async function run(browser,width,url){
  await bed.locator('input[name="actual"]').fill('65');
  await bed.getByRole('button',{name:'Save harvest total'}).click();
  assert.equal(await page.evaluate(()=>V().farmCareV5[0].actual),65);
+ assert.match(await bed.locator('[data-patch-last-harvest]').innerText(),/65 berries \/ 12 planted \(5.42 per planted plot\)/);
+ assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/0 tracked · 6 untracked/);
  assert.equal(await page.evaluate(()=>upcoming({calendar:true}).filter(x=>x.timerId?.startsWith('crop-care:')).length),0);
  await page.reload();await page.evaluate(()=>go('Workshop','Farming'));
  assert.equal(await bed.locator('select[name="berry"]').inputValue(),'Leppa');

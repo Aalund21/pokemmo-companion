@@ -72,6 +72,20 @@ const readingMinutes=15; // UI freshness limit, not a game mechanic.
 function patchBatch(batches, key){
  return batches.find(b=>b.patchKey===key&&!b.done)||null;
 }
+// Counts only the selected registered patches. Maturity is modeled, never confirmed.
+function patchAreaSummary(beds,batches,now=Date.now()){
+ const result={patches:0,plots:0,active:0,empty:0,maturityChecks:0};
+ const seen=new Set();
+ for(const bed of beds){
+  if(!bed?.key||seen.has(bed.key)||!Array.isArray(bed.plots)||!bed.plots.length)continue;
+  seen.add(bed.key);result.patches++;result.plots+=bed.plots.length;
+  const b=patchBatch(batches,bed.key);
+  if(!b){result.empty++;continue}
+  result.active++;
+  if(Number.isFinite(b.start)&&b.start>0&&b.start<=now&&Number.isFinite(b.growth)&&b.growth>=1&&b.growth<=168&&now>=b.start+b.growth*H)result.maturityChecks++;
+ }
+ return result;
+}
 function lastPatchBerry(batches,key){
  if(!key)return '';
  let latest=null;
@@ -110,6 +124,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

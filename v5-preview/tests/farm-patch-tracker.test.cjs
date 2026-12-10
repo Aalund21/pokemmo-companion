@@ -51,3 +51,12 @@ test('last actual harvest ignores malformed totals, missing plot counts and inva
  assert.equal(A.lastPatchHarvest([h],''),null);
  assert.equal(A.lastPatchHarvest(null,batch.patchKey),null);
 });
+
+test('area summary counts registered patches once, separates untracked from maturity checks',()=>{
+ const beds=[{key:batch.patchKey,plots:Array(12).fill({})},{key:'other',plots:Array(2).fill({})},{key:batch.patchKey,plots:[{}]}];
+ const growing={...batch,growth:2};
+ assert.deepEqual(A.patchAreaSummary(beds,[growing,{...growing,patchKey:'outside'}],start+3600000),{patches:2,plots:14,active:1,empty:1,maturityChecks:0});
+ assert.equal(A.patchAreaSummary(beds,[growing],start+7200000).maturityChecks,1);
+ assert.equal(A.patchAreaSummary(beds,[{...growing,done:start+1}],start+7200000).empty,2);
+ assert.equal(A.patchAreaSummary(beds,[{...growing,growth:null}],start+7200000).maturityChecks,0);
+});
