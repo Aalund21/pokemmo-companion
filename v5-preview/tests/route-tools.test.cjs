@@ -606,3 +606,23 @@ test('Unova northern Route 4 and Route 8 bridge story gates remain directional a
   assert.equal(A.referencePath(synthetic,id(from),id(to),{available:[gate]}).status,'Source-listed chain');
  }
 });
+
+test('Route 210 story clearance is distinct from Defog and Twist Mountain badge does not certify seasonal traversal',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ for(const [region,area,from,to,gate,names] of [
+  ['sinnoh','route-210','solaceon-town','celestic-town','Route 210 Psyduck cleared',['solaceon-town','route-210','route-215','celestic-town']],
+  ['sinnoh','route-210','route-215','celestic-town','Route 210 Psyduck cleared',['solaceon-town','route-210','route-215','celestic-town']],
+  ['unova','twist-mountain','route-7','icirrus-city','Jet Badge',['route-7','twist-mountain','icirrus-city']]
+ ]){
+  const id=x=>region+':'+x,subset=routes.filter(r=>names.map(id).includes(r.id)),r=subset.find(x=>x.id===id(area));
+  assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+region+'-'+area+'.json'),'utf8'))));
+  const p=(a,b,options={})=>A.referencePath(subset,id(a),id(b),options),q=p(from,to);
+  assert.equal(q.status,'Source-listed chain');assert.deepEqual(q.required,[gate]);assert.equal(q.unknownRequirements,true);
+  assert.equal(p(from,area).required.includes(gate),false);assert.equal(p(to,from).required.includes(gate),false);
+  assert.equal(p(from,to,{available:[gate]}).status,'No sourced chain');
+  const synthetic=subset.map(x=>({...x,connections:x.connections.map(c=>({...c,requires:[]}))}));
+  assert.equal(A.referencePath(synthetic,id(from),id(to),{available:['Defog']}).status,'No sourced chain');
+  assert.equal(A.referencePath(synthetic,id(from),id(to),{available:[gate]}).status,'Source-listed chain');
+ }
+});
