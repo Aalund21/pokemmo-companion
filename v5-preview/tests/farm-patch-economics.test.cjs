@@ -40,3 +40,16 @@ test('a higher drop rate can still be limiting when a recipe needs more of that 
  assert.equal(p.reserveEstimate.seed,0);
  assert.equal(p.reserveEstimate.typical,48);
 });
+
+test('cycle profit subtracts seed replacement cost once and preserves losses',()=>{
+ const q=A.patchHarvestDecision(b,sample);
+ assert.equal(q.profitBerries,-8760);assert.equal(q.profitSeeds,25260);
+});
+test('cycle profit is independently gated by known cost and proceeds',()=>{
+ const q=A.patchHarvestDecision(b,{...sample,recovery:null});
+ assert.equal(q.profitBerries,-8760);assert.equal(q.profitSeeds,null);
+ const noCost=A.patchHarvestDecision(b,{...sample,prices:[300,'']});
+ assert.equal(noCost.profitBerries,null);assert.equal(noCost.profitSeeds,null);
+ const noTool=A.patchHarvestDecision(b,{...sample,toolCost:''});
+ assert.equal(noTool.profitBerries,-8760);assert.equal(noTool.profitSeeds,null);
+});
