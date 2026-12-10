@@ -15,7 +15,7 @@ async function run(browser,origin,width){
   await fit(page,width,'Initial dashboard');
   await page.evaluate(()=>go('Adventure','Find Pokémon'));
   await page.locator('form[data-starter-dex]').waitFor();
-  const formDex=page.locator('form[data-starter-dex]'),query=formDex.getByRole('searchbox'),popup=page.getByRole('dialog');
+  const formDex=page.locator('form[data-starter-dex]'),query=formDex.locator('input[name="query"]'),popup=page.getByRole('dialog');
   assert.equal(await formDex.locator('.dex-search-filters').getAttribute('open'),null);
   await query.fill('Snorl');
   const result=page.getByRole('button',{name:'View Snorlax details',exact:true});

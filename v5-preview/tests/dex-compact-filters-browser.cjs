@@ -9,7 +9,7 @@ const server=createServer(),engine=process.env.V5_TRACKER_TEST_ENGINE==='webkit'
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());await page.goto(origin);
   await page.waitForFunction(()=>v5ReadState.status==='ready');
   await page.evaluate(()=>{V().ui.externalArtworkV5=false;V5ArtUI.trackerIcon=()=>'';go('Adventure','Pokédex')});
-  const form=page.locator('[data-starter-dex]'),input=form.getByRole('searchbox'),filters=form.locator('.dex-search-filters'),toggle=filters.locator(':scope > summary');
+  const form=page.locator('[data-starter-dex]'),input=form.locator('input[name="query"]'),filters=form.locator('.dex-search-filters'),toggle=filters.locator(':scope > summary');
   const clear=form.getByRole('button',{name:'Clear filters'}),done=form.getByRole('button',{name:'Done',exact:true});
   const more=filters.getByText('More filters',{exact:true}),rows=page.locator('[data-starter-select]');
   assert.equal(await filters.evaluate(x=>x.open),false);
