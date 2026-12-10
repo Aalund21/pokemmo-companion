@@ -26,13 +26,16 @@
     {
       "name": "Route 47",
       "direction": "cliff exit",
-      "requires": null
+      "requires": [
+        "Jasmine's Amphy healed"
+      ]
     }
   ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Small cavern connecting town to route; source says pass opens after Amphy is cured in Olivine. Surf and fishing encounters; source marked stub. Generic HM infobox not treated as actual travel gates."
+    "Small cavern connecting town to route; source says pass opens after Amphy is cured in Olivine. Surf and fishing encounters; source marked stub. Generic HM infobox not treated as actual travel gates.",
+    "The forward passage toward Route 47 is gated on Amphy being healed; exact barrier location and reverse entrance remain unreviewed. Source: https://pokemmo.fandom.com/wiki/Cliff_Edge_Gate ."
   ],
   "coverage": {
     "items": "Source stub, no item table located",

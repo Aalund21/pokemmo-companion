@@ -28,7 +28,9 @@
     {
       "name": "Cliff Edge Gate",
       "direction": "west",
-      "requires": null
+      "requires": [
+        "Jasmine's Amphy healed"
+      ]
     }
   ],
   "items": [
@@ -757,7 +759,8 @@
   ],
   "navigationNotes": [
     "Shuckle gift and Eusine battle reported in prose; exact current conditions, roster and item table not reviewed. Source denied subsequent table access.",
-    "The eastward sea crossing from Cianwood into Route 41 requires Surf; Whirlpool is separate island access, not a blanket sea requirement. Reference: https://pokemmo.fandom.com/wiki/Johto_Route_41 ."
+    "The eastward sea crossing from Cianwood into Route 41 requires Surf; Whirlpool is separate island access, not a blanket sea requirement. Reference: https://pokemmo.fandom.com/wiki/Johto_Route_41 .",
+    "The western exit to Cliff Edge Gate opens after delivering the SecretPotion to Jasmine and healing Amphy, not merely collecting the medicine. Cianwood's sea approach and pharmacy visit remain separate. Sources: https://pokemmo.fandom.com/wiki/Cianwood_City and https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-johto.html ."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",

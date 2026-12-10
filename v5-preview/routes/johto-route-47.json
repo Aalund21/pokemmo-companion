@@ -26,7 +26,7 @@
     {
       "name": "Route 48",
       "direction": "north via upper cliff",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Cliff Cave",
@@ -233,7 +233,8 @@
     }
   ],
   "navigationNotes": [
-    "Access after delivering SecretPotion to Jasmine. Cliff Cave upper path to Route 48; lower to sea; Waterfall accesses tall grass. Legendary availability not assumed from original-game-like prose."
+    "Access after delivering SecretPotion to Jasmine. Cliff Cave upper path to Route 48; lower to sea; Waterfall accesses tall grass. Legendary availability not assumed from original-game-like prose.",
+    "The ordinary upper approach toward Route 48 and Safari Zone Gate does not use the optional lower-coast Surf/Rock Climb or Waterfall branches. Source-listed area path, not verified tile or Safari entry availability. Source: https://pokemmo.fandom.com/wiki/Johto_Route_47 ."
   ],
   "coverage": {
     "items": "Six rows; Thunderstone access unresolved",
