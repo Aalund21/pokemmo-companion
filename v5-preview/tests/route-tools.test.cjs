@@ -693,3 +693,20 @@ test('Lilycove ocean departures and Route 103 bank crossing have separate Surf g
  }
  for(const a of ['route-110','oldale-town'])assert.equal(p(a,'route-103',{available:[]}).status,'Source-listed chain');
 });
+
+test('Johto Route 35 direct shortcut requires Cut without gating National Park',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'johto:'+x;
+ const pair=routes.filter(x=>['route-35','route-36'].map(id).includes(x.id)),r=pair.find(x=>x.id===id('route-35'));
+ assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/johto-route-35.json'),'utf8'))));
+ for(const [a,b] of [['route-35','route-36'],['route-36','route-35']]){
+  const p=o=>A.referencePath(pair,id(a),id(b),o);
+  assert.equal(p().status,'Source-listed chain');assert.deepEqual(p().required,['Cut']);assert.equal(p({available:[]}).status,'No sourced chain');assert.equal(p({available:['Cut']}).status,'Source-listed chain');
+ }
+ assert.equal(r.connections.find(x=>x.name==='National Park').requires,null);
+ // Synthetic known-open park gates prove the shortcut cannot block a separate alternate path; actual gate status stays unknown.
+ const subset=routes.filter(x=>['route-35','route-36','national-park'].map(id).includes(x.id)).map(x=>({...x,connections:x.connections.map(c=>({...c,requires:c.requires??[]}))}));
+ for(const [a,b] of [['route-35','route-36'],['route-36','route-35']]){
+  const p=A.referencePath(subset,id(a),id(b),{available:[]});assert.equal(p.status,'Source-listed chain');assert.ok(p.steps.some(e=>e.to===id('national-park')));assert.equal(p.required.length,0);
+ }
+});
