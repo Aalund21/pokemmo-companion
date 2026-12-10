@@ -1,0 +1,114 @@
+diff --git a/v5-preview/index.html b/v5-preview/index.html
+index 77b7fdb..f1afb5f 100644
+--- a/v5-preview/index.html
++++ b/v5-preview/index.html
+@@ -147,4 +147,17 @@ img,svg,canvas{max-inline-size:100%}
+ .breed-shopping-rows{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px;padding:0;margin:6px 0}
+ .breed-shopping-rows li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:6px;overflow-wrap:anywhere;padding:5px 7px;border-radius:6px;background:var(--input);border:1px solid var(--border);font-size:.85rem}
++.breed-chart-dialog[data-breed-shopping-mode="parents"] .breed-shopping-back{min-height:32px;padding:3px 8px;font-size:.75rem}
++.breed-shopping-panel[data-breed-shopping-panel="parents"]{max-height:calc(100dvh - 105px);padding:0 1px;line-height:1.16}
++.breed-shopping-panel[data-breed-shopping-panel="parents"]>p{font-size:.82rem}
++.breed-shopping-panel[data-breed-shopping-panel="parents"] small{font-size:.69rem}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:5px 0 0}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows li{gap:1px 3px;margin:0;padding:3px 5px;font-size:.74rem}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows li>div:first-child{display:contents}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows li strong{grid-area:1/1;line-height:1.15}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows li>b{grid-area:1/2;line-height:1.15}
++[data-breed-shopping-panel="parents"] .breed-shopping-rows li small,.breed-parent-traits{grid-column:1/-1}
++.breed-parent-gender{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
++.breed-parent-traits{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 4px;font-size:.69rem;color:var(--muted)}
++.breed-parent-traits [data-breed-parent-iv]{color:var(--breed-iv-ink);font-weight:700;white-space:nowrap}
+ .breed-chart-layout{display:grid;gap:4px;min-width:0}.breed-chart-board{position:relative;border-radius:7px;background:var(--input);block-size:min(var(--breed-chart-height),32dvh);min-width:0;container-type:inline-size}
+ .breed-chart-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.breed-chart-board path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+diff --git a/v5-preview/tests/breeding-flow-browser.cjs b/v5-preview/tests/breeding-flow-browser.cjs
+index 3740b71..3b4719d 100644
+--- a/v5-preview/tests/breeding-flow-browser.cjs
++++ b/v5-preview/tests/breeding-flow-browser.cjs
+@@ -93,11 +93,20 @@ async function assertFits(chart){
+   await parentsButton.click();
+   a.match(await requirements.innerText(),/32 Pokémon to buy or farm · Budget incomplete/);
+-  a.match(await requirements.innerText(),/Female Breloom family/);
+-  a.match(await requirements.innerText(),/Male compatible breeder[\s\S]*Fairy or Grass egg group|Male compatible breeder[\s\S]*Grass or Fairy egg group/);
++  a.match(await requirements.textContent(),/Female Breloom family/);
++  a.match(await requirements.textContent(),/Male Compatible breeder(?:Fairy or Grass|Grass or Fairy)/);
+   a.match(await requirements.innerText(),/Adamant/);
+   const parentRows=await requirements.getByRole('listitem').allTextContents();
+   a.equal(parentRows.reduce((n,row)=>n+Number(row.match(/×(\d+)$/)[1]),0),32);
+   a.ok(parentRows.length<32,'Group duplicate requirements without collapsing distinct IVs or genders');
+-  a.ok(await requirements.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
++  const compactParents=async()=>requirements.evaluate(panel=>{
++   const list=panel.querySelector('ul'),cards=[...list.children],columns=getComputedStyle(list).gridTemplateColumns;
++   const statColors=['rgb(57, 238, 152)','rgb(255, 100, 111)','rgb(255, 154, 73)','rgb(203, 148, 255)','rgb(255, 223, 80)','rgb(89, 187, 255)'];
++   const chips=[...list.querySelectorAll('[data-breed-parent-iv]')],p=panel.getBoundingClientRect(),d=panel.closest('dialog').getBoundingClientRect();
++   return {twoColumns:columns.split(' ').length===2&&cards[0].getBoundingClientRect().top===cards[1].getBoundingClientRect().top,
++    visible:p.bottom<=d.bottom&&cards.every(c=>c.getBoundingClientRect().bottom<=p.bottom+.5),
++    noScroll:panel.scrollWidth<=panel.clientWidth+1&&panel.scrollHeight<=panel.clientHeight+1,
++    colored:chips.length>0&&chips.every(el=>/^31 (HP|Atk|Def|SpA|SpD|Spe) IV$/.test(el.textContent)&&getComputedStyle(el).color===statColors[Number(el.dataset.breedParentIv)])};
++  });
++  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
+   await shop.getByRole('button',{name:'Back to chart'}).click();
+   await shop.getByRole('heading',{name:'Entire breeding flowchart'}).waitFor();
+@@ -114,6 +123,16 @@ async function assertFits(chart){
+   await parentsButton.click();
+   a.match(await requirements.innerText(),/Est\. ¥224,000 if buying/);
++  a.match(await requirements.innerText(),/¥7,000 each · ¥[\d,]+/);
++  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
+   await shop.getByRole('button',{name:'Close',exact:true}).click();
+   a.equal(await page.evaluate(()=>V().breeds.length),0,'Reading shopping lists never saves the plan');
++  // Reproduce the screenshot's priced Eevee example using a disposable draft.
++  await page.evaluate(()=>{Object.assign(V().drafts.breed,{species:'Eevee',nature:'Modest',parentCost:200});rerender()});
++  await shopTrigger.click();await parentsButton.click();
++  a.match(await requirements.textContent(),/Female Eevee family/);
++  a.match(await requirements.innerText(),/32 Pokémon to buy or farm · Est. ¥6,400 if buying/);
++  a.deepEqual(await compactParents(),{twoColumns:true,visible:true,noScroll:true,colored:true});
++  await shop.getByRole('button',{name:'Close',exact:true}).click();
++  await page.evaluate(()=>{Object.assign(V().drafts.breed,{species:'Breloom',nature:'Adamant'});rerender()});
+   await page.evaluate(()=>{Object.assign(V().drafts.breed,{stoneCost:0,parentCost:0,genderCost:0});rerender()});
+   const stock=page.locator('[data-breed-starting-list]');
+diff --git a/v5-preview/v5-breeding-chart.js b/v5-preview/v5-breeding-chart.js
+index 97a47fa..58e3f4a 100644
+--- a/v5-preview/v5-breeding-chart.js
++++ b/v5-preview/v5-breeding-chart.js
+@@ -55,5 +55,5 @@ const V5BreedingChart=(()=>{
+   add('small',isItem
+    ?'Whole plan, before subtracting items you own. Prices come from Edit target & costs, not live listings. Daycare fees are separate.'
+-   :'Starting parents only. If more than one egg group is listed, any one is enough. A named family is required where shown.');
++   :'Starting parents only. Any listed egg group works; named families are required.');
+   const list=add('ul','');list.className='breed-shopping-rows';
+   for(const row of rows){
+@@ -66,9 +66,18 @@ const V5BreedingChart=(()=>{
+    }else{
+     const name=add('strong','',info);
+-    if(['Female','Male'].includes(row.gender)&&typeof v5GenderIcon==='function')name.innerHTML=v5GenderIcon(row.gender.toLowerCase())+' ';
+-    name.append(document.createTextNode([row.gender,row.family||'compatible breeder'].join(' ')));
+-    add('small',row.groups.length?row.groups.join(' or ')+' egg group':'Egg group not verified',info);
+-    add('small',[row.ivs.length?'31 '+row.ivs.map(i=>labels[i]).join(' / ')+' IV':'No perfect IV required',row.nature].filter(Boolean).join(' · '),info);
+-    if(row.unitPrice!=null)add('small',currency(row.unitPrice)+' each · '+currency(row.subtotal)+' if bought',info);
++    if(['Female','Male'].includes(row.gender)&&typeof v5GenderIcon==='function'){
++     name.innerHTML=v5GenderIcon(row.gender.toLowerCase())+' ';
++     add('span',row.gender+' ',name).className='breed-parent-gender';
++    }else name.append(document.createTextNode(row.gender+' '));
++    name.append(document.createTextNode(row.family||'Compatible breeder'));
++    add('small',row.groups.length?row.groups.join(' or '):'Egg group not verified',info);
++    const traits=add('div','',info);traits.className='breed-parent-traits';
++    for(const stat of row.ivs){
++     const iv=add('span','31 '+labels[stat]+' IV',traits);
++     iv.dataset.breedParentIv=stat;iv.style.setProperty('--breed-iv-ink',pipColors[stat]);
++    }
++    if(!row.ivs.length)add('span','Any IV',traits);
++    if(row.nature)add('span',row.nature,traits);
++    if(row.unitPrice!=null)add('small',currency(row.unitPrice)+' each · '+currency(row.subtotal),info);
+    }
+    add('b','×'+row.qty,li);
+@@ -110,9 +119,9 @@ const V5BreedingChart=(()=>{
+    const panel=document.createElement('section');panel.className='breed-shopping-panel';panel.tabIndex=0;panel.hidden=true;
+    panel.setAttribute('aria-label','Shopping requirements');d.append(panel);
+-   const back=document.createElement('button');back.type='button';back.textContent='Back to chart';back.hidden=true;
++   const back=document.createElement('button');back.type='button';back.className='breed-shopping-back';back.textContent='Back to chart';back.hidden=true;
+    panel.before(back);
+    const controls=[...actions.querySelectorAll('button')];let mode='';
+    function showList(next,restore){
+-    mode=next;hint.hidden=layout.hidden=!!mode;panel.hidden=back.hidden=!mode;
++    mode=next;d.dataset.breedShoppingMode=mode;panel.dataset.breedShoppingPanel=mode;hint.hidden=layout.hidden=!!mode;panel.hidden=back.hidden=!mode;
+     for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.breedShopping===mode));
+     title.textContent=mode==='items'?'Item shopping list':mode==='parents'?'Starting parent shopping list':'Entire breeding flowchart';
