@@ -25,8 +25,8 @@
     },
     {
       "name": "Route 230",
-      "direction": "west; palm corridor",
-      "requires": null
+      "direction": "west; eastern shore via palm corridor",
+      "requires": []
     },
     {
       "name": "Resort Area",
@@ -168,7 +168,8 @@
     }
   ],
   "navigationNotes": [
-    "Grass south of Route 228, palm corridor west to Route 230, curved eastern grass path with trainers and items, southern access to Resort Area. Cut and Surf for pond pickups."
+    "Grass south of Route 228, palm corridor west to Route 230, curved eastern grass path with trainers and items, southern access to Resort Area. Cut and Surf for pond pickups.",
+    "The palm corridor is the eastern approach to Route 230, not a complete sea crossing. Source: existing PokeMMO area reference and indexed walkthrough https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ ."
   ],
   "coverage": {
     "items": "Five rows including two Nuggets in one gift",

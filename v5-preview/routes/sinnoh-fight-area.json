@@ -25,10 +25,8 @@
     },
     {
       "name": "Route 230",
-      "direction": "east",
-      "requires": [
-        "Surf"
-      ]
+      "direction": "east; western shore and berry plots",
+      "requires": []
     }
   ],
   "items": [
@@ -150,7 +148,8 @@
     }
   ],
   "navigationNotes": [
-    "Initial Battle Zone arrival town. Battle Frontier described as unimplemented; vents block entry. Source says National Pokédex gate for rest of zone; verify PokeMMO unlock."
+    "Initial Battle Zone arrival town. Battle Frontier described as unimplemented; vents block entry. Source says National Pokédex gate for rest of zone; verify PokeMMO unlock.",
+    "Walking east reaches the Route 230 western shore and berry plots before the water; crossing to Route 229 requires Surf. Source: PokeMMO player berry route, https://forums.pokemmo.com/index.php?/profile/444282-farbarbalu/ . The Battle Zone access condition remains unverified."
   ],
   "coverage": {
     "items": "Two listed gifts",

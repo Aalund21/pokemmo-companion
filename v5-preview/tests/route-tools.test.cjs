@@ -850,3 +850,22 @@ test('Route 103 east bank is reachable on foot without implying river or cave ac
  }
  assert.equal(p('route-103','altering-cave-hoenn',null).unknownRequirements,true);
 });
+
+test('Route 230 shore arrivals do not imply a Surf-free sea crossing',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+ const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'sinnoh:'+x;
+ const rows=routes.filter(x=>['fight-area','route-229','route-230'].map(id).includes(x.id)),p=(a,b,available)=>A.referencePath(rows,id(a),id(b),{available});
+ for(const r of rows)assert.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/'+r.id.replace(':','-')+'.json'),'utf8'))));
+ for(const a of ['fight-area','route-229']){
+  assert.deepEqual(p(a,'route-230',[]).required,[]);
+  assert.equal(p(a,'route-230',[]).status,'Source-listed chain');
+ }
+ const synthetic=rows.map(r=>r.id===id('route-230')?{...r,connections:r.connections.map(c=>({...c,requires:[]}))}:r);
+ for(const [a,b] of [['fight-area','route-229'],['route-229','fight-area']]){
+  assert.equal(p(a,b,[]).status,'No sourced chain');
+  assert.deepEqual(p(a,b,['Surf']).required,['Surf']);
+  assert.equal(p(a,b,['Surf']).steps.length,2);
+  assert.equal(p(a,b,['Surf']).throughWarnings[0].requirementMode,'mandatory');
+  assert.equal(A.referencePath(synthetic,id(a),id(b),{available:[]}).status,'No sourced chain');
+ }
+});
