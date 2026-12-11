@@ -423,6 +423,8 @@ test('historical three-region story expansion retains all seventeen exact identi
   }else{
    assert.equal(row.classification,'unknown',id);
    assert.equal(row.reviewStatus,'reference-review',id);
+   assert.ok(row.sourceIds.length>=2,id);
+   assert.ok(row.sourceIds.every(source=>ref.sources[source]?.url),id);
    assert.equal(C.sourceNotes(area).objectives.some(x=>x.id===id),false,id);
   }
  }
