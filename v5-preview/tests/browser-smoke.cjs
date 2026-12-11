@@ -8,6 +8,45 @@ if(hostedOrigin&&(!/^http:\/\/127\.0\.0\.1:\d+$/.test(hostedOrigin)||!hostedPass
 // The route index and related-area panels can intentionally link to the same area.
 const indexOpen=(page,id)=>page.getByRole('button',{name:'Open',exact:true}).and(page.locator('[data-library-route="'+id+'"]'));
 // Canonical JSON stays rebuildable; the separate reviewed layer must survive a real browser load.
+// Dedicated real-browser regression; all observations are synthetic test inputs.
+async function gymRosterObservationWorkflow(page){
+ const key='gymRosterNotesExactV5',panel=page.locator('[data-vdetails="v5-gym-roster-exact"]');
+ const form=action=>panel.locator('form[data-roster-exact="'+action+'"]');
+ const notes=()=>page.evaluate(k=>V().ui[k],key);
+ const progress=()=>page.evaluate(()=>JSON.stringify({activity:V().activity,checks:p().checks,routeChecks:V().routeChecksV5||{}}));
+ const start=await progress();
+ const open=async()=>{await page.evaluate(()=>{V().ui['detail:v5-gym-roster-exact']=true;go('Dashboard','Routes')});await panel.waitFor({state:'visible'})};
+ const submit=action=>form(action).locator('button[type=submit]').click();
+ const add=async species=>{await form('add').locator('select').selectOption(species);await submit('add')};
+ const expectText=async text=>{await panel.getByText(text,{exact:false}).first().waitFor({state:'visible'})};
+ await open();
+ await expectText('5 compatible of 5');
+ await add('Aerodactyl');await expectText('2 compatible of 5');
+ await add('Slowbro');await expectText('Only documented match — coverage incomplete');
+ assert.deepEqual((await notes()).names,['Aerodactyl','Slowbro']);
+ const rejection=page.waitForEvent('dialog');page.once('dialog',d=>d.accept());
+ await form('other').locator('input').fill('???');await submit('other');
+ assert.equal((await rejection).message(),'Enter an observed Pokémon name.');
+ assert.deepEqual((await notes()).names,['Aerodactyl','Slowbro']);
+ await page.evaluate(k=>{V().ui[k].names.push(null,'???');save()},key);
+ await page.reload({waitUntil:'load'});await open();
+ await expectText('Invalid or duplicate saved observations ignored: 2');
+ assert.deepEqual((await notes()).names,['Aerodactyl','Slowbro',null,'???']);
+ await panel.getByRole('button',{name:'Remove observation: Slowbro',exact:true}).click();
+ await expectText('2 compatible of 5');assert.deepEqual((await notes()).names,['Aerodactyl']);
+ const brycen=await page.evaluate(()=>{const g=V5GymRosterSeed.gyms.find(g=>g.trainerId.includes('brycen'));return JSON.stringify([g.region,g.areaId,g.trainerId,g.stage])});
+ await form('scope').locator('select').selectOption(brycen);await submit('scope');
+ await add('Frost Rotom');await expectText('1 compatible of 5');
+ await form('other').locator('input').fill('Rotom');await submit('other');
+ await expectText('No known match — reference may be incomplete');
+ await panel.getByRole('button',{name:'Remove observation: Rotom',exact:true}).click();
+ await expectText('1 compatible of 5');
+ await panel.locator('[data-roster-exact-reset]').click();await expectText('5 compatible of 5');
+ assert.equal(await progress(),start,'Observations must not mutate battle wins or story progress');
+ await page.evaluate(k=>{delete V().ui[k];delete V().ui['detail:v5-gym-roster-exact'];save();rerender()},key);
+ console.log('Gym roster: narrowing, invalid input, reload recovery, undo, exact forms and reset passed');
+}
+
 async function reviewedRouteEvidenceWorkflow(page){
  const fs=require('node:fs'),path=require('node:path'),E=require('../v5-reviewed-route-evidence.js');
  const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
@@ -481,6 +520,7 @@ async function pokemonWorkflow(page){
  assert.ok(await page.locator('#content').innerText(),'Empty page');
  }catch(err){throw Error(m+' / '+s+': '+err.message)}
  }
+ await gymRosterObservationWorkflow(page);
  await reviewedRouteEvidenceWorkflow(page);
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'unova:nacrene-city').click();
