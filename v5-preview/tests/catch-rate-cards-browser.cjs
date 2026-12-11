@@ -76,7 +76,7 @@ async function check(page,origin){
  a.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'kanto:kindle-road');
  await page.evaluate(()=>{V().ui.referenceV5={kind:'items',q:'',page:0,filter:'all',selected:10002};go('Adventure','Linked reference')});
  await page.getByText('Sourced route acquisition records',{exact:true}).click();
- a.match(await page.locator('#content').innerText(),/Access requirements unknown/);
+ a.match(await page.locator('#content').innerText(),/Requirements unknown/);
  a.deepEqual(errors,[]);
 }
 (async()=>{
