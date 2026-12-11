@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-patch-review.js'),H=require('../v5-hm-reference.js');
 test('official patch intake is idempotent and verification requires a commit and evidence',()=>{
- const d=A.seed(null);assert.equal(d.patches.length,9);assert.deepEqual(A.seed(d),d);assert.equal(d.currentVersion,null);
+ const d=A.seed(null);assert.equal(d.patches.length,A.initialChanges.length);assert.deepEqual(A.seed(d),d);assert.equal(d.currentVersion,null);
  assert.equal(A.versionReview(d,null).combatPending,true);const v=A.setVersion(d,'build 123 hotfix 2');assert.equal(A.versionReview(v,'build 123').status,'historical');assert.equal(A.versionReview(v,'build 123 hotfix 2').status,'current');
  assert.throws(()=>A.reviewPatch(d,1,'verified','abc','test'));assert.throws(()=>A.reviewPatch(d,1,'verified','1234567',''));
  const done=A.reviewPatch(d,1,'verified','1234567','In-game check');assert.equal(done.patches[0].status,'verified');assert.equal(d.patches[0].status,'pending');
@@ -38,7 +38,7 @@ test('reference changes route to multiple affected systems and queue tasks idemp
 
 test('release reviews require complete version-matched verification and preserve historical snapshots',()=>{
  const sha='a'.repeat(40),v=A.setVersion(A.seed(null),'build-hotfix-1'),input={version:'build-hotfix-1',commit:sha,date:'2026-12-02',verification:'Reviewed all required checks',confirmed:true};
- const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,9);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
+ const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,A.initialChanges.length);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
  assert.throws(()=>A.recordRelease(v,input));let ready=v;for(const p of ready.patches)ready=A.reviewPatch(ready,p.id,'verified',sha,'Test evidence');
  assert.equal(A.releasePlan(ready,ready.currentVersion).readyForAttestation,true);
  assert.throws(()=>A.recordRelease(ready,{...input,confirmed:false}));assert.throws(()=>A.recordRelease(ready,{...input,commit:'a'.repeat(7)}));assert.throws(()=>A.recordRelease(ready,{...input,version:'old'}));
@@ -53,4 +53,19 @@ test('static regression selection follows transitive requires and preserves full
  const q=A.regressionCandidates({files:['v5-core.js','v5-orphan.js']},sources);
  assert.deepEqual(q.selected,['tests/cycle.test.cjs','tests/patch-review.test.cjs','tests/team.test.cjs']);assert.deepEqual(q.unmatched,['v5-orphan.js']);assert.equal(q.fullSuiteRequired,true);
  assert.throws(()=>A.regressionCandidates({files:['../bad.js']},sources));
+});
+
+
+test('October encounter changelog seeds scoped review rows without changing verified older entries',()=>{
+ const legacy={currentVersion:'reviewed-build',patches:A.initialChanges.filter(row=>row.date!=='2026-10-30').map((row,i)=>({...row,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
+ const migrated=A.seed(legacy),fresh=migrated.patches.filter(row=>row.date==='2026-10-30');
+ assert.equal(legacy.patches.length,9);
+ assert.equal(migrated.currentVersion,'reviewed-build');
+ assert.deepEqual(migrated.patches.slice(0,legacy.patches.length),legacy.patches);
+ assert.equal(fresh.length,4);
+ assert.deepEqual(fresh.map(row=>row.category),['encounters','encounters','economy','combat']);
+ assert.ok(fresh.every(row=>A.postIdentity(row.source)==='topic:201356:comment:2248710'&&row.status==='pending'&&row.commit===null&&row.verification===null));
+ for(const [i,keyword] of ['Altering Cave','Trial Chamber','Deep Sea Scale','Twist Mountain Center'].entries())assert.ok(fresh[i].summary.includes(keyword));
+ assert.equal(A.releasePlan(migrated,'changelog 2026-10-30').readyForAttestation,false);
+ assert.deepEqual(A.seed(migrated),migrated);
 });
