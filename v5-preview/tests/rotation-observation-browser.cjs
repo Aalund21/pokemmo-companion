@@ -49,7 +49,7 @@ async function verify(page,origin){
  await page.evaluate(()=>{
   v5Owner=state.current;
   const loc=(name,rate)=>({region_name:'Sinnoh',location_name:name,type:'Grass',rarity_day:rate,min_level:20,max_level:20});
-  v5Loaded.species={data:[{id:1,name:'Synthetic low rate',locations:[loc('Great Marsh (Area 1)','5%'),loc('Great Marsh Gate','5%'),loc('Great Marsh','5%')]},{id:2,name:'Synthetic high rate',locations:[loc('Great Marsh (Area 1)','30%')]},{id:3,name:'Synthetic unknown rate',locations:[loc('Great Marsh (Area 1)','Rare')]}]};
+  v5Loaded.species={data:[{id:1,name:'Bulbasaur',locations:[loc('Great Marsh (Area 1)','5%'),loc('Great Marsh Gate','5%'),loc('Great Marsh','5%')]},{id:2,name:'Ivysaur',locations:[loc('Great Marsh (Area 1)','30%')]},{id:3,name:'Synthetic unknown rate',locations:[loc('Great Marsh (Area 1)','Rare')]}]};
   V().ui['detail:v5-location-safari']=true;go('Adventure','Location atlas');
  });
  const safari=page.locator('form[data-location-v5="safari"]');
@@ -70,6 +70,8 @@ async function verify(page,origin){
  await encounterForm.locator('[name=rankTime]').selectOption('day');await encounterForm.getByRole('button',{name:'Filter',exact:true}).click();
  const rows=page.locator('[data-location-species]');
  assert.deepEqual(await rows.evaluateAll(bs=>bs.map(b=>b.dataset.locationSpecies)),['2','1','3']);
+ for(const id of ['1','2'])assert.equal(await page.locator('[data-location-species="'+id+'"]').locator('..').locator('[data-v5-shiny-tier="0"]').innerText(),'Shiny tier 0 · 2026');
+ assert.equal(await page.locator('[data-location-species="3"]').locator('..').locator('[data-v5-shiny-tier]').count(),0);
  await chooseArea('Great Marsh Gate');await openArea();
  assert.equal(await page.getByText('Record rotation observation',{exact:true}).count(),0);
  assert.match(await page.locator('#content').innerText(),/Gate area: not an inside-Safari encounter/);
