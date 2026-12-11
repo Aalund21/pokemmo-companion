@@ -36,10 +36,27 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review."
+    "Area page access denied; item acquisition page supplies one checkpoint. Adjacent routes and trainer table need review.",
+    "Historical reference lead (current conditions unverified): Secondary reference groups nine battles by class: three Hikers, two Picnickers, two Bug Catchers and two Campers. Do not convert groups into invented named trainers. Sources: https://pikammo.fr/Pokemmo/en/locations/kanto-route-9 ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+    "Historical reference lead (current conditions unverified): Cut is described on the western approach in the historical walkthrough; check eligibility before relying on the path. Sources: https://pikammo.fr/Pokemmo/en/locations/kanto-route-9 ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+    "Historical outbound connection lead: Cerulean City (west); field access and directed path unverified. Cut access described in historical walkthrough; exact directed gate unverified. Sources: https://pikammo.fr/Pokemmo/en/locations/kanto-route-9 ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Partial source review; further checkpoints unknown",
     "trainers": "Partial source review; further battles unknown"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PikaMMO secondary community reference",
+      "url": "https://pikammo.fr/Pokemmo/en/locations/kanto-route-9",
+      "reviewed": "2026-12-06",
+      "authority": "Secondary community source"
+    },
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ]
 }
