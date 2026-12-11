@@ -115,7 +115,8 @@
       "listedReward": 1904,
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Cubchoo, Maractus, Palpitoad. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-8:parasol-lady-melita",
@@ -133,7 +134,8 @@
       "listedReward": 1088,
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Frillish, Ducklett. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-8:pok-mon-ranger-annie",
@@ -147,7 +149,8 @@
       "listedReward": 2016,
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Cinccino. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-8:fisherman-bruce",
@@ -165,7 +168,8 @@
       "listedReward": 1088,
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Basculin, Basculin. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-8:parasol-lady-lumi",
@@ -179,7 +183,8 @@
       "listedReward": 1120,
       "rematchListed": false,
       "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Alomomola. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:route-8:rival-bianca",
