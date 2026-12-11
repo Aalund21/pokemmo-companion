@@ -139,7 +139,24 @@
         "verification": "2017 PokeMMO storyline guide; historical species candidate matches existing slot count; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "rematchStages": [
+        {
+          "stage": "Observed repeat battle — level 28, tier unconfirmed",
+          "team": [
+            {
+              "species": "Liepard",
+              "level": 28
+            },
+            {
+              "species": "Pidove",
+              "level": 28
+            }
+          ],
+          "listedReward": 448,
+          "source": "Gameplay observation, 2026-12-04; repeat tier not established"
+        }
+      ]
     },
     {
       "id": "npc:unova:route-2:roland",
@@ -162,7 +179,24 @@
         "verification": "2017 PokeMMO storyline guide; historical species candidate matches existing slot count; current team and slot pairing unverified.",
         "stage": "historical-unspecified",
         "ordered": false
-      }
+      },
+      "rematchStages": [
+        {
+          "stage": "Observed repeat battle — level 28, tier unconfirmed",
+          "team": [
+            {
+              "species": "Spearow",
+              "level": 28
+            },
+            {
+              "species": "Herdier",
+              "level": 28
+            }
+          ],
+          "listedReward": null,
+          "source": "Gameplay observation, 2026-12-04; repeat tier not established"
+        }
+      ]
     },
     {
       "id": "npc:unova:route-2:bianca",
@@ -285,7 +319,9 @@
   ],
   "navigationNotes": [
     "Northbound requires grass crossings; ledges provide southbound return options.",
-    "Strength and Cut are needed for specific pickups, not ordinary progression. Indexed source only; revision unverified."
+    "Strength and Cut are needed for specific pickups, not ordinary progression. Indexed source only; revision unverified.",
+    "Gameplay observation 2026-12-04: signed southern path joins a north–south path with ledges; eastern grass borders raised terrain. Roland is near the grass on the northern side of this section; Mali stands near the lower path junction. North exit leads toward the paved Striaton approach. Exact tile positions and collision remain unverified.",
+    "Observed level-28 repeat battles are separate from initial story rosters; rematch tier and payout scaling are not established."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",

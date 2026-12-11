@@ -213,7 +213,7 @@
       ],
       "listedReward": 3040,
       "rematchListed": false,
-      "teamStatus": "Detailed community-listed starter variants; current gameplay verification pending",
+      "teamStatus": "Detailed community-listed starter variants; Emboar Lv.40, Simisage Lv.38 and Musharna Lv.38 partially corroborated by gameplay. Other species, variants and reward remain unverified.",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -433,7 +433,8 @@
           ]
         }
       ],
-      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8"
+      "variantSource": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_8",
+      "note": "Gameplay evidence Dec4-evidence-E/F: Scald (Emboar), Seed Bomb (Simisage), and observed Musharna entry; no victory. Observed roster consistent with source-listed Oshawott variant, not independent proof of selected starter."
     }
   ],
   "navigationNotes": [
