@@ -1,9 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),A=require('../v5-route-tools.js');
 const dir=path.join(__dirname,'..'),rs=vm.runInNewContext(fs.readFileSync(path.join(dir,'v5-route-data.js'),'utf8')+'\nV5Routes;');
 const sample=()=>[{id:'a',region:'Unova',name:'A',source:{url:'https://example.test/a'},items:[{id:'x',name:'Potion',quantity:null,requires:null},{id:'y',name:'Ball',quantity:1,requires:[]}],trainers:[{id:'t',name:'Trainer',team:[{species:null,level:12}],listedReward:0,rematchListed:false,rematchStages:[{stage:'Later',team:[{species:'Pikachu',level:null}],listedReward:null}]}],connections:[{name:'B',direction:'north',requires:[]},{name:'C',requires:null}],layoutReferences:['1F']},{id:'b',region:'Unova',name:'B',source:{revision:'https://example.test/b'},items:[],trainers:[],connections:[],gameplayEvidence:{observations:[{note:'seen'}]}}];
-test('all five regions and 348 references are represented without modifying route data',()=>{
+test('all five regions and every canonical reference are represented without modifying route data',()=>{
  const before=JSON.stringify(rs),a=A.evidenceAudit(rs);
- assert.equal(a.rows.length,348);assert.equal(a.regions.length,5);assert.equal(a.regions.reduce((n,r)=>n+r.areas,0),348);
+ assert.equal(a.rows.length,rs.length);assert.equal(a.regions.length,5);assert.equal(a.regions.reduce((n,r)=>n+r.areas,0),rs.length);
+ assert.equal(new Set(a.rows.map(r=>r.id)).size,rs.length);assert.deepEqual(a.rows.map(r=>r.id).sort(),Array.from(rs,r=>r.id).sort());
  assert.ok(a.regions.every(r=>r.gameplay+r.visual+r.layoutOnly+r.noVisual===r.areas));
  assert.equal(JSON.stringify(rs),before);
  const dragon=a.rows.find(r=>r.id==='unova:dragonspiral-tower');assert.equal(dragon.evidence,'Gameplay observations');
