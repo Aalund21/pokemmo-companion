@@ -162,7 +162,7 @@ function localReportTools(kind){
  const rotation=kind==='rotation',name=localKind[kind],report=rotation?V5Rotations.latest(V().drafts.rotationsObservedV5?.rows||[])[0]:localSighting(kind);
  const label=rotation?'Add rotation sighting':'Add '+name.toLowerCase()+' sighting';
  const summary=!report?'':rotation?'<small><b>Latest local observation:</b> '+esc(report.label+' · '+V5Rotations.siteInfo(report.site).name+' · '+report.area+' · '+timeText(report.at))+'<br>'+esc(V5Rotations.status(report))+'</small>':
-  '<small><b>Latest local sighting:</b> '+esc(report.label+' · '+report.region+' · '+report.area+' · '+timeText(report.observedAt))+'<br>'+esc(V5Events.status(report))+'</small>'+(!report.endedAt&&report.expiresAt>Date.now()?clockMarkup(report.expiresAt):'');
+  '<small><b>Latest local sighting:</b> '+esc(report.label+' · '+report.region+' · '+report.area+' · '+timeText(report.observedAt))+'<br>'+esc(V5Events.status(report))+'</small>'+(typeof V5ShinyTiers==='undefined'?'':V5ShinyTiers.alertBadge(name,report.label))+(!report.endedAt&&report.expiresAt>Date.now()?clockMarkup(report.expiresAt):'');
  const form=rotation?window.v5LocalRotationForm?.():window.v5LocalSightingForm?.(name);
  return '<div data-local-sighting-kind="'+kind+'">'+summary+(form?details(label,'<p><small>Saved only for this character. Nothing is posted to the community feed.</small></p>'+form,'world-local-report-'+kind):'')+'</div>';
 }
