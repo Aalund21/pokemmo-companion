@@ -24,7 +24,10 @@ async function run(browser,origin,width){
   const input=await form('import').evaluate(f=>({valid:f.checkValidity(),type:f.elements.image.files[0]?.type,size:f.elements.image.files[0]?.size,title:f.elements.title.value,region:f.elements.region.value}));
   assert.ok(input.valid&&input.type==='image/png'&&input.size>0,'Import fixture not ready: '+JSON.stringify(input));
   await form('import').getByRole('button',{name:'Import locally',exact:true}).click();
-  await waitRows(r=>r.length===1);
+  const [imported]=await waitRows(r=>r.length===1);
+  assert.ok(!('blob' in imported)&&imported.imageMimeV1==='image/png');
+  assert.ok(imported.imageBytesV1?.byteLength===Buffer.from(png,'base64').length||await page.evaluate(()=>new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-atlas-v5-preview',1);q.onsuccess=()=>{const d=q.result,r=d.transaction('maps').objectStore('maps').getAll();r.onsuccess=()=>{const row=r.result.find(m=>m.owner===state.current);d.close();resolve(row?.imageBytesV1 instanceof ArrayBuffer&&row.imageBytesV1.byteLength>0)};r.onerror=()=>{d.close();reject(r.error)}};q.onerror=()=>reject(q.error)})));
+
   await open('tileGrid');await form('tileGrid').locator('[name=cols]').fill('3');await form('tileGrid').locator('[name=rows]').fill('1');await submit('tileGrid');
   await waitRows(r=>r[0]?.tileGrid?.cols===3);
   await action('inspect').click();await selectTile(1);
