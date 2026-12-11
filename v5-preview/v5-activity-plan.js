@@ -15,6 +15,9 @@ function combinedIncome(activity,flows,start,end){
  const farming=sales-seedCost-extractionCost;
  return {activity:activity.net,sales,seedCost,extractionCost,farming,total:activity.net+farming,events};
 }
+function assertTravelCompatible(candidates,enabled){
+ if(enabled&&candidates.some(x=>x.includesHistoricalTravel===true))throw Error('Historical amounts include travel; replace those estimates with travel-adjusted amounts or disable separate regional transfers');
+}
 function travelPolicy(raw){
  if(!raw)return null;
  if(typeof raw.origin!=='string'||!raw.origin.trim()||raw.origin.length>80)throw Error('Choose a starting region');
@@ -76,6 +79,7 @@ function reservationIndex(blocked){
 function plan({start,hours,week,candidates,records,eligibleIds,completedRegions,blocked=[],travel=null},R,S){
  start=num(start,1,8e15);hours=num(hours,1,168);const end=start+hours*H,w=S.availability(week),policy=travelPolicy(travel);
  if(!Array.isArray(candidates)||candidates.length>200||new Set(candidates.map(x=>x.id)).size!==candidates.length)throw Error('Invalid or duplicate activity candidates');
+ assertTravelCompatible(candidates,!!policy);
  if(!Array.isArray(blocked)||blocked.length>2500||blocked.some(x=>!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start>=x.end))throw Error('Invalid reserved time');
  const pool=candidates.map(x=>{if(typeof x.id!=='string'||!x.id||typeof x.name!=='string')throw Error('Invalid activity');let minutes=num(x.minutes,1,720),reward=num(x.reward,0,1e9),cost=num(x.cost,0,1e9);if(!Number.isInteger(minutes))throw Error('Enter whole minutes');const maxRuns=num(x.maxRuns??1,1,20);if(!Number.isInteger(maxRuns))throw Error('Use whole run limits');const rule=recurrence(x.recurrence);if(rule&&R.kind(x.id))throw Error('Individual rematches use recorded rules, not custom resets');if(maxRuns>1&&!R.kind(x.id)&&x.repeatable!==true&&!rule)throw Error('Activity is not confirmed repeatable');const adjusted=rewardEstimate(x);return {...x,priority:x.priority===true,recurrence:rule,minutes,reward:adjusted.reward,cost:adjusted.cost,maxRuns,net:adjusted.net,bonus:adjusted.extra,boostCost:adjusted.boostCost}});
  const copied=Object.fromEntries(Object.entries(records||{}).map(([k,v])=>[k,{...v}])),used=new Map(),nextReady=new Map(),rows=[];let previous={region:policy?.origin||'',id:null};
@@ -125,6 +129,15 @@ function dailySummary(result){
  const out=[];let t=result.start;while(t<result.end){const d=new Date(t),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();if(!Number.isFinite(next)||next<=t)throw Error('Invalid local day');const end=Math.min(next,result.end);out.push({start:t,end,minutes:0,net:0,completed:0,travelMinutes:0});t=end}
  for(const r of result.rows){for(const d of out){const overlap=Math.max(0,Math.min(r.end,d.end)-Math.max(r.start,d.start))/M;if(overlap){d.minutes+=overlap;d.travelMinutes+=Math.max(0,Math.min(r.activityStart,d.end)-Math.max(r.start,d.start))/M}if(r.end>d.start&&r.end<=d.end){d.completed++;d.net+=r.net}}}return out;
 }
-return {recurrence,resetAfter,calendarTasks,dailySummary,plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
+function historyEstimate(id,average,old=null,{travelEnabled=false}={}){
+ if(travelEnabled)throw Error('Historical amounts include travel; disable separate regional transfers or enter a travel-adjusted estimate manually');
+ if(typeof id!=='string'||!id||!average)throw Error('No recent earnings for this activity');
+ const minutes=num(average.minutes,1,720),reward=num(average.reward,0,1e9),cost=num(average.cost,0,1e9);
+ if(![minutes,reward,cost].every(Number.isInteger))throw Error('Use whole historical minutes and Pokéyen');
+ const next={id,minutes,reward,cost,includesHistoricalTravel:true,manual:old?.manual===true,maxRuns:old?.maxRuns??1,region:old?.region||'',priority:old?.priority===true};
+ const rule=recurrence(old?.recurrence);if(rule)next.recurrence=rule;
+ return next;
+}
+return {historyEstimate,assertTravelCompatible,recurrence,resetAfter,calendarTasks,dailySummary,plan,record,historySummary,forecastBlocks,rewardEstimate,combinedIncome,travelPolicy,compareEfficiency};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5ActivityPlan;

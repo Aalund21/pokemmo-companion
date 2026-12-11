@@ -81,6 +81,26 @@ const server=createServer();
   await quick.first().click();
   await warning.waitFor();
   a.equal(await content.getByText('Synthetic calendar appointment',{exact:true}).count(),1);
+  // Use existing history controls; no added input fields or profile mutation on rejected travel setting.
+  await page.evaluate(()=>{
+   const f=V().drafts.activityPlanV5;
+   f.useTravel=false;f.estimates=[{id:'ditto',minutes:15,reward:5000,cost:200,manual:true,maxRuns:2,region:'Unova',priority:true,recurrence:{mode:'rolling',hours:4,confirmed:true},eligibleReward:100,bonusPercent:50,boostCost:10}];
+   V().drafts.activityEarningsV5=[V5ActivityPlan.record({id:'synthetic-earnings',activityId:'ditto',at:Date.now()-60000,minutes:30,reward:1500,cost:300})];rerender();
+  });
+  await content.locator('[data-vdetails="v5activity-history"] > summary').click();
+  await content.locator('[data-activity-average="ditto"]').click();
+  const estimateAfter=await page.evaluate(()=>V().drafts.activityPlanV5.estimates[0]);
+  a.equal(estimateAfter.includesHistoricalTravel,true);a.equal(estimateAfter.priority,true);a.equal(estimateAfter.maxRuns,2);a.equal(estimateAfter.recurrence.hours,4);a.equal(estimateAfter.reward,1500);a.equal(estimateAfter.cost,300);a.equal(estimateAfter.bonusPercent,undefined);
+  const windowDetails=content.locator('[data-vdetails="v5activity-window"]');
+  if(!(await windowDetails.evaluate(el=>el.open)))await windowDetails.locator(':scope > summary').click();
+  const travelDetails=content.locator('[data-vdetails="v5activity-window-advanced"]');
+  if(!(await travelDetails.evaluate(el=>el.open)))await travelDetails.locator(':scope > summary').click();
+  const beforeTravel=await page.evaluate(()=>JSON.stringify(V().drafts.activityPlanV5));
+  await travelDetails.locator('[name="useTravel"]').check();
+  await windowDetails.locator('form[data-activity-plan="settings"]').evaluate(el=>el.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+  a.ok(dialogs.some(x=>x.includes('Historical amounts include travel')),JSON.stringify(dialogs));
+  a.equal(await page.evaluate(()=>JSON.stringify(V().drafts.activityPlanV5)),beforeTravel);
+  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   a.deepEqual(errors,[]);await page.close();console.log('Activity plan passed at '+width+'px');
  }}finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

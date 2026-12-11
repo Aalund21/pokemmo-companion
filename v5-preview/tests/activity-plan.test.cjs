@@ -125,3 +125,30 @@ test('calendar export indexes task identities once and still rejects existing an
  a.equal(A.calendarTasks(long,[{id:'conflict',at:start+M,minutes:1,done:false}],{now:start,idFactory:()=> 'unused'}).skipped.conflict,1);
  a.equal(A.calendarTasks(long,[],{now:start+1,idFactory:()=> 'unused'}).skipped.past,1);
 });
+
+test('historical estimates retain planning policy without reapplying bonuses or separately modeled travel',()=>{
+ const assert=require('node:assert/strict'),average={minutes:30,reward:1500,cost:300};
+ const old={id:'custom:one',manual:true,maxRuns:3,region:'Unova',priority:true,recurrence:{mode:'rolling',hours:4,confirmed:true},eligibleReward:500,bonusPercent:50,boostCost:100};
+ const snapshot=JSON.stringify(old),next=A.historyEstimate(old.id,average,old);
+ assert.deepEqual(next,{id:old.id,...average,includesHistoricalTravel:true,manual:true,maxRuns:3,region:'Unova',priority:true,recurrence:old.recurrence});
+ assert.equal(A.rewardEstimate(next).net,1200);
+ assert.equal(JSON.stringify(old),snapshot);
+ assert.deepEqual(A.historyEstimate('new',average),{id:'new',...average,includesHistoricalTravel:true,manual:false,maxRuns:1,region:'',priority:false});
+ assert.throws(()=>A.historyEstimate(old.id,average,old,{travelEnabled:true}),/include travel/);
+ assert.throws(()=>A.historyEstimate(old.id,{...average,minutes:0},old),/Invalid numeric/);
+ assert.throws(()=>A.historyEstimate(old.id,average,{...old,recurrence:{mode:'daily',confirmed:false}}),/Confirm/);
+});
+
+ test('historical travel is guarded even if transfer mode is enabled after conversion',()=>{
+ const assert=require('node:assert/strict'), start=new Date(2026,11,6,8).getTime();
+ const historical=A.historyEstimate('custom:one',{minutes:30,reward:1500,cost:300},{manual:true,region:'Unova'});
+ const c={...historical,name:'Manual activity',readyAt:start};
+ const base={start,hours:1,week:Array(7).fill('00:00-24:00'),candidates:[c],records:{},eligibleIds:[],completedRegions:{}};
+ const travel={origin:'Unova',sameMinutes:5,crossMinutes:20,sameCost:100,crossCost:500};
+ assert.equal(A.plan(base,R,S).net,1200);
+ assert.throws(()=>A.assertTravelCompatible([c],true),/include travel/);
+ assert.throws(()=>A.plan({...base,travel},R,S),/include travel/);
+ assert.doesNotThrow(()=>A.assertTravelCompatible([c],false));
+ const {includesHistoricalTravel,...adjusted}=c;
+ assert.equal(A.plan({...base,candidates:[adjusted],travel},R,S).net,1100);
+ });
