@@ -10,3 +10,24 @@ test('Byte-backed atlas storage preserves exact image bytes, MIME, owner and met
  assert.deepEqual(storedAtlasRecord({...row,markers:[]}).imageBytesV1,stored.imageBytesV1);
  assert.throws(()=>hydrateAtlasRecord({...stored,imageMimeV1:'text/html'}));assert.throws(()=>hydrateAtlasRecord({...stored,imageBytesV1:new ArrayBuffer(0)}));assert.throws(()=>storedAtlasRecord({...legacy,blob:new Blob(['x'],{type:'image/png'})}));
 });
+
+test('Mixed legacy and byte-backed images roundtrip through existing encrypted backup format',async()=>{
+ const {webcrypto}=require('node:crypto'),A=require('../v5-atlas.js'),T=require('../v5-tile-path.js'),B=require('../v5-atlas-backup.js'),P=require('../v5-portable.js');
+ const map=(id,value)=>({id,owner:'trainer',title:'Cave',region:'Hoenn',floor:'1F',source:'Synthetic',width:2,height:2,markers:[],path:[],blob:new Blob([Uint8Array.of(value,value+1)],{type:'image/png'})});
+ const legacy=map('a',7),modern=map('b',9);
+ await prepareAtlasBlob(modern.blob);
+ const loaded=hydrateAtlasRecord(structuredClone(storedAtlasRecord(modern)));
+ const encrypted=await B.sealLarge([hydrateAtlasRecord(legacy),loaded],[],['b'],'private atlas phrase',T,A,P,webcrypto);
+ const opened=await B.openLarge(encrypted,'private atlas phrase',T,A,P,webcrypto);
+ for(const [id,bytes] of [['a',[7,8]],['b',[9,10]]]){
+  const blob=opened.blobs.get(id);assert.deepEqual([...new Uint8Array(await blob.arrayBuffer())],bytes);assert.equal(blob.type,'image/png');
+ }
+ let n=0;const restored=B.remap(opened.bundle,'other',()=>String(++n),T,A);
+ assert.equal(restored.maps.length,2);assert.deepEqual(restored.flyMaps,['2']);
+ for(const [index,row] of restored.maps.entries()){
+  const blob=opened.blobs.get(opened.bundle.maps[index].id);await prepareAtlasBlob(blob);
+  const {image,mime,...rest}=row,encoded=storedAtlasRecord({...rest,blob});
+  assert.equal(hydrateAtlasRecord(encoded).owner,'other');
+  assert.ok(!('blob' in encoded));
+ }
+});
