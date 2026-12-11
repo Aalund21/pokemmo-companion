@@ -36,7 +36,7 @@ test('named NPC panel renders gift buttons and validates current-area identity b
 
 test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
  const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
- a.equal(cards.length,42);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),45);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ a.equal(cards.length,43);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),46);a.equal(cards.filter(n=>n.id==='interaction-derived:kanto:cerulean-city:water-side-gift').length,1);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
  const restored=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(restored).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);a.equal(oak.derived,false);a.ok(!R.npcInteractionCards(restored).some(n=>n.derived&&n.name==='Professor Oak'));
  const r={...restored,npcs:[]};a.equal(R.npcInteractionCards(r).find(n=>n.name==='Professor Oak').derived,true);
  a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
