@@ -148,6 +148,98 @@ async function storyEvidenceScopeWorkflow(page,origin){
  console.log('Dreamyard story evidence save, reload, legacy cancel, confirm, and reload passed at '+page.viewportSize().width+' px');
  
 }
+async function progressionWorkflow(page,origin){
+ const problems=[],species='Synthetic progression species';
+ page.on('pageerror',e=>problems.push(e.message));
+ page.on('dialog',async d=>{
+  if(d.type()==='confirm'&&d.message().startsWith('Import species for '))await d.accept();
+  else {problems.push(d.message());await d.dismiss()}
+ });
+ await page.goto(origin,{waitUntil:'load'});
+ const form=key=>page.locator('form[data-challenge="'+key+'"]');
+ const submit=async key=>{await form(key).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});await form(key).locator('button[type=submit]').click()};
+ const text=value=>page.getByText(value,{exact:true}).waitFor();
+ const time=(key,day)=>form(key).locator('[name=at]').fill('2025-02-0'+day+'T00:00');
+ const set=async(key,name,value)=>{await form(key).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});await form(key).locator('[name='+name+']').selectOption(value)};
+ const confirm=key=>form(key).locator('[name=confirmed]').check();
+ const queue=page.locator('[data-vdetails="v5challenge-return"]');
+ const openQueue=()=>queue.evaluate(d=>{d.open=true});
+ const entry=()=>queue.locator('.vrow').filter({hasText:species});
+ const recent=(pattern)=>queue.getByText(pattern).waitFor();
+ const blocking=()=>text('Encounter progression pending');
+ const clear=()=>text('Encounter rules satisfied');
+ await page.evaluate(()=>go('Settings','Game exports'));
+ await page.locator('#v5File').setInputFiles({
+  name:'synthetic-species.json',
+  mimeType:'application/json',
+  buffer:Buffer.from(JSON.stringify([{
+   id:16,name:species,obtainable:true,stats:{},yields:{},moves:[],egg_groups:[],
+   locations:[{region_name:'Kanto',location_name:'Route 1',location_name_full:'Route 1',type:'Grass',season:'Winter'}]
+  }]))
+ });
+ await text('Imported: species');
+ await page.evaluate(()=>go('Adventure','Playthrough'));
+ await set('new','progression','return-later');
+ await set('new','catchMode','area');
+ await time('new',1);
+ await submit('new');
+ await set('area','area','kanto:route-1');
+ await submit('area');
+ await blocking();
+ await form('coverage').evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await form('coverage').locator('[name=evidence]').fill('Synthetic complete test table');
+ await confirm('coverage');
+ await submit('coverage');
+ await blocking();
+
+ const availability=async status=>{
+  await set('availability','speciesId','16');
+  await set('availability','status',status);
+  await form('availability').locator('[name=evidence]').fill('Synthetic review: '+status);
+  await confirm('availability');
+  await submit('availability');
+ };
+ await availability('deferred');
+ await blocking(); // A reviewed condition alone is not a saved deferral.
+ await openQueue();
+ await set('defer','key','species:16');
+ await form('defer').locator('[name=reason]').fill('Synthetic seasonal wait');
+ await form('defer').locator('[name=trigger]').fill('When winter is confirmed');
+ await time('defer',2);
+ await confirm('defer');
+ await submit('defer');
+ await clear();
+ await openQueue();
+ await recent(/0 ready for review · 1 waiting/);
+ assert.match(await entry().textContent(),/waiting · When winter is confirmed/);
+
+ await set('rules','progression','strict');
+ await submit('rules');
+ await blocking();
+ await openQueue();
+ assert.equal(await form('defer').count(),0);
+ assert.match(await entry().textContent(),/When winter is confirmed/); // Still in history.
+ await set('rules','progression','return-later');
+ await submit('rules');
+ await clear();
+
+ await availability('available');
+ await blocking(); // New availability reactivates the obligation automatically.
+ await openQueue();
+ await recent(/1 ready for review · 0 waiting/);
+ assert.match(await entry().textContent(),/ready · When winter is confirmed/);
+
+ await set('catch','speciesId','16');
+ await set('catch','method','Grass');
+ await time('catch',3);
+ await confirm('catch');
+ await submit('catch');
+ await clear();
+ await openQueue();
+ assert.match(await entry().textContent(),/done · When winter is confirmed/);
+ assert.deepEqual(problems,[]);
+}
+
 const server=createServer();
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -159,6 +251,10 @@ const server=createServer();
    page.setDefaultTimeout(10000);
    try{await workflow(page,origin);console.log('Playthrough browser regression passed at '+viewport.width+' × '+viewport.height)}
    finally{await page.close()}
+   const progressionPage=await browser.newPage({viewport});
+   progressionPage.setDefaultTimeout(10000);
+   try{await progressionPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await progressionWorkflow(progressionPage,origin);console.log('Strict and return-later regression passed at '+viewport.width+' px')}
+   finally{await progressionPage.close()}
    const evidencePage=await browser.newPage({viewport});
    evidencePage.setDefaultTimeout(10000);
    try{
