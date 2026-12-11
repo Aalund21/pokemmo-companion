@@ -137,6 +137,12 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/local-world-clock-browser.cjs
 
+      - name: Run universal reference finder mobile and desktop regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/reference-finder-browser.cjs
+
       - name: Run move combination search mobile and desktop regression
         working-directory: v5-preview
         env:
