@@ -143,6 +143,12 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/reference-finder-browser.cjs
 
+      - name: Run historical shiny tiers mobile and desktop regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/shiny-tier-browser.cjs
+
       - name: Run standalone shiny odds mobile and desktop regression
         working-directory: v5-preview
         env:
