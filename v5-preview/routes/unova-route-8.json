@@ -488,32 +488,5 @@
       "requirementMode": "mandatory",
       "note": "Source-listed story gate; other approach requirements and exact geometry remain unresolved."
     }
-  ],
-  "gameplayEvidence": {
-    "kind": "Manually sampled gameplay recording",
-    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
-    "observations": [
-      {
-        "clip": "Dec4-evidence-D",
-        "start": 0,
-        "end": 17.7,
-        "zone": "Winter exterior",
-        "note": "Snow-covered paths, trees, water and trainer near water observed; 13.3s dialogue says other trainers must be battled before rematch. Identity unresolved."
-      },
-      {
-        "clip": "Dec4-evidence-E",
-        "start": 0,
-        "end": 38,
-        "zone": "Eastern building and rival encounter",
-        "note": "Winter exterior, approach and dialogue before battle; Emboar level 40 visible at 38s. Exact encounter trigger tiles uncalibrated."
-      },
-      {
-        "clip": "Dec4-evidence-F",
-        "start": 5,
-        "end": 272,
-        "zone": "Rival Bianca story battle",
-        "note": "Emboar Lv.40 used Scald at 5s; Simisage Lv.38 used Seed Bomb at 160s; Bianca sends Musharna Lv.38 at 240s. Gyarados attempts to learn Outrage at Lv.41 at 200s. Last party member faints and Center interior visible by 272s. No victory or reward recorded."
-      }
-    ]
-  }
+  ]
 }

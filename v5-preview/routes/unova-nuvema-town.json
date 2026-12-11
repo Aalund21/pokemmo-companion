@@ -315,25 +315,5 @@
       "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
       "verification": "Community reference; current gameplay and exact tile unverified"
     }
-  ],
-  "gameplayEvidence": {
-    "kind": "Manually sampled gameplay recording",
-    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
-    "observations": [
-      {
-        "clip": "Dec4-evidence-A",
-        "start": 0,
-        "end": 150.4,
-        "zone": "Town exterior and Bianca family home",
-        "note": "Exterior paths between blue-roofed houses, tree edges, water boundary, and a house interior observed; 50.1s dialogue identifies Bianca’s mother. Exact global tiles not established."
-      },
-      {
-        "clip": "Dec4-evidence-A",
-        "start": 150.4,
-        "end": 200.6,
-        "zone": "Laboratory approach and interior",
-        "note": "Exterior pathway and laboratory interior visible in sampled frames; no exact doorway alignment or walkability inferred."
-      }
-    ]
-  }
+  ]
 }

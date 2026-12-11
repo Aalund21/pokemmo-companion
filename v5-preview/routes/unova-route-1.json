@@ -155,18 +155,5 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_1&oldid=65773",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
-  ],
-  "gameplayEvidence": {
-    "kind": "Manually sampled gameplay recording",
-    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
-    "observations": [
-      {
-        "clip": "Dec4-evidence-B",
-        "start": 38.9,
-        "end": 116.6,
-        "zone": "Route 1 encounters and path",
-        "note": "Wild Patrat level 2 visible; water edge, grass and walking path observed at 77.7s. Encounter frequency and season exclusivity not established."
-      }
-    ]
-  }
+  ]
 }
