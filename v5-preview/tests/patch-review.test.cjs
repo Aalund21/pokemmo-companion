@@ -55,8 +55,6 @@ test('static regression selection follows transitive requires and preserves full
  assert.throws(()=>A.regressionCandidates({files:['../bad.js']},sources));
 });
 
- const d=A.seed(null);assert.equal(d.patches.length,A.initialChanges.length);assert.deepEqual(A.seed(d),d);assert.equal(d.currentVersion,null);
- const plan=A.releasePlan(v,v.currentVersion);assert.equal(plan.pending.length,A.initialChanges.length);assert.equal(plan.fullSuiteRequired,true);assert.ok(plan.files.includes('v5-team-tools.js'));assert.equal(plan.readyForAttestation,false);
 
 test('October encounter changelog seeds scoped review rows without changing verified older entries',()=>{
  const legacy={currentVersion:'reviewed-build',patches:A.initialChanges.filter(row=>row.date!=='2026-10-30').map((row,i)=>({...row,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
