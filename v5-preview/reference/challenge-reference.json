@@ -270,6 +270,26 @@
     "hoenn-multi-region-guide": {
       "type": "firsthand-playthrough",
       "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F187806-complete-all-regions-with-a-single-team-simultaneously-guide%2F=&comment=2243945&do=findComment"
+    },
+    "johto-route30-egg-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Johto_Route_30"
+    },
+    "johto-sprout-flash-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Sprout_Tower"
+    },
+    "johto-slowpoke-well-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Slowpoke_Well"
+    },
+    "johto-azalea-story-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Azalea_Town"
+    },
+    "johto-ecruteak-gym-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Ecruteak_Gym"
     }
   },
   "objectives": [
@@ -1444,9 +1464,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-route30-egg-wiki"
       ],
-      "note": "Deliver the Route 30 Mystery Egg to Elm before continuing.",
+      "note": "Deliver the Route 30 Mystery Egg to Elm before continuing. Community route reference explicitly describes the western Route 30 branch as blocked until delivery; conventional route corroborated. Exact current-client gate and alternate travel not tested.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1462,9 +1483,11 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-walkthrough",
+        "johto-sprout-flash-wiki"
       ],
-      "note": "Receive Flash from the elder before Violet Gym.",
+      "note": "Receive Flash from the elder before Violet Gym. Elder Li reward is corroborated; whether a separate pickup is required after battle is not established. Keep separate from confirmed Elder Li battle and field permission.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1475,9 +1498,11 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-walkthrough",
+        "johto-slowpoke-well-wiki"
       ],
-      "note": "Speak with Kurt before the well rescue.",
+      "note": "Speak with Kurt before the well rescue. Conventional first visit to Kurt precedes the well rescue. Exact current-client dialogue gate and interaction identity remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1505,9 +1530,12 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-walkthrough",
+        "johto-azalea-story-wiki",
+        "johto-slowpoke-well-wiki"
       ],
-      "note": "Clear the initial Rocket occupation, including Proton.",
+      "note": "Clear the initial Rocket occupation, including Proton. Rescue and Proton battle corroborated. Exact required grouping of all three individual grunts and current access remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1518,9 +1546,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-walkthrough"
       ],
-      "note": "Use the bottle to clear the tree obstruction.",
+      "note": "Use the bottle to clear the tree obstruction. Conventional route uses SquirtBottle to clear the tree before Route 37. Alternate traversal, exact trigger and current-client access remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -1531,9 +1560,11 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "johto-walkthrough",
+        "johto-ecruteak-gym-wiki"
       ],
-      "note": "Trigger the legendary beasts’ basement scene.",
+      "note": "Trigger the legendary beasts’ basement scene. Morty is absent on first arrival and the conventional walkthrough includes the basement scene. Exact current-client event flag and whether the scene is independently required remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
