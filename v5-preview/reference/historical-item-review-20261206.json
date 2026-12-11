@@ -762,7 +762,15 @@
       "note": "Community reference lead; current availability and exact interaction tile unverified. Gift trigger unknown.",
       "requirements": null,
       "requirementsUnknown": true,
-      "status": "historical-review-only"
+      "status": "historical-review-only",
+      "historicalInteraction": {
+        "id": "interaction:unova:undella-town:prism-scale-gift",
+        "name": "Man offering Prism Scale",
+        "location": "Pokémon Center",
+        "role": "Reports Prism Scale gift",
+        "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      }
     },
     {
       "area": "unova:undella-town",
@@ -775,7 +783,15 @@
       "note": "Community reference lead; current availability and exact interaction tile unverified. Not a standalone pickup; requires successful trade.",
       "requirements": null,
       "requirementsUnknown": true,
-      "status": "historical-review-only"
+      "status": "historical-review-only",
+      "historicalInteraction": {
+        "id": "interaction:unova:undella-town:munchlax-trade",
+        "name": "Seasonal trader",
+        "location": "Western small house",
+        "role": "Historical summer offer: exchange Cinccino for Munchlax; held Leftovers reported separately",
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      }
     },
     {
       "area": "johto:whirl-islands",
