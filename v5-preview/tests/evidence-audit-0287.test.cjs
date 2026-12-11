@@ -9,7 +9,9 @@ test('all five regions and every canonical reference are represented without mod
  assert.equal(JSON.stringify(rs),before);
  const dragon=a.rows.find(r=>r.id==='unova:dragonspiral-tower');assert.equal(dragon.evidence,'Gameplay observations');
  assert.ok(dragon.issues.some(i=>i.kind==='item'&&i.label==='Nugget'&&i.detail.includes('quantity')));
- const whirl=a.rows.find(r=>r.id==='johto:whirl-islands');assert.match(whirl.coverage.items,/no item table/i);
+ const whirl=a.rows.find(r=>r.id==='johto:whirl-islands'),canonical=rs.find(r=>r.id===whirl.id);
+ assert.equal(whirl.coverage.items,canonical.coverage.items);
+ for(const i of canonical.items.filter(i=>i.requirementsUnknown===true||i.requires==null))assert.ok(whirl.issues.some(g=>g.kind==='item'&&g.id===i.id&&/field access/.test(g.detail)),i.id+' missing unresolved field access');
 });
 test('group unknown details by objective; zero reward and empty known field access are valid',()=>{
  const a=A.evidenceAudit(sample()),r=a.rows[0];assert.equal(r.total,5);assert.equal(a.rows[1].total,0);
