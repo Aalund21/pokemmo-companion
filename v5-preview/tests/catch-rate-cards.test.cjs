@@ -50,3 +50,13 @@ test('situational ball advice remains in one catch card even without a species r
  for(const ball of ['Quick Ball','Dusk Ball','Dive Ball','Repeat Ball','Safari or catching contest'])a.ok(missing.includes(ball));
  a.match(missing,/not ranked by an unverified multiplier/);
 });
+
+test('shared hunting guidance is useful without a species or extra data entry',()=>{
+ const html=C.guidance();
+ a.match(html,/Timer Ball:.*turn 5.*turn 11/);
+ a.match(html,/target type is not loaded/);
+ a.match(html,/Safari or catching contest/);
+ a.match(html,/Do not delay a risky capture/);
+ a.doesNotMatch(html,/<form|<input|<select/);
+ a.equal((html.match(/data-v5-catch-guidance/g)||[]).length,1);
+});

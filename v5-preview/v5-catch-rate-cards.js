@@ -35,6 +35,7 @@ const V5CatchRateCards=(()=>{
   return '<details data-v5-catch-guidance><summary>Situational balls and safe catching</summary><p><small>Qualitative advice only; these balls are not ranked by an unverified multiplier.</small></p>'+
    '<p><b>Quick Ball:</b> opening throw, before any other action. <b>Dusk Ball:</b> cave or in-game nighttime.</p>'+
    '<p><b>Dive Ball:</b> encounter started while surfing, diving or fishing. <b>Net Ball:</b> '+net+'</p>'+
+   '<p><b>Timer Ball:</b> its documented bonus exceeds Ultra Ball on turn 5 and caps on turn 11. Do not delay a risky capture merely to wait for the bonus.</p>'+
    '<p><b>Repeat Ball:</b> prior catches of the exact species build its bonus; a single Dex check is not proof of a strong bonus.</p>'+
    '<p><b>Alpha or roaming legendary:</b> bring backups; do not stall a target that can flee, faint itself or end the battle. <b>Safari or catching contest:</b> use the supplied balls and follow the encounter rules. Raid, scripted and event captures may have separate restrictions.</p>'+
    '<p>When safe, lower HP and use a status the target can receive. <a href="https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/" target="_blank" rel="noopener noreferrer">Ball reference</a> · <a href="https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/" target="_blank" rel="noopener noreferrer">Repeat Ball update</a></p></details>';
@@ -60,7 +61,7 @@ const V5CatchRateCards=(()=>{
    '<details data-v5-catch-milestones><summary>Compare turns</summary><p><small>Same HP and status on each turn, for comparison only. Turn 5 is when Timer Ball’s multiplier exceeds Ultra Ball’s; turn 11 is its cap.</small></p>'+
    x.milestones.map(({turn,best})=>'<p><b>Turn '+turn+'</b> · '+best.map(r=>r.name).join(' / ')+'<br>'+displayChance(best[0])+'</p>').join('')+'</details>';
  }
- return {compare,panel,baseLabel,ballAdvice,result,formulaSource};
+ return {compare,panel,baseLabel,ballAdvice,guidance,result,formulaSource};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5CatchRateCards;
 else{
