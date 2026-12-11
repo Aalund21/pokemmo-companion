@@ -488,6 +488,52 @@
         }
       ],
       "status": "historical-review-only"
+    },
+    {
+      "pr": 220,
+      "area": "sinnoh:floaroma-town",
+      "interaction": {
+        "id": "interaction:sinnoh:floaroma-town:west-house-girl",
+        "name": "Girl in house west of flower shop",
+        "location": "Girl in house west of flower shop",
+        "kind": "Gift / reward reference",
+        "role": "TM - Pluck: Girl in house west of flower shop",
+        "itemIds": [
+          "pluck"
+        ],
+        "source": "https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town",
+        "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+      },
+      "endpoints": [
+        {
+          "itemId": "pluck",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 222,
+      "area": "johto:national-park",
+      "interaction": {
+        "id": "interaction:johto:national-park:persian-woman",
+        "name": "Woman with Persian",
+        "location": "Woman with Persian in southeast",
+        "kind": "Gift / reward reference",
+        "role": "Quick Claw: Woman with Persian in southeast; Community reference lead; current availability and precise tile unverified. ",
+        "itemIds": [
+          "quick-claw"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
+        "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+      },
+      "endpoints": [
+        {
+          "itemId": "quick-claw",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
     }
   ],
   "notes": [
