@@ -1003,10 +1003,10 @@ async function writeAtlasMaps(records,name,replace=false){
    for(const m of records)if(replace?!by.has(m.id):by.has(m.id))throw Error('Map changed or duplicate identity');
    if(!replace){const keys=new Set(rows.filter(m=>m.privateCrop).map(m=>m.privateCrop.key));for(const m of records)if(m.privateCrop){if(keys.has(m.privateCrop.key))throw Error('Cropped section already exists');keys.add(m.privateCrop.key)}}
    A.atlasCapacity(rows,records,name);
-   for(const m of records){if(replace)s.put(m);else s.add(m);by.set(m.id,m)}
+   for(const m of records){const request=replace?s.put(m):s.add(m);request.onerror=()=>{failure=request.error||Error('Atlas record write failed')};by.set(m.id,m)}
    result=[...by.values()];
   }catch(e){failure=e;tx.abort()}};
-  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Atlas write aborted'));tx.onerror=()=>reject(failure||tx.error||Error('Atlas write failed'));
+  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Atlas write aborted'));tx.onerror=e=>reject(failure||e.target?.error||tx.error||Error('Atlas write failed'));
  })}finally{d.close()}return result;
 }
 async function store(m){let name=state.current;if(m.owner!==name)throw Error('Profile mismatch');const fresh=await writeAtlasMaps([m],name,true);crossResult=null;focusedMarker=null;playResult=null;if(state.current===name){maps=fresh;rerender()}}
@@ -1019,7 +1019,7 @@ function persistTileSighting(name,record){
  try{stored=JSON.parse(localStorage.getItem(key)||'null')?.profiles?.[name]?.v4?.sightings?.find(x=>x.id===record.id)}catch{}
  if(!stored||stored.kind!==record.kind||stored.species!==record.species||stored.region!==record.region||stored.seen!==record.seen||stored.ends!==record.ends)throw Error('Local sighting save could not be verified. No map pin was saved. The observation remains in this session; export a backup or reselect the tile and retry Pin recorded sighting when storage is available.');
 }
-async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return;e.preventDefault();busy=true;let name=state.current,u=prefs(),f=formData(e.target);try{if(k==='import'){let file=e.target.elements.image.files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose a supported image up to 20 MB');let [width,height]=await dims(file);if(!width||!height||width*height>40000000)throw Error('Image exceeds 40 megapixels');if(state.current!==name)throw Error('Profile changed');let title=f.title.trim();if(!title||!regions.includes(f.region))throw Error('Name and region required');let m={id:uid(),owner:name,title,region:f.region,floor:f.floor.trim(),source:f.source.trim(),blob:file,width,height,markers:[],path:[]};const fresh=await writeAtlasMaps([m],name);if(state.current!==name)return;maps=fresh;u.selected=m.id;}else if(k==='imageTileSighting'||k==='imageTileNewSighting'){
+async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return;e.preventDefault();busy=true;let name=state.current,u=prefs(),f=formData(e.target);try{if(k==='import'){let file=e.target.elements.image.files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose a supported image up to 20 MB');const blob=new Blob([await file.arrayBuffer()],{type:file.type});let [width,height]=await dims(blob);if(!width||!height||width*height>40000000)throw Error('Image exceeds 40 megapixels');if(state.current!==name)throw Error('Profile changed');let title=f.title.trim();if(!title||!regions.includes(f.region))throw Error('Name and region required');let m={id:uid(),owner:name,title,region:f.region,floor:f.floor.trim(),source:f.source.trim(),blob,width,height,markers:[],path:[]};const fresh=await writeAtlasMaps([m],name);if(state.current!==name)return;maps=fresh;u.selected=m.id;}else if(k==='imageTileSighting'||k==='imageTileNewSighting'){
  const m=selected(),q=selectedImageTile(m);
  if(sub!=='Map atlas'||!m||!q||owner!==name||m.owner!==name||u.mode!=='inspect-tile')throw Error('Select a current local map tile first');
  if(m.markers.length>=1000)throw Error('Marker limit reached');
