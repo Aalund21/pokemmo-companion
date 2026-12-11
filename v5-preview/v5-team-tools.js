@@ -562,7 +562,7 @@ const hoennLeagueReference=[
 ].map(([name,page,team])=>({name,team:team.map(([species,level])=>({species,level})),source:'https://pokemmo.shoutwiki.com/wiki/'+page,teamStatus:'Community first-battle reference; confirm in game'}));
 function leagueStages(routes,region){
  const run=leagueRuns[region];if(!run)throw Error('Choose league region');
- const get=(id,name)=>{const r=routes.find(x=>x.id===id),t=r?.trainers?.find(x=>x.name===name)||(id==='hoenn:pokemon-league'?hoennLeagueReference.find(x=>x.name===name):null);return {id:id+':'+name,name,area:id,trainer:t||null}};
+ const get=(id,name)=>{const r=routes.find(x=>x.id===id)||(id==='hoenn:pokemon-league'?routes.find(x=>x.id==='hoenn:ever-grande-city'):null),t=r?.trainers?.find(x=>x.name===name)||(id==='hoenn:pokemon-league'?hoennLeagueReference.find(x=>x.name===name):null);return {id:id+':'+name,name,area:r?.id||id,trainer:t||null}};
  return {region,stages:run.battles.map(n=>get(run.area,n)),followup:(run.followup||[]).map(n=>get('unova:n-s-castle',n)),order:region==='Unova'?'Listed door order for planning only; confirm actual chosen battle order':'Source-listed battle sequence; confirm in game',notice:'Initial story only. Rematch rosters and healing/restart rules must be reviewed separately. Unova castle follow-up is a separate segment with documented healing and PC access, not an assumed uninterrupted champion battle.'};
 }
 function leagueTeam(stages,starter,records,species,moves,P,opts={}){
