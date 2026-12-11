@@ -57,7 +57,6 @@ function tick(){
  try{node.textContent=T.elapsed(T.clockValue(snap,now))}catch{node.textContent='Timing needs review'}
  }
 }
-setInterval(tick,1000);
-document.addEventListener('visibilitychange',tick);
+V5VisibleTicker.add(1000,tick);
 document.addEventListener('submit',e=>{const action=e.target.dataset.playthroughTiming;if(!action)return;e.preventDefault();try{const input=formData(e.target),now=Date.now();if(action==='login'||action==='logout'){V().drafts.playthroughSessionsV5=T[action](sessions(),input,now)}else if(action==='split'){const old=splits(),next=T.recordSplit(old,active(),V5Routes,input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughSplitsV5=next}else if(action==='record'){const old=history(),next=T.record(old,active(),input,now,sessions());if(next===old)return alert('Already recorded');V().drafts.playthroughTimingV5=next}else throw Error('Unknown timing action');save();rerender()}catch(err){alert(err.message)}});
 })();
