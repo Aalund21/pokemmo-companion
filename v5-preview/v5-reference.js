@@ -50,6 +50,22 @@ const acquisitionMethods=Object.freeze(['Shop','Wild held item','Thief / Covet',
 const communityFarmData={"shards":[["Blue Shard","Clamperl"],["Green Shard","Relicanth"],["Yellow Shard","Chinchou"],["Red Shard","Corsola"],["Heart Scale","Luvdisc"]],"regions":[["Kanto",["Old Amber","Dome Fossil","Helix Fossil"],["Kindle Road","Mt. Ember"]],["Johto",["Old Amber","Dome Fossil","Helix Fossil"],["Violet City","Ruins of Alph","Dark Cave","Cliff Cave"]],["Hoenn",["Claw Fossil","Root Fossil"],["Granite Cave","Route 115","Route 114","Route 111","Seafloor Cavern"]],["Sinnoh",["Armor Fossil","Skull Fossil"],["Turnback Cave"]],["Unova",["Cover Fossil","Plume Fossil"],["Undella Bay","Route 13","Giant Chasm","Route 15","Route 4","Pinwheel Forest","Dreamyard"]]]};
 const pickupAreaLeads=[["Kanto","Route 10",["Magnet","Metal Coat"]],["Kanto","Route 12",["Sun Stone","Sharp Beak"]],["Kanto","Route 13",["Sun Stone","Metal Powder","Sharp Beak"]],["Kanto","Route 15",["Sun Stone","Metal Powder","Sharp Beak"]],["Kanto","Route 21",["Sun Stone","Miracle Seed"]],["Kanto","Berry Forest",["Dawn Stone","Leaf Stone","Leftovers","Miracle Seed","Sun Stone"]],["Kanto","Icefall Cave",["Big Pearl","King's Rock","Mystic Water","NeverMeltIce","Pearl","Stardust","Star Piece","Water Stone"]],["Kanto","Mt. Moon",["Everstone","Moon Stone","Hard Stone","Big Mushroom","TinyMushroom"]],["Kanto","Power Plant",["Light Ball","Magnet","Metal Coat","Thunder Stone"]],["Hoenn","Fiery Path",["Fire Stone"]],["Hoenn","Granite Cave",["Metal Coat","Energy Root"]],["Hoenn","Route 129",["Star Piece"]],["Hoenn","Hoenn Victory Road",["Metal Coat","Black Belt","Energy Root"]],["Unova","Celestial Tower",["Nugget"]],["Unova","Dragonspiral Tower",["Nugget","Dragon Scale","Dragon Fang","Rare Bone","Black Belt"]],["Unova","Giant Chasm (Forest)",["Everstone","TinyMushroom"]],["Unova","Undella Bay",["Yellow Shard","Red Shard","Dragon Scale","Big Pearl","Mystic Water","Stardust","Star Piece"]],["Unova","Undella Town",["Yellow Shard","Red Shard","Dragon Scale","Big Pearl","Mystic Water","Stardust","Star Piece"]],["Sinnoh","Route 201",["Chople Berry","Potion"]],["Sinnoh","Route 202",["Yache Berry","Repel","Poké Ball"]],["Johto","Route 29",["Chilan Berry","Plain Bitter Seed","Honey","Potion","Poké Ball"]]];
 const evolutionHolderLeads=[["Moon Stone",["Clefairy","Clefable","Jigglypuff","Cleffa","Lunatone"]],["Sun Stone",["Sunkern","Solrock"]],["Metal Coat",["Magnemite","Beldum"]],["Everstone",["Geodude","Graveler"]]];
+function rockSmashStops(routes,itemName,region){
+ const ref=communityFarmingReferences(itemName).find(x=>x.region===region&&x.method==='Rock Smash encounter — possible held fossil');
+ return ref?ref.areas.map(area=>({area,id:farmingAreaReference(routes,region,area)})):[];
+}
+function rockSmashItinerary(routes,itemName,region,start,stops,tools){
+ const local=list(routes).filter(x=>x.region===region),byId=new Map(local.map(x=>[x.id,x])),allowed=new Set(rockSmashStops(local,itemName,region).map(x=>x.id).filter(Boolean));
+ if(!byId.has(start)||!Array.isArray(stops)||!stops.length||stops.length>allowed.size||new Set(stops).size!==stops.length||stops.some(x=>!allowed.has(x)))throw Error('Choose a same-region start and unique listed farming stops');
+ let previous=start;const legs=[];
+ for(const id of stops){const path=tools.referencePath(local,previous,id);legs.push({from:previous,to:id,status:path.status,steps:path.steps.map(s=>({from:s.from,to:s.to,name:s.name,direction:s.direction,requires:s.requires})),required:path.required,unknownRequirements:path.unknownRequirements,throughWarnings:path.throughWarnings});previous=id;}
+ return {region,itemName,start,stops:[...stops],legs,allLinked:legs.every(x=>x.status==='Source-listed chain'),notice:'Area-level reference only; verify Rock Smash use, progression, access and individual rocks. No confirmed walking time, respawn timer or reward rate. A missing chain requires a separately confirmed transfer.'};
+}
+// Default to the cited guide's ordering; no current position, availability or optimal route inferred.
+function rockSmashSourcePlan(routes,itemName,region,tools){
+ const candidates=rockSmashStops(routes,itemName,region),stops=[...new Set(candidates.map(s=>s.id).filter(Boolean))],unresolved=candidates.filter(s=>!s.id).map(s=>s.area);
+ return {plan:stops.length?rockSmashItinerary(routes,itemName,region,stops[0],stops,tools):null,unresolved};
+}
 function communityFarmingReferences(itemName){
  const q=norm(itemName),out=[];
  for(const [item,species] of communityFarmData.shards)if(norm(item)===q)out.push({item,method:'Possible wild held item',species,region:null,areas:[],sources:["https://forums.pokemmo.com/index.php?%2Ftopic%2F111967-pokemmo-item-dex-2nd-edition%2F=&comment=1738707&do=findComment"],status:'Community Item Dex; verify current holder and encounter. Rate unknown.'});
@@ -162,6 +178,6 @@ function farmingAreaReference(routes,region,area){
  const matches=list(routes).filter(x=>norm(x.region)===norm(region)&&norm(x.name)===norm(area)&&typeof x.id==='string'&&x.id.trim());
  return matches.length===1?matches[0].id:null;
 }
-return {holderLocations,communityFarmingReferences,acquisitionMethods,farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {rockSmashStops,rockSmashItinerary,rockSmashSourcePlan,holderLocations,communityFarmingReferences,acquisitionMethods,farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
