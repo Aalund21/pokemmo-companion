@@ -534,6 +534,77 @@
         }
       ],
       "status": "historical-review-only"
+    },
+    {
+      "pr": 192,
+      "area": "unova:route-13",
+      "interaction": {
+        "id": "interaction:unova:route-13:treasure-hunter",
+        "name": "Treasure hunter",
+        "location": "Side path near fisherman",
+        "kind": "Gift",
+        "role": "Reported random gift; existing treasure-hunter reward pool retained, cadence unverified",
+        "itemIds": [],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2Fpage%2F2%2F=",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 192,
+      "area": "unova:route-15",
+      "interaction": {
+        "id": "interaction:unova:route-15:lillian-trade",
+        "name": "Lillian",
+        "location": "Trailer west of stairs",
+        "kind": "Trade",
+        "role": "Conflicting reports name Klang or Rotom in exchange for Ditto; do not assume either is currently offered",
+        "itemIds": [],
+        "source": "https://pokemmo.fandom.com/wiki/Unova_Route_15",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 192,
+      "area": "unova:lacunosa-town",
+      "interaction": {
+        "id": "interaction:unova:lacunosa-town:executive-berry",
+        "name": "Executive",
+        "location": "Northeastern house on wall",
+        "kind": "Gift",
+        "role": "Reported Sunday-night berry gift; existing executive-berry reward pool retained, clock basis and availability unknown",
+        "itemIds": [],
+        "source": "https://pokemmo.shoutwiki.com/wiki/Lacunosa_Town",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 192,
+      "area": "unova:undella-town",
+      "interaction": {
+        "id": "interaction:unova:undella-town:dive-gift",
+        "name": "Girl offering Dive",
+        "location": "Outside Cynthia's house",
+        "kind": "Gift",
+        "role": "Offers HM Dive",
+        "itemIds": [
+          "dive"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/undella-town",
+        "verification": "Community reference lead; current availability and exact interaction tile unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "dive",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
     }
   ],
   "notes": [
@@ -703,6 +774,42 @@
       "sources": [
         "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
         "https://www.pikammo.fr/Pokemmo/en/locations/rusturf-tunnel"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:cold-storage",
+      "note": "Guide names Worker Victory rather than Victor; no species assigned to that record. Generic Plasma Grunt identity and battle count remain unresolved.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:route-5",
+      "note": "Historical guide also lists Musician Preston with two Blitzle; no existing matching checkpoint, so retain as a roster lead only. Name variants Harlequinn/Harlequin and Michael/Micheal reviewed; existing IDs unchanged.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:desert-resort",
+      "note": "Historical Doctor Jerry roster lists one species whereas existing record has two slots; no species assigned.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "johto:whirl-islands",
+      "note": "Historical walkthrough identifies nine cave pickups; Route 41 surface pickups remain in their existing route record. Do not treat branch descriptions as calibrated navigation or infer legendary capture availability.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment"
       ],
       "status": "historical-review-only"
     }
