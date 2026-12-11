@@ -46,6 +46,14 @@ async function check(page,origin){
  await get().locator('[name=encounter]').selectOption('special');await calc();a.match(await out().innerText(),/not modeled/);a.equal(await rows().count(),0);
  await page.evaluate(()=>go('Adventure','Official Dex'));
  a.match(await get().locator(':scope > summary').innerText(),/255 \/ 255/);
+ await page.evaluate(()=>go('Workshop','Hunting resources'));
+ const huntGuide=page.locator('[data-v5-catch-guidance]');
+ a.equal(await huntGuide.count(),1);
+ await huntGuide.locator(':scope > summary').click();
+ a.match(await huntGuide.innerText(),/Timer Ball:.*turn 5.*turn 11/s);
+ a.match(await huntGuide.innerText(),/Safari or catching contest/);
+ a.equal(await huntGuide.locator('form,input,select').count(),0);
+ a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  a.deepEqual(errors,[]);
 }
 (async()=>{
