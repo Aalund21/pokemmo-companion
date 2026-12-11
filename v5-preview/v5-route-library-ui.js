@@ -759,7 +759,8 @@ document.addEventListener('click',e=>{
  region=r.region;go('Adventure','Regions');
 });
 function battleRewardPanel(r,i){
- return A.battleRewardPrerequisites(r,i.id,checks()).map(q=>'<div><b>Battle prerequisites</b><p>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated; not proof of reward eligibility.')+'</p><small>'+esc(q.note)+'</small>'+q.trainers.map(t=>'<div class="vrow"><div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small></div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'items',i.id,t.key]))+'">Open trainer</button></div>').join('')+L(q.source,'Source')+'</div>').join('');
+ const condition=A.sourceRewardCondition(r,i.id),label=condition?'<div><b>'+esc(condition.stage==='gym-story'?'Story gym reward':condition.stage==='story'?'Story reward condition':condition.count+(condition.consecutive?' consecutive':'')+' listed battle wins')+'</b><p>'+esc(condition.note)+'</p>'+L(condition.source,'Source')+'</div>':'';
+ return label+A.battleRewardPrerequisites(r,i.id,checks()).map(q=>'<div><b>Battle prerequisites</b><p>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated; not proof of reward eligibility.')+'</p><small>'+esc(q.note)+'</small>'+q.trainers.map(t=>'<div class="vrow"><div><b>'+esc(t.name)+'</b><small>'+esc([t.floor,t.marked?'Marked defeated':'Not marked defeated'].filter(Boolean).join(' · '))+'</small></div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'items',i.id,t.key]))+'">Open trainer</button></div>').join('')+L(q.source,'Source')+'</div>').join('');
 }
 function npcTradePanel(r,ownedPanel=()=> ''){
  const rows=A.npcTradeReferences(rs,r.id);if(!rows.length)return '';
