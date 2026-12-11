@@ -51,3 +51,21 @@ test('Historical Anville reference stays optional and does not imply a verified 
  assert.match(html,/data-wiki-candidate-terrain/);
  assert.doesNotMatch(html,/<img|<iframe|<details[^>]*\bopen\b/);
 });
+
+test('Measured source grid offset changes candidate geometry without certification or mutating prior grids',()=>{
+ const edges=Array.from({length:9},(_,i)=>({from:{col:i,row:0},to:{col:i+1,row:0}})),corridor=S.wikiCorridor({corridorSteps:9,edges});
+ const doorway={pitchX:33.669889,pitchY:27.110327,clip:'historical fixture'};
+ const a=S.measuredSourceGrid(doorway,corridor,-3.75),b=S.measuredSourceGrid(doorway,corridor,-5);
+ assert.equal(a.originX-b.originX,1.25);assert.equal(a.pitchX,b.pitchX);assert.equal(a.pitchY,b.pitchY);
+ const q=S.wikiCandidate({grid:a}),before=JSON.stringify(q.map),shift=S.wikiCandidate({grid:b});
+ assert.equal(q.map.cells.length,648);assert.equal(shift.map.cells.length,648);
+ assert.notEqual(JSON.stringify(q.map.cells),JSON.stringify(shift.map.cells));
+ for(const x of [q,shift]){assert.equal(x.reviewed,false);assert.equal(x.routable,false);assert.equal(x.map.counts.reviewed,0);assert.equal(x.path.routable,false)}
+ assert.equal(JSON.stringify(q.map),before);assert.equal(S.measuredSourceGrid(doorway,corridor,-8),null);
+});
+test('Southern review keeps crossing endpoints and collectible locations unverified',()=>{
+ const q=S.wikiCandidate(),before=JSON.stringify(q.map),ex={id:'south-houses-exterior',vertices:[{col:0,row:0},{col:1,row:0}],edges:[{from:{reference:'south-houses-exterior',col:0,row:0},to:{reference:'south-houses-exterior',col:1,row:0}}]};
+ const crossing={id:'synthetic-door',from:{reference:ex.id,col:1,row:0},to:{reference:'synthetic-room',col:0,row:0}};
+ const audit=S.southernCompatibility(q,{southernNetwork:{maps:[ex],crossings:[crossing]},items:[{id:'rare-candy',name:'Rare Candy',location:'Reference only'},{id:'ultra-ball',name:'Ultra Ball',location:'Reference only'}]});
+ assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(audit.portals[0].globalMatched,false);assert.ok(audit.destinations.every(x=>x.tile===null&&!x.verified));assert.equal(JSON.stringify(q.map),before);
+});
