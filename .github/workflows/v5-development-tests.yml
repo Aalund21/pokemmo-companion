@@ -34,6 +34,8 @@ jobs:
       - name: Run development unit tests
         working-directory: v5-preview
         run: node --test tests/*.test.cjs
+      - name: Verify offline local test runner
+        run: node --test tests/local-test-runner.test.cjs
 
       - name: Install isolated browser test dependency
         timeout-minutes: 4
