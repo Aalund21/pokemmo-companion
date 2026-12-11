@@ -26,7 +26,8 @@ const mon=(id,species_name,flags={})=>({object_id:'synthetic-'+id,species_id:id,
    a.equal(await inline.getAttribute('aria-pressed'),'false');
    if(width<500)await inline.tap();else await inline.press('Space');
    a.equal(await inline.getAttribute('aria-pressed'),'true');
-   a.equal(await page.locator('dialog').count(),0,'tapping a badge does not open details');
+   a.equal(await page.locator('dialog[open]').count(),0,'tapping a badge does not open any dialog');
+   a.equal(await page.locator('#starter-dex-popup').count(),0,'tapping a badge does not create Pokémon details');
    a.equal(await inline.evaluate(el=>document.activeElement===el),true);
   }
   const after=await card(17).evaluate(el=>el.getBoundingClientRect().height);
