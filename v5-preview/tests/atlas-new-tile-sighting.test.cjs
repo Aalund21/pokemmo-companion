@@ -23,3 +23,18 @@ test('Explicit expiry stays explicit and unknown channel stays unknown',()=>{
  assert.equal(r.record.ends,Date.parse('2026-12-06T18:20:00Z'));
  assert.equal(A.markerStatus(r.marker,[r.record],now),'Reported active');
 });
+
+test('Pin storage gate requires the current profile and durable matching sighting',()=>{
+ const source=require('node:fs').readFileSync(__dirname+'/../v5-atlas-ui.js','utf8');
+ const start=source.indexOf('function persistTileSighting('),end=source.indexOf('async function handleForm(',start);
+ assert.ok(start>=0&&end>start);
+ const record=create(m,q,f,'s1',now).record,state={current:'a'};
+ let stored=null,fail=false;
+ const persist=new Function('state','save','localStorage','key',source.slice(start,end)+'return persistTileSighting;')(state,()=>{if(!fail)stored=JSON.stringify({profiles:{a:{v4:{sightings:[record]}}}})},{getItem:()=>stored},'fixture');
+ persist('a',record);
+ fail=true;stored=null;assert.throws(()=>persist('a',record),/No map pin was saved/);
+ stored=JSON.stringify({profiles:{b:{v4:{sightings:[record]}}}});assert.throws(()=>persist('a',record),/No map pin was saved/);
+ stored=JSON.stringify({profiles:{a:{v4:{sightings:[{...record,species:'Pidgey'}]}}}});assert.throws(()=>persist('a',record),/No map pin was saved/);
+ assert.throws(()=>persist('b',record),/current private sighting/);
+ fail=false;persist('a',record);
+});
