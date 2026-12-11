@@ -7,6 +7,9 @@ function archive(){return JSON.parse(JSON.stringify(data))}
 function areaLink(routes,region,reference,referenceTools){
  if(typeof reference!=='string'||!referenceTools||typeof referenceTools.farmingAreaReference!=='function')return null;
  const name=reference.replace(/\s+\([^()]*\)\s*$/,'').trim();
+ // Only these two reviewed historical Sevii qualifiers have exact canonical counterparts.
+ const qualified=region==='Kanto'?({'Water Path, Six Island':{name:'Water Path',id:'kanto:water-path'},'Sevault Canyon, Seven Island':{name:'Sevault Canyon',id:'kanto:sevault-canyon'}})[name]:null;
+ if(qualified){const id=referenceTools.farmingAreaReference(routes,region,qualified.name);return id===qualified.id?id:null;}
  return referenceTools.farmingAreaReference(routes,region,name);
 }
 return {archive,areaLink};

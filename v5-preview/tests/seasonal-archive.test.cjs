@@ -11,3 +11,17 @@ test('historical seasonal area links preserve approach notes and require unique 
  assert.equal(A.areaLink(routes,'Kanto','Route 7 (Surf listed)',T),'a');assert.equal(A.areaLink(routes,'Unova','Route 7',T),'b');assert.equal(A.areaLink(routes,'Kanto','Berry Forest (Three Island)',T),'c');assert.equal(A.areaLink(routes,'Kanto','Berry Forest, Three Island',T),null);assert.equal(A.areaLink([...routes,{id:'d',region:'Kanto',name:'Route 7'}],'Kanto','Route 7',T),null);assert.equal(A.areaLink(routes,'Johto','Route 7',T),null);
  const renderers={'Raid reference':()=>'<current-reference/>'},profile={ui:{},drafts:{}},c={renderers,V5Routes:routes,V5Reference:T,V:()=>profile,esc:String,card:(n,h)=>n+h,details:(n,h)=>n+h,L:(u,l)=>l+' '+u};vm.runInNewContext(fs.readFileSync(require.resolve('../v5-seasonal-archive.js'),'utf8'),c);const h=renderers['Raid reference']();assert.match(h,/data-seasonal-area="a"/);assert.match(h,/Exact area link unavailable/);assert.match(h,/historical event approaches are not verified current access/);assert.deepEqual(profile,{ui:{},drafts:{}});
 });
+
+test('recovered Sevii aliases resolve four historical raid references without guessing other qualifiers',()=>{
+ const T=require('../v5-reference.js'),path=require('node:path'),rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
+ const data=A.archive(),wisps=data.halloween.wisps.flatMap(w=>w.areas.map(x=>A.areaLink(rows,w.region,x.name,T)));
+ assert.equal(wisps.length,107);assert.ok(wisps.every(Boolean));
+ const areas=[...data.lny.raids,...data.halloween.fights].flatMap(x=>x.areas),resolved=areas.filter(x=>A.areaLink(rows,x.region,x.reference,T));
+ assert.equal(areas.length,97);assert.equal(resolved.length,92);
+ assert.equal(A.areaLink(rows,'Kanto','Water Path, Six Island (Surf listed)',T),'kanto:water-path');
+ assert.equal(A.areaLink(rows,'Kanto','Sevault Canyon, Seven Island',T),'kanto:sevault-canyon');
+ assert.equal(A.areaLink(rows,'Kanto','Water Path, Seven Island',T),null);
+ assert.equal(A.areaLink(rows,'Johto','Water Path, Six Island',T),null);
+ assert.equal(A.areaLink([...rows,{id:'duplicate',region:'Kanto',name:'Water Path'}],'Kanto','Water Path, Six Island',T),null);
+ assert.equal(A.areaLink(rows,'Hoenn','Petalburg area (Woods in contemporaneous report)',T),null);
+});
