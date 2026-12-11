@@ -57,9 +57,10 @@
       "id": "alley-dusk-ball",
       "name": "Dusk Ball",
       "kind": "gift",
-      "location": "Roughneck in far eastern alley",
+      "location": "NPC in narrow eastern alley between building and trees",
       "requires": [],
-      "quantity": null
+      "quantity": 1,
+      "observation": "Gameplay pickup confirmed 2026-12-04; exact tile coordinates unverified"
     },
     {
       "id": "school-full-heal",
@@ -81,9 +82,10 @@
       "id": "south-x-speed",
       "name": "X Speed",
       "kind": "item",
-      "location": "Behind southern buildings",
+      "location": "Narrow passage behind the southern buildings, along the tree line",
       "requires": [],
-      "quantity": null
+      "quantity": 1,
+      "observation": "Gameplay pickup confirmed 2026-12-04; exact tile coordinates unverified"
     },
     {
       "id": "gym-water",
@@ -1993,5 +1995,10 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Striaton_City&oldid=61191",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "navigationNotes": [
+    "Gameplay observation 2026-12-04: Pokémon Center and gym front the same paved plaza, gym immediately to the right of the Center. Southern buildings have a narrow rear passage and an eastern alley; X Speed and Dusk Ball pickups observed.",
+    "Gym interior observed after progression: entrance reception, sequential rooms with grass/fire/water floor symbols, and raised rear leader room. This does not verify unbeaten puzzle gates or first-battle rosters.",
+    "Residential interiors include stair-linked rooms; separate interior floor geometry, NPC permanence, and doorway destinations need verification."
   ]
 }

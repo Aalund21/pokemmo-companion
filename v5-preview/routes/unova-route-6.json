@@ -326,5 +326,18 @@
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review; 7 historical unordered composition notes; canonical species and current roster remain unresolved"
+  },
+  "gameplayEvidence": {
+    "kind": "Manually sampled gameplay recording",
+    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
+    "observations": [
+      {
+        "clip": "Dec4-evidence-C",
+        "start": 0,
+        "end": 131.2,
+        "zone": "River crossings and grass",
+        "note": "Wood bridge crossings, water, rocks, grass and raised terrain visible. Basculin level 31 shown at 32.8s; encounter method and exact location not established from sampled frames."
+      }
+    ]
   }
 }

@@ -95,5 +95,25 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Accumula_Town&oldid=65406",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
-  ]
+  ],
+  "gameplayEvidence": {
+    "kind": "Manually sampled gameplay recording",
+    "coordinateStatus": "Uncalibrated; no tile coordinates or routable collision inferred",
+    "observations": [
+      {
+        "clip": "Dec4-evidence-B",
+        "start": 155.4,
+        "end": 155.4,
+        "zone": "Town exterior",
+        "note": "Red-roofed buildings, paved path, and stairs visible; no calibrated tile grid."
+      },
+      {
+        "clip": "Dec4-evidence-F",
+        "start": 272,
+        "end": 272,
+        "zone": "Pokémon Center",
+        "note": "Pokémon Center interior visible after battle loss; does not establish a universal respawn location."
+      }
+    ]
+  }
 }
