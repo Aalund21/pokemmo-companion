@@ -187,6 +187,13 @@ const server=createServer();
      {region_name:'Sinnoh',location_name:'Synthetic Meadow',type:'Fishing',season:'Winter',rarity_day:'90%',is_horde_5x:true},
      {region_name:'Sinnoh',location_name:'Synthetic Grove',type:'Grass',season:'Spring',rarity_day:'30%',is_horde_3x:true}
     ]}]};
+    // Keep the existing character's hunt and add a synthetic completed comparison sample.
+    const existing=V5HuntJournal.load(localStorage,state.current);
+    let sample=V5HuntJournal.start(V5HuntJournal.initial(),{species:'Lucario',area:'Sinnoh, Synthetic Meadow',method:'horde3'},1000);
+    sample=V5HuntJournal.startClock(sample,1000);
+    sample=V5HuntJournal.log(sample,{quantity:100,outcome:'none',targetCount:3},500000);
+    sample=V5HuntJournal.finish(sample,'completed',1001000);
+    V5HuntJournal.save(localStorage,state.current,{...existing,history:[...sample.history,...existing.history]});
     V().ui.externalArtworkV5=false;v5Owner=state.current;return window.v5OpenJournalHuntingLocations('Lucario');
    }),true);
    const filter=page.locator('form[data-reference-v5="hunt-filter"]');
@@ -227,6 +234,27 @@ const server=createServer();
    assert.equal(await field('mixed0Count3').isDisabled(),true);
    await field('method0').selectOption('single');assert.equal(await field('targets0').isDisabled(),true);
    await field('method0').selectOption('natural');assert.equal(await field('targets0').isDisabled(),false);
+   // Recover the historical journal-copy regression without replacing the newer comparison tests.
+   const beforeCopy=await page.evaluate(()=>JSON.stringify(V5HuntJournal.load(localStorage,state.current)));
+   await comparison.getByText('Use Hunt Journal for spot 1',{exact:true}).click();
+   await field('journal0').selectOption({index:1});
+   page.once('dialog',d=>d.accept());
+   await comparison.getByRole('button',{name:'Review and copy spot 1 journal',exact:true}).click();
+   assert.equal(await field('model0').inputValue(),'mixed');
+   assert.equal(await fixed.isVisible(),false);
+   assert.equal(await mixed.isVisible(),true);
+   assert.equal(await field('mixed0Count3').isDisabled(),false);
+   assert.equal(await field('mixed0Count3').inputValue(),'100');
+   assert.equal(await field('mixedSeconds0').inputValue(),'1000');
+   assert.equal(await field('mixedSeconds0').isVisible(),true);
+   assert.equal(await field('method0').inputValue(),'other');
+   assert.equal(await field('boost0').inputValue(),'other');
+   assert.match(await comparison.locator('[data-hunt-journal-status="0"]').innerText(),/Copied 100 attempts and 1000 measured seconds/);
+   assert.equal(await page.evaluate(()=>JSON.stringify(V5HuntJournal.load(localStorage,state.current))),beforeCopy);
+   await field('model0').selectOption('fixed');
+   assert.equal(await mixed.isVisible(),false);
+   assert.equal(await field('mixed0Count3').isDisabled(),true);
+   assert.equal(await field('mixed0Count3').inputValue(),'100');
    await buttons.nth(1).click();
    assert.deepEqual(await page.evaluate(()=>{const {speciesId,region,area,method,horde,season}=V().ui.atlasHuntV5;return {speciesId,region,area,method,horde,season}}),{speciesId:448,region:'Sinnoh',area:'Synthetic Meadow',method:'Grass',horde:'3',season:'Spring'});
    // Map Atlas reads private maps asynchronously after the exact handoff.

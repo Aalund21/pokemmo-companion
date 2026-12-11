@@ -22,3 +22,12 @@ test('filter and query must match the same acquisition evidence category',()=>{
  assert(!A.acquisitionMatches(row,'noEvidence','Kanto'));
  assert(!A.acquisitionMatches(row,'noLocation','Kanto'));
 });
+
+test('method searches still match only the same method evidence',()=>{
+ const row={hasEvidence:true,hasLocation:true,held:[],routes:[],confirmed:[{region:'Kanto',location:'Synthetic woods',method:'Pickup ability'}],references:[{region:'Unova',location:'Synthetic trail',method:'Direct wild reward'}]};
+ assert(A.acquisitionMatches(row,'method:Pickup ability','Kanto'));
+ assert(!A.acquisitionMatches(row,'method:Pickup ability','Unova'));
+ assert(A.acquisitionMatches(row,'method:Direct wild reward','Unova'));
+ assert(!A.acquisitionMatches(row,'method:Direct wild reward','Kanto'));
+ assert(A.acquisitionMatches(row,'method:Pickup ability'));
+});
