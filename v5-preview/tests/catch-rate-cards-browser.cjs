@@ -54,6 +54,29 @@ async function check(page,origin){
  a.match(await huntGuide.innerText(),/Safari or catching contest/);
  a.equal(await huntGuide.locator('form,input,select').count(),0);
  a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.evaluate(()=>{
+  v5Loaded.items={data:[{id:10001,name:'Old Amber',desc:'Synthetic item fixture'},{id:10002,name:'Pinap Berry',desc:'Synthetic item fixture'}]};
+  v5Loaded.species={data:[{id:273,name:'Seedot',types:['Grass'],obtainable:true,stats:{},abilities:[],egg_groups:[],moves:[],held_items:[{id:10001},{id:10001}],locations:[{region_name:'Kanto',location_name:'Route 12',type:'Grass',season:'Spring'},{region_name:'Kanto',location_name:'Route 12',type:'Surf',season:'Winter'}]}]};
+  V().ui.referenceV5={kind:'items',q:'',page:0,filter:'all',selected:10001};go('Adventure','Linked reference');
+ });
+ // Select summaries directly, avoiding ambiguity from nested detail text.
+ await page.getByText('Community farming leads (2)',{exact:true}).click();
+ const plan=page.getByText('Guide-order area itinerary',{exact:true}).first();
+ await plan.click();
+ const itinerary=plan.locator('..');
+ a.match(await itinerary.innerText(),/not your current position/);
+ a.match(await itinerary.innerText(),/Kindle Road/);
+ a.equal(await itinerary.locator('form,input,select').count(),0);
+ await page.getByText('Wild held-item references (1)',{exact:true}).click();
+ await page.getByText('Listed encounter areas (1)',{exact:true}).click();
+ a.match(await page.locator('#content').innerText(),/Kanto · Route 12/);
+ a.match(await page.locator('#content').innerText(),/Grass \/ Surf.*Spring \/ Winter/s);
+ a.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await itinerary.locator('[data-community-farm-area="kanto:kindle-road"]').click();
+ a.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'kanto:kindle-road');
+ await page.evaluate(()=>{V().ui.referenceV5={kind:'items',q:'',page:0,filter:'all',selected:10002};go('Adventure','Linked reference')});
+ await page.getByText('Sourced route acquisition records',{exact:true}).click();
+ a.match(await page.locator('#content').innerText(),/Access requirements unknown/);
  a.deepEqual(errors,[]);
 }
 (async()=>{
