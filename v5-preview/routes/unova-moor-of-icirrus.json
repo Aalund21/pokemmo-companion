@@ -117,7 +117,8 @@
       "listedReward": 1088,
       "rematchListed": false,
       "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Basculin, Stunfisk. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:moor-of-icirrus:pokemon-ranger-chloris",
@@ -139,7 +140,8 @@
       "listedReward": 2040,
       "rematchListed": false,
       "teamStatus": "Species unresolved in source sprite cards",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Emolga, Maractus, Alomomola. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     },
     {
       "id": "npc:unova:moor-of-icirrus:pokemon-ranger-harry",
@@ -177,11 +179,13 @@
       "teamStatus": "Species unresolved in source sprite cards",
       "rewardStatus": "Source-listed reward; gameplay verification pending",
       "stageUnresolved": true,
-      "note": "Non-winter only."
+      "note": "Non-winter only. Historical 2017 PokeMMO guide composition (not exact slot pairing or current roster): Frillish, Frillish. Source: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
     }
   ],
   "navigationNotes": [
-    "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link."
+    "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link.",
+    "2017 storyline guide names a Ranger Harris with Vanillish and Fraxure; existing Ranger Harry record retained without assigning those species until identity is established.",
+    "Historical 2017 guide lists Parasol Lady Mariah with two Frillish; seasonal encounter stage and current roster remain unresolved. Do not assign species to battle slots."
   ],
   "coverage": {
     "items": "Eight listed rows, seasonal conditions retained",
