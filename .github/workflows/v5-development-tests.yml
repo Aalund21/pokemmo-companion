@@ -34,6 +34,25 @@ jobs:
       - name: Run development unit tests
         working-directory: v5-preview
         run: node --test tests/*.test.cjs
+      - name: Verify isolated market evidence and source-policy contracts
+        run: |
+          node tests/gtl-evidence-contract.synthetic.mjs
+          node tests/gtl-profit-reference.synthetic.mjs
+          node tests/gtl-valuation-match.synthetic.mjs
+          node tests/gtl-history-analytics.synthetic.mjs
+          node tests/reference-source-policy.synthetic.mjs
+
+      - name: Verify fail-closed account and character export routing
+        run: |
+          node tests/scoped-export-routing.synthetic.mjs
+          node tests/scoped-import-queue.synthetic.mjs
+          node tests/scoped-import-review.synthetic.mjs
+          node tests/scoped-import-storage.synthetic.mjs
+          node tests/scoped-owned-export.synthetic.mjs
+          node tests/scoped-owned-overlap.synthetic.mjs
+
+      - name: Verify historical hosting-cost arithmetic (assumptions only)
+        run: node tests/hosting-cost-scenarios.synthetic.mjs
       - name: Verify offline local test runner
         run: node --test tests/local-test-runner.test.cjs
       - name: Verify hosted map asset coverage

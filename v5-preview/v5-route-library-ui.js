@@ -1029,10 +1029,11 @@ function builtInMapPanel(r){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
  const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
- const m=builtInMapPrefs(u,u.id);
- if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom}
+ const m=builtInMapPrefs(u,u.id);let roomFocus=null;
+ if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;roomFocus=m.selected}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:relic-castle'?['perspective','landmarks']:['unova:dragonspiral-tower','unova:celestial-tower'].includes(u.id)?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=layer==='perspective'?m[layer]!==true:m[layer]===false}
  save();rerender();
+ if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
 let areaIndexConnectionCache;
