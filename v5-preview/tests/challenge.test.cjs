@@ -433,3 +433,48 @@ test('historical three-region story expansion retains all seventeen exact identi
   ['trainers','npc:johto:slowpoke-well:grunt-3'],['trainers','npc:johto:slowpoke-well:proton']
  ]);
 });
+
+test('large objective lists search later chunks, choose shortest path and retain unreachable diagnostics',()=>{
+ const r={id:'johto:synthetic-large-area',region:'Johto',name:'Large area',trainers:[],items:Array.from({length:205},(_,i)=>({id:String(i),name:'Item '+i,requires:[]}))};
+ const k=i=>JSON.stringify([r.id,'items',String(i)]),m={id:'m',tileGrid:{},markers:r.items.map((_,i)=>({x:i,y:0}))},p={mapId:'m',col:0,row:0},calls=[];
+ const t={...tools,completion:()=>({done:false,excluded:false,conflict:false}),manualNavigationStatus:p=>({current:!!p,point:p}),mappedObjectives:()=>r.items.map((_,i)=>({key:k(i),mapId:'m',index:i,valid:true,routeAllowed:true}))};
+ const T={cellAt:(g,p)=>({col:p.x,row:p.y}),multiFindBatch:(maps,links,from,targets)=>{
+  calls.push(targets.length);
+  const rows=targets.map(x=>({id:x.id,steps:x.id===k(100)?5:x.id===k(204)?1:null}));
+  const best=rows.find(x=>x.steps!==null);
+  return {rows,best:best?{id:best.id,result:{status:'Connected',steps:Array(best.steps+1).fill(from)}}:null};
+ }};
+ const q=C.nextAreaPath(make('completion'),r,species,{}, {},[m],[],p,p,[],t,T,{exitConfirmed:true},now);
+ assert.deepEqual(calls,[100,100,5]);assert.equal(q.target.id,k(204));assert.equal(q.unreachable.length,203);assert.equal(q.objectives.selected.length,205);
+});
+test('large hunt lists search later zones and still require catch confirmation',()=>{
+ const collection={imported:true,pokemon:[{id:16,name:'Pidgey',obtainable:true,rows:[{location:'Synthetic area',method:'Grass'}]}]};
+ let run=make('story',{shinyMode:'area'});
+ run=C.reviewMethod(run,route,collection,{speciesId:16,rowKey:C.rowKey(collection.pokemon[0].rows[0]),at:now,confirmed:true,status:'available',shiny:'available',evidence:'Synthetic reviewed conditions'},now);
+ const r={...route,items:[],trainers:[]},m={id:'m',region:'Johto',tileGrid:{},encounterZones:Array.from({length:101},()=>({}))},p={mapId:'m',col:0,row:0},calls=[];
+ const t={...tools,manualNavigationStatus:p=>({current:!!p,point:p}),mappedObjectives:()=>[]};
+ const A={zoneDexProgress:(m,i)=>({area:'Synthetic area',method:'Grass',label:'Zone '+i,zone:{accessCol:i,accessRow:0},species:[{id:16,obtainable:true}]})};
+ const T={multiFindBatch:(maps,links,from,targets,access,avoid,avoidEncounters)=>{
+  calls.push([targets.length,avoidEncounters]);const found=targets.find(x=>x.point.col===100);
+  return {rows:targets.map(x=>({id:x.id,steps:x===found?1:null})),best:found?{id:found.id,result:{status:'Connected',steps:[from,found.point]}}:null};
+ }};
+ const q=C.nextAreaPath(run,r,collection,{}, {},[m],[],p,p,[],t,T,{atlas:A,encounterIndex:new Map(),exitConfirmed:true,avoidEncounters:true},now);
+ assert.deepEqual(calls,[[100,false],[1,false]]);assert.equal(q.target.point.col,100);assert.equal(q.unreachable.length,100);assert.equal(q.gate.allowed,false);assert.match(q.status,/catch before advancing/);
+});
+
+test('large objective batches retain stable ties, mandatory priority and story blocking',()=>{
+ const r={id:'johto:synthetic-priority-area',region:'Johto',name:'Priority area',trainers:[],items:Array.from({length:205},(_,i)=>({id:String(i),name:'Item '+i,requires:[]}))};
+ const k=i=>JSON.stringify([r.id,'items',String(i)]),m={id:'m',tileGrid:{},markers:r.items.map((_,i)=>({x:i,y:0}))},p={mapId:'m',col:0,row:0},calls=[];
+ const t={...tools,completion:()=>({done:false,excluded:false,conflict:false}),manualNavigationStatus:p=>({current:!!p,point:p}),mappedObjectives:()=>r.items.map((_,i)=>({key:k(i),mapId:'m',index:i,valid:true,routeAllowed:true}))};
+ const T={cellAt:(g,p)=>({col:p.x,row:p.y}),multiFindBatch:(maps,links,from,targets)=>{
+  calls.push(targets.map(x=>x.id));
+  return {rows:targets.map(x=>({id:x.id,steps:1})),best:{id:targets[0].id,result:{status:'Connected',steps:[from,targets[0].point]}}};
+ }};
+ let run=make('completion');
+ let q=C.nextAreaPath(run,r,species,{}, {},[m],[],p,p,[],t,T,{},now);
+ assert.equal(q.target.id,k(0));assert.deepEqual(calls.map(x=>x.length),[100,100,5]);
+ calls.length=0;
+ for(const i of [100,204])run=C.classify(run,r,'items',String(i),{status:'required',evidence:'Synthetic required objective',confirmed:true});
+ q=C.nextAreaPath(run,r,species,{}, {},[m],[],p,p,[],t,T,{blockedObjectives:[{key:k(100)}]},now);
+ assert.equal(q.target.id,k(204));assert.deepEqual(calls,[[k(204)]]);assert.equal(q.storyBlocked.length,1);
+});

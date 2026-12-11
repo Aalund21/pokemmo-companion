@@ -220,7 +220,7 @@ test('through-crossing requirements differ from entrance access and alternative 
  assert.equal(A.referencePath(routes,'A','C',{available:[]}).status,'No sourced chain');
  let q=A.referencePath(routes,'A','C',{available:['Bike']});assert.equal(q.steps.length,2);assert.deepEqual(q.required,['Bicycle']);assert.equal(q.throughWarnings[0].requirementMode,'mandatory');
  assert.deepEqual(A.travelRequirements(routes),['Bike']);
- assert.equal(A.referencePath(routes,'A','C',{available:['Bike'],avoidUnreviewedThrough:true}).status,'No sourced chain');
+ const strict=A.referencePath(routes,'A','C',{available:['Bike'],avoidUnreviewedThrough:true});assert.equal(strict.status,'Source-listed chain');assert.deepEqual(strict.required,['Bicycle']);assert.equal(strict.throughWarnings.length,1);assert.equal(strict.unknownRequirements,false);assert.equal(A.referencePath(routes,'A','C',{available:[],avoidUnreviewedThrough:true}).status,'No sourced chain');assert.equal(A.referencePath(routes,'A','C',{avoidUnreviewedThrough:true}).status,'No sourced chain');
  const alt=[routes[0],r('B',['C'],[{...rule,requirementMode:'alternative'}]),routes[2]];
  q=A.referencePath(alt,'A','C',{available:[]});assert.equal(q.steps.length,2);assert.deepEqual(q.required,[]);assert.equal(q.unknownRequirements,true);
  const unresolved=[routes[0],r('B',['C'],[{...rule,requirementMode:'unresolved'}]),routes[2]];
@@ -935,4 +935,15 @@ test('historical rematch guide reports remain identity-scoped and separate from 
  a.deepEqual(lead.reports.map(x=>x.payout),[9000,9000]);a.equal(lead.listedEligibility,t.rematchListed);a.equal(lead.differentPayouts,false);a.equal(A.rematchGuideReference({...r,id:'sinnoh:route-215'},t),null);a.equal(A.rematchGuideReference({...r,trainers:[...r.trainers,{...t,id:'other'}]},t),null);a.equal(A.rematchGuideReference(r,{...t,id:'wrong'}),null);a.equal(JSON.stringify(A.battleStages(t)),stages);a.equal(JSON.stringify(routes),before);
  const u=routes.find(x=>x.id==='unova:route-10'),j=u.trainers.find(x=>x.name==='Ace Trainer Johan');a.equal(A.rematchGuideReference(u,j).differentPayouts,true);a.equal(A.rematchGuideReference(u,j).eligibilityConflict,true);
  const html=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');a.ok(html.includes('+rematchGuideReviewPanel()'));a.ok(html.includes('+rematchGuidePanel(r,t)'));
+});
+
+test('strict crossing access requires explicit nonempty mandatory requirements and known directed approaches',()=>{
+ const a=require('node:assert/strict'),r=(id,connections,throughReview=[])=>({id,name:id,region:'Test',connections:connections.map(name=>({name,requires:[]})),throughReview});
+ const rule={from:'A',to:'C',via:'barrier',requires:['Bicycle'],requirementMode:'mandatory',note:'Listed crossing'};
+ for(const [mode,req,available] of [['mandatory',[],['Bike']],['alternative',['Bicycle'],['Bike']],['unresolved',['Bicycle'],['Bike']],['blocked',['Bicycle'],['Bike']]]){
+  const rows=[r('A',['B']),r('B',['C'],[{...rule,requires:req,requirementMode:mode}]),r('C',[])];
+  a.equal(A.referencePath(rows,'A','C',{available,avoidUnreviewedThrough:true}).status,'No sourced chain');
+ }
+ const rows=[r('A',['B']),{...r('B',['C'],[rule]),connections:[{name:'C',requires:null}]},r('C',[])];
+ a.equal(A.referencePath(rows,'A','C',{available:['Bike'],avoidUnreviewedThrough:true}).status,'No sourced chain');
 });

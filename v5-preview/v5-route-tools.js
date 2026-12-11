@@ -74,7 +74,8 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
    const mode=review&&['mandatory','alternative'].includes(review.requirementMode)?review.requirementMode:'unresolved',requires=Array.isArray(review?.requires)?review.requires:[];
    // A recorded one-way barrier is never a direct walking shortcut, even in advisory mode.
    if(review?.requirementMode==='blocked')continue;
-   if(review&&(avoidUnreviewedThrough||access&&mode==='mandatory'&&(!requires.length||requires.some(x=>!has(x)))))continue;
+   const mandatoryMet=mode==='mandatory'&&requires.length>0&&access!==null&&requires.every(has);
+   if(review&&(avoidUnreviewedThrough&&!mandatoryMet||access&&mode==='mandatory'&&!mandatoryMet))continue;
    enqueue({id:e.to,prev:cur.id,cost:cur.cost+1,parent:cur,edges:[e],warning:review?{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}:null});
   }
   for(const crossing of g.byId.get(cur.id).reviewedSectorCrossings||[]){
