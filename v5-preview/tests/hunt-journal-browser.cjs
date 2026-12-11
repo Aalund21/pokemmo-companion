@@ -206,7 +206,7 @@ const server=createServer();
    const comparison=page.locator('form[data-hunt-efficiency="448"]');
    if(!await comparison.isVisible())await page.getByText('Compare hunting efficiency',{exact:true}).click();
    const field=name=>comparison.locator('[name="'+name+'"]'),fixed=comparison.locator('[data-hunt-mode="fixed0"]'),mixed=comparison.locator('[data-hunt-mode="mixed0"]');
-   assert.equal(await fixed.isVisible(),true);assert.equal(await mixed.isVisible(),false);assert.equal(await mixed.isDisabled(),true);
+   assert.equal(await fixed.isVisible(),true);assert.equal(await mixed.isVisible(),false);assert.equal(await field('mixed0Count3').isDisabled(),true);
    for(const i of [0,1]){
     await field('seconds'+i).fill('10');await field('qualifying'+i).fill('50');
    }
@@ -215,7 +215,7 @@ const server=createServer();
    const result=comparison.locator('[data-hunt-efficiency-result]');
    assert.match(await result.innerText(),/540.00 expected target checks\/hour/);
    await field('model0').selectOption('mixed');
-   assert.equal(await fixed.isVisible(),false);assert.equal(await fixed.isDisabled(),true);assert.equal(await mixed.isVisible(),true);assert.equal(await mixed.isDisabled(),false);
+   assert.equal(await fixed.isVisible(),false);assert.equal(await field('seconds0').isDisabled(),true);assert.equal(await mixed.isVisible(),true);assert.equal(await field('mixed0Count3').isDisabled(),false);
    await mixed.getByText('Mixed target-count sample for spot 1',{exact:true}).click();
    await field('mixed0Count0').fill('50');await field('mixed0Count3').fill('50');await field('mixedSeconds0').fill('1000');
    await comparison.getByRole('button',{name:'Compare hunting spots'}).click();
@@ -224,7 +224,7 @@ const server=createServer();
    await field('model0').selectOption('fixed');
    assert.equal(await field('targets0').inputValue(),'3');
    assert.equal(await field('mixedSeconds0').inputValue(),'1000');
-   assert.equal(await mixed.isDisabled(),true);
+   assert.equal(await field('mixed0Count3').isDisabled(),true);
    await field('method0').selectOption('single');assert.equal(await field('targets0').isDisabled(),true);
    await field('method0').selectOption('natural');assert.equal(await field('targets0').isDisabled(),false);
    await buttons.nth(1).click();
