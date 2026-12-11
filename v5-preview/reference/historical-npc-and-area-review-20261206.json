@@ -705,6 +705,42 @@
         "https://www.pikammo.fr/Pokemmo/en/locations/rusturf-tunnel"
       ],
       "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:cold-storage",
+      "note": "Guide names Worker Victory rather than Victor; no species assigned to that record. Generic Plasma Grunt identity and battle count remain unresolved.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:route-5",
+      "note": "Historical guide also lists Musician Preston with two Blitzle; no existing matching checkpoint, so retain as a roster lead only. Name variants Harlequinn/Harlequin and Michael/Micheal reviewed; existing IDs unchanged.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "unova:desert-resort",
+      "note": "Historical Doctor Jerry roster lists one species whereas existing record has two slots; no species assigned.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 205,
+      "area": "johto:whirl-islands",
+      "note": "Historical walkthrough identifies nine cave pickups; Route 41 surface pickups remain in their existing route record. Do not treat branch descriptions as calibrated navigation or infer legendary capture availability.",
+      "sources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment"
+      ],
+      "status": "historical-review-only"
     }
   ]
 }
