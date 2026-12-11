@@ -710,7 +710,7 @@ function trainerFloorForm(r,q){
 }
 document.addEventListener('submit',e=>{if(!e.target.dataset.trainerFloorFilter)return;e.preventDefault();const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;const f=formData(e.target),v=A.areaTrainerFilter(r,checks(),f);(u.trainerFilters??={})[r.id]={floor:f.floor,status:f.status};if(!v.rows.some(t=>t.id===u.prepTrainer))Object.assign(u,{prepTrainer:null,prepStage:'initial',prepStarter:''});save();rerender()});
 
-function areaMapEntry(r){const built=V5BuiltInAreaMaps.available(r.id,V5Atlas,r);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+(built?'<button type="button" data-library-focus="map">View built-in diagram</button>':'')+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
+function areaMapEntry(r){const built=V5BuiltInAreaMaps.available(r.id,V5Atlas,r);return card('Area map','<p><b>'+(built?'Built-in partial diagram available — no import required.':'No built-in tile image for this area yet.')+'</b> Open the atlas to inspect any reviewed local map. Connection diagrams use bundled reference data.</p><div class="flex">'+(built?'<button type="button" data-library-focus="map">View built-in diagram</button>':r.id==='unova:anville-town'?'<button type="button" data-library-focus="map">Review historical map evidence</button>':'')+'<button type="button" data-area-atlas="'+esc(r.id)+'">Open local map atlas</button>'+L(r.source.url,'Original area reference')+'</div>')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-area-atlas],[data-dex-area-map]');if(!b)return;
  const dex=b.hasAttribute('data-dex-area-map'),r=rs.find(x=>x.id===(dex?b.dataset.dexAreaMap:b.dataset.areaAtlas));if(!r)return;
@@ -1024,7 +1024,7 @@ function builtInMapPrefs(u,areaId){
 }
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'));
+ return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas')+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''));
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;

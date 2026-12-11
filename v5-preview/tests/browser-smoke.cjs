@@ -180,6 +180,25 @@ async function recoveredFloorMapsWorkflow(page){
  await form.locator('[name="q"]').fill('');
  await form.getByRole('button',{name:'Filter',exact:true}).click();
 }
+async function anvilleHistoricalReferenceWorkflow(page){
+ await page.evaluate(()=>go('Adventure','Route library'));
+ const form=page.locator('form[data-route-library]');
+ await form.locator('[name="q"]').fill('Anville Town');
+ await form.getByRole('button',{name:'Filter',exact:true}).click();
+ await indexOpen(page,'unova:anville-town').click();
+ const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.getByRole('button',{name:'Review historical map evidence',exact:true}).click();
+ const panel=page.locator('[data-anville-historical-reference]');
+ assert.equal(await panel.count(),1);
+ assert.equal(await panel.locator('[data-existing-corridor-overlay]').isVisible(),false);
+ await panel.locator('summary').first().click();
+ assert.equal(await panel.locator('[data-existing-corridor-overlay]').isVisible(),true);
+ assert.match(await panel.innerText(),/conditional.*not independently measured stops/s);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before);
+ await page.getByRole('button',{name:'Full reference',exact:true}).click();
+ await form.locator('[name="q"]').fill('');
+ await form.getByRole('button',{name:'Filter',exact:true}).click();
+}
 async function trainerWorkflow(page){
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'johto:route-30').click();
@@ -482,6 +501,7 @@ async function pokemonWorkflow(page){
  await atlasWorkflow(page);
  await areaIndexConnectionsWorkflow(page);
  await recoveredFloorMapsWorkflow(page);
+ await anvilleHistoricalReferenceWorkflow(page);
  await trainerWorkflow(page);
  await importWorkflow(page);
  await farmingWorkflow(page);

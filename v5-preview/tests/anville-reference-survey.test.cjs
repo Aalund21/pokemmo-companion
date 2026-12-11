@@ -41,3 +41,13 @@ test('Historical measured pitch transfer is conditional and never a reviewed glo
  assert.equal(S.measuredSourceGrid({pitchX:0,pitchY:27},corridor),null);
  assert.equal(S.measuredSourceGrid({pitchX:33.669889,pitchY:27.110327},corridor,9),null);
 });
+
+test('Historical Anville reference stays optional and does not imply a verified map',()=>{
+ assert.equal(S.historicalReference({id:'unova:route-8'}),'');
+ const html=S.historicalReference({id:'unova:anville-town'});
+ assert.match(html,/<details data-anville-historical-reference>/);
+ assert.match(html,/data-existing-corridor-overlay/);
+ assert.match(html,/no verified reverse direction, global alignment or collision/);
+ assert.match(html,/data-wiki-candidate-terrain/);
+ assert.doesNotMatch(html,/<img|<iframe|<details[^>]*\bopen\b/);
+});
