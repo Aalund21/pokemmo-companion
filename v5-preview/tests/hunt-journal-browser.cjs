@@ -229,6 +229,8 @@ const server=createServer();
    await field('method0').selectOption('natural');assert.equal(await field('targets0').isDisabled(),false);
    await buttons.nth(1).click();
    assert.deepEqual(await page.evaluate(()=>{const {speciesId,region,area,method,horde,season}=V().ui.atlasHuntV5;return {speciesId,region,area,method,horde,season}}),{speciesId:448,region:'Sinnoh',area:'Synthetic Meadow',method:'Grass',horde:'3',season:'Spring'});
+   // Map Atlas reads private maps asynchronously after the exact handoff.
+   await page.waitForFunction(()=>{const root=document.querySelector('#content');return root&&!root.innerText.includes('Loading private maps')&&root.innerText.includes('Synthetic Meadow');});
    assert.match(await page.locator('#content').innerText(),/Synthetic Meadow/);
    assert.deepEqual(errors,[]);
    assert.deepEqual(external,[]);
