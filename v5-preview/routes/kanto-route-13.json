@@ -17,7 +17,18 @@
     "url": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_13",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Route 12",
+      "direction": "Unknown",
+      "requires": null
+    },
+    {
+      "name": "Route 14",
+      "direction": "Unknown",
+      "requires": null
+    }
+  ],
   "items": [
     {
       "id": "pp",
@@ -263,7 +274,8 @@
     }
   ],
   "navigationNotes": [
-    "Source search extract reviewed; adjacent route geometry and exact positions not reviewed."
+    "Source search extract reviewed; adjacent route geometry and exact positions not reviewed.",
+    "The community reference lists Route 12 and Route 14 as neighbors. Compass directions are not reconciled between its diagram and prose. Entrance positions, field requirements and story access remain unverified."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",

@@ -1,0 +1,8 @@
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),A=require('../v5-route-tools.js');
+test('all forty gym locations have a single canonical story reference, conditional variants remain distinct',()=>{
+ const routes=vm.runInNewContext(fs.readFileSync(require.resolve('../v5-route-data.js'),'utf8')+'\nV5Routes;');A.validate(routes);const gyms=routes.flatMap(r=>r.trainers.filter(t=>t.gymActivityId).map(t=>[r,t]));a.equal(gyms.length,40);a.equal(new Set(gyms.map(([r,t])=>t.gymActivityId)).size,40);
+ for(const [r,t] of gyms)a.equal(JSON.stringify(r),JSON.stringify(require('../routes/'+r.id.replace(':','-')+'.json')));
+ const get=id=>gyms.find(([r])=>r.id===id)[1],chuck=A.conditionalStoryRosters(get('johto:cianwood-city')),j=A.conditionalStoryRosters(get('johto:olivine-city')),s=get('unova:striaton-city'),o=A.conditionalStoryRosters(get('unova:opelucid-city'));
+ a.equal(chuck[1].team[0].level-chuck[0].team[0].level,3);a.equal(j[0].team.length,4);a.equal(j[1].team.length,5);a.equal(j[1].team[4].species,'Scizor');a.equal(s.teamVariants.find(v=>v.starter==='Oshawott').opponent,'Cilan');a.equal(s.teamVariants.find(v=>v.starter==='Snivy').opponent,'Chili');a.equal(s.teamVariants.find(v=>v.starter==='Tepig').opponent,'Cress');a.equal(o[0].team.length,5);a.equal(o[1].team.length,4);a.equal(o[1].listedReward,null);a.equal(get('unova:opelucid-city').team.length,0);
+ a.equal(A.trainerRosterGaps(routes).rows.filter(x=>[get('johto:cianwood-city').id,get('johto:olivine-city').id,get('unova:opelucid-city').id,s.id].includes(x.trainerId)).length,0);
+});
