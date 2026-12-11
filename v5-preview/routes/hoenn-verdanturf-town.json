@@ -30,10 +30,21 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Location confirmed by move acquisition page; town page unavailable. Additional rewards, trainers and outbound routes not reviewed."
+    "Location confirmed by move acquisition page; town page unavailable. Additional rewards, trainers and outbound routes not reviewed.",
+    "Historical reference lead (current conditions unverified): Route 117 and Rusturf Tunnel reciprocal records support the two outbound connections; internal tunnel rocks remain a separate progression gate. Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+    "Historical outbound connection lead: Route 117 (east); field access and directed path unverified.  Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+    "Historical outbound connection lead: Rusturf Tunnel (northwest cave entrance); field access and directed path unverified.  Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
     "trainers": "Partial source review; additional trainers unknown"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "SEVII Champions PokeMMO walkthrough (2022)",
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community guide"
+    }
+  ]
 }

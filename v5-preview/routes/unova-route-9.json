@@ -150,10 +150,35 @@
     }
   ],
   "navigationNotes": [
-    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up."
+    "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up.",
+    "Historical reference lead (current conditions unverified): Main east–west road connects Tubeline Bridge and Opelucid City. Shopping Mall Nine is north of the road; Challenger's Cave is at the southern end. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+    "Historical reference lead (current conditions unverified): Two moving bikers are described in the current wiki overview; exact patrol tiles and avoidability are unverified. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+    "Historical reference lead (current conditions unverified): Cave access is reported to require Unova story completion; the exact unlock flag is not verified. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+    "Historical reference lead (current conditions unverified): Historical walkthrough lists five battle entries including a named pair. Current wiki describes six trainers; exact current roster and grouping need review. Mall battles remain in the separate Shopping Mall Nine record. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+    "Historical reference lead (current conditions unverified): Historical walkthrough describes a double battle and other trainers; secondary class table lists two Bikers only. Do not treat the table as a full roster or invent individual identities. Mall pickups belong to Shopping Mall Nine. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9"
   ],
   "coverage": {
     "items": "Partial source review; fixed item table unavailable",
     "trainers": "Five historical named battle leads (one paired); current roster, rematches, levels, rewards and mandatory status unverified."
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "Unova Storyline Guide — PokeMMO community forum",
+      "url": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+      "reviewed": "2026-12-06",
+      "authority": "Historical community walkthrough; current levels, rewards and collection positions unverified"
+    },
+    {
+      "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "title": "Historical 2022 Unova item walkthrough",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    },
+    {
+      "url": "https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
+      "title": "PikaMMO Unova Route 9",
+      "reviewed": "2026-12-06",
+      "authority": "Community reference"
+    }
+  ]
 }
