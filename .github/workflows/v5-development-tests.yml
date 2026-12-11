@@ -61,6 +61,13 @@ jobs:
           node tests/farm-schedule-adapter.synthetic.mjs
           node tests/farm-plot-capacity-reference.synthetic.mjs
           node tests/farm-candidate-optimizer.synthetic.mjs
+          node tests/berry-run-reference.synthetic.mjs
+          node tests/berry-run-progress.synthetic.mjs
+          node tests/berry-run-workflow.synthetic.mjs
+          node tests/farm-activity-bridge.synthetic.mjs
+          node tests/berry-run-panel.synthetic.mjs
+          node tests/farm-planning-preview.synthetic.mjs
+          node tests/farm-plot-capacity-ui.synthetic.mjs
           node tests/team-coverage-reference.synthetic.mjs
           node tests/team-move-recommendations.synthetic.mjs
       - name: Verify offline local test runner
