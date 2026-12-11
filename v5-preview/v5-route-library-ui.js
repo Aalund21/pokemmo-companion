@@ -771,18 +771,6 @@ function ownedTradeCandidatePanel(r,q){
  if(x.rows.length>20)body+='<small>First 20 candidates shown.</small>';
  return details('Compare your imported Pokémon',body,'v5-npc-trade-owned-'+r.id+'-'+q.id);
 }
-// Compute once per immutable bundled route snapshot, not per rerender.
-let giftReviewCache=null;
-function giftReviewRows(){return giftReviewCache??=A.unresolvedGiftReferences(rs)}
-function rewardReviewPanel(r=null){
- const rows=r?giftReviewRows().filter(x=>x.areaId===r.id):giftReviewRows();
- if(!rows.length)return '';
- return details('Unverified reward leads ('+rows.length+')','<p>Review only: these references do not establish availability, eligibility or collection. Linked leads may still have conflicting evidence.</p>'+rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area,x.floor,x.location,x.linked?'Linked · conflict unresolved':'Association unresolved'].filter(Boolean).join(' · '))+'</small><p>'+esc(x.reason)+'</p>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+(x.source?L(x.source,'Source lead'):'')+'</div>'+(!r?'<button type="button" data-reward-review-area="'+esc(x.areaId)+'">Open area</button>':'')+'</div>').join(''),r?'v5-reward-review-'+r.id:'v5-reward-review');
-}
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-reward-review-area]');if(!b||sub!=='Route library'||!giftReviewRows().some(x=>x.areaId===b.dataset.rewardReviewArea))return;
- openArea(b.dataset.rewardReviewArea,{focusMode:'collect'});
-});
 function nonbattleNPCPanel(r){
  const rows=A.npcInteractionCards(r,checks());
  if(!rows.length)return npcTradePanel(r,ownedTradeCandidatePanel);
@@ -802,6 +790,18 @@ function otherFixedInteractionRefs(r,routeChecks={}){
  const cards=A.npcInteractionCards(r,routeChecks),npcIds=new Set(cards.filter(n=>!n.derived).map(n=>n.id)),linkedItems=new Set(cards.flatMap(n=>n.linked.map(i=>i.id)));
  return A.areaNPCs(r,routeChecks).other.filter(x=>!(x.kind==='NPC'&&npcIds.has(x.entry?.id))&&!(x.kind==='Item interaction reference'&&linkedItems.has(x.entry?.id)));
 }
+// Compute once per immutable bundled route snapshot, not per rerender.
+let giftReviewCache=null;
+function giftReviewRows(){return giftReviewCache??=A.unresolvedGiftReferences(rs)}
+function rewardReviewPanel(r=null){
+ const rows=r?giftReviewRows().filter(x=>x.areaId===r.id):giftReviewRows();
+ if(!rows.length)return '';
+ return details('Unverified reward leads ('+rows.length+')','<p>Review only: these references do not establish availability, eligibility or collection. Linked leads may still have conflicting evidence.</p>'+rows.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.region,x.area,x.floor,x.location,x.linked?'Linked · conflict unresolved':'Association unresolved'].filter(Boolean).join(' · '))+'</small><p>'+esc(x.reason)+'</p>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+(x.source?L(x.source,'Source lead'):'')+'</div>'+(!r?'<button type="button" data-reward-review-area="'+esc(x.areaId)+'">Open area</button>':'')+'</div>').join(''),r?'v5-reward-review-'+r.id:'v5-reward-review');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-reward-review-area]');if(!b||sub!=='Route library'||!giftReviewRows().some(x=>x.areaId===b.dataset.rewardReviewArea))return;
+ openArea(b.dataset.rewardReviewArea,{focusMode:'collect'});
+});
 function areaQuickPanel(r){
  const u=prefs(),q=A.areaNPCs(r,checks()),selected=q.trainers.find(t=>t.id===u.prepTrainer),f=u.quickNPC?.[r.id]||{},step=d=>trainerStep(r,selected?.id,d),nav=(d,label)=>'<button type="button" data-quick-npc-step="'+d+'" '+(step(d)?'':'disabled')+'>'+label+'</button>';
  const list='<form data-quick-npc-select="1"><label>Trainer / fixed battle<select name="id"><option value="">Choose a trainer</option>'+(A.areaTrainerFilter(r,checks(),trainerFilter(r)).rows).map(t=>'<option value="'+esc(t.id)+'" '+(selected?.id===t.id?'selected':'')+'>'+esc((t.done?'✓ ':'')+t.name+(t.floor?' · '+t.floor:'')+(t.unresolvedContexts?' · incomplete roster/stage':''))+'</option>').join('')+'</select></label><button type="submit">Open trainer</button></form>';
@@ -811,7 +811,7 @@ function areaQuickPanel(r){
  const otherRefs=otherFixedInteractionRefs(r,checks());
  const other=otherRefs.length?'<details><summary>Other fixed interactions and source references ('+otherRefs.length+')</summary>'+otherRefs.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.kind,x.location,x.detail].filter(Boolean).join(' · '))+'</small></div></div>').join('')+'</details>':'<p>No additional interaction references recorded here. This is not proof there are no NPCs.</p>';
  const areaSelect='<form data-quick-npc-area="1" data-workspace-area-switch><label>Current area<select name="area">'+regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Change area</button></form>';
- return areaMapEntry(r)+card('Play along · '+esc(r.name),(u.focusMode==='battle'?areaSelect:'')+trainerFloorForm(r,q)+regionalStarterForm(r.region)+'<p>'+q.remaining+' of '+q.trainers.length+' listed trainers remaining · '+q.unknown+' unresolved roster slots</p>'+active+'<div class="flex">'+nav('previous','Previous')+nav('next','Next')+nav('next-unfinished','Next unfinished')+'</div>'+list+'<details><summary>Find by trainer name</summary>'+lookup+'</details>'+observedGroupPrep(r)+nonbattleNPCPanel(r)+rewardReviewPanel(r)+other+areaDialogue(r,null)+starterVariantPanel()+'<small>Manual reference mode. Live chat, automatic position input and confirmed engagement detection are not connected. No trainer or NPC is excluded based on reward.</small>');
+ return areaMapEntry(r)+card('Play along · '+esc(r.name),(u.focusMode==='battle'?areaSelect:'')+trainerFloorForm(r,q)+regionalStarterForm(r.region)+'<p>'+q.remaining+' of '+q.trainers.length+' listed trainers remaining · '+q.unknown+' unresolved roster slots</p>'+active+'<div class="flex">'+nav('previous','Previous')+nav('next','Next')+nav('next-unfinished','Next unfinished')+'</div>'+list+'<details><summary>Find by trainer name</summary>'+lookup+'</details>'+observedGroupPrep(r)+nonbattleNPCPanel(r)+other+areaDialogue(r,null)+rewardReviewPanel(r)+starterVariantPanel()+'<small>Manual reference mode. Live chat, automatic position input and confirmed engagement detection are not connected. No trainer or NPC is excluded based on reward.</small>');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quick-npc-advance]');if(!b)return;const u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===b.dataset.quickNpcAdvance);if(!t||t.id!==u.prepTrainer||checks()[key(r,'trainers',t)])return;const next=trainerStep(r,t.id,'next-unfinished');if(!next)return;V().routeChecksV5=A.setCompletion(r,'trainers',t.id,checks(),true);quickNPCOpen(next);save()});
 function quickNPCOpen(id){const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r?.trainers.some(t=>t.id===id))return;if(!A.areaTrainerFilter(r,checks(),trainerFilter(r)).rows.some(t=>t.id===id))(u.trainerFilters??={})[r.id]={};Object.assign(u,{prepTrainer:id,prepStage:'initial',prepStarter:''});save();rerender()}

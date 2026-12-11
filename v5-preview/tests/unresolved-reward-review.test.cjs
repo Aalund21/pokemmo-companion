@@ -28,7 +28,7 @@ test('Challenge Rock remains one environmental lead and existing requirement, no
  a.equal(A.pokemonRewardRequests(rows,r.id,'hard')[0].kind,'type');
 });
 test('compact reward review is accessible in full, battle and collect modes without collection actions',()=>{
- const ui=fs.readFileSync(path.join(root,'v5-route-library-ui.js'),'utf8'),block=ui.slice(ui.indexOf('let giftReviewCache'),ui.indexOf('function nonbattleNPCPanel'));
- a.ok(ui.includes('+rewardReviewPanel()+areaRevisitPanel()'));a.ok(ui.includes('+rewardReviewPanel(r)+other'));a.ok(ui.includes('+rewardReviewPanel(area)+areaCollectPanel'));
+ const ui=fs.readFileSync(path.join(root,'v5-route-library-ui.js'),'utf8'),block=ui.slice(ui.indexOf('let giftReviewCache'),ui.indexOf('function areaQuickPanel'));
+ a.ok(ui.includes('+rewardReviewPanel()+areaRevisitPanel()'));a.ok(ui.includes('+areaDialogue(r,null)+rewardReviewPanel(r)'));a.ok(ui.includes('+rewardReviewPanel(area)+areaCollectPanel'));
  a.ok(block.includes("openArea(b.dataset.rewardReviewArea,{focusMode:'collect'})"));a.ok(!block.includes('setCompletion'));
 });
