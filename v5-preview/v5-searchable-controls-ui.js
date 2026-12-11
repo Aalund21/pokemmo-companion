@@ -19,26 +19,25 @@ function nativeSuggestions(el,rows,shared){
  el.setAttribute('list',id);
  return update;
 }
+const numericLabelOrder=new Intl.Collator(undefined,{numeric:true}).compare;
 function matches(rows,q,typos=false){
  const query=norm(q),words=query.split(/\s+/).filter(Boolean);if(!words.length)return [];
- const tokens=s=>norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
- const rank=r=>{const label=norm(r.label),name=norm(r.label.split(' · ').at(-1)),all=tokens(r.label+' '+(r.search||''));
-  if(label===query||name===query)return 0;
-  if(words.every(w=>all.includes(w)))return 1;
-  if(label.startsWith(query)||name.startsWith(query))return 2;
-  return 3;
- };
- const found=[];
+ const ask=typos?loose(query):'',found=[];
  for(const r of rows){
-  if(words.every(w=>norm(r.label+' '+(r.search||'')).includes(w)))found.push({r,rank:rank(r)});
-  else if(typos){
-   const ask=loose(query),option=loose(r.value);
+  const haystack=norm(r.label+' '+(r.search||''));
+  if(words.every(w=>haystack.includes(w))){
+   const label=norm(r.label),name=norm(r.label.split(' · ').at(-1));
+   if(label===query||name===query){found.push({r,rank:0});continue}
+   const tokens=haystack.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+   found.push({r,rank:words.every(w=>tokens.includes(w))?1:label.startsWith(query)||name.startsWith(query)?2:3});
+  }else if(typos){
+   const option=loose(r.value);
    if(ask&&option===ask)found.push({r,rank:0});
    else if(near(ask,option))found.push({r,rank:4});
    else if(near(ask,option.slice(0,ask.length)))found.push({r,rank:5});
   }
  }
- return found.sort((a,b)=>a.rank-b.rank||a.r.label.localeCompare(b.r.label,undefined,{numeric:true})).map(x=>x.r);
+ return found.sort((a,b)=>a.rank-b.rank||numericLabelOrder(a.r.label,b.r.label)).map(x=>x.r);
 }
 const done=new WeakSet();let activeLookup=null,lookupSequence=0;
 // A null focusout.relatedTarget is common on iOS when tapping a button.
