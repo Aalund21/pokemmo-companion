@@ -19,15 +19,27 @@ const server=http.createServer((req,res)=>{
    await page.route('**/*',route=>new URL(route.request().url()).port===String(server.address().port)?route.continue():route.abort());
    await page.clock.setFixedTime(new Date('2026-12-07T14:15:00Z'));
    await page.addInitScript(()=>{
-    const original=window.setInterval;
-    window.setInterval=function(fn,ms,...args){
-     if(ms===1000&&(fn.name==='tickClocks'||String(fn).includes('lastClockRefresh'))){window.runSyntheticCountdownTick=fn;return 0}
-     return original.call(this,fn,ms,...args);
+    // Capture only the real shared ticker wake, leaving unrelated timeouts intact.
+    // Drive its wall-clock schedule explicitly; fixedTime alone does not advance timers.
+    const originalSet=window.setTimeout,originalClear=window.clearTimeout;
+    let pending=null,nextId=-1;
+    window.setTimeout=function(fn,ms,...args){
+     if(typeof fn==='function'&&fn.name==='wake'&&String(fn).includes('lastTime')&&String(fn).includes('dispatch')){
+      const id=nextId--;pending={id,fn};return id;
+     }
+     return originalSet.call(this,fn,ms,...args);
     };
+    window.clearTimeout=function(id){
+     if(typeof id==='number'&&id<0){if(pending?.id===id)pending=null;return}
+     return originalClear.call(this,id);
+    };
+    window.runSyntheticCountdownTick=()=>{const item=pending;if(item){pending=null;item.fn()}};
+    window.hasSyntheticCountdownWake=()=>pending!==null;
    });
    await page.goto('http://127.0.0.1:'+server.address().port);
    const widget=page.locator('#v5AppClock'),local=widget.locator('[data-v5-clock-local]'),game=widget.locator('#gameClock');
    await widget.waitFor();
+   assert.equal(await page.evaluate(()=>hasSyntheticCountdownWake()),true,'Production ticker registered its shared wake');
    const original=await widget.elementHandle();
    for(const [module,view] of [['Dashboard','Overview'],['Adventure','Locations'],['Workshop','Hunting resources'],['World','Market'],['Dashboard','Overview']]){
     await page.evaluate(([m,v])=>go(m,v),[module,view]);
@@ -49,7 +61,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await game.innerText(),'12:00 AM');
    assert.equal(await widget.locator('[data-countdown]').getAttribute('data-countdown'),String(Date.parse('2026-12-08T00:00:00Z')));
    // An expired marker can stay mounted across renders (e.g. completed route/deadline cards).
-   // Check the real interval callback, but drive it at deterministic timestamps.
+   // Check the real shared ticker wake at deterministic wall-clock timestamps.
    const start=Date.parse('2026-12-07T18:00:00Z');
    await page.waitForFunction(()=>v5ReadState.status==='ready');
    await page.evaluate((t)=>{
@@ -79,9 +91,11 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(()=>{const dialog=document.createElement('dialog');dialog.id='clock-dialog-fixture';document.getElementById('content').append(dialog);dialog.showModal()});
    assert.equal(await tick(125000),2,'Do not refresh through an open Calendar-style dialog');
    await page.evaluate(()=>document.getElementById('clock-dialog-fixture').close());
-   await page.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}));
+   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
+   assert.equal(await page.evaluate(()=>hasSyntheticCountdownWake()),false,'Hidden tab cancels the shared wake');
    assert.equal(await tick(126000),2,'Skip work while hidden');
    assert.equal(await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});return driveSyntheticClock(()=>document.dispatchEvent(new Event('visibilitychange')))}),3,'Returning to the tab catches up once');
+   assert.equal(await page.evaluate(()=>hasSyntheticCountdownWake()),true,'Returning to the tab schedules exactly one wake');
    assert.equal(await tick(151000),3,'No follow-up re-render');
    console.log(width+' px '+zone+' top clock passed across tabs and reset ('+size.height.toFixed(1)+' CSS px)');
    await context.close();

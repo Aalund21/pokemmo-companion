@@ -261,8 +261,8 @@ html[data-theme=light] .discord-timing-chip[data-discord-timing=window]{backgrou
 `;
 document.head.append(style);
 const dashboard=renderers.Overview;if(typeof dashboard==='function')renderers.Overview=()=>panel()+dashboard();
-setInterval(()=>refresh(),120000);
-setInterval(()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+V5VisibleTicker.add(120000,()=>refresh());
+V5VisibleTicker.add(15000,()=>{if(!snapshot||!relevant()||calendarDialogOpen()||document.hidden||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(document.activeElement?.tagName))return;if(lastPaint!==paintSignature())rerender();else for(const el of document.querySelectorAll('[data-discord-age]'))el.textContent=ageLabel(Number(el.dataset.discordAge))});
+
 rerender();
 })();
