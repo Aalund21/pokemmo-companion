@@ -896,15 +896,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-area-dex],
 
 
 function trainerRewardPanel(r,t){
- const rows=A.trainerRewardReferences(r,t.id,checks());if(!rows.length)return '';
- return '<h3>Related battle rewards</h3>'+rows.map(q=>'<div class="vrow"><div><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated. '+q.note)+'</small>'+L(q.source,'Source')+'</div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'trainers',t.id,q.key]))+'">Open reward</button></div>').join('');
+ const rows=A.trainerRewardReferences(r,t.id,checks()),leads=A.trainerRematchRewardLeads(r,t.id);if(!rows.length&&!leads.length)return '';
+ return (rows.length?'<h3>Related battle rewards</h3>'+rows.map(q=>'<div class="vrow"><div><b>'+esc(q.name)+'</b><small>'+esc(q.marked+' / '+q.trainers.length+' listed fights marked defeated. '+q.note)+'</small>'+L(q.source,'Source')+'</div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'trainers',t.id,q.key]))+'">Open reward</button></div>').join(''):'')+(leads.length?'<h3>Unverified rematch reward leads</h3>'+leads.map(q=>'<div class="vrow"><div><b>'+esc(q.name)+'</b><small>'+esc(q.note)+'</small>'+L(q.source,'Source')+'</div><button type="button" data-battle-reward-link="'+esc(JSON.stringify([r.id,'rematch-lead',t.id,q.key]))+'">Open reward reference</button></div>').join(''):'');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-battle-reward-link]');if(!b||sub!=='Route library')return;
  let v;try{v=JSON.parse(b.dataset.battleRewardLink)}catch{return}
  if(!Array.isArray(v)||v.length!==4||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;
  const matches=rs.filter(r=>r.id===v[0]);if(matches.length!==1)return;const r=matches[0];
- const target=v[1]==='items'?A.battleRewardPrerequisites(r,v[2],checks()).some(q=>q.trainers.some(t=>t.key===v[3])):v[1]==='trainers'&&A.trainerRewardReferences(r,v[2],checks()).some(q=>q.key===v[3]);
+ const target=v[1]==='items'?A.battleRewardPrerequisites(r,v[2],checks()).some(q=>q.trainers.some(t=>t.key===v[3])):v[1]==='trainers'?A.trainerRewardReferences(r,v[2],checks()).some(q=>q.key===v[3]):v[1]==='rematch-lead'&&A.trainerRematchRewardLeads(r,v[2]).some(q=>q.key===v[3]);
  if(target)window.v5OpenAreaCheckpoint(v[3]);
 });
 function ownedRequestCandidatePanel(r,i){
