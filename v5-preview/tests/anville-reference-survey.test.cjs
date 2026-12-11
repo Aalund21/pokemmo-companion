@@ -1,0 +1,43 @@
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../v5-anville-reference-survey.js');
+test('Actual reference survey is bounded, separate-plane and appearance only',()=>{assert.equal(S.features.length,13);assert.equal(S.landmarks.length,5);assert.ok(S.features.every(f=>!f.reviewed&&f.points.every(([x,y])=>x>=0&&x<=848&&y>=0&&y<=754)));assert.equal(new Set(S.features.map(f=>f.plane)).size,5);});
+test('Incomplete movement target is ignored and group impact never double counts an edge',()=>{
+ const cells=[];for(let row=-14;row<=-6;row++)for(let col=1;col<=9;col++)cells.push({col,row,status:'unknown',terrain:'unknown',sources:['roof']});
+ const evidence={cells:[{col:0,row:0,standingObserved:true,directions:[{status:'observed movement',to:{col:1,row:0}},{status:'observed movement'}]},{col:1,row:0,standingObserved:true,directions:[{status:'observed movement',to:{col:0,row:0}}]}]};
+ const q=S.northOffsetReview({map:{cells}},evidence);
+ assert.equal(q.edges,2);assert.equal(q.edgeCounts.unresolved,2);assert.equal(q.groups.length,1);assert.equal(q.groups[0].affectedEdges,2);assert.equal(q.routable,false);
+});
+
+test('Clear northern lawn pockets fill only existing unclassified source cells',()=>{
+ const q=S.wikiCandidate(),by=new Map(q.map.cells.map(c=>[c.col+','+c.row,c]));
+ for(const k of ['2,-19','3,-19','2,-18']){assert.equal(by.get(k).terrain,'walk');assert.equal(by.get(k).status,'candidate')}
+ assert.equal(q.map.cells.filter(c=>c.terrain==='walk').length,177);
+ assert.equal(q.map.cells.filter(c=>c.terrain==='blocked').length,224);
+ assert.equal(q.map.counts.unknown,247);assert.equal(q.map.counts.reviewed,0);
+ assert.equal(q.path.steps.length,10);assert.equal(q.routable,false);
+});
+
+test('Compile actual reference masks with existing terrain engine but do not promote them',()=>{
+ const q=S.wikiCandidate();assert.equal(q.map.plane,'wiki-town-ground-hypothesis');
+ assert.equal(q.map.cols*q.map.rows,648);assert.equal(q.map.counts.reviewed,0);assert.ok(q.map.counts.candidate>100);
+ assert.equal(q.reviewed,false);assert.equal(q.routable,false);assert.equal(q.map.routable,false);
+ assert.equal(q.path.steps.length,10);assert.equal(q.path.previewOnly,true);assert.equal(q.path.routable,false);
+ assert.ok(q.map.cells.some(c=>c.terrain==='blocked'));assert.ok(q.map.cells.some(c=>c.status==='unknown'));
+ assert.ok(q.map.cells.every(c=>c.terrain!=='grass'));
+ assert.ok(S.render(null,null).includes('data-wiki-candidate-terrain'));
+});
+
+test('Historical measured pitch transfer is conditional and never a reviewed global alignment',()=>{
+ const edges=Array.from({length:9},(_,i)=>({from:{col:i,row:0},to:{col:i+1,row:0}}));
+ const corridor=S.wikiCorridor({corridorSteps:9,edges});
+ assert.equal(corridor.points.length,10);
+ assert.equal(corridor.horizontalPixelsPerConditionalStep,68/9);
+ assert.equal(corridor.routable,false);
+ assert.equal(S.wikiCorridor({corridorSteps:9,edges:edges.slice().reverse()}),null);
+ const grid=S.measuredSourceGrid({pitchX:33.669889,pitchY:27.110327,clip:'historical fixture'},corridor);
+ assert.equal(grid.pitchX,68/9);
+ assert.ok(Math.abs(grid.pitchY-6.083583)<0.00001);
+ assert.equal(grid.originX,S.trialGrid.originX-3.75);
+ assert.equal(grid.reviewed,false);assert.equal(grid.routable,false);
+ assert.equal(S.measuredSourceGrid({pitchX:0,pitchY:27},corridor),null);
+ assert.equal(S.measuredSourceGrid({pitchX:33.669889,pitchY:27.110327},corridor,9),null);
+});

@@ -405,3 +405,29 @@ test('revisit queue requires a unique known objective as evidence of an earlier 
  assert.equal(rows([x])[0].state,'waiting-evidence');
  assert.doesNotThrow(()=>C.storyGuideStatus(run,a,[null],100));
 });
+
+test('historical three-region story expansion retains all seventeen exact identities without promoting unreviewed leads',()=>{
+ const ref=require('../reference/challenge-reference.json');
+ const mandatory=['sprout-elder','azalea-silver','ilex-cut','goldenrod-squirt','ecruteak-rocket','ecruteak-surf','burned-tower-silver','petalburg-woods-aqua','pinwheel-skull','nacrene-n','castelia-plasma'];
+ const review=['elm-egg-delivery','sprout-flash','azalea-kurt','slowpoke-rocket','route-36-sudowoodo','burned-tower-beasts'];
+ const all=[...ref.objectives,...ref.storyReviewCandidates];
+ for(const id of [...mandatory,...review]){
+  const matches=all.filter(x=>x.id===id);assert.equal(matches.length,1,id);
+  const row=matches[0],region={johto:'Johto',hoenn:'Hoenn',unova:'Unova'}[row.areaId.split(':')[0]];
+  const area={id:row.areaId,region,items:[],trainers:[]};
+  assert.ok(row.sourceIds.includes('playthrough'),id);
+  if(mandatory.includes(id)){
+   assert.equal(row.classification,'mandatory',id);
+   assert.ok(row.sourceIds.length>=2,id);
+   assert.ok(C.sourceNotes(area).objectives.some(x=>x.id===id),id);
+  }else{
+   assert.equal(row.classification,'unknown',id);
+   assert.equal(row.reviewStatus,'reference-review',id);
+   assert.equal(C.sourceNotes(area).objectives.some(x=>x.id===id),false,id);
+  }
+ }
+ assert.deepEqual(all.find(x=>x.id==='slowpoke-rocket').targets,[
+  ['trainers','npc:johto:slowpoke-well:grunt-1'],['trainers','npc:johto:slowpoke-well:grunt-2'],
+  ['trainers','npc:johto:slowpoke-well:grunt-3'],['trainers','npc:johto:slowpoke-well:proton']
+ ]);
+});
