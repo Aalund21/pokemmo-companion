@@ -129,6 +129,28 @@ async function atlasWorkflow(page){
  await page.locator('#profile').selectOption('Trainer 1');await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.locator('#v5-map-image').waitFor();assert.equal((await rows()).length,1);
 }
+async function areaIndexConnectionsWorkflow(page){
+ await page.evaluate(()=>go('Adventure','Route library'));
+ const form=page.locator('form[data-route-library]'),neighbors=id=>page.locator('[data-library-area-neighbors="'+id+'"]');
+ const query=async q=>{await form.locator('[name="q"]').fill(q);await form.getByRole('button',{name:'Filter',exact:true}).click()};
+ await query('Route 6');
+ const route=neighbors('kanto:route-6'),progress=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ const north=route.getByRole('button',{name:'North: Saffron City',exact:true});
+ assert.equal(await north.isVisible(),false);
+ await route.locator('summary').click();await north.click();
+ await page.getByRole('heading',{name:'Area workspace · Kanto · Saffron City',exact:true}).waitFor();
+ assert.equal(await form.locator('[name="q"]').inputValue(),'Route 6');
+ await route.locator('summary').click();
+ await route.getByRole('button',{name:'South: Vermilion City',exact:true}).click();
+ await page.getByRole('heading',{name:'Area workspace · Kanto · Vermilion City',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),progress);
+ const gap=await page.evaluate(()=>V5RouteTools.connections(V5Routes).edges.find(e=>!e.to));
+ if(gap){const area=await page.evaluate(id=>V5Routes.find(r=>r.id===id).name,gap.from);await query(area);
+ const row=neighbors(gap.from);await row.locator('summary').click();
+ assert.ok((await row.innerText()).includes(gap.name+' · '+gap.status));
+ assert.equal(await row.locator('[data-library-adjacent-open]').evaluateAll((buttons,name)=>buttons.filter(b=>b.textContent.trim()===name||b.textContent.trim().endsWith(': '+name)).length,gap.name),0);}
+ await query('');
+}
 async function trainerWorkflow(page){
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'johto:route-30').click();
@@ -429,6 +451,7 @@ async function pokemonWorkflow(page){
  await page.evaluate(()=>go('Adventure','Map atlas'));
  await page.waitForTimeout(500);
  await atlasWorkflow(page);
+ await areaIndexConnectionsWorkflow(page);
  await trainerWorkflow(page);
  await importWorkflow(page);
  await farmingWorkflow(page);

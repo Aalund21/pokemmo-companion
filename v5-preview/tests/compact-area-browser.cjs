@@ -126,6 +126,11 @@ const server=createServer();
   await root.getByLabel('Condition',{exact:true}).selectOption('horde');
   await root.getByText('No Pokémon match.',{exact:true}).waitFor();
   await root.getByLabel('Condition',{exact:true}).selectOption('lure');
+  // Horde size composes with the currently selected source-listed lure condition.
+  const horde=root.getByLabel('Horde size',{exact:true});
+  a.equal(await horde.inputValue(),'all');
+  for(const size of ['any','3','5']){await horde.selectOption(size);await root.getByText('No Pokémon match.',{exact:true}).waitFor();}
+  await horde.selectOption('all');await encounter.waitFor();
   // A public national species reference is not an unresolved local identity.
   await root.getByLabel('Pokédex status',{exact:true}).selectOption('reference');
   await encounter.waitFor();
