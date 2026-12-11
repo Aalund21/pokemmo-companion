@@ -57,7 +57,9 @@ test('reviewed Unova horde reference supplies ten species with correct horde siz
   const expected=ref.entries.filter(e=>e.species===name);
   a.equal(rows.length,expected.length);
   for(let i=0;i<rows.length;i++){const r=rows[i],e=expected[i];a.equal(r.is_horde_3x===true,e.hordeSize===3);a.equal(r.is_horde_5x===true,e.hordeSize===5);a.equal(r.rarity_day,undefined);a.deepEqual(D.publicEncounterSources(r),e.sourceUrls);}
-  a.deepEqual(picked.multi.hordes,[...new Set(expected.map(e=>e.hordeSize))].sort((a,b)=>a-b));
+  if(expected.length===1){a.deepEqual(picked.multi.hordes,[expected[0].hordeSize]);a.ok(picked.multi.record);}
+  else{a.equal(picked.multi.hordes,undefined,'multiple unrated pools must not be collapsed into one');a.equal(picked.multi.record,undefined);}
+  for(let i=0;i<rows.length;i++)a.deepEqual(D.encounterConditionRecord(rows[i]).hordes,[expected[i].hordeSize]);
   a.ok(rows.every(r=>r.condition_reference.includes('unverified')));
   const imported=[{region_name:'Unova',location_name:'Imported area',type:'Surf'}];
   a.equal(D.displayEncounterRows({name,locations:imported}),imported);
