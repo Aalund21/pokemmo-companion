@@ -68,6 +68,10 @@ async function verify(page,origin){
  assert.equal(await page.getByRole('button',{name:'Open exact area reference'}).count(),0);
  const encounterForm=page.locator('form[data-location-v5="encounters"]');
  await encounterForm.locator('[name=rankTime]').selectOption('day');await encounterForm.getByRole('button',{name:'Filter',exact:true}).click();
+ const odds=page.locator('#content [data-v5-odds-reference]');
+ assert.equal(await odds.count(),1);
+ assert.match(await odds.innerText(),/1 in 30,000 per eligible Pokémon.*Not a species availability check/);
+ assert.match(await page.locator('#content').innerText(),/Special encounter methods, including Safari, have no verified odds/);
  const rows=page.locator('[data-location-species]');
  assert.deepEqual(await rows.evaluateAll(bs=>bs.map(b=>b.dataset.locationSpecies)),['2','1','3']);
  for(const id of ['1','2'])assert.equal(await page.locator('[data-location-species="'+id+'"]').locator('..').locator('[data-v5-shiny-tier="0"]').innerText(),'Shiny tier 0 · 2026');
