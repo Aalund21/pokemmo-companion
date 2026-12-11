@@ -7,8 +7,8 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
  const now=Date.parse('2026-12-08T19:00:00Z');
  const report=(kind,n,title,age,add={})=>({kind,id:'1234567890123456'+n,observedAt:now-age,expiresAt:now-age+1800000,title,region:'Johto',area:'Ilex Forest',...add});
  const initial=[
-  report('alpha','01','Older Alpha',4e6),report('alpha','02','Newest Alpha',3e6),
-  report('swarm','03','Newest swarm',3e6),
+  report('alpha','01','Older Alpha',4e6),report('alpha','02','Newest Alpha',3e6,{species:'Ariados',shinyTier:'6'}),
+  report('swarm','03','Newest swarm',3e6,{species:'Lucario'}),
   report('pheno','04','Dust fixture',3e6,{region:'Unova',area:'Wellspring Cave',phenomenonType:'Dust',expiresAt:null,publicReport:true}),
   report('pheno','08','Newest phenomenon',2e5,{region:'Unova',area:'Lostlorn Forest',phenomenonType:'Grass',expiresAt:null,publicReport:true}),
   report('rotation','05','Old rotation',2e6,{sections:[{name:'Altering Cave',value:'Fire'}]})];
@@ -29,9 +29,15 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
   a.match(await slot('alpha').innerText(),/Window ended/);
   a.equal(await page.getByText('Older Alpha',{exact:true}).count(),0);
   await slot('swarm').getByText('Newest swarm',{exact:true}).waitFor();
+  a.equal(await slot('alpha').locator('[data-v5-shiny-tier="4"]').innerText(),'Species tier 4 · 2026');
+  a.equal(await slot('swarm').locator('[data-v5-shiny-tier="0"]').innerText(),'Shiny tier 0 · 2026');
+  await slot('alpha').locator('summary').filter({hasText:'Report details'}).click();
+  a.match(await slot('alpha').innerText(),/Provider-reported shiny tier: 6/);
+  await slot('alpha').locator('summary').filter({hasText:'Report details'}).click();
   await slot('pheno').getByText('Newest phenomenon',{exact:true}).waitFor();
   await slot('pheno').getByText('Dust fixture',{exact:true}).waitFor();
   a.match(await slot('pheno').innerText(),/Grass phenomenon.*Expiry unknown.*Newest phenomenon.*Unova · Lostlorn Forest/s);
+  a.equal(await slot('pheno').locator('[data-v5-shiny-tier]').count(),0);
   a.equal(await slot('pheno').locator('[data-countdown]').count(),0);
   a.equal(await slot('pheno').locator('[data-discord-spot]').first().isVisible(),false);
   a.match(await slot('rotation').innerText(),/Fire/);
@@ -45,6 +51,7 @@ const password='synthetic-latest-feed-test',server=createServer({password}),engi
   await refresh();
   await slot('alpha').getByText('Replacement Alpha',{exact:true}).waitFor();
   a.equal(await slot('alpha').getByText('Newest Alpha',{exact:true}).count(),0);
+  a.equal(await slot('alpha').locator('[data-v5-shiny-tier]').count(),0);
   a.equal(await slot('alpha').locator('[data-countdown]').count(),1);
   await slot('alpha').getByRole('button',{name:'Mark done',exact:true}).click();
   a.match(await slot('alpha').innerText(),/Completed/);

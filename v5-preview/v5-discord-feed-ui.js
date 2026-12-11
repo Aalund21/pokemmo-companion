@@ -115,7 +115,8 @@ function row(r,featured=false,embedded=false){
  const completionNotice=state.completion==='changed'?'Report changed since completion — review again':state.completion==='legacy'?'Previously marked; confirm this exact report':'';
  const next=r.nextAlphaWindow,window=next&&Number.isFinite(next.from)&&Number.isFinite(next.to)&&next.to>next.from?'<small>Reported next Alpha window: '+esc(timeText(next.from)+' – '+timeText(next.to))+' · '+(fresh(r.kind)&&next.to>Date.now()?'estimate only':'historical estimate')+'</small>':'';
  const gallery=V5ArtworkSources.gallery(r.species),hunt=!pheno&&area&&typeof globalThis.v5OpenHuntingTask==='function'&&ref?'<button type="button" data-discord-hunt="'+esc(r.id)+'">Hunting</button>':'';
- const detail=[...V5LatestWorldReports.reportFacts(r).map(([k,v])=>k+': '+v),r.notes].filter(Boolean);
+ const tierBadge=!pheno&&typeof V5ShinyTiers!=='undefined'?V5ShinyTiers.alertBadge(r.kind==='alpha'?'Alpha':'Swarm',r.species):'';
+ const detail=[...V5LatestWorldReports.reportFacts(r).map(([k,v])=>(k==='Shiny tier'?'Provider-reported shiny tier':k)+': '+v),r.notes].filter(Boolean);
  const mapButton=area&&!embedded?'<button type="button" data-discord-area="'+esc(area.id)+'" data-discord-area-mode="'+(r.kind==='swarm'?'compact':'overview')+'">'+(r.kind==='swarm'?'Area map':'Map')+'</button>':'';
  const reportedImage=r.hasRouteIllustration||r.hasReportMedia?reportLink(r,'Original illustration'):'';
  const providerMap=providerLocationLink(r);
@@ -133,7 +134,7 @@ function row(r,featured=false,embedded=false){
   (publicReport?L(source+'pheno-list','View Phenomena'):'');
  return '<article class="discord-encounter" data-discord-kind="'+esc(r.kind)+'" data-discord-report="'+esc(r.id)+'"><div class="discord-card-labels"><span class="discord-kind-chip">'+V5ReferenceIcons.icon(r.kind)+esc(type)+'</span>'+
   (done?'<span class="discord-completed" role="status">✓ Completed</span>':'<span class="discord-timing-chip" data-discord-timing="'+esc(state.timing)+'">'+esc(badge)+'</span>')+'</div>'+
-  '<div class="discord-encounter-main">'+(art?'<div class="discord-encounter-art">'+art+'</div>':'')+'<div class="discord-encounter-summary"><b class="discord-title">'+esc(r.title)+'</b>'+
+  '<div class="discord-encounter-main">'+(art?'<div class="discord-encounter-art">'+art+'</div>':'')+'<div class="discord-encounter-summary"><b class="discord-title">'+esc(r.title)+'</b>'+tierBadge+
   '<span class="discord-place">'+esc(place)+'</span><small class="discord-age" data-discord-age="'+esc(r.observedAt)+'" title="'+esc(timeText(r.observedAt))+'">'+esc(ageLabel(r.observedAt))+'</small>'+
   (active&&!done?clockMarkup(r.expiresAt):'')+(completionNotice?'<small>'+esc(completionNotice)+'</small>':'')+'</div></div>'+
   (embedded?'':'<div class="discord-card-actions">'+main+(!pheno&&area?'<button type="button" data-discord-travel="'+esc(r.id)+'">'+(r.kind==='swarm'?'Navigate to area':'Navigate')+'</button>':'')+
