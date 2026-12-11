@@ -1,15 +1,16 @@
 /* Synthetic local atlas only. No external requests or game assets. */
-const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{chromium,webkit}=require('playwright'),{createServer}=require('../beta-server.cjs');
 async function run(browser,origin,width){
  const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-tile-'));
  try{
-  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());
-  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
+  await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:')?r.continue():r.abort());
+  const page=await ctx.newPage(),errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{dialogs.push(d.message());void d.accept().catch(()=>{})});page.setDefaultTimeout(10000);
   const form=k=>page.locator('form[data-atlas-form="'+k+'"]'),action=k=>page.locator('[data-atlas-tile-action="'+k+'"]');
   const submit=async k=>form(k).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true;f.requestSubmit()});
   const open=async k=>form(k).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
   const rows=()=>page.evaluate(()=>new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-atlas-v5-preview',1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const d=q.result,r=d.transaction('maps').objectStore('maps').getAll();r.onsuccess=()=>{const rows=r.result.filter(m=>m.owner===state.current);d.close();resolve(rows.map(({blob,...m})=>m))};r.onerror=()=>{d.close();reject(r.error)}}}));
-  const waitRows=async predicate=>{for(let i=0;i<120;i++){const r=await rows();if(predicate(r))return r;await page.waitForTimeout(50)}throw Error('Timed out waiting for local atlas transaction')};
+  const waitRows=async predicate=>{for(let i=0;i<120;i++){const r=await rows();if(predicate(r))return r;await page.waitForTimeout(50)}throw Error('Timed out waiting for local atlas transaction at '+width+'px; dialogs='+JSON.stringify(dialogs)+'; pageErrors='+JSON.stringify(errors))};
   const selectTile=async col=>{await page.waitForFunction(()=>{const im=document.querySelector('#v5-map-image');return im?.complete&&im.naturalWidth>0});await page.evaluate(col=>{const im=document.querySelector('#v5-map-image'),r=im.getBoundingClientRect();im.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*(col+.5)/3,clientY:r.top+r.height/2}))},col);await page.locator('[data-atlas-selected-tile]').waitFor()};
   await page.goto(origin);await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');
   await page.evaluate(()=>go('Adventure','Map atlas'));
@@ -17,8 +18,13 @@ async function run(browser,origin,width){
   const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=100;const x=c.getContext('2d');x.fillStyle='#a8b59c';x.fillRect(0,0,300,100);return c.toDataURL('image/png').split(',')[1]});
   await form('import').locator('[name=title]').fill('Synthetic tile test');
   await form('import').locator('[name=region]').selectOption('Kanto');
-  await form('import').locator('[name=image]').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-  await submit('import');await waitRows(r=>r.length===1);
+  const file=path.join(temp,'synthetic.png');fs.writeFileSync(file,Buffer.from(png,'base64'));
+  await form('import').locator('[name=source]').fill('Synthetic local test');
+  await form('import').locator('[name=image]').setInputFiles(file);
+  const input=await form('import').evaluate(f=>({valid:f.checkValidity(),type:f.elements.image.files[0]?.type,size:f.elements.image.files[0]?.size,title:f.elements.title.value,region:f.elements.region.value}));
+  assert.ok(input.valid&&input.type==='image/png'&&input.size>0,'Import fixture not ready: '+JSON.stringify(input));
+  await form('import').getByRole('button',{name:'Import locally',exact:true}).click();
+  await waitRows(r=>r.length===1);
   await open('tileGrid');await form('tileGrid').locator('[name=cols]').fill('3');await form('tileGrid').locator('[name=rows]').fill('1');await submit('tileGrid');
   await waitRows(r=>r[0]?.tileGrid?.cols===3);
   await action('inspect').click();await selectTile(1);
@@ -51,7 +57,7 @@ async function run(browser,origin,width){
   await form('imageTileNewSighting').locator('[name=species]').fill('Pidgey');
   await form('imageTileNewSighting').locator('[name=confirmed]').check();
   await page.evaluate(()=>{window.__atlasOriginalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mmo-companion-v5-preview')throw new DOMException('Synthetic quota failure','QuotaExceededError');return window.__atlasOriginalSet.call(this,k,v)}});
-  const dialog=page.waitForEvent('dialog');page.once('dialog',d=>d.accept());
+  const dialog=page.waitForEvent('dialog');
   await submit('imageTileNewSighting');assert.match((await dialog).message(),/No map pin was saved/);
   assert.equal((await rows())[0].markers.length,2);
   const pending=await page.evaluate(()=>V().sightings.find(x=>x.species==='Pidgey'));
@@ -62,6 +68,6 @@ async function run(browser,origin,width){
   assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,pending.id),1);
   assert.deepEqual(errors,[]);
   console.log(width+'px private atlas: selection, endpoints, report privacy, local sighting persistence and pin reuse passed');
- }finally{await ctx.close()}
+ }finally{await ctx.close();fs.rmSync(temp,{recursive:true,force:true})}
 }
 (async()=>{const server=createServer();try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;for(const [engine,width] of [[chromium,1280],[webkit,390]]){const b=await engine.launch();try{await run(b,origin,width)}finally{await b.close()}}}finally{await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});
