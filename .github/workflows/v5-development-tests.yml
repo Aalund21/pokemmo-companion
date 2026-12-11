@@ -53,6 +53,16 @@ jobs:
 
       - name: Verify historical hosting-cost arithmetic (assumptions only)
         run: node tests/hosting-cost-scenarios.synthetic.mjs
+      - name: Verify offline farming and team coverage reference contracts
+        run: |
+          node tests/farm-economics-reference.synthetic.mjs
+          node tests/farm-portfolio-reference.synthetic.mjs
+          node tests/seed-cycle-reference.synthetic.mjs
+          node tests/farm-schedule-adapter.synthetic.mjs
+          node tests/farm-plot-capacity-reference.synthetic.mjs
+          node tests/farm-candidate-optimizer.synthetic.mjs
+          node tests/team-coverage-reference.synthetic.mjs
+          node tests/team-move-recommendations.synthetic.mjs
       - name: Verify offline local test runner
         run: node --test tests/local-test-runner.test.cjs
       - name: Verify hosted map asset coverage
