@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:cape-brink",
+  "region": "Kanto",
+  "name": "Cape Brink",
+  "source": {
+    "title": "PokeMMO community Sevii location references",
+    "url": "https://pokemmo.fandom.com/wiki/Cape_Brink",
+    "reviewed": "2026-12-06",
+    "license": "Fandom text license context; independently stated factual references only. No permission asserted for separate linked guides.",
+    "licenseUrl": "https://www.fandom.com/licensing",
+    "changes": "Selected facts only; no copied prose, maps or artwork.",
+    "authority": "historical community reference",
+    "additionalSources": [
+      "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
+      "https://forums.pokemmo.com/index.php?/topic/183757-halloween-2024-wisp-locations-and-more-community-updated/",
+      "https://pokemmo.fandom.com/wiki/Sevii_Islands"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.fandom.com/wiki/Cape_Brink",
+    "coordinates": null
+  },
+  "connections": [],
+  "items": [
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "location": "Behind house in northeast",
+      "requires": null,
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "pp-max",
+      "name": "PP Max",
+      "location": "Small land patch on east side",
+      "requires": [
+        "Surf"
+      ],
+      "kind": "hidden",
+      "quantity": null,
+      "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
+      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Northeastern approach from Two Island in community reference.",
+    "No verified coordinates or current event availability. Local imported Pokédex remains primary."
+  ],
+  "coverage": {
+    "items": "2 historical item references; current availability unverified",
+    "trainers": "No trainer rosters reviewed"
+  }
+}
