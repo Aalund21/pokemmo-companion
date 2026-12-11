@@ -629,12 +629,12 @@ const samples=Object.freeze({
 });
 // Reuse the existing reviewed horde reference, without manufacturing rarity or levels.
 const unovaAreas={'unova:route-1':'Route 1','unova:celestial-tower':'Celestial Tower','unova:dragonspiral-tower':'Dragonspiral Tower','unova:route-10':'Route 10'};
-const unovaHabitat={'surf':'Surf','inside':'Inside','tall-grass':'Tall grass','source-shaking-grass':'Source-labeled shaking grass'};
+const unovaHabitat={'surf':'Surf','inside':'Inside','tall-grass':'Tall grass','source-shaking-grass':'Source-labeled shaking grass','low-level-grass-sweet-scent':'Low-level grass Sweet Scent'};
 const unovaDisplay=new Map();
 for(const e of unovaHordes?.entries||[]){
- const area=unovaAreas[e.areaId],method=unovaHabitat[e.habitat];if(!area||!method||e.hordeSize!==5)continue;
+ const area=unovaAreas[e.areaId],method=unovaHabitat[e.habitat];if(!area||!method||![3,5].includes(e.hordeSize))continue;
  const k=norm(e.species),rows=unovaDisplay.get(k)||[];
- rows.push(Object.freeze({region_name:'Unova',location_name:area,location_name_full:area+(e.subarea?' · '+e.subarea:''),type:method+' horde',is_horde_5x:true,season:e.seasons.length===4?'All seasons':e.seasons.map(s=>s[0].toUpperCase()+s.slice(1)).join(' / '),condition_reference:e.note+' Rate and current full pool unverified.',referenceSources:e.sourceUrls}));
+ rows.push(Object.freeze({region_name:'Unova',location_name:area,location_name_full:area+(e.subarea?' · '+e.subarea:''),type:method+' horde',...(e.hordeSize===3?{is_horde_3x:true}:{is_horde_5x:true}),season:e.seasons.length===4?'All seasons':e.seasons.map(s=>s[0].toUpperCase()+s.slice(1)).join(' / '),condition_reference:e.note+' Rate and current full pool unverified.',referenceSources:e.sourceUrls}));
  unovaDisplay.set(k,rows);
 }
 for(const rows of unovaDisplay.values())Object.freeze(rows);
