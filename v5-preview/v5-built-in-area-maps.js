@@ -51,8 +51,102 @@ function celestialRender(areaId,{selected,landmarks},route){
  const steps=celestialFloors.slice(active,last+1).map((f,i)=>'<li><b>'+f.floor+':</b> '+escape(f.hint)+(active+i===last&&last<roof?' <b>Next connection unverified.</b>':'')+'</li>').join('');
  return '<div data-celestial-floor-map><p><b>Floor map</b> · Route 7 entrance to the rooftop bell</p><p>Choose the floor you’re on. This shows the recorded climb, not exact stair tiles or a live player location.</p><div class="flex" role="group" aria-label="Choose your starting floor">'+celestialFloors.map(f=>'<button type="button" data-builtin-room="'+f.id+'" aria-pressed="'+(f===floor)+'" class="'+(f===floor?'primary':'')+'">'+(f.floor==='Rooftop'?'Roof':f.floor)+'</button>').join('')+'</div><svg data-builtin-view="'+floor.id+'" role="img" aria-label="Recorded Celestial Tower floors from '+floor.floor+' to '+celestialFloors[last].floor+'" viewBox="0 0 400 84" style="display:block;width:100%;max-width:480px;margin:10px auto;background:#182631;border-radius:12px">'+blocks+'</svg><h3>'+(last===roof?'Directions to the rooftop bell':'Reviewed steps from '+floor.floor)+'</h3><ol>'+steps+'</ol>'+(last<roof?'<p>The remaining ascent is not verified here.</p>':'')+'<button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button>'+(landmarks?'<dl><dt>1F · Circular staircase</dt><dd>Entrance level from Route 7.</dd><dt>Rooftop · Bell</dt><dd>Story interaction at the top.</dd>'+(defog?'<dt>Rooftop · HM Defog</dt><dd>Item ball on this floor; exact tile not mapped. <a href="https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706">Update notes</a></dd>':'')+'</dl>':'')+'</div>';
 }
-function available(areaId,atlas,route){return areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
-function room(areaId,roomId,atlas,route){return (areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+const mirageId='hoenn:mirage-tower';
+// Original simplified outlines from the already reviewed wiki PDF p1,
+// image objects 81–84. Source-image pixels, not a collision or warp grid.
+const mirageFloors=[
+ {id:'mirage-1f',name:'1F',width:336,height:272,object:81,rocks:[[247,72],[296,200],[136,232],[184,232]],features:[[248,32,'Ladder'],[168,245,'South entrance opening']],patches:[]},
+ {id:'mirage-2f',name:'2F',width:336,height:272,object:82,rocks:[[248,72],[72,136],[56,152],[264,152],[280,136],[296,136],[296,168]],features:[[248,40,'Ladder opening'],[296,192,'Ladder']],patches:[[33,64,32,80]]},
+ {id:'mirage-3f',name:'3F',width:336,height:272,object:83,rocks:[[72,104],[56,120],[72,136],[40,136],[264,104],[280,88],[296,88]],features:[[40,64,'Ladder'],[296,200,'Dark opening']],patches:[[257,103,42,26]]},
+ {id:'mirage-4f',name:'4F',width:208,height:160,object:84,rocks:[[40,40],[24,120],[104,121]],features:[[24,72,'Western opening'],[104,103,'Central stair'],[88,72,'Left fossil-like object'],[120,72,'Right fossil-like object']],patches:[]}
+];
+function mirageViews(areaId,route){return areaId===mirageId&&route?.id===mirageId?mirageFloors:[]}
+function mirageRender(areaId,{selected,landmarks=true},route){
+ const views=mirageViews(areaId,route);if(!views.length)return '';
+ const active=views.find(v=>v.id===selected)||views[0],top=active.id==='mirage-4f',prefix='mirage-'+active.name.toLowerCase();
+ const art=mapExteriorArtwork({surfaces:[]},prefix,false,{});
+ const defs=art.defs.replace(/#[0-9a-f]{6}/g,c=>({'#d4c3a1':'#e6ca86','#b6a584':'#c7a563','#a88356':'#a38a4e','#785a3e':'#6e603b'})[c]||c);
+ const sand=art.fill({kind:'paving'}),stone=art.fill({kind:'bank'});
+ const outer=top?'16,32 48,32 48,16 160,16 160,32 192,32 192,128 176,128 160,144 48,144 32,128 16,128':'32,48 64,48 64,16 272,16 272,48 304,48 304,208 272,208 272,240 64,240 64,208 32,208';
+ const core=top?'48,48 64,32 144,32 160,48 160,96 144,112 64,112 48,96':'80,112 96,80 112,64 224,64 240,80 256,112 256,176 240,192 224,208 96,208 80,192';
+ const plateau=top?'64,48 144,48 144,96 64,96':'112,80 224,80 240,112 240,160 224,176 112,176 96,160 96,112';
+ const rocks=active.rocks.map(([x,y])=>'<path data-mirage-rock="true" d="M'+(x-7)+' '+(y+4)+'l2 -9 7 -3 6 5 1 7 -9 3z" fill="#91804e" stroke="#605235" stroke-width="1.2"/>').join('');
+ const patches=active.patches.map(([x,y,w,h])=>'<g data-mirage-disturbed-sand="true"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="#cfb36d" opacity=".85"/>'+Array.from({length:Math.floor(h/12)},(_,i)=>'<path d="M'+(x+4)+' '+(y+6+i*12)+'l5 -3 4 4 5 -3 6 3" fill="none" stroke="#947747" stroke-width="1.3"/>').join('')+'</g>').join('');
+ const features=active.features.map(([x,y,label])=>{
+  const fossil=label.includes('fossil'),ladder=label.includes('Ladder'),stair=label.includes('stair');
+  const shape=fossil?'<path d="M-7 -4L0 -8 7 -3 4 6 -4 7Z" fill="#b77e43" stroke="#63472e"/><path d="M-3 0l4 -3 2 4 -3 2" fill="none" stroke="#f4d6a2" stroke-width="1.5"/>':ladder||stair?'<rect x="-5" y="-9" width="10" height="18" fill="#d9c08a" stroke="#665638"/><path d="M-4 -5H4 M-4 0H4 M-4 5H4" stroke="#665638" stroke-width="1.3"/>':'<rect x="-7" y="-6" width="14" height="12" rx="2" fill="#3d3526" stroke="#dec990"/>';
+  return '<g data-mirage-feature="'+escape(label)+'" transform="translate('+x+' '+y+')">'+shape+'<title>'+escape(label)+'</title></g>';
+ }).join('');
+ const markers=landmarks?active.features.map(([x,y],i)=>'<g pointer-events="none"><circle cx="'+(x+10)+'" cy="'+(y-9)+'" r="7" fill="#283744" stroke="#fff" stroke-width="1"/><text x="'+(x+10)+'" y="'+(y-6)+'" text-anchor="middle" font-size="8" fill="#fff">'+(i+1)+'</text></g>').join(''):'';
+ const choices=top?(route.items||[]).filter(i=>i.floor==='4F'&&i.choiceGroup==='summit-fossil'):[];
+ return '<p>Four source-reference floor layouts. Original simplified terrain drawing; exact tiles, collision, ladder destinations and required movement remain unverified.</p><div class="flex" role="group" aria-label="Mirage Tower floor">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(v.id===active.id)+'">'+v.name+'</button>').join('')+'</div><h3>Mirage Tower · '+active.name+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+active.id+'" role="img" aria-label="Approximate Mirage Tower '+active.name+' floor layout" viewBox="0 0 '+active.width+' '+active.height+'" style="display:block;width:100%;max-width:600px;background:#282820;border-radius:10px">'+defs+'<polygon data-mirage-surface="outer-wall" points="'+outer+'" fill="'+stone+'" stroke="#6e603b" stroke-width="21" stroke-linejoin="round"/><polygon data-mirage-surface="sand" points="'+outer+'" fill="'+sand+'"/><polygon data-mirage-surface="raised-bank" points="'+core+'" fill="'+stone+'" stroke="#6e603b" stroke-width="2"/><polygon data-mirage-surface="raised-top" points="'+plateau+'" fill="#d6bd78" stroke="#a38a4e" stroke-width="1.5"/>'+patches+rocks+features+markers+'</svg>'+(landmarks?'<ol>'+active.features.map((p)=>'<li>'+escape(p[2])+'</li>').join('')+'</ol>':'')+(choices.length?'<p><b>Choose one fossil:</b> '+choices.map(i=>escape(i.name)).join(' or ')+'. The source does not assign left/right identity here. Inspecting the map does not select or collect either fossil.</p>':'')+'<small>Source: reviewed wiki PDF p1, '+active.name+' panel (object '+active.object+'). No copied source artwork, no tile routing.</small>';
+}
+
+
+const pyreId='hoenn:mt-pyre';
+// Independently drawn appearance on the 16-pixel source-image lattice of the
+// reviewed Mt. Pyre wiki PDF p1 panels 140–145. NOT game collision/warp tiles.
+// Rectangles are [column,row,width,height]. Grave spans are [row,first,last].
+const pyreFloors=[
+ {id:'pyre-1f',name:'1F',size:19,object:140,floor:[[6,0,13,13],[0,3,6,4],[14,13,2,6]],walls:[[6,0,13,2],[0,3,6,2]],stairs:[[7,0,3,2]],doors:[[0,6,2,1],[14,18,2,1]],holes:[],graves:[[2,10,11],[3,10,11],[4,10,11],[5,10,11],[3,13,15],[4,13,15],[3,17,18],[4,17,18],[6,13,15],[7,13,15],[6,17,18],[7,17,18],[7,6,7],[8,6,7],[9,8,9],[10,8,9],[11,6,7],[12,6,7],[11,10,11],[12,10,11],[11,17,18],[12,17,18]]},
+ {id:'pyre-2f',name:'2F',size:13,object:141,floor:[[0,0,13,13]],walls:[[0,0,13,2]],stairs:[[9,0,3,2]],doors:[[1,0,3,2]],holes:[[11,9]],graves:[[2,6,7],[3,7,7],[2,12,12],[3,12,12],[4,0,1],[5,0,1],[4,6,6],[5,6,6],[4,8,9],[5,8,8],[6,2,2],[7,2,2],[6,10,11],[7,10,11],[8,0,5],[9,0,0],[9,4,5],[8,8,9],[9,8,9],[8,12,12],[9,12,12],[11,0,1],[12,0,1],[11,4,5],[12,4,5],[11,8,9],[12,8,9],[11,11,12],[12,11,12]]},
+ {id:'pyre-3f',name:'3F',size:13,object:142,floor:[[0,0,13,13]],walls:[[0,0,13,2]],stairs:[[1,0,3,2]],doors:[[9,0,3,2]],holes:[[6,12],[10,12]],graves:[[2,0,0],[3,0,0],[2,5,7],[3,4,8],[2,12,12],[3,12,12],[5,0,0],[6,0,0],[5,6,6],[6,3,9],[5,12,12],[6,12,12],[8,0,9],[9,0,9],[10,7,8],[11,7,8],[12,7,8],[11,3,4],[12,3,4],[11,11,12],[12,11,12]]},
+ {id:'pyre-4f',name:'4F',size:13,object:143,floor:[[7,0,6,2],[0,2,13,11]],walls:[[7,0,6,2],[0,2,7,2],[0,4,13,2]],stairs:[[9,0,3,2],[9,4,3,2]],doors:[[1,4,3,2]],holes:[[9,10],[2,12]],graves:[[2,7,8],[3,7,8],[2,12,12],[3,12,12],[6,0,0],[6,4,8],[7,4,8],[6,12,12],[8,12,12],[9,0,8],[9,12,12],[10,0,0],[11,0,0],[12,0,0],[10,3,3],[10,6,8],[11,6,12]]},
+ {id:'pyre-5f',name:'5F',size:13,object:144,floor:[[0,0,6,2],[0,2,13,11]],walls:[[0,0,6,2],[6,2,7,2],[0,4,13,2]],stairs:[[1,0,3,2],[2,4,1,2]],doors:[[9,4,3,2]],holes:[[12,10],[12,12]],graves:[[2,0,0],[3,0,0],[2,4,4],[3,4,4],[6,0,0],[7,0,0],[6,4,8],[7,4,4],[7,8,8],[6,12,12],[9,0,1],[9,5,7],[9,11,12],[10,2,4],[10,6,6],[10,8,10],[11,0,0],[12,0,0],[11,3,3],[11,9,9],[11,12,12]]},
+ {id:'pyre-6f',name:'6F',size:13,object:145,floor:[[0,0,13,13]],walls:[[0,0,13,2],[0,6,13,2]],stairs:[[10,6,1,2]],doors:[[1,0,3,2]],holes:[[1,10]],graves:[[2,0,0],[2,4,5],[3,4,4],[4,3,4],[4,8,8],[2,12,12],[5,0,0],[5,7,8],[5,12,12],[8,0,0],[8,3,4],[8,6,6],[8,8,9],[8,12,12],[9,3,3],[9,9,9],[11,3,3],[11,9,9],[12,0,0],[12,3,4],[12,8,9],[12,12,12]]}
+];
+function pyreViews(areaId,route){return areaId===pyreId&&route?.id===pyreId?pyreFloors:[]}
+function pyreRender(areaId,{selected,landmarks=true},route){
+ const views=pyreViews(areaId,route);if(!views.length)return '';
+ const active=views.find(v=>v.id===selected)||views[0],prefix=active.id,side=active.size*16;
+ const art=mapExteriorArtwork({surfaces:[]},prefix,false,{});
+ const defs=art.defs.replace(/#[0-9a-f]{6}/g,c=>({'#d4c3a1':'#b4bad0','#b6a584':'#919bb7','#a88356':'#737c9d','#785a3e':'#515c7d'})[c]||c);
+ const rect=([x,y,w,h],kind,fill,stroke='none')=>'<rect data-pyre-feature="'+kind+'" x="'+x*16+'" y="'+y*16+'" width="'+w*16+'" height="'+h*16+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".6"/>';
+ const ground=active.floor.map(q=>rect(q,'floor',art.fill({kind:'paving'}))).join('');
+ const walls=active.walls.map(q=>rect(q,'wall',art.fill({kind:'bank'}),'#4e5879')).join('');
+ const stairs=active.stairs.map(([x,y,w,h])=>'<g>'+rect([x,y,w,h],'stairs','#d0d3dd','#515d76')+Array.from({length:h*4-1},(_,i)=>'<path d="M'+(x*16+1)+' '+(y*16+(i+1)*4)+'h'+(w*16-2)+'" stroke="#75829b" stroke-width="1.2"/>').join('')+'</g>').join('');
+ const doors=active.doors.map(q=>rect(q,'opening','#424b63','#d8dce5')).join('');
+ const holes=active.holes.map(([x,y])=>rect([x,y,1,1],'dark-floor-symbol','#34343c','#a39680')).join('');
+ const graves=active.graves.flatMap(([y,a,b])=>Array.from({length:b-a+1},(_,i)=>{
+  const x=(a+i)*16+8,cy=y*16+8;
+  return '<g data-pyre-feature="grave-symbol" transform="translate('+x+' '+cy+')"><rect x="-6" y="3" width="12" height="4" rx="1" fill="#707b96" stroke="#475571" stroke-width=".6"/><path d="M-4 3V-4Q0 -9 4 -4V3Z" fill="#c8cbd9" stroke="#5d6b88" stroke-width=".8"/><path d="M-2 -1H2" stroke="#8491ab" stroke-width=".8"/></g>';
+ })).join('');
+ const features=[...active.stairs.map(q=>({q,label:'Visible stairs'})),...active.doors.map(q=>({q,label:'Visible opening'})),...active.holes.map(([x,y])=>({q:[x,y,1,1],label:'Dark floor symbol; destination unverified'}))];
+ const dots=landmarks?features.map(({q:[x,y,w,h]},i)=>'<g pointer-events="none"><circle cx="'+((x+w/2)*16)+'" cy="'+((y+h/2)*16)+'" r="6.5" fill="#29364a" stroke="#fff"/><text x="'+((x+w/2)*16)+'" y="'+((y+h/2)*16+2.8)+'" font-size="8" text-anchor="middle" fill="#fff">'+(i+1)+'</text></g>').join(''):'';
+ const items=(route.items||[]).filter(i=>i.floor===active.name);
+ return '<p>Six original indoor floor drawings aligned to individual source-image panels. Tile collision, floor transitions and hole destinations are unverified. Exterior and summit are not included.</p><div class="flex" role="group" aria-label="Mt. Pyre indoor floor">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active.id===v.id)+'">'+v.name+'</button>').join('')+'</div><h3>Mt. Pyre · '+active.name+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+active.id+'" role="img" aria-label="Mt. Pyre '+active.name+' source-aligned appearance diagram" viewBox="0 0 '+side+' '+side+'" style="display:block;width:100%;max-width:600px;background:#292e3c;border-radius:10px">'+defs+ground+walls+stairs+doors+holes+graves+dots+'</svg>'+(landmarks?'<ol>'+features.map(f=>'<li>'+escape(f.label)+'</li>').join('')+'</ol>':'')+(items.length?'<p><b>Floor item references (exact positions not assigned):</b></p><ul>'+items.map(i=>'<li>'+escape(i.name)+' · '+escape(i.location)+'</li>').join('')+'</ul>':'')+'<small>Source: reviewed wiki PDF p1, F'+active.name[0]+' panel (object '+active.object+'). No copied source artwork or tile routing.</small>';
+}
+
+function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false,options={}){
+ if(!/^[a-z][a-z0-9-]*$/.test(prefix))throw new Error('Invalid artwork namespace');
+ let defs=('<defs '+(anvilleMarkup?'data-anville-artwork-defs':'data-map-artwork-defs')+'>'+
+ '<pattern id="av-grass" width="13" height="12" patternUnits="userSpaceOnUse"><rect width="13" height="12" fill="#9dbd79"/><path d="M2 8l1 -2 1 2 M9 3l1 -1 1 1" fill="none" stroke="#6e9858" stroke-width=".65" opacity=".55"/><circle cx="7" cy="10" r=".6" fill="#c2d699"/></pattern>'+
+ '<pattern id="av-paving" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#d4c3a1"/><path d="M0 0H14 M0 5H14 M7 0V5 M0 5V10" stroke="#b6a584" stroke-width=".55" fill="none"/></pattern>'+
+ '<pattern id="av-bank" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#a88356"/><path d="M0 1H12 M0 5H12 M4 1V5 M9 5V9" stroke="#785a3e" stroke-width=".65" opacity=".6"/></pattern>'+
+ '<pattern id="av-forest" width="24" height="23" patternUnits="userSpaceOnUse"><rect width="24" height="23" fill="#3e6845"/><g stroke="#33543b" stroke-width=".7"><ellipse cx="7" cy="10" rx="9" ry="10" fill="#30543c" opacity=".55"/><path d="M-2 9Q-3 3 3 1Q8 -3 12 2Q18 3 17 9Q20 15 14 18Q8 23 2 18Q-4 17 -2 9Z" fill="#548a49"/><path d="M1 8Q0 2 7 2Q13 1 15 7Q14 13 9 15Q3 15 1 8Z" fill="#75a75b" stroke="none"/><path d="M13 18Q10 12 16 9Q22 7 26 12V23H16Z" fill="#528246"/></g></pattern>'+
+ '<pattern id="av-roof" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#a75d4e"/><path d="M0 0H12 M0 3H12 M6 0V3 M0 3V6" stroke="#834b43" stroke-width=".65"/><path d="M0 1H12" stroke="#c48268" stroke-width=".5"/></pattern>'+
+ '<pattern id="av-house-roof" width="9" height="5" patternUnits="userSpaceOnUse"><rect width="9" height="5" fill="#687e8c"/><path d="M0 0H9 M4.5 0V5" stroke="#455968" stroke-width=".6"/><path d="M0 1H9" stroke="#91a2a8" stroke-width=".5"/></pattern>'+
+ '<pattern id="av-bridge" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#b9c8ce"/><path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" fill="none" stroke="#93a7af" stroke-width=".45"/><path d="M0 1H9" stroke="#e2e8e8" stroke-width=".55"/></pattern>'+
+ '</defs>').replaceAll('id="av-','id="'+prefix+'-');
+ // Seasonal style changes only paint and repeat scale, never geometry.
+ if(options.season==='winter'){
+  const winter={'#9dbd79':'#9eaebc','#6e9858':'#768d9d','#c2d699':'#d9e3e9','#d4c3a1':'#aeb9c9','#b6a584':'#8595a7','#a88356':'#7e7886','#785a3e':'#514c5b','#3e6845':'#3d6376','#33543b':'#304c5a','#30543c':'#294653','#548a49':'#638797','#75a75b':'#d4e2e9','#528246':'#71909d'};
+  defs=defs.replace(/#[0-9a-f]{6}/g,c=>winter[c]||c);
+  defs=defs.replace('</defs>','<pattern id="'+prefix+'-snow" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#dce8ee"/><path d="M1 9q4 -2 7 0 M12 3l2 0" stroke="#b9cfdd" stroke-width=".6" fill="none"/><circle cx="13" cy="12" r=".75" fill="#f7fafb"/></pattern><pattern id="'+prefix+'-water" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#40799c"/><path d="M2 4q3 -1.4 6 0 M10 10q3 -1.4 6 0" stroke="#83b3c8" stroke-width=".7" fill="none"/></pattern></defs>');
+ }
+ const scale=options.patternScale;
+ if(Number.isFinite(scale)&&scale>0&&scale!==1)defs=defs.replace(/<pattern /g,'<pattern patternTransform="scale('+scale+')" ');
+ const houses=layout.surfaces.filter(p=>p.artworkType==='house'&&Array.isArray(p.points)&&p.points.length===5&&p.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))).map(p=>{
+  const [a,b,c,d,e]=p.points,mid=(a[0]+c[0])/2,roofY=Math.max(a[1],c[1])+8,base=(d[1]+e[1])/2;
+  return '<g '+(anvilleMarkup?'data-anville-art-house':'data-map-art-house')+'="'+escape(p.id)+'" pointer-events="none"><polygon points="'+[a,b,c,d,e].map(v=>v.join(',')).join(' ')+'" fill="#d9cfb4" stroke="#52616a" stroke-width=".8"/><polygon points="'+[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]],[c[0],roofY],[a[0],roofY]].map(v=>v.join(',')).join(' ')+'" fill="url(#'+prefix+'-house-roof)" stroke="#435968" stroke-width="1"/><path d="M'+a[0]+' '+roofY+'H'+c[0]+'" stroke="#455866" stroke-width="2"/><rect x="'+(a[0]+5)+'" y="'+(roofY+3)+'" width="5" height="6" rx=".5" fill="#7295a6" stroke="#6a675b" stroke-width=".65"/><path d="M'+(a[0]+7.5)+' '+(roofY+3)+'v6" stroke="#dfe4d8" stroke-width=".5"/><path d="M'+(e[0]+1)+' '+(base-2)+'L'+(d[0]-1)+' '+(base-2)+'" stroke="#aa9878" stroke-width="1"/></g>';
+ }).join('');
+ const fill=s=>{const type=s.artworkType==='rail-roof'?'roof':({ground:'grass',paving:'paving',bank:'bank',vegetation:'forest',bridge:'bridge',...(options.season==='winter'?{snow:'snow',water:'water'}:{})})[s.kind];return type?'url(#'+prefix+'-'+type+')':undefined};
+ return {defs,houses,fill};
+}
+
+function available(areaId,atlas,route){return mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
+function room(areaId,roomId,atlas,route){return (areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+function activeRoom(areaId,selected,atlas,route){const views=areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):[];return views.find(v=>v.id===selected)||views[0]||null}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
@@ -82,6 +176,8 @@ function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
 }
 function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas,route){
+ if(areaId===mirageId)return mirageRender(areaId,{selected,landmarks},route);
+ if(areaId===pyreId)return pyreRender(areaId,{selected,landmarks},route);
  if(areaId===celestialId)return celestialRender(areaId,{selected,landmarks},route);
  if(areaId===towerId)return towerRender(areaId,{selected,landmarks},atlas,route);
  if(areaId===relicId)return relicRender(areaId,{selected,landmarks,perspective},atlas);
@@ -93,5 +189,5 @@ function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective
  const connectors=[100,202,304].map(y=>'<path d="M120 '+y+'v16" stroke="#a8b6bd" stroke-width="7" stroke-dasharray="3 3"/>').join('');
  return '<p>Built-in original room diagram • Striaton Gym • post-progression visit</p><p>Room arrangement only. Not to scale; dashed joins indicate observed room sequence, not exact door tiles. Unbeaten puzzle gates, collision and city exterior are not mapped.</p><svg role="img" aria-label="Striaton Gym four observed rooms, entrance below leader platform" viewBox="0 0 240 446" style="display:block;width:100%;max-width:340px;margin:8px auto;background:#182631;border-radius:12px">'+diagram+connectors+label(120,437,'To city plaza')+'</svg><div class="flex" role="group" aria-label="Inspect room">'+rooms.slice().reverse().map(r=>'<button type="button" data-builtin-room="'+r.id+'" aria-pressed="'+(active.id===r.id)+'" class="'+(active.id===r.id?'primary':'')+'">'+escape(r.name)+'</button>').join('')+'</div><div class="flex"><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Type symbols '+(symbols?'on':'off')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p><small>Observed Dec 4, 2026 • gym recording '+escape(active.sample)+' • no game art copied.</small>';
 }
-return {available,room,render};
+return {available,room,render,activeRoom};
 });

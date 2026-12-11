@@ -151,6 +151,35 @@ async function areaIndexConnectionsWorkflow(page){
  assert.equal(await row.locator('[data-library-adjacent-open]').evaluateAll((buttons,name)=>buttons.filter(b=>b.textContent.trim()===name||b.textContent.trim().endsWith(': '+name)).length,gap.name),0);}
  await query('');
 }
+async function recoveredFloorMapsWorkflow(page){
+ await page.evaluate(()=>go('Adventure','Route library'));
+ const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ const form=page.locator('form[data-route-library]');
+ for(const [id,name,prefix,count] of [['hoenn:mirage-tower','Mirage Tower','mirage',4],['hoenn:mt-pyre','Mt. Pyre','pyre',6]]){
+  await form.locator('[name="q"]').fill(name);
+  await form.getByRole('button',{name:'Filter',exact:true}).click();
+  await indexOpen(page,id).click();
+  await page.getByRole('button',{name:'View built-in diagram',exact:true}).click();
+  for(let floor=1;floor<=count;floor++){
+   const key=prefix+'-'+floor+'f',button=page.locator('[data-builtin-room="'+key+'"]');
+   await button.click();
+   const svg=page.locator('svg[data-builtin-view="'+key+'"]');
+   await svg.waitFor();
+   assert.equal(await button.getAttribute('aria-pressed'),'true');
+   const view=await svg.getAttribute('viewBox');
+   assert.match(view,/^0 0 [0-9]+ [0-9]+$/);
+   assert.match(await page.locator('#content').innerText(),/unverified/i);
+  }
+  const marks=page.locator('[data-builtin-layer="landmarks"]');
+  await marks.click();assert.equal(await marks.getAttribute('aria-pressed'),'false');
+  await marks.click();assert.equal(await marks.getAttribute('aria-pressed'),'true');
+  // Focused map view hides the route index; return before changing its filter.
+  await page.getByRole('button',{name:'Full reference',exact:true}).click();
+ }
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before,'Inspecting diagrams must not collect items or complete objectives');
+ await form.locator('[name="q"]').fill('');
+ await form.getByRole('button',{name:'Filter',exact:true}).click();
+}
 async function trainerWorkflow(page){
  await page.evaluate(()=>go('Adventure','Route library'));
  await indexOpen(page,'johto:route-30').click();
@@ -452,6 +481,7 @@ async function pokemonWorkflow(page){
  await page.waitForTimeout(500);
  await atlasWorkflow(page);
  await areaIndexConnectionsWorkflow(page);
+ await recoveredFloorMapsWorkflow(page);
  await trainerWorkflow(page);
  await importWorkflow(page);
  await farmingWorkflow(page);
