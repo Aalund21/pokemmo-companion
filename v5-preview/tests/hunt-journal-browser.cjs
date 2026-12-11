@@ -179,6 +179,59 @@ const server=createServer();
    await page.evaluate(()=>go('Adventure','Hunter profile'));
    assert.equal(await metric('Hatched'),'1');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'No horizontal page overflow');
+   // Exercise the actual imported-reference locator and filtered map handoff.
+   await page.waitForFunction(()=>v5ReadState.owner===state.current&&v5ReadState.status==='ready');
+   assert.equal(await page.evaluate(()=>{
+    v5Loaded.species={data:[{id:448,name:'Lucario',types:['Fighting','Steel'],obtainable:true,stats:{},abilities:[],egg_groups:[],moves:[],locations:[
+     {region_name:'Sinnoh',location_name:'Synthetic Meadow',type:'Grass',season:'Spring',min_level:20,max_level:21,rarity_day:'20%',is_horde_3x:true,requires:'Surf'},
+     {region_name:'Sinnoh',location_name:'Synthetic Meadow',type:'Fishing',season:'Winter',rarity_day:'90%',is_horde_5x:true},
+     {region_name:'Sinnoh',location_name:'Synthetic Grove',type:'Grass',season:'Spring',rarity_day:'30%',is_horde_3x:true}
+    ]}]};
+    V().ui.externalArtworkV5=false;v5Owner=state.current;return window.v5OpenJournalHuntingLocations('Lucario');
+   }),true);
+   const filter=page.locator('form[data-reference-v5="hunt-filter"]');
+   await filter.getByLabel('Hunting method').selectOption('Grass');
+   await filter.getByLabel('Hunting season').selectOption('Spring');
+   await filter.getByLabel('Hunting horde').selectOption('5');
+   await filter.getByRole('button',{name:'Filter hunting locations'}).click();
+   await page.getByText('No named areas match these filters.',{exact:true}).waitFor();
+   await filter.getByLabel('Hunting horde').selectOption('3');
+   await filter.getByLabel('Compare time of day').selectOption('day');
+   await filter.getByLabel('Hunting order').selectOption('percent');
+   await filter.getByRole('button',{name:'Filter hunting locations'}).click();
+   const buttons=page.locator('[data-ref-hunt-area]');
+   assert.equal(await buttons.count(),2);
+   assert.match(await buttons.nth(0).evaluate(el=>el.parentElement.innerText),/Synthetic Grove.*30%/s);
+   assert.match(await buttons.nth(1).evaluate(el=>el.parentElement.innerText),/Synthetic Meadow.*20%.*requires: Surf/s);
+   const comparison=page.locator('form[data-hunt-efficiency="448"]');
+   if(!await comparison.isVisible())await page.getByText('Compare hunting efficiency',{exact:true}).click();
+   const field=name=>comparison.locator('[name="'+name+'"]'),fixed=comparison.locator('[data-hunt-mode="fixed0"]'),mixed=comparison.locator('[data-hunt-mode="mixed0"]');
+   assert.equal(await fixed.isVisible(),true);assert.equal(await mixed.isVisible(),false);assert.equal(await field('mixed0Count3').isDisabled(),true);
+   for(const i of [0,1]){
+    await field('seconds'+i).fill('10');await field('qualifying'+i).fill('50');
+   }
+   await field('method0').selectOption('natural');await field('targets0').fill('3');
+   await comparison.getByRole('button',{name:'Compare hunting spots'}).click();
+   const result=comparison.locator('[data-hunt-efficiency-result]');
+   assert.match(await result.innerText(),/540.00 expected target checks\/hour/);
+   await field('model0').selectOption('mixed');
+   assert.equal(await fixed.isVisible(),false);assert.equal(await field('seconds0').isDisabled(),true);assert.equal(await mixed.isVisible(),true);assert.equal(await field('mixed0Count3').isDisabled(),false);
+   await mixed.getByText('Mixed target-count sample for spot 1',{exact:true}).click();
+   await field('mixed0Count0').fill('50');await field('mixed0Count3').fill('50');await field('mixedSeconds0').fill('1000');
+   await comparison.getByRole('button',{name:'Compare hunting spots'}).click();
+   assert.match(await result.innerText(),/Mixed sample: 100 observed attempts/);
+   assert.match(await result.innerText(),/540.00 expected target checks\/hour/);
+   await field('model0').selectOption('fixed');
+   assert.equal(await field('targets0').inputValue(),'3');
+   assert.equal(await field('mixedSeconds0').inputValue(),'1000');
+   assert.equal(await field('mixed0Count3').isDisabled(),true);
+   await field('method0').selectOption('single');assert.equal(await field('targets0').isDisabled(),true);
+   await field('method0').selectOption('natural');assert.equal(await field('targets0').isDisabled(),false);
+   await buttons.nth(1).click();
+   assert.deepEqual(await page.evaluate(()=>{const {speciesId,region,area,method,horde,season}=V().ui.atlasHuntV5;return {speciesId,region,area,method,horde,season}}),{speciesId:448,region:'Sinnoh',area:'Synthetic Meadow',method:'Grass',horde:'3',season:'Spring'});
+   // Map Atlas reads private maps asynchronously after the exact handoff.
+   await page.waitForFunction(()=>{const root=document.querySelector('#content');return root&&!root.innerText.includes('Loading private maps')&&root.innerText.includes('Synthetic Meadow');});
+   assert.match(await page.locator('#content').innerText(),/Synthetic Meadow/);
    assert.deepEqual(errors,[]);
    assert.deepEqual(external,[]);
    console.log('PASS: Hunt journal '+config.viewport.width+'×'+config.viewport.height);
