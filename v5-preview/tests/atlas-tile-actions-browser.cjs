@@ -45,7 +45,22 @@ async function run(browser,origin,width){
   await action('inspect').click();await selectTile(0);await form('imageTileSighting').locator('[name=sightingId]').selectOption(record.id);await submit('imageTileSighting');
   const [pinned]=await waitRows(r=>r[0]?.markers?.length===2);assert.equal(pinned.markers[1].sightingId,record.id);assert.equal(pinned.markers[1].x,1/6);
   assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,record.id),1);
-  assert.deepEqual(pinned.tileGrid.cells,['unknown','unknown','unknown']);assert.deepEqual(errors,[]);
+  assert.deepEqual(pinned.tileGrid.cells,['unknown','unknown','unknown']);
+  // Quota failure cannot create a dangling IndexedDB sighting marker.
+  await selectTile(2);await open('imageTileNewSighting');
+  await form('imageTileNewSighting').locator('[name=species]').fill('Pidgey');
+  await form('imageTileNewSighting').locator('[name=confirmed]').check();
+  await page.evaluate(()=>{window.__atlasOriginalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mmo-companion-v5-preview')throw new DOMException('Synthetic quota failure','QuotaExceededError');return window.__atlasOriginalSet.call(this,k,v)}});
+  const dialog=page.waitForEvent('dialog');page.once('dialog',d=>d.accept());
+  await submit('imageTileNewSighting');assert.match((await dialog).message(),/No map pin was saved/);
+  assert.equal((await rows())[0].markers.length,2);
+  const pending=await page.evaluate(()=>V().sightings.find(x=>x.species==='Pidgey'));
+  assert.ok(pending?.id);
+  await page.evaluate(()=>{Storage.prototype.setItem=window.__atlasOriginalSet;delete window.__atlasOriginalSet});
+  await selectTile(2);await form('imageTileSighting').locator('[name=sightingId]').selectOption(pending.id);await submit('imageTileSighting');
+  const [retried]=await waitRows(r=>r[0]?.markers?.length===3);assert.equal(retried.markers[2].sightingId,pending.id);
+  assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,pending.id),1);
+  assert.deepEqual(errors,[]);
   console.log(width+'px private atlas: selection, endpoints, report privacy, local sighting persistence and pin reuse passed');
  }finally{await ctx.close()}
 }

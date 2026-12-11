@@ -1010,6 +1010,15 @@ async function writeAtlasMaps(records,name,replace=false){
  })}finally{d.close()}return result;
 }
 async function store(m){let name=state.current;if(m.owner!==name)throw Error('Profile mismatch');const fresh=await writeAtlasMaps([m],name,true);crossResult=null;focusedMarker=null;playResult=null;if(state.current===name){maps=fresh;rerender()}}
+// save() reports localStorage failures without throwing. Never persist a pin until
+// its own profile's sighting has been read back from the existing local save.
+function persistTileSighting(name,record){
+ if(state.current!==name||!record?.id)throw Error('Choose a current private sighting');
+ save();
+ let stored;
+ try{stored=JSON.parse(localStorage.getItem(key)||'null')?.profiles?.[name]?.v4?.sightings?.find(x=>x.id===record.id)}catch{}
+ if(!stored||stored.kind!==record.kind||stored.species!==record.species||stored.region!==record.region||stored.seen!==record.seen||stored.ends!==record.ends)throw Error('Local sighting save could not be verified. No map pin was saved. The observation remains in this session; export a backup or reselect the tile and retry Pin recorded sighting when storage is available.');
+}
 async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return;e.preventDefault();busy=true;let name=state.current,u=prefs(),f=formData(e.target);try{if(k==='import'){let file=e.target.elements.image.files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose a supported image up to 20 MB');let [width,height]=await dims(file);if(!width||!height||width*height>40000000)throw Error('Image exceeds 40 megapixels');if(state.current!==name)throw Error('Profile changed');let title=f.title.trim();if(!title||!regions.includes(f.region))throw Error('Name and region required');let m={id:uid(),owner:name,title,region:f.region,floor:f.floor.trim(),source:f.source.trim(),blob:file,width,height,markers:[],path:[]};const fresh=await writeAtlasMaps([m],name);if(state.current!==name)return;maps=fresh;u.selected=m.id;}else if(k==='imageTileSighting'||k==='imageTileNewSighting'){
  const m=selected(),q=selectedImageTile(m);
  if(sub!=='Map atlas'||!m||!q||owner!==name||m.owner!==name||u.mode!=='inspect-tile')throw Error('Select a current local map tile first');
@@ -1018,11 +1027,12 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  if(k==='imageTileSighting'){
   const record=V().sightings.find(x=>x.id===f.sightingId);
   const marker=A.sightingMarker(T.center(m.tileGrid,q),record,m);
+  persistTileSighting(name,record);
   await store({...m,markers:[...m.markers,marker]});return;
  }
  if(V().sightings.length>=2000)throw Error('Local sighting limit reached');
  const {record,marker}=A.createImageTileSighting(T,m,q,f,uid());
- V().sightings.push(record);save();
+ V().sightings.push(record);persistTileSighting(name,record);
  try{await store({...m,markers:[...m.markers,marker]})}catch(err){throw Error('Observation added to local sightings; pin failed. Check local save status and use Pin recorded sighting to retry: '+err.message)}
  return;
  }else if(k==='candidateImport'){
