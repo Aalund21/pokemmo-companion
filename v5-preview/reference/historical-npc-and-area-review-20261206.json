@@ -1,0 +1,664 @@
+{
+  "description": "Read-only historical provenance, not verified current NPCs, objectives, gates, or pathfinding edges. Existing canonical items and the historical item ledger remain the source of endpoint identity.",
+  "entries": [
+    {
+      "pr": 189,
+      "area": "unova:route-9",
+      "interaction": {
+        "id": "interaction:unova:route-9:fling-gift",
+        "name": "Baseball player",
+        "location": "Near Tubeline Bridge entrance",
+        "kind": "Gift",
+        "role": "Historical walkthrough reports receipt of TM Fling on arrival.",
+        "itemIds": [
+          "fling"
+        ],
+        "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment",
+        "verification": "Historical community reference; exact trigger and current availability unverified"
+      },
+      "endpoints": [
+        {
+          "itemId": "fling",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 189,
+      "area": "unova:route-9",
+      "interaction": {
+        "id": "interaction:unova:route-9:cave-guard",
+        "name": "Black Belt",
+        "location": "Challenger's Cave entrance",
+        "kind": "Access restriction",
+        "role": "Community wiki lists the cave as inaccessible until Unova story completion.",
+        "itemIds": [],
+        "source": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_9",
+        "verification": "Community reference; exact unlock flag unverified"
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:fortree-city",
+      "interaction": {
+        "id": "interaction:hoenn:fortree-city:volbeat-trade",
+        "name": "Child offering trade",
+        "location": "First treehouse east of Pokémon Center",
+        "kind": "Trade",
+        "role": "Historical offer: exchange Volbeat for Plusle; current trade unverified",
+        "itemIds": [],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:fortree-city",
+      "interaction": {
+        "id": "interaction:hoenn:fortree-city:sleep-talk-gift",
+        "name": "Resident",
+        "location": "Second treehouse east of Pokémon Center",
+        "kind": "Gift",
+        "role": "Offers TM Sleep Talk",
+        "itemIds": [
+          "sleep"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "sleep",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-114",
+      "interaction": {
+        "id": "interaction:hoenn:route-114:fossil-brother",
+        "name": "Fossil Maniac's brother",
+        "location": "Inside Fossil Maniac's house",
+        "kind": "Gift",
+        "role": "Gives TM Dig",
+        "itemIds": [
+          "dig"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "dig",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-114",
+      "interaction": {
+        "id": "interaction:hoenn:route-114:roar-gentleman",
+        "name": "Gentleman with Poochyena",
+        "location": "Beside rock formation",
+        "kind": "Gift",
+        "role": "Gives TM Roar",
+        "itemIds": [
+          "roar"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "roar",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-114",
+      "interaction": {
+        "id": "interaction:hoenn:route-114:lanette",
+        "name": "Lanette",
+        "location": "Her house",
+        "kind": "Gift",
+        "role": "Lotad Doll after the Fallarbor interaction",
+        "itemIds": [
+          "lotad-doll"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "lotad-doll",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-118",
+      "interaction": {
+        "id": "interaction:hoenn:route-118:good-rod-fisherman",
+        "name": "Fisherman",
+        "location": "Eastern side after water crossing",
+        "kind": "Gift",
+        "role": "Offers Good Rod",
+        "itemIds": [
+          "good-rod"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "good-rod",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:verdanturf-town",
+      "interaction": {
+        "id": "interaction:hoenn:verdanturf-town:fury-cutter-child",
+        "name": "Child",
+        "location": "Pokémon Center",
+        "kind": "Gift",
+        "role": "Offers TM Fury Cutter",
+        "itemIds": [
+          "fury-cutter"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "fury-cutter",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:verdanturf-town",
+      "interaction": {
+        "id": "interaction:hoenn:verdanturf-town:charm-girl",
+        "name": "Girl",
+        "location": "House west of Poké Mart",
+        "kind": "Gift",
+        "role": "Offers TM Charm",
+        "itemIds": [
+          "charm"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "charm",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "johto:cianwood-city",
+      "interaction": {
+        "id": "interaction:johto:cianwood-city:kirk",
+        "name": "Kirk",
+        "location": "House in Cianwood",
+        "kind": "Pokémon gift",
+        "role": "Offers Shuckle for safekeeping; free party slot reported by older guide",
+        "itemIds": [
+          "berry-juice"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "berry-juice",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "johto:cianwood-city",
+      "interaction": {
+        "id": "interaction:johto:cianwood-city:pharmacist",
+        "name": "Pharmacist",
+        "location": "Cianwood Pharmacy",
+        "kind": "Story gift",
+        "role": "SecretPotion after speaking with Jasmine at Olivine Lighthouse",
+        "itemIds": [
+          "secret"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "secret",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "johto:cianwood-city",
+      "interaction": {
+        "id": "interaction:johto:cianwood-city:chuck-wife",
+        "name": "Chuck's wife",
+        "location": "Outside gym",
+        "kind": "Story gift",
+        "role": "Offers Fly after Storm Badge",
+        "itemIds": [
+          "fly"
+        ],
+        "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "fly",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "kanto:route-5",
+      "interaction": {
+        "id": "interaction:kanto:route-5:daycare",
+        "name": "Daycare attendant",
+        "location": "Daycare building on Route 5",
+        "kind": "Service",
+        "role": "Kanto daycare; current service options and fees need review",
+        "itemIds": [],
+        "source": "https://pokemmo.fandom.com/wiki/Daycare_Center",
+        "verification": "Secondary PokeMMO community reference; exact position and current availability unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:iron-island",
+      "interaction": {
+        "id": "interaction:sinnoh:iron-island:strength-giver",
+        "name": "Hat-wearing NPC",
+        "location": "Near cave entrance",
+        "kind": "Gift",
+        "role": "Offers HM Strength according to historical guide",
+        "itemIds": [
+          "strength"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "strength",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:iron-island",
+      "interaction": {
+        "id": "interaction:sinnoh:iron-island:riolu-egg",
+        "name": "Companion NPC",
+        "location": "Galactic battle section",
+        "kind": "Pokémon gift",
+        "role": "Riolu Egg reported after defeating Galactic members; current availability unverified",
+        "itemIds": [],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:iron-island",
+      "interaction": {
+        "id": "interaction:sinnoh:iron-island:metal-coat-giver",
+        "name": "House resident",
+        "location": "Exterior house",
+        "kind": "Gift",
+        "role": "Metal Coat reported on later visit",
+        "itemIds": [
+          "metal-coat-house"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "metal-coat-house",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:lost-tower",
+      "interaction": {
+        "id": "interaction:sinnoh:lost-tower:spell-tag-giver",
+        "name": "West NPC",
+        "location": "5F",
+        "kind": "Gift",
+        "role": "Gives Spell Tag",
+        "itemIds": [
+          "spell"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "spell",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:lost-tower",
+      "interaction": {
+        "id": "interaction:sinnoh:lost-tower:cleanse-tag-giver",
+        "name": "East NPC",
+        "location": "5F",
+        "kind": "Gift",
+        "role": "Gives Cleanse Tag",
+        "itemIds": [
+          "cleanse"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "cleanse",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:route-209",
+      "interaction": {
+        "id": "interaction:sinnoh:route-209:good-rod-fisherman",
+        "name": "Fisherman",
+        "location": "South section",
+        "kind": "Gift",
+        "role": "Offers Good Rod",
+        "itemIds": [
+          "good-rod"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "good-rod",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:route-211",
+      "interaction": {
+        "id": "interaction:sinnoh:route-211:psych-up-gift",
+        "name": "Green-haired NPC",
+        "location": "Celestic side",
+        "kind": "Gift",
+        "role": "Offers TM Psych Up",
+        "itemIds": [
+          "psych-up"
+        ],
+        "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "verification": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified."
+      },
+      "endpoints": [
+        {
+          "itemId": "psych-up",
+          "disposition": "historical-item-ledger"
+        }
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 223,
+      "area": "johto:route-36",
+      "interaction": {
+        "id": "interaction:johto:route-36:floria",
+        "name": "Floria (reported reward)",
+        "location": "Reported Floria reward after Sudowoodo; Reported Floria reward; Reported Floria reward",
+        "kind": "Gift / reward reference",
+        "role": "Berry Pots: Reported Floria reward after Sudowoodo; requirements unverified | Oran Berry: Reported Floria reward; requirements unverified | Pecha Berry: Reported Floria reward; requirements unverified",
+        "itemIds": [
+          "pots",
+          "oran",
+          "pecha"
+        ],
+        "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_36&oldid=66611",
+        "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+      },
+      "endpoints": [
+        {
+          "itemId": "pots",
+          "disposition": "canonical-item"
+        },
+        {
+          "itemId": "oran",
+          "disposition": "canonical-item"
+        },
+        {
+          "itemId": "pecha",
+          "disposition": "canonical-item"
+        }
+      ],
+      "status": "historical-review-only"
+    }
+  ],
+  "notes": [
+    {
+      "pr": 190,
+      "area": "hoenn:fortree-city",
+      "note": "Historical trade lead is not a confirmed current trade.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Fortree_City",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-114",
+      "note": "Secondary source groups ordinary trainers by class: four Picnickers, three Fishermen, one each Hiker, Camper, PokéManiac, Kindler and Sr & Jr; distinct identities and rosters remain unverified.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114",
+        "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-114",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+        "https://pikammo.fr/Pokemmo/en/money/trainer-runs"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-118",
+      "note": "Historical route sequence: west shore, Surf across to eastern shore, north toward Route 119 or east toward Route 123. Keep internal water barrier separate from general route adjacency.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-127",
+      "note": "Historical guide also describes underwater Pearl, HP Up and Red Shard on the Route 127-to-128 approach. Leave those as location leads until their exact route sector can be separated from existing underwater records.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "hoenn:route-127",
+      "note": "Surface items require water access; exact Dive connections remain unverified.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_127",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "johto:cianwood-city",
+      "note": "Gym battles remain in separate gym references. Shuckle is a Pokémon gift, not an extra item checkpoint.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Cianwood_City",
+        "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-johto.html",
+        "https://pokemmo.fandom.com/wiki/Cianwood_City"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "kanto:route-5",
+      "note": "Daycare is a service point rather than an item or trainer checkpoint. Existing one-way ledges and underground bypass notes retained.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_5",
+        "https://pokemmo.fandom.com/wiki/Daycare_Center"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:iron-island",
+      "note": "Historical guide describes branching stairs, yellow lifts and Galactic battles; floor IDs not assigned until source panels are aligned. Current exact rewards and mandatory fights unverified.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Iron_Island",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:lost-tower",
+      "note": "Historical walkthrough places one battle near the Oval Stone on 2F, two trainer leads on foggy 3F, and further battles on 4F near Return. Identities and exact battle counts remain incomplete. Defog is described on 3F; do not infer a mandatory gate for all stairs.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Tower&oldid=61824",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:route-209",
+      "note": "Historical walkthrough reports Twins, Joggers and a pair of trainers along the route; named rosters and precise avoidability remain open.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_209",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:route-211",
+      "note": "Keep western and eastern portions distinct; passage via Mt. Coronet is not a direct across-route walk.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_211",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "https://www.pikammo.fr/Pokemmo/en/locations/sinnoh-route-211"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 190,
+      "area": "sinnoh:route-211",
+      "note": "Secondary trainer summary lists two Bird Keepers, two Ninja Boys, one Black Belt, one Hiker and one Ruin Maniac; exact named battles not established.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Route_211",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "https://www.pikammo.fr/Pokemmo/en/locations/sinnoh-route-211"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 195,
+      "area": "johto:goldenrod-city",
+      "note": "Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift indexed; reported prerequisite is meeting Bill in Ecruteak City.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/w/index.php?title=Goldenrod_City&oldid=64548",
+        "https://pokemmo.fandom.com/wiki/Goldenrod_City",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&comment=2245648&do=findComment"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 195,
+      "area": "johto:national-park",
+      "note": "Secondary source lists seven trainers by class but not individual names; do not create synthetic trainer objectives. Contest-only Sport Balls and conditional phone gift are not fixed pickups.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/National_Park",
+        "https://pikammo.fr/Pokemmo/en/locations/national-park"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 195,
+      "area": "unova:celestial-tower",
+      "note": "Secondary trainer-class table reports ten trainers overall; five historical names indexed here, not a complete roster. Potion identity is conflicting; user recording lead of Super Repel is not equated with this pickup.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Celestial_Tower",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment",
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+        "https://www.pikammo.fr/Pokemmo/en/locations/celestial-tower"
+      ],
+      "status": "historical-review-only"
+    },
+    {
+      "pr": 196,
+      "area": "hoenn:rusturf-tunnel",
+      "note": "Secondary reference connects Devon Goods to defeating the Team Aqua Grunt. One Hiker class lead is also listed; individual identity not established.",
+      "sources": [
+        "https://pokemmo.shoutwiki.com/wiki/Rusturf_Tunnel",
+        "https://www.pikammo.fr/Pokemmo/en/locations/rusturf-tunnel"
+      ],
+      "status": "historical-review-only"
+    }
+  ]
+}
