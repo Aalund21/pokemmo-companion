@@ -70,6 +70,20 @@ jobs:
           node tests/farm-plot-capacity-ui.synthetic.mjs
           node tests/team-coverage-reference.synthetic.mjs
           node tests/team-move-recommendations.synthetic.mjs
+      - name: Verify private trade lifecycle and search reference contracts
+        run: |
+          node tests/direct-trade-reference.synthetic.mjs
+          node tests/direct-trade-lifecycle.synthetic.mjs
+          node tests/saved-market-searches.synthetic.mjs
+          node tests/owned-wanted-matches.synthetic.mjs
+          node tests/private-trader-preferences.synthetic.mjs
+      - name: Verify inventory valuation and reservation reference contracts
+        run: |
+          node tests/inventory-wealth-reference.synthetic.mjs
+          node tests/inventory-wealth-history.synthetic.mjs
+          node tests/inventory-comparable-quotes.synthetic.mjs
+          node tests/inventory-bulk-ledger.synthetic.mjs
+          node tests/breeding-profit-reference.synthetic.mjs
       - name: Verify offline local test runner
         run: node --test tests/local-test-runner.test.cjs
       - name: Verify hosted map asset coverage
