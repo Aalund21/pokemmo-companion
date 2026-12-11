@@ -36,6 +36,8 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Verify offline local test runner
         run: node --test tests/local-test-runner.test.cjs
+      - name: Verify hosted map asset coverage
+        run: node --test tests/hosted-map-asset-audit.test.cjs
 
       - name: Install isolated browser test dependency
         timeout-minutes: 4
