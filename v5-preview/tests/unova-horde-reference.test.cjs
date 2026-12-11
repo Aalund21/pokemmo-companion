@@ -6,7 +6,7 @@ const reference = require('../v5-unova-horde-reference.js');
 const { assess } = reference;
 
 test('Unova horde rows link sources and resolve exact canonical area IDs', () => {
-  assert.equal(new Set(reference.entries.map(r => r.id)).size, 7);
+  assert.equal(new Set(reference.entries.map(r => r.id)).size, 12);
   for (const row of reference.entries) {
     const route = require('../routes/' + row.areaId.replace(':', '-') + '.json');
     assert.equal(route.id, row.areaId);
@@ -26,6 +26,30 @@ test('Route 1 Basculin is a Surf reference, not a grass or fishing horde', () =>
   assert.equal(row.species, 'Basculin');
   assert.equal(row.stat, 'spe');
   assert.equal(row.baseYieldIfAllDefeated, 10);
+});
+
+test('Route 1 winter grass Sweet Scent rows award three base Attack EVs, never Surf Speed', () => {
+  const q = { areaId: 'unova:route-1', habitat: 'low-level-grass-sweet-scent', season: 'winter' };
+  const rows = assess(q);
+  assert.deepEqual(rows.map(r => [r.species, r.stat, r.hordeSize, r.baseYieldIfAllDefeated]), [
+    ['Patrat', 'atk', 3, 3], ['Lillipup', 'atk', 3, 3],
+  ]);
+  assert.ok(assess({ ...q, season: 'summer' }).every(r => r.state === 'outside-source-season'));
+  assert.ok(assess({ ...q, season: undefined }).every(r => r.missing.includes('season')));
+  assert.deepEqual(assess({ ...q, habitat: 'surf' }).map(r => [r.species, r.stat]), [['Basculin', 'spe']]);
+});
+
+test('Dragonspiral Tower winter indoor candidates keep ground and second floor separate', () => {
+  const q = { areaId: 'unova:dragonspiral-tower', habitat: 'inside', season: 'winter' };
+  assert.deepEqual(assess({ ...q, subarea: '1f' }).map(r => [r.species, r.hordeSize, r.baseYieldIfAllDefeated]), [
+    ['Mienfoo', 5, 5], ['Golett', 5, 5],
+  ]);
+  assert.deepEqual(assess({ ...q, subarea: '2f' }).map(r => r.species), ['Golett']);
+  assert.ok(assess({ ...q, subarea: '1f' }).every(r => /Player observation.*one step forward.*Sweet Scent/.test(r.note) && !r.routeEligible));
+  assert.doesNotMatch(assess({ ...q, subarea: '2f' })[0].note, /one step forward/);
+  assert.ok(assess(q).every(r => r.state === 'missing-context' && r.missing.includes('subarea')));
+  assert.deepEqual(assess({ ...q, subarea: 'entrance' }), []);
+  assert.deepEqual(assess({ ...q, subarea: '3f' }), []);
 });
 
 test('Celestial Tower Litwick is scoped to the first encounter floor', () => {
@@ -71,5 +95,5 @@ test('Source match never implies travel, award, weighted yield, or complete pool
 test('Reference can load in a browser without Node globals or a game connection', () => {
   const frame = {};
   runInNewContext(readFileSync(require.resolve('../v5-unova-horde-reference.js'), 'utf8'), frame);
-  assert.equal(frame.V5UnovaHordeReference.entries.length, 7);
+  assert.equal(frame.V5UnovaHordeReference.entries.length, 12);
 });

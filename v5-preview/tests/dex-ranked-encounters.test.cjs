@@ -45,21 +45,28 @@ test('compact evolution links prefer exact imported targets and show final forms
  a.equal(out.get(5).fallback,false);
 });
 
-test('reviewed Unova horde reference supplies six species without inventing rates or overriding imports',()=>{
+test('reviewed Unova horde reference supplies ten species with correct horde sizes and no invented rates or import overrides',()=>{
  const ref=require('../v5-unova-horde-reference.js');
  const names=[...new Set(ref.entries.map(x=>x.species))];
- a.equal(names.length,6);
+ a.equal(names.length,10);
  let count=0;
  for(const name of names){
   const rows=D.displayEncounterRows({name,locations:[]});count+=rows.length;
   const picked=D.resultEncounterAreas(rows);
   a.equal(picked.single,null);a.equal(picked.hasMulti,true);a.equal(picked.multi.rate,null);
-  a.ok(rows.every(r=>r.is_horde_5x===true&&r.rarity_day===undefined&&D.publicEncounterSources(r).length===2));
+  const expected=ref.entries.filter(e=>e.species===name);
+  a.equal(rows.length,expected.length);
+  for(let i=0;i<rows.length;i++){const r=rows[i],e=expected[i];a.equal(r.is_horde_3x===true,e.hordeSize===3);a.equal(r.is_horde_5x===true,e.hordeSize===5);a.equal(r.rarity_day,undefined);a.deepEqual(D.publicEncounterSources(r),e.sourceUrls);}
+  if(expected.length===1){a.deepEqual(picked.multi.hordes,[expected[0].hordeSize]);a.ok(picked.multi.record);}
+  else{a.equal(picked.multi.hordes,undefined,'multiple unrated pools must not be collapsed into one');a.equal(picked.multi.record,undefined);}
+  for(let i=0;i<rows.length;i++)a.deepEqual(D.encounterConditionRecord(rows[i]).hordes,[expected[i].hordeSize]);
   a.ok(rows.every(r=>r.condition_reference.includes('unverified')));
   const imported=[{region_name:'Unova',location_name:'Imported area',type:'Surf'}];
   a.equal(D.displayEncounterRows({name,locations:imported}),imported);
  }
- a.equal(count,7);
+ a.equal(count,12);
+ for(const name of ['Patrat','Lillipup']){const r=D.displayEncounterRows({name})[0];a.equal(r.location_name,'Route 1');a.equal(r.season,'Winter');a.equal(r.type,'Low-level grass Sweet Scent horde');a.equal(r.is_horde_3x,true);}
+ const golett=D.displayEncounterRows({name:'Golett'});a.deepEqual(golett.map(r=>r.location_name_full),['Dragonspiral Tower · 1f','Dragonspiral Tower · 2f']);a.match(golett[0].condition_reference,/one step forward/);a.doesNotMatch(golett[1].condition_reference,/one step forward/);
  const basculin=D.resultEncounterAreas(D.displayEncounterRows({name:'Basculin'})).multi;
  a.equal(basculin.area,'Route 1');a.equal(basculin.record.method,'Surf horde');a.deepEqual(basculin.hordes,[5]);
  a.match(basculin.record.conditions[0].value,/Requires usable Surf/);

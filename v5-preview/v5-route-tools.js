@@ -49,18 +49,24 @@ function recordedTravelRequirements(routes,checks={}){
  return trainers.length===1&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true?['Clair defeated']:[];
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
- const g=connections(routes);if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
+ return referencePathFromConnections(connections(routes),from,to,{available,avoidUnreviewedThrough});
+}
+function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedThrough=false}={}){
+ if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
  const access=available===null?null:new Set(available.map(abilityKey)),adj=new Map(),has=x=>access===null||access.has(abilityKey(x));
  for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
- const seen=new Map([[JSON.stringify([null,from]),0]]),queue=[{id:from,prev:null,steps:[],throughWarnings:[]}];
+ const seen=new Map([[JSON.stringify([null,from]),0]]),queue=[{id:from,prev:null,cost:0,parent:null,edges:[],warning:null}];
  // Explicit source-reviewed multi-mouth itineraries may revisit an area; never infer reverse edges.
- const enqueue=(state)=>{const key=JSON.stringify([state.prev,state.id]),cost=state.steps.length;if(seen.has(key)&&seen.get(key)<=cost)return;seen.set(key,cost);let j=queue.length;while(j>0&&queue[j-1].steps.length>cost)j--;queue.splice(j,0,state);};
+ const enqueue=(state)=>{const key=JSON.stringify([state.prev,state.id]),cost=state.cost;if(seen.has(key)&&seen.get(key)<=cost)return;seen.set(key,cost);let j=queue.length;while(j>0&&queue[j-1].cost>cost)j--;queue.splice(j,0,state);};
  while(queue.length){
-  const cur=queue.shift();if(seen.get(JSON.stringify([cur.prev,cur.id]))!==cur.steps.length)continue;
+  const cur=queue.shift();if(seen.get(JSON.stringify([cur.prev,cur.id]))!==cur.cost)continue;
   if(cur.id===to){
-   const required=[...new Map([...cur.steps.flatMap(e=>e.requires||[]),...cur.throughWarnings.filter(w=>w.requirementMode==='mandatory').flatMap(w=>w.requires)].map(x=>[abilityKey(x),x])).values()];
-   return {status:'Source-listed chain',steps:cur.steps,required,unknownRequirements:cur.steps.some(e=>e.requires===null)||cur.throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings:cur.throughWarnings};
+   const steps=[],throughWarnings=[];
+   for(let cursor=cur;cursor.parent;cursor=cursor.parent){for(let j=cursor.edges.length-1;j>=0;j--)steps.push(cursor.edges[j]);if(cursor.warning)throughWarnings.push(cursor.warning);}
+   steps.reverse();throughWarnings.reverse();
+   const required=[...new Map([...steps.flatMap(e=>e.requires||[]),...throughWarnings.filter(w=>w.requirementMode==='mandatory').flatMap(w=>w.requires)].map(x=>[abilityKey(x),x])).values()];
+   return {status:'Source-listed chain',steps,required,unknownRequirements:steps.some(e=>e.requires===null)||throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings};
   }
   for(const e of adj.get(cur.id)||[]){
    if(e.to===cur.prev)continue;
@@ -69,13 +75,13 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
    // A recorded one-way barrier is never a direct walking shortcut, even in advisory mode.
    if(review?.requirementMode==='blocked')continue;
    if(review&&(avoidUnreviewedThrough||access&&mode==='mandatory'&&(!requires.length||requires.some(x=>!has(x)))))continue;
-   enqueue({id:e.to,prev:cur.id,steps:[...cur.steps,e],throughWarnings:review?[...cur.throughWarnings,{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}]:cur.throughWarnings});
+   enqueue({id:e.to,prev:cur.id,cost:cur.cost+1,parent:cur,edges:[e],warning:review?{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}:null});
   }
   for(const crossing of g.byId.get(cur.id).reviewedSectorCrossings||[]){
    if(crossing.from!==cur.prev||!crossing.source||!Array.isArray(crossing.requires)||crossing.requires.some(x=>!has(x))||!Array.isArray(crossing.steps)||crossing.steps.length<2||crossing.steps.at(-1)?.to!==crossing.to)continue;
    let at=cur.id,prev=cur.prev,steps=[],valid=true;
    for(const leg of crossing.steps){const choices=(adj.get(at)||[]).filter(e=>e.to===leg.to);if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0];if(e.requires===null){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?e.requires:[...new Set([...e.requires,...crossing.requires])]});prev=at;at=e.to;}
-   if(valid&&at===crossing.to)enqueue({id:at,prev,steps:[...cur.steps,...steps],throughWarnings:cur.throughWarnings});
+   if(valid&&at===crossing.to)enqueue({id:at,prev,cost:cur.cost+steps.length,parent:cur,edges:steps,warning:null});
   }
  }
  return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
@@ -1600,6 +1606,6 @@ function trainerDetailGaps(routes){
  return {counts,regions,rows};
 }
 
-return {trainerRematchRewardLeads,sourceRewardCondition,unresolvedGiftReferences,acquisitionRequirementText,trainerRosterGaps,trainerDetailGaps,rematchGuideReference,rematchGuideReview,npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcServiceNotes,npcInteractionCards,trainerRosterSections,trainerStageRosterCoverage,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,recordedTravelRequirements,referencePath,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
+return {trainerRematchRewardLeads,sourceRewardCondition,unresolvedGiftReferences,acquisitionRequirementText,trainerRosterGaps,trainerDetailGaps,rematchGuideReference,rematchGuideReview,npcTradeReferences,npcAcquisitionDirectory,areaNonwildAcquisition,npcGiftAcquisition,fossilDexAcquisition,npcTradeAcquisition,npcTradeDexStatus,npcTradeCandidates,pokemonRequestCandidates,pokemonRewardRequests,collectibleMilestoneRequirements,battleRewardPrerequisites,trainerRewardReferences,npcRewardUses,npcRewardPrerequisites,npcServiceNotes,npcInteractionCards,trainerRosterSections,trainerStageRosterCoverage,trainerHeldItemLabel,trainerMoveIndex,trainerMoveEvidence,trainerStoryAppearances,initialRosterCoverage,areaTrainerFilter,filteredTrainerStep,markerObjectiveStatus,markerObjectiveVisible,markerReference,markerTapCandidates,areaResume,areaTrainerLookup,areaCollectionPreset,regionStarters,regionalStarter,setRegionalStarter,battleStarter,starterVariantAudit,observedRosterGroups,areaNPCs,matchAreaTrainer,areaTrainerStep,npcCoverage,manualNavigationPoint,manualNavigationStatus,manualRouteMatches,resumeManualNavigation,mappingWorkQueue,routeVisitCursor,floorOverview,navigationCoverage,sectionProjection,recordingPassageQueue,connectRecordingPassage,objectiveReview,objectiveReviewText,evidenceAudit,evidenceAuditText,objectiveReachability,sectionImageSearch,sectionNetwork,sectionComposite,classifyObservedTerrain,movementCoverage,sectionCandidates,regionalInventory,progressionAudit,reviewedPosition,sampleTrace,trainerPatrol,obstacleEvidence,exactMarkerCandidates,makeSectionLinks,movementTrace,throughPortals,auditThrough,sectionOverlap,transitionEvidenceKey,portalVideoCandidates,attachPortalVideo,connectionKey,portalPairKey,confirmPortalReference,portalCoverage,validate,acquisition,summary,objectiveAccess,objectiveFieldRequirements,objectiveAllowed,validateObjectiveSelection,completion,completionSummary,setCompletion,connections,travelRequirements,recordedTravelRequirements,referencePath,referencePathFromConnections,checkpoint,markerOptions,linkMarker,mappedObjectives,objectiveCoverage,requirementStatus,accessItems,conditionalStoryRosters,battleStages,selectBattleStage,trainerReferences,trainerReferenceIndex};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RouteTools;
