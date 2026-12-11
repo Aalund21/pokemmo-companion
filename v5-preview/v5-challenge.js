@@ -435,6 +435,16 @@ function returnQueue(run,routes,collectionFor,checks,tools,access,dex={},fromId=
  return out.sort((a,b)=>rank[a.state]-rank[b.state]||(a.travel?.status==='Source-listed chain'?a.travel.steps.length:Infinity)-(b.travel?.status==='Source-listed chain'?b.travel.steps.length:Infinity)||a.at-b.at);
 }
 
+// Evaluate every eligible target in bounded engine batches; keep stable ties.
+function searchTargets(T,maps,links,from,targets,access,avoid,avoidEncounters,now){
+ const rows=[];let best=null;
+ for(let i=0;i<targets.length;i+=100){
+  const q=T.multiFindBatch(maps,links,from,targets.slice(i,i+100),access,avoid,avoidEncounters,now);
+  rows.push(...q.rows);
+  if(q.best&&(!best||q.best.result.steps.length<best.result.steps.length))best=q.best;
+ }
+ return {rows,best};
+}
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
  const storyBlocked=Array.isArray(settings.blockedObjectives)?settings.blockedObjectives:[],blockedKeys=new Set(storyBlocked.map(x=>x.key));
@@ -449,10 +459,10 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  if(!m?.tileGrid||!marker){out.missingMarkers.push(row);continue}
  try{targets.push({id:row.key,label:row.name,required:row.required,point:{mapId:m.id,...T.cellAt(m.tileGrid,marker)}})}catch{out.missingMarkers.push(row)}
  }
- // Bounded search; never omit remaining objectives from the overall gate.
- const candidate=targets.filter(x=>x.required),batch=(candidate.length?candidate:targets).slice(0,100),avoid=run.rules.avoid===true;
+ // Mandatory targets retain priority; evaluate all eligible targets in bounded chunks.
+ const candidate=targets.filter(x=>x.required),batch=candidate.length?candidate:targets,avoid=run.rules.avoid===true;
  if(batch.length){
- const q=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,settings.avoidEncounters===true,now);
+ const q=searchTargets(T,maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,settings.avoidEncounters===true,now);
  out.unreachable=q.rows.filter(x=>x.steps===null);
  if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Next reviewed objective — confirm completion before advancing'}}
  return {...out,status:avoid?'No reviewed path avoiding recorded trainer sight lines; review required battle access':'No reviewed path to selected objectives'};
@@ -460,7 +470,7 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  if(!gate.allowed&&settings.atlas&&settings.encounterIndex){
  const h=huntTargets(run,route,collection,gate,maps,settings.encounterIndex,settings.atlas,now);out.huntUnmapped=h.unmapped;
  if(h.targets.length){
- const batch=h.targets.slice(0,100),q=T.multiFindBatch(maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,false,now);
+ const batch=h.targets,q=searchTargets(T,maps.filter(m=>m.tileGrid),links,start.point,batch,access??[],avoid,false,now);
  out.unreachable=q.rows.filter(x=>x.steps===null);if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Reviewed encounter access — verify current conditions and catch before advancing'}}
  }
  }
