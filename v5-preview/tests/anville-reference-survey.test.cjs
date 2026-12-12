@@ -191,3 +191,25 @@ test('All eight Anville reference views restore historical exterior highlights a
   }
  }
 });
+
+test('Anville alignment preferences are normalized, character-local and never store preview or image data',()=>{
+ const defaults={plane:'wiki-town-ground-hypothesis',offset:-3.75,grid:true,movement:false};
+ assert.deepEqual(S.alignmentPreferences(null),defaults);
+ assert.deepEqual(S.alignmentPreferences({plane:'__proto__',offset:'0',grid:0,movement:'true'}),defaults);
+ for(const value of [-100,-7.5,-5.13,0,3.75,100,NaN,Infinity]){
+  const p=S.alignmentPreferences({offset:value});
+  assert.ok(p.offset>=-7.5&&p.offset<=3.75);assert.ok(Number.isInteger(p.offset*4));
+ }
+ const a={},b={},ta=S.alignmentProfileToken(a),tb=S.alignmentProfileToken(b);let saves=0;const save=()=>saves++;
+ assert.notEqual(ta,tb);
+ const pref={plane:'bridge-upper-appearance',offset:-5.25,grid:false,movement:true,start:{col:0,row:0},imageUrl:'blob:private'};
+ assert.equal(S.persistAlignmentPreferences(a,ta,pref,save),true);
+ assert.deepEqual(a.anvilleAlignmentV5,{plane:'bridge-upper-appearance',offset:-5.25,grid:false,movement:true});
+ assert.equal(S.persistAlignmentPreferences(a,ta,pref,save),true);assert.equal(saves,1);
+ assert.equal(S.persistAlignmentPreferences(b,ta,pref,save),false);assert.equal(b.anvilleAlignmentV5,undefined);
+ assert.equal(S.persistAlignmentPreferences(b,tb,{offset:0},save),true);assert.equal(saves,2);
+ assert.equal(a.anvilleAlignmentV5.offset,-5.25);assert.equal(b.anvilleAlignmentV5.offset,0);
+ assert.equal(S.persistAlignmentPreferences(null,ta,pref,save),false);
+ assert.equal(S.persistAlignmentPreferences(a,'',pref,save),false);
+ assert.equal(saves,2);
+});
