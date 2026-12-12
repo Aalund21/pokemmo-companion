@@ -2,7 +2,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
 const root=__dirname;
-const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
+const asset=/^\/(?:index\.html|pip-preview\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
 const digest=x=>crypto.createHash('sha256').update(x).digest();
 function createServer({password='',username='beta'}={}){
