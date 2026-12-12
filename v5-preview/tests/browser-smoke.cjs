@@ -42,6 +42,16 @@ async function gymRosterObservationWorkflow(page){
  await panel.getByRole('button',{name:'Remove observation: Rotom',exact:true}).click();
  await expectText('1 compatible of 5');
  await panel.locator('[data-roster-exact-reset]').click();await expectText('5 compatible of 5');
+ assert.equal(await form('scope').locator('select option').count(),37);
+ const volkner=await page.evaluate(()=>{const g=V5GymRosterSeed.gyms.find(g=>g.areaId==='sinnoh:sunyshore-city');return JSON.stringify([g.region,g.areaId,g.trainerId,g.stage])});
+ await form('scope').locator('select').selectOption(volkner);await submit('scope');
+ assert.deepEqual((await notes()).names,[]);
+ await expectText('Historical community rows are advisory only');
+ await add('Swampert');await add('Pelipper');await expectText('Only documented match — coverage incomplete');
+ assert.deepEqual((await notes()).names,['Swampert','Pelipper']);
+ await panel.getByRole('button',{name:'Remove observation: Pelipper',exact:true}).click();
+ assert.deepEqual((await notes()).names,['Swampert']);
+ await panel.locator('[data-roster-exact-reset]').click();await expectText('5 compatible of 5');
  assert.equal(await progress(),start,'Observations must not mutate battle wins or story progress');
  await page.evaluate(k=>{delete V().ui[k];delete V().ui['detail:v5-gym-roster-exact'];save();rerender()},key);
  console.log('Gym roster: narrowing, invalid input, reload recovery, undo, exact forms and reset passed');
