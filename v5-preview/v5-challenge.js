@@ -85,6 +85,45 @@ function storyGuideStatus(run,route,history,now=Date.now()){
  });
 }
 
+// Advisory display only. Never feeds objective completion, routing or access.
+function storySequenceEvidence(run,region,routes,history,summary,readiness,now=Date.now()){
+ const p=referencePack(),plan=storyReferencePlan(region,routes),areas=new Map(routes.map(r=>[r.id,r])),refs=new Map([...(p?.objectives||[]),...(p?.storyReviewCandidates||[])].map(x=>[x.id,x])),gyms=new Map((summary?.region===region?summary.gyms||[]:[]).map(x=>[x.id,x]));
+ const evidence=Array.isArray(history)?history.filter(y=>y&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now&&label(y.evidence)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)):[];
+ const observed=new Map();
+ for(const row of plan){
+  const x=refs.get(row.id),r=areas.get(row.areaId);
+  let state='needs-evidence';
+  if(!r)state='reference-review';
+  else if(row.kind==='gym')state=gyms.get(row.id)?.recorded===true?'character-badge-recorded':'needs-evidence';
+  else if(row.kind==='review')state=storyGuideStatus(run,r,evidence,now).find(y=>y.id===row.id)?.state||'reference-review';
+  else if(x?.targets.length){
+   const exact=x.targets.every(([k,id])=>r[k]?.filter(t=>t?.id===id).length===1&&r[k].some(t=>t.id===id&&!t.repeat&&!t.stageUnresolved&&!t.identityUnknown));
+   if(!exact)state='reference-review';
+   else{
+    const counts=x.targets.map(([k,id])=>evidence.filter(y=>y.areaId===r.id&&y.objective===JSON.stringify([r.id,k,id])&&y.kind===(k==='items'?'item-collected':'trainer-victory')).length);
+    const done=counts.filter(n=>n===1).length;
+    state=counts.some(n=>n>1)?'reference-review':x.kind==='choose-one'?(done===1?'observed':done>1?'reference-review':'needs-evidence'):done===counts.length?'observed':done?'partly-observed':'needs-evidence';
+   }
+  }else if(x?.classification==='mandatory'){
+   const key=JSON.stringify([r.id,'story',x.id]),scope=JSON.stringify([x.kind,[]]);
+   const hits=evidence.filter(y=>y.areaId===r.id&&y.objective===key&&y.kind==='story-action'&&(y.scope===scope||y.scope===undefined));
+   state=hits.length===1?'observed':hits.length>1?'reference-review':'needs-evidence';
+  }else state='reference-review';
+  observed.set(row.id,state);
+ }
+ const requirement=q=>{
+  let recorded=false;
+  if(q.kind==='field'){
+   const hits=(readiness?.region===region?readiness.field||[]:[]).filter(x=>String(x.ability).toLowerCase()===String(q.value).toLowerCase());
+   recorded=hits.length===1&&hits[0].state==='confirmed-available';
+  }else if(q.kind==='badge')recorded=gyms.get(region.toLowerCase()+'-'+q.value)?.recorded===true;
+  else if(q.kind==='badge-count')recorded=[...gyms.values()].filter(x=>x.recorded===true).length>=q.value;
+  else if(q.kind==='league-stage'&&q.value==='elite-four'&&region==='Unova')recorded=readiness?.region===region&&readiness.finale?.region===region&&readiness.finale.rows?.[0]?.name==='Consecutive Elite Four segment'&&readiness.finale.rows[0].state==='done';
+  return {kind:q.kind,value:q.value,note:q.note,state:recorded?'recorded':'review-needed'};
+ };
+ return plan.map(row=>({...row,evidenceState:observed.get(row.id),previous:row.previous.map(x=>({...x,state:observed.get(x.id)||'reference-review'})),requirementStates:(p?.storyRequirements||[]).filter(x=>x.objectiveId===row.id).map(requirement)}));
+}
+
 function storyReferencePlan(region,routes){
  const p=referencePack(),key=String(region||'').toLowerCase(),areas=new Map(routes.map(r=>[r.id,r])),rows=new Map();
  for(const [kind,entries] of [['existing',p?.objectives||[]],['review',p?.storyReviewCandidates||[]],['gym',p?.gymMilestones||[]]])for(const x of entries){
@@ -176,7 +215,7 @@ function regionalGuideReadiness(region,summary,hmReference,access,travel,travelD
  if(travelDraft?.current===region){try{plan=travel.plan(travelDraft)}catch{plan={state:'review-needed',method:null,steps:['Review saved travel inputs.']}}}
  if(capRecord){try{cap=travel.levelCap(region,capRecord)}catch{cap={cap:null,source:'Saved cap requires review'}}}
  const destinations=[region.toLowerCase()+':victory-road',...(region==='Unova'?['unova:pokemon-league','unova:n-s-castle']:region==='Kanto'||region==='Johto'?[region.toLowerCase()+':indigo-plateau']:region==='Hoenn'?['hoenn:ever-grande-city']:region==='Sinnoh'?['sinnoh:pokemon-league']:[])];
- return {field,port,plan,cap,badgeMismatch:Number.isInteger(capRecord?.badges)&&badgeCount!==null&&capRecord.badges!==badgeCount,firstTravelBadgeThreshold:badgeCount===null?'unknown':badgeCount>=4?'four-recorded':'fewer-than-four-recorded',finale:finale?.region===region?finale:null,destinations};
+ return {region,field,port,plan,cap,badgeMismatch:Number.isInteger(capRecord?.badges)&&badgeCount!==null&&capRecord.badges!==badgeCount,firstTravelBadgeThreshold:badgeCount===null?'unknown':badgeCount>=4?'four-recorded':'fewer-than-four-recorded',finale:finale?.region===region?finale:null,destinations};
 }
 function sourceNotes(route){const p=referencePack();return p?{objectives:sourceObjectives(route).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),encounters:p.encounters.filter(x=>x.areaId===route.id).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),shiny:p.shiny.map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)}))}:{objectives:[],encounters:[],shiny:[]}}
 function chooseObjective(run,route,checks,tools,input){
@@ -483,5 +522,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
