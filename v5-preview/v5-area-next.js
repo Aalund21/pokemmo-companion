@@ -2,20 +2,19 @@
 const V5AreaNext=(function(){
 'use strict';
 // Scope must be positively tied to this area, not simply in the same region.
-function areaScope(route,maps,links){
- const norm=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+function areaScope(route,maps,links,T){
  const counts=new Map();for(const m of maps)counts.set(m?.id,(counts.get(m?.id)||0)+1);
  return maps.filter(m=>{
-  if(!m?.tileGrid||!m.id||counts.get(m.id)!==1||m.region!==route.region)return false;
+  if(!m?.tileGrid||!m.id||counts.get(m.id)!==1||m.region!==route.region||!T.sourceGridEligible(m))return false;
   const linked=links.filter(x=>x.mapId===m.id&&x.valid&&x.route?.id),ids=new Set([m.candidateEvidence?.routeId,m.visualReference?.routeId,...linked.map(x=>x.route.id)].filter(Boolean));
   if(ids.size>1||ids.size===1&&!ids.has(route.id))return false;
-  return ids.has(route.id)||!!norm(route.name)&&norm(m.title)===norm(route.name);
+  return ids.has(route.id);
  });
 }
 function calculate({route,map,maps=[map],connections=[],links,checks,position,access,run=null,objectives=null,blockedObjectives=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()},R,T){
- const out={status:'',rows:[],excluded:[],best:null,reviewedAt:now};
+ const out={status:'',rows:[],excluded:[],best:null,ready:false,reviewedAt:now};
  if(!map?.tileGrid)return {...out,status:'Calibrate this map before reviewing walking distances'};
- const scope=areaScope(route,maps,links),byMap=new Map(scope.map(m=>[m.id,m]));
+ const scope=areaScope(route,maps,links,T),byMap=new Map(scope.map(m=>[m.id,m]));
  if(byMap.size!==scope.length||!byMap.has(map.id))return {...out,status:'Review area map identity'};
  const start=R.manualNavigationStatus(position,scope,T);
  if(!start.current||!byMap.has(start.mapId))return {...out,status:'Confirm your current position on a reviewed map in this area'};
@@ -23,8 +22,10 @@ function calculate({route,map,maps=[map],connections=[],links,checks,position,ac
  if(run&&!Array.isArray(objectives?.rows))return {...out,status:'Review active playthrough objectives first'};
  const byKey=new Map((objectives?.rows||[]).map(x=>[x.key,x])),targets=[];
  if(byKey.size!==(objectives?.rows||[]).length)return {...out,status:'Review conflicting objective identities'};
+ out.ready=true;
  const counts=new Map();for(const link of links)counts.set(link.key,(counts.get(link.key)||0)+1);
  const blocked=new Set(blockedObjectives.map(x=>x.key));
+ const current=R.mappedObjectives([route],scope,checks||{});
  for(const link of links){
   if(!byMap.has(link.mapId)||link.route?.id!==route.id||link.done||link.excluded||link.repeatable)continue;
   const row=byKey.get(link.key),name=link.entry?.name||'Unresolved checkpoint';
@@ -34,11 +35,11 @@ function calculate({route,map,maps=[map],connections=[],links,checks,position,ac
   if(blocked.has(link.key)){reject('Earlier story action required');continue}
   if(run&&row?.state!=='selected'){reject(row?.state||'Not selected by current run');continue}
   const gate=R.objectiveAccess(link,access);if(!gate.allowed){reject(gate.status);continue}
-  const targetMap=byMap.get(link.mapId),p=targetMap.markers[link.index];if(!p||p.routeCheckpoint!==link.key){reject('No current reviewed interaction marker');continue}
+  const targetMap=byMap.get(link.mapId),p=targetMap.markers[link.index],fresh=current.find(x=>x.key===link.key&&x.mapId===link.mapId&&x.index===link.index);if(!p||p.routeCheckpoint!==link.key||!fresh?.valid||!fresh.routeAllowed||fresh.done||fresh.conflict||fresh.excluded||fresh.repeatable){reject('No current reviewed interaction marker');continue}
   try{targets.push({id:link.key,name,required:row?.required===true,floor:targetMap.floor||null,point:{mapId:targetMap.id,...T.cellAt(targetMap.tileGrid,p)}})}catch{reject('Interaction position needs review')}
  }
  if(!targets.length)return {...out,status:'No eligible mapped objectives in reviewed area maps; review remaining checklist'};
- if(targets.length>100)return {...out,status:'Too many targets for one review; choose a single floor'};
+ if(targets.length>100||scope.reduce((sum,m)=>sum+m.tileGrid.cells.length,0)*targets.length>500000)return {...out,ready:false,status:'Too many targets or tiles for one review; choose a smaller area'};
  const eligibleConnections=connections.filter(x=>byMap.has(x.from?.mapId)&&byMap.has(x.to?.mapId));
  const q=T.multiFindBatch(scope,eligibleConnections,start.point,targets,access,run?run.rules.avoid===true:avoidTrainers,avoidEncounters,now);
  const byTarget=new Map(targets.map(x=>[x.id,x]));
@@ -71,9 +72,9 @@ function exitOptions(maps,T){
 function sweep(input,R,T){
  const q=calculate(input,R,T),out={...q,plan:null};
  const {route,map,maps=[map],connections=[],position,access,run=null,objectives=null,blockedObjectives=[],gate=null,exitBlock=null,teamAllowed=false,avoidTrainers=false,avoidEncounters=false,now=Date.now(),exit=null,exitConfirmed=false,links=[]}=input;
- const scope=areaScope(route,maps,links),ids=new Set(scope.map(m=>m.id)),edges=connections.filter(x=>ids.has(x.from?.mapId)&&ids.has(x.to?.mapId));
+ const scope=areaScope(route,maps,links,T),ids=new Set(scope.map(m=>m.id)),edges=connections.filter(x=>ids.has(x.from?.mapId)&&ids.has(x.to?.mapId));
  const startStatus=R.manualNavigationStatus(position,scope,T);
- if(!startStatus.current||!map?.tileGrid||!ids.has(map.id)||ids.size!==scope.length||access==null||run&&!Array.isArray(objectives?.rows))return out;
+ if(!q.ready||!startStatus.current||!map?.tileGrid||!ids.has(map.id)||ids.size!==scope.length||access==null||run&&!Array.isArray(objectives?.rows))return out;
  const avoid=run?run.rules.avoid===true:avoidTrainers,start=startStatus.point;
  let destination=null;
  if(exit!==null){
