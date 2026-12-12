@@ -810,6 +810,30 @@ function otherFixedInteractionRefs(r,routeChecks={}){
  const cards=A.npcInteractionCards(r,routeChecks),npcIds=new Set(cards.filter(n=>!n.derived).map(n=>n.id)),linkedItems=new Set(cards.flatMap(n=>n.linked.map(i=>i.id)));
  return A.areaNPCs(r,routeChecks).other.filter(x=>!(x.kind==='NPC'&&npcIds.has(x.entry?.id))&&!(x.kind==='Item interaction reference'&&linkedItems.has(x.entry?.id)));
 }
+function areaPicker(r){
+ const groups=regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('');
+ return '<form data-quick-npc-area="1" data-workspace-area-switch><label>Find an area <input type="search" name="areaSearch" maxlength="120" autocomplete="off" placeholder="e.g. Johto Route 30"></label><label>Current area<select name="area" required>'+groups+'</select></label><small data-area-picker-status role="status"></small><button type="submit">Change area</button></form>';
+}
+document.addEventListener('input',e=>{
+ const input=e.target;
+ const form=input.closest('[data-quick-npc-area]');
+ if(!form||input.name!=='areaSearch')return;
+ const select=form.elements.area,previous=select.value,terms=input.value.trim(),rows=A.areaPickerMatches(rs,terms),fragment=document.createDocumentFragment();
+ if(terms)fragment.append(new Option('Choose an area',''));
+ for(const region of regions){
+  const matches=rows.filter(r=>r.region===region);if(!matches.length)continue;
+  const group=document.createElement('optgroup');group.label=region;
+  for(const r of matches)group.append(new Option(r.name,r.id));
+  fragment.append(group);
+ }
+ select.replaceChildren(fragment);
+ if(!terms)select.value=prefs().id;
+ else if(rows.length===1)select.value=rows[0].id;
+ else select.value=rows.some(r=>r.id===previous)?previous:'';
+ form.querySelector('button[type="submit"]').disabled=!select.value;
+ form.querySelector('[data-area-picker-status]').textContent=!terms?'':rows.length?rows.length+' matching '+(rows.length===1?'area':'areas'):'No matching areas';
+});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-quick-npc-area]');if(f&&e.target.name==='area')f.querySelector('button[type="submit"]').disabled=!e.target.value;});
 function areaQuickPanel(r){
  const u=prefs(),q=A.areaNPCs(r,checks()),selected=q.trainers.find(t=>t.id===u.prepTrainer),f=u.quickNPC?.[r.id]||{},step=d=>trainerStep(r,selected?.id,d),nav=(d,label)=>'<button type="button" data-quick-npc-step="'+d+'" '+(step(d)?'':'disabled')+'>'+label+'</button>';
  const list='<form data-quick-npc-select="1"><label>Trainer / fixed battle<select name="id"><option value="">Choose a trainer</option>'+(A.areaTrainerFilter(r,checks(),trainerFilter(r)).rows).map(t=>'<option value="'+esc(t.id)+'" '+(selected?.id===t.id?'selected':'')+'>'+esc((t.done?'✓ ':'')+t.name+(t.floor?' · '+t.floor:'')+(t.unresolvedContexts?' · incomplete roster/stage':''))+'</option>').join('')+'</select></label><button type="submit">Open trainer</button></form>';
@@ -818,7 +842,7 @@ function areaQuickPanel(r){
  const active=selected?'<h3>'+esc(selected.name)+'</h3>'+(typeof V5ArtUI==='undefined'?'':V5ArtUI.npcAppearance(r,selected.entry))+areaDialogue(r,selected.entry)+'<small>'+esc([selected.floor,selected.location,selected.done?'Marked defeated':'Not marked defeated',selected.stageUnresolved?'Story stage unresolved':'Source-listed initial stage'].filter(Boolean).join(' · '))+'</small><p>'+esc(quickRosterText(r,selected.entry))+'</p>'+(selected.variants?'<p>Starter-dependent team: uses your saved regional starter.</p>':'')+'<div class="flex"><button type="button" data-library-map="'+esc(key(r,'trainers',selected.entry))+'">Find on map</button><button type="button" data-quick-npc-win="'+esc(selected.id)+'">'+(selected.done?'Undo defeated':'Mark defeated')+'</button>'+(!selected.done&&step('next-unfinished')?'<button type="button" data-quick-npc-advance="'+esc(selected.id)+'">Mark defeated & next</button>':'')+'</div>':'<p>Select a trainer or choose Next unfinished. Listing order is not a verified walking path.</p>';
  const otherRefs=otherFixedInteractionRefs(r,checks());
  const other=otherRefs.length?'<details><summary>Other fixed interactions and source references ('+otherRefs.length+')</summary>'+otherRefs.map(x=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.kind,x.location,x.detail].filter(Boolean).join(' · '))+'</small></div></div>').join('')+'</details>':'<p>No additional interaction references recorded here. This is not proof there are no NPCs.</p>';
- const areaSelect='<form data-quick-npc-area="1" data-workspace-area-switch><label>Current area<select name="area">'+regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Change area</button></form>';
+ const areaSelect=areaPicker(r);
  return areaMapEntry(r)+card('Play along · '+esc(r.name),(u.focusMode==='battle'?areaSelect:'')+trainerFloorForm(r,q)+regionalStarterForm(r.region)+'<p>'+q.remaining+' of '+q.trainers.length+' listed trainers remaining · '+q.unknown+' unresolved roster slots</p>'+active+'<div class="flex">'+nav('previous','Previous')+nav('next','Next')+nav('next-unfinished','Next unfinished')+'</div>'+list+'<details><summary>Find by trainer name</summary>'+lookup+'</details>'+observedGroupPrep(r)+nonbattleNPCPanel(r)+other+areaDialogue(r,null)+rewardReviewPanel(r)+starterVariantPanel()+'<small>Manual reference mode. Live chat, automatic position input and confirmed engagement detection are not connected. No trainer or NPC is excluded based on reward.</small>');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quick-npc-advance]');if(!b)return;const u=prefs(),r=rs.find(x=>x.id===u.id),t=r?.trainers.find(x=>x.id===b.dataset.quickNpcAdvance);if(!t||t.id!==u.prepTrainer||checks()[key(r,'trainers',t)])return;const next=trainerStep(r,t.id,'next-unfinished');if(!next)return;V().routeChecksV5=A.setCompletion(r,'trainers',t.id,checks(),true);quickNPCOpen(next);save()});
@@ -992,7 +1016,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-library-co
 const focusModes=[['overview','Overview'],['battle','Trainers'],['collect','Collect & catch'],['travel','Area exits'],['map','Area map'],['full','Full reference']];
 function focusBar(r){
  const u=prefs(),mode=focusModes.some(x=>x[0]===u.focusMode)?u.focusMode:'full';
- const selector='<form data-quick-npc-area="1" data-workspace-area-switch><label>Current area<select name="area">'+regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><button type="submit">Change area</button></form>';
+ const selector=areaPicker(r);
  return card('Area workspace · '+esc(r.region+' · '+r.name),'<div class="flex" role="group" aria-label="Area workspace view">'+focusModes.map(([id,label])=>'<button type="button" data-library-focus="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+label+'</button>').join('')+'</div>'+(mode!=='battle'?selector:'')+'<small>Views share the same character progress. Switch back to Full reference for every research, map evidence and regional audit tool.</small>')+resumePanel(r);
 }
 // Original schematic generated only from the bundled directed reference graph.
