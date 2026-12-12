@@ -1,10 +1,21 @@
 /* Local next-stop review. Uses the existing graph, not straight-line distances. */
 const V5AreaNext=(function(){
 'use strict';
-function calculate({route,map,maps=[map],connections=[],links,checks,position,access,run=null,objectives=null,avoidTrainers=false,avoidEncounters=false,now=Date.now()},R,T){
+// Scope must be positively tied to this area, not simply in the same region.
+function areaScope(route,maps,links){
+ const norm=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+ const counts=new Map();for(const m of maps)counts.set(m?.id,(counts.get(m?.id)||0)+1);
+ return maps.filter(m=>{
+  if(!m?.tileGrid||!m.id||counts.get(m.id)!==1||m.region!==route.region)return false;
+  const linked=links.filter(x=>x.mapId===m.id&&x.valid&&x.route?.id),ids=new Set([m.candidateEvidence?.routeId,m.visualReference?.routeId,...linked.map(x=>x.route.id)].filter(Boolean));
+  if(ids.size>1||ids.size===1&&!ids.has(route.id))return false;
+  return ids.has(route.id)||!!norm(route.name)&&norm(m.title)===norm(route.name);
+ });
+}
+function calculate({route,map,maps=[map],connections=[],links,checks,position,access,run=null,objectives=null,blockedObjectives=[],avoidTrainers=false,avoidEncounters=false,now=Date.now()},R,T){
  const out={status:'',rows:[],excluded:[],best:null,reviewedAt:now};
  if(!map?.tileGrid)return {...out,status:'Calibrate this map before reviewing walking distances'};
- const scope=maps.filter(m=>m?.tileGrid&&m.region===route.region),byMap=new Map(scope.map(m=>[m.id,m]));
+ const scope=areaScope(route,maps,links),byMap=new Map(scope.map(m=>[m.id,m]));
  if(byMap.size!==scope.length||!byMap.has(map.id))return {...out,status:'Review area map identity'};
  const start=R.manualNavigationStatus(position,scope,T);
  if(!start.current||!byMap.has(start.mapId))return {...out,status:'Confirm your current position on a reviewed map in this area'};
@@ -13,12 +24,14 @@ function calculate({route,map,maps=[map],connections=[],links,checks,position,ac
  const byKey=new Map((objectives?.rows||[]).map(x=>[x.key,x])),targets=[];
  if(byKey.size!==(objectives?.rows||[]).length)return {...out,status:'Review conflicting objective identities'};
  const counts=new Map();for(const link of links)counts.set(link.key,(counts.get(link.key)||0)+1);
+ const blocked=new Set(blockedObjectives.map(x=>x.key));
  for(const link of links){
   if(!byMap.has(link.mapId)||link.route?.id!==route.id||link.done||link.excluded||link.repeatable)continue;
   const row=byKey.get(link.key),name=link.entry?.name||'Unresolved checkpoint';
   const reject=reason=>out.excluded.push({key:link.key,name,reason});
   if(!link.valid||!link.routeAllowed||link.conflict||counts.get(link.key)!==1){reject('Invalid or unresolved checkpoint');continue}
   if(link.entry?.choiceGroup&&!run){reject('Choose an alternative gift first');continue}
+  if(blocked.has(link.key)){reject('Earlier story action required');continue}
   if(run&&row?.state!=='selected'){reject(row?.state||'Not selected by current run');continue}
   const gate=R.objectiveAccess(link,access);if(!gate.allowed){reject(gate.status);continue}
   const targetMap=byMap.get(link.mapId),p=targetMap.markers[link.index];if(!p||p.routeCheckpoint!==link.key){reject('No current reviewed interaction marker');continue}
@@ -57,14 +70,15 @@ function exitOptions(maps,T){
 }
 function sweep(input,R,T){
  const q=calculate(input,R,T),out={...q,plan:null};
- const {route,map,maps=[map],connections=[],position,access,run=null,objectives=null,avoidTrainers=false,avoidEncounters=false,now=Date.now(),exit=null,exitConfirmed=false}=input;
- const scope=maps.filter(m=>m?.tileGrid&&m.region===route.region),ids=new Set(scope.map(m=>m.id)),edges=connections.filter(x=>ids.has(x.from?.mapId)&&ids.has(x.to?.mapId));
+ const {route,map,maps=[map],connections=[],position,access,run=null,objectives=null,blockedObjectives=[],gate=null,exitBlock=null,teamAllowed=false,avoidTrainers=false,avoidEncounters=false,now=Date.now(),exit=null,exitConfirmed=false,links=[]}=input;
+ const scope=areaScope(route,maps,links),ids=new Set(scope.map(m=>m.id)),edges=connections.filter(x=>ids.has(x.from?.mapId)&&ids.has(x.to?.mapId));
  const startStatus=R.manualNavigationStatus(position,scope,T);
  if(!startStatus.current||!map?.tileGrid||!ids.has(map.id)||ids.size!==scope.length||access==null||run&&!Array.isArray(objectives?.rows))return out;
  const avoid=run?run.rules.avoid===true:avoidTrainers,start=startStatus.point;
  let destination=null;
  if(exit!==null){
   if(exitConfirmed!==true){out.planStatus='Confirm the selected exit and actual story access first';return out}
+  if(run&&(gate?.allowed!==true||exitBlock||(['team','both'].includes(run.rules.shinyMode)&&teamAllowed!==true))){out.planStatus='Required objectives, encounter or story gates need review before routing to exit';return out}
   const match=exitOptions(scope,T).find(x=>JSON.stringify(x.ref)===JSON.stringify(exit));
   if(!match){out.planStatus='Exit reference changed or is outside the reviewed area';return out}
   destination=match;
@@ -91,6 +105,6 @@ function sweep(input,R,T){
  out.plan={legs,steps:p.steps,exit:destination?{...destination,steps:p.exitSteps}:null,omitted,unresolvedRequired,notice:'Exact minimum graph distance for the largest eligible ordered subset within this bounded snapshot; mandatory stops first. '+(destination?'Includes the route to the selected transition tile, not automatic travel beyond it. ':'No final exit included. ')+'Unmapped objectives and story requirements remain in the checklist. Recalculate after moving, battles, pickups or access changes.'};
  return out;
 }
-return {calculate,sweep,orderStops,exitOptions};
+return {calculate,sweep,orderStops,exitOptions,areaScope};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaNext;
