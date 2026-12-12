@@ -373,3 +373,31 @@ test('Anville section sequences explicitly remain unverified for every endpoint 
   verify(q);assert.equal(q.sections.length,0);assert.equal(q.transitions.length,0);
  }
 });
+
+test('Historical silhouette uncertainty only demotes ambiguous blocked cells',()=>{
+ const raw=S.wikiCandidate({rawEnvelopes:true}),q=S.wikiCandidate(),u=q.boundaryUncertainty;
+ const keys=new Set(u.positions.map(p=>p.col+','+p.row));
+ assert.equal(keys.size,121);
+ assert.equal(q.map.counts.unknown,raw.map.counts.unknown+keys.size);
+ assert.equal(q.map.counts.candidate,raw.map.counts.candidate-keys.size);
+ assert.equal(q.map.counts.reviewed,0);
+ assert.equal(raw.map.cells.length,q.map.cells.length);
+ for(const [i,p] of q.map.cells.entries()){
+   const original=raw.map.cells[i];
+   assert.equal(p.col,original.col);assert.equal(p.row,original.row);
+   if(keys.has(p.col+','+p.row)){assert.equal(original.terrain,'blocked');assert.equal(p.terrain,'unknown');assert.equal(p.status,'unknown');}
+   else {assert.equal(p.terrain,original.terrain);assert.equal(p.status,original.status);}
+ }
+ assert.deepEqual(q.path.steps,raw.path.steps);
+ assert.equal(q.routable,false);assert.equal(q.path.routable,false);
+ assert.match(S.render(null,null),/silhouette-edge cells kept unknown/);
+});
+test('Historical reference panel validates source bounds and rejects unordered corridor evidence',()=>{
+ assert.equal(S.wikiPanel.imageObject,74);assert.equal(S.wikiPanel.width,339);assert.equal(S.wikiPanel.height,344);
+ assert.equal(S.wikiFeatures.length,14);
+ for(const f of S.wikiFeatures){assert.equal(f.reviewed,false);for(const [x,y] of f.points)assert.ok(x>=0&&x<=339&&y>=0&&y<=344);}
+ assert.equal(S.wikiCorridor({corridorSteps:9,edges:[]}),null);
+ assert.equal(S.compare(null,null).status,'missing-local-evidence');
+ assert.equal(S.compare(null,null).reviewed,false);
+ assert.doesNotMatch(S.render(null,null),/<img|<iframe/);
+});
