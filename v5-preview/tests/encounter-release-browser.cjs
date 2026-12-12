@@ -69,7 +69,7 @@ const server=createServer();
     a.equal(await page.evaluate(()=>sub),'Route library');
     // Existing area screen: advisory exit review must not mutate run/checklist state.
     await page.evaluate(()=>{
-     V().drafts.challengeV5={run:V5Challenge.newRun({id:'synthetic-exit-run',name:'Exit review fixture',mode:'story',catchMode:'area',progression:'strict'})};
+     V().drafts.challengeV5={run:V5Challenge.newRun({id:'synthetic-exit-run',name:'Exit review fixture',at:Date.now(),mode:'story',catchMode:'area',progression:'strict'})};
      V().drafts.storyEvidenceV5=[];
      window.v5OpenCompactArea('unova:dreamyard');
     });
