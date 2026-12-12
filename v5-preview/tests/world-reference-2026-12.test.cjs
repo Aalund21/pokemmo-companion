@@ -38,3 +38,8 @@ test('historical Dojo roster, exclusive gift and hidden checkpoint stay distinct
  a.equal(R.requirementStatus(r('unova:dreamyard').items.find(x=>x.id==='early-monkey-gift'),[]).status,'Listed field access met');
  a.equal(r('sinnoh:iron-island').items.find(x=>x.id==='hidden-iron-plate').kind,'hidden');
 });
+
+test('historical supplemental NPC references preserve existing derived IDs and do not certify access',()=>{
+ const cases=[['kanto:celadon-city','tea-woman','76529'],['kanto:celadon-city','restaurant-man','119855'],['kanto:saffron-city','mr-psychic','7Q2IsEWH8zQ'],['hoenn:weather-institute','scientist','76529'],['unova:route-18','ranger','1631132']];
+ for(const [area,suffix,source] of cases){const route=r(area),id='interaction-derived:'+area+':'+suffix,rows=R.npcInteractionCards(route).filter(x=>x.id===id);a.equal(rows.length,1);a.equal(rows[0].derived,true);a.ok(rows[0].source.includes(source));a.match(rows[0].verification,/no current gameplay/);a.equal(R.npcInteractionCards({...route,source:{...route.source,url:'https://example.invalid'}}).some(x=>x.id===id),false);}
+});
