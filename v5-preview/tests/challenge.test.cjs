@@ -478,3 +478,24 @@ test('large objective batches retain stable ties, mandatory priority and story b
  q=C.nextAreaPath(run,r,species,{}, {},[m],[],p,p,[],t,T,{blockedObjectives:[{key:k(100)}]},now);
  assert.equal(q.target.id,k(204));assert.deepEqual(calls,[[k(204)]]);assert.equal(q.storyBlocked.length,1);
 });
+
+
+test('regional sequence evidence remains advisory, run-scoped and region-scoped',()=>{
+ const run=C.newRun({id:'seq-display',name:'Sequence display',at:1},100),str={id:'unova:striaton-city',region:'Unova',name:'Striaton',items:[{id:'fennel-cut',name:'Cut'}],trainers:[]},dream={id:'unova:dreamyard',region:'Unova',name:'Dreamyard',items:[],trainers:[]},routes=[str,dream],def={gyms:Array.from({length:8},(_,i)=>'Gym '+i)};
+ const v=C.recordStoryGuideVisit(run,str,{stage:'after-gym',confirmed:true,evidence:'Synthetic return',at:20},100),evt={runId:run.id,areaId:str.id,objective:JSON.stringify([str.id,'items','fennel-cut']),kind:'item-collected',at:30,evidence:'Synthetic pickup',source:'manual-reviewed-observation'};
+ const sum=C.regionalGuideProgress(v,'Unova',routes,[],def,{'Unova:gym0':true,'Kanto:gym1':true},100);
+ const rows=(h,readiness={region:'Unova',field:[]})=>C.storySequenceEvidence(v,'Unova',routes,h,sum,readiness,100),cut=h=>rows(h).find(x=>x.id==='striaton-cut'),requirement=q=>rows([evt],q).find(x=>x.id==='dreamyard-story-grunts').requirementStates[0];
+ assert.equal(cut([evt]).evidenceState,'observed');
+ assert.notEqual(cut([evt,evt]).evidenceState,'observed');
+ assert.notEqual(cut([{...evt,at:19}]).evidenceState,'observed');
+ assert.notEqual(cut([{...evt,runId:'other'}]).evidenceState,'observed');
+ assert.equal(requirement({region:'Kanto',field:[{ability:'Cut',state:'confirmed-available'}]}).state,'review-needed');
+ assert.equal(requirement({region:'Unova',field:[{ability:'Cut',state:'confirmed-available'}]}).state,'recorded');
+ assert.equal(requirement({region:'Unova',field:[{ability:'Cut',state:'confirmed-available'},{ability:'Cut',state:'confirmed-available'}]}).state,'review-needed');
+ assert.ok(rows([evt]).find(x=>x.id==='dreamyard-story-grunts').previous.some(x=>x.id==='striaton-cut'&&x.state==='observed'));
+ assert.ok(rows([evt]).every(x=>x.areaId.startsWith('unova:')));
+ assert.equal(rows([]).find(x=>x.id==='n-castle-story-zekrom').requirementStates[0].state,'review-needed');
+ assert.equal(rows([],{region:'Unova',finale:{region:'Unova',rows:[{name:'Consecutive Elite Four segment',state:'done'}]}}).find(x=>x.id==='n-castle-story-zekrom').requirementStates[0].state,'recorded');
+ assert.equal(C.regionalGuideReadiness('Unova',sum,{entries:[]},null,null,null,null,null).region,'Unova');
+ assert.equal(C.storyReferencePlan('Unova',routes).some(x=>Object.hasOwn(x,'evidenceState')),false);
+});
