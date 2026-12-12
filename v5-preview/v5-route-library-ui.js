@@ -1032,9 +1032,52 @@ function builtInMapPrefs(u,areaId){
  if(areaId==='unova:striaton-city')return u.builtInMapV5??={};
  return (u.builtInMapByAreaV5??={})[areaId]??={};
 }
+// Source-listed reference layers: calculate only the active category; never create guessed pins.
+const mapReferenceModes=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both'],['alpha','Historical Alpha']];
+function mapReferenceLayers(r,m){
+ const mode=mapReferenceModes.some(([id])=>id===m.referenceLayer)?m.referenceLayer:'none';
+ const controls='<div class="flex" role="group" aria-label="Map reference layers">'+mapReferenceModes.map(([id,label])=>'<button type="button" data-map-reference-layer="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+esc(label)+'</button>').join('')+'</div>';
+ if(mode==='none')return card('Map reference layers',controls);
+ const withFloor=mode==='trainers'||mode==='items'||mode==='both';
+ const room=withFloor?V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r):null;
+ const floor=typeof room?.floor==='string'&&room.floor.trim()?room.floor:'';
+ const normFloor=x=>typeof x==='string'?x.trim().toLowerCase():'';
+ const filterOn=!!floor&&m.floorOnly===true;
+ const floorControl=floor?'<button type="button" data-map-reference-floor aria-pressed="'+filterOn+'">'+(filterOn?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'';
+ const row=(x,kind)=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.floor||'Floor unknown',x.location||'Exact location unplaced',checks()[JSON.stringify([r.id,kind,x.id])]?'Marked complete':'Not marked complete'].join(' · '))+'</small></div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,kind,x.id]))+'">Open reference</button></div>';
+ const list=(kind,title)=>{
+  const rows=(r[kind]||[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'),show=rows.filter(x=>!filterOn||normFloor(x.floor)===normFloor(floor));
+  const unknown=filterOn?rows.filter(x=>!normFloor(x.floor)):[],other=filterOn?rows.filter(x=>normFloor(x.floor)&&normFloor(x.floor)!==normFloor(floor)):[];
+  return '<h3>'+title+'</h3>'+(show.map(x=>row(x,kind)).join('')||'<p>No listed references for this scope.</p>')+(unknown.length?'<details><summary>Floor unknown ('+unknown.length+')</summary>'+unknown.map(x=>row(x,kind)).join('')+'</details>':'')+(other.length?'<details><summary>Other listed floors ('+other.length+')</summary>'+other.map(x=>row(x,kind)).join('')+'</details>':'');
+ };
+ let body='';
+ if(mode==='trainers'||mode==='both')body+=list('trainers','Trainer references');
+ if(mode==='items'||mode==='both')body+=list('items','Collectible references');
+ if(mode==='alpha'){
+  const rows=typeof V5CommunityHistoricalReference==='undefined'?[]:V5CommunityHistoricalReference.alphaAreaIndex(rs).byArea.get(r.id)||[];
+  body='<h3>Historical Alpha sightings · entire area</h3><p>Exact area-name matches only. Date, floor, tile and current availability are unverified. Not live sightings.</p>'+(rows.map(({row:x})=>'<div class="vrow"><div><b>'+esc(x.species)+'</b><small>'+esc([x.zone,x.subzone].filter(Boolean).join(' · '))+'</small><small>'+esc(x.access||'Access not specified')+'</small></div></div>').join('')||'<p>No linked historical references for this area.</p>');
+ }
+ return card('Map reference layers',controls+floorControl+'<p><small>Listed references only; no guessed pins or verified interaction tiles.</small></p>'+body);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-map-reference-layer],[data-map-reference-key],[data-map-reference-floor]');
+ if(!b||sub!=='Route library'||prefs().focusMode!=='map')return;
+ const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;
+ if(b.hasAttribute('data-map-reference-layer')){
+  const mode=b.dataset.mapReferenceLayer;if(!mapReferenceModes.some(([id])=>id===mode))return;
+  builtInMapPrefs(u,r.id).referenceLayer=mode;save();rerender();
+  document.querySelector('[data-map-reference-layer="'+mode+'"]')?.focus({preventScroll:true});return;
+ }
+ if(b.hasAttribute('data-map-reference-floor')){
+  const m=builtInMapPrefs(u,r.id),room=V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r);
+  if(!['trainers','items','both'].includes(m.referenceLayer)||!room?.floor)return;
+  m.floorOnly=!m.floorOnly;save();rerender();document.querySelector('[data-map-reference-floor]')?.focus({preventScroll:true});return;
+ }
+ const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
+});
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas')+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''));
+ return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas')+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
