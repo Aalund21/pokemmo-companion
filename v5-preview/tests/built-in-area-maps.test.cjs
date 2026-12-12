@@ -93,3 +93,23 @@ test('historical Icirrus Gym diagram preserves five observed sections and switch
  a.match(M.render(r.id,{selected:'ice-2'},Atlas,r),/Observed guide rotation/);
  a.doesNotMatch(M.render(r.id,{selected:'ice-2',symbols:false},Atlas,r),/Observed guide rotation/);
 });
+
+test('active map room reports only the actual displayed reference floor',()=>{
+ const atlas=require('../v5-atlas.js'),relic=require('../routes/unova-relic-castle.json'),tower=require('../routes/unova-dragonspiral-tower.json'),celestial=require('../routes/unova-celestial-tower.json'),r8=require('../routes/unova-route-8.json'),ice=require('../routes/unova-icirrus-city.json');
+ for(const [route,selected,floor] of [[relic,'invalid','1F'],[relic,'rc-c-b1-revive','B1F'],[tower,'invalid','3F'],[celestial,'invalid','1F'],[celestial,'ct-roof','Rooftop']])a.equal(M.activeRoom(route.id,selected,atlas,route).floor,floor);
+ a.equal(M.activeRoom(r8.id,'r8-sign',atlas,r8).floor,undefined);
+ a.equal(M.activeRoom(ice.id,'ice-2',atlas,ice).floor,undefined);
+});
+test('map layers lazily calculate only selected references and retain unknown floors',()=>{
+ const fs=require('node:fs'),path=require('node:path'),atlas=require('../v5-atlas.js'),relic=require('../routes/unova-relic-castle.json'),r8=require('../routes/unova-route-8.json'),source=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
+ const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
+ a.ok(start>=0&&end>start);
+ let indexes=0,reads=0;
+ const render=new Function('card','esc','checks','V5CommunityHistoricalReference','rs','V5BuiltInAreaMaps','V5Atlas',source.slice(start,end)+'return mapReferenceLayers;')((t,b)=>b,String,()=>{reads++;return{}},{alphaAreaIndex:()=>{indexes++;return{byArea:new Map([[r8.id,[{row:{species:'Jynx',zone:'Route 8'}}]]])}}},[relic,r8],M,atlas);
+ a.match(render(relic,{}),/Map only/);a.equal(indexes,0);a.equal(reads,0);
+ const h=render(relic,{referenceLayer:'both',floorOnly:true,selected:'rc-c-b1-revive'});
+ a.match(h,/Trainer references/);a.match(h,/Collectible references/);a.match(h,/Other listed floors/);a.match(h,/Show all floors/);a.equal(indexes,0);
+ a.doesNotMatch(render(r8,{referenceLayer:'items',floorOnly:true}),/data-map-reference-floor/);
+ const before=reads,alpha=render(r8,{referenceLayer:'alpha',floorOnly:true});
+ a.match(alpha,/Jynx/);a.match(alpha,/Not live sightings/);a.doesNotMatch(alpha,/data-map-reference-key|data-map-reference-floor/);a.equal(indexes,1);a.equal(reads,before);
+});

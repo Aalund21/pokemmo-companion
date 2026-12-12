@@ -186,7 +186,10 @@ function route8Render(areaId,{selected,landmarks=true},route){
 }
 function available(areaId,atlas,route){return route8Views(areaId,route).length>0||iceViews(areaId,atlas,route).length===5||mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
 function room(areaId,roomId,atlas,route){return (areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
-function activeRoom(areaId,selected,atlas,route){const views=areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):[];return views.find(v=>v.id===selected)||views[0]||null}
+function activeRoom(areaId,selected,atlas,route){
+ const views=areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):areaId===relicId?relicViews(areaId,atlas):areaId===id?rooms:[];
+ return views.find(v=>v.id===selected)||(areaId===relicId?views.find(v=>v.floor==='1F'):null)||(areaId===id?views.find(v=>v.id==='entry'):null)||views[0]||null;
+}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
