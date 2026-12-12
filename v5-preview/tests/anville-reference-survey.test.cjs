@@ -130,3 +130,21 @@ test('Measured source movement labels and conditional corridor preserve source-l
  assert.doesNotMatch(without,/data-anville-review-movement=/);
  assert.equal(q.routable,false);assert.equal(q.corridor.routable,false);
 });
+
+test('Anville alignment nudges clamp and reset; endpoint markers remain candidate-only',()=>{
+ const q=S.alignmentReview({id:'unova:anville-town'}),p=q.planes[0],plane=p.map.plane;
+ assert.equal(S.alignmentOffsetAction(-3.75,'left'),-4);
+ assert.equal(S.alignmentOffsetAction(-3.75,'right'),-3.5);
+ assert.equal(S.alignmentOffsetAction(-7.5,'left'),-7.5);
+ assert.equal(S.alignmentOffsetAction(3.75,'right'),3.75);
+ assert.equal(S.alignmentOffsetAction(2,'reset'),-3.75);
+ assert.equal(S.alignmentOffsetAction(2,'invalid'),null);
+ const walk=p.map.cells.filter(c=>c.terrain==='walk'&&c.status==='candidate');
+ const unknown={col:1000,row:1000};
+ const html=S.alignmentDiagram(q,plane,{start:walk[0],end:walk[1]});
+ assert.match(html,/data-anville-review-marker="start"/);
+ assert.match(html,/data-anville-review-marker="end"/);
+ assert.doesNotMatch(S.alignmentDiagram(q,plane,{start:unknown}),/data-anville-review-marker=/);
+ assert.match(S.alignmentPanel({id:'unova:anville-town'}),/data-anville-review-offset-action="reset"/);
+ assert.equal(q.routable,false);
+});
