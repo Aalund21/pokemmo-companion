@@ -108,6 +108,22 @@ const server=createServer();
   await root.getByRole('heading',{name:'Pewter City',exact:true}).waitFor();
   await root.getByRole('button',{name:'Full area reference',exact:true}).click();
   await p.getByText('Recent areas & find a trainer',{exact:true}).waitFor();
+  // Puzzle reference stays in the same compact area view and never changes progress.
+  await p.evaluate(()=>window.v5OpenCompactArea('sinnoh:solaceon-ruins'));
+  const puzzle=root.locator('[data-ab-puzzle-guide]');
+  a.equal(await puzzle.count(),1);
+  a.equal(await puzzle.getAttribute('open'),null);
+  const puzzleBefore=await p.evaluate(()=>JSON.stringify([p().checks,V().routeChecksV5,V().drafts]));
+  await puzzle.locator(':scope > summary').click();
+  a.equal(await root.getAttribute('data-screen'),'area');
+  a.equal(await puzzle.locator('svg').count(),6);
+  await puzzle.getByRole('checkbox',{name:'Mark reference 1 as read'}).check();
+  a.equal(await p.evaluate(()=>JSON.stringify([p().checks,V().routeChecksV5,V().drafts])),puzzleBefore);
+  a.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await p.evaluate(()=>window.v5OpenCompactArea('unova:icirrus-city'));
+  a.match(await root.locator('[data-ab-puzzle-guide]').textContent(),/Partial evidence only/);
+  await p.evaluate(()=>window.v5OpenCompactArea('kanto:pewter-city'));
+  a.equal(await root.locator('[data-ab-puzzle-guide]').count(),0);
   // Use an existing source-listed lure area, not invented encounter data.
   const fixture=await p.evaluate(()=>{const r=V5Routes.find(x=>x.encounterSectors?.some(s=>s.lure?.some(e=>e.species)));const e=r?.encounterSectors.flatMap(s=>s.lure||[]).find(e=>e.species);return r&&e?{id:r.id,name:e.species}:null});
   a.ok(fixture,'Expected a source-listed lure encounter');
@@ -236,6 +252,20 @@ const server=createServer();
   await runPanel.getByRole('button',{name:'Open playthrough for this area',exact:true}).click();
   await p.getByText('Area objectives — Mt. Moon',{exact:true}).waitFor();
   a.equal(await p.evaluate(()=>V().drafts.challengeV5.area),'kanto:mt-moon');
+  // Use the existing run objective, not a duplicate form or manual area check.
+  await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'puzzle-fixture-run',name:'Synthetic puzzle run',at:Date.now()-60000,mode:'completion'}),area:''};window.v5OpenCompactArea('sinnoh:solaceon-ruins')});
+  if(await runPanel.getAttribute('open')===null)await runPanel.locator(':scope > summary').click();
+  const puzzleRow=runPanel.locator('.ab-run-row').filter({has:p.getByText('HM - Defog',{exact:true})});
+  const puzzleButton=puzzleRow.getByRole('button',{name:'Puzzle guidance',exact:true});
+  const beforePuzzleRun=await p.evaluate(()=>JSON.stringify([V().drafts,p().checks,V().routeChecksV5]));
+  await puzzleButton.click();
+  a.match(await puzzleRow.locator('[data-ab-run-puzzle-result]').innerText(),/Exact tile path not verified/);
+  a.equal(await puzzleRow.locator('[data-ab-run-puzzle-result] form').count(),0);
+  a.equal(await root.getAttribute('data-screen'),'area');
+  a.equal(await p.evaluate(()=>JSON.stringify([V().drafts,p().checks,V().routeChecksV5])),beforePuzzleRun);
+  await puzzleButton.click();
+  a.equal(await puzzleRow.locator('[data-ab-run-puzzle-result]').count(),0);
+  await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'compact-fixture-run',name:'Synthetic run',at:Date.now()-60000,mode:'story'}),area:''};save();window.v5OpenCompactArea('kanto:mt-moon')});
   // A synthetic saved deferral whose exact objective needs review must remain visible, not counted complete.
   await p.evaluate(()=>{const d=V().drafts.challengeV5;d.run={...d.run,deferrals:[{routeId:'kanto:pewter-city',key:JSON.stringify(['kanto:pewter-city','items','synthetic-missing-id']),name:'Synthetic return objective',reason:'Access pending',trigger:'Confirm field access',at:Date.now()}]};save();window.v5OpenCompactArea('kanto:mt-moon')});
   const returns=runPanel.locator('[data-ab-run-return]');

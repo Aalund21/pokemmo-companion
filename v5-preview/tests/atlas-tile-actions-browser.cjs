@@ -45,15 +45,15 @@ async function run(browser,origin,width){
   await sight.locator('[name=species]').fill('Pikachu');
   await sight.locator('[name=confirmed]').check();await submit('imageTileNewSighting');
   const [saved]=await waitRows(r=>r[0]?.markers?.length===1);assert.equal(saved.markers[0].x,.5);
-  const record=await page.evaluate(id=>V().sightings.find(s=>s.id===id),saved.markers[0].sightingId);
+  const record=await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).find(s=>s.id===id),saved.markers[0].sightingId);
   assert.equal(record.species,'Pikachu');assert.equal(record.ends,0);
   assert.deepEqual(saved.tileGrid.cells,['unknown','unknown','unknown']);
   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Map atlas'));
   await waitRows(r=>r[0]?.markers?.length===1);
-  assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,record.id),1);
+  assert.equal(await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).filter(s=>s.id===id).length,record.id),1);
   await action('inspect').click();await selectTile(0);await form('imageTileSighting').locator('[name=sightingId]').selectOption(record.id);await submit('imageTileSighting');
   const [pinned]=await waitRows(r=>r[0]?.markers?.length===2);assert.equal(pinned.markers[1].sightingId,record.id);assert.equal(pinned.markers[1].x,1/6);
-  assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,record.id),1);
+  assert.equal(await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).filter(s=>s.id===id).length,record.id),1);
   assert.deepEqual(pinned.tileGrid.cells,['unknown','unknown','unknown']);
   // Quota failure cannot create a dangling IndexedDB sighting marker.
   await selectTile(2);await open('imageTileNewSighting');
@@ -63,12 +63,22 @@ async function run(browser,origin,width){
   const dialog=page.waitForEvent('dialog');
   await submit('imageTileNewSighting');assert.match((await dialog).message(),/No map pin was saved/);
   assert.equal((await rows())[0].markers.length,2);
-  const pending=await page.evaluate(()=>V().sightings.find(x=>x.species==='Pidgey'));
+  const pending=await page.evaluate(()=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).find(x=>x.species==='Pidgey'));
   assert.ok(pending?.id);
   await page.evaluate(()=>{Storage.prototype.setItem=window.__atlasOriginalSet;delete window.__atlasOriginalSet});
   await selectTile(2);await form('imageTileSighting').locator('[name=sightingId]').selectOption(pending.id);await submit('imageTileSighting');
   const [retried]=await waitRows(r=>r[0]?.markers?.length===3);assert.equal(retried.markers[2].sightingId,pending.id);
-  assert.equal(await page.evaluate(id=>V().sightings.filter(s=>s.id===id).length,pending.id),1);
+  assert.equal(await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).filter(s=>s.id===id).length,pending.id),1);
+  // Existing dashboard sighting is pinned by reference, not copied into legacy storage.
+  const dashboardId=await page.evaluate(()=>{const d=V().drafts.eventHubV5??={victories:[],reports:[],raids:[]};d.reports=V5Events.addReport(d.reports,{kind:'Alpha',region:'Kanto',area:'Synthetic tile test',label:'Synthetic dashboard Alpha',observedAt:Date.now()-1000,confirmed:true});save();return 'dashboard-report:'+d.reports.find(r=>r.label==='Synthetic dashboard Alpha').id});
+  await page.evaluate(()=>rerender());await selectTile(1);
+  await form('imageTileSighting').locator('[name=sightingId]').selectOption(dashboardId);await submit('imageTileSighting');
+  const [linked]=await waitRows(r=>r[0]?.markers?.length===4);assert.equal(linked.markers[3].sightingId,dashboardId);
+  assert.equal(await page.evaluate(()=>V().sightings.length),0);
+  assert.equal(await page.evaluate(()=>V().drafts.eventHubV5.reports.length),3);
+  await page.reload();await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Map atlas'));
+  await waitRows(r=>r[0]?.markers?.length===4);
+  assert.equal(await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).filter(s=>s.id===id).length,dashboardId),1);
   assert.deepEqual(errors,[]);
   console.log(width+'px private atlas: selection, endpoints, report privacy, local sighting persistence and pin reuse passed');
  }finally{await ctx.close();fs.rmSync(temp,{recursive:true,force:true})}
