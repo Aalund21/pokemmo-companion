@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -166,7 +166,8 @@
   "navigationNotes": [
     "Main corridor links Route 203 to Oreburgh; Rock Smash opens basement stairs.",
     "Basement contains ledges, boulders, bike ramps and water; Surf bypasses much of the maze.",
-    "Rock Smash gift floor conflicts with basement access description; verify before assigning coordinates."
+    "Rock Smash gift floor conflicts with basement access description; verify before assigning coordinates.",
+    "Community walkthrough reports the Rock Smash gift from the Hiker on the initial Route 203–Oreburgh corridor before the gym. The original source table conflicts on floor; exact interaction location and field access remain unverified."
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",

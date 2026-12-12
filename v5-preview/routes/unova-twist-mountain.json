@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Structured factual reference; independently phrased notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02.",
+    "changes": "Structured factual reference; independently phrased notes; no images. Rival moves, abilities and held items cross-checked 2026-12-02. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710 Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -803,7 +803,9 @@
   "navigationNotes": [
     "Source explicitly warns seasonal item conditions need verification; snow changes available paths. Jet Badge reported entry gate. Daily random fossil gift reported after National Pokédex; identity and prerequisites unverified, not added as fixed item. Incorrect Pewter City infobox link omitted.",
     "The story walkthrough places the western mountain crossing after Skyla. Existing entry-gate reference is retained without assuming the reverse approach, exact seasonal shortcuts, or sufficient access from the badge alone. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945 .",
-    "Historical guide calls Hiker Darrell Darnell; no species assigned. Historical rematch guide reports Hiker Neil, Black Belt Teppei and Worker Rich outside winter only, Ace Trainer Jordan winter only; current seasonal access unverified."
+    "Historical guide calls Hiker Darrell Darnell; no species assigned. Historical rematch guide reports Hiker Neil, Black Belt Teppei and Worker Rich outside winter only, Ace Trainer Jordan winter only; current seasonal access unverified.",
+    "The October 2026 update reports that the open center does not receive the cave-based Dusk Ball bonus; nighttime use and other floors are separate.",
+    "The documented winter snow shortcut differs from the longer interior approach outside winter. No exact path or reverse traversal is certified."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
