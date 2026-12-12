@@ -332,3 +332,24 @@ test('Anville recorded movement dropdowns reject unknown points and keep manual 
  assert.equal(M.anvilleRecordedEndpointAction(r,state,'end','invalid'),null);assert.equal(M.anvilleRecordedEndpointAction({id:'unova:route-8'},state,'end',''),null);
  const cleared=M.anvilleRecordedEndpointAction(r,state,'end','');assert.equal(cleared.end,null);assert.equal(cleared.progress,undefined);
 });
+
+
+test('All measured phase offsets account for directed movements without certifying terrain',()=>{
+ const route={id:'unova:anville-town'};
+ for(let step=0;step<=30;step++){
+  const phase=-7.5+step*.25,q=S.alignmentReview(route,phase),n=q.north;
+  assert.equal(n.edges,56);
+  assert.equal(n.edgeReview.length,n.edges);
+  assert.equal(Object.values(n.edgeCounts).reduce((a,b)=>a+b,0),n.edges);
+  assert.equal(n.edgeCounts.compatible,n.best.compatibleEdges);
+  assert.ok(n.edgeReview.filter(e=>e.status==='compatible').every(e=>e.fromStatus==='compatible'&&e.toStatus==='compatible'));
+  assert.ok(n.groups.every((g,i)=>!i||n.groups[i-1].affectedEdges>=g.affectedEdges));
+  for(const g of n.groups){
+   const affected=new Set(g.positions.map(p=>p.original.col+','+p.original.row));
+   const key=p=>p.col+','+p.row;
+   assert.equal(g.affectedEdges,n.edgeReview.filter(e=>e.status!=='compatible'&&(affected.has(key(e.from))||affected.has(key(e.to)))).length);
+  }
+  assert.ok(!n.joined&&!n.routable&&!n.reviewed);
+  assert.ok(q.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
+ }
+});
