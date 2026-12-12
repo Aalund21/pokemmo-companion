@@ -29,3 +29,12 @@ test('historical encounter and HM notes do not assert live availability or geome
  const flash=H.list('Johto').find(x=>x.ability==='Flash');a.match(flash.location,/Sprout Tower 3F/);a.equal(flash.badge,null);a.equal(H.draft('Johto','Flash').confirmed,false);
  const smash=r('sinnoh:oreburgh-gate').items.find(x=>x.id==='rock-smash');a.equal(smash.requirementsUnknown,true);a.equal(R.requirementStatus(smash,[]).status,'Requirements unknown');a.ok(r('sinnoh:oreburgh-gate').navigationNotes.some(n=>n.includes('before the gym')));
 });
+
+test('historical Dojo roster, exclusive gift and hidden checkpoint stay distinct',()=>{
+ const saffron=r('kanto:saffron-city'),gifts=saffron.items.filter(x=>x.choiceGroup==='saffron-dojo-gift');
+ a.equal(gifts.length,2);a.equal(saffron.trainers.filter(x=>x.floor==='Fighting Dojo').length,5);
+ a.ok(saffron.trainers.find(x=>x.name==='Black Belt Koichi').team.some(x=>x.species==='Hitmontop'));
+ const checks=R.setCompletion(saffron,'items',gifts[0].id,{},true);a.ok(R.completion(saffron,'items',gifts[1],checks).excluded);
+ a.equal(R.requirementStatus(r('unova:dreamyard').items.find(x=>x.id==='early-monkey-gift'),[]).status,'Listed field access met');
+ a.equal(r('sinnoh:iron-island').items.find(x=>x.id==='hidden-iron-plate').kind,'hidden');
+});

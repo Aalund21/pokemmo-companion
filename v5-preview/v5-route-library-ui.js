@@ -1039,7 +1039,7 @@ function mapReferenceLayers(r,m){
  const normFloor=x=>typeof x==='string'?x.trim().toLowerCase():'';
  const filterOn=!!floor&&m.floorOnly===true;
  const floorControl=floor?'<button type="button" data-map-reference-floor aria-pressed="'+filterOn+'">'+(filterOn?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'';
- const row=(x,kind)=>'<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([x.floor||'Floor unknown',x.location||'Exact location unplaced',checks()[JSON.stringify([r.id,kind,x.id])]?'Marked complete':'Not marked complete'].join(' · '))+'</small></div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,kind,x.id]))+'">Open reference</button></div>';
+ const row=(x,kind)=>{const status=V5AreaMap.referenceStatus(r,kind,x,checks(),A,V5Challenge,V().drafts.challengeV5?.run?.classifications||[]);return '<div class="vrow"><div><b>'+esc(x.name)+'</b><small>'+esc([status.classification,status.progress,x.floor||'Floor unknown',x.location||'Exact location unplaced'].join(' · '))+'</small></div><button type="button" data-map-reference-key="'+esc(JSON.stringify([r.id,kind,x.id]))+'">Open reference</button></div>';};
  const list=(kind,title)=>{
   const rows=(r[kind]||[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'),show=rows.filter(x=>!filterOn||normFloor(x.floor)===normFloor(floor));
   const unknown=filterOn?rows.filter(x=>!normFloor(x.floor)):[],other=filterOn?rows.filter(x=>normFloor(x.floor)&&normFloor(x.floor)!==normFloor(floor)):[];
