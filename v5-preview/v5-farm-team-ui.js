@@ -7,7 +7,7 @@
   const el=e.target;
   if(sub!=='Hunting resources'||!el.matches('[data-farm-team-preset]')||!Object.hasOwn(api.presets,el.value))return;
   V().ui.farmTeamPresetV5=el.value;save();rerender();
-  document.querySelector('[data-farm-team-preset]')?.focus({preventScroll:true});
+  const next=document.querySelector('[data-farm-team-panel]');if(next){next.open=true;next.querySelector('[data-farm-team-preset]')?.focus({preventScroll:true});}
  });
 })(globalThis,function(F,A,O){
  'use strict';
