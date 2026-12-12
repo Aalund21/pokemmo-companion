@@ -105,6 +105,17 @@ const server=createServer();
     a.equal(await activity.evaluate(el=>el===document.activeElement),true);
     await activity.selectOption('catching');
     a.match(await team.innerText(),/2 \/ 2 roles matched/);
+    // Artwork audit leaves heavyweight controls unmounted until opened.
+    await page.evaluate(()=>go('Settings','Artwork coverage'));
+    const dup=page.locator('[data-art-duplicates]'),similar=page.locator('[data-art-similar]'),bulk=page.locator('[data-art-bulk]'),revalidate=page.locator('[data-art-revalidate]');
+    await page.locator('#v5-art-audit-export').waitFor();
+    for(const panel of [dup,similar,bulk,revalidate])a.equal(await panel.evaluate(el=>el.childElementCount),0);
+    await dup.locator('..').locator('summary').click();
+    await dup.getByRole('button',{name:'Scan selected pages'}).waitFor();
+    await dup.locator('..').locator('summary').click();
+    await dup.locator('..').locator('summary').click();
+    a.equal(await dup.getByRole('button',{name:'Scan selected pages'}).count(),1);
+    a.equal(await bulk.evaluate(el=>el.childElementCount),0);
     a.deepEqual(errors,[]);
     await page.close();
    }finally{await browser.close();}
