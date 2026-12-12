@@ -84,6 +84,17 @@ jobs:
           node tests/inventory-comparable-quotes.synthetic.mjs
           node tests/inventory-bulk-ledger.synthetic.mjs
           node tests/breeding-profit-reference.synthetic.mjs
+      - name: Verify private trade reconciliation and reusable inventory displays
+        run: |
+          node tests/buyer-bulk-search.synthetic.mjs
+          node tests/inventory-filtered-lots.synthetic.mjs
+          node tests/inventory-wealth-plot.synthetic.mjs
+          node tests/inventory-wealth-dashboard.synthetic.mjs
+          node tests/owned-trade-actions.synthetic.mjs
+          node tests/team-market-bridge.synthetic.mjs
+          node tests/trade-receipt-reconciliation.synthetic.mjs
+          node tests/trade-receipt-panel.synthetic.mjs
+          node tests/inventory-trade-integration.synthetic.mjs
       - name: Verify offline local test runner
         run: node --test tests/local-test-runner.test.cjs
       - name: Verify hosted map asset coverage
