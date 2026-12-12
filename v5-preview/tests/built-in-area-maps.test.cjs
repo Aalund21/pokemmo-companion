@@ -105,10 +105,10 @@ test('map layers lazily calculate only selected references and retain unknown fl
  const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
  a.ok(start>=0&&end>start);
  let indexes=0,reads=0;
- const render=new Function('card','esc','checks','V5CommunityHistoricalReference','rs','V5BuiltInAreaMaps','V5Atlas',source.slice(start,end)+'return mapReferenceLayers;')((t,b)=>b,String,()=>{reads++;return{}},{alphaAreaIndex:()=>{indexes++;return{byArea:new Map([[r8.id,[{row:{species:'Jynx',zone:'Route 8'}}]]])}}},[relic,r8],M,atlas);
+ const render=new Function('card','esc','checks','V5CommunityHistoricalReference','rs','V5BuiltInAreaMaps','V5Atlas','V5AreaMap','A','V5Challenge','V',source.slice(start,end)+'return mapReferenceLayers;')((t,b)=>b,String,()=>{reads++;return{}},{alphaAreaIndex:()=>{indexes++;return{byArea:new Map([[r8.id,[{row:{species:'Jynx',zone:'Route 8'}}]]])}}},[relic,r8],M,atlas,require('../v5-area-map.js'),require('../v5-route-tools.js'),require('../v5-challenge.js'),()=>({drafts:{}}));
  a.match(render(relic,{}),/Map only/);a.equal(indexes,0);a.equal(reads,0);
  const h=render(relic,{referenceLayer:'both',floorOnly:true,selected:'rc-c-b1-revive'});
- a.match(h,/Trainer references/);a.match(h,/Collectible references/);a.match(h,/Other listed floors/);a.match(h,/Show all floors/);a.equal(indexes,0);
+ a.match(h,/Trainer references/);a.match(h,/Collectible references/);a.match(h,/Other listed floors/);a.match(h,/Requirement unknown|Story required|Optional/);a.match(h,/Show all floors/);a.equal(indexes,0);
  a.doesNotMatch(render(r8,{referenceLayer:'items',floorOnly:true}),/data-map-reference-floor/);
  const before=reads,alpha=render(r8,{referenceLayer:'alpha',floorOnly:true});
  a.match(alpha,/Jynx/);a.match(alpha,/Not live sightings/);a.doesNotMatch(alpha,/data-map-reference-key|data-map-reference-floor/);a.equal(indexes,1);a.equal(reads,before);
