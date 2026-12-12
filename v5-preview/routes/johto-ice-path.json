@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records, independently worded locations; no artwork.",
+    "changes": "Selected factual records, independently worded locations; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -147,7 +147,8 @@
   "trainers": [],
   "navigationNotes": [
     "Four floors: 1F, B1F, B2F, B3F. Strength boulder puzzle is reported along the main passage.",
-    "Sliding directions and exact boulder positions remain unverified; no puzzle solution generated."
+    "Sliding directions and exact boulder positions remain unverified; no puzzle solution generated.",
+    "Before leaving toward Blackthorn on the story route, help the Kimono Girl off the ice near the exit."
   ],
   "coverage": {
     "items": "Rendered item table reviewed; exact puzzle path and tiles unknown",
@@ -171,6 +172,18 @@
       "requires": [],
       "requirementMode": "unresolved",
       "note": "Reverse puzzle path unverified."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:ice-path:kimono-girl",
+      "name": "Kimono Girl",
+      "location": "Near the Blackthorn-side exit",
+      "kind": "Story interaction",
+      "role": "Speak to her, then push her south off the ice before continuing to Blackthorn.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
     }
   ]
 }

@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and independently worded locations; no artwork.",
+    "changes": "Selected factual records and independently worded locations; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -722,7 +722,8 @@
     }
   ],
   "navigationNotes": [
-    "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified."
+    "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified.",
+    "Gym revisit shortcut: after earning the Soul Badge, the invisible walls open. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",

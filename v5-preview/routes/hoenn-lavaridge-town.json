@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Selected factual data, independently worded; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -708,7 +708,8 @@
     }
   ],
   "navigationNotes": [
-    "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies."
+    "Fourth gym: holes descend, geysers ascend; exact gym path unverified. Go-Goggles unlock Route 111 desert. Herb Shop sells Lava Cookies.",
+    "Gym revisit shortcut: after earning the Heat Badge, the floor puzzle can be skipped. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",

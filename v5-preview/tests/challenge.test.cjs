@@ -499,3 +499,28 @@ test('regional sequence evidence remains advisory, run-scoped and region-scoped'
  assert.equal(C.regionalGuideReadiness('Unova',sum,{entries:[]},null,null,null,null,null).region,'Unova');
  assert.equal(C.storyReferencePlan('Unova',routes).some(x=>Object.hasOwn(x,'evidenceState')),false);
 });
+
+
+test('restored Iron Island and Dreamyard gifts remain optional with source-linked identities',()=>{
+ const iron=require('../routes/sinnoh-iron-island.json'),dream=require('../routes/unova-dreamyard.json');
+ for(const [r,id] of [[iron,'riley-riolu-egg'],[iron,'hidden-iron-plate'],[dream,'early-monkey-gift']]){
+  const item=r.items.find(x=>x.id===id);assert.ok(item);assert.equal(C.objectiveClass(r,'items',item),'optional');
+ }
+ assert.equal(iron.items.find(x=>x.id==='riley-riolu-egg').requirementsUnknown,true);
+ assert.equal(iron.items.find(x=>x.id==='hidden-iron-plate').requirementsUnknown,true);
+ assert.deepEqual(dream.npcs.find(x=>x.id==='interaction:unova:dreamyard:early-monkey-giver').itemIds,['early-monkey-gift']);
+});
+
+
+test('historical Fighting Dojo is optional and its two rewards are mutually exclusive',()=>{
+ const r=require('../routes/kanto-saffron-city.json'),R=require('../v5-route-tools.js');
+ const trainers=r.trainers.filter(x=>x.id.includes(':dojo-')),items=r.items.filter(x=>x.choiceGroup==='saffron-dojo-gift');
+ assert.equal(trainers.length,5);assert.equal(items.length,2);
+ for(const t of trainers)assert.equal(C.objectiveClass(r,'trainers',t),'optional');
+ for(const i of items)assert.equal(C.objectiveClass(r,'items',i),'optional');
+ const checked=R.setCompletion(r,'items',items[0].id,{},true);
+ assert.equal(R.completion(r,'items',items[1],checked).excluded,true);
+ assert.throws(()=>R.setCompletion(r,'items',items[1].id,checked,true),/previous alternative/);
+ assert.equal(trainers.filter(t=>t.team.some(p=>p.species===null)).length,4);
+ assert.equal(R.npcInteractionCards(r).filter(x=>x.linked.some(y=>y.key===JSON.stringify([r.id,'items','psychic']))).length,1);
+});

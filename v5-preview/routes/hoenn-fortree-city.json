@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries and independently worded notes; no artwork.",
+    "changes": "Selected factual entries and independently worded notes; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -695,10 +695,23 @@
     }
   ],
   "navigationNotes": [
-    "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review."
+    "Gym approach blocked by hidden Kecleon; reported Devon Scope from Steven on Route 120. Rope bridges and ground paths require separate elevation review.",
+    "Gym revisit shortcut: after earning the Feather Badge, the ledges clear. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:fortree-city:plusle-trader",
+      "name": "Boy (Plusle trade)",
+      "location": "First house reached via the stairs east of the Pokémon Center",
+      "kind": "Trade",
+      "role": "Optional: exchange Volbeat for Plusle.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }

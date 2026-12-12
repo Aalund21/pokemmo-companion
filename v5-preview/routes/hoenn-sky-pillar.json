@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork.",
+    "changes": "Factual data from owner PDFs; independently phrased location notes; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -28,7 +28,8 @@
   "trainers": [],
   "navigationNotes": [
     "Entrance cave has no wild encounters according to source; tower has five encounter floor tables. Rayquaza story presence at summit, not an asserted catch objective. Complete source stub has no item or trainer table.",
-    "The first summit story visit follows Wallace's direction in Cave of Origin; reaching the outer cave, entering the tower, and completing the summit event are distinct. Later access conditions and reverse route requirements are not newly asserted. Source: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html ."
+    "The first summit story visit follows Wallace's direction in Cave of Origin; reaching the outer cave, entering the tower, and completing the summit event are distinct. Later access conditions and reverse route requirements are not newly asserted. Source: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html .",
+    "The July 2026 update enabled wild encounters on 2F and 4F. Use separate current floor tables; species, rates and timing are not inferred from the entrance or summit."
   ],
   "coverage": {
     "items": "No table in complete source stub",
