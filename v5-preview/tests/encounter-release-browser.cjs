@@ -38,6 +38,35 @@ const server=createServer();
     a.match(await popup.locator('[data-dex-encounter-locations]').innerText(),/Safari percentages are spawn rates, not catch rates/);
     await popup.getByRole('button',{name:'Close Pokémon details'}).click();
     a.equal(await search.inputValue(),'psyduck');
+    // Use current canonical area references, not invented map coordinates.
+    await page.evaluate(()=>{
+     const id='unova:dreamyard';
+     V().ui.routeLibraryV5={id,region:'Unova',q:'',focusMode:'map',builtInMapByAreaV5:{[id]:{referenceLayer:'none'}}};
+     V().routeChecksV5={ [JSON.stringify([id,'trainers','npc:unova:dreamyard:grunt-1'])]:true };
+     go('Adventure','Route library');
+    });
+    const layer=mode=>page.locator('[data-map-reference-layer="'+mode+'"]');
+    await layer('both').click();
+    a.equal(await layer('both').getAttribute('aria-pressed'),'true');
+    const referenceRows=()=>page.locator('[data-map-reference-key]').evaluateAll(buttons=>buttons.map(b=>({key:JSON.parse(b.dataset.mapReferenceKey),text:b.closest('.vrow').innerText})));
+    let references=await referenceRows();
+    const findRef=id=>references.find(r=>r.key[2]===id)?.text||'';
+    a.match(findRef('npc:unova:dreamyard:grunt-1'),/Story required.*Marked complete/s);
+    a.match(findRef('npc:unova:dreamyard:grunt-2'),/Story required.*Not marked complete/s);
+    a.match(findRef('early-monkey-gift'),/Optional.*Not marked complete/s);
+    a.match(findRef('npc:unova:dreamyard:eri'),/Requirement unknown/);
+    await layer('none').click();
+    a.equal((await referenceRows()).length,0);
+    // The existing built-in Route 8 view can retain unknown classifications.
+    await page.evaluate(()=>{
+     const id='unova:route-8';
+     V().ui.routeLibraryV5={id,region:'Unova',q:'',focusMode:'map',builtInMapByAreaV5:{[id]:{referenceLayer:'none'}}};
+     rerender();
+    });
+    await layer('trainers').click();
+    references=await referenceRows();
+    a.match(findRef('npc:unova:route-8:pok-mon-ranger-lewis'),/Requirement unknown/);
+    a.equal(await page.evaluate(()=>sub),'Route library');
     // Local synthetic snapshot: no external data, no changes to actual inventory.
     await page.evaluate(()=>{
      v5Owner=state.current;
