@@ -318,3 +318,26 @@ test('public Phenomena is checked separately, credential-free, cached and fails 
  a.equal(stale.status.pheno.stale,true);
  a.equal(stale.reports[0].id,first.reports[0].id);
 });
+
+test('provider Retry-After gates independent refreshes and retains last known reports',async()=>{
+ const homepage='https://alpha.pokemmotools.org/',second={kind:'alpha',channel:'123456789012345681',webhook:'123456789012345682'};
+ let time=now,discord=0,publicReads=0,mode='ok';
+ const html='<article id="pheno-section"><div class="pheno-grid"></div></article>';
+ const reader=createReader({token:'synthetic',pairs:[pair,second],publicPhenomena:true},{now:()=>time,fetcher:async url=>{
+  if(url===homepage){publicReads++;return mode==='public-limit'?new Response('',{status:503,headers:{'Retry-After':'600'}}):new Response(html,{headers:{'Content-Type':'text/html'}})}
+  discord++;return mode==='discord-limit'?new Response('',{status:429,headers:{'Retry-After':'600'}}):new Response(JSON.stringify(url.includes(pair.channel)?[message]:[]));
+ }});
+ let r=await reader();a.equal(discord,2);a.equal(publicReads,1);a.equal(r.reports.length,1);
+ mode='discord-limit';time+=120001;r=await reader();a.equal(discord,3);a.equal(publicReads,2);a.equal(r.status.swarm.stale,true);a.equal(r.reports.length,1);
+ mode='ok';for(let i=0;i<4;i++){time+=120001;r=await reader();a.equal(discord,3)}
+ a.equal(publicReads,6);time+=120001;r=await reader();a.equal(discord,5);a.equal(publicReads,7);a.equal(r.status.swarm.stale,false);
+ mode='public-limit';time+=120001;r=await reader();a.equal(discord,7);a.equal(publicReads,8);a.equal(r.status.pheno.stale,true);
+ mode='ok';time+=120001;r=await reader();a.equal(discord,9);a.equal(publicReads,8);
+ time+=480001;r=await reader();a.equal(discord,11);a.equal(publicReads,9);a.equal(r.status.pheno.stale,false);
+});
+test('Retry-After accepts HTTP dates and fractional seconds, defaults to cadence for malformed values',async()=>{
+ for(const [header,delay] of [[new Date(now+600000).toUTCString(),600000],['240.5',240500],['invalid',120000],['0',120000],['9999999999999999999999999999',120000]]){
+  let time=now,calls=0;const reader=createReader({token:'synthetic',pairs:[pair]},{now:()=>time,fetcher:async()=>{calls++;return new Response('',{status:429,headers:{'Retry-After':header}})}});
+  await reader();a.equal(calls,1);time=now+delay-1;await reader();a.equal(calls,1,header);time=now+delay+120000;await reader();a.equal(calls,2,header);
+ }
+});

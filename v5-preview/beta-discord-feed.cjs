@@ -175,8 +175,14 @@ function parsePublicPhenomena(markup,receivedAt,now=receivedAt){
  }
  return [...rows.values()];
 }
-async function readPublicPhenomena(fetcher,now){
+function retryDelay(value,now,interval){
+ const raw=typeof value==='string'?value.trim():'';
+ const delay=/^\d+(?:\.\d+)?$/.test(raw)?Math.ceil(Number(raw)*1000):/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(raw)?Date.parse(raw)-now:NaN;
+ return Number.isSafeInteger(delay)&&delay>=0&&Number.isSafeInteger(now+Math.max(interval,delay))?Math.max(interval,delay):interval;
+}
+async function readPublicPhenomena(fetcher,now,onRateLimit){
  const response=await fetcher(SOURCE,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),headers:{Accept:'text/html'}});
+ if(response.status===429||response.status===503)onRateLimit(response.headers.get('retry-after'));
  if(!response.ok||!/^text\/html\b/i.test(response.headers.get('content-type')||''))throw Error('Public report page unavailable');
  let bytes=0;const parts=[];
  for await(const chunk of response.body){bytes+=chunk.length;if(bytes>300000)throw Error('Oversized public report page');parts.push(Buffer.from(chunk))}
@@ -200,7 +206,7 @@ function payloadShape(messages){
  return counts;
 }
 function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=()=>{}}={}){
- let pending=null,lastAttempt=-Infinity,rows=[],status={},publicStatus=null;
+ let pending=null,lastAttempt=-Infinity,rows=[],status={},publicStatus=null,discordRetryAt=-Infinity,publicRetryAt=-Infinity;
  // Server log only: fixed stage names and aggregate counts, never message values.
  const lastDiagnostic={};
  function setStatus(kind,next){
@@ -213,15 +219,16 @@ function createReader(cfg,{fetcher=fetch,now=Date.now,interval=120000,onStatus=(
  }
  async function refresh(){
   lastAttempt=now();
-  const publicCheck=cfg.publicPhenomena?readPublicPhenomena(fetcher,now).then(fresh=>{
+  const publicCheck=cfg.publicPhenomena&&now()>=publicRetryAt?readPublicPhenomena(fetcher,now,value=>{const t=now();publicRetryAt=t+retryDelay(value,t,interval)}).then(fresh=>{
    rows=[...rows.filter(r=>r.kind!=='pheno'),...fresh];
    publicStatus={last:now(),attemptedAt:now(),error:false,received:fresh.length,accepted:fresh.length,code:fresh.length?'public-reports-received':'public-no-reports'};
   }).catch(()=>{publicStatus={last:publicStatus?.last||0,attemptedAt:now(),error:true,code:'public-feed-unavailable'}}):null;
   for(const pair of cfg.pairs){
+   if(now()<discordRetryAt)break;
    if(pair.kind==='pheno'&&cfg.publicPhenomena)continue; // do not read an unused Discord channel
    try{
     const response=await fetcher('https://discord.com/api/v10/channels/'+pair.channel+'/messages?limit=20',{headers:{Authorization:'Bot '+cfg.token},redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';setStatus(pair.kind,{error:true,code,attemptedAt:now(),last:status[pair.kind]?.last||0});if(response.status===429)break;continue}
+    if(!response.ok){const code=({401:'bot-credential-rejected',403:'channel-permission-denied',404:'channel-not-found',429:'rate-limited'})[response.status]||'provider-unavailable';setStatus(pair.kind,{error:true,code,attemptedAt:now(),last:status[pair.kind]?.last||0});if(response.status===429){const t=now();discordRetryAt=t+retryDelay(response.headers.get('retry-after'),t,interval);break}continue}
     let bytes=0;const parts=[];for await(const chunk of response.body){bytes+=chunk.length;if(bytes>1024*1024)throw Error('Oversized response');parts.push(Buffer.from(chunk))}const body=Buffer.concat(parts).toString('utf8');
     const messages=JSON.parse(body);if(!Array.isArray(messages)||messages.length>20)throw Error('Invalid response');
     const trusted=messages.filter(m=>trustedMessage(m,pair));
