@@ -51,6 +51,18 @@ function pendingRunRows(rows){
 function blockedNotes(rows,key,nameFor){
  return [...new Set(rows.filter(x=>x.key===key).map(x=>[x.reason,...(x.requires||[]).map(nameFor)].filter(Boolean).join(' · ')))];
 }
+// Advisory summary of the existing run gates; never marks an objective or authorizes travel.
+function exitRunSummary(review,exitBlock=''){
+ const pending=review.pending,required=review.required.length+review.review.filter(x=>x.required).length;
+ const groups=[['Required outstanding',required],['Other selected',review.selected.length],['Needs review',review.review.length],['Encounter requirements',review.encounters.length],['Return later',review.deferred.length],['Explicit exceptions',review.exceptions.length],['Future visits',review.future.length]];
+ return {groups:groups.filter(([,n])=>n>0),notice:exitBlock|| (review.coverageUnknown?'Encounter coverage or gate needs review.':pending?'Listed objectives remain unresolved.':'No current listed blockers in this review.'),pending,coverageUnknown:review.coverageUnknown};
+}
+function exitRunReviewMarkup(review,exitBlock,escape){
+ const q=exitRunSummary(review,exitBlock);
+ return '<div class="ab-list" data-ab-exit-run-review><b>Before leaving · active playthrough</b><p>'+escape(q.notice)+'</p>'+
+ q.groups.map(([label,n])=>'<small>'+escape(label)+': '+n+'</small>').join('')+
+ '<small>Advisory only. Future visits, return-later stops and exceptions are not completed objectives. This is not proof of passage or permission to leave.</small></div>';
+}
 function exitReviewLabel(rows){
  const missing=rows.filter(x=>!x.available);
  if(!rows.length)return 'No additional requirement listed; passage unverified';
@@ -141,7 +153,7 @@ function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
  ...L.publicReferenceAreas(routes,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
  ...L.publicReferenceAreas(routes,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
  ];}
-if(typeof module==='object'&&module.exports){module.exports={encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage};return;}
+if(typeof module==='object'&&module.exports){module.exports={encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -303,7 +315,9 @@ function areaRecords(r,kind,u){
    const review=req.length?'<details class="ab-exit-requirements"><summary>Review access requirements</summary>'+req.map(x=>'<p><b>'+esc(x.requirement)+'</b> · '+esc(x.reason)+(x.guidance?'<small>Reported acquisition: '+esc(x.guidance.location+(x.guidance.badge?' · '+x.guidance.badge:''))+'</small>':'')+(x.note?'<small>'+esc(x.note)+'</small>':'')+(x.source?' '+L(x.source,'Source'):'')+'</p>').join('')+'</details>':'';
    return '<div data-ab-exit-entry>'+(neighbor?row(name,note,'open',neighbor.id):'<div class="ab-list"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>')+review+'</div>';
   };
-  return '<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
+  const run=activeRunContext(r);
+  const beforeLeaving=run?exitRunReviewMarkup(V5AreaSweep.exitReview({imported:false,remaining:[]},run.o,V5Challenge.areaGate(run.ctx.run,r,encounterData(r),p().dex||{})),run.ctx.exitBlock,esc):'';
+  return beforeLeaving+'<h3>Recorded exits ('+out.length+')</h3><div data-ab-exits>'+(out.map(e=>entry(e,false)).join('')||'<p>No exits recorded.</p>')+'</div>'+
    '<details data-ab-arrivals><summary>Recorded entrances ('+incoming.length+')</summary>'+(incoming.map(e=>entry(e,true)).join('')||'<p>No incoming connections recorded.</p>')+'</details>'+
    ((r.navigationNotes||[]).length?'<details><summary>Area navigation notes</summary>'+r.navigationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>':'')+
    '<small>Recorded directions are not tile-by-tile navigation. Missing connections are not proof of no exit; story locks may remain. Reverse access is not assumed. Field access uses the departure region, not another region’s badges.</small><p>'+cmd('connection-plan','Review all approach routes and regional access')+'</p><p>'+cmd('fly-plan','Compare Fly and ground routes')+'</p>';

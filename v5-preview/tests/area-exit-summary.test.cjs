@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),B=require('../v5-area-browser.js'),S=require('../v5-area-sweep.js');
+const q={imported:true,remaining:[]},run=rows=>({rows}),gate={allowed:true,rows:[]},review=(rows,g=gate)=>S.exitReview(q,run(rows),g);
+test('exit summary never states passage verified even with no listed blockers',()=>{const h=B.exitRunReviewMarkup(review([]),'',String);a.ok(h.includes('No current listed blockers'));a.ok(h.includes('not proof of passage'));});
+test('mandatory deferral and unresolved coverage remain visible',()=>{const x=review([{name:'Required',state:'deferred',required:true}],{allowed:false,rows:[{key:'coverage',name:'Coverage',state:'review'}]});const z=B.exitRunSummary(x);a.equal(z.coverageUnknown,true);a.equal(z.groups.find(x=>x[0]==='Required outstanding')[1],1);a.equal(z.groups.find(x=>x[0]==='Needs review')[1],2);});
+test('earlier story block overrides advisory no-blockers notice',()=>{const h=B.exitRunReviewMarkup(review([]),'Earlier story action required',String);a.ok(h.includes('Earlier story action required'));a.ok(!h.includes('No current listed blockers'));});
+test('future visit and deferred optional are separate from selected objectives',()=>{const z=B.exitRunSummary(review([{name:'Later',state:'future-stage',required:true},{name:'Optional',state:'deferred',required:false}]));a.equal(z.pending,0);a.equal(z.groups.find(x=>x[0]==='Return later')[1],1);a.equal(z.groups.find(x=>x[0]==='Future visits')[1],1);});
+test('advisory text escapes earlier story block',()=>{const h=B.exitRunReviewMarkup(review([]),'<bad>',x=>String(x).replace(/</g,'&lt;'));a.ok(h.includes('&lt;bad>'));a.ok(!h.includes('<bad>'));});
