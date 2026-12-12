@@ -33,7 +33,7 @@ test('Relic views isolate chamber and floor, switch projection, and hide landmar
 test('new area preferences preserve the existing gym state and isolate selections',()=>{
  const fs=require('node:fs'),p=require('node:path'),vm=require('node:vm');
  const ui=fs.readFileSync(p.join(__dirname,'../v5-route-library-ui.js'),'utf8');
- const fn=vm.runInNewContext(ui.slice(ui.indexOf('function builtInMapPrefs('),ui.indexOf('function builtInMapPanel('))+'\nbuiltInMapPrefs;');
+ const fn=vm.runInNewContext(ui.slice(ui.indexOf('function builtInMapPrefs('),ui.indexOf('function mapPassageEvidence('))+'\nbuiltInMapPrefs;');
  const u={builtInMapV5:{selected:'leaders',landmarks:false}};
  fn(u,relic).selected='rc-b5-story';fn(u,relic).perspective=true;
  a.equal(fn(u,id).selected,'leaders');a.equal(fn(u,id).landmarks,false);
