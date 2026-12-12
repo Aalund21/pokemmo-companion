@@ -113,3 +113,29 @@ test('map layers lazily calculate only selected references and retain unknown fl
  const before=reads,alpha=render(r8,{referenceLayer:'alpha',floorOnly:true});
  a.match(alpha,/Jynx/);a.match(alpha,/Not live sightings/);a.doesNotMatch(alpha,/data-map-reference-key|data-map-reference-floor/);a.equal(indexes,1);a.equal(reads,before);
 });
+
+
+test('recorded internal passages remain directional reference evidence, including Relic Castle floor changes',()=>{
+ const atlas=require('../v5-atlas.js'),relic=require('../routes/unova-relic-castle.json'),tower=require('../routes/unova-dragonspiral-tower.json'),r8=require('../routes/unova-route-8.json');
+ const h=M.sectionOverview(relic,atlas),windows=atlas.groundPassageWindows(relic.id);
+ a.ok(windows.length>0);a.match(h,/Exact endpoints, repeat access and reverse movement remain unverified/);
+ a.equal((h.match(/<li>/g)||[]).length,windows.length);
+ for(const w of windows){a.ok(h.includes(w.from+' → '+w.to));a.ok(h.includes(w.clip+' '+w.start+'–'+w.end+'s'))}
+ const q=M.sectionOverview(tower,atlas),g=atlas.gameplaySections(tower);
+ a.match(q,/not tile coordinates or inferred reverse passages/);a.equal((q.match(/<li>/g)||[]).length,g.edges.length);
+ a.equal(M.sectionOverview(r8,atlas),'');a.equal(M.sectionOverview(null,atlas),'');
+});
+
+
+
+test('same-frame platform and ground-patch outlines preserve source boundaries',()=>{
+ const atlas=require('../v5-atlas.js'),tower=require('../routes/unova-dragonspiral-tower.json');
+ for(const selected of ['3f-upper-central-strip','3f-middle-central-strip','3f-lower-central-strip','3f-lower-west-platform']){
+  const h=M.render(tower.id,{selected},atlas,tower);a.match(h,/data-tower-frame-overview/);a.equal((h.match(/data-frame-surface=/g)||[]).length,4);a.match(h,/no jumps, adjacency or common tile origin established/);a.equal((h.match(/data-builtin-view=/g)||[]).length,1);
+ }
+ a.doesNotMatch(M.render(tower.id,{selected:'3f-shiny-platform'},atlas,tower),/data-tower-frame-overview/);
+ const id='unova:relic-castle',h=M.render(id,{selected:'rc-c-1f-fossil'},atlas);
+ a.match(h,/data-relic-patch-overview/);a.equal((h.match(/data-relic-patch-outline=/g)||[]).length,2);a.match(h,/scale and connectivity remain unknown/);
+ a.doesNotMatch(M.render(id,{selected:'rc-c-1f-fossil',perspective:true},atlas),/data-relic-patch-overview/);
+});
+
