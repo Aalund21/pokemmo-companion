@@ -47,3 +47,12 @@ test('legend distinguishes active run from general map',()=>{assert.equal(M.runL
 
 test('quest NPC exclamation remains after completion',()=>{const m={kind:'NPC',status:'remaining'};assert.equal(M.appearance(m,required,storyRules).symbol,'!');assert.equal(M.appearance({...m,status:'done'},required,storyRules).symbol,'!');assert.equal(M.appearance(m,optional,storyRules).symbol,'■');assert.equal(M.appearance(m,unknown,storyRules).symbol,'■')});
 test('chest is a constant SVG not arbitrary input',()=>{assert.ok(M.iconMarkup('chest').startsWith('<svg'));assert.equal(M.iconMarkup('<script>'),'•')});
+
+test('conflicting explicit route identities are not selected',()=>assert.equal(M.mapsFor(route,[{...map,candidateEvidence:{routeId:route.id},visualReference:{routeId:'other'}}],links()).length,0));
+test('explicit identity cannot override conflicting reviewed links',()=>assert.equal(M.mapsFor(route,[{...map,candidateEvidence:{routeId:route.id}}],[...links(),{mapId:map.id,valid:true,route:{id:'other'}}]).length,0));
+test('duplicate map identities are withheld',()=>assert.equal(M.mapsFor(route,[map,{...map}],links()).length,0));
+test('non-finite map dimensions are not usable',()=>assert.equal(M.mapsFor(route,[{...map,width:Infinity}],links()).length,0));
+test('stale marker link cannot show another checkpoint as completed',()=>{const stale=links({[k('items','a')]:true}),changed={...map,markers:[{...map.markers[0],routeCheckpoint:k('items','b')},...map.markers.slice(1)]};assert.equal(M.markers(route,changed,stale).some(x=>x.index===0),false)});
+test('wrong-area map cannot display linked markers',()=>assert.equal(M.markers(route,{...map,region:'Kanto'},links()).length,0));
+test('wrong-area checkpoint report rejected',()=>assert.throws(()=>M.reportReference(route,{...map,region:'Kanto'},markers()[0])));
+test('conflicting explicit area cannot produce missing feature report',()=>assert.throws(()=>M.missingReference(route,{...map,candidateEvidence:{routeId:'other'}},{x:.1,y:.2},'Item','Missing')));
