@@ -112,12 +112,26 @@ const server=createServer();
       v5Loaded={...saved,species:{data:[{id:1,name:'Synthetic catcher',forms:[]}]}};
       const known=V5ArtUI.knownSpeciesReference('Synthetic catcher');
       const unknown=V5ArtUI.knownSpeciesReference('Pickup item');
+      const old=V().drafts.rotationsObservedV5;
+      let rendered;
+      try{
+       const at=Date.now();
+       V().drafts.rotationsObservedV5={rows:['Synthetic catcher','Pickup item'].map(label=>V5Rotations.observation({site:'great-marsh',area:'Synthetic area',label,at,confirmed:true})),calc:{base:'',bonus:30,encounters:1000}};
+       const template=document.createElement('template');template.innerHTML=window.v5LocalRotationDetails();
+       const rows=[...template.content.querySelectorAll('.vrow')];
+       rendered=['Synthetic catcher','Pickup item'].map(label=>!!rows.find(r=>r.textContent.includes(label+' · slot'))?.querySelector('[data-rotation-label-art]'));
+      }finally{if(old===undefined)delete V().drafts.rotationsObservedV5;else V().drafts.rotationsObservedV5=old}
+      v5Loaded={...v5Loaded,items:{data:[{id:7,name:'Synthetic catcher',icon_id:7}]}};
+      const collision=V5ArtUI.knownSpeciesReference('Synthetic catcher');
+      v5Loaded={...v5Loaded,items:{data:[]}};
       v5Loaded={...v5Loaded,species:{data:[{id:1,name:'Synthetic catcher'},{id:2,name:'Synthetic catcher'}]}};
-      return {known,unknown,ambiguous:V5ArtUI.knownSpeciesReference('Synthetic catcher')};
+      return {known,unknown,rendered,collision,ambiguous:V5ArtUI.knownSpeciesReference('Synthetic catcher')};
      }finally{v5Loaded=saved}
     });
     a.ok(reportIcons.known);
     a.equal(reportIcons.unknown,'');
+    a.equal(reportIcons.collision,'');
+    a.deepEqual(reportIcons.rendered,[true,false]);
     a.equal(reportIcons.ambiguous,'');
     // Artwork audit leaves heavyweight controls unmounted until opened.
     await page.evaluate(()=>go('Settings','Artwork coverage'));

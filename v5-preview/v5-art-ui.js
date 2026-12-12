@@ -289,7 +289,7 @@ function referenceSpecies(id,form=0){const x=artworkCatalog().speciesById(id);co
 function singleFormReference(id){const x=artworkCatalog().speciesById(id);if(!x)return '';const forms=Array.isArray(x.forms)?x.forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}
 function namedSpecies(name){const p=artworkCatalog().namedSpecies(name);return (p?singleFormReference(p.id):'')||(typeof name==='string'&&name.trim()?V5ReferenceIcons.icon('species'):'')}
 // Optional icon only for an exact imported species name; do not classify arbitrary report text.
-function knownSpeciesReference(name){const p=artworkCatalog().namedSpecies(name);return p?namedSpecies(p.name):''}
+function knownSpeciesReference(name){const index=artworkCatalog(),match=index.quote(name),p=match?.kind==='species'?index.speciesById(match.id):null;return p?namedSpecies(p.name):''}
 function heldSprite(record){return compact(artworkCatalog().held(record))}
 function marketReference(name){const sp=v5Data('species'),items=v5Data('items');if(!Array.isArray(sp)||!Array.isArray(items))return '';const match=artworkCatalog().quote(name);if(!match)return '';return match.kind==='item'?compact(match.path)+'<small>Item reference</small>':namedSpecies(name)}
 function ownedSprite(record,appearance=A.observedAppearance(record)){const x=artworkCatalog().speciesById(record?.species_id);const path=x?A.ownedArtwork(x,{...record,appearance},links()):null;return compact(path)}
