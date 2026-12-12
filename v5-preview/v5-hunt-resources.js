@@ -48,11 +48,24 @@ function scent(input){
  const buy=recoveryPolicy==='plan-purchases'?Math.max(0,usedItems-stock):0;
  return {goal,initialCasts:Math.floor(initialPP/perUse),castsPerFull:Math.floor(maxPP/perUse),usedHeals,usedItems,buy,cost:buy*price,remainingPP:pp,wastedPP,recoveryPolicy,plannedCastsCovered:casts,uncoveredCasts:goal-casts};
 }
+const shinyRateSource='https://support.pokemmo.com/knowledgebase/article/shiny-rate';
+const shinyPresets=Object.freeze([
+ ['base','Base shiny rate',30000,false],
+ ['donator','Donator Status only',27000,true],
+ ['charm','Shiny Charm only',27000,true],
+ ['both','Donator Status and Shiny Charm',24000,true]
+].map(([id,label,denominator,approximate])=>Object.freeze({id,label,denominator,approximate})));
+function oddsPreset(preset='manual',denominator){
+ if(preset==='manual')return {id:preset,label:'Manual odds',denominator:whole(denominator,1,1000000000,'odds denominator'),approximate:false,source:null};
+ const entry=shinyPresets.find(x=>x.id===preset);
+ if(!entry)throw Error('Choose a listed rate scenario');
+ return {...entry,source:shinyRateSource};
+}
 function huntOdds(input){
- const encounters=whole(input.encounters,0,100000000,'encounter count'),perEncounter=whole(input.perEncounter,1,5,'Pokémon per encounter'),denominator=whole(input.denominator,1,1000000000,'odds denominator'),targetPercent=Number(input.targetPercent),seconds=Number(input.seconds);
+ const encounters=whole(input.encounters,0,100000000,'encounter count'),perEncounter=whole(input.perEncounter,1,5,'Pokémon per encounter'),rate=oddsPreset(input.oddsPreset,input.denominator),denominator=rate.denominator,targetPercent=Number(input.targetPercent),seconds=Number(input.seconds);
  if(input.targetPercent===''||!Number.isFinite(targetPercent)||targetPercent<=0||targetPercent>=100||input.seconds===''||!Number.isFinite(seconds)||seconds<=0||seconds>3600)throw Error('Choose a probability below 100% and positive encounter duration');
  const p=1/denominator,n=encounters*perEncounter,chance=n===0?0:p===1?1:-Math.expm1(n*Math.log1p(-p)),required=p===1?1:Math.ceil(Math.log1p(-targetPercent/100)/Math.log1p(-p)),battles=Math.ceil(required/perEncounter);
- return {encounters,pokemon:n,chance,requiredPokemon:required,requiredEncounters:battles,activeHours:encounters*seconds/3600,targetHours:battles*seconds/3600};
+ return {encounters,pokemon:n,chance,rate,requiredPokemon:required,requiredEncounters:battles,activeHours:encounters*seconds/3600,targetHours:battles*seconds/3600};
 }
 function fishing(input){
  const casts=whole(input.casts,1,100000,'planned casts'),bite=Number(input.bitePercent),target=Number(input.targetPercent),seconds=Number(input.castSeconds),battle=Number(input.battleSeconds);
@@ -115,6 +128,6 @@ function alphaPreparation(input,owned,items,report=null,now=Date.now()){
  return {team,supplies,totalMinutes,timing,readyForReview:team.length>0&&team.every(x=>x.status==='Reviewed role')&&supplies.length>0,notice:'Manual checklist and time allowance only. Does not verify Alpha activity, capture strategy, catch probability, team effectiveness or access. A callout without a known spawn and duration has unknown expiry.'};
 }
 
-return {guideVideos,alphaRoleFingerprint,alphaPreparation,repels,scent,scentReference,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
+return {guideVideos,alphaRoleFingerprint,alphaPreparation,repels,scent,scentReference,shinyPresets,shinyRateSource,oddsPreset,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;

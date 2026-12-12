@@ -231,7 +231,63 @@ const initialChanges=[
     "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
     "category": "combat",
     "summary": "The October 30 patch removed the Dusk Ball cave bonus in Twist Mountain Center. Review the open center separately from indoor sections; this note does not establish a nighttime bonus or a catch-rate multiplier."
-  }
+  },
+{
+  "version": "source review 2026-07-29",
+  "date": "2026-07-29",
+  "source": "https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
+  "category": "encounters",
+  "summary": "Recheck all five regional encounter tables after the overhaul. Store exact subarea, species/form, method, time, season and source version. Track Sweet Scent-only, Honey Trees and daily pools separately; do not infer odds or unavailable species from missing local data."
+},
+{
+  "version": "source review 2026-07-29",
+  "date": "2026-07-29",
+  "source": "https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
+  "category": "story",
+  "summary": "Review badge-specific gym shortcuts as alternate routes only, preserving first-visit paths; Fortree ledges clear with Feather Badge. Sky Pillar 2F and 4F gained encounters; floor identity does not establish traversal or access."
+},
+{
+  "version": "source review 2026-10-30",
+  "date": "2026-10-30",
+  "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/",
+  "category": "combat",
+  "summary": "Separate Hail from Snowscape, keep TM07 mapped to Hail, and recheck Snowscape shop and Snover/Abomasnow ability references. Snow Cloak weather coverage must not be inherited from an older assumption."
+},
+{
+  "version": "source review 2026-10-30",
+  "date": "2026-10-30",
+  "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/",
+  "category": "economy",
+  "summary": "Review changed Sinnoh exchange prices and Lickitung catch assumptions; do not treat catch parameter 75 as 75%."
+},
+{
+  "version": "source review 2026-10-30",
+  "date": "2026-10-30",
+  "source": "https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/",
+  "category": "recognition",
+  "summary": "Unova and Distortion World camera changes, plus moving traffic on Skyarrow Bridge, Route 4 and Desert Resort, can invalidate screen anchors. The newly added Black/White trainer battle dialogue excludes rematches; absence does not identify a battle stage."
+},
+{
+  "version": "source review 2026-11-07",
+  "date": "2026-11-07",
+  "source": "https://forums.pokemmo.com/index.php?/topic/201616-mysterious-balls-will-not-count-towards-scores-in-future-shiny-wars/",
+  "category": "timers",
+  "summary": "Staff announced Mysterious Balls will not score in future official Shiny Wars. Keep the rule scoped to the contest and await each edition's final rules; do not erase event rewards or change private challenge credit."
+},
+{
+  "version": "source review 2026-02-18",
+  "date": "2026-02-18",
+  "source": "https://forums.pokemmo.com/index.php?/topic/196308-changelog-lunar-new-year-2026/",
+  "category": "species",
+  "summary": "Review the updated move data and learnsets using dated, authorized local species/moves exports before enabling predictions. Do not copy mainline Gen 9 rules into PokeMMO or publish raw exports."
+},
+{
+  "version": "source review 2025-12-24",
+  "date": "2025-12-24",
+  "source": "https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/",
+  "category": "economy",
+  "summary": "Review PC trade workflow and revised eligible stackable-item listing cap. Keep player-to-player trades, sellers' pending listings and actual completed GTL transactions distinct."
+}
 ];
 function seed(state){let d=state||{currentVersion:null,patches:[]};for(const row of initialChanges){if(!d.patches.some(x=>x.version===row.version&&x.source===row.source&&x.category===row.category&&x.summary===row.summary))d=addPatch(d,row)}return d}
 return {areas,regressionCandidates,releasePlan,recordRelease,selectReviewedRelease,releaseStatus,referenceImpact,queueReferenceImpact,postIdentity,revisionLines,compareRevisions,captureRevision,initialChanges,seed,addPatch,reviewPatch,versionReview,setVersion,snapshot,diff};

@@ -57,8 +57,8 @@ test('static regression selection follows transitive requires and preserves full
 
 
 test('October encounter changelog seeds scoped review rows without changing verified older entries',()=>{
- const legacy={currentVersion:'reviewed-build',patches:A.initialChanges.filter(row=>row.date!=='2026-10-30').map((row,i)=>({...row,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
- const migrated=A.seed(legacy),fresh=migrated.patches.filter(row=>row.date==='2026-10-30');
+ const legacy={currentVersion:'reviewed-build',patches:A.initialChanges.filter(row=>!row.version.startsWith('source review ')&&row.date!=='2026-10-30').map((row,i)=>({...row,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
+ const migrated=A.seed(legacy),fresh=migrated.patches.filter(row=>row.version==='changelog 2026-10-30');
  assert.equal(legacy.patches.length,9);
  assert.equal(migrated.currentVersion,'reviewed-build');
  assert.deepEqual(migrated.patches.slice(0,legacy.patches.length),legacy.patches);
@@ -69,3 +69,10 @@ test('October encounter changelog seeds scoped review rows without changing veri
  assert.equal(A.releasePlan(migrated,'changelog 2026-10-30').readyForAttestation,false);
  assert.deepEqual(A.seed(migrated),migrated);
 });
+
+ test('historical source review adds eight pending rows without changing existing reviews',()=>{
+ const old=A.initialChanges.filter(x=>!x.version.startsWith('source review '));
+ const legacy={currentVersion:'reviewed-build',patches:old.map((x,i)=>({...x,id:i+1,status:'verified',commit:'1234567',verification:'Earlier review'}))};
+ const next=A.seed(legacy);assert.deepEqual(next.patches.slice(0,old.length),legacy.patches);assert.equal(next.currentVersion,legacy.currentVersion);
+ const added=next.patches.slice(old.length);assert.equal(added.length,8);assert.ok(added.every(x=>x.status==='pending'&&x.commit===null&&x.verification===null));assert.ok(added.some(x=>x.source.includes('201616')&&x.category==='timers'));assert.ok(added.some(x=>x.source.includes('199536')&&x.category==='encounters'));assert.deepEqual(A.seed(next),next);
+ });
