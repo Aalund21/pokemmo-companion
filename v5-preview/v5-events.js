@@ -20,6 +20,13 @@ function report(input,now=Date.now()){
  return {kind:input.kind,region:input.region,label,area,channel,observedAt,spawnAt,durationMinutes,expiresAt,endedAt:null,source:'local player report'};}
 function addReport(rows,input,now=Date.now()){const r=report(input,now);if(rows.some(x=>x.kind===r.kind&&x.region===r.region&&x.area===r.area&&x.label===r.label&&x.channel===r.channel&&x.observedAt===r.observedAt))return rows;if(rows.length>=500)throw Error('Report limit reached');return [...rows,{...r,id:JSON.stringify([r.kind,r.region,r.area,r.label,r.channel,r.observedAt])}]}
 function endReport(rows,id,now=Date.now()){if(!rows.some(r=>r.id===id))throw Error('Unknown report');return rows.map(r=>r.id===id&&!r.endedAt?{...r,endedAt:now}:r)}
+// Personal completion is independent of the reported event's availability.
+function completeReport(rows,id,now=Date.now()){
+ if(!Number.isFinite(now)||now<=0)throw Error('Invalid completion time');
+ const r=rows.find(x=>x.id===id);
+ if(!r||!['Alpha','Swarm','Phenomenon'].includes(r.kind)||now<r.observedAt)throw Error('Select a local sighting');
+ return rows.map(x=>x.id===id?{...x,completedAt:x.completedAt?null:now}:x);
+}
 function status(r,now=Date.now()){return r.endedAt?'Reported ended':r.expiresAt===null?'Expiry unknown':r.expiresAt<=now?'Past estimated expiry':'Within estimated window'}
 function raid(input,now=Date.now()){if(input.confirmed!==true||!REGIONS.includes(input.region))throw Error('Confirm the raid outcome');const at=time(input.at,now),rewardHours=optional(input.rewardHours,.25,8760),captureHours=optional(input.captureHours,.25,8760);return {boss:text(input.boss,100),region:input.region,area:text(input.area,120),at,rewardHours,captureHours,rewardAt:rewardHours===null?null:at+rewardHours*H,captureAt:captureHours===null?null:at+captureHours*H,source:'user-entered outcome and intervals'}}
 function addRaid(rows,input,now=Date.now()){const r=raid(input,now);if(rows.some(x=>x.boss===r.boss&&x.region===r.region&&x.area===r.area&&x.at===r.at))throw Error('Raid outcome already recorded');if(rows.length>=500)throw Error('Raid history limit reached');return [...rows,r]}
@@ -35,5 +42,5 @@ function alphaCycle(reports,now=Date.now()){
  return {start,end,latestStart,nextCycle:end,phase:now<=latestStart?'Historical possible spawn-start interval':'Historical late-cycle interval',observations:recent.length,knownSpawnReports:known.length,distinctKnownSpawns:identities.size,conflict,latest:recent[0]||null,source:'Historical six-hour UTC cycle and 75-minute duration; not verified live',notice:'A possible start window is not a scheduled spawn. Local observations may be delayed, inaccurate or incomplete; absence of a report never proves no Alpha has spawned. No alerts are generated from this model.'};
 }
 
-return {alphaCycle,REGIONS,TYPES,victory,report,addReport,endReport,status,raid,addRaid,raidReminders};
+return {alphaCycle,REGIONS,TYPES,victory,report,addReport,endReport,completeReport,status,raid,addRaid,raidReminders};
 });
