@@ -45,9 +45,26 @@ async function workflow(page,origin){
  await imp.locator('button[type=submit]').click();
  const finder=page.locator('form[data-atlas-form="challengeFind"]');
  await finder.evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
- await finder.getByRole('checkbox').check();
+ // Select the existing exit confirmation explicitly; the new ordering toggle is independent.
+ await finder.locator('[name=exitConfirmed]').check();
  await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
  await visible('Confirm current position on a reviewed grid');
+ const preview=page.locator('[data-area-ordered-preview]');
+ assert.equal(await preview.count(),0);
+ await finder.evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await finder.locator('[name=ordered]').check();
+ const before=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().routeChecksV5,V().drafts.manualNavigationV5]));
+ await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
+ await preview.waitFor();
+ assert.match(await preview.textContent(),/reviewed snapshot/);
+ assert.match(await preview.textContent(),/Calibrate this map before reviewing walking distances/);
+ assert.match(await preview.textContent(),/Preview only/);
+ assert.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().routeChecksV5,V().drafts.manualNavigationV5])),before);
+ assert.equal(await page.evaluate(()=>sub),'Map atlas');
+ await finder.evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await finder.locator('[name=ordered]').uncheck();
+ await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
+ assert.equal(await preview.count(),0);
  await open('Playthrough');
 
  await form('exception').locator('[name=key]').selectOption('coverage');
