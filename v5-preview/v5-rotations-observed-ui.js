@@ -17,9 +17,13 @@ function safariHistoryPanel(rows){
  const areas=history.slice(0,30).map(a=>'<details><summary>'+esc(siteLabel(a.site)+' · '+a.area+' — '+a.candidates.length+' historical candidates')+'</summary>'+a.candidates.slice(0,50).map(g=>'<div class="vrow"><div><b>'+esc(g.label)+'</b><small>'+esc(g.reports+' distinct slot reports · '+g.observedTimes+' observation times · slots '+g.slots.join(', '))+'</small><small>'+esc('First '+timeText(g.firstAt)+' · last '+timeText(g.lastAt))+'</small></div></div>').join('')+(a.candidates.length>50?'<p>Most recent 50 labels shown; full history is available in the observation export.</p>':'')+'</details>').join('');
  return details('Safari historical candidates','<p>Previously observed labels, including replaced slots, grouped by exact site and area. No shorthand area aliases, spawn predictions, complete pools or encounter odds are inferred. Report counts are not encounter samples.</p>'+mechanics+(areas||'<p>No historical Safari observations yet.</p>')+(history.length>30?'<p>Most recent 30 sections shown; full history is available in the observation export.</p>':''),'world-safari-history');
 }
+function reportArtwork(label){
+ const icon=typeof V5ArtUI==='undefined'?'':V5ArtUI.knownSpeciesReference(label);
+ return icon?'<span data-rotation-label-art aria-hidden="true">'+icon+'</span>':'';
+}
 function rotationDetails(){const d=draft(),c=d.calc;let result=null;try{result=A.chance(c)}catch{}
  return details('Rotation history & reference',
-  '<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+
+  '<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+reportArtwork(r.label)+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+
   (d.rows.length?'<button id="v5-rotation-export" type="button">Export observed rotations</button>':'')+
   '<p>The official encounter update added semi-random daily spawns in Trophy Garden and Great Marsh, updated random encounters in the Johto Safari Zone, and made Altering Cave’s elemental encounters and Pickup contents change by day. It also enabled wild encounters on Sky Pillar '+esc(A.patchReference.skyPillarFloors.join(' and '))+'. Sweet Scent can have its own encounter table.</p>'+
   '<p>'+L(A.patchReference.source,'Official Shiny Wars 2026 encounter update')+'</p>'+safariHistoryPanel(d.rows)+

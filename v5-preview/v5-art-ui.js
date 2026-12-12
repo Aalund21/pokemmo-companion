@@ -288,6 +288,8 @@ function itemById(id){const x=artworkCatalog().itemById(id);return (x?publicItem
 function referenceSpecies(id,form=0){const x=artworkCatalog().speciesById(id);const path=x?A.reviewedSpeciesPath(x,form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
 function singleFormReference(id){const x=artworkCatalog().speciesById(id);if(!x)return '';const forms=Array.isArray(x.forms)?x.forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}
 function namedSpecies(name){const p=artworkCatalog().namedSpecies(name);return (p?singleFormReference(p.id):'')||(typeof name==='string'&&name.trim()?V5ReferenceIcons.icon('species'):'')}
+// Optional icon only for an exact imported species name; do not classify arbitrary report text.
+function knownSpeciesReference(name){const index=artworkCatalog(),match=index.quote(name),p=match?.kind==='species'?index.speciesById(match.id):null;return p?namedSpecies(p.name):''}
 function heldSprite(record){return compact(artworkCatalog().held(record))}
 function marketReference(name){const sp=v5Data('species'),items=v5Data('items');if(!Array.isArray(sp)||!Array.isArray(items))return '';const match=artworkCatalog().quote(name);if(!match)return '';return match.kind==='item'?compact(match.path)+'<small>Item reference</small>':namedSpecies(name)}
 function ownedSprite(record,appearance=A.observedAppearance(record)){const x=artworkCatalog().speciesById(record?.species_id);const path=x?A.ownedArtwork(x,{...record,appearance},links()):null;return compact(path)}
@@ -461,5 +463,5 @@ document.addEventListener('submit',e=>{if(!e.target.dataset.sheetReview)return;e
 document.addEventListener('click',e=>{const b=e.target.closest('#v5-sheet-remove');if(!b)return;const f=V().ui.spriteSheetV5||{};delete layouts()[f.path];save();rerender()});
 const oldArtwork=renderers['Artwork coverage'];renderers['Artwork coverage']=()=>oldArtwork()+sheetPanel();
 
-return {item,pokemon,trackerIcon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,singleFormReference,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
+return {item,pokemon,trackerIcon,rosterSprite,areaItem,areaSpecies,itemById,referenceSpecies,namedSpecies,knownSpeciesReference,singleFormReference,ownedSprite,heldSprite,marketReference,npcAppearance,linkedNpc,linkedTrainer,mapMarkerArtwork,mapOverlay,markerFacingControl,recordingCandidates,recordingSprite,recordingFrames};
 })();
