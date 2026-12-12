@@ -1078,15 +1078,24 @@ function builtInMapPrefs(u,areaId){
 function mapPassageEvidence(r){const html=V5BuiltInAreaMaps.sectionOverview(r,V5Atlas);return html?details('Recorded internal passage evidence',html,'map-passages-'+r.id):'';}
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
+ return card('Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,destination:m.destination},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
+ const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action]');if(!b)return;
  const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
- const m=builtInMapPrefs(u,u.id);let roomFocus=null;
- if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;roomFocus=m.selected}
+ const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,destinationFocus=false;
+ const reviewSelectors=['details[data-anville-town-overview]','details[data-anville-reference-tasks]','details[data-anville-room-review]','details[data-anville-destinations]'];
+ const reopen=u.id==='unova:anville-town'&&!b.dataset.builtinRoom?reviewSelectors.filter(selector=>document.querySelector(selector)?.open):[];
+ const priorRoom=api.activeRoom(u.id,m.selected,V5Atlas,r)?.id;
+ if(b.dataset.anvilleViewport){const action=b.dataset.anvilleViewport;if(u.id!=='unova:anville-town'||!['in','out','reset','left','right','up','down'].includes(action)||priorRoom?.startsWith('interior-'))return;m.anvilleViewport=api.anvilleViewport(m.anvilleViewport,action);viewportFocus=action}
+ else if(b.dataset.anvilleDestinationAction){if(u.id!=='unova:anville-town')return;const next=api.anvilleDestinationAction(u.id,r,m,b.dataset.anvilleDestinationAction,b.dataset.anvilleDestinationId);if(!next)return;m.selected=next.selected;m.destination=next.destination;destinationFocus=true}
+ else if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;roomFocus=m.selected}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:anville-town'?['landmarks','terrainOverlay']:u.id==='unova:relic-castle'?['perspective','landmarks']:['unova:dragonspiral-tower','unova:celestial-tower'].includes(u.id)?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=['perspective','terrainOverlay'].includes(layer)?m[layer]!==true:m[layer]===false}
  save();rerender();
+ if(!roomFocus&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id===priorRoom)for(const selector of reopen){const details=document.querySelector(selector);if(details)details.open=true;}
+ if(viewportFocus){const buttons=Array.from(document.querySelectorAll('[data-anville-viewport]:not(:disabled)'));(buttons.find(x=>x.dataset.anvilleViewport===viewportFocus)||buttons[0])?.focus({preventScroll:true})}
+ if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
+ if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
  if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
