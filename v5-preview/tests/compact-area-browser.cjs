@@ -253,6 +253,7 @@ const server=createServer();
   await p.getByText('Area objectives — Mt. Moon',{exact:true}).waitFor();
   a.equal(await p.evaluate(()=>V().drafts.challengeV5.area),'kanto:mt-moon');
   // Use the existing run objective, not a duplicate form or manual area check.
+  const priorRun=await p.evaluate(()=>structuredClone(V().drafts.challengeV5));
   await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'puzzle-fixture-run',name:'Synthetic puzzle run',at:Date.now()-60000,mode:'completion'}),area:''};window.v5OpenCompactArea('sinnoh:solaceon-ruins')});
   if(await runPanel.getAttribute('open')===null)await runPanel.locator(':scope > summary').click();
   const puzzleRow=runPanel.locator('.ab-run-row').filter({has:p.getByText('HM - Defog',{exact:true})});
@@ -265,11 +266,13 @@ const server=createServer();
   a.equal(await p.evaluate(()=>JSON.stringify([V().drafts,p().checks,V().routeChecksV5])),beforePuzzleRun);
   await puzzleButton.click();
   a.equal(await puzzleRow.locator('[data-ab-run-puzzle-result]').count(),0);
-  await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'compact-fixture-run',name:'Synthetic run',at:Date.now()-60000,mode:'story'}),area:''};save();window.v5OpenCompactArea('kanto:mt-moon')});
+  await p.evaluate(previous=>{V().drafts.challengeV5=previous;save();window.v5OpenCompactArea('kanto:mt-moon')},priorRun);
+  a.deepEqual(await p.evaluate(()=>V().drafts.challengeV5),priorRun);
   // A synthetic saved deferral whose exact objective needs review must remain visible, not counted complete.
   await p.evaluate(()=>{const d=V().drafts.challengeV5;d.run={...d.run,deferrals:[{routeId:'kanto:pewter-city',key:JSON.stringify(['kanto:pewter-city','items','synthetic-missing-id']),name:'Synthetic return objective',reason:'Access pending',trigger:'Confirm field access',at:Date.now()}]};save();window.v5OpenCompactArea('kanto:mt-moon')});
   const returns=runPanel.locator('[data-ab-run-return]');
-  await returns.locator('summary').click();
+  if(await runPanel.getAttribute('open')===null)await runPanel.locator(':scope > summary').click();
+  if(await returns.getAttribute('open')===null)await returns.locator(':scope > summary').click();
   a.match(await returns.innerText(),/Reference needs review/);
   a.match(await returns.innerText(),/Return when: Confirm field access/);
   await returns.getByRole('button',{name:'Review return area',exact:true}).click();
