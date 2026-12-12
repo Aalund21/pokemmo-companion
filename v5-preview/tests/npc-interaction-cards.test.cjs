@@ -2,7 +2,7 @@ const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
  const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>!n.derived);
- a.equal(cards.length,101);a.equal(cards.filter(n=>n.linked.length).length,69);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),81);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
+ a.equal(cards.length,106);a.equal(cards.filter(n=>n.linked.length).length,72);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),85);for(const id of ['interaction:hoenn:fortree-city:plusle-trader','interaction:johto:ice-path:kimono-girl','interaction:sinnoh:iron-island:riley','interaction:unova:dreamyard:early-monkey-giver','interaction:kanto:saffron-city:dojo-reward'])a.equal(cards.filter(n=>n.id===id).length,1,id);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
  a.equal(JSON.stringify(routes),before);
 });
 test('Juniper rewards retain source thresholds and existing item progress independently',()=>{

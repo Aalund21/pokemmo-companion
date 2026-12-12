@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -27,7 +27,8 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Biome-dependent encounter pools. Source reports a random set of special encounters each in-game day; meadow candidates include Riolu, Chansey, Nuzleaf, Seedot, Masquerain and Nosepass. Full candidate list and exact reset not established; do not infer rates."
+    "Biome-dependent encounter pools. Source reports a random set of special encounters each in-game day; meadow candidates include Riolu, Chansey, Nuzleaf, Seedot, Masquerain and Nosepass. Full candidate list and exact reset not established; do not infer rates.",
+    "The July 2026 update changed randomization. Older example species are not guaranteed current; confirm active method and conditions in the current Pokédex."
   ],
   "coverage": {
     "items": "No fixed pickups confirmed",

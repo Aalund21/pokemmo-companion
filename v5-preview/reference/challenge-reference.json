@@ -290,6 +290,18 @@
     "johto-ecruteak-gym-wiki": {
       "type": "community-wiki",
       "url": "https://pokemmo.fandom.com/wiki/Ecruteak_Gym"
+    },
+    "iron-island-riley-guide": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    "iron-island-plate-guide": {
+      "type": "community-guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/"
+    },
+    "saffron-dojo-community": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers"
     }
   },
   "objectives": [
@@ -593,12 +605,17 @@
       "areaId": "unova:dreamyard",
       "classification": "optional",
       "kind": "collect",
-      "targets": [],
+      "targets": [
+        [
+          "items",
+          "early-monkey-gift"
+        ]
+      ],
       "sourceIds": [
         "playthrough",
         "unova-guide"
       ],
-      "note": "The starter-dependent monkey is pre-gym help, not required progression or a wild catch. Existing draft PR #3 supplies its checkpoint; this pack does not depend on that branch."
+      "note": "The starter-dependent monkey is pre-gym help, not required progression or a wild catch. The linked canonical checkpoint describes one starter-dependent gift."
     },
     {
       "id": "dreamyard-joey",
@@ -1228,6 +1245,90 @@
         "hoenn-multi-region-guide"
       ],
       "note": "Defeat Matt to clear the Wailmer obstruction; source-listed area note. Documented conventional PokeMMO first-story sequence; historical guides are not proof of current NPC presence, roster or alternate-route access."
+    },
+    {
+      "id": "iron-island-riolu-egg",
+      "areaId": "sinnoh:iron-island",
+      "classification": "optional",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "riley-riolu-egg"
+        ]
+      ],
+      "sourceIds": [
+        "iron-island-riley-guide"
+      ],
+      "note": "Optional gift after the Galactic encounter with Riley; current exact requirements and tile remain unverified."
+    },
+    {
+      "id": "iron-island-hidden-plate",
+      "areaId": "sinnoh:iron-island",
+      "classification": "optional",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hidden-iron-plate"
+        ]
+      ],
+      "sourceIds": [
+        "iron-island-plate-guide"
+      ],
+      "note": "Optional hidden collectible, not a story gate; precise approach requires review."
+    },
+    {
+      "id": "saffron-dojo-optional-battles",
+      "areaId": "kanto:saffron-city",
+      "classification": "optional",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:saffron-city:dojo-hideki"
+        ],
+        [
+          "trainers",
+          "npc:kanto:saffron-city:dojo-hitoshi"
+        ],
+        [
+          "trainers",
+          "npc:kanto:saffron-city:dojo-mike"
+        ],
+        [
+          "trainers",
+          "npc:kanto:saffron-city:dojo-aaron"
+        ],
+        [
+          "trainers",
+          "npc:kanto:saffron-city:dojo-koichi"
+        ]
+      ],
+      "sourceIds": [
+        "saffron-dojo-community"
+      ],
+      "note": "The Fighting Dojo is an optional challenge, separate from Sabrina and the mandatory Kanto story. Historical teams and payouts require current-game review."
+    },
+    {
+      "id": "saffron-dojo-optional-choice",
+      "areaId": "kanto:saffron-city",
+      "classification": "optional",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "dojo-hitmonlee"
+        ],
+        [
+          "items",
+          "dojo-hitmonchan"
+        ]
+      ],
+      "sourceIds": [
+        "saffron-dojo-community"
+      ],
+      "note": "One gift alternative after defeating Koichi; do not count both as required pickups. Exact current interaction and access remain unverified."
     }
   ],
   "transitions": [
