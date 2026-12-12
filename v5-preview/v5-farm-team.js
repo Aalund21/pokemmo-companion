@@ -25,17 +25,23 @@ function eligibleOwned(owned,excluded){
  }
  return rows;
 }
+// Group eligible imports once, rather than scanning every owned record per species.
+function ownedBySpecies(owned){
+ const groups=new Map();
+ for(const row of owned){const id=row.species_id;let group=groups.get(id);if(!group){group=[];groups.set(id,group)}group.push(row)}
+ return groups;
+}
 function candidates(idx,owned,role,{excluded=[],query='',ownedOnly=false}={}){
  const rule=roles[role];if(!Object.hasOwn(roles,role))throw Error('Choose a farming role');
- owned=eligibleOwned(owned,excluded);
- const names=new Set(rule.moves.map(norm)),abilities=new Set(rule.abilities.map(norm)),moveIds=new Set([...idx.mv.values()].filter(m=>names.has(norm(m.name))).map(m=>m.id)),blocked=new Set(excluded),q=norm(query);
+ const bySpecies=ownedBySpecies(eligibleOwned(owned,excluded));
+ const names=new Set(rule.moves.map(norm)),abilities=new Set(rule.abilities.map(norm)),moveIds=new Set([...idx.mv.values()].filter(m=>names.has(norm(m.name))).map(m=>m.id)),q=norm(query);
  const out=[];
  for(const p of idx.sp.values()){
   const possibleAbilities=(p.abilities||[]).filter(a=>abilities.has(norm(a.name))).map(a=>a.name);
   const learn=(p.moves||[]).filter(m=>moveIds.has(m.id)).map(m=>({id:m.id,name:idx.mv.get(m.id).name,method:m.type??null,level:m.level??null,basePP:idx.mv.get(m.id).base_pp??null}));
   if(!possibleAbilities.length&&!learn.length)continue;
   if(q&&!norm(p.name).includes(q))continue;
-  const matches=owned.filter(o=>o.species_id===p.id&&!blocked.has(o.object_id)).map(o=>{
+  const matches=(bySpecies.get(p.id)||[]).map(o=>{
    const actualAbility=possibleAbilities.find(a=>norm(a)===norm(o.ability_name))||null,actualMoves=(o.moves||[]).filter(m=>moveIds.has(m.move_id)&&learn.some(l=>l.id===m.move_id)).map(m=>({id:m.move_id,name:idx.mv.get(m.move_id).name,basePP:idx.mv.get(m.move_id).base_pp??null}));
    const matched=Boolean(actualAbility)||actualMoves.length>0;
    return {id:o.object_id,level:o.level??null,ability:o.ability_name??null,heldItem:o.held_item_name??null,actualAbility,actualMoves,matched,slotReview:role==='held'?(o.held_item_name? 'Occupied or reported item — review':'Held slot needs confirmation'):null};
@@ -54,8 +60,8 @@ function budget(input,R){
 /* Role cover: one ability per member, at most four distinct moves, never treat planned setups as actual. */
 function combine(idx,owned,requested,{excluded=[],maxSlots=6,allowSetup=false,allowNew=false}={}){
  if(!Array.isArray(requested)||!requested.length||requested.length>8||new Set(requested).size!==requested.length||requested.some(k=>!Object.hasOwn(roles,k))||!Number.isInteger(maxSlots)||maxSlots<1||maxSlots>6)throw Error('Choose distinct roles and one to six team slots');
- owned=eligibleOwned(owned,excluded);
- const blocked=new Set(excluded),full=(1<<requested.length)-1,groups=[],pop=x=>{let n=0;while(x){x&=x-1;n++}return n};
+ const bySpecies=ownedBySpecies(eligibleOwned(owned,excluded));
+ const full=(1<<requested.length)-1,groups=[],pop=x=>{let n=0;while(x){x&=x-1;n++}return n};
  const matchingMoves=requested.map(k=>new Set([...idx.mv.values()].filter(m=>roles[k].moves.some(n=>norm(n)===norm(m.name))).map(m=>m.id)));
  function variants(p,o){
   const known=(o?.moves||[]).map(m=>m.move_id),learned=new Set((p.moves||[]).map(m=>m.id));
@@ -75,7 +81,7 @@ function combine(idx,owned,requested,{excluded=[],maxSlots=6,allowSetup=false,al
   return [...best.values()];
  }
  for(const p of idx.sp.values()){
-  const actual=owned.filter(o=>o.species_id===p.id&&!blocked.has(o.object_id));
+  const actual=bySpecies.get(p.id)||[];
   for(const o of actual){const v=variants(p,o);if(v.length)groups.push(v)}
   if(allowNew&&p.obtainable===true){const v=variants(p,null);if(v.length)groups.push(v)}
  }

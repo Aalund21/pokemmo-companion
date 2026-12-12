@@ -20,3 +20,13 @@ test('conflicting duplicate imported identity cannot fill two roles',()=>assert.
 test('identical duplicate imported identity is rejected',()=>assert.throws(()=>F.combine(idx,[owned[0],owned[0]],['held']),/Duplicate owned Pokémon identity/));
 test('missing imported identity is rejected',()=>assert.throws(()=>F.combine(idx,[{...owned[0],object_id:''}],['held']),/identity missing/));
 test('excluded duplicate rows cannot appear in the recommendation',()=>{const q=F.combine(idx,[owned[0],owned[0],owned[1]],['held','pickup'],{excluded:['a']});assert.equal(q.complete,false);assert.equal(q.team[0].id,'b')});
+
+test('large imported PC indexes each eligible species identity once per operation',()=>{
+ const many=Array.from({length:2400},(_,i)=>({object_id:'pc-'+i,ability_name:i%2?'Pickup':'Frisk',moves:i%2?[{move_id:5}]:[{move_id:1}]}));
+ let reads=0;for(let i=0;i<many.length;i++)Object.defineProperty(many[i],'species_id',{get(){reads++;return i%2?2:1}});
+ const q=F.combine(idx,many,['held','frisk','pickup','sleep']);
+ assert.equal(q.complete,true);assert.deepEqual(q.team.map(x=>x.id),['pc-0','pc-1']);assert.equal(reads,many.length);
+ reads=0;const result=F.candidates(idx,many,'held',{ownedOnly:true,excluded:['pc-0']});
+ assert.equal(reads,many.length-1);assert.equal(result.rows.find(x=>x.id===1).matches.length,1199);
+ assert.equal(result.rows.find(x=>x.id===1).matches[0].id,'pc-2');
+});
