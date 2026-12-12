@@ -175,7 +175,11 @@ function runPuzzleMarkup(r,row,c,P,context){
  if(!q||q.status!=='source-checkpoints'||['recorded-complete','alternative-recorded','conflicting-choice','previously-collected-repeatable'].includes(q.targetStatus))return '';
  return '<section data-ab-run-puzzle-result aria-label="Puzzle objective guidance"><p><b>Selected playthrough objective — reference only</b></p><p>Not a verified walking route or a recommendation to do this objective before other required steps.</p>'+P.renderPlan(q,false)+'</section>';
 }
-if(typeof module==='object'&&module.exports){module.exports={runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+function areaOrientationMarkup(view){
+ const text=view==='search'?'Choose a region and area to open its map, trainers, Pokémon, items and exits.':view==='area'?'Map Overview opens the map for this area. Return to area reference keeps your selected section and filters.':'';
+ return text?'<p class="ab-sub" data-ab-orientation="'+view+'">'+text+'</p>':'';
+}
+if(typeof module==='object'&&module.exports){module.exports={areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -206,7 +210,7 @@ function searchResults(u){
 }
 function searchScreen(u){
  const r=byId.get(u.id);
- return (r?back('area',r.name):'')+title('Find an area')+
+ return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
@@ -406,7 +410,7 @@ function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-prog
 function areaScreen(u,r){
  if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
-  '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
+  '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+areaOrientationMarkup('area')+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
   activeRunPanel(r,u)+
   areaPuzzleGuideMarkup(r,p().checks||{},regionData,typeof V5PuzzleReferences==='undefined'?null:V5PuzzleReferences,typeof V5PuzzleEvidence==='undefined'?null:V5PuzzleEvidence)+
