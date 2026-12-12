@@ -24,6 +24,9 @@ function optimizationTests(opt){
  ["tie prefers less cash",()=>r([batch("expensive",0,50,6,10,11),batch("cheaper",0,20,4,7,8)]).selectedIds[0]==="cheaper"],
  ["no actual profit",()=>r().realizedProfit===null],
  ["input unchanged",()=>a.inputs[0].quantity===1&&p.cashBudget===100],
+ ["mutually exclusive schedule variants even on separate plots",()=>r([{...b,alternativeGroup:"same"},{...c,alternativeGroup:"same",plotIds:["other"]}]).selectedIds.length===1],
+ ["separate variant groups remain compatible",()=>r([{...b,alternativeGroup:"first"},{...c,alternativeGroup:"second"}]).selectedIds.length===2],
+ ["invalid alternative group excluded",()=>[null,"",{}, "has space"].every(alternativeGroup=>r([{...b,alternativeGroup}]).excluded[0].reason==="invalid-alternative-group")],
  ["candidate cap",()=>{try{r(Array(17).fill(b));return false}catch{return true}}]
  ];for(const [n,f] of cases)if(!f())throw Error(n);return cases.length;
 }

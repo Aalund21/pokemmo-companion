@@ -11,6 +11,7 @@ export function optimizeFarmCandidates(batches,policy){
  const candidates=[],excluded=[];
  for(const b of batches){
    if(!key(b?.id)||counts.get(b.id)!==1){excluded.push({id:b?.id??null,reason:"duplicate-or-invalid-id"});continue;}
+   if(b.alternativeGroup!==undefined&&!key(b.alternativeGroup)){excluded.push({id:b.id,reason:"invalid-alternative-group"});continue;}
    const e=estimateFarmBatch(b,policy);
    if(e.status!=="estimated"){excluded.push({id:b.id,reason:e.reason??"unknown-economics"});continue;}
    if(b.visits[0].start<policy.start||b.visits.at(-1).end>policy.end){excluded.push({id:b.id,reason:"outside-horizon"});continue;}
@@ -25,6 +26,7 @@ export function optimizeFarmCandidates(batches,policy){
  candidates.sort((a,b)=>a.profit===b.profit?a.b.id.localeCompare(b.b.id):a.profit>b.profit?-1:1);
  const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
  const conflict=(a,b)=>{
+   if(a.b.alternativeGroup!==undefined&&a.b.alternativeGroup===b.b.alternativeGroup)return true;
    if(a.b.visits.some(v=>b.b.visits.some(w=>overlap(v,w))))return true;
    if(!overlap({start:a.b.visits[0].start,end:a.b.visits.at(-1).end},{start:b.b.visits[0].start,end:b.b.visits.at(-1).end}))return false;
    const plots=new Set(a.b.plotIds);return b.b.plotIds.some(x=>plots.has(x));
