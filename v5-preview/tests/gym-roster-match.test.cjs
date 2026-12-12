@@ -51,3 +51,6 @@ test('Brycen: candidate matching binds the exact Icirrus leader and separates th
  a.equal(match(seed,s,['Rotom']).state,'no-known-match');
  a.equal(match(seed,s,['Steelix']).state,'no-known-match');
 });
+
+
+test('historical gym expansion retains pinned variants and is always partial',()=>{const mirror=require('../v5-gym-roster-seed.js');a.deepEqual(mirror,seed);a.equal(seed.gyms.length,37);a.equal(seed.gyms.reduce((n,g)=>n+g.variants.length,0),181);a.ok(seed.gyms.every(g=>g.coverage==='partial'));a.ok(!seed.gyms.some(g=>['unova:striaton-city','unova:opelucid-city','kanto:viridian-city'].includes(g.areaId)));for(const g of seed.gyms.slice(3)){a.ok(g.sourceScopeNote.includes('unverified'));a.ok(g.variants.every(v=>v.species.length===6));const q=match(seed,g,g.variants[0].species);a.ok(q.candidateIds.includes(g.variants[0].id));a.equal(q.canAutoSelect,false);}});
