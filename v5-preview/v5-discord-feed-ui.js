@@ -200,6 +200,10 @@ window.v5CalendarCommunityWindows=()=>{
  return rows.map(([r,current])=>({name:r.title||r.species||(r.kind==='rotation'?'Reported rotations':r.area),kind:'sighting',at:r.observedAt,
   until:current?r.expiresAt:undefined,community:true,report:r,category:category[r.kind],current}));
 };
+// Read-only adapter: do not queue a refresh or reuse historical/unknown windows.
+window.v5ForegroundWorldReports=(now=Date.now())=>V5ForegroundAlerts.eligibleReports(snapshot?.reports||[],{
+ now,enabled:opt(),fresh,completion:r=>completionState(V().drafts.discordCompletedV5||{},r)
+});
 window.v5CalendarCommunityReportLink=reportLink;
 window.v5CommunityProviderLocationLink=providerLocationLink;
 function panel(){
