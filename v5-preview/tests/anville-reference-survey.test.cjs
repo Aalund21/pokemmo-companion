@@ -305,3 +305,30 @@ test('Anville destinations remain on one map page and use only recorded section 
  assert.ok(M.anvilleDestinationPreviews(id,r,'north-grass').every(x=>!x.steps.length&&!x.nextView));
  assert.equal(M.anvilleDestinationAction(id,r,{selected:'town'},'choose','invalid'),null);
 });
+
+test('Anville recorded movement retains all 98 source-local positions and safe directed segments',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id},points=M.anvilleExteriorPreview(id,r,{},true,true).points;
+ assert.equal(points.length,98);assert.equal(new Set(points.map(p=>p.key)).size,98);
+ let single=0,multi=0,blocked=0;
+ for(const a of points)for(const b of points){
+ const q=M.anvilleExteriorPreview(id,r,{start:a.key,end:b.key},true,true);
+ assert.equal(q.routable,false);assert.equal(q.previewOnly,true);
+ if(q.status==='Recorded candidate path'){
+ if(q.crossings.length){multi++;assert.equal(q.steps.length,0);assert.equal(q.segments.length,q.crossings.length+1)}
+ else {single++;assert.equal(q.segments.length,1)}
+ const d=M.anvillePreviewDirections(q);assert.equal(d.reduce((n,v)=>n+(v.kind==='walk'?v.count:0),0),q.movementCount);
+ }else {blocked++;assert.equal(q.status,'No recorded directed path');assert.equal(q.segments.length,0)}
+ }
+ assert.deepEqual([single,multi,blocked],[1641,794,7169]);
+});
+test('Anville recorded movement dropdowns reject unknown points and keep manual checks separate',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id};
+ const empty=M.anvilleRecordedPreviewPanel(r,{});assert.match(empty,/^<details data-anville-recorded-preview>/);assert.equal((empty.match(/<option value=/g)||[]).length,198);
+ let state=M.anvilleRecordedEndpointAction(r,{},'start','north-interior:0,0');
+ state=M.anvilleRecordedEndpointAction(r,state,'end','north-house-exterior-followup:0,0');
+ let h=M.anvilleRecordedPreviewPanel(r,state);assert.match(h,/Exit northern house/);assert.match(h,/2 recorded movement steps/);
+ state=M.anvilleExteriorPreviewAction(id,r,state,'progress','next');assert.match(M.anvilleRecordedPreviewPanel(r,state),/manually checked/);
+ const swapped=M.anvilleExteriorPreviewAction(id,r,state,'swap');assert.equal(swapped.start,state.end);assert.equal(swapped.progress,undefined);
+ assert.equal(M.anvilleRecordedEndpointAction(r,state,'end','invalid'),null);assert.equal(M.anvilleRecordedEndpointAction({id:'unova:route-8'},state,'end',''),null);
+ const cleared=M.anvilleRecordedEndpointAction(r,state,'end','');assert.equal(cleared.end,null);assert.equal(cleared.progress,undefined);
+});
