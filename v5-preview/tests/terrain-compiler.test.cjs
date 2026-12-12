@@ -94,3 +94,29 @@ test('Flood fill stops at terrain boundaries, reviewed cells and conflicts; undo
  assert.equal(C.action(updated,st,'undo','').stamps.length,0);
  assert.equal(C.action(updated,st,'reset-draft','').stamps.length,0);
 });
+
+
+test('Region drafts reject malformed spans and isolate diagonally disconnected cells',()=>{
+ assert.throws(()=>C.compile({...spec,proposals:[{terrain:'walk',source:'test',runs:[[0,-2,0],[0,0,1]]}]}));
+ assert.throws(()=>C.compile({...spec,proposals:[{terrain:'walk',source:'test',runs:[[0,-2,99]]}]}));
+ const q=C.compile(spec);
+ assert.equal(C.action(q,{stamps:[{terrain:'walk',runs:[[0,999,999]]}]},'edit','').stamps.length,0);
+ const small=C.compile({...spec,minCol:0,cols:2,rows:2,corrections:[{col:1,row:0,terrain:'blocked',source:'checked',confirmed:true},{col:0,row:1,terrain:'blocked',source:'checked',confirmed:true}]});
+ assert.equal(C.floodRegion(small,{col:0,row:0}).count,1);
+});
+test('Saved flood stroke retains an interior hole without certifying candidate terrain',()=>{
+ const setup={...spec,minCol:0,cols:3,rows:3,corrections:[{col:1,row:1,terrain:'blocked',source:'checked',confirmed:true}]};
+ const q=C.compile(setup);
+ assert.deepEqual(C.floodRegion(q,{col:0,row:0}),{count:8,runs:[[0,0,2],[1,0,0],[1,2,2],[2,0,2]]});
+ let st=C.action(q,null,'tool','fill');
+ st=C.action(q,st,'brush','walk');
+ st=C.action(q,st,'pick','0,0');
+ st=C.action(q,st,'paint','');
+ assert.equal(st.stamps.length,1);
+ const saved=JSON.parse(JSON.stringify(st.stamps)),updated=C.compile({...setup,proposals:saved});
+ assert.equal(updated.cells.filter(c=>c.drafted).length,8);
+ assert.equal(updated.counts.reviewed,1);
+ assert.equal(updated.cells.find(c=>c.col===1&&c.row===1).terrain,'blocked');
+ assert.equal(C.asGrid(updated).cells.filter(c=>c==='walk').length,0);
+ assert.equal(C.action(updated,st,'undo','').stamps.length,0);
+});
