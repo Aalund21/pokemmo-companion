@@ -67,6 +67,24 @@ const server=createServer();
     references=await referenceRows();
     a.match(findRef('npc:unova:route-8:pok-mon-ranger-lewis'),/Requirement unknown/);
     a.equal(await page.evaluate(()=>sub),'Route library');
+    // Existing area screen: advisory exit review must not mutate run/checklist state.
+    await page.evaluate(()=>{
+     V().drafts.challengeV5={run:V5Challenge.newRun({id:'synthetic-exit-run',name:'Exit review fixture',at:Date.now(),mode:'story',catchMode:'area',progression:'strict'})};
+     V().drafts.storyEvidenceV5=[];
+     window.v5OpenCompactArea('unova:dreamyard');
+    });
+    const exitTab=page.locator('[data-ab-action="tab"][data-ab-value="exits"]');
+    const beforeExit=await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().routeChecksV5]));
+    await exitTab.click();
+    const exitSummary=page.locator('[data-ab-exit-run-review]');
+    a.match(await exitSummary.innerText(),/Before leaving · active playthrough/);
+    a.match(await exitSummary.innerText(),/Required outstanding: [1-9]/);
+    a.match(await exitSummary.innerText(),/Needs review: [1-9]/);
+    a.match(await exitSummary.innerText(),/not proof of passage/);
+    a.equal(await page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().routeChecksV5])),beforeExit);
+    a.equal(await page.locator('[data-area-browser]').getAttribute('data-screen'),'area');
+    await page.evaluate(()=>{delete V().drafts.challengeV5;rerender()});
+    a.equal(await exitSummary.count(),0);
     // Local synthetic snapshot: no external data, no changes to actual inventory.
     await page.evaluate(()=>{
      v5Owner=state.current;
