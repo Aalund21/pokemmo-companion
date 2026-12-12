@@ -187,7 +187,11 @@ test('All eight Anville reference views restore historical exterior highlights a
    assert.deepEqual(actual,targets);
    assert.match(h,/no tile routing/);
    assert.doesNotMatch(h,/<image|<iframe/);
-   assert.equal((h.match(/<button type="button" data-builtin-room=/g)||[]).length,8);
+   const sectionControls=h.match(/<div class="flex" role="group" aria-label="Inspect Anville Town">([\s\S]*?)<\/div>/)?.[1]||'';
+   assert.equal((sectionControls.match(/<button type="button" data-builtin-room=/g)||[]).length,8);
+   const references=h.match(/<details data-anville-reference-tasks>([\s\S]*?)<\/details>/)?.[1]||'';
+   const inspectionLinks=Array.from(references.matchAll(/<button type="button" data-builtin-room="([^"]+)">Inspect /g),m=>m[1]);
+   assert.deepEqual(inspectionLinks,M.anvilleSectionLinks(r.id,r,id).filter(x=>x.view).map(x=>x.view));
   }
  }
 });
