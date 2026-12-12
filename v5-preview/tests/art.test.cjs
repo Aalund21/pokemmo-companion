@@ -216,3 +216,17 @@ test('roster artwork distinguishes unknown appearance references and never subst
  a.deepEqual(A.rosterArtwork(species,{secret_shiny:true,shiny:true},links),{path:null,status:'secret'});
  a.equal(A.rosterArtwork({...species,forms:[{form_id:0},{form_id:1}]},{},links).status,'unknown-form');
 });
+
+test('Local NPC picker filters exact sprite classes, deduplicates and bounds pages',()=>{
+ const a=require('node:assert/strict'),trainer=Array.from({length:53},(_,i)=>'sprites/trainersprites/'+(100+i)+'.png'),overworld=['sprites/overworldsprites/987.png','sprites/overworldsprites/987-2.png'],paths=[...trainer,...overworld,trainer[0],'sprites/monstericons/987.png','sprites/trainersprites/../987.png','https://example.invalid/sprites/trainersprites/987.png',null];
+ const seen=[];
+ for(let page=0;page<3;page++){
+  const r=A.npcSpriteSearch(paths,{kind:'trainer',page});a.equal(r.total,53);a.equal(r.pages,3);a.equal(r.page,page);a.equal(r.paths.length,page===2?5:24);seen.push(...r.paths);
+ }
+ a.deepEqual(seen,trainer);a.equal(A.npcSpriteSearch(paths,{kind:'trainer',page:999}).page,2);
+ a.deepEqual(A.npcSpriteSearch(paths,{kind:'overworld',query:'987.PNG'}).paths,[overworld[0]]);
+ a.equal(A.npcSpriteSearch(paths,{query:'not found'}).total,0);
+ a.equal(A.npcSpriteSearch(paths,{query:'not found'}).pages,1);
+ a.equal(A.npcSpriteSearch(paths).total,55);
+ for(const opts of [{page:-1},{page:1.5},{pageSize:0},{pageSize:49},{kind:'monster'},{query:'x'.repeat(201)}])a.throws(()=>A.npcSpriteSearch(paths,opts));
+});

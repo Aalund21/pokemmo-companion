@@ -808,6 +808,27 @@ async function pokemonWorkflow(page){
  assert.deepEqual(errors,[],'Uncaught browser exceptions');
  assert.deepEqual(external,[],'Unexpected external network request');
  console.log(viewport.width+'px: '+tabs.length+' screens, gift selection, persistence, map import, Cut pathing, profile isolation, rematch registration atomic ZIP imports, farming schedule and 12-plot bed care, breeding, build-to-training transfer and party coverage passed');
+ // Simulate one failed real startup request without using a real quota or external network.
+ const startupUrl=await page.evaluate(hosted=>{
+  const urls=[...document.scripts].map(s=>s.src).filter(Boolean);
+  return hosted?urls.filter(u=>/\/v5-hosted-bundle-[a-f0-9]+\.js$/.test(u)).at(-1):urls.find(u=>u.endsWith('/v5-world-map-overview.js'));
+ },!!hostedOrigin);
+ assert.ok(startupUrl,'actual startup script URL');
+ await page.evaluate(()=>localStorage.setItem('synthetic-startup-sentinel','keep'));
+ let failedRequests=0;
+ const rejectStartup=route=>{failedRequests++;return route.fulfill({status:429,headers:{'Retry-After':'3600'},contentType:'text/plain',body:'Synthetic quota test'})};
+ await page.route(startupUrl,rejectStartup);
+ await page.reload({waitUntil:'load'});
+ await page.locator('#v5-startup-warning').waitFor({state:'visible'});
+ assert.match(await page.locator('#v5-startup-warning').innerText(),/Some screens may be missing/);
+ assert.equal(failedRequests,1,'no automatic retry loop');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('synthetic-startup-sentinel')),'keep');
+ await page.unroute(startupUrl,rejectStartup);
+ await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('#v5-startup-retry').click()]);
+ await page.waitForFunction(()=>document.readyState==='complete'&&document.getElementById('v5-startup-warning').hidden&&typeof state!=='undefined'&&state.current==='Synthetic restored trainer');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('synthetic-startup-sentinel')),'keep');
+ assert.equal(await page.evaluate(()=>V().tasks[0].id),'restored-task');
+ await page.evaluate(()=>localStorage.removeItem('synthetic-startup-sentinel'));
  await ctx.close();
  }
  }finally{if(browser)await browser.close();if(server.listening)server.close()}
