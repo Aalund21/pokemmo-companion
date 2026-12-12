@@ -23,3 +23,14 @@ test('fossil UI navigation rejects unconfirmed stations and wrong selection',()=
  click([138,'station','kanto:cinnabar-island','kanto:cinnabar-island']);click([138,'station','johto:ruins-of-alph','johto:ruins-of-alph']);click([139,'station','kanto:cinnabar-island','kanto:cinnabar-island']);click([138,'pickup',q.pickups[0].itemKey,q.pickups[0].areaId]);
  a.equal(opened.length,2);a.equal(opened[0],'kanto:cinnabar-island');a.equal(opened[1],q.pickups[0].itemKey);
 });
+
+test('Goldenrod Eevee migration preserves one acquisition and rejects conflicting canonical evidence',()=>{
+ const old=rs.find(r=>r.id==='johto:goldenrod-city'),item={"id":"bill-eevee","name":"Eevee","kind":"gift","location":"Bill's house west of Pokémon Center","quantity":null,"requires":null,"requirementsUnknown":true,"source":"https://pokemmo.fandom.com/wiki/Goldenrod_City","note":"Community reference lead; current availability and precise tile unverified. Meet Bill in Ecruteak City first according to community sources."};
+ const modern={...old,items:[...old.items.filter(i=>i.id!==item.id),item],navigationNotes:["Gym maze and return dialogue after battle need pre-completion verification. Radio Tower and underground are separate maps. Eevee gift indexed; reported prerequisite is meeting Bill in Ecruteak City."]};
+ const lookup=row=>R.npcGiftAcquisition(rs.map(r=>r===old?row:r),'Eevee').filter(x=>x.areaId===old.id);
+ a.equal(lookup(modern).length,1);a.equal(lookup(modern)[0].itemKey,JSON.stringify([old.id,'items',item.id]));
+ a.equal(lookup({...modern,navigationNotes:old.navigationNotes}).length,1);
+ a.equal(lookup({...modern,items:[...modern.items,item]}).length,0);
+ a.equal(lookup({...modern,navigationNotes:old.navigationNotes,items:modern.items.map(i=>i.id===item.id?{...i,location:'changed'}:i)}).length,0);
+ a.equal(lookup({...modern,items:modern.items.filter(i=>i.id!==item.id)}).length,0);
+});
