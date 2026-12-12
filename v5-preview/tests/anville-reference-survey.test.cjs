@@ -69,3 +69,28 @@ test('Southern review keeps crossing endpoints and collectible locations unverif
  const audit=S.southernCompatibility(q,{southernNetwork:{maps:[ex],crossings:[crossing]},items:[{id:'rare-candy',name:'Rare Candy',location:'Reference only'},{id:'ultra-ball',name:'Ultra Ball',location:'Reference only'}]});
  assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(audit.portals[0].globalMatched,false);assert.ok(audit.destinations.every(x=>x.tile===null&&!x.verified));assert.equal(JSON.stringify(q.map),before);
 });
+
+
+test('Recovered Anville alignment review keeps six surfaces separate and unverified',()=>{
+ const route={id:'unova:anville-town'},q=S.alignmentReview(route),shift=S.alignmentReview(route,-5);
+ assert.equal(q.planes.length,6);
+ assert.equal(q.planes.reduce((n,p)=>n+p.map.cells.length,0),1136);
+ assert.equal(q.north.standing,43);assert.equal(q.north.edges,56);
+ assert.equal(q.north.best.compatible,37);assert.equal(q.north.best.contradictions,3);
+ assert.equal(q.south.vertices.length,22);assert.equal(q.south.compatibleVertices,19);
+ assert.ok(q.planes.every(p=>!p.routable&&!p.map.routable&&p.map.counts.reviewed===0));
+ assert.equal(q.grid.originX-shift.grid.originX,1.25);
+ assert.equal(S.alignmentReview({id:'unova:route-8'}),null);
+ assert.equal(S.alignmentReview(route,10),null);
+ const ground=q.planes[0].map.plane,html=S.alignmentDiagram(q,ground,{movement:true});
+ assert.equal((html.match(/data-anville-review-movement=/g)||[]).length,65);
+ assert.match(html,/data-anville-review-full-grid/);
+ assert.doesNotMatch(S.alignmentDiagram(q,q.planes[1].map.plane,{movement:true}),/data-anville-review-movement/);
+ assert.doesNotMatch(S.alignmentDiagram(q,ground),/data-anville-review-movement/);
+ const preview=S.alignmentPreview(q,ground,{col:0,row:0},{col:9,row:0});
+ assert.equal(preview.previewOnly,true);assert.equal(preview.routable,false);
+ assert.equal(S.alignmentPreview(q,'invalid',{col:0,row:0},{col:9,row:0}),null);
+ assert.equal(S.alignmentPreview(q,ground,{col:0,row:0},{col:900,row:900}),null);
+ assert.match(S.historicalReference(route),/data-anville-measured-review/);
+ assert.doesNotMatch(S.alignmentPanel(route),/<img|<iframe|<svg/);
+});
