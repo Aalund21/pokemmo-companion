@@ -213,3 +213,37 @@ test('Anville alignment preferences are normalized, character-local and never st
  assert.equal(S.persistAlignmentPreferences(a,'',pref,save),false);
  assert.equal(saves,2);
 });
+
+test('Recovered directed Anville surveys reject inferred crossings and separate origins',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',p=(col,row)=>({col,row});
+ const move=(rid,start,steps,extra={})=>({id:rid,areaId:id,floor:'Exterior',confirmed:true,source:'synthetic test only',origin:'anchor',plane:'ground',start,steps,...extra});
+ const a=move('a',p(0,0),'EEN'),b=move('b',p(2,-1),'W'),q=M.anvilleSurvey(id,[a,b]);
+ assert.equal(q.vertices.length,5);assert.equal(q.edges.length,4);assert.equal(q.routable,false);
+ assert.equal(M.anvilleSurveyPath(id,[a,b],p(0,0),p(1,-1)).steps.length,5);
+ assert.equal(M.anvilleSurveyPath(id,[a,b],p(1,-1),p(0,0)).steps.length,0);
+ for(const extra of [{origin:'wrong'},{plane:'wrong'},{floor:'1F'},{confirmed:false},{steps:'X'},{areaId:'unova:route-8'}])assert.throws(()=>M.anvilleSurvey(id,[a,move('c',p(0,0),'E',extra)]));
+ assert.throws(()=>M.anvilleSurvey(id,[a,a]));
+ const section=(name,floor,plane)=>({id:name,areaId:id,floor,origin:name+'-anchor',plane,records:[move(name+'-record',p(0,0),'EW',{floor,origin:name+'-anchor',plane})]});
+ const ground=section('ground','Exterior','ground'),room=section('room','1F','room'),ss=[ground,room];
+ const endpoint=(s,col)=>({section:s.id,floor:s.floor,origin:s.origin,plane:s.plane,col,row:0});
+ const door={id:'door',areaId:id,confirmed:true,source:'synthetic',kind:'door',access:'observed-only',from:endpoint(ground,1),to:endpoint(room,0)};
+ assert.equal(M.anvilleSurveyNetwork(id,ss,[door]).edges.length,5);
+ assert.equal(M.anvilleNetworkPath(id,ss,[door],endpoint(ground,0),endpoint(room,1)).steps.length,4);
+ assert.equal(M.anvilleNetworkPath(id,ss,[],endpoint(ground,0),endpoint(room,0)).steps.length,0);
+ assert.equal(M.anvilleNetworkPath(id,ss,[door],endpoint(room,0),endpoint(ground,0)).steps.length,0);
+ for(const access of ['conditional','unknown']){const d={...door,access};assert.equal(M.anvilleSurveyNetwork(id,ss,[d]).edges.length,5);assert.equal(M.anvilleNetworkPath(id,ss,[d],endpoint(ground,0),endpoint(room,0)).steps.length,0)}
+ assert.throws(()=>M.anvilleSurveyNetwork(id,ss,[door,{...door,id:'conflict',access:'unknown'}]));
+});
+test('Recovered Anville references and section graph remain historical and unverified',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id},wrong={id:'unova:route-8'},refs=M.anvilleReferences(id,r),t=M.anvilleMapTasks(id,r),g=M.anvilleSectionGraph(id,r);
+ assert.equal(refs.length,3);assert.ok(refs.every(x=>!x.routable&&!x.positionVerified&&x.tile===null));
+ assert.equal(t.walkthrough.length,4);assert.equal(t.verification.length,11);assert.equal(t.verification.filter(x=>x.observations.length).length,9);assert.ok(t.verification.every(x=>!x.verified));
+ assert.equal(g.nodes.length,8);assert.equal(g.edges.length,14);assert.ok(g.edges.every(x=>!x.routable&&!x.tileVerified&&x.fromTile===null&&x.toTile===null));
+ assert.deepEqual(M.anvilleSectionSequence(id,r,'gear','se').sections.map(x=>x.id),['gear','station','bridge','town','south','se']);
+ assert.deepEqual(M.anvilleSectionSequence(id,r,'se','gear').sections.map(x=>x.id),['se','south','town','bridge','station','gear']);
+ assert.equal(M.anvilleSectionLinks(id,r,'north-grass').length,0);
+ for(const [k,v] of [['interior-n','town'],['interior-sw','south-edge'],['interior-se','south-edge']])assert.equal(M.anvilleSectionLinks(id,r,k)[0].view,v);
+ assert.equal(M.anvilleSectionGraph(id,wrong),null);assert.equal(M.anvilleMapTasks(id,wrong).verification.length,0);
+ const h=M.render(id,{selected:'town'},null,r);
+ assert.match(h,/<details data-anville-reference-tasks>/);assert.match(h,/Historical item walkthrough \(4 stops\)/);assert.match(h,/Map verification targets · 0 of 11 verified/);assert.equal((h.match(/data-anville-target=/g)||[]).length,11);assert.doesNotMatch(h,/<image|<iframe/);
+});
