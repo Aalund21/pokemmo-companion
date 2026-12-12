@@ -151,6 +151,55 @@ function patchJumpLabel(name,key,rows,now){
 function patchAreaSummaryText(summary){
  return summary.patches+' patches · '+summary.plots+' plots · '+summary.active+' tracked · '+summary.empty+' untracked'+(summary.maturityChecks?' · '+summary.maturityChecks+' to check for maturity':'');
 }
+
+function patchPlanPanel(){
+ return '<details data-patch-plan><summary>Plan this area’s berry run</summary><p>Uses saved crop choices, prices and weekly availability. Purchase all seeds, sell all harvest; no additional costs, travel or confirmed access included. Preview only.</p><form data-patch-plan-form>'+n('budget','Spending budget (Pokéyen)','',0,1000000000)+'<button type="submit">Preview berry run</button></form><div role="status" data-patch-plan-output></div></details>';
+}
+const patchPlanReason=code=>({
+ 'active-crop':'Already tracked as planted','no-saved-crop':'Choose a berry on this patch',
+ 'missing-or-unsupported-price':'Missing or unsupported saved prices or fee','missing-recipe':'Recipe unavailable',
+ 'missing-timing-model':'Timing model unavailable','candidate-limit':'Eight-patch preview limit',
+ 'unsupported-plot-or-yield':'Unsupported plot count or yield','invalid-patch':'Invalid patch registration',
+ 'no-fitting-schedule':'No fitting schedule','outside-availability':'Outside saved availability',
+ 'individual-resource-limit':'Over spending budget','nonpositive-objective':'No positive projected profit'
+}[code]||code);
+function patchPlanResult(prepared,out){
+ const label=id=>prepared.labels.find(x=>x.id===id),name=id=>{const l=label(id);return l?l.label+' · '+l.berry:id};
+ const cash=x=>money(Number(x));
+ const skip=prepared.skipped.map(x=>({label:x.label,reason:x.reason})).concat((out?.skipped||[]).map(x=>({label:name(x.id),reason:x.reason})),(out?.result.excluded||[]).map(x=>({label:name(x.id),reason:x.reason})));
+ const selected=new Set(out?.result.selectedIds||[]),excluded=new Set([...(out?.skipped||[]),...(out?.result.excluded||[])].map(x=>x.id));
+ const unselected=prepared.labels.filter(x=>!selected.has(x.id)&&!excluded.has(x.id)),p=out?.result.portfolio;
+ return '<p><b>'+selected.size+' patches selected</b> · '+prepared.input.crops.length+' eligible candidates</p>'
+ +(p?'<p>Seed spending: '+esc(cash(p.cashReserved))+' · Budget left: '+esc(cash(p.cashRemaining))+'</p><p>Projected profit: '+esc(cash(p.estimatedEconomicProfit.expected))+' · Low: '+esc(cash(p.estimatedEconomicProfit.low))+' · High: '+esc(cash(p.estimatedEconomicProfit.high))+'</p>':'<p>No eligible patches to compare.</p>')
+ +(selected.size?'<p><b>Selected patches</b></p><ul>'+[...selected].map(id=>'<li>'+esc(name(id))+'</li>').join('')+'</ul><p><b>Proposed visits</b></p><ul>'+out.visits.map(v=>'<li>'+esc(timeText(v.start)+' · '+({plant:'Plant',water:'Water',harvest:'Harvest'}[v.kind]||v.kind)+' · '+name(v.id))+'</li>').join('')+'</ul>':'')
+ +(skip.length||unselected.length?'<details><summary>Skipped or not selected ('+(skip.length+unselected.length)+')</summary><ul>'+skip.map(x=>'<li>'+esc(x.label+' — '+patchPlanReason(x.reason))+'</li>').join('')+unselected.map(x=>'<li>'+esc(name(x.id)+' — Not selected within budget and schedule')+'</li>').join('')+'</ul></details>':'')
+ +'<small>Estimate only. Bounded schedule search, modeled timing and saved prices; all seeds purchased and all berries sold. No travel, additional costs, stock or calendar changes. Confirm empty patches and access in game before planting.</small>';
+}
+let patchPlanRequest=0;
+function invalidatePatchPlan(tracker){
+ patchPlanRequest++;
+ const out=tracker?.querySelector('[data-patch-plan-output]');
+ if(out?.textContent)out.textContent='Choices or budget changed. Preview again.';
+}
+document.addEventListener('input',e=>{if(e.target.closest('[data-patch-plan-form]'))invalidatePatchPlan(e.target.closest('[data-patch-tracker]'));});
+document.addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-patch-plan-form]');if(!form)return;
+ e.preventDefault();const tracker=form.closest('[data-patch-tracker]'),out=tracker.querySelector('[data-patch-plan-output]'),request=++patchPlanRequest,profile=state.current,raw=form.elements.budget.value;
+ if(raw.trim()===''||!Number.isSafeInteger(Number(raw))||Number(raw)<0||Number(raw)>1000000000){out.textContent='Enter a whole-number spending budget.';return;}
+ out.textContent='Calculating preview…';
+ try{
+  const [{preparePatchFarmPreview},{runFarmPreview}]=await Promise.all([import('./farm-patch-preview-adapter.mjs'),import('./farm-planning-preview.mjs')]);
+  if(request!==patchPlanRequest||!tracker.isConnected||state.current!==profile)return;
+  const start=Math.ceil(Date.now()/60000)*60000,f=schedule(),week=f.week||Array(7).fill('');
+  if(!week.some(x=>typeof x==='string'&&x.trim())){out.textContent='Set your weekly availability in Plan before previewing a run.';return;}
+  const horizon=Number(f.horizon??7),hours=Number.isInteger(horizon)&&horizon>=1&&horizon<=7?horizon*24:168;
+  const choices=Object.fromEntries([...tracker.querySelectorAll('form[data-farm-patch="plant"]')].map(f=>[f.elements.key.value,f.elements.berry.value]));
+  const prepared=preparePatchFarmPreview({beds:packedBeds(),area:patchLoadoutArea(tracker),choices,batches:batches(),berries:BERRIES,prices:V().drafts.fullBerryV5||{},schedule:{...f,week},events:schedules41(start),start,hours,cashBudget:Number(raw)},V5Catalog,S);
+  const result=prepared.input.crops.length?runFarmPreview(prepared.input,S):null;
+  if(request===patchPlanRequest&&tracker.isConnected&&state.current===profile)out.innerHTML=patchPlanResult(prepared,result);
+ }catch(err){if(request===patchPlanRequest&&tracker.isConnected&&state.current===profile)out.textContent='Preview unavailable: '+(err instanceof Error?err.message:'Unable to load planner');}
+});
+
 function patchTracker(){
  const beds=packedBeds(),prefs=V().ui.farmPatchV5||{};
  const regionsHere=[...new Set(beds.map(b=>b.plots[0].region))];
@@ -165,7 +214,7 @@ function patchTracker(){
  const jump='<label>Jump to patch<select data-patch-jump><option value="">Choose a patch</option>'+selected.map(b=>'<option value="'+esc(b.key)+'" data-patch-name="'+esc(b.plots[0].patch)+'">'+esc(patchJumpLabel(b.plots[0].patch,b.key,batches(),now))+'</option>').join('')+'</select></label>';
  const rows=selected.map(b=>'<article class="card" data-farm-patch-key="'+esc(b.key)+'"><h3 tabindex="-1" data-patch-heading>'+esc(b.plots[0].patch)+'</h3><p class="muted">'+b.plots.length+' plots · One berry per patch</p>'+lastHarvestLine(b.key)+patchState(b,now)+'</article>').join('');
  return '<section data-patch-tracker><style>[data-patch-tracker] h3{margin:0}[data-patch-loadouts]{min-width:0;margin:7px 0}[data-patch-loadouts] :is(select,input){width:100%;max-width:100%;min-width:0}[data-patch-loadouts] [data-patch-loadout-status]:empty{display:none}[data-patch-tracker] article p{margin:7px 0}[data-patch-tracker] article select{max-width:100%}[data-patch-tracker] [aria-label^="Water drops"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}[data-patch-tracker] [data-farm-drops]{min-height:42px;min-width:0;padding:3px 2px;display:inline-flex;align-items:center;justify-content:center;gap:2px;color:#81e2f1}[data-patch-tracker] [data-farm-drops][aria-pressed="true"]{background:#174958;box-shadow:inset 0 0 0 2px #81e2f1;color:#defaff}[data-patch-tracker] .patch-water-extra{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}</style>'
-  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p class="muted" data-patch-attention>'+esc(patchAttentionText(selected.map(b=>b.key),batches(),now))+'</p>'+patchLoadoutPanel(region,location)+jump+'<p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
+  +'<h2>Berry patches</h2>'+(beds.length?'<div class="patch-area-picker">'+grid('<label>Region<select data-farm-patch-filter="region">'+regionsHere.map(x=>'<option'+(x===region?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Area<select data-farm-patch-filter="location">'+choices.map(x=>'<option'+(x===location?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>')+'</div>'+summaryLine+'<p class="muted" data-patch-attention>'+esc(patchAttentionText(selected.map(b=>b.key),batches(),now))+'</p>'+patchLoadoutPanel(region,location)+patchPlanPanel()+jump+'<p>Tap the number of filled drops you see. Select Mixed if plants in the patch differ.</p>'+rows:'<p>Register the area and patch once in Plot setup. Mistralton City has a six-patch preset.</p>')+'</section>';
 }
 document.addEventListener('change',e=>{
  const load=e.target.closest('[data-patch-loadout-select]');
@@ -183,7 +232,7 @@ document.addEventListener('change',e=>{
    form.elements.berry.value=berry;patchChoices()[key]=berry;
    updatePatchBerryPreview(form,berry,counts.get(key));
   }
-  if(plan.choices.length)save();
+  if(plan.choices.length){save();invalidatePatchPlan(tracker);}
   showPatchLoadoutStatus(tracker,(plan.choices.length?'Filled '+plan.choices.length+' patch '+(plan.choices.length===1?'choice.':'choices.'):'No available patch choices to fill.')+
    (plan.active?' Skipped '+plan.active+' active.':'')+(plan.missing?' Skipped '+plan.missing+' unavailable.':''));
   return;
@@ -204,6 +253,7 @@ document.addEventListener('change',e=>{
    patchChoices()[key]=berry.value;save();
    updatePatchBerryPreview(berry.form,berry.value,bed.plots.length);
    const tracker=berry.closest('[data-patch-tracker]'),load=tracker.querySelector('[data-patch-loadout-select]');
+   invalidatePatchPlan(tracker);
    if(load){load.value='';tracker.querySelector('[data-patch-loadout-delete]').disabled=true;showPatchLoadoutStatus(tracker,'');}
   }
   return;

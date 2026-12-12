@@ -87,6 +87,22 @@ async function run(browser,width,url){
  assert.match(await bed.innerText(),/keep about 12 berries to extract/);
  assert.match(await bed.innerText(),/Berry reserve: About 12 berries \(~12–13\)/);
 
+ // Read-only multi-patch preview uses visible choices and saved settings.
+ {
+ const savedPlanDrafts=await page.evaluate(()=>JSON.stringify({pricing:V().drafts.fullBerryV5,schedule:V().drafts.berryScheduleV5}));
+ await page.evaluate(()=>{const v=V();v.drafts.fullBerryV5={...v.drafts.fullBerryV5,prices:Array(10).fill('100'),sale:{Leppa:'1000'},fee:5,feeSaved:true};v.drafts.berryScheduleV5={week:Array(7).fill('00:00-24:00'),horizon:2,duration:10,buffer:0,preset:'leppa'};});
+ const planSecond=cards.nth(1).locator('select[name="berry"]');await planSecond.selectOption('Leppa');
+ const preview=tracker.locator('[data-patch-plan]');await preview.locator('summary').click();
+ const before=await page.evaluate(()=>JSON.stringify({batches:V().farmCareV5,calendar:schedules41().map(x=>x.id),choices:V().drafts.farmPatchChoicesV5}));
+ await preview.locator('[name="budget"]').fill('10000');await preview.getByRole('button',{name:'Preview berry run'}).click();
+ await page.waitForFunction(()=>document.querySelector('[data-patch-plan-output]')?.textContent.includes('2 patches selected'));
+ assert.match(await preview.innerText(),/Proposed visits/);assert.match(await preview.innerText(),/Seed spending:/);
+ assert.equal(await page.evaluate(()=>JSON.stringify({batches:V().farmCareV5,calendar:schedules41().map(x=>x.id),choices:V().drafts.farmPatchChoicesV5})),before);
+ await preview.locator('[name="budget"]').fill('0');assert.match(await preview.locator('[data-patch-plan-output]').innerText(),/Preview again/);
+ await preview.getByRole('button',{name:'Preview berry run'}).click();await page.waitForFunction(()=>document.querySelector('[data-patch-plan-output]')?.textContent.includes('0 patches selected'));
+ await planSecond.selectOption('');assert.match(await preview.locator('[data-patch-plan-output]').innerText(),/Preview again/);
+ await page.evaluate(raw=>{const saved=JSON.parse(raw),d=V().drafts;d.fullBerryV5=saved.pricing;if(saved.schedule===undefined)delete d.berryScheduleV5;else d.berryScheduleV5=saved.schedule;},savedPlanDrafts);
+ }
  await bed.getByRole('button',{name:'Log planting now'}).click();
  assert.match(await bed.innerText(),/Leppa · 12 planted/);
  assert.match(await tracker.locator('[data-patch-area-summary]').innerText(),/1 tracked · 5 untracked/);
