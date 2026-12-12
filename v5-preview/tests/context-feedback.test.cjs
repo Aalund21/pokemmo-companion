@@ -59,3 +59,15 @@ test('GitHub draft includes only the newly reviewed summary and approved structu
  assert.equal(large.url,null);
  assert.ok(large.body.includes('🧪'.repeat(550)),'Unprefillable reports retain their full reviewed body');
 });
+
+test('exact revision distinguishes reports at same display version and legacy rows remain unknown',()=>{
+ const sha='a'.repeat(40),other='b'.repeat(40);
+ const one=A.create({...base,revision:sha},[],now)[0],two=A.create({...base,revision:other},[],now)[0];
+ assert.equal(one.revision,sha);assert.equal(A.exportReport(two).report.revision,other);
+ const old={...one};delete old.revision;
+ assert.equal(A.exportReport(old).report.revision,null);
+ for(const invalid of ['private-name','a'.repeat(39),'A'.repeat(40),'<script>'])assert.equal(A.create({...base,revision:invalid},[],now)[0].revision,null);
+ const draft=r=>A.githubDraft(r,{title:'Bug',summary:'Reviewed summary'}).body;
+ assert.match(draft(one),new RegExp('Revision: '+sha));assert.match(draft(two),new RegExp('Revision: '+other));assert.match(draft(old),/Unknown \(not recorded\)/);
+ assert.doesNotMatch(draft(one),/Timer continued after logout|report-1/);
+});
