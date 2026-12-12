@@ -140,7 +140,7 @@ async function workflow(page,origin){
  // Target-first breeding template is visible without imported inventory.
  await page.evaluate(()=>{V().drafts.breed={species:'Pikachu',nature:'Any',family:'normal',iv0:true,iv1:true,iv2:true,braceCost:10000,parentCost:0,stoneCost:7500,genderCost:0};go('Workshop','Breeding')});
  // Historical #133 regression: only one nature control, no redundant search,
- // and a bounded suggestion list on broad input without committing the draft.
+ // and a bounded suggestion list without mutating saved pairing plans.
  const breedForm=page.locator('form[data-vform="breed"]');
  const setup=breedForm.locator('xpath=ancestor::details[1]');
  if(!await setup.evaluate(el=>el.open))await setup.locator('summary').first().click();
@@ -151,14 +151,18 @@ async function workflow(page,origin){
  assert.match(await nature.locator('option[value="Adamant"]').textContent(),/Attack.*Sp\. Atk/);
  const breedSpecies=breedForm.locator('input[name="species"]');
  const breedLookup=breedSpecies.locator('xpath=ancestor::div[contains(@class,"v5-lookup")][1]');
+ const savedBreeds=await page.evaluate(()=>JSON.stringify(V().breeds));
  await breedSpecies.fill('a');
  await breedLookup.locator('.v5-lookup-results').waitFor();
  const count=await breedLookup.locator('.v5-lookup-results button').count();
  assert.ok(count>0&&count<=5,'Broad native lookup must mount at most five suggestions');
  assert.match(await breedLookup.locator('.v5-lookup-status').textContent(),/type more to narrow/);
- assert.equal(await page.evaluate(()=>V().drafts.breed.species),'Pikachu');
+ // Editable draft inputs are intentionally autosaved; saved plans are separate.
+ assert.equal(await page.evaluate(()=>V().drafts.breed.species),'a');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().breeds)),savedBreeds);
  await breedSpecies.fill('Pikachu');
  assert.equal(await page.evaluate(()=>V().drafts.breed.species),'Pikachu');
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().breeds)),savedBreeds);
  await setup.locator('summary').first().click();
  const guide=page.locator('.card').filter({has:page.getByRole('heading',{name:'Guided breeding · 3 pairings',exact:true})}).first();
  await guide.waitFor();
