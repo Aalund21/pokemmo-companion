@@ -144,9 +144,49 @@ function mapExteriorArtwork(layout,prefix='map-outside',anvilleMarkup=false,opti
  return {defs,houses,fill};
 }
 
-function available(areaId,atlas,route){return mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
-function room(areaId,roomId,atlas,route){return (areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
-function activeRoom(areaId,selected,atlas,route){const views=areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):[];return views.find(v=>v.id===selected)||views[0]||null}
+const iceId='unova:icirrus-city';
+function iceViews(areaId,atlas,route){if(areaId!==iceId||route?.id!==iceId||typeof atlas?.gameplaySections!=='function')return [];const g=atlas.gameplaySections(route);return ['Gym entrance','Ice section A','Ice section B','Ice section C','Brycen platform'].filter(x=>g.nodes.includes(x)).map((name,i)=>({id:'ice-'+i,name}))}
+const route8Id='unova:route-8';
+// Original hand traces from three distinct winter gameplay frames, reviewed Dec 5.
+// Coordinates are in half-resolution source frame pixels (1311 × 603).
+// Shapes are visible appearance only; obscured regions are not reconstructed.
+const route8Frames=[
+ {id:'r8-sign',name:'Sign clearing',clip:'R8-A',at:0,regions:[
+ ['snow',[[440,246],[716,246],[729,415],[826,492],[875,602],[510,602],[510,548],[425,467],[391,402]]],
+ ['trees',[[450,73],[740,45],[904,113],[932,238],[814,269],[705,218],[454,224]]],
+ ['trees',[[728,267],[877,259],[957,346],[1082,343],[1115,479],[1007,515],[872,500],[755,450]]],
+ ['cliff',[[193,469],[425,469],[508,550],[495,602],[419,602],[421,512],[193,488]]],
+ ['grass',[[187,218],[299,269],[414,275],[441,312],[391,404],[341,353],[206,343]]]
+ ],marks:[{x:655,y:253,label:'Signboard'},{x:655,y:305,label:'Observed player position (historical)'}],note:'Snowy clearing beside signboard; grass-like patches, tree silhouettes and cliff edge. HUD and controls obscure portions.'},
+ {id:'r8-pond',name:'Pond-side trainer',clip:'R8-A',at:9.5,regions:[
+ ['snow',[[419,157],[584,163],[587,215],[676,229],[684,321],[645,412],[674,493],[842,505],[898,602],[352,602],[365,397],[414,239]]],
+ ['water',[[955,132],[1106,127],[1120,151],[1215,152],[1310,167],[1310,244],[1203,249],[1186,360],[941,361],[877,333],[858,253],[937,232]]],
+ ['grass',[[684,211],[937,198],[975,238],[858,254],[874,335],[925,381],[842,415],[734,389],[682,322]]],
+ ['trees',[[411,4],[943,4],[944,112],[901,162],[755,170],[686,218],[593,202],[589,151],[411,163]]],
+ ['trees',[[372,267],[465,241],[558,264],[580,357],[539,397],[408,389]]],
+ ['trees',[[687,383],[804,366],[901,389],[924,449],[878,492],[707,490]]],
+ ['cliff',[[392,0],[445,0],[423,151],[370,305],[371,424],[337,538],[259,596],[176,601],[234,531],[276,431],[293,320],[337,188]]]
+ ],marks:[{x:700,y:305,label:'Orange-hatted trainer; exact identity unconfirmed'},{x:654,y:305,label:'Observed player position (historical)'},{x:953,y:385,label:'Visible shore object'},{x:1000,y:385,label:'Visible shore object'}],note:'Trainer approach and dialogue observed in clip R8-A. No name inferred from clothing; movement or rematch dialogue does not establish collision.'},
+ {id:'r8-gate',name:'Gate and Bianca approach',clip:'R8-B',at:7,regions:[
+ ['paving',[[441,154],[682,154],[698,525],[342,525]]],
+ ['building',[[704,0],[1310,0],[1310,602],[713,602],[702,337],[680,337],[680,267],[698,201]]],
+ ['cliff',[[459,0],[696,0],[691,124],[443,126]]],
+ ['snow',[[184,227],[371,227],[440,157],[342,525],[318,602],[180,593],[186,443],[203,344]]],
+ ['water',[[0,420],[77,406],[110,445],[110,521],[0,547]]],
+ ['trees',[[180,4],[445,4],[440,119],[382,162],[353,227],[184,218]]]
+ ],marks:[{x:656,y:304,label:'Observed player near gate; encounter begins'},{x:240,y:307,label:'Green-clothed figure; Bianca confirmed by following battle, exact position uncalibrated'},{x:230,y:238,label:'Parasol figure; identity unconfirmed'},{x:400,y:207,label:'Gate-side signboard'}],note:'Approach observed at 7s; following battle identifies Bianca. Gate interior, exact trigger tile and post-battle traversal not observed in this clip.'}
+];
+function route8Views(areaId,route){return areaId===route8Id&&route?.id===route8Id?route8Frames:[]}
+function route8Render(areaId,{selected,landmarks=true},route){
+ const views=route8Views(areaId,route);if(!views.length)return '';
+ const active=views.find(v=>v.id===selected)||views[0],palette={snow:'#b4c5df',grass:'#8d9daf',trees:'#3d6376',cliff:'#655765',water:'#30658d',paving:'#8491b2',building:'#475368'};
+ const polys=active.regions.map(([kind,points])=>'<polygon data-route8-surface="'+kind+'" points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+palette[kind]+'" stroke="#22374a" stroke-width="3"/>').join('');
+ const marks=landmarks?active.marks.map((m,i)=>'<g><circle cx="'+m.x+'" cy="'+m.y+'" r="19" fill="#29475d" stroke="#fff" stroke-width="3"/><text x="'+m.x+'" y="'+(m.y+7)+'" text-anchor="middle" font-size="22" fill="#fff">'+(i+1)+'</text></g>').join(''):'';
+ return '<p>Three original winter source-frame diagrams, not complete area geometry. Separate camera viewpoints have no shared tile origin. Dark space is unreviewed, not necessarily blocked.</p><div class="flex" role="group" aria-label="Choose observed Route 8 view">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active.id===v.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(active.name)+'</h3><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><svg data-builtin-view="'+active.id+'" role="img" aria-label="Original approximate winter Route 8 frame trace" viewBox="0 0 1311 603" style="display:block;width:100%;background:#182631;border-radius:10px">'+polys+marks+'</svg>'+(landmarks?'<ol>'+active.marks.map(m=>'<li>'+escape(m.label)+'</li>').join('')+'</ol>':'')+'<p>'+escape(active.note)+'</p><small>Recorded Dec 4, 2026 · '+active.clip+' @ '+active.at+'s · no copied screenshots, collision or current player position.</small>';
+}
+function available(areaId,atlas,route){return route8Views(areaId,route).length>0||iceViews(areaId,atlas,route).length===5||mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
+function room(areaId,roomId,atlas,route){return (areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
+function activeRoom(areaId,selected,atlas,route){const views=areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):[];return views.find(v=>v.id===selected)||views[0]||null}
 function towerRender(areaId,{selected,landmarks=true},atlas,route){
  const views=towerViews(areaId,atlas,route);if(!views.length)return '';
  const active=views.find(v=>v.id===selected)||views[0];
@@ -175,7 +215,25 @@ function relicRender(areaId,{selected,landmarks=true,perspective=false},atlas){
  const views=ground?patches:[active];
  return '<p>Built-in Relic Castle chamber diagrams • '+frames.length+' recorded chamber views across '+new Set(frames.map(f=>f.floor)).size+' floors.</p><p>Original traces of observed surfaces only; not full floors or a walkable grid. Separate views are not stitched. Dark or masked areas are unclassified. No current player position or exact item/trainer tile is inferred.</p><div class="flex" role="group" aria-label="Choose floor">'+floorButtons+'</div><div class="flex" role="group" aria-label="Choose chamber">'+roomsOnFloor.map((f,i)=>button(f,'View '+(i+1),active.id===f.id)).join('')+'</div><h3>'+escape(active.floor+' · '+active.label)+'</h3><div class="flex"><button type="button" data-builtin-layer="perspective" aria-pressed="'+perspective+'">'+(perspective?'Show ground-plane views':'Show perspective trace')+'</button><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button></div><p>'+ (ground?'Approximate top-down local ground patches; scale and dimensions unverified.':perspective?'Original screen-perspective trace.':'No ground projection for this view; showing perspective trace.')+'</p>'+views.map((f,i)=>'<div data-builtin-view="'+escape(f.id)+'">'+(ground?'<h4>Local patch '+(i+1)+'</h4>':'')+renderView(f)+legend(f)+'</div>').join('')+'<small>Recorded Dec 1, 2026 · '+escape(active.clip)+' '+escape(active.window.join('–'))+'s · no screenshots or game artwork copied.</small>';
 }
+function iceRender(areaId,{selected,landmarks=true,symbols=true},atlas,route){
+ const views=iceViews(areaId,atlas,route);if(views.length!==5)return '';
+ const active=views.find(v=>v.id===selected)||views[0],section=active.name;
+ const puzzles=atlas.gameplayPuzzleObservations(route).filter(x=>x.section===section),moves=atlas.gameplayMovementEpisodes(route).filter(x=>x.section===section),edges=atlas.gameplaySections(route).edges.filter(e=>e.from===section);
+ const labels={
+ 'Gym entrance':[[150,196,'Entrance / welcome figure','pad'],[150,44,'Approach to ice','pad']],
+ 'Ice section A':[[150,110,'Central guide','guide'],[249,151,'Red switch','switch'],[242,38,'Northeastern dry pad','pad'],[225,72,'Large rock','rock']],
+ 'Ice section B':[[150,110,'Central guide','guide'],[251,110,'Eastern switch','switch'],[150,39,'Northern trainer pad','trainer'],[241,185,'Southeastern dry pad','pad']],
+ 'Ice section C':[[150,110,'Central guide','guide'],[65,39,'Northern-left trainer','trainer'],[128,39,'Red switch','switch'],[249,116,'Eastern cyan square','pad'],[150,19,'Northern cyan square','pad'],[201,69,'Rock row','rock']],
+ 'Brycen platform':[[150,60,'Brycen platform','trainer'],[150,180,'Arrival stairs','pad']]
+ };
+ const color={pad:'#4385a2',guide:'#427d88',switch:'#d95c57',trainer:'#b7a572',rock:'#687480'};
+ const draw=landmarks?labels[section].map(([x,y,label,kind],i)=>'<g><circle cx="'+x+'" cy="'+y+'" r="12" fill="'+color[kind]+'" stroke="#fff" stroke-width="1"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="#fff" font-size="10">'+(i+1)+'</text><title>'+escape(label)+'</title></g>').join(''):'';
+ const orientation=puzzles.find(x=>x.status==='Rotation observed'),guide=(v)=>{const arms={'left-down':'M45 20H20V45','up-right':'M20 5V20H45','down-right':'M20 45V20H45','up-left':'M20 5V20H5'};return '<svg role="img" aria-label="'+escape(v)+'" viewBox="0 0 50 50" width="50" height="50"><path d="'+arms[v]+'" fill="none" stroke="#8ad9e7" stroke-width="8" stroke-linecap="round"/></svg>'};
+ return '<p>Built-in Icirrus Gym · five observed sections, before completion.</p><p>Original approximate landmark diagram, not a calibrated ice puzzle tile map. Positions are relative to observed landmarks; no collision, exact inputs or guaranteed sliding route inferred.</p><div class="flex" role="group" aria-label="Choose gym section">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(v.id===active.id)+'">'+escape(v.name)+'</button>').join('')+'</div><h3>'+escape(section)+'</h3><div class="flex"><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><button type="button" data-builtin-layer="symbols" aria-pressed="'+symbols+'">Switch observations '+(symbols?'on':'off')+'</button></div><svg role="img" data-builtin-view="'+active.id+'" aria-label="'+escape(section+' approximate landmark layout')+'" viewBox="0 0 300 220" style="display:block;width:100%;max-width:520px;margin:12px auto;border-radius:12px;background:#1e3442"><rect x="12" y="12" width="276" height="196" rx="10" fill="'+(section.startsWith('Ice')?'#b3dce5':'#496475')+'" stroke="#d7eef2" stroke-dasharray="5 4"/>'+draw+'</svg>'+(landmarks?'<ol>'+labels[section].map(x=>'<li>'+escape(x[2])+'</li>').join('')+'</ol>':'')+(symbols&&orientation?'<h3>Observed guide rotation</h3><div class="flex">'+guide(orientation.before)+'<span>→</span>'+guide(orientation.after)+'</div>':'')+(symbols?puzzles.map(p=>'<details><summary>'+escape(p.status+' · '+p.start+'–'+p.end+'s')+'</summary><p>'+escape(p.position+' · '+p.before+' → '+p.after)+'</p><p>'+escape(p.followUp)+'</p><small>'+escape(p.limit)+'</small></details>').join(''):'')+(moves.length?'<h3>Sampled movement landmarks</h3>'+moves.map(m=>'<details><summary>'+escape(m.start+'–'+m.end+'s · '+m.steps.length+' observations')+'</summary><ol>'+m.steps.map(x=>'<li>'+escape(x.seconds+'s · '+x.position+' · '+x.motion)+'</li>').join('')+'</ol><small>'+escape(m.limit)+'</small></details>').join(''):'')+'<h3>Observed onward connections</h3>'+edges.map(e=>'<p>'+escape(e.to+' · '+e.status)+'</p>').join('')+'<small>Source: reviewed Icirrus Gym gameplay, U-video-4 and U-video-5. No game image copied; city exterior and exact puzzle geometry remain unmapped.</small>';
+}
 function render(areaId,{selected='entry',symbols=true,landmarks=true,perspective=false}={},atlas,route){
+ if(areaId===route8Id)return route8Render(areaId,{selected,landmarks},route);
+ if(areaId===iceId)return iceRender(areaId,{selected,landmarks,symbols},atlas,route);
  if(areaId===mirageId)return mirageRender(areaId,{selected,landmarks},route);
  if(areaId===pyreId)return pyreRender(areaId,{selected,landmarks},route);
  if(areaId===celestialId)return celestialRender(areaId,{selected,landmarks},route);
