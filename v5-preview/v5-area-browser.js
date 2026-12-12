@@ -192,17 +192,22 @@ const levels=s=>Number.isInteger(s.level)?'Lv '+s.level:s.levelRange?'Lv '+s.lev
 const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
+function areaSearchRow(r,extra=''){
+ const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id,extra);
+ if(r.referenceOnly)return main;
+ return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
+}
 function searchResults(u){
  const rows=areaSearch(index,u.term,u.region),out=[];
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
-  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id)).join(''));
+  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
  }
  const remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,u.limit||pageSize);
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
-  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>row(x.area.name,x.area.region+(x.area.referenceOnly?' · Encounter reference':''),'open',x.area.id,rank===0?'ab-exact':'')).join(''));
+  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'')).join(''));
  }
  return '<small role="status">'+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||'<p>No areas match. Try a shorter name or another region.</p>')+
@@ -579,8 +584,11 @@ document.addEventListener('click',e=>{
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
- if(k==='map'){const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
-  Object.assign(atlas,{areaDestination:{id:u.id,returnMode:'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+ if(k==='map'||k==='search-map'){
+  const id=k==='search-map'?v:u.id,area=byId.get(id);
+  if(!area||area.referenceOnly||k==='search-map'&&u.view!=='search')return;
+  const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
+  Object.assign(atlas,{areaDestination:{id,returnMode:k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
   save();go('Adventure','Map atlas');return;}
  if(k==='search'||k==='area')u.view=k;
  if(k==='tab'&&tabs.some(t=>t[0]===v))u.tab=v;
@@ -595,6 +603,10 @@ window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnl
 window.v5OpenCompactArea=function(id){
  if(!byId.has(id))return false;
  open(pstate(),id);save();go('Adventure',route);return true;
+};
+window.v5ReturnCompactSearch=function(id){
+ if(!byId.has(id))return false;
+ pstate().view='search';save();go('Adventure',route);return true;
 };
 renderers[route]=panel;moduleTabs.Adventure.push(route);v5ReadPanels.add(route);
 const fullLibrary=renderers['Route library'];
@@ -619,6 +631,7 @@ html:has(.ab[data-screen="area"]){scroll-padding-bottom:100px}.ab[data-screen="a
 .ab .ab-active,.ab [aria-pressed=true],.ab .ab-exact{color:#d4ffee;background:#18423e;border-color:#376c60}
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
+.ab .ab-search-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-search-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-search-map{flex:none;min-width:48px;min-height:44px;margin:5px 0;padding:4px 8px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
 .ab .ab-exit-requirements{margin:4px 0 8px;padding:4px 6px;border-inline-start:2px solid var(--ab-edge)}.ab .ab-exit-requirements summary{font-size:12px;cursor:pointer}.ab .ab-exit-requirements small{display:block}
 .ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}.ab .ab-run-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.ab .ab-run-actions button{font-size:12px;min-height:38px}
