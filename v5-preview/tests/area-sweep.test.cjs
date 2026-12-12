@@ -1,0 +1,25 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const S=require('../v5-area-sweep.js'),A=require('../v5-route-tools.js'),L=require('../v5-locations.js');
+const route={id:'synthetic:area',region:'Unova',name:'Area',items:[{id:'tm',name:'TM',kind:'item',requires:[]},{id:'heart',name:'Heart Scale',kind:'item',requires:[]},{id:'hidden',name:'Hidden Ether',kind:'hidden',requires:['Surf']},{id:'fossil-a',name:'Cover Fossil',choiceGroup:'fossil',requires:[]},{id:'fossil-b',name:'Plume Fossil',choiceGroup:'fossil',requires:[]},{id:'unknown',name:'Unknown item',requires:null}],trainers:[{id:'trainer',name:'Trainer'},{id:'uncertain',name:'Unresolved trainer',stageUnresolved:true}]};
+const check=(kind,id)=>JSON.stringify([route.id,kind,id]),id=(kind,id)=>JSON.stringify([kind,id]);
+const species=[{id:1,name:'Synthetic A',obtainable:true,locations:[{region_name:'Unova',location_name:'Area',type:'Grass',season:'Winter'}]},{id:2,name:'Synthetic B',obtainable:null,locations:[{region_name:'Unova',location_name:'Area',type:'Lure'}]}];
+function q(checks={},deferred={},access=[],dex={},data=species){return S.build(route,L.collectionReadiness(route,checks,A,{byRegion:{Unova:access}}),L.areaCollection(route,data,dex,checks,A),checks,deferred)}
+test('separate items never share completion',()=>{const x=q({[check('items','tm')]:true});assert.equal(x.rows.find(r=>r.id===id('item','tm')).status,'done');assert.equal(x.rows.find(r=>r.id===id('item','heart')).status,'ready')});
+test('fossil alternatives count once',()=>assert.equal(q().rows.filter(x=>x.id===id('choice','fossil')).length,1));
+test('one fossil completes choice',()=>assert.equal(q({[check('items','fossil-a')]:true}).rows.find(x=>x.id===id('choice','fossil')).status,'done'));
+test('conflicting fossils require review',()=>assert.equal(q({[check('items','fossil-a')]:true,[check('items','fossil-b')]:true}).rows.find(x=>x.id===id('choice','fossil')).status,'review'));
+test('missing Surf marked blocked',()=>assert.equal(q().rows.find(x=>x.id===id('item','hidden')).status,'blocked'));
+test('confirmed Surf changes readiness',()=>assert.equal(q({}, {}, ['Surf']).rows.find(x=>x.id===id('item','hidden')).status,'ready'));
+test('unknown requirements retained',()=>assert.equal(q().rows.find(x=>x.id===id('item','unknown')).status,'review'));
+test('trainer victory uses actual checklist',()=>assert.equal(q({[check('trainers','trainer')]:true}).rows.find(x=>x.id===id('trainer','trainer')).status,'done'));
+test('unknown stage remains review',()=>assert.equal(q().rows.find(x=>x.id===id('trainer','uncertain')).status,'review'));
+test('OT capture completes objective',()=>assert.equal(q({}, {}, [],{1:{ot:true}}).rows.find(x=>x.id===id('pokemon',1)).status,'done'));
+test('seen alone does not complete capture',()=>assert.equal(q({}, {}, [],{1:{seen:true}}).rows.find(x=>x.id===id('pokemon',1)).status,'ready'));
+test('unconfirmed obtainability retained',()=>assert.equal(q().rows.find(x=>x.id===id('pokemon',2)).status,'review'));
+test('season visible in encounter conditions',()=>assert.ok(q().rows.find(x=>x.id===id('pokemon',1)).conditions[0].includes('Winter')));
+test('defer is not completion',()=>{const before=q(),d=S.defer(before,{},id('item','tm'),'Return later'),after=q({},d);assert.equal(after.counts.remaining,before.counts.remaining);assert.equal(after.counts.deferred,1);assert.ok(after.next.id!==id('item','tm'))});
+test('restore keeps objective active',()=>{const d=S.defer(q(),{},id('item','tm'),'Return later');assert.equal(q({},S.defer(q({},d),d,id('item','tm'),null)).counts.deferred,0)});
+test('empty reason rejected',()=>assert.throws(()=>S.defer(q(),{},id('item','tm'),' ')));
+test('completed objective cannot be deferred',()=>assert.throws(()=>S.defer(q({[check('items','tm')]:true}),{},id('item','tm'),'Later')));
+test('missing Pokédex never implies area complete',()=>assert.equal(q({}, {}, [],{},null).complete,false));

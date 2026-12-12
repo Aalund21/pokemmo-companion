@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),L=require('../v5-rock-ledger.js');
+const make=(method,id='s')=>L.start(id,['a'],1000,null,method);
+const event=(s,input={})=>L.event(s,{id:'e',zone:'a',outcome:'encounter',species:'Geodude',item:'Everstone',quantity:1,confirmed:true,...input},2000);
+const bad=fn=>{let threw=false;try{fn()}catch{threw=true}assert.ok(threw)};
+test('legacy records remain Rock Smash sessions',()=>{const s=make('rock-smash');delete s.method;const q=L.summary(event(s),3000);assert.equal(q.method,'rock-smash');assert.equal(q.smashes,1)});
+test('held item hunt counts attempts without adding rock smashes',()=>{const q=L.summary(event(make('held-item')),3000);assert.equal(q.attempts,1);assert.equal(q.smashes,0);assert.equal(q.zones[0].smashes,0);assert.equal(q.zones[0].attempts,1)});
+test('horde counts one encounter and five pokemon',()=>{const q=L.summary(event(make('horde'),{pokemonCount:5}),3000);assert.equal(q.encounters,1);assert.equal(q.pokemon,5);assert.equal(q.zones[0].pokemon,5)});
+test('invalid count rejected',()=>bad(()=>event(make('horde'),{pokemonCount:6})));
+test('rock smash does not accept a five pokemon count',()=>bad(()=>event(make('rock-smash'),{pokemonCount:5})));
+test('no encounter adds zero pokemon',()=>{const q=L.summary(event(make('fishing'),{outcome:'none',species:'',item:'',quantity:0}),3000);assert.equal(q.pokemon,0);assert.equal(q.attempts,1)});
+test('methods do not combine in historical comparison',()=>{const a=L.end(event(make('pickup','a')),3000),b=L.end(event(make('held-item','b')),3000);assert.equal(L.compare([a,b]).length,2)});
+test('method specific rate uses elapsed time',()=>{const s=L.end(event(make('horde'),{pokemonCount:5}),3601000),q=L.compare([s])[0];assert.equal(q.pokemonPerHour,5);assert.equal(q.attemptsPerHour,1)});
+test('rock circuit cannot be assigned to fishing',()=>bad(()=>L.start('s',['a'],1000,'c','fishing')));
+test('invalid method rejected',()=>bad(()=>make('fake')));
+test('shared ledger allows delayed item sale for pickup',()=>{const s=L.end(event(make('pickup')),3000),a=L.recordSale([s],s.id,{id:'sale',item:'Everstone',amount:200,quantity:1,confirmed:true},4000);assert.equal(L.summary(a[0]).profit,200)});

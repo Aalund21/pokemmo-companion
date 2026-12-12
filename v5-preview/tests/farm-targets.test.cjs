@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../v5-farm-targets.js'),A=require('../v5-reference.js'),R=require('../v5-route-tools.js');
+const items=[{id:1,name:'Everstone'},{id:2,name:'Hard Stone'},{id:3,name:'Fossil'}],location={region_name:'Unova',location_name:'Synthetic cave',location_name_full:'Synthetic cave B1F',type:'CAVE',min_level:20,max_level:22,is_horde_5x:true,season:'Winter',rarity_day:'Rare',lure_required:true};
+const species=[{id:10,name:'Holder',obtainable:true,held_items:[{id:1},{id:1}],locations:[location,location,{...location,type:'SURF'}]},{id:11,name:'Missing location',held_items:[{id:1}],locations:[]},{id:12,name:'Non-holder',locations:[location]},{id:13,name:'Other region',held_items:[{id:1}],locations:[{...location,region_name:'Kanto'}]}],idx=A.index(species,items,[]);
+const find=(opts={})=>F.find(idx,1,opts,R);
+test('name and ID search exact imported records',()=>{assert.equal(F.itemSearch(idx,'ever')[0].id,1);assert.equal(F.itemSearch(idx,'2')[0].name,'Hard Stone');assert.equal(F.itemSearch(idx,'').length,0)});
+test('duplicate holder and encounter references deduplicated',()=>{const q=find();assert.equal(q.holders.length,3);assert.equal(q.rows.length,3)});
+test('nonholder never appears in candidate results',()=>assert.ok(!find().rows.some(x=>x.speciesId===12)));
+test('missing encounter remains unresolved not unavailable',()=>assert.equal(find().unlocated[0].name,'Missing location'));
+test('exact region and method filters',()=>{const q=find({region:'Unova',method:'SURF'});assert.equal(q.rows.length,1);assert.equal(q.rows[0].method,'SURF')});
+test('full location, conditions, level and rarity retained',()=>{const x=find({region:'Unova',method:'CAVE'}).rows[0];assert.equal(x.location,'Synthetic cave B1F');assert.equal(x.levelMin,20);assert.equal(x.hordes[0],5);assert.equal(x.rarity[1],'Rare');assert.equal(x.conditions[0].key,'lure_required')});
+test('query filters by species and location',()=>{assert.equal(find({query:'holder',region:'Unova'}).rows.length,2);assert.equal(find({query:'B1F'}).rows.length,3)});
+test('route acquisitions separate from possible wild holders',()=>{const q=find({routes:[{id:'r',region:'Unova',name:'Test',source:{url:'https://example.invalid'},items:[{name:'Everstone',kind:'hidden',repeat:null}],trainers:[]}]});assert.equal(q.routeRows.length,1);assert.equal(q.routeRows[0].repeat,null);assert.equal(q.rows.length,3)});
+test('acquisition notes remain separate and item specific',()=>{const q=find({notes:[{itemId:1,region:'Unova',method:'Other'},{itemId:2,region:'Unova'}]});assert.equal(q.notes.length,1)});
+test('no holders does not infer drop table',()=>{const q=F.find(idx,3,{},R);assert.equal(q.rows.length,0);assert.ok(q.notice.includes('not repeatable'))});

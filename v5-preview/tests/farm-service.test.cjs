@@ -1,0 +1,54 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../v5-farm-service.js'),T=require('../v5-tile-path.js');
+function fixture(){let g={...T.create(5,2),revision:'r'};for(let row=0;row<2;row++)for(let col=0;col<5;col++)g=T.edit(g,{col,row},'walk');const m={id:'a',region:'Unova',tileGrid:g},marker=(col,row,label,kind='Pokémon Center')=>({mapId:'a',...T.center(g,{col,row}),label,kind,routeAllowed:true}),point={mapId:'a',col:0,row:0};return {m,marker,point,run:(opts={})=>F.detour({maps:[m],services:[marker(4,0,'Far'),marker(1,0,'Near')],point,access:[],kinds:['Pokémon Center'],stepSeconds:2,serviceSeconds:10,now:1000,...opts},T)}}
+test('shortest round-trip service and interaction time',()=>{const q=fixture().run();assert.equal(q.best.service.label,'Near');assert.equal(q.best.steps,2);assert.equal(q.best.seconds,14)});
+test('unreviewed services excluded',()=>{const z=fixture(),q=z.run({services:[{...z.marker(1,0,'Unreviewed'),routeAllowed:false}]});assert.equal(q.best,null)});
+test('service type selected independently',()=>{const z=fixture(),q=z.run({kinds:['Mart'],services:[z.marker(1,0,'Center'),z.marker(2,0,'Mart','Mart')]});assert.equal(q.best.service.label,'Mart')});
+test('one way service with no return is rejected',()=>{const z=fixture();let g=T.edit(z.m.tileGrid,{col:1,row:0},'east');for(let col=0;col<5;col++)g=T.edit(g,{col,row:1},'blocked');g=T.edit(g,{col:2,row:0},'east');g=T.edit(g,{col:3,row:0},'blocked');const q=z.run({maps:[{...z.m,tileGrid:g}],services:[z.marker(2,0,'Dead end')]});assert.equal(q.best,null);assert.equal(q.unreachable,1)});
+test('does not route through untracked smash rocks',()=>{const z=fixture();let g=T.edit(z.m.tileGrid,{col:1,row:0},'smash-rock');for(let col=0;col<5;col++)g=T.edit(g,{col,row:1},'blocked');assert.equal(z.run({maps:[{...z.m,tileGrid:g}],services:[z.marker(2,0,'Beyond rock')],access:['Rock Smash']}).best,null)});
+const plan={origin:{mapId:'a',col:0,row:0},legs:[{id:'r1',point:{mapId:'a',col:1,row:0}},{id:'r2',point:{mapId:'a',col:2,row:0}},{id:'r3',point:{mapId:'a',col:3,row:0}}]};
+const opts={plan,pp:1,usesPerStop:1,maxPP:2,restorePP:1,stock:1,restoreSeconds:3,restorePrice:100,healAt:'items-first'};
+const service=()=>({best:{service:{label:'Center'},seconds:20,steps:6}});
+test('uses carried recovery then healing when depleted',()=>{const q=F.schedule(opts,service);assert.equal(q.complete,true);assert.equal(q.usedItems,1);assert.equal(q.healCount,1);assert.equal(q.additionalSeconds,23);assert.equal(q.consumedItemValue,100);assert.equal(q.remainingPP,1)});
+test('healing first uses no restoration items if reachable',()=>{const q=F.schedule({...opts,healAt:'center-first'},service);assert.equal(q.healCount,1);assert.equal(q.usedItems,0)});
+test('no recovery halts scenario instead of claiming completion',()=>{const q=F.schedule({...opts,stock:0},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.unresolved[0].id,'r2')});
+test('recovery is inserted from prior actual interaction location',()=>{let point;F.schedule({...opts,stock:0},p=>{point=p;return service()});assert.equal(point.col,1)});
+test('starting without PP uses starting point for recovery',()=>{let point;F.schedule({...opts,pp:0,stock:0},p=>{if(!point)point=p;return service()});assert.equal(point.col,0)});
+test('PP use cannot exceed maximum capacity',()=>{let threw=false;try{F.schedule({...opts,usesPerStop:3},service)}catch{threw=true}assert.ok(threw)});
+
+const center=()=>({best:{service:{kind:'Pokémon Center',label:'Center'},seconds:20,steps:6}});
+test('center only never consumes carried items',()=>{const q=F.schedule({...opts,healAt:'center-only',stock:99},center);assert.equal(q.complete,true);assert.equal(q.usedItems,0);assert.equal(q.consumedItemValue,0);assert.equal(q.healCount,1);assert.equal(q.additionalSeconds,20)});
+test('center only stops when center unreachable even with items',()=>{const q=F.schedule({...opts,healAt:'center-only',stock:99},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.usedItems,0);assert.equal(q.unresolved[0].id,'r2')});
+test('center only rejects other service types',()=>{const q=F.schedule({...opts,healAt:'center-only'},()=>({best:{service:{kind:'Healing station',label:'Other'},seconds:1,steps:0}}));assert.equal(q.complete,false);assert.equal(q.usedItems,0)});
+test('center only ignores restoration item inputs',()=>{const q=F.schedule({...opts,healAt:'center-only',restorePP:undefined,stock:undefined,restoreSeconds:undefined,restorePrice:NaN},center);assert.equal(q.complete,true);assert.equal(q.consumedItemValue,0)});
+test('center-only can use full PP without calling recovery',()=>{const q=F.schedule({...opts,healAt:'center-only',pp:3,maxPP:3},()=>{throw Error('unexpected recovery')});assert.equal(q.complete,true);assert.equal(q.healCount,0)});
+test('center-first retains item fallback',()=>{const q=F.schedule({...opts,healAt:'center-first',stock:2},()=>({best:null}));assert.equal(q.complete,true);assert.equal(q.usedItems,2)});
+
+const hp={id:'hp',member:'A',label:'HP',kind:'hp',max:100,current:25,use:20,reserve:1};
+const pp={id:'pp',member:'A',label:'Thief',kind:'pp',max:10,current:2,use:1,reserve:0};
+const pp2={id:'pp2',member:'B',label:'Sweet Scent',kind:'pp',max:20,current:8,use:2,reserve:0};
+test('one center visit restores every modeled team pool',()=>{const q=F.scheduleTeam({plan,pools:[hp,pp,pp2]},center);assert.equal(q.complete,true);assert.equal(q.healCount,1);assert.equal(q.visits[0].before,'r2');assert.equal(q.visits[0].restored.length,3);assert.equal(q.remaining[0].current,60);assert.equal(q.remaining[1].current,8);assert.equal(q.remaining[2].current,16);assert.equal(q.usedItems,0)});
+test('HP reserve triggers recovery before modeled fainting',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,current:20}]},center);assert.equal(q.visits[0].before,'r1');assert.equal(q.visits[0].triggeredBy[0],'hp')});
+test('multiple depleted pools trigger only one visit',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,current:0},{...pp,current:0}]},center);assert.equal(q.healCount,1);assert.equal(q.visits[0].triggeredBy.length,2)});
+test('team schedule never uses a non-Center healing station',()=>{const q=F.scheduleTeam({plan,pools:[hp]},()=>({best:{service:{kind:'Healing station',label:'Other'},seconds:1,steps:1}}));assert.equal(q.complete,false);assert.equal(q.stops.length,1);assert.equal(q.usedItems,0)});
+test('unreachable Center halts before exhausting resource',()=>{const q=F.scheduleTeam({plan,pools:[hp]},()=>({best:null}));assert.equal(q.complete,false);assert.equal(q.remaining[0].current,5);assert.equal(q.unresolved[0].id,'r2')});
+test('impossible reserve stops even with full recovery',()=>{const q=F.scheduleTeam({plan,pools:[{...hp,use:100}]},()=>{throw Error('must not route')});assert.equal(q.complete,false);assert.equal(q.stops.length,0)});
+test('team input remains unchanged',()=>{F.scheduleTeam({plan,pools:[hp,pp]},center);assert.equal(hp.current,25);assert.equal(pp.current,2)});
+test('duplicate HP pools rejected',()=>{let failed=false;try{F.validatePools([hp,{...hp,id:'other'}])}catch{failed=true}assert.ok(failed)});
+test('four moves per member enforced',()=>{let failed=false;try{F.validatePools(Array.from({length:5},(_,i)=>({...pp,id:String(i),label:'Move '+i})))}catch{failed=true}assert.ok(failed)});
+test('six member limit enforced',()=>{let failed=false;try{F.scheduleTeam({plan,pools:Array.from({length:7},(_,i)=>({...pp,id:String(i),member:String(i)}))},center)}catch{failed=true}assert.ok(failed)});
+test('zero use resource stays intact and no unnecessary healing',()=>{const q=F.scheduleTeam({plan,pools:[{...pp,use:0}]},()=>{throw Error('unexpected')});assert.equal(q.complete,true);assert.equal(q.remaining[0].current,2);assert.equal(q.healCount,0)});
+
+const supplyPlan={steps:250,legs:[{id:'a'},{id:'b'},{id:'c'}]},ball={id:'ball',name:'Poké Ball',stock:4,perStop:2,reserve:2,price:200},repel={enabled:true,name:'Repel',duration:100,activeSteps:50,stock:1,price:400};
+const budget=(opts={})=>F.supplyBudget({plan:supplyPlan,confirmed:true,supplies:[ball],repel,...opts});
+test('repel coverage counts extra healing graph steps',()=>{const q=budget({additionalSteps:60});assert.equal(q.steps,310);assert.equal(q.rows[0].needed,3);assert.equal(q.rows[0].startingCoverage,50);assert.equal(q.rows[0].buy,2);assert.equal(q.rows[0].unusedCoverage,40)});
+test('active repel is not charged again',()=>{const q=budget({plan:{steps:40,legs:[{}]},supplies:[]});assert.equal(q.rows[0].needed,0);assert.equal(q.purchaseCost,0);assert.equal(q.consumedValue,0)});
+test('ball reserves affect purchases but not consumed inventory value',()=>{const q=budget({repel:null});assert.equal(q.rows[0].needed,8);assert.equal(q.rows[0].buy,4);assert.equal(q.purchaseCost,800);assert.equal(q.consumedValue,1200);assert.equal(q.rows[0].remainingAfterPurchaseAndUse,2)});
+test('existing excess stock retained',()=>{const q=budget({repel:null,supplies:[{...ball,stock:12}]});assert.equal(q.ready,true);assert.equal(q.rows[0].remainingAfterPurchaseAndUse,6);assert.equal(q.purchaseCost,0)});
+test('disabled repel is omitted',()=>assert.equal(budget({repel:{enabled:false}}).rows.length,1));
+test('shortages are not assumed purchases',()=>{const q=budget();assert.equal(q.ready,false);assert.equal(q.shortages.length,2)});
+test('unconfirmed assumptions rejected',()=>{let failed=false;try{budget({confirmed:false})}catch{failed=true}assert.ok(failed)});
+test('invalid remaining repel coverage rejected',()=>{let failed=false;try{budget({repel:{...repel,activeSteps:101}})}catch{failed=true}assert.ok(failed)});
+test('restoration pool cannot be treated as ordinary consumable',()=>{let failed=false;try{budget({supplies:[{...ball,kind:'restoration'}]})}catch{failed=true}assert.ok(failed)});
+test('duplicate supply ID rejected',()=>{let failed=false;try{budget({supplies:[ball,ball]})}catch{failed=true}assert.ok(failed)});
+test('zero planned use maintains reserve without consumption',()=>{const q=budget({repel:null,supplies:[{...ball,stock:0,perStop:0}]});assert.equal(q.purchaseCost,400);assert.equal(q.consumedValue,0)});

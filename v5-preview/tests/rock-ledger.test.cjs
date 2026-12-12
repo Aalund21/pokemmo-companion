@@ -1,0 +1,18 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),L=require('../v5-rock-ledger.js');
+const start=()=>L.start('s',['a','b'],1000);
+const event=(s,id,zone='a',outcome='encounter',species='Geodude',item='Fossil',quantity=1)=>L.event(s,{id,zone,outcome,species,item,quantity,confirmed:true},2000);
+const sale=(s,quantity=1,amount=100)=>L.money(s,{id:'sale',kind:'sale',item:'Fossil',amount,quantity,confirmed:true},3000);
+const rejects=fn=>{let bad=false;try{fn()}catch{bad=true}assert.ok(bad)};
+test('no-encounter and unknown outcomes remain separate',()=>{let s=event(start(),'a');s=event(s,'b','b','none','','',0);s=event(s,'c','a','unknown','','',0);const q=L.summary(s,4000);assert.equal(q.smashes,3);assert.equal(q.encounters,1);assert.equal(q.unknown,1);assert.equal(q.observedEncounterRate,.5);assert.equal(q.zones[0].smashes,2)});
+test('unsold loot does not inflate revenue',()=>{const q=L.summary(event(start(),'a'),4000);assert.equal(q.revenue,0);assert.equal(q.loot[0].unsold,1)});
+test('sale and expense use actual net cash',()=>{let s=sale(event(start(),'a'),1,100);s=L.money(s,{id:'cost',kind:'expense',item:'Repel',amount:30,confirmed:true},3000);s=L.end(s,3601000);const q=L.summary(s,9999999);assert.equal(q.profit,70);assert.equal(q.profitPerHour,70);assert.equal(q.loot[0].unsold,0)});
+test('cannot sell more than recorded loot',()=>rejects(()=>sale(event(start(),'a'),2)));
+test('duplicate smash rejected',()=>rejects(()=>event(event(start(),'a'),'a')));
+test('outside session zone rejected',()=>rejects(()=>event(start(),'a','c')));
+test('unknown encounter cannot claim species',()=>rejects(()=>event(start(),'a','a','unknown','Geodude')));
+test('unconfirmed event rejected',()=>rejects(()=>L.event(start(),{id:'x',zone:'a',outcome:'none',confirmed:false},2000)));
+test('quantity and item must agree',()=>rejects(()=>event(start(),'a','a','encounter','Geodude','',1)));
+test('no additional writes after closure',()=>rejects(()=>event(L.end(start(),3000),'x')));
+test('same item across multiple zones aggregates without double count',()=>{const q=L.summary(event(event(start(),'a'),'b','b'),4000);assert.equal(q.loot[0].quantity,2);assert.equal(q.species[0].count,2)});
+test('zero duration does not divide by zero',()=>assert.equal(L.summary(start(),1000).profitPerHour,null));
