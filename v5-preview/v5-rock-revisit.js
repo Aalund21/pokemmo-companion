@@ -13,14 +13,16 @@ function rockRecord(raw,index,now=Date.now()){
 }
 function rockTimerRows({records=[],targetIndex,access=[],now=Date.now()}){
  if(!Array.isArray(records)||records.length>200||!Array.isArray(access))throw Error('Invalid rock timer records');
- const rows=[],seen=new Set();
+ const rows=[],physical=new Map(),ids=new Map();
+ const key=raw=>JSON.stringify([raw.areaId,String(raw.rockId).trim().toLowerCase()]);
+ for(const raw of records){if(!raw||typeof raw!=='object')continue;const k=key(raw);physical.set(k,(physical.get(k)||0)+1);ids.set(raw.id,(ids.get(raw.id)||0)+1);}
  for(const raw of records){
+  if(!raw||typeof raw!=='object')continue;
   const n=targetIndex.nodes.find(n=>n.id===raw.areaId);
   let r=null,reason=null;
   try{r=rockRecord(raw,targetIndex,now)}catch(e){reason=e.message}
-  const k=JSON.stringify([raw.areaId,String(raw.rockId).trim().toLowerCase()]);
-  if(seen.has(k))reason='Duplicate physical rock; retain one current observation context';
-  seen.add(k);
+  if((physical.get(key(raw))||0)>1)reason='Duplicate physical rock; retain one current observation context';
+  if((ids.get(raw.id)||0)>1)reason='Duplicate record ID; review conflicting observations';
   if(!reason&&!access.some(a=>a.region===n.region&&String(a.ability).toLowerCase()==='rock smash'&&a.available===true))reason='Regional Rock Smash field use not confirmed';
   rows.push({sourceId:JSON.stringify(['rock-revisit',raw.id]),kind:'rock-revisit',label:('Rock revisit · '+String(raw.rockId)).slice(0,120),node:n||null,readyAt:r?Math.max(now,r.latestBreakAt+r.upperInclusive):null,deadlineAt:null,reason,notice:'Conditional revisit estimate using the observed upper interval under matching conditions; inspect the exact rock in game. No guaranteed respawn, battle or reward.'});
  }
