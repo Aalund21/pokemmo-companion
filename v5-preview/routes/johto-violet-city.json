@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/194228-how-to-get-onix-in-johto-early-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -711,7 +711,8 @@
   "navigationNotes": [
     "Defeat Li at Sprout Tower before challenging Falkner; Zephyr Badge enables field Rock Smash.",
     "Gym glass perimeter can bypass two trainers.",
-    "Shard exchange near Pokémon Center yields berries; confirm individual recipes separately."
+    "Shard exchange near Pokémon Center yields berries; confirm individual recipes separately.",
+    "A community guide reports the optional Bellsprout-for-Onix trade in the house southwest of the Pokémon Center. The existing Persim Berry checkpoint is the held item, not a second trade. Verify actual NPC location and terms in game."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
