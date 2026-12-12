@@ -414,9 +414,36 @@ function alignmentDiagram(review,plane,{movement=false,start=null,end=null,image
  const line=route?.steps.length?'<polyline data-anville-review-path points="'+route.steps.map(v=>xy(v).join(',')).join(' ')+'" fill="none" stroke="#ffe292" stroke-width="1.6"/>':'';
  return '<svg data-anville-review-svg role="img" aria-label="Unverified source-local alignment and terrain hypotheses; tap to inspect a position" viewBox="0 0 339 344" style="display:block;width:100%;max-width:420px;margin:auto;background:#27363e">'+(localReviewImage(imageUrl)?'<image data-anville-local-raster href="'+localReviewImage(imageUrl)+'" width="339" height="344" preserveAspectRatio="none"/>':paths)+renderMapOverlay(p)+(showGrid?'<g data-anville-review-full-grid stroke="#9baeb9" stroke-width=".3" opacity=".7">'+grid+'</g>':'')+corridor+dots+line+endpointMarkers+marker+'</svg>'+(corridor?'<p>Nine conditional east steps shown in fixed source pixels; not a verified route.</p>':'')+(route?'<p>'+route.status+' · '+Math.max(0,route.steps.length-1)+' candidate moves.</p>':'');
 }
+function alignmentPreferences(value){
+ const x=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ return {plane:Object.hasOwn(planeNames,x.plane)?x.plane:'wiki-town-ground-hypothesis',offset:typeof x.offset==='number'&&Number.isFinite(x.offset)?Math.round(Math.max(-7.5,Math.min(3.75,x.offset))*4)/4:-3.75,grid:x.grid!==false,movement:x.movement===true};
+}
+const alignmentProfileTokens=new WeakMap();let alignmentProfileSequence=0;
+function alignmentProfile(){
+ if(typeof V!=='function')return null;
+ const ui=V()?.ui;return ui&&typeof ui==='object'?ui:null;
+}
+function alignmentProfileToken(ui){
+ if(!ui)return '';
+ if(!alignmentProfileTokens.has(ui))alignmentProfileTokens.set(ui,String(++alignmentProfileSequence));
+ return alignmentProfileTokens.get(ui);
+}
+function persistAlignmentPreferences(ui,token,value,saveFn){
+ if(!ui||!token||alignmentProfileToken(ui)!==token)return false;
+ const next=alignmentPreferences(value);
+ if(JSON.stringify(alignmentPreferences(ui.anvilleAlignmentV5))!==JSON.stringify(next)){
+  ui.anvilleAlignmentV5=next;saveFn?.();
+ }
+ return true;
+}
+function saveAlignmentHost(host){
+ const ui=alignmentProfile();
+ return persistAlignmentPreferences(ui,host.dataset.anvilleReviewProfile,{plane:host.querySelector('[data-anville-review-plane]').value,offset:Number(host.querySelector('[data-anville-review-offset]').value),grid:host.querySelector('[data-anville-review-grid]').checked,movement:host.querySelector('[data-anville-review-show]').checked},typeof save==='function'?save:null);
+}
 function alignmentPanel(route,imageUrl=''){
  if(route?.id!=='unova:anville-town')return '';
- return '<details data-anville-measured-review'+(localReviewImage(imageUrl)?' data-anville-review-image="'+localReviewImage(imageUrl)+'"':'')+'><summary>Measured grid and recorded movement (experimental)</summary><p>'+(localReviewImage(imageUrl)?'Private original image; source-local hypotheses only.':'Source-local schematic only; no game artwork.')+' No verified tile origin or production routing. Adjustments and preview endpoints are temporary.</p><label>Surface <select data-anville-review-plane>'+Object.entries(planeNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Horizontal offset <input data-anville-review-offset type="range" min="-7.5" max="3.75" step=".25" value="-3.75"></label><div class="flex"><button type="button" data-anville-review-offset-action="left">Grid left</button><button type="button" data-anville-review-offset-action="right">Grid right</button><button type="button" data-anville-review-offset-action="reset">Reset alignment</button></div><label><input type="checkbox" data-anville-review-grid checked> Show full-image grid</label><label><input type="checkbox" data-anville-review-show> Show recorded movement (town ground)</label><div data-anville-review-result></div></details>';
+ const ui=alignmentProfile(),prefs=alignmentPreferences(ui?.anvilleAlignmentV5),token=alignmentProfileToken(ui);
+ return '<details data-anville-measured-review'+(token?' data-anville-review-profile="'+token+'"':'')+(localReviewImage(imageUrl)?' data-anville-review-image="'+localReviewImage(imageUrl)+'"':'')+'><summary>Measured grid and recorded movement (experimental)</summary><p>'+(localReviewImage(imageUrl)?'Private original image; source-local hypotheses only.':'Source-local schematic only; no game artwork.')+' No verified tile origin or production routing. Grid preferences are saved per character; preview endpoints remain temporary.</p><label>Surface <select data-anville-review-plane>'+Object.entries(planeNames).map(([k,v])=>'<option value="'+k+'"'+(prefs.plane===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Horizontal offset <input data-anville-review-offset type="range" min="-7.5" max="3.75" step=".25" value="'+prefs.offset+'"></label><div class="flex"><button type="button" data-anville-review-offset-action="left">Grid left</button><button type="button" data-anville-review-offset-action="right">Grid right</button><button type="button" data-anville-review-offset-action="reset">Reset alignment</button></div><label><input type="checkbox" data-anville-review-grid'+(prefs.grid?' checked':'')+'> Show full-image grid</label><label><input type="checkbox" data-anville-review-show'+(prefs.movement?' checked':'')+'> Show recorded movement (town ground)</label><div data-anville-review-result></div></details>';
 }
 function bindAlignmentReview(){
  if(typeof document==='undefined')return;
@@ -440,8 +467,8 @@ function bindAlignmentReview(){
   const controls=v?.candidate?'<button type="button" data-anville-review-endpoint="start">Use as preview start</button> <button type="button" data-anville-review-endpoint="end">Use as preview destination</button>':'';if(actions.dataset.rendered!==controls){actions.dataset.rendered=controls;actions.innerHTML=controls}
  }
  document.addEventListener('toggle',e=>{const h=e.target;if(h.matches?.(selector)&&h.open&&!state.has(h))paint(h,true)},true);
- document.addEventListener('change',e=>{const h=e.target.closest?.(selector);if(h&&h.open)paint(h,false)});
- document.addEventListener('click',e=>{const h=e.target.closest?.(selector),s=h&&state.get(h);if(!h?.open||!s)return;const svg=e.target.closest?.('[data-anville-review-svg]'),b=e.target.closest?.('[data-anville-review-endpoint]');const offsetButton=e.target.closest?.('[data-anville-review-offset-action]');if(offsetButton){const input=h.querySelector('[data-anville-review-offset]'),next=alignmentOffsetAction(Number(input.value),offsetButton.dataset.anvilleReviewOffsetAction);if(next!==null){input.value=String(next);paint(h,false)}return}if(e.target.closest?.('[data-anville-review-clear]')){s.selected=null;for(const key of ['start','end'])h.querySelector('[data-anville-review-'+key+']').value='';paint(h,false);return}if(svg){const rect=svg.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;s.selected=alignmentHit(s.review,s.plane,(e.clientX-rect.left)*339/rect.width,(e.clientY-rect.top)*344/rect.height);paint(h,false)}else if(b&&s.selected?.candidate&&['start','end'].includes(b.dataset.anvilleReviewEndpoint)){const endpoint=h.querySelector('[data-anville-review-'+b.dataset.anvilleReviewEndpoint+']');endpoint.value=s.selected.col+','+s.selected.row;paint(h,false)}});
+ document.addEventListener('change',e=>{const h=e.target.closest?.(selector);if(h&&h.open){if(e.target.matches?.('[data-anville-review-plane],[data-anville-review-offset],[data-anville-review-grid],[data-anville-review-show]'))saveAlignmentHost(h);paint(h,false)}});
+ document.addEventListener('click',e=>{const h=e.target.closest?.(selector),s=h&&state.get(h);if(!h?.open||!s)return;const svg=e.target.closest?.('[data-anville-review-svg]'),b=e.target.closest?.('[data-anville-review-endpoint]');const offsetButton=e.target.closest?.('[data-anville-review-offset-action]');if(offsetButton){const input=h.querySelector('[data-anville-review-offset]'),next=alignmentOffsetAction(Number(input.value),offsetButton.dataset.anvilleReviewOffsetAction);if(next!==null){input.value=String(next);saveAlignmentHost(h);paint(h,false)}return}if(e.target.closest?.('[data-anville-review-clear]')){s.selected=null;for(const key of ['start','end'])h.querySelector('[data-anville-review-'+key+']').value='';paint(h,false);return}if(svg){const rect=svg.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;s.selected=alignmentHit(s.review,s.plane,(e.clientX-rect.left)*339/rect.width,(e.clientY-rect.top)*344/rect.height);paint(h,false)}else if(b&&s.selected?.candidate&&['start','end'].includes(b.dataset.anvilleReviewEndpoint)){const endpoint=h.querySelector('[data-anville-review-'+b.dataset.anvilleReviewEndpoint+']');endpoint.value=s.selected.col+','+s.selected.row;paint(h,false)}});
 }
 
 function historicalReference(route){
@@ -449,5 +476,5 @@ function historicalReference(route){
  return '<details data-anville-historical-reference><summary>Historical alignment evidence (reference only)</summary><p>Derived from earlier owner recordings. The nine eastward steps are conditional, not independently measured stops, and have no verified reverse direction, global alignment or collision. The local map atlas remains the place to inspect calibrated imagery.</p><p><a href="'+source.url+'" target="_blank" rel="noopener noreferrer">Original public reference (not embedded)</a></p>'+render(null,{corridorSteps:corridor.estimatedSteps,edges:corridor.edges})+alignmentPanel(route)+'</details>';
 }
 bindAlignmentReview();
-return {historicalReference,alignmentReview,alignmentPreview,alignmentHit,movementReviewSummary,alignmentMovementPoints,alignmentSelectedEvidence,alignmentOffsetAction,alignmentDiagram,alignmentPanel,source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,measuredSourceGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,raisedCandidates,roomCandidate,renderRoomOverlay,houseApproachCandidate,renderHouseApproach};
+return {alignmentPreferences,alignmentProfileToken,persistAlignmentPreferences,historicalReference,alignmentReview,alignmentPreview,alignmentHit,movementReviewSummary,alignmentMovementPoints,alignmentSelectedEvidence,alignmentOffsetAction,alignmentDiagram,alignmentPanel,source,features,landmarks,compare,render,wikiPanel,wikiFeatures,wikiCorridor,wikiCandidate,trialGrid,measuredSourceGrid,southernCompatibility,northOffsetReview,silhouetteUncertainty,renderMapOverlay,railwayCandidates,raisedCandidates,roomCandidate,renderRoomOverlay,houseApproachCandidate,renderHouseApproach};
 });
