@@ -1027,11 +1027,6 @@ document.addEventListener('click',e=>{
  V().drafts.pathGraphV5={...old,manual,includeManual:old.includeManual!==false,from:'',to:node,unlocked:[],zones:[],wikiDestination:{id:d.id,floor:d.floor,kind:'workspace'}};
  save();go('Adventure','Map connections');
 });
-function builtInMapPrefs(u,areaId){
- // Retain the original Striaton preferences and isolate every new area's view state.
- if(areaId==='unova:striaton-city')return u.builtInMapV5??={};
- return (u.builtInMapByAreaV5??={})[areaId]??={};
-}
 // Source-listed reference layers: calculate only the active category; never create guessed pins.
 const mapReferenceModes=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both'],['alpha','Historical Alpha']];
 function mapReferenceLayers(r,m){
@@ -1075,6 +1070,11 @@ document.addEventListener('click',e=>{
  }
  const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
 });
+function builtInMapPrefs(u,areaId){
+ // Retain the original Striaton preferences and isolate every new area's view state.
+ if(areaId==='unova:striaton-city')return u.builtInMapV5??={};
+ return (u.builtInMapByAreaV5??={})[areaId]??={};
+}
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
  return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas')+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m);
