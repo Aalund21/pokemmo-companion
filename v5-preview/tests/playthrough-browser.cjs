@@ -322,6 +322,56 @@ async function leagueLossWorkflow(page,origin){
  console.log('Unova League loss, reload, restart, reviewed wins and pending Castle finale passed at '+page.viewportSize().width+' px');
 }
 
+// Synthetic reviewed grid, real browser form and actual routing engine. No game data or network.
+async function mappedOrderWorkflow(page,origin){
+ const errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss()});
+ await page.goto(origin,{waitUntil:'load'});
+ await page.waitForFunction(()=>v5ReadState.status==='ready');
+ await page.evaluate(async()=>{
+  const c=document.createElement('canvas');c.width=160;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#a8b59c';ctx.fillRect(0,0,c.width,c.height);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png')),bytes=await blob.arrayBuffer();
+  let grid=V5TilePath.create(5,3);for(let row=0;row<3;row++)for(let col=0;col<5;col++)grid=V5TilePath.edit(grid,{col,row},'walk');grid=V5TilePath.edit(grid,{col:1,row:0},'blocked');
+  const key=id=>JSON.stringify(['kanto:route-1','items',id]);
+  const m={id:'synthetic-order-map',owner:state.current,region:'Kanto',title:'Route 1',floor:'',source:'Synthetic fixture only',width:160,height:96,imageBytesV1:bytes,imageMimeV1:'image/png',tileGrid:grid,path:[],markers:[
+   {...V5TilePath.center(grid,{col:2,row:0}),kind:'Item',label:'Potion',routeCheckpoint:key('mart-potion')},
+   {...V5TilePath.center(grid,{col:0,row:2}),kind:'Item',label:'Synthetic second objective',routeCheckpoint:key('synthetic-order-second')}
+  ]};
+  await new Promise((resolve,reject)=>{const q=indexedDB.open('mmo-atlas-v5-preview',1);q.onupgradeneeded=()=>{const st=q.result.createObjectStore('maps',{keyPath:'id'});st.createIndex('owner','owner')};q.onerror=()=>reject(q.error);q.onsuccess=()=>{const d=q.result,tx=d.transaction('maps','readwrite');tx.objectStore('maps').put(m);tx.oncomplete=()=>{d.close();resolve()};tx.onabort=()=>{d.close();reject(tx.error)}}});
+  const v=V();v.drafts.challengeV5={run:V5Challenge.newRun({id:'synthetic-order-run',name:'Synthetic order',at:Date.now()-60000,mode:'completion'}),area:'kanto:route-1'};
+  v.drafts.manualNavigationV5={position:V5RouteTools.manualNavigationPoint(m,{col:0,row:0},V5TilePath),destination:null};
+  v.drafts.atlasRegionalAccessV5={enabled:true,region:'Kanto',records:[],flyMaps:[]};
+  v.ui.atlasV5={selected:m.id,layers:{},zoom:100,mode:'none'};save();
+ });
+ await page.reload({waitUntil:'load'});await page.waitForFunction(()=>v5ReadState.status==='ready');
+ await page.evaluate(()=>{
+  const r=V5Routes.find(x=>x.id==='kanto:route-1');r.items.push({id:'synthetic-order-second',name:'Synthetic second objective',kind:'item',requires:[]});
+  go('Adventure','Map atlas');
+ });
+ await page.locator('#v5-map-image').waitFor();
+ const finder=page.locator('form[data-atlas-form="challengeFind"]'),preview=page.locator('[data-area-ordered-preview]');
+ const open=()=>finder.evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5,V().routeChecksV5,V().drafts.manualNavigationV5]));
+ const before=await snapshot();await open();await finder.locator('[name=ordered]').check();await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
+ await preview.waitFor();
+ const body=await preview.textContent();
+ assert.match(body,/2 mapped stops · 6 graph steps/);
+ assert.match(body,/1\. Synthetic second objective · 2 steps/);
+ assert.match(body,/2\. Potion · 4 steps/);
+ assert.match(body,/no exit included/);
+ assert.equal(await snapshot(),before);
+ assert.equal(await page.evaluate(()=>sub),'Map atlas');
+ // Opt-out leaves the ordinary next objective available and removes only the preview.
+ await open();await finder.locator('[name=ordered]').uncheck();await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
+ assert.equal(await preview.count(),0);assert.equal(await snapshot(),before);
+ await open();await finder.locator('[name=ordered]').check();await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();await preview.waitFor();
+ // Changes to reviewed run evidence invalidate the old snapshot, without calculating a new path.
+ await page.evaluate(()=>{const v=V(),run=v.drafts.challengeV5.run;v.drafts.storyEvidenceV5=[{runId:run.id,areaId:'kanto:route-1',objective:JSON.stringify(['kanto:route-1','items','synthetic-order-second']),kind:'item-collected',name:'Synthetic second objective',at:Date.now(),evidence:'Synthetic reviewed pickup',source:'manual-reviewed-observation'}];save();rerender()});
+ assert.equal(await preview.count(),0);
+ await page.getByText('Progress or route evidence changed. Confirm your current position again before recalculating.',{exact:true}).waitFor();
+ assert.deepEqual(errors,[]);assert.deepEqual(dialogs,[]);
+ console.log('Mapped order browser regression passed at '+page.viewportSize().width+' px');
+}
+
 const server=createServer();
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -333,6 +383,10 @@ const server=createServer();
    page.setDefaultTimeout(10000);
    try{await workflow(page,origin);console.log('Playthrough browser regression passed at '+viewport.width+' × '+viewport.height)}
    finally{await page.close()}
+   const orderPage=await browser.newPage({viewport});
+   orderPage.setDefaultTimeout(10000);
+   try{await orderPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await mappedOrderWorkflow(orderPage,origin)}
+   finally{await orderPage.close()}
    const progressionPage=await browser.newPage({viewport});
    progressionPage.setDefaultTimeout(10000);
    try{await progressionPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await progressionWorkflow(progressionPage,origin);console.log('Strict and return-later regression passed at '+viewport.width+' px')}
