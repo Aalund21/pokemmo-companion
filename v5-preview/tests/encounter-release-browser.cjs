@@ -105,6 +105,20 @@ const server=createServer();
     a.equal(await activity.evaluate(el=>el===document.activeElement),true);
     await activity.selectOption('catching');
     a.match(await team.innerText(),/2 \/ 2 roles matched/);
+    // Mixed historical report labels must not invent species artwork.
+    const reportIcons=await page.evaluate(()=>{
+     const saved=v5Loaded;
+     try{
+      v5Loaded={...saved,species:{data:[{id:1,name:'Synthetic catcher',forms:[]}]}};
+      const known=V5ArtUI.knownSpeciesReference('Synthetic catcher');
+      const unknown=V5ArtUI.knownSpeciesReference('Pickup item');
+      v5Loaded={...v5Loaded,species:{data:[{id:1,name:'Synthetic catcher'},{id:2,name:'Synthetic catcher'}]}};
+      return {known,unknown,ambiguous:V5ArtUI.knownSpeciesReference('Synthetic catcher')};
+     }finally{v5Loaded=saved}
+    });
+    a.ok(reportIcons.known);
+    a.equal(reportIcons.unknown,'');
+    a.equal(reportIcons.ambiguous,'');
     // Artwork audit leaves heavyweight controls unmounted until opened.
     await page.evaluate(()=>go('Settings','Artwork coverage'));
     const dup=page.locator('[data-art-duplicates]'),similar=page.locator('[data-art-similar]'),bulk=page.locator('[data-art-bulk]'),revalidate=page.locator('[data-art-revalidate]');

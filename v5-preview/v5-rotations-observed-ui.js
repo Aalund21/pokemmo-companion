@@ -19,7 +19,7 @@ function safariHistoryPanel(rows){
 }
 function rotationDetails(){const d=draft(),c=d.calc;let result=null;try{result=A.chance(c)}catch{}
  return details('Rotation history & reference',
-  '<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+
+  '<p>'+d.rows.length+' historical observations</p>'+A.latest(d.rows).slice(0,60).map(r=>'<div class="vrow"><div><b>'+esc(siteLabel(r.site)+' · '+r.area)+'</b><small>'+(typeof V5ArtUI==='undefined'?'':V5ArtUI.knownSpeciesReference(r.label))+esc(r.label+' · slot '+r.slot)+'</small><small>'+esc(A.status(r))+(A.siteInfo(r.site).historicalOnly?'':' · '+fmt(r.resetAt))+'</small></div><span>'+fmt(r.at)+'</span></div>').join('')+
   (d.rows.length?'<button id="v5-rotation-export" type="button">Export observed rotations</button>':'')+
   '<p>The official encounter update added semi-random daily spawns in Trophy Garden and Great Marsh, updated random encounters in the Johto Safari Zone, and made Altering Cave’s elemental encounters and Pickup contents change by day. It also enabled wild encounters on Sky Pillar '+esc(A.patchReference.skyPillarFloors.join(' and '))+'. Sweet Scent can have its own encounter table.</p>'+
   '<p>'+L(A.patchReference.source,'Official Shiny Wars 2026 encounter update')+'</p>'+safariHistoryPanel(d.rows)+
