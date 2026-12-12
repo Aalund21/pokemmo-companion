@@ -810,30 +810,6 @@ function otherFixedInteractionRefs(r,routeChecks={}){
  const cards=A.npcInteractionCards(r,routeChecks),npcIds=new Set(cards.filter(n=>!n.derived).map(n=>n.id)),linkedItems=new Set(cards.flatMap(n=>n.linked.map(i=>i.id)));
  return A.areaNPCs(r,routeChecks).other.filter(x=>!(x.kind==='NPC'&&npcIds.has(x.entry?.id))&&!(x.kind==='Item interaction reference'&&linkedItems.has(x.entry?.id)));
 }
-function areaPicker(r){
- const groups=regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('');
- return '<form data-quick-npc-area="1" data-workspace-area-switch><label>Find an area <input type="search" name="areaSearch" maxlength="120" autocomplete="off" placeholder="e.g. Johto Route 30"></label><label>Current area<select name="area" required>'+groups+'</select></label><small data-area-picker-status role="status"></small><button type="submit">Change area</button></form>';
-}
-document.addEventListener('input',e=>{
- const input=e.target;
- const form=input.closest('[data-quick-npc-area]');
- if(!form||input.name!=='areaSearch')return;
- const select=form.elements.area,previous=select.value,terms=input.value.trim(),rows=A.areaPickerMatches(rs,terms),fragment=document.createDocumentFragment();
- if(terms)fragment.append(new Option('Choose an area',''));
- for(const region of regions){
-  const matches=rows.filter(r=>r.region===region);if(!matches.length)continue;
-  const group=document.createElement('optgroup');group.label=region;
-  for(const r of matches)group.append(new Option(r.name,r.id));
-  fragment.append(group);
- }
- select.replaceChildren(fragment);
- if(!terms)select.value=prefs().id;
- else if(rows.length===1)select.value=rows[0].id;
- else select.value=rows.some(r=>r.id===previous)?previous:'';
- form.querySelector('button[type="submit"]').disabled=!select.value;
- form.querySelector('[data-area-picker-status]').textContent=!terms?'':rows.length?rows.length+' matching '+(rows.length===1?'area':'areas'):'No matching areas';
-});
-document.addEventListener('change',e=>{const f=e.target.closest('[data-quick-npc-area]');if(f&&e.target.name==='area')f.querySelector('button[type="submit"]').disabled=!e.target.value;});
 function areaQuickPanel(r){
  const u=prefs(),q=A.areaNPCs(r,checks()),selected=q.trainers.find(t=>t.id===u.prepTrainer),f=u.quickNPC?.[r.id]||{},step=d=>trainerStep(r,selected?.id,d),nav=(d,label)=>'<button type="button" data-quick-npc-step="'+d+'" '+(step(d)?'':'disabled')+'>'+label+'</button>';
  const list='<form data-quick-npc-select="1"><label>Trainer / fixed battle<select name="id"><option value="">Choose a trainer</option>'+(A.areaTrainerFilter(r,checks(),trainerFilter(r)).rows).map(t=>'<option value="'+esc(t.id)+'" '+(selected?.id===t.id?'selected':'')+'>'+esc((t.done?'✓ ':'')+t.name+(t.floor?' · '+t.floor:'')+(t.unresolvedContexts?' · incomplete roster/stage':''))+'</option>').join('')+'</select></label><button type="submit">Open trainer</button></form>';
@@ -1112,5 +1088,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-library-tr
 document.addEventListener('submit',e=>{if(!e.target.dataset.routeLibrary)return;e.preventDefault();const f=formData(e.target);const u=prefs();if(rs.some(r=>r.id===u.id))u.areaHistory=A.areaResume(rs,u.areaHistory,u,u.id).history;Object.assign(u,{region:f.region,q:f.q,id:''});save();rerender()});
 document.addEventListener('click',e=>{let b=e.target.closest('[data-library-route]');if(!b)return;openArea(b.dataset.libraryRoute)});
 document.addEventListener('change',e=>{let b=e.target;if(!b.dataset.libraryKind)return;let r=rs.find(x=>x.id===b.dataset.libraryRouteid),k=b.dataset.libraryKind,x=r?.[k]?.find(x=>x.id===b.dataset.libraryEntry);if(r&&x){try{V().routeChecksV5=A.setCompletion(r,k,x.id,checks(),b.checked)}catch(err){alert(err.message)}rerender()}});
+function areaPicker(r){
+ const groups=regions.map(region=>'<optgroup label="'+esc(region)+'">'+rs.filter(a=>a.region===region).map(a=>'<option value="'+esc(a.id)+'" '+(a.id===r.id?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</optgroup>').join('');
+ return '<form data-quick-npc-area="1" data-workspace-area-switch><label>Find an area <input type="search" name="areaSearch" maxlength="120" autocomplete="off" placeholder="e.g. Johto Route 30"></label><label>Current area<select name="area" required>'+groups+'</select></label><small data-area-picker-status role="status"></small><button type="submit">Change area</button></form>';
+}
+document.addEventListener('input',e=>{
+ const input=e.target;
+ const form=input.closest('[data-quick-npc-area]');
+ if(!form||input.name!=='areaSearch')return;
+ const select=form.elements.area,previous=select.value,terms=input.value.trim(),rows=A.areaPickerMatches(rs,terms),fragment=document.createDocumentFragment();
+ if(terms)fragment.append(new Option('Choose an area',''));
+ for(const region of regions){
+  const matches=rows.filter(r=>r.region===region);if(!matches.length)continue;
+  const group=document.createElement('optgroup');group.label=region;
+  for(const r of matches)group.append(new Option(r.name,r.id));
+  fragment.append(group);
+ }
+ select.replaceChildren(fragment);
+ if(!terms)select.value=prefs().id;
+ else if(rows.length===1)select.value=rows[0].id;
+ else select.value=rows.some(r=>r.id===previous)?previous:'';
+ form.querySelector('button[type="submit"]').disabled=!select.value;
+ form.querySelector('[data-area-picker-status]').textContent=!terms?'':rows.length?rows.length+' matching '+(rows.length===1?'area':'areas'):'No matching areas';
+});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-quick-npc-area]');if(f&&e.target.name==='area')f.querySelector('button[type="submit"]').disabled=!e.target.value;});
 moduleTabs.Adventure.push('Route library');renderers['Route library']=panel;rerender();
 })();
