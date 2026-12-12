@@ -32,7 +32,8 @@ test('Selection UI is separate from annotation clicks, retains zoom and renders 
 
 test('Tile reporting stays explicit and uses existing private sighting and reviewed report APIs',()=>{
  assert.match(source,/A\.sightingMarker\(T\.center\(m.tileGrid,q\),record,m\)/);
- assert.match(source,/A\.createImageTileSighting\(T,m,q,f,uid\(\)\)/);
+ assert.match(source,/A\.createUnifiedTileSighting\(T,V5Events,m,q,f,uid\(\),hub\.reports\|\|\[\]\)/);
+ assert.match(source,/if\(legacy\)v\.sightings\.push\(record\);else hub\.reports=reports;\s*persistTileSighting\(name,record\)/);
  assert.match(source,/V5OpenAtlasTileProblem\(m,q\)/);
  assert.match(source,/I observed this sighting on this selected local tile/);
  const report=fs.readFileSync(__dirname+'/../v5-context-feedback-ui.js','utf8');
