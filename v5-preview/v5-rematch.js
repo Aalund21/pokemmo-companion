@@ -116,6 +116,13 @@ function readyOpponents(activities,records,completedRegions,filters={},now=Date.
 
 const amount=(v,label)=>{if(v===''||v==null||!Number.isSafeInteger(Number(v))||Number(v)<0||Number(v)>1e9)throw Error('Enter a valid '+label+' (zero allowed)');return Number(v)};
 const minutes=(v,label)=>{if(v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>1440)throw Error('Enter valid '+label+' minutes');return Number(v)};
+function earningsContext(input){
+ if(input==null)return null;
+ const gameVersion=typeof input.gameVersion==='string'?input.gameVersion.trim():'',badgeCount=input.badgeCount,leagueCleared=input.leagueCleared,partyMaxLevel=input.partyMaxLevel;
+ if(!gameVersion||gameVersion.length>160||!Number.isInteger(badgeCount)||badgeCount<0||badgeCount>8||typeof leagueCleared!=='boolean'||!Number.isInteger(partyMaxLevel)||partyMaxLevel<1||partyMaxLevel>100)throw Error('Confirm game version, regional badges, League status and highest party level');
+ return {gameVersion,badgeCount,leagueCleared,partyMaxLevel};
+}
+function comparableEarnings(b,scope){if(scope==null)return true;if(!b.context)return false;try{return JSON.stringify(earningsContext(b.context))===JSON.stringify(scope)}catch{return false}}
 function runStart(id,name,at,bonus='none',now=Date.now()){
  if(typeof id!=='string'||!id||!String(name||'').trim()||String(name).length>100||!Number.isFinite(at)||at<=0||at>now||!['none','amulet','other','mixed'].includes(bonus))throw Error('Invalid run details');
  return {id,name:String(name).trim(),startedAt:at,bonus,battles:[],endedAt:null,costs:null};
@@ -127,7 +134,7 @@ function runBattle(run,activity,input,now=Date.now()){
  if(run.battles.some(x=>x.opponent===activity.id))throw Error('Opponent already logged in this run; start another run for repeat cycles');
  const gross=amount(input.gross,'observed payout'),battleMinutes=minutes(input.battleMinutes,'battle duration');
  if(battleMinutes<=0||battleMinutes*60000>at-previous+60000)throw Error('Battle duration exceeds the observed interval or is zero');
- return {...run,battles:[...run.battles,{opponent:activity.id,name:activity.name,region:activity.region,kind:kind(activity.id),at,gross,battleMinutes}]};
+ return {...run,battles:[...run.battles,{opponent:activity.id,name:activity.name,region:activity.region,kind:kind(activity.id),at,gross,battleMinutes,...(input.context!=null?{context:earningsContext(input.context)}:{})}]};
 }
 function runFinish(run,input,now=Date.now()){
  if(!run||run.endedAt||!run.battles.length)throw Error('Choose an unfinished run with at least one victory');
@@ -140,13 +147,13 @@ function runMetrics(run){
  const gross=run.battles.reduce((n,b)=>n+b.gross,0),battleMinutes=run.battles.reduce((n,b)=>n+b.battleMinutes,0),elapsed=run.endedAt?(run.endedAt-run.startedAt)/60000:null,cost=run.costs?Object.values(run.costs).reduce((n,x)=>n+x,0):null,net=cost===null?null:gross-cost;
  return {gross,battleMinutes,elapsed,cost,net,perHour:elapsed>0&&net!==null?net*60/elapsed:null,overheadMinutes:elapsed!==null?Math.max(0,elapsed-battleMinutes):null};
 }
-function runHistory(runs,bonus){
- const by=new Map();for(const run of runs||[]){if(!run.endedAt||run.bonus!==bonus)continue;for(const b of run.battles){const x=by.get(b.opponent)||{count:0,gross:0,minutes:0};x.count++;x.gross+=b.gross;x.minutes+=b.battleMinutes;by.set(b.opponent,x)}}
+function runHistory(runs,bonus,context=null){
+ const scope=earningsContext(context),by=new Map();for(const run of runs||[]){if(!run.endedAt||run.bonus!==bonus)continue;for(const b of run.battles){if(!comparableEarnings(b,scope))continue;const x=by.get(b.opponent)||{count:0,gross:0,minutes:0};x.count++;x.gross+=b.gross;x.minutes+=b.battleMinutes;by.set(b.opponent,x)}}
  return new Map([...by].map(([id,x])=>[id,{samples:x.count,meanGross:x.gross/x.count,meanMinutes:x.minutes/x.count}]));
 }
-function runProjection(ids,runs,bonus,overhead,cost){
+function runProjection(ids,runs,bonus,overhead,cost,context=null){
  if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Choose distinct opponents');
- const by=runHistory(runs,bonus),rows=ids.map(id=>({id,...(by.get(id)||{samples:0,meanGross:null,meanMinutes:null})})),known=rows.filter(x=>x.samples),gross=known.reduce((n,x)=>n+x.meanGross,0),battleMinutes=known.reduce((n,x)=>n+x.meanMinutes,0),complete=ids.length>0&&known.length===ids.length;
+ const by=runHistory(runs,bonus,context),rows=ids.map(id=>({id,...(by.get(id)||{samples:0,meanGross:null,meanMinutes:null})})),known=rows.filter(x=>x.samples),gross=known.reduce((n,x)=>n+x.meanGross,0),battleMinutes=known.reduce((n,x)=>n+x.meanMinutes,0),complete=ids.length>0&&known.length===ids.length;
  const elapsed=overhead===''||overhead==null?null:battleMinutes+minutes(overhead,'planned overhead'),net=cost===''||cost==null?null:gross-amount(cost,'planned cost');
  return {rows,known:known.length,total:ids.length,gross,battleMinutes,complete,elapsed:complete?elapsed:null,net:complete?net:null,perHour:complete&&elapsed>0&&net!==null?net*60/elapsed:null};
 }
@@ -183,13 +190,14 @@ function areaTravelPlanner(routes,tools,region,startLocation,available){
  };
 }
 function recommendRun(activities,records,completedRegions,runs,options={},now=Date.now()){
- const {region='',type='',bonus='none',budgetMinutes,changeMinutes,reserveMinutes,expenses,maxOpponents=30,startLocation='',perStopExpense=0,perAreaExpense=0,travelPlanner=null}=options;
+ const {region='',type='',bonus='none',budgetMinutes,changeMinutes,reserveMinutes,expenses,maxOpponents=30,startLocation='',context=null,perStopExpense=0,perAreaExpense=0,travelPlanner=null}=options;
  if(!['none','amulet','other','mixed'].includes(bonus)||!['','trainer','gym'].includes(type))throw Error('Choose a valid payout condition and opponent type');
  const budget=minutes(budgetMinutes,'available'),change=minutes(changeMinutes,'per-area-change'),reserve=minutes(reserveMinutes,'start/end and recovery'),cost=amount(expenses,'total planned expenses'),limit=Number(maxOpponents);
  if(budget<=0||reserve>=budget||!Number.isInteger(limit)||limit<1||limit>100)throw Error('Choose a positive time budget, reserve below budget, and 1–100 opponents');
  if(travelPlanner!==null&&(typeof travelPlanner!=='function'||!region))throw Error('Source-chain travel requires one region');
+ if(context!==null&&!region)throw Error('Choose one region for progression-specific recommendations');
  const stopCost=amount(perStopExpense,'per-battle expense'),areaCost=amount(perAreaExpense,'per-area-change expense');
- const samples=runHistory(runs,bonus),eligible=eligibleOpponentIds(activities,completedRegions),unique=new Map();
+ const samples=runHistory(runs,bonus,context),eligible=eligibleOpponentIds(activities,completedRegions),unique=new Map();
  for(const a of activities){if(!eligible.includes(a.id)||region&&a.region!==region||type&&kind(a.id)!==type||unique.has(a.id))continue;unique.set(a.id,a)}
  const key=a=>a.location?JSON.stringify([a.region,String(a.location).trim().toLowerCase()]):JSON.stringify([a.region,'unknown',a.id]);
  const unobserved=[...unique.values()].filter(a=>!samples.has(a.id)).map(a=>a.id),remaining=[...unique.values()].filter(a=>samples.has(a.id)),hyp={...records},rows=[],travelExcluded=new Map();
@@ -248,5 +256,5 @@ function travelReview(from,to,routes,tools,available=null){
  return checked.status==='Source-listed chain'?{...checked,status:'Source chain with listed field access — verify story gates'}:{...q,status:'No chain with confirmed field access / reviewed transitions'};
 }
 
-const api={leagueOpponent,kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,areaTravelPlanner,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+const api={leagueOpponent,kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,earningsContext,areaTravelPlanner,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
