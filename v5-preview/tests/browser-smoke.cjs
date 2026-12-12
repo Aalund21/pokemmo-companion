@@ -239,6 +239,20 @@ async function anvilleHistoricalReferenceWorkflow(page){
  await page.getByRole('button',{name:'View built-in diagram',exact:true}).click();
  const town=page.locator('[data-builtin-view="anville-exterior"]');
  await town.waitFor({state:'visible'});
+ const zoom=page.locator('[data-anville-viewport="in"]');
+ await zoom.click();
+ assert.equal(await town.getAttribute('viewBox'),[169.5-339/3,172-344/3,339/1.5,344/1.5].join(' '));
+ await page.locator('[data-anville-viewport="reset"]').click();
+ assert.equal(await town.getAttribute('viewBox'),'0 0 339 344');
+ const destinations=page.locator('[data-anville-destinations]');
+ await destinations.locator('summary').click();
+ await destinations.locator('[data-anville-destination-id="rare-candy"]').click();
+ await destinations.locator('[data-anville-destination-action="inspect"]').click();
+ await page.locator('[data-anville-room-drawing="interior-se"]').waitFor({state:'visible'});
+ await destinations.locator('[data-anville-destination-action="clear"]').click();
+ assert.equal(await destinations.evaluate(el=>el.open),true);
+ await page.getByRole('button',{name:'Exit to exterior',exact:true}).click();
+ await town.waitFor({state:'visible'});
  for(const [id,label] of [['interior-n','Northern house interior'],['interior-sw','Southwestern house interior'],['interior-se','Southeastern house interior']]){
   const button=page.getByRole('button',{name:label,exact:true});
   await button.focus();
@@ -251,6 +265,16 @@ async function anvilleHistoricalReferenceWorkflow(page){
   const exitId=id==='interior-n'?'town':'south-edge';
   const overview=page.locator('[data-anville-town-overview]');
   assert.equal(await overview.evaluate(el=>el.open),false);
+  await overview.locator('summary').click();
+  await page.locator('[data-anville-room-review] summary').click();
+  const terrain=page.locator('button[data-builtin-layer="terrainOverlay"]');
+  await terrain.click();
+  assert.equal(await room.locator('[data-anville-room-terrain-cell]').count(),99);
+  assert.equal(await overview.evaluate(el=>el.open),true);
+  assert.equal(await page.locator('[data-anville-room-review]').evaluate(el=>el.open),true);
+  assert.equal(await terrain.evaluate(el=>el===document.activeElement),true);
+  await terrain.click();
+  assert.equal(await room.locator('[data-anville-room-terrain-cell]').count(),0);
   await page.getByRole('button',{name:'Exit to exterior',exact:true}).click();
   assert.equal(await page.locator('button[data-builtin-room="'+exitId+'"]').getAttribute('aria-pressed'),'true');
   await town.waitFor({state:'visible'});
