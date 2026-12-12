@@ -271,12 +271,8 @@ moduleTabs.Settings.push('Artwork coverage');renderers['Artwork coverage']=audit
 const npcLinks=()=>V().drafts.npcSpriteLinksV5??={};
 const npcKey=(r,t)=>JSON.stringify([r.id,t.id]);
 function compact(path){return path?target(path,true):''}
-let catalogSnapshot=null;
-function artworkCatalog(){
- const owner=state.current,sp=v5Data('species'),items=v5Data('items');
- if(!catalogSnapshot||catalogSnapshot.owner!==owner||catalogSnapshot.sp!==sp||catalogSnapshot.items!==items)catalogSnapshot={owner,sp,items,index:A.artworkCatalog(sp,items)};
- return catalogSnapshot.index;
-}
+const artworkCatalogFor=A.artworkCatalogCache();
+function artworkCatalog(){return artworkCatalogFor(state.current,v5Data('species'),v5Data('items'))}
 function itemById(id){const x=artworkCatalog().itemById(id);return (x?publicItemArt(x.name):'')||compact(A.itemPath(x))}
 function referenceSpecies(id,form=0){const x=artworkCatalog().speciesById(id);const path=x?A.reviewedSpeciesPath(x,form,'normal',links()):null;return path?compact(path)+'<small>Normal reference</small>':''}
 function singleFormReference(id){const x=artworkCatalog().speciesById(id);if(!x)return '';const forms=Array.isArray(x.forms)?x.forms:[];return forms.length===1?referenceSpecies(id,forms[0].form_id):''}

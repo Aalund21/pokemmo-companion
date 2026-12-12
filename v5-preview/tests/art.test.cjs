@@ -241,3 +241,12 @@ test('indexed artwork catalog matches exact identity and rejects duplicate ids, 
  a.equal(i.itemMatch({name:'Potion',identityUnknown:true}),null);
 });
 test('indexed artwork rejects ambiguous item IDs even with different names',()=>{const a=require('node:assert/strict'),i=A.artworkCatalog([],[{id:7,name:'Potion',icon_id:3},{id:7,name:'Revive',icon_id:4}]);a.equal(i.itemMatch({name:'Potion'}),null);a.equal(i.held({held_item_id:7}),null);a.equal(i.quote('Revive'),null)});
+
+test('artwork index cache reuses one snapshot and invalidates on catalog or character changes',()=>{
+ const a=require('node:assert/strict'),cache=A.artworkCatalogCache(),species=[{id:1,name:'Bulbasaur'}],items=[{id:7,name:'Potion',icon_id:3}];
+ const first=cache('A',species,items);a.equal(cache('A',species,items),first);
+ const changed=cache('A',species,[{id:7,name:'Potion',icon_id:4}]);a.notEqual(changed,first);a.equal(changed.held({held_item_id:7}),'sprites/itemicons/4.png');
+ const second=cache('A',[{id:2,name:'Ivysaur'}],items);a.equal(second.speciesById(1),null);a.equal(second.speciesById(2).name,'Ivysaur');
+ const other=cache('B',undefined,undefined);a.equal(other.speciesById(2),null);a.equal(other.held({held_item_id:7}),null);
+ a.notEqual(cache('A',species,items),first);
+});

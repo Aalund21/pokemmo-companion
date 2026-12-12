@@ -132,6 +132,14 @@ function artworkCatalog(species,items){
   const p=namedItem(name);return p?{kind:'item',path:itemPath(p)}:null};
  return {speciesById,itemById,namedSpecies,namedItem,itemMatch,held,quote};
 }
+// Retain at most one imported catalog snapshot. Import storage replaces arrays, not rows in place.
+function artworkCatalogCache(){
+ let snapshot=null;
+ return (owner,species,items)=>{
+  if(!snapshot||snapshot.owner!==owner||snapshot.species!==species||snapshot.items!==items)snapshot={owner,species,items,index:artworkCatalog(species,items)};
+  return snapshot.index;
+ };
+}
 function exactItemIcon(id,items){
  if(!validId(id)||!Array.isArray(items))return null;
  const hits=items.filter(x=>x?.id===id);
@@ -331,6 +339,6 @@ function recordingCandidates({kind,route,species=[],items=[],localPokemon=[],npc
  return out.sort((a,b)=>a.label.localeCompare(b.label)||a.path.localeCompare(b.path));
 }
 
- return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,artworkCatalog,exactItemIcon,ownedArtwork,rosterArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
+ return {itemPath,speciesPaths,mapping,key,index,coverage,formCoverage,npcSpritePaths,npcSpriteSearch,npcSpriteLink,speciesIconPreview,reviewedSpeciesPath,reviewedNpcPath,itemMatch,recordingCandidates,trainerSpecies,sheetCells,opaqueBounds,sheetLayout,reviewedSheetCells,displayFrame,fitFrame,animationPlan,animationInput,markerArtwork,artworkCatalog,artworkCatalogCache,exactItemIcon,ownedArtwork,rosterArtwork,speciesReference,observedAppearance,quoteArtwork,heldArtwork,reviewTarget,trainerReference,mapArtworkPlan,directionalFrames,mapArtworkPlacement,markerFacingKey,candidatePage,indexedCandidatePage,batchMappings,resourceAudit,artworkReviewRecords,invalidateArtworkReviews,duplicateScanScope,canonicalPixels,duplicateGroups,duplicateScanBatch,similarityDistance,similarArtwork,comparisonFrames,similarFrames};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Art;
