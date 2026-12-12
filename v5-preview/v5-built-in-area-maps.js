@@ -229,7 +229,7 @@ function anvillePlayerRender(route,selected,landmarks){
  const views=anvilleViews(route);if(!views.length)return '';
  const active=views.find(x=>x.id===selected)||views[0],drawing=anvilleDrawings[active.id];
  const controls='<div class="flex" role="group" aria-label="Inspect Anville Town">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button>';
- if(!drawing)return '<p>Original Anville Town reference schematic. Select a section or house. Exact collision and entry tiles unverified; no tile routing.</p>'+controls+anvilleTownSvg(active.id,landmarks)+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p>';
+ if(!drawing)return '<p>Original Anville Town reference schematic. Select a section or house. Exact collision and entry tiles unverified; no tile routing.</p>'+controls+anvilleTownSvg(active.id,landmarks)+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p>'+anvilleReferenceTasksPanel(route,active.id);
  const art=mapInteriorArtwork(drawing,'av-room-'+active.id,true);
  const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
  const shapes=drawing.features.map(f=>'<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'" fill="'+(art.fill(f)||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+art.furniture(f)+'</g>').join('');
@@ -237,6 +237,240 @@ function anvillePlayerRender(route,selected,landmarks){
  const door=drawing.features.find(f=>f.kind==='door'),exit=door?'<g data-anville-map-passage="room-exit" data-builtin-room="'+exitId+'" style="cursor:pointer"><title>Inspect '+escape(exitName)+'; exact trigger unverified</title><polygon points="'+door.points.map(p=>p.join(',')).join(' ')+'" fill="#eacb80" fill-opacity=".35" stroke="#ffe292" stroke-width=".8"/><text x="'+(door.points.reduce((a,p)=>a+p[0],0)/door.points.length)+'" y="'+(door.points.reduce((a,p)=>a+p[1],0)/door.points.length)+'" text-anchor="middle" fill="#26343d" font-size="3" font-weight="bold">Exit</text></g>':'';
  const npcs=landmarks?drawing.npcs.map((p,i)=>'<g data-anville-room-npc><title>Approximate observed NPC position; may move</title><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#c8944c" stroke="white" stroke-width=".6"/><text x="'+p[0]+'" y="'+(p[1]+.8)+'" text-anchor="middle" font-size="2.2" fill="white">'+(i+1)+'</text></g>').join(''):'';
  return controls+'<section data-anville-interior="'+active.id+'"><h3>'+escape(active.name)+'</h3><svg role="img" aria-label="Original room drawing; not a collision map" data-anville-room-drawing="'+active.id+'" viewBox="0 0 100 100" style="width:100%;max-width:380px;display:block;margin:auto;background:#26343e;border-radius:8px">'+art.defs+shapes+exit+npcs+'</svg><p>'+escape(active.note)+'</p><button type="button" data-builtin-room="'+exitId+'">Exit to exterior</button><small>Approximate furniture and NPC positions. Exact trigger and collision unknown; no gameplay arrival or route certified.</small></section><details data-anville-room-review><summary>Room evidence</summary><p>'+escape(drawing.source)+' · observed '+active.start+'–'+active.end+'s. Source-local reference only.</p></details><details data-anville-town-overview><summary>Town overview</summary>'+anvilleTownSvg(exitId,landmarks)+'</details>';
+}
+
+const anvilleSurveyDirections={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+function anvilleSurvey(areaId,records){
+ if(areaId!==anvilleId||!Array.isArray(records)||records.length>200)throw Error('Choose an exact Anville survey (maximum 200 records)');
+ const vertices=new Map(),edges=new Map(),ids=new Set();
+ const validPoint=p=>p&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&Math.abs(p.col)<=200&&Math.abs(p.row)<=200;
+ const key=p=>p.col+','+p.row;
+ const vertex=p=>{const k=key(p);if(!vertices.has(k))vertices.set(k,{col:p.col,row:p.row});return k};
+ let origin=null,plane=null;
+ for(const r of records){
+  if(!r||typeof r.id!=='string'||!r.id.trim()||r.id.length>100||ids.has(r.id)||r.areaId!==areaId||r.floor!=='Exterior'||r.confirmed!==true||typeof r.source!=='string'||!r.source.trim()||r.source.length>160||typeof r.origin!=='string'||!r.origin.trim()||r.origin.length>100||typeof r.plane!=='string'||!r.plane.trim()||r.plane.length>100||!validPoint(r.start)||typeof r.steps!=='string'||!(/^[NESW]{1,200}$/).test(r.steps))throw Error('Invalid reviewed exterior movement record');
+  if(origin!==null&&origin!==r.origin)throw Error('Do not combine movement records with different origins');
+  if(plane!==null&&plane!==r.plane)throw Error('Do not combine separate elevation or movement planes');
+  origin=r.origin;plane=r.plane;ids.add(r.id);let p={...r.start},from=vertex(p);
+  for(const d of r.steps){
+   const [dx,dy]=anvilleSurveyDirections[d],q={col:p.col+dx,row:p.row+dy};
+   if(!validPoint(q))throw Error('Survey exceeds coordinate bounds');
+   const to=vertex(q),ek=JSON.stringify([from,to]),e=edges.get(ek)||{from,to,dir:d,records:[]};
+   if(!e.records.includes(r.id))e.records.push(r.id);
+   edges.set(ek,e);p=q;from=to;
+  }
+ }
+ return {areaId,floor:'Exterior',origin,plane,vertices:[...vertices.values()],edges:[...edges.values()].map(e=>({...e,records:e.records.slice()})),recordCount:ids.size,complete:false,routable:false};
+}
+function anvilleSurveyPath(areaId,records,start,end){
+ const survey=anvilleSurvey(areaId,records),key=p=>p?.col+','+p?.row;
+ const seen=new Set(survey.vertices.map(key)),s=key(start),t=key(end);
+ if(!Number.isInteger(start?.col)||!Number.isInteger(start?.row)||!Number.isInteger(end?.col)||!Number.isInteger(end?.row)||!seen.has(s)||!seen.has(t))return {status:'Unobserved endpoint',steps:[],previewOnly:true};
+ const adj=new Map(),prev=new Map([[s,null]]),queue=[s];
+ for(const e of survey.edges){if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(e.to)}
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];if(v===t){const steps=[];for(let k=v;k!==null;k=prev.get(k)){const [col,row]=k.split(',').map(Number);steps.push({col,row})}return {status:'Observed movement preview',steps:steps.reverse(),previewOnly:true}}
+  for(const n of adj.get(v)||[])if(!prev.has(n)){prev.set(n,v);queue.push(n)}
+ }
+ return {status:'No observed directed path',steps:[],previewOnly:true};
+}
+// Each surveyed room or elevation has its own coordinate origin. Explicit
+// observed transitions are the only way to move between them. No exterior
+// pixel positions, assumed doorway pairing or story access is inferred.
+function anvilleSurveyNetwork(areaId,sections,transitions){
+ if(areaId!==anvilleId||!Array.isArray(sections)||sections.length>30||!Array.isArray(transitions)||transitions.length>200)throw Error('Invalid Anville survey network');
+ const validId=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=100;
+ const rooms=new Map(),vertices=new Map(),edges=[],recordIds=new Set();
+ const key=(section,col,row)=>JSON.stringify([section,col,row]);
+ for(const s of sections){
+  if(!s||!validId(s.id)||rooms.has(s.id)||s.areaId!==areaId||!validId(s.floor)||!validId(s.origin)||!validId(s.plane)||!Array.isArray(s.records)||!s.records.length)throw Error('Invalid or duplicate surveyed section');
+  // Use the same single-plane validator after checking each original floor
+  // and context. The normalization is internal, never stored as floor evidence.
+  for(const r of s.records){
+   if(!r||r.floor!==s.floor||r.origin!==s.origin||r.plane!==s.plane||recordIds.has(r.id))throw Error('Movement record context mismatch or duplicate');
+   recordIds.add(r.id);
+  }
+  if(recordIds.size>500)throw Error('Survey record limit');
+  const q=anvilleSurvey(areaId,s.records.map(r=>({...r,floor:'Exterior'})));
+  rooms.set(s.id,{id:s.id,floor:s.floor,origin:s.origin,plane:s.plane});
+  for(const p of q.vertices)vertices.set(key(s.id,p.col,p.row),{section:s.id,floor:s.floor,col:p.col,row:p.row});
+  for(const e of q.edges){
+   const [fc,fr]=e.from.split(',').map(Number),[tc,tr]=e.to.split(',').map(Number);
+   edges.push({from:key(s.id,fc,fr),to:key(s.id,tc,tr),kind:'walk',direction:e.dir,records:e.records.slice()});
+  }
+ }
+ const endpoint=p=>{
+  const room=rooms.get(p?.section);
+  if(!room||room.floor!==p.floor||room.origin!==p.origin||room.plane!==p.plane||!Number.isInteger(p.col)||!Number.isInteger(p.row))return null;
+  const k=key(p.section,p.col,p.row);return vertices.has(k)?k:null;
+ };
+ const ids=new Set(),pairs=new Map();
+ for(const t of transitions){
+  if(!t||t.areaId!==areaId||!validId(t.id)||ids.has(t.id)||recordIds.has(t.id)||t.confirmed!==true||!validId(t.source)||!['door','stairs','elevation','other'].includes(t.kind)||!['observed-only','conditional','unknown'].includes(t.access))throw Error('Invalid reviewed transition');
+  const from=endpoint(t.from),to=endpoint(t.to);
+  if(!from||!to||t.from.section===t.to.section)throw Error('Transition endpoints must be observed in different exact sections');
+  ids.add(t.id);
+  const k=JSON.stringify([from,to]);
+  const existing=pairs.get(k);
+  if(existing&&(existing.kind!==t.kind||existing.access!==t.access))throw Error('Conflicting transition observations require review');
+  if(existing)existing.records.push(t.id);
+  else {const edge={from,to,kind:t.kind,access:t.access,records:[t.id]};pairs.set(k,edge);edges.push(edge)}
+ }
+ return {areaId,sections:[...rooms.values()],vertices:[...vertices.values()],edges,complete:false,routable:false};
+}
+function anvilleNetworkPath(areaId,sections,transitions,start,end){
+ const q=anvilleSurveyNetwork(areaId,sections,transitions),key=p=>JSON.stringify([p?.section,p?.col,p?.row]),s=key(start),t=key(end);
+ const by=new Map(q.vertices.map(p=>[key(p),p])),roomBy=new Map(q.sections.map(p=>[p.id,p]));
+ const exact=p=>{const r=roomBy.get(p?.section);return r&&p.floor===r.floor&&p.origin===r.origin&&p.plane===r.plane&&Number.isInteger(p.col)&&Number.isInteger(p.row)&&by.has(key(p))};
+ if(!exact(start)||!exact(end))return {status:'Unobserved endpoint',steps:[],crossings:[],previewOnly:true};
+ const adj=new Map(),prev=new Map([[s,null]]),queue=[s];
+ for(const e of q.edges){if(e.kind!=='walk'&&e.access!=='observed-only')continue;if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(e)}
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];if(v===t){const steps=[],crossings=[];for(let k=v;k!==null;){steps.push(by.get(k));const e=prev.get(k);if(e&&e.kind!=='walk')crossings.push({kind:e.kind,from:by.get(e.from),to:by.get(e.to),records:e.records.slice()});k=e?e.from:null}return {status:'Observed multi-section preview',steps:steps.reverse(),crossings:crossings.reverse(),previewOnly:true}}
+  for(const e of adj.get(v)||[])if(!prev.has(e.to)){prev.set(e.to,e);queue.push(e.to)}
+ }
+ return {status:'No observed directed path',steps:[],crossings:[],previewOnly:true};
+}
+const anvilleCurrentReferences=[
+ {id:'meloetta-den',kind:'raid',name:'Meloetta permanent raid den',authority:'Official update (den and access); community guide (boss identity)',status:'Area confirmed; exact den tile unknown',requirements:'Mt. Silver unlocked; four-player group, no matchmaking',sources:['https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/','https://forums.pokemmo.com/index.php?/topic/185042-perfect-your-pok%C3%A9dex-everything-you-can-register/']},
+ {id:'fly-arrival',kind:'transport',name:'Fly destination',authority:'Official Xmas 2025 update; community guide, September 2026',status:'Officially added; unlock and landing tile unverified',requirements:'Confirm destination is unlocked and Fly is usable; otherwise use the train',sources:['https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/','https://tomato-lettuce-37en.squarespace.com/guides/meloetta-raid-den-strat']},
+ {id:'train-approach',kind:'transport',name:'Gear Station train approach',authority:'Community walkthrough, December 2022',status:'Historical directional guidance; exact endpoints unverified',requirements:'Use the Anville service at Gear Station; confirm current platform and return',sources:['https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html']}
+];
+function anvilleReferences(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return [];
+ return anvilleCurrentReferences.map(x=>({...x,sources:x.sources.slice(),positionVerified:false,routable:false,tile:null}));
+}
+// Historical walkthrough and current source facts are ordered reference stops,
+// not a measured path, unlock claim, or checklist completion.
+const anvilleWalkthroughStops=[
+ {id:'arrive',label:'Arrive by train',zone:'station',hint:'Travel from Gear Station in Nimbasa City; confirm current service and arrival point.',evidence:'Historical walkthrough; wiki',source:'https://pokemmo.fandom.com/wiki/Anville_Town'},
+ {id:'rare-candy',label:'Southeast house — Rare Candy',zone:'town',hint:'Locate the group of houses and speak to the Depot Agent in the southeastern one. First-visit gift; check whether already collected.',evidence:'Historical walkthrough; wiki',source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'},
+ {id:'ultra-ball',label:'Northern grass — hidden Ultra Ball',zone:'north-grass',hint:'After leaving the house, search the grass to the north. No exact interaction tile has been established.',evidence:'Community item reference',source:'https://www.pikammo.fr/Pokemmo/en/locations/anville-town'},
+ {id:'depart',label:'Return to Gear Station',zone:'station',hint:'Use the return train. Confirm its approach, departure and landing independently.',evidence:'Historical walkthrough',source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'}
+];
+const anvilleVerificationTargets=[
+ {id:'arrival',label:'Train arrival and departure',zone:'station',needed:'Both directional transition endpoints'},
+ {id:'station-steps',label:'Station stairs and lower platform',zone:'station',needed:'Counted steps and elevation transition'},
+ {id:'rail-yard',label:'Rail yard boundaries',zone:'rail-yard',needed:'Observed movement and collision'},
+ {id:'grass',label:'Northern grass and hidden Ultra Ball',zone:'north-grass',needed:'Tile alignment and item interaction'},
+ {id:'north-house',label:'Northern house',zone:'town',needed:'Door in both directions and interior'},
+ {id:'southwest-house',label:'Southwestern house',zone:'town',needed:'Door in both directions and interior'},
+ {id:'southeast-house',label:'Southeastern house and Depot Agent',zone:'town',needed:'Door in both directions, interior and NPC interaction'},
+ {id:'south-boundary',label:'Southern bank and tree boundary',zone:'south-edge',needed:'Actual accessible edge and collision'},
+ {id:'fly',label:'Fly arrival',zone:null,needed:'Destination unlock and exact landing'},
+ {id:'den',label:'Meloetta raid den',zone:null,needed:'Current location, approach and access message'},
+ {id:'traders',label:'State-dependent traders',zone:null,needed:'Current NPC presence and interaction positions'}
+];
+// Owner-authorized manual gameplay review, 2026-12-05. Only derived
+// observations retained; no recording frames, player identifiers or raw dialogue.
+const anvilleVideoObservations=[
+ {id:'arrival',start:0,end:15,note:'Gear Station attendant and outbound train; Anville lower station platform reached.'},
+ {id:'station-steps',start:20,end:26,note:'Lower paved platform ascends by stairs to bridge overlooking turntable; return descent at 198–202s.'},
+ {id:'rail-yard',start:25,end:69,note:'Bridge overlooks the rail turntable; three bridge-side figures and train demonstration observed. No track collision survey.'},
+ {id:'grass',start:69,end:106,note:'Northern grass and tree-lined paths traversed; hidden Ultra Ball pickup not established.'},
+ {id:'southwest-house',start:125,end:140,note:'Southwestern doorway entered and exited; two interior NPCs discuss weekend visitors and item trading.'},
+ {id:'southeast-house',start:145,end:173,note:'Southeastern doorway entered and exited; Depot Agent interaction and one Rare Candy acquisition observed at 165s.'},
+ {id:'north-house',start:176,end:194,note:'Northern doorway entered and exited; two NPCs discuss rail workers and the turntable.'},
+ {id:'south-boundary',start:109,end:125,note:'Southern fenced bank and paths in front of houses traversed; exact collision boundary unknown.'},
+ {id:'den',start:89,end:102,note:'Raid den approached on raised ground near northeastern tree line and railway building; dormant access message at 95s.'},
+ {id:'arrival',start:214,end:230,note:'Anville attendant, return train and arrival in Gear Station observed.'}
+];
+// Section-level links are historical observations, never tile-network
+// transitions. Both directions have independent time windows.
+const anvilleVideoTransitions=[
+ {id:'train-out',kind:'train',from:'Nimbasa Gear Station',to:'Anville lower station',start:0,end:15},
+ {id:'stairs-up',kind:'stairs',from:'Anville lower station',to:'Turntable bridge',start:20,end:26},
+ {id:'bridge-town',kind:'walk',from:'Turntable bridge',to:'Town paths',start:55,end:65},
+ {id:'town-bridge',kind:'walk',from:'Town paths',to:'Turntable bridge',start:194,end:199},
+ {id:'stairs-down',kind:'stairs',from:'Turntable bridge',to:'Anville lower station',start:198,end:202},
+ {id:'sw-in',kind:'door',from:'Town paths',to:'Southwestern house',start:125,end:127},
+ {id:'sw-out',kind:'door',from:'Southwestern house',to:'Town paths',start:138,end:140},
+ {id:'se-in',kind:'door',from:'Town paths',to:'Southeastern house',start:145,end:147},
+ {id:'se-out',kind:'door',from:'Southeastern house',to:'Town paths',start:171,end:173},
+ {id:'n-in',kind:'door',from:'Town paths',to:'Northern house',start:176,end:178},
+ {id:'n-out',kind:'door',from:'Northern house',to:'Town paths',start:191,end:194},
+ {id:'train-return',kind:'train',from:'Anville lower station',to:'Nimbasa Gear Station',start:214,end:230}
+];
+function anvilleObservedTransitions(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return [];
+ return anvilleVideoTransitions.map(t=>({...t,source:'Owner gameplay review · Dec 5, 2026',fromTile:null,toTile:null,tileVerified:false,routable:false}));
+}
+function anvilleVideoEvidence(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return [];
+ return anvilleVideoObservations.map(x=>({...x,source:'Owner gameplay review · Dec 5, 2026',tileVerified:false,routable:false}));
+}
+function anvilleMapTasks(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return {walkthrough:[],verification:[]};
+ return {walkthrough:anvilleWalkthroughStops.map(x=>({...x,positionVerified:false,routable:false})),verification:anvilleVerificationTargets.map(x=>({...x,status:anvilleVideoObservations.some(e=>e.id===x.id)?'Gameplay observed; exact tiles unverified':'Needs gameplay evidence',observations:anvilleVideoEvidence(areaId,route).filter(e=>e.id===x.id),verified:false}))};
+}
+const anvilleSectionNodes=[
+ {id:'gear',label:'Nimbasa Gear Station',observed:'Nimbasa Gear Station',external:true,x:120,y:22},
+ {id:'station',label:'Lower station',observed:'Anville lower station',view:'station',x:120,y:88},
+ {id:'bridge',label:'Turntable bridge',observed:'Turntable bridge',view:'rail-yard',x:120,y:154},
+ {id:'town',label:'Town paths',observed:'Town paths',view:'town',x:120,y:220},
+ {id:'south',label:'South paths',observed:'Southern exterior',view:'south-edge',x:80,y:294},
+ {id:'sw',label:'SW house',observed:'Southwestern house',view:'interior-sw',x:40,y:368},
+ {id:'se',label:'SE house',observed:'Southeastern house',view:'interior-se',x:120,y:368},
+ {id:'north',label:'North house',observed:'Northern house',view:'interior-n',x:200,y:294}
+];
+function anvilleSectionGraph(areaId,route){
+ if(areaId!==anvilleId||route?.id!==anvilleId)return null;
+ const nodes=anvilleSectionNodes.map(n=>({...n})),byName=new Map(nodes.map(n=>[n.observed,n.id]));
+ const edges=anvilleObservedTransitions(areaId,route).map(e=>{
+  let from=byName.get(e.from),to=byName.get(e.to);
+  // Southern house doors belong to the observed southern exterior,
+  // not the northern town path. Retain original evidence and IDs.
+  if(['sw','se'].includes(from)&&to==='town')to='south';
+  if(['sw','se'].includes(to)&&from==='town')from='south';
+  return {...e,from,to};
+ });
+ // Both directions were separately observed: Movie 7 north doorway
+ // to southwest frontage; Movie 8 southeast frontage to central paths.
+ // The repeat stationary match in Movie 7 (25.375 vs 37.5s: 303/320
+ // feature matches within 0.7 source px) removes a detour ambiguity,
+ // not the missing common tile origin. No tile edges are created.
+ edges.push(
+  {id:'town-south',kind:'walk',from:'town',to:'south',source:'My Movie 7.mov',start:15.5,end:42.875,fromTile:null,toTile:null,tileVerified:false,routable:false},
+  {id:'south-town',kind:'walk',from:'south',to:'town',source:'My Movie 8.mov',start:18,end:22,fromTile:null,toTile:null,tileVerified:false,routable:false}
+ );
+ return {nodes,edges,tileVerified:false,routable:false,notice:'Historical section connections only. Access and exact movement tiles are not certified.'};
+}
+function anvilleSectionSequence(areaId,route,from,to){
+ const graph=anvilleSectionGraph(areaId,route);
+ const missing={status:'Unknown section',sections:[],transitions:[],previewOnly:true};
+ if(!graph||!graph.nodes.some(n=>n.id===from)||!graph.nodes.some(n=>n.id===to))return missing;
+ const prev=new Map([[from,null]]),queue=[from];
+ for(let i=0;i<queue.length;i++){
+  const current=queue[i];
+  if(current===to){
+   const sections=[],transitions=[];let v=to;
+   while(v!==null){sections.push(graph.nodes.find(n=>n.id===v));const edge=prev.get(v);if(edge)transitions.push(edge);v=edge?edge.from:null}
+   return {status:'Observed section sequence',sections:sections.reverse(),transitions:transitions.reverse(),previewOnly:true};
+  }
+  for(const edge of graph.edges.filter(e=>e.from===current))if(!prev.has(edge.to)){prev.set(edge.to,edge);queue.push(edge.to)}
+ }
+ return {status:'No observed section sequence',sections:[],transitions:[],previewOnly:true};
+}
+// Links for inspecting the next recorded section, not live travel or
+// automatic movement. Sections without graph nodes stay unresolved.
+function anvilleSectionLinks(areaId,route,selected){
+ const g=anvilleSectionGraph(areaId,route);
+ if(!g)return [];
+ const from=g.nodes.find(n=>n.view===selected);if(!from)return [];
+ return g.edges.filter(e=>e.from===from.id).map(e=>{
+  const to=g.nodes.find(n=>n.id===e.to);
+  return {id:e.id,view:to.view||null,label:to.label,kind:e.kind,external:!!to.external,tileVerified:false,routable:false};
+ });
+}
+
+function anvilleReferenceTasksPanel(route,selected){
+ const refs=anvilleReferences(anvilleId,route),tasks=anvilleMapTasks(anvilleId,route),links=anvilleSectionLinks(anvilleId,route,selected);
+ const link=url=>'<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Source</a>';
+ return '<details data-anville-reference-tasks><summary>Area references and map verification</summary><p>Historical observations only; no exact item pins, current access or tile routes certified. Inspecting a section does not mark anything verified.</p>'+
+ '<h4>Area references</h4>'+refs.map(x=>'<p><b>'+escape(x.name)+'</b> · '+escape(x.status)+' · '+escape(x.requirements)+' '+x.sources.map(link).join(' ')+'</p>').join('')+
+ '<h4>Historical item walkthrough ('+tasks.walkthrough.length+' stops)</h4><ol>'+tasks.walkthrough.map(x=>'<li><b>'+escape(x.label)+'</b> · '+escape(x.hint)+' '+link(x.source)+'</li>').join('')+'</ol>'+
+ '<h4>Map verification targets · 0 of '+tasks.verification.length+' verified</h4>'+tasks.verification.map(x=>'<p data-anville-target="'+escape(x.id)+'"><b>'+escape(x.label)+'</b> · '+escape(x.status)+' · '+escape(x.needed)+'</p>').join('')+
+ (links.length?'<h4>Recorded section connections</h4>'+links.map(x=>x.view?'<button type="button" data-builtin-room="'+escape(x.view)+'">Inspect '+escape(x.label)+'</button>':'<p>'+escape(x.label)+' · external connection; access unverified</p>').join(''):'')+'</details>';
 }
 
 function available(areaId,atlas,route){if(areaId===anvilleId)return anvilleViews(route).length>0;return route8Views(areaId,route).length>0||iceViews(areaId,atlas,route).length===5||mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
@@ -350,5 +584,5 @@ function relicPatchOverview(frame,patches,atlas){
  const svg=atlas.recordedGeometrySvg({...frame,marks:[]}).replace('</svg>',outline+'</svg>');
  return '<div data-relic-patch-overview><h4>Shared source-frame context</h4><p>Separate ground patches are shown at their recorded positions before rectification. Their scale and connectivity remain unknown.</p>'+svg+'<ol>'+patches.map(p=>'<li>'+escape(p.note)+'</li>').join('')+'</ol></div>';
 }
-return {available,room,render,activeRoom,sectionOverview};
+return {anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,available,room,render,activeRoom,sectionOverview};
 });
