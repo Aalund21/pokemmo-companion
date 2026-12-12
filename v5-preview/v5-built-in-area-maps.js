@@ -513,7 +513,7 @@ function anvilleSectionGraph(areaId,route){
 }
 function anvilleSectionSequence(areaId,route,from,to){
  const graph=anvilleSectionGraph(areaId,route);
- const missing={status:'Unknown section',sections:[],transitions:[],previewOnly:true};
+ const missing={status:'Unknown section',sections:[],transitions:[],previewOnly:true,routable:false,tileVerified:false};
  if(!graph||!graph.nodes.some(n=>n.id===from)||!graph.nodes.some(n=>n.id===to))return missing;
  const prev=new Map([[from,null]]),queue=[from];
  for(let i=0;i<queue.length;i++){
@@ -521,11 +521,11 @@ function anvilleSectionSequence(areaId,route,from,to){
   if(current===to){
    const sections=[],transitions=[];let v=to;
    while(v!==null){sections.push(graph.nodes.find(n=>n.id===v));const edge=prev.get(v);if(edge)transitions.push(edge);v=edge?edge.from:null}
-   return {status:'Observed section sequence',sections:sections.reverse(),transitions:transitions.reverse(),previewOnly:true};
+   return {status:'Observed section sequence',sections:sections.reverse(),transitions:transitions.reverse(),previewOnly:true,routable:false,tileVerified:false};
   }
   for(const edge of graph.edges.filter(e=>e.from===current))if(!prev.has(edge.to)){prev.set(edge.to,edge);queue.push(edge.to)}
  }
- return {status:'No observed section sequence',sections:[],transitions:[],previewOnly:true};
+ return {status:'No observed section sequence',sections:[],transitions:[],previewOnly:true,routable:false,tileVerified:false};
 }
 // Links for inspecting the next recorded section, not live travel or
 // automatic movement. Sections without graph nodes stay unresolved.
