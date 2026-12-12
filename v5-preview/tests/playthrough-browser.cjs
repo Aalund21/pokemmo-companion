@@ -330,7 +330,7 @@ async function mappedOrderWorkflow(page,origin){
  await page.evaluate(async()=>{
   const c=document.createElement('canvas');c.width=160;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#a8b59c';ctx.fillRect(0,0,c.width,c.height);
   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png')),bytes=await blob.arrayBuffer();
-  let grid=V5TilePath.create(5,3);for(let row=0;row<3;row++)for(let col=0;col<5;col++)grid=V5TilePath.edit(grid,{col,row},'walk');grid=V5TilePath.edit(grid,{col:1,row:0},'blocked');
+  let grid={...V5TilePath.create(5,3),revision:'synthetic-order-r1'};for(let row=0;row<3;row++)for(let col=0;col<5;col++)grid=V5TilePath.edit(grid,{col,row},'walk');grid=V5TilePath.edit(grid,{col:1,row:0},'blocked');
   const key=id=>JSON.stringify(['kanto:route-1','items',id]);
   const m={id:'synthetic-order-map',owner:state.current,region:'Kanto',title:'Route 1',floor:'',source:'Synthetic fixture only',width:160,height:96,imageBytesV1:bytes,imageMimeV1:'image/png',tileGrid:grid,path:[],markers:[
    {...V5TilePath.center(grid,{col:2,row:0}),kind:'Item',label:'Potion',routeCheckpoint:key('mart-potion')},
