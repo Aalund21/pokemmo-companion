@@ -170,3 +170,20 @@ test('Recovered Anville player view exposes original house artwork without certi
   assert.doesNotMatch(h,/<image|<iframe|data-builtin-view="anville-exterior"/);
  }
 });
+
+test('All eight Anville reference views restore historical exterior highlights and passage targets',()=>{
+ const M=require('../v5-built-in-area-maps.js'),r={id:'unova:anville-town'};
+ const links={town:['rail-yard','interior-n','south-edge'],'rail-yard':['town','station'],station:['rail-yard'],'north-grass':[],'south-edge':['interior-sw','interior-se','town']};
+ for(const [id,targets] of Object.entries(links)){
+  assert.equal(M.activeRoom(r.id,id,null,r).id,id);
+  for(const landmarks of [true,false]){
+   const h=M.render(r.id,{selected:id,landmarks},null,r);
+   assert.match(h,new RegExp('data-builtin-room="'+id+'" aria-pressed="true"'));
+   const actual=Array.from(h.matchAll(/data-anville-map-passage="[^"]+" data-builtin-room="([^"]+)"/g),m=>m[1]);
+   assert.deepEqual(actual,targets);
+   assert.match(h,/no tile routing/);
+   assert.doesNotMatch(h,/<image|<iframe/);
+   assert.equal((h.match(/<button type="button" data-builtin-room=/g)||[]).length,8);
+  }
+ }
+});
