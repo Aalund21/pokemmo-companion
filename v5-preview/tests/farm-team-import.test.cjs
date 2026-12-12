@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),C=require('../v5-core.js'),F=require('../v5-farm-team.js'),A=require('../v5-reference.js');
+const idx=A.index([{id:1,name:'Utility',obtainable:true,abilities:[{id:1,name:'Frisk'},{id:2,name:'Pickup'}],moves:[{id:1,type:'level'}]}],[],[{id:1,name:'Thief'}]);
+const raw=(id,ability='Frisk')=>({object_id:id,species_id:1,species_name:'Utility',ivs:'0/0/0/0/0/0',evs:'0/0/0/0/0/0',ability_name:ability,moves:[{move_id:1}]});
+test('official normalization deduplicates PC and party before role planning',()=>{const p=raw('001'),snapshot=C.owned({accountPC:[p],pc:[p],party:[p]});a.equal(snapshot.duplicates,2);a.equal(snapshot.records.length,1);const q=F.combine(idx,snapshot.records,['held','frisk','pickup']);a.equal(q.complete,false);a.equal(q.team.length,1);a.equal(q.team[0].id,'001');});
+test('distinct string identities retain leading zeroes',()=>{const snapshot=C.owned({accountPC:[],pc:[raw('001')],party:[raw('1','Pickup')]});const q=F.combine(idx,snapshot.records,['frisk','pickup']);a.equal(q.complete,true);a.deepEqual(q.team.map(x=>x.id).sort(),['001','1']);});
+test('excluded consumed identity survives normalization but not team planning',()=>{const p=raw('001'),snapshot=C.owned({accountPC:[p],pc:[],party:[p,raw('1','Pickup')]});const q=F.combine(idx,snapshot.records,['frisk','pickup'],{excluded:['001']});a.equal(q.complete,false);a.equal(q.team[0].id,'1');});
+test('numeric object identity rejected by official adapter',()=>a.throws(()=>C.owned({accountPC:[],pc:[raw(1)],party:[]}),/Invalid owned Pokémon record/));
