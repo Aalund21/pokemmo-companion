@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
+    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
     "authority": "community wiki"
   },
   "map": {
@@ -178,7 +178,8 @@
   ],
   "navigationNotes": [
     "Early story visit with Barry, later Team Galactic incident involving Mars. Starter received on Route 201 per source. Named legendary story presence is not a catch guarantee. Source encounter table contains seasonal grass and lure entries; official export primary.",
-    "Complete owner PDF confirms second Mars battle, four grunt cards, Surf pickup and hidden mushroom. No inferred capture objective."
+    "Complete owner PDF confirms second Mars battle, four grunt cards, Surf pickup and hidden mushroom. No inferred capture objective.",
+    "The November 2026 update corrected battle fog incorrectly starting in the low-water section. This does not establish clear weather elsewhere in the area."
   ],
   "coverage": {
     "items": "Two one-unit pickups",

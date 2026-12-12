@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual reference data from supplied desktop PDF, independently worded; no artwork.",
+    "changes": "Factual reference data from supplied desktop PDF, independently worded; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/",
     "authority": "community wiki"
   },
   "map": {
@@ -25,7 +25,28 @@
       "note": "Only ship access described in source; exact unlock unknown."
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "riley-riolu-egg",
+      "name": "Riolu Egg",
+      "kind": "gift",
+      "location": "From Riley after the Team Galactic encounter; no Byron badge prerequisite inferred.",
+      "quantity": 1,
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "hidden-iron-plate",
+      "name": "Iron Plate",
+      "kind": "hidden",
+      "location": "Near the south end of the section explored with Riley; exact tile unverified.",
+      "quantity": 1,
+      "requires": null,
+      "source": "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/",
+      "requirementsUnknown": true
+    }
+  ],
   "trainers": [],
   "layoutReferences": [
     "1F",
@@ -37,12 +58,12 @@
     "Outside"
   ],
   "navigationNotes": [
-    "Ship from Canalave City is the only island access stated in prose. Former ore mine used for training by Byron, Riley and other Canalave Gym members; Team Galactic Grunts mentioned without battle cards. No specific story rewards inferred.",
+    "Ship from Canalave City is the only island access stated in prose. Former ore mine used for training by Byron, Riley and other Canalave Gym members; Team Galactic Grunts mentioned without battle cards. Community walkthrough lists an optional Riolu Egg after Riley's Galactic encounter; exact current eligibility and interaction tile remain unverified.",
     "Six distinct interior encounter sections and outside water encounters. Bronzong lure level 38 on 1F, B1F East/West and B2F East/West, level 39 B3F West. Huntail lure level 37 while surfing outside. Five-Pokémon hordes in interior and outside sections; 5x Onix listed in B2F East/West and B3F West, 5x Slugma in B3F West. Official local encounter export primary; seasonal percentages not reconstructed.",
     "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed."
   ],
   "coverage": {
-    "items": "No item table on complete supplied page; actual pickups and gifts not established",
+    "items": "Two sourced objectives: optional Riolu Egg and hidden Iron Plate. Full item list not independently verified.",
     "trainers": "Grunts mentioned in prose but no trainer cards; battle count unknown",
     "encounters": "Seven source sections summarized; official imported encounter data remains primary"
   },
@@ -71,5 +92,19 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:iron-island:riley",
+      "name": "Riley",
+      "location": "Interior escort section",
+      "kind": "Optional story and gift",
+      "role": "Escort Riley through the mine and defeat Team Galactic to receive the Riolu Egg.",
+      "itemIds": [
+        "riley-riolu-egg"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }

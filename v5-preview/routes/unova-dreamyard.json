@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -135,6 +135,15 @@
       "kind": "item",
       "requires": [],
       "floor": "B1F"
+    },
+    {
+      "id": "early-monkey-gift",
+      "name": "Elemental monkey gift",
+      "kind": "gift",
+      "location": "From the girl beyond the two early trainers, before the Cut barrier. One Pokémon based on the original starter.",
+      "quantity": 1,
+      "requires": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/"
     }
   ],
   "trainers": [
@@ -388,12 +397,27 @@
   "navigationNotes": [
     "Cut opens the ruins; basement access follows the defeat of N and Ghetsis.",
     "Basement trainers may require interaction rather than sight-line triggers; exact movement patterns unverified.",
-    "Source lists Friday Musharna; current availability requires in-game confirmation."
+    "Source lists Friday Musharna; current availability requires in-game confirmation.",
+    "The girl’s optional starter-dependent gift is accessible on the early visit; Cut applies to the ruins beyond, not to the gift."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:unova:dreamyard:early-monkey-giver",
+      "name": "Girl (elemental monkey gift)",
+      "location": "East side before the Cut barrier",
+      "kind": "Starter-dependent gift",
+      "role": "Snivy → Panpour; Tepig → Pansage; Oshawott → Pansear. Only one reward; it is available before the first Gym.",
+      "itemIds": [
+        "early-monkey-gift"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }

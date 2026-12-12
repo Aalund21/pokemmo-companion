@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual entries; location summaries independently worded; no artwork.",
+    "changes": "Selected factual entries; location summaries independently worded; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -747,7 +747,8 @@
   ],
   "navigationNotes": [
     "Space Center battles are separate area records; no gym roster inferred. Dive acquisition follows story battle.",
-    "Surf applies to the west, north and south ocean departures toward Routes 124, 125 and 127; Dive and Space Center story objectives remain separate. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ ."
+    "Surf applies to the west, north and south ocean departures toward Routes 124, 125 and 127; Dive and Space Center story objectives remain separate. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/ .",
+    "Gym revisit shortcut: after earning the Mind Badge, the warp puzzle can be skipped. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",

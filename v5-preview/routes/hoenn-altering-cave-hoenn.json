@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected facts in independently worded descriptions; no artwork.",
+    "changes": "Selected facts in independently worded descriptions; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/201356-changelog-30102026/#comment-2248710",
     "authority": "community wiki"
   },
   "map": {
@@ -27,7 +27,8 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Hoenn variant of shared cave. Source states daily elemental encounter rotation; exact eligibility and reset timing need in-game validation. Do not mix observations across regional cave variants."
+    "Hoenn variant of shared cave. Source states daily elemental encounter rotation; exact eligibility and reset timing need in-game validation. Do not mix observations across regional cave variants.",
+    "The October 2026 update temporarily removed unspecified species for balancing. Do not infer which species were removed or assume the Kanto pool applies."
   ],
   "coverage": {
     "items": "Random Pickup not fixed objectives",

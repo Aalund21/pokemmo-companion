@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Factual data from supplied desktop PDF; paraphrased locations; no artwork.",
+    "changes": "Factual data from supplied desktop PDF; paraphrased locations; no artwork. Additional PokeMMO reference: https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -97,6 +97,26 @@
       "location": "Mr. Psychic in southeast house",
       "quantity": 1,
       "requires": []
+    },
+    {
+      "id": "dojo-hitmonlee",
+      "name": "Hitmonlee",
+      "kind": "gift",
+      "location": "Fighting Dojo; optional alternative after defeating Koichi.",
+      "quantity": 1,
+      "requires": [],
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "choiceGroup": "saffron-dojo-gift"
+    },
+    {
+      "id": "dojo-hitmonchan",
+      "name": "Hitmonchan",
+      "kind": "gift",
+      "location": "Fighting Dojo; optional alternative after defeating Koichi.",
+      "quantity": 1,
+      "requires": [],
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "choiceGroup": "saffron-dojo-gift"
     }
   ],
   "trainers": [
@@ -732,15 +752,147 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:saffron-city:dojo-hideki",
+      "name": "Black Belt Hideki",
+      "floor": "Fighting Dojo",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        },
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "teamStatus": "Community listed; exact team not reverified in the current build",
+      "rewardStatus": "Community-listed initial payout"
+    },
+    {
+      "id": "npc:kanto:saffron-city:dojo-hitoshi",
+      "name": "Black Belt Hitoshi",
+      "floor": "Fighting Dojo",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": false,
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "teamStatus": "Community listed; exact team not reverified in the current build",
+      "rewardStatus": "Community-listed initial payout"
+    },
+    {
+      "id": "npc:kanto:saffron-city:dojo-mike",
+      "name": "Black Belt Mike",
+      "floor": "Fighting Dojo",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 744,
+      "rematchListed": false,
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "teamStatus": "Community listed; exact team not reverified in the current build",
+      "rewardStatus": "Community-listed initial payout"
+    },
+    {
+      "id": "npc:kanto:saffron-city:dojo-aaron",
+      "name": "Black Belt Aaron",
+      "floor": "Fighting Dojo",
+      "team": [
+        {
+          "species": null,
+          "level": 36
+        }
+      ],
+      "listedReward": 864,
+      "rematchListed": false,
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "teamStatus": "Community listed; exact team not reverified in the current build",
+      "rewardStatus": "Community-listed initial payout"
+    },
+    {
+      "id": "npc:kanto:saffron-city:dojo-koichi",
+      "name": "Black Belt Koichi",
+      "floor": "Fighting Dojo",
+      "team": [
+        {
+          "species": "Poliwrath",
+          "level": 37,
+          "moves": [
+            "Close Combat",
+            "Scald",
+            "Ice Punch"
+          ],
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Hitmontop",
+          "level": 37,
+          "moves": [
+            "Close Combat",
+            "Stone Edge"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Hitmonchan",
+          "level": 37,
+          "moves": [
+            "Drain Punch"
+          ],
+          "ability": "Iron Fist"
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 37,
+          "moves": [
+            "High Jump Kick"
+          ],
+          "ability": "Limber"
+        }
+      ],
+      "listedReward": 888,
+      "rematchListed": false,
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "teamStatus": "Community listed; exact team not reverified in the current build",
+      "rewardStatus": "Community-listed initial payout"
     }
   ],
   "navigationNotes": [
     "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles.",
-    "Confirm Tea delivered to a guard, not just acquired in Celadon. One shared guard clearance applies to the four surface gates; the two separate underground paths remain independent of this condition."
+    "Confirm Tea delivered to a guard, not just acquired in Celadon. One shared guard clearance applies to the four surface gates; the two separate underground paths remain independent of this condition.",
+    "Gym revisit shortcut: after earning the Marsh Badge, the warp maze can be skipped. This does not replace the first-visit approach."
   ],
   "coverage": {
-    "items": "Four supplied item entries reviewed; dojo choice and Silph reward recorded as interior references",
-    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified."
+    "items": "Four supplied city item entries plus one optional Fighting Dojo gift choice; Silph rewards remain separate interior references.",
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified. Five additional community-listed optional Fighting Dojo battles; four rosters have unresolved species, current team details and payouts unverified."
   },
   "visualMapEvidence": {
     "file": "Saffron City - PokeMMO Wiki.pdf",
@@ -767,5 +919,20 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:kanto:saffron-city:dojo-reward",
+      "name": "Koichi (Dojo reward)",
+      "location": "Fighting Dojo",
+      "kind": "Choice gift",
+      "role": "After winning the optional Dojo challenge, choose Hitmonlee or Hitmonchan, not both.",
+      "itemIds": [
+        "dojo-hitmonlee",
+        "dojo-hitmonchan"
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }

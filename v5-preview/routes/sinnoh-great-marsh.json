@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt.",
+    "changes": "Selected factual data; independently worded locations; no artwork. Owner PDF reviewed; incomplete data separated from receipt. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -28,7 +28,8 @@
   "trainers": [],
   "navigationNotes": [
     "Safari area with encounter sectors including numbered areas. Preserve local encounter import sector identities; do not substitute wiki rates or assume daily rotating species. Mud and tall-grass movement, transportation, fees and reset mechanics require gameplay evidence.",
-    "Six numbered encounter sectors confirmed as source headings; Area 6 partial. Some placeholder level/rate rows (127–128, ???) are malformed; not imported as encounters. No repeat upload needed."
+    "Six numbered encounter sectors confirmed as source headings; Area 6 partial. Some placeholder level/rate rows (127–128, ???) are malformed; not imported as encounters. No repeat upload needed.",
+    "The July 2026 update confirms some semi-random daily spawns. Preserve distinct encounter sectors; no current species, rates or reset time inferred."
   ],
   "coverage": {
     "items": "Owner PDF ends during Area 6 encounters; no item table visible",

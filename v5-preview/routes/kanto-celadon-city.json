@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Expanded from user-supplied desktop PDF; original IDs preserved; no artwork.",
+    "changes": "Expanded from user-supplied desktop PDF; original IDs preserved; no artwork. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -766,7 +766,8 @@
   ],
   "navigationNotes": [
     "Tea unlocks Saffron guard gates per source. Erika gym access involves Cut and at least one battle. Rocket Hideout stairs are behind poster switch; actual tile geometry pending. Department store has six levels including roof.",
-    "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion."
+    "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion.",
+    "Gym revisit shortcut: after earning the Rainbow Badge, the indoor trees clear. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",

@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied.",
+    "changes": "Selected factual records and paraphrased navigation notes; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/199536-changelog-shiny-wars-2026/",
     "authority": "community wiki"
   },
   "map": {
@@ -717,7 +717,8 @@
   ],
   "navigationNotes": [
     "Complete Wally's catching tutorial before continuing west.",
-    "Norman's gym requires four badges; three consecutive trainer rooms precede the leader."
+    "Norman's gym requires four badges; three consecutive trainer rooms precede the leader.",
+    "Gym revisit shortcut: after earning the Balance Badge, the trainer-room puzzle can be skipped. This does not replace the first-visit approach."
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
