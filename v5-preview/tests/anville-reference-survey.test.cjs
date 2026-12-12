@@ -353,3 +353,23 @@ test('All measured phase offsets account for directed movements without certifyi
   assert.ok(q.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
  }
 });
+
+
+test('Anville section sequences explicitly remain unverified for every endpoint pair',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id},g=M.anvilleSectionGraph(id,r);
+ const verify=q=>{assert.equal(q.previewOnly,true);assert.equal(q.routable,false);assert.equal(q.tileVerified,false);};
+ assert.equal(g.nodes.length,8);
+ for(const a of g.nodes)for(const b of g.nodes){
+  const q=M.anvilleSectionSequence(id,r,a.id,b.id);verify(q);
+  assert.equal(q.sections[0].id,a.id);assert.equal(q.sections.at(-1).id,b.id);
+  assert.equal(q.transitions.length,q.sections.length-1);
+  q.transitions.forEach((e,i)=>{
+   assert.equal(e.from,q.sections[i].id);assert.equal(e.to,q.sections[i+1].id);
+   assert.equal(e.routable,false);assert.equal(e.tileVerified,false);
+   assert.equal(e.fromTile,null);assert.equal(e.toTile,null);
+  });
+ }
+ for(const q of [M.anvilleSectionSequence(id,r,'missing','town'),M.anvilleSectionSequence(id,r,'town','missing'),M.anvilleSectionSequence(id,{id:'unova:route-8'},'town','north')]){
+  verify(q);assert.equal(q.sections.length,0);assert.equal(q.transitions.length,0);
+ }
+});
