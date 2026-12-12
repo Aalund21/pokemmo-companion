@@ -19,6 +19,10 @@ function previewTests(run,scheduler){
  ["duplicate candidate",()=>throws(()=>r({...p,crops:[c,c]}))],
  ["explicit simulation flag",()=>throws(()=>r({...p,planningOnly:false}))],
  ["no actual changes",()=>!r().actualInventoryChanged&&p.stock[0].quantity===12],
+ ["reschedule around existing appointment",()=>{const v=r().visits[0],blocked=[[v.start,v.end]],o=r({...p,blocked});return o.result.selectedIds.length===1&&o.visits[0].start>=v.end&&!o.visits.some(x=>x.start<v.end&&x.end>v.start)&&blocked[0][0]===v.start}],
+ ["overlapping reservations",()=>{const blocked=[[start,start+1800000],[start+600000,start+3600000]],o=r({...p,blocked});return o.result.selectedIds.length===1&&o.visits.every(v=>v.start>=start+3600000)}],
+ ["fully reserved horizon",()=>{const o=r({...p,blocked:[[start,start+48*3600000]]});return !o.result.selectedIds.length&&!o.visits.length&&o.skipped[0].reason==="no-fitting-schedule"}],
+ ["reject invalid reservations",()=>[null,{},[[start,start]],[[start+1,start]],[[start,Infinity]],[[start+.5,start+1000]],Array.from({length:2001},()=>[start,start+1])].every(blocked=>throws(()=>r({...p,blocked})))],
  ["outside horizon",()=>r({...p,hours:24,crops:[{...c,earliestHours:20}]}).skipped.length===1]
  ];for(const [n,f] of cases)if(!f())throw Error(n);return cases.length;
 }

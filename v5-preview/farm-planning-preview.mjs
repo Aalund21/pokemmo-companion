@@ -7,6 +7,9 @@ export function runFarmPreview(input,scheduler){
  const key=s=>typeof s==="string"&&/^[A-Za-z0-9_.:-]{1,80}$/.test(s);
  if(!input||input.planningOnly!==true||!Number.isSafeInteger(input.start)||input.start%M!==0||!int(input.hours,24,168)||!int(input.cashBudget)||!["low","expected"].includes(input.objective)||!Array.isArray(input.crops)||input.crops.length>8||!input.crops.length||!Array.isArray(input.stock)||!Array.isArray(input.week))throw Error("Invalid preview settings");
  const week=scheduler.availability(input.week),scope="local-farm-preview",now=new Date(input.start).toISOString(),end=input.start+input.hours*H;
+ const blocked=input.blocked===undefined?[]:input.blocked;
+ if(!Array.isArray(blocked)||blocked.length>2000||blocked.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isSafeInteger)||x[0]>=x[1]))throw Error("Invalid reserved visit intervals");
+ const reserved=blocked.map(([start,end])=>({start,end}));
  const batches=[],skipped=[],ids=new Set();
  for(const c of input.crops){
    if(!c||!key(c.id)||ids.has(c.id)||!key(c.cropId)||!key(c.plotGroup)||!int(c.plots,1,180)||!int(c.earliestHours,0,input.hours)||!c.timing||!int(c.low,0,100)||!int(c.expected,c.low,100)||!int(c.high,c.expected,100)||!int(c.reserve,0,18000)||!int(c.salePrice)||!int(c.saleFee)||!int(c.otherCost)||!Array.isArray(c.seeds)||!c.seeds.length||c.seeds.length>10)throw Error("Invalid crop candidate");
@@ -16,7 +19,7 @@ export function runFarmPreview(input,scheduler){
      if(!key(s.assetKey)||!int(s.perPlot,1,10)||!int(s.owned,0,s.perPlot*c.plots)||!int(s.purchasePrice)||!int(s.ownedValue))throw Error("Invalid seed requirements");
      return {assetKey:s.assetKey,quantity:s.perPlot*c.plots,ownedQuantity:s.owned,purchaseQuote:q(s.assetKey,s.purchasePrice),ownedValueQuote:q(s.assetKey,s.ownedValue)};
    });
-   const cfg={...c.timing,week:input.week,start:input.start+c.earliestHours*H,horizon:Math.min(7,input.hours/24),limit:1,order:"completion",blocked:[]};
+   const cfg={...c.timing,week:input.week,start:input.start+c.earliestHours*H,horizon:Math.min(7,input.hours/24),limit:1,order:"completion",blocked};
    const result=scheduler.plan(cfg),choice=result.choices[0];
    if(!choice||choice.harvest+choice.durations.harvest*M>end){skipped.push({id:c.id,reason:"no-fitting-schedule"});continue;}
    const batch={id:c.id,scope,cropId:c.cropId,plots:c.plots,plotIds:Array.from({length:c.plots},(_,i)=>`${c.plotGroup}:${i+1}`),recipeReviewed:true,yieldReviewed:true,accessReviewed:true,yieldPerPlot:{low:c.low,expected:c.expected,high:c.high},reserveBerries:c.reserve,inputs,otherCostsReviewed:true,otherCashCost:c.otherCost,saleQuote:q(c.cropId,c.salePrice),saleFeeReviewed:true,saleFee:c.saleFee};
@@ -25,7 +28,7 @@ export function runFarmPreview(input,scheduler){
    if(adapted.batch.visits.some(v=>{for(let t=v.start;t<v.end;t+=M)if(!scheduler.active(t,week))return true;return false;})){skipped.push({id:c.id,reason:"outside-availability"});continue;}
    batches.push(adapted.batch);
  }
- const result=optimizeFarmCandidates(batches,{scope,now,maxQuoteAgeMs:1,reserved:[],cashBudget:input.cashBudget,ownedInventory:input.stock,start:input.start,end,objective:input.objective});
+ const result=optimizeFarmCandidates(batches,{scope,now,maxQuoteAgeMs:1,reserved,cashBudget:input.cashBudget,ownedInventory:input.stock,start:input.start,end,objective:input.objective});
  const selected=new Set(result.selectedIds);
  const visits=batches.filter(b=>selected.has(b.id)).flatMap(b=>b.visits.map(v=>({...v,id:b.id,cropId:b.cropId}))).sort((a,b)=>a.start-b.start);
  return {result,visits,skipped,planningOnly:true,actualInventoryChanged:false};
