@@ -141,6 +141,11 @@ function trainerObservation(route,trainer){
  const q=forArea(route),rows=q?.trainers.filter(x=>x.trainerId===trainer.id&&x.name===trainer.name)||[];
  return rows.length===1?{...rows[0],date:q.date}:null;
 }
-return {forArea,trainerObservation};
+function itemObservation(route,item){
+ if(!item?.id||!Array.isArray(route?.items)||route.items.filter(x=>x.id===item.id).length!==1)return null;
+ const q=forArea(route),rows=q?.items.filter(x=>x.id===item.id&&x.name===item.name)||[];
+ return rows.length===1?{...rows[0],date:q.date}:null;
+}
+return {forArea,trainerObservation,itemObservation};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Dec03Review;
