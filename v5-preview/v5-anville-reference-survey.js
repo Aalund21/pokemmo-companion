@@ -373,20 +373,21 @@ function alignmentPreview(review,plane,start,end){
  const valid=v=>v&&p.map.cells.some(c=>c.col===v.col&&c.row===v.row&&c.terrain==='walk'&&c.status==='candidate');
  return valid(start)&&valid(end)?C.preview(p.map,start,end):null;
 }
-function alignmentDiagram(review,plane,{movement=false,start=null,end=null}={}){
+const localReviewImage=url=>typeof url==='string'&&/^blob:[^\s<>"'&]+$/.test(url)?url:'';
+function alignmentDiagram(review,plane,{movement=false,start=null,end=null,imageUrl=''}={}){
  const p=review?.planes.find(x=>x.map.plane===plane);if(!p)return '';
  const g=review.grid,xy=v=>[g.originX+v.col*g.pitchX,g.originY+v.row*g.pitchY],route=alignmentPreview(review,plane,start,end);
  const paths=wikiFeatures.map(f=>'<polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'" fill="#8094a0" fill-opacity=".12" stroke="#8094a0" stroke-width=".5"/>').join('');
- let grid='';for(let x=g.originX%g.pitchX;x<=339;x+=g.pitchX)grid+='<path d="M'+x+' 0V344"/>';for(let y=g.originY%g.pitchY;y<=344;y+=g.pitchY)grid+='<path d="M0 '+y+'H339"/>';
+ let grid='';for(let x=(g.originX-g.pitchX/2)%g.pitchX;x<=339;x+=g.pitchX)grid+='<path d="M'+x+' 0V344"/>';for(let y=(g.originY-g.pitchY/2)%g.pitchY;y<=344;y+=g.pitchY)grid+='<path d="M0 '+y+'H339"/>';
  const colors={compatible:'#48df80',contradiction:'#ff635b',unresolved:'#ffd34d',outside:'#b2b2b2'};
  const points=movement&&p===review.planes[0]?[...review.north.best.points,...review.south.vertices]:[];
  const dots=points.map(v=>{const [x,y]=xy(v);return '<circle data-anville-review-movement="'+v.status+'" cx="'+x+'" cy="'+y+'" r="1.6" fill="'+colors[v.status]+'"/>'}).join('');
  const line=route?.steps.length?'<polyline data-anville-review-path points="'+route.steps.map(v=>xy(v).join(',')).join(' ')+'" fill="none" stroke="#ffe292" stroke-width="1.6"/>':'';
- return '<svg role="img" aria-label="Unverified source-local alignment and terrain hypotheses" viewBox="0 0 339 344" style="display:block;width:100%;max-width:420px;margin:auto;background:#27363e">'+paths+renderMapOverlay(p)+'<g data-anville-review-full-grid stroke="#9baeb9" stroke-width=".3" opacity=".7">'+grid+'</g>'+dots+line+'</svg>'+(route?'<p>'+route.status+' · '+Math.max(0,route.steps.length-1)+' candidate moves.</p>':'');
+ return '<svg role="img" aria-label="Unverified source-local alignment and terrain hypotheses" viewBox="0 0 339 344" style="display:block;width:100%;max-width:420px;margin:auto;background:#27363e">'+(localReviewImage(imageUrl)?'<image data-anville-local-raster href="'+localReviewImage(imageUrl)+'" width="339" height="344" preserveAspectRatio="none"/>':paths)+renderMapOverlay(p)+'<g data-anville-review-full-grid stroke="#9baeb9" stroke-width=".3" opacity=".7">'+grid+'</g>'+dots+line+'</svg>'+(route?'<p>'+route.status+' · '+Math.max(0,route.steps.length-1)+' candidate moves.</p>':'');
 }
-function alignmentPanel(route){
+function alignmentPanel(route,imageUrl=''){
  if(route?.id!=='unova:anville-town')return '';
- return '<details data-anville-measured-review><summary>Measured grid and recorded movement (experimental)</summary><p>Original source-local schematic only; no game artwork, verified tile origin or production routing. Adjustments and preview endpoints are temporary.</p><label>Surface <select data-anville-review-plane>'+Object.entries(planeNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Horizontal offset <input data-anville-review-offset type="range" min="-7.5" max="3.75" step=".25" value="-3.75"></label><label><input type="checkbox" data-anville-review-show> Show recorded movement (town ground)</label><div data-anville-review-result></div></details>';
+ return '<details data-anville-measured-review'+(localReviewImage(imageUrl)?' data-anville-review-image="'+localReviewImage(imageUrl)+'"':'')+'><summary>Measured grid and recorded movement (experimental)</summary><p>'+(localReviewImage(imageUrl)?'Private original image; source-local hypotheses only.':'Source-local schematic only; no game artwork.')+' No verified tile origin or production routing. Adjustments and preview endpoints are temporary.</p><label>Surface <select data-anville-review-plane>'+Object.entries(planeNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Horizontal offset <input data-anville-review-offset type="range" min="-7.5" max="3.75" step=".25" value="-3.75"></label><label><input type="checkbox" data-anville-review-show> Show recorded movement (town ground)</label><div data-anville-review-result></div></details>';
 }
 function bindAlignmentReview(){
  if(typeof document==='undefined')return;
@@ -402,7 +403,7 @@ function bindAlignmentReview(){
   }
   const point=k=>{const v=target.querySelector('[data-anville-review-'+k+']')?.value;if(!v)return null;const [col,row]=v.split(',').map(Number);return {col,row}};
   const q=s.review,n=q.north,t=q.south;
-  target.querySelector('[data-anville-review-diagram]').innerHTML=alignmentDiagram(q,plane,{movement,start:point('start'),end:point('end')})+(movement&&plane==='wiki-town-ground-hypothesis'?'<p>North '+n.best.compatible+'/'+n.standing+' compatible, '+n.best.contradictions+' contradictions, '+n.best.unknown+' unresolved; south '+t.compatibleVertices+'/'+t.vertices.length+' compatible, '+t.unresolved.length+' unresolved. Green compatible, red contradiction, yellow unresolved. Fit is not registration.</p>':'');
+  target.querySelector('[data-anville-review-diagram]').innerHTML=alignmentDiagram(q,plane,{movement,start:point('start'),end:point('end'),imageUrl:host.dataset.anvilleReviewImage||''})+(movement&&plane==='wiki-town-ground-hypothesis'?'<p>North '+n.best.compatible+'/'+n.standing+' compatible, '+n.best.contradictions+' contradictions, '+n.best.unknown+' unresolved; south '+t.compatibleVertices+'/'+t.vertices.length+' compatible, '+t.unresolved.length+' unresolved. Green compatible, red contradiction, yellow unresolved. Fit is not registration.</p>':'');
  }
  document.addEventListener('toggle',e=>{const h=e.target;if(h.matches?.(selector)&&h.open&&!state.has(h))paint(h,true)},true);
  document.addEventListener('change',e=>{const h=e.target.closest?.(selector);if(h&&h.open)paint(h,false)});
