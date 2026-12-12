@@ -1,0 +1,14 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+(function suite(test,a,api){
+ const base={preset:"breloom",currentSpecies:"Shroomish",nextSpecies:"Breloom",reviewed:true,requiredMovesRetained:true,requiredAbilityAvailable:true};
+ test("Spore must actually be learned before evolution",()=>{a.equal(api.assess({...base,moveLearned:false}).status,"must-cancel");a.equal(api.assess({...base,moveLearned:true}).status,"manually-cleared")});
+ test("unknown learned state also blocks evolution",()=>{a.equal(api.assess(base).status,"must-cancel")});
+ test("all three Pickup builds block ability-losing evolution",()=>{for(const r of api.list().filter(r=>r.kind==="retain-ability"))a.equal(api.assess({...base,preset:r.preset,currentSpecies:r.from,nextSpecies:r.to,moveLearned:true}).status,"must-cancel")});
+ test("confirmed Spore does not waive ability verification",()=>{a.equal(api.assess({...base,moveLearned:true,requiredAbilityAvailable:undefined}).status,"hold-for-review");a.equal(api.assess({...base,moveLearned:true,requiredAbilityAvailable:false}).status,"must-cancel")});
+ test("unlisted evolution never assumed safe",()=>{a.equal(api.assess({preset:"banette",currentSpecies:"Shuppet",nextSpecies:"Banette"}).status,"hold-for-review")});
+ test("manual evidence required for unlisted evolution",()=>{a.equal(api.assess({...base,preset:"banette",currentSpecies:"Shuppet",nextSpecies:"Banette"}).status,"manually-cleared")});
+ test("data immutable and all rules source linked",()=>{const r=api.list();a.equal(r.length,4);r[0].move="Other";a.equal(api.list()[0].move,"Spore");a.equal(api.list().every(x=>x.source.startsWith("https://")),true)});
+ test("known rules cannot be bypassed by case or whitespace",()=>{a.equal(api.assess({...base,preset:" BRELOOM ",currentSpecies:" shroomish ",nextSpecies:"BRELOOM"}).status,"must-cancel");a.equal(api.assess({...base,preset:" MEOWTH ",currentSpecies:"Meowth",nextSpecies:"Persian",moveLearned:true}).status,"must-cancel");a.equal(api.list(" BRELOOM ").length,1)});
+ test("reviewed loss of any required move or ability blocks even unlisted evolutions",()=>{const x={...base,preset:"custom",currentSpecies:"A",nextSpecies:"B"};for(const flags of [{requiredMovesRetained:false},{requiredAbilityAvailable:false},{requiredMovesRetained:false,requiredAbilityAvailable:false}]){const result=api.assess({...x,...flags});a.equal(result.status,"must-cancel");a.equal(result.rule,null)}});
+ test("unreviewed negative flags and unknown evidence remain review holds",()=>{const x={...base,preset:"custom",currentSpecies:"A",nextSpecies:"B"};a.equal(api.assess({...x,reviewed:false,requiredMovesRetained:false}).status,"hold-for-review");a.equal(api.assess({...x,requiredMovesRetained:null}).status,"hold-for-review");a.equal(api.assess({...x,requiredAbilityAvailable:"true"}).status,"hold-for-review")});
+})(test,assert,require('../v5-evolution-guard.js'));

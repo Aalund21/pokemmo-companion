@@ -1,0 +1,11 @@
+# Optional issue report evidence
+
+In **Settings → Beta testing → Report a problem**, enter a title and your own description; optionally add the page/feature, up to five HTTPS links, up to three screenshots (PNG/JPEG/WebP, 4 MiB each), and one MP4/MOV/WebM clip (up to 30 seconds and 12 MiB). Total media limit: 16 MiB. The browser has to understand the clip to verify its duration; if a phone codec does not preview, trim/export it as a compatible MP4 or use screenshots.
+
+**Review issue report** presents the exact explanation, links, and local media preview. Confirm it is safe, then download one ZIP with `report.json` and only the selected files. Changing any field invalidates the review. Leaving the screen or changing profile clears the unsaved draft. No app export, chat, profile, or library record is read or attached automatically. Source URLs aren't fetched; original filenames and filesystem locations aren't included. The original media might still contain audio, screenshots of player data, and embedded metadata. Crop/trim and inspect privately before sharing. The local download does not send anything.
+
+## Integration notes for #31 / #32
+
+This ships against the existing Beta testing screen without changing the shared index or requiring #31. Reuse the `V5Beta.composeIssueReport(input, files, at)` and `issueReportZip(input, files, reviewed, at)` contract for contextual reports once the shared loader is integrated. Supply an explicitly reviewed page/feature label via `location`; keep raw controls, profile names, routing decisions, and unrelated saved data out. Never join the packet to public issue automation, or accept client review/clip headers as server trust. Future intake needs a separate approved private upload route, content inspection, malware protection, retention, review/redaction, and moderator access. Do not expose raw media or text to a public issue by default.
+
+Tests: native unit coverage for allowlisted fields, bounded media, HTTPS links, genuine signatures, ZIP directory and user review. The standalone Chromium regression uses a generated color tile and video, and confirms no external requests, draft cleanup and ZIP contents at phone and desktop widths.

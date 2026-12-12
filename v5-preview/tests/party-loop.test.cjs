@@ -1,0 +1,31 @@
+'use strict';
+const test=require('node:test');
+function verify({P}){
+ let count=0;const check=(m,fn)=>{fn();count++},assert=(x,m)=>{if(!x)throw Error(m)},throws=fn=>{let ok=false;try{fn()}catch{ok=true}assert(ok,'expected rejection')};
+ const nodes=['S','A','B'].map(id=>({id,area:id,region:'Hoenn'})),engine={nodes,plan({from,to}){const d={'S>A':1,'A>B':1,'B>A':1}[from+'>'+to];return {options:d===undefined?[]:[{method:'walk',status:'available',walkingTransitions:d,steps:[]}]}}};
+ const pools=[{id:'a',member:'Slot 1',move:'Sweet Scent',max:6,current:2},{id:'b',member:'Slot 1',move:'Surf',max:4,current:0},{id:'c',member:'Slot 2',move:'Thief',max:4,current:0}];
+ const site={id:'rock',areaId:'A',label:'Rock',ready:0,cooldown:1,duration:1,costs:{a:2,b:1,c:1},reviewed:true};
+ const item=(id,target,restore,stock=1,duration=1)=>({id,label:id,target,restore,stock,duration,effectConfirmed:true});
+ const healer={areaId:'B',kind:'center',label:'Center',duration:1,currentAccess:true,repeatable:true,fullPartyPP:true,requiresBattleNow:false};
+ const run=(extra={})=>P.simulatePartyLoop({engine,originId:'S',sites:[site],pools,healers:[healer],policy:{mode:'none'},minutesPerTransition:1,horizon:20,...extra});
+ check('one missing pool blocks visit',()=>assert(run().visits===0,'missing PP'));
+ check('no recovery consumes every move independently',()=>{const q=run({pools:pools.map(p=>({...p,current:p.max}))});assert(q.visits===3&&q.remainingPP.map(p=>p.pp).join(',')==='0,1,1','independent')});
+ check('member item does not restore another member',()=>{const q=run({policy:{mode:'items',items:[item('Elixir','member',2)]}});assert(q.visits===0&&q.remainingStock[0].quantity===1,'member scope')});
+ check('two member uses consume shared stock',()=>{const q=run({policy:{mode:'items',items:[item('Elixir','member',2,2)]},maxVisits:1});assert(q.visits===1&&q.itemUses===2&&q.remainingStock[0].quantity===0&&q.steps.filter(x=>x.kind==='item').every(x=>x.targets.includes('c')?x.targets.length===1:x.targets.length===2),'shared stock')});
+ check('single move items cannot restore multiple pools',()=>{const q=run({policy:{mode:'items',items:[item('Ether','move',2,2)]},maxVisits:1});assert(q.visits===1&&q.itemUses===2&&q.steps.filter(x=>x.kind==='item').every(x=>x.targets.length===1),'single move')});
+ check('multiple item types can combine',()=>{const q=run({pools:pools.map(p=>({...p,current:0})),policy:{mode:'items',items:[item('Elixir','member',2),item('Ether','move',1)]},maxVisits:1});assert(q.visits===1&&q.itemUses===2&&q.remainingStock.every(x=>x.quantity===0),'mix')});
+ check('full member recovery capped independently',()=>{const q=run({policy:{mode:'items',items:[item('Max Elixir','member','full',2)]},maxVisits:1});assert(q.remainingPP.map(x=>x.pp).join(',')==='4,3,3','max caps')});
+ check('whole-party center recovery requires reachable legs',()=>{const q=run({originId:'A',policy:{mode:'centers'},maxVisits:1});assert(q.visits===1&&q.heals===1&&q.remainingPP.map(x=>x.pp).join(',')==='4,3,3','center')});
+ check('single-pool healer does not qualify',()=>assert(run({originId:'A',policy:{mode:'centers'},healers:[{...healer,fullPartyPP:false,fullPP:true}]}).visits===0,'full party'));
+ check('field excluded in centers mode',()=>assert(run({originId:'A',policy:{mode:'centers'},healers:[{...healer,kind:'field'}]}).visits===0,'field excluded'));
+ check('field mode permits confirmed full party healer',()=>assert(run({originId:'A',policy:{mode:'field'},healers:[{...healer,kind:'field'}],maxVisits:1}).heals===1,'field'));
+ check('explicit zero required for unused move',()=>throws(()=>run({sites:[{...site,costs:{a:1,b:0}}]})));
+ check('duplicate member move rejected',()=>throws(()=>run({pools:[...pools,{...pools[0],id:'d'}]})));
+ check('ambiguous member variants rejected',()=>throws(()=>run({pools:[pools[0],{...pools[1],member:'slot 1'},pools[2]]})));
+ check('duplicate item labels rejected',()=>throws(()=>run({policy:{mode:'items',items:[item('Ether','move',1),{...item('other','move',2),label:'ether'}]}})));
+ check('unknown route excluded',()=>assert(run({engine:{nodes,plan:()=>({options:[{method:'walk',status:'unknown',walkingTransitions:1}]})},pools:pools.map(p=>({...p,current:p.max}))}).visits===0,'unknown'));
+ check('actual stock and PP unchanged',()=>{const items=[item('Elixir','member',2,2)],before=JSON.stringify([pools,site,items]);run({policy:{mode:'items',items}});assert(before===JSON.stringify([pools,site,items]),'mutation')});
+ check('recovery search bounded and disclosed',()=>{const q=run({pools:[{id:'a',member:'Slot 1',move:'Move',max:1000,current:0}],sites:[{...site,costs:{a:300}}],policy:{mode:'items',items:[item('Ether','move',1,500,.001)]},horizon:20});assert(q.searchLimited&&q.visits===0,'bound')});
+ return count;
+}
+test('party farming PP and shared item recovery contracts',()=>verify({P:require('../v5-party-loop.js')}));

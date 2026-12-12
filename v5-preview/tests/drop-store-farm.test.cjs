@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+(function tests(test,assert,store,farm){
+ const make=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m};};
+ const scope={accountId:"account-a",characterId:"char-1"};
+ const row={kind:"sighting",id:"1",date:"2026-12-03",item:"Super Repel",region:"Unova",area:"Celestial Tower",species:"",circumstance:"After battle; source unknown"};
+ const config={attempts:100,secondsPerAttempt:20,travelSeconds:300,healSeconds:100,waitSeconds:200,supplyCost:1000,travelCost:0,healingCost:0,saleFeeRate:.05,unitPrice:500,probability:.1,itemsPerSuccess:1};
+ test("saved observations reload only in matching account and character",()=>{const s=make();store.open(s,scope).addSighting(row);assert.equal(store.open(s,scope).query().length,1);assert.equal(store.open(s,{...scope,characterId:"char-2"}).query().length,0);assert.equal(store.open(s,{...scope,accountId:"account-b"}).query().length,0)});
+ test("explicit scope and delimiter-safe keys",()=>{const s=make();assert.throws(()=>store.open(s,{characterId:"char-1"}));store.open(s,{accountId:"a:b",characterId:"c"}).addSighting(row);assert.equal(store.open(s,{accountId:"a",characterId:"b:c"}).query().length,0)});
+ test("stale views reject edits until reloaded",()=>{const s=make(),a=store.open(s,scope),b=store.open(s,scope);a.addSighting(row);assert.throws(()=>b.addSighting({...row,id:"2"}));b.reload();b.addSighting({...row,id:"2"});assert.equal(b.query().length,2)});
+ test("failed writes leave memory unchanged",()=>{const s=make(),a=store.open(s,scope);s.setItem=()=>{throw Error("quota")};assert.throws(()=>a.addSighting(row));assert.equal(a.query().length,0);assert.equal(a.revision(),0)});
+ test("corrupt saved data is not overwritten",()=>{const s=make();store.open(s,scope).addSighting(row);const k=[...s.m.keys()][0];s.m.set(k,"bad");assert.throws(()=>store.open(s,scope));assert.equal(s.m.get(k),"bad")});
+ test("exact duplicate idempotent; clearing one scope leaves other intact",()=>{const s=make(),a=store.open(s,scope),b=store.open(s,{...scope,characterId:"other"});a.addSighting(row);b.addSighting(row);assert.equal(a.addSighting(row),false);assert.equal(a.revision(),1);a.clear();assert.equal(a.query().length,0);assert.equal(b.query().length,1)});
+ test("farming estimates include travel, waiting, healing, costs and fees",()=>{const r=farm.scenario(config);assert.equal(r.totalSeconds,2600);assert.equal(r.expectedItems,10);assert.equal(r.net,3750);assert.ok(Math.abs(r.netPerHour-3750*3600/2600)<1e-9)});
+ test("unknown probability, quantity, or price cannot manufacture profit",()=>{for(const patch of [{probability:null},{itemsPerSuccess:null},{unitPrice:null}])assert.equal(farm.scenario({...config,...patch}).netPerHour,null)});
+ test("zero chance is a loss, not unknown",()=>{const r=farm.scenario({...config,probability:0});assert.equal(r.net,-1000);assert.equal(r.expectedItems,0)});
+ test("free center trades healing cost for elapsed time",()=>{const a=farm.scenario({...config,healSeconds:0,healingCost:1500}),b=farm.scenario(config);assert.ok(b.netPerHour>a.netPerHour);assert.ok(b.totalSeconds>a.totalSeconds)});
+ test("invalid numeric input rejected and unknown scenarios sorted last",()=>{for(const patch of [{secondsPerAttempt:0},{saleFeeRate:2},{attempts:1.2},{itemsPerSuccess:0}])assert.throws(()=>farm.scenario({...config,...patch}));const r=farm.compare([{...config,id:"unknown",probability:null},{...config,id:"slow",waitSeconds:3000},{...config,id:"fast"}]);assert.equal(r.map(x=>x.id).join(","),"fast,slow,unknown")});
+})(test,assert,require('../v5-drop-store.js'),require('../v5-drop-farm.js'));

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../v5-route-tools.js');
-const r={id:'r',region:'Kanto',trainers:[{id:'a',name:'A',floor:'1F',team:[{species:'Pikachu'}]},{id:'b',name:'B',floor:'2F',team:[{species:null}]},{id:'c',name:'C',floor:'1F',team:[{species:'Pidgey'}]},{id:'d',name:'D',floor:'',stageUnresolved:true,team:[]}],items:[]};
+const r={id:'r',region:'Kanto',trainers:[{id:'a',name:'A',floor:'1F',team:[{species:'Pikachu',level:10}]},{id:'b',name:'B',floor:'2F',team:[{species:null}]},{id:'c',name:'C',floor:'1F',team:[{species:'Pidgey',level:10}]},{id:'d',name:'D',floor:'',stageUnresolved:true,team:[]}],items:[]};
 const checks={ [JSON.stringify(['r','trainers','a'])]:true };
 const ids=q=>q.rows.map(x=>x.id);
 test('floor filters separate exact floors and retain unspecified trainers under all or unknown',()=>{

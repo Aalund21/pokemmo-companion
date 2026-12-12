@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "region": "unova",
+  "phase": "first-story-clear",
+  "runtimeEnabled": false,
+  "sources": {
+    "zekrom": {
+      "kind": "official-support",
+      "url": "https://support.pokemmo.com/knowledgebase/article/catching-zekrom",
+      "scope": "Story capture, ball restriction, and return after castle exit or loss"
+    },
+    "firsthand": {
+      "kind": "firsthand-player-walkthrough",
+      "url": "https://www.youtube.com/watch?v=FQnWFZ_UYdY",
+      "scope": "PokeMMO Unova story run; Ghetsis chapter starts at 3:21:17"
+    },
+    "historical": {
+      "kind": "historical-player-walkthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132",
+      "scope": "League opponents and player-reported open battle order; castle story sequence"
+    }
+  },
+  "areas": {
+    "approach": "unova:victory-road",
+    "league": "unova:pokemon-league",
+    "castle": "unova:n-s-castle"
+  },
+  "eliteFour": {
+    "areaId": "unova:pokemon-league",
+    "objective": "win-all-four",
+    "npcIds": [
+      "npc:unova:pokemon-league:elite-four-shauntal-1",
+      "npc:unova:pokemon-league:elite-four-grimsley-3",
+      "npc:unova:pokemon-league:elite-four-caitlin",
+      "npc:unova:pokemon-league:elite-four-marshal-2"
+    ],
+    "order": {
+      "status": "historically-reported-player-choice",
+      "imposedByReference": false,
+      "sourceIds": [
+        "historical"
+      ]
+    },
+    "castleAccessAfterClear": {
+      "sourceIds": [
+        "zekrom"
+      ],
+      "completesStory": false
+    }
+  },
+  "castleStory": [
+    {
+      "id": "n-castle-story-zekrom",
+      "kind": "temporary-capture",
+      "areaId": "unova:n-s-castle",
+      "speciesId": 644,
+      "required": true,
+      "permanentlyRetained": false,
+      "reclaimable": false,
+      "credit": {
+        "permanentOwned": false,
+        "challengeCollection": false,
+        "ranked": false
+      },
+      "sourceIds": [
+        "zekrom"
+      ]
+    },
+    {
+      "id": "n-castle-n-victory",
+      "kind": "reviewed-trainer-victory",
+      "areaId": "unova:n-s-castle",
+      "npcId": "npc:unova:n-s-castle:n",
+      "requires": [
+        "n-castle-story-zekrom"
+      ],
+      "required": true,
+      "sourceIds": [
+        "historical",
+        "firsthand"
+      ]
+    },
+    {
+      "id": "n-castle-ghetsis-victory",
+      "kind": "reviewed-trainer-victory",
+      "areaId": "unova:n-s-castle",
+      "npcId": "npc:unova:n-s-castle:team-plasma-leader-ghetsis",
+      "requires": [
+        "n-castle-n-victory"
+      ],
+      "required": true,
+      "sourceIds": [
+        "historical",
+        "firsthand"
+      ]
+    }
+  ],
+  "captureRules": {
+    "sourceIds": [
+      "zekrom"
+    ],
+    "masterBallAllowed": false,
+    "catchRateIncreased": true,
+    "exactCatchRate": null,
+    "ifOutOfBalls": "Complete the encounter to return to the Pokémon Center outside the castle; no automatic retry is inferred."
+  },
+  "returnAfterCastleLossOrExit": {
+    "sourceIds": [
+      "zekrom"
+    ],
+    "status": "officially-documented",
+    "entryAreaId": "unova:pokemon-league",
+    "service": "Speak to the Team Plasma Grunt in the Pokémon Center near the Elite Four entrance.",
+    "freshEliteFourClearRequired": null,
+    "resumeRoom": null,
+    "restoresIndividualBattleCredit": null,
+    "exactTile": null
+  },
+  "notFirstStoryObjective": {
+    "alderBattle": true,
+    "lastBattle": "n-castle-ghetsis-victory",
+    "completionFlagOrDialogueId": null,
+    "sourceIds": [
+      "historical",
+      "firsthand"
+    ]
+  },
+  "verificationNeeded": [
+    "Current first-run Elite Four selection order and exact cross-room reset on defeat or voluntary exit.",
+    "Behavior after a disconnect in the League or Castle, and checkpoint on re-entry.",
+    "Full-party behavior during the temporary capture, exact dialogue IDs, and the final completion event after Ghetsis.",
+    "Current version’s individual first-story rosters, moves, and held items; never copy rematch teams."
+  ]
+}

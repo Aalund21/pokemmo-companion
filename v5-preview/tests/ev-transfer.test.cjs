@@ -1,0 +1,9 @@
+const test=require('node:test'),a=require('node:assert/strict'),api=require('../v5-ev-transfer.js');
+const m={current:[0,4,0,0,0,0],target:[0,252,0,0,4,252],profile:"private",id:"private",yield:[0,10,0,0,0,0],confirmed:true};
+const store=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k),map}};
+test("only current and target spreads transferred and consumed once",()=>{const s=store();api.put(s,"party",[m],100);const raw=[...s.map.values()][0];a.equal(raw.includes("private"),false);a.equal(raw.includes("yield"),false);a.equal(raw.includes("confirmed"),false);a.deepEqual(api.take(s,"party",101),[{current:m.current,target:m.target}]);a.equal(api.take(s,"party",102),null)});
+test("wrong destination cannot read or consume transfer",()=>{const s=store();api.put(s,"optimizer",[m,m],100);a.equal(api.take(s,"party",101),null);a.equal(api.take(s,"optimizer",102).length,2)});
+test("expired or future-dated transfer is removed",()=>{for(const now of [99,600100]){const s=store();api.put(s,"party",[m],100);a.throws(()=>api.take(s,"party",now));a.equal(s.map.size,0)}});
+test("invalid spreads, destinations and group sizes rejected",()=>{const s=store();for(const [to,ms] of [["party",[m,m]],["other",[m]],["optimizer",[]],["optimizer",[{...m,target:[252,252,252,0,0,0]}]]])a.throws(()=>api.put(s,to,ms,100));a.equal(s.map.size,0)});
+test("read does not consume; clear discards",()=>{const s=store();api.put(s,"party",[m],100);a.equal(api.read(s,"party",101).length,1);a.equal(s.map.size,1);api.clear(s);a.equal(api.read(s,"party",102),null)});
+test("malformed stored input removed",()=>{const s=store();api.put(s,"party",[m],100);s.map.set([...s.map.keys()][0],"{broken");a.throws(()=>api.read(s,"party",101));a.equal(s.map.size,0)});

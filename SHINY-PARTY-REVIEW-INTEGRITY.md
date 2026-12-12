@@ -1,0 +1,7 @@
+# Saved Shinylocke party review
+
+In team/both Shinylocke mode, a saved party is eligible only after its explicit review passes. The supported review flow records one to six occupied slots in order, a real review timestamp within the current run, the species ID and display name, and the player's observations about origin, evolution and shiny variant. The boolean flags must agree with those observations. Two starter claims cannot be used for one run. Unknown observations can be recorded for later review but never satisfy the team gate.
+
+Before this fix an incomplete or inconsistent saved party could pass the advisory gate: for instance, an absent origin was not equal to the string “unknown,” and a missing timestamp fell through the comparisons. The validation stays on the saved snapshot boundary. It does not delete the profile, change the rules or attempt to repair unverified evidence. Re-review the actual party if the save no longer qualifies; no stored team is trusted based on shiny Pokédex ownership alone. Non-team shiny policies are unchanged.
+
+This validates evidence for the selected companion challenge, not PokeMMO's game restrictions or odds. The [PokeMMO Shiny Lock notice](https://support.pokemmo.com/knowledgebase/article/shiny-lock) concerns a separate game/account restriction; the companion does not infer it or a species' shiny eligibility from a party snapshot. No live inputs, imported private sample files, or client access.

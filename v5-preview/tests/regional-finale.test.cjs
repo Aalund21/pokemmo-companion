@@ -1,0 +1,24 @@
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../v5-regional-finale.js'),L=require('../v5-league-attempts.js');
+const now=100000,run={id:'run',startedAt:1000},id='unova:pokemon-league',castle='unova:n-s-castle';
+const league={id,region:'Unova',trainers:['shauntal-1','marshal-2','grimsley-3','caitlin'].map(x=>({id:'npc:'+id+':elite-four-'+x,name:x}))};
+const castleRoute={id:castle,region:'Unova',trainers:['n','team-plasma-leader-ghetsis'].map(x=>({id:'npc:'+castle+':'+x,name:x}))};
+const routes=[league,castleRoute];
+function completed(){let h=[],at=2000;for(const [kind,opponent] of [['start',null],...L.definition(league).elite.map(x=>['victory',x])])h=L.apply(h,run,league,{kind,opponent,at,eventId:'e'+at++,note:'Reviewed',confirmed:true,rosterConfirmed:true},now);return h}
+const evidence=F.castleObjectives.map((objective,i)=>({runId:run.id,areaId:castle,objective,kind:i===0?'story-action':'trainer-victory',at:3000+i}));
+const finish={at:4000,confirmed:true,storyComplete:true,evidence:'Reviewed regional story end'};
+test('Unova Elite Four alone never qualifies for regional finale',()=>{
+ const h=completed();
+ assert.equal(F.status([],h,run,routes,'Unova',L,now).ready,false);
+ for(let i=0;i<3;i++)assert.equal(F.status(evidence.filter((x,j)=>j!==i),h,run,routes,'Unova',L,now).ready,false);
+ assert.throws(()=>F.candidate([],h,run,routes,'Unova',L,finish,now),/pending/);
+ assert.equal(F.status(evidence,h,run,routes,'Unova',L,now).ready,true);
+ assert.deepEqual(F.candidate(evidence,h,run,routes,'Unova',L,finish,now),{kind:'region',targetId:'Unova',at:4000,confirmed:true,confirmOpen:false,evidence:finish.evidence});
+});
+test('wrong-run, early, ambiguous or missing finale evidence stays pending',()=>{
+ const h=completed();
+ for(const patch of [{runId:'other'},{at:1999},{at:now+1},{kind:'item-collected'}])assert.equal(F.status([{...evidence[0],...patch},...evidence.slice(1)],h,run,routes,'Unova',L,now).ready,false);
+ assert.equal(F.status([...evidence,evidence[0]],h,run,routes,'Unova',L,now).ready,false);
+ assert.equal(F.status(evidence,h,run,[league],'Unova',L,now).ready,false);
+ assert.equal(F.status([],[],run,[{id:'hoenn:ever-grande-city',region:'Hoenn',trainers:[]}],'Hoenn',L,now).rows[0].state,'reference-review');
+ for(const patch of [{storyComplete:false},{confirmed:false},{at:3000}])assert.throws(()=>F.candidate(evidence,h,run,routes,'Unova',L,{...finish,...patch},now));
+});

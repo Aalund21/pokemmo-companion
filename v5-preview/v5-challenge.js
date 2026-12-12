@@ -126,6 +126,16 @@ function reviewMethod(run,route,collection,input,now=Date.now()){
  if(prev&&prev.at>at)throw Error('Review is older than the saved method observation');
  return {...run,methods:[...old.filter(x=>x.key!==key),{key,routeId:route.id,speciesId:id,rowKey:input.rowKey,status:input.status,shiny:input.shiny,at,evidence:input.evidence.trim(),confirmed:true}]};
 }
+// Only match explicit floor tokens (e.g. Tower (2F) or Cave B1F).
+// A typed zone alone cannot override a contradictory map area/floor.
+function huntMapMatches(route,row,map){
+ if(typeof row.location!=="string")return false;
+ const refs=[map.candidateEvidence?.routeId,map.visualReference?.routeId];
+ if(refs.some(x=>x!==undefined&&x!==null&&x!==route.id))return false;
+ const suffix=/(?:^|[\s(])((?:B)?[1-9][0-9]*F)\)?$/i.exec(row.location.trim())?.[1];
+ const mapFloor=typeof map.floor==='string'?map.floor.trim().toUpperCase():'';
+ return !suffix||suffix.toUpperCase()===mapFloor;
+}
 function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
  const missing=new Set(gate.rows.filter(x=>['missing','review'].includes(x.state)).map(x=>x.key)),shiny=missing.has('shiny'),wanted=collection.pokemon.filter(p=>Number.isInteger(p.id)&&p.obtainable===true&&(missing.has('species:'+p.id)||shiny)),targets=[],unmapped=[];
  for(const p of wanted){
@@ -133,7 +143,7 @@ function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
   for(const row of p.rows){
    const review=(run.methods||[]).filter(x=>x.routeId===route.id&&x.speciesId===p.id&&x.rowKey===rowKey(row)&&x.confirmed===true&&x.status==='available'&&x.at>=run.startedAt&&x.at<=now);
    if(review.length!==1||!missing.has('species:'+p.id)&&review[0].shiny!=='available'||!row.location||!row.method)continue;
-   for(const m of maps){if(m.region!==route.region||!m.tileGrid)continue;
+   for(const m of maps){if(m.region!==route.region||!m.tileGrid||!huntMapMatches(route,row,m))continue;
     for(let i=0;i<(m.encounterZones||[]).length;i++){
      const z=A.zoneDexProgress(m,i,idx,{});if(!z||z.area!==row.location||z.method!==row.method||!z.species.some(x=>x.id===p.id&&x.obtainable===true))continue;
      const id=JSON.stringify(['hunt',m.id,i,p.id,rowKey(row)]);
@@ -142,7 +152,7 @@ function huntTargets(run,route,collection,gate,maps,idx,A,now=Date.now()){
     }
    }
   }
-  if(!found)unmapped.push({id:p.id,name:p.name,status:'No matching reviewed available encounter method and mapped access zone'});
+  if(!found)unmapped.push({id:p.id,name:p.name,status:'No matching reviewed encounter method and mapped access zone for this area/floor'});
  }
  return {targets,unmapped};
 }
@@ -160,9 +170,18 @@ function reviewParty(run,input,names,now=Date.now()){
  if(rows.filter(m=>m.starter).length>1)throw Error('Only one starter exception may be claimed');
  return {...run,party:{at,members:rows,confirmed:true}};
 }
+// Saved/transfer data must still match the explicit review schema. The low-level
+// teamGate also serves callers with prevalidated flags, so guard persisted data here.
 function reviewedTeam(run,now=Date.now()){
- const p=run.party;
- if(!p||p.confirmed!==true||p.at<run.startedAt||p.at>now||!Array.isArray(p.members)||p.members.length>6)return teamGate(run,[]);
+ if(!['team','both'].includes(run.rules.shinyMode))return teamGate(run,[]);
+ const p=run.party,validTimes=Number.isFinite(now)&&Number.isFinite(run.startedAt)&&Number.isFinite(p?.at)&&p.at>0&&p.at>=run.startedAt&&p.at<=now;
+ if(p?.confirmed!==true||!validTimes||!Array.isArray(p.members)||!p.members.length||p.members.length>6)return teamGate(run,[]);
+ const validMembers=Array.from(p.members).every((m,i)=>m?.id===String(i+1)&&m.confirmed===true&&
+  Number.isInteger(m.speciesId)&&m.speciesId>=1&&m.speciesId<=649&&label(m.name)&&
+  ['caught','starter','trade','unknown'].includes(m.origin)&&
+  ['original','evolved','unknown'].includes(m.stage)&&['shiny','normal','unknown'].includes(m.variant)&&
+  m.shiny===(m.variant==='shiny')&&m.starter===(m.origin==='starter')&&m.trade===(m.origin==='trade')&&m.evolution===(m.stage==='evolved'));
+ if(!validMembers||p.members.filter(m=>m.origin==='starter').length>1)return teamGate(run,[]);
  return teamGate(run,p.members);
 }
 
@@ -237,10 +256,12 @@ function returnQueue(run,routes,collectionFor,checks,tools,access,dex={},fromId=
 
 function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destination,access,tools,T,settings={},now=Date.now()){
  const objectives=areaObjectives(run,route,checks,tools,access),gate=areaGate(run,route,collection,dex),start=tools.manualNavigationStatus(position,maps,T);
- const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[]};
+ const storyBlocked=Array.isArray(settings.blockedObjectives)?settings.blockedObjectives:[],blockedKeys=new Set(storyBlocked.map(x=>x.key));
+ const out={objectives,gate,route:null,target:null,missingMarkers:[],unreachable:[],storyBlocked:storyBlocked.filter(x=>objectives.rows.some(r=>r.key===x.key&&r.state!=='done'&&r.state!=='alternative-excluded'&&r.state!=='skipped-optional'))};
  if(!start.current)return {...out,status:'Confirm current position on a reviewed grid'};
  const linked=tools.mappedObjectives([route],maps,checks),targets=[];
  for(const row of objectives.selected){
+ if(blockedKeys.has(row.key))continue;
  const hits=linked.filter(x=>x.key===row.key&&x.valid&&x.routeAllowed);
  if(hits.length!==1){out.missingMarkers.push(row);continue}
  const l=hits[0],m=maps.find(x=>x.id===l.mapId),marker=m?.markers[l.index];
@@ -262,6 +283,7 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  out.unreachable=q.rows.filter(x=>x.steps===null);if(q.best){out.target=batch.find(x=>x.id===q.best.id);out.route=q.best.result;return {...out,status:'Reviewed encounter access — verify current conditions and catch before advancing'}}
  }
  }
+ if(out.storyBlocked.length)return {...out,status:'Earlier story actions must be reviewed before routing to locked objectives'};
  if(objectives.selected.length||objectives.unresolved.length||!gate.allowed)return {...out,status:'Progression pending objectives, map evidence or challenge review'};
  if(['team','both'].includes(run.rules.shinyMode)&&!reviewedTeam(run,now).allowed)return {...out,status:'Shiny team eligibility needs review'};
  const end=tools.manualNavigationStatus(destination,maps,T);

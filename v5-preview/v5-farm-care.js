@@ -26,6 +26,46 @@ function rank(candidates,settings,now=Date.now()){
  rows.push({name:c.name,strategy:c.strategy,plots,expectedNet:net(expected),lowNet:net(low),feasible:r.feasible,best,perDay:hours>0?net(expected)*24/hours:null,elapsedHours:hours});}
  return rows.sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?b.perDay-a.perDay||b.lowNet-a.lowNet||a.best.visits-b.best.visits:0));
 }
-return {nextVisit,inspect,rank};
+
+// Structured, player-entered evidence. Keep moisture intervals descriptive, never derive a safe deadline.
+function observation(batch,input,now=Date.now()){
+ if(batch.done)throw Error('Closed batch');
+ const at=int(input.at,batch.start,now),checkHours=num(input.checkHours,.25,48);
+ const history=Array.isArray(batch.observations)?batch.observations:[],last=batch.observation?.at??batch.start;
+ if(at<last||history.length>=300||history.some(x=>x.at===at))throw Error('Choose a new chronological check time; maximum 300 observations per batch');
+ if(!['checked','watered'].includes(input.action)||!['dry','moist','wet','mixed','unknown'].includes(input.moisture))throw Error('Choose actual inspection action and observed moisture');
+ const inspected=int(input.inspected,1,batch.plots);
+ const row={at,checkHours,action:input.action,moisture:input.moisture,inspected,note:String(input.note??'').slice(0,200)};
+ return {...batch,observation:row,observations:[...history,row]};
+}
+function harvest(batch,input,now=Date.now()){
+ if(batch.done)throw Error('Closed batch');
+ const at=int(input.at,Math.max(batch.start,batch.observation?.at??batch.start),now),actual=int(input.actual,0,10000000);
+ if(!['complete','partial'].includes(input.coverage))throw Error('Choose full or partial harvest coverage');
+ const harvestedPlots=int(input.harvestedPlots,0,batch.plots),lost=input.lostPlots==null||input.lostPlots===''?null:int(input.lostPlots,0,batch.plots);
+ if((harvestedPlots===0&&actual>0)||(lost!==null&&harvestedPlots+lost>batch.plots)||(input.coverage==='complete'&&lost!==null&&harvestedPlots+lost!==batch.plots))throw Error('Check harvested and lost plot counts');
+ return {...batch,done:at,outcome:'harvested',actual,harvestEvidence:{at,actual,harvestedPlots,lostPlots:lost,coverage:input.coverage}};
+}
+function seedSample(input,now=Date.now()){
+ const name=String(input.name??'').trim(),id=String(input.id??'').trim();
+ if(!name||name.length>80||!id||id.length>100||!Array.isArray(input.seeds)||input.seeds.length!==10)throw Error('Choose berry and all ten seed counts');
+ return {id,name,at:int(input.at,1,now),crushed:int(input.crushed,1,100000),seeds:input.seeds.map(x=>int(x,0,1000000))};
+}
+function evidenceSummary(batches,samples){
+ const by=new Map(),row=name=>{const k=String(name).trim().toLowerCase();if(!by.has(k))by.set(k,{name:String(name).trim(),batches:0,observations:0,waterings:0,completeHarvests:0,partialHarvests:0,planted:0,harvested:0,lostKnown:0,lossReportedBatches:0,seedSamples:0,crushed:0,seeds:Array(10).fill(0),waterGapSamples:0,minObservedWaterGapHours:null,maxObservedWaterGapHours:null});return by.get(k)};
+ for(const b of batches||[]){
+  if(typeof b?.name!=='string'||!b.name.trim())continue;const r=row(b.name);r.batches++;
+  let last=null;for(const o of Array.isArray(b.observations)?b.observations:[]){
+   if(!Number.isFinite(o.at)||o.at<b.start||!['checked','watered'].includes(o.action))continue;r.observations++;
+   if(o.action==='watered'){r.waterings++;if(o.inspected===b.plots){if(last!==null&&o.at>last){const gap=(o.at-last)/H;r.waterGapSamples++;r.minObservedWaterGapHours=r.minObservedWaterGapHours===null?gap:Math.min(r.minObservedWaterGapHours,gap);r.maxObservedWaterGapHours=r.maxObservedWaterGapHours===null?gap:Math.max(r.maxObservedWaterGapHours,gap)}last=o.at}else last=null}
+  }
+  const h=b.harvestEvidence;if(!h||!Number.isSafeInteger(h.actual)||h.actual<0||!Number.isSafeInteger(b.plots)||b.plots<1)continue;
+  if(h.coverage==='complete'&&h.lostPlots!==null&&Number.isSafeInteger(h.harvestedPlots)&&Number.isSafeInteger(h.lostPlots)&&h.harvestedPlots>=0&&h.lostPlots>=0&&h.harvestedPlots+h.lostPlots===b.plots){r.completeHarvests++;r.planted+=b.plots;r.harvested+=h.actual;r.lostKnown+=h.lostPlots;r.lossReportedBatches++}
+  else r.partialHarvests++;
+ }
+ const seen=new Set();for(const s of samples||[]){if(!s||seen.has(s.id))continue;let v;try{v=seedSample(s,Number.MAX_SAFE_INTEGER)}catch{continue}seen.add(v.id);const r=row(v.name);r.seedSamples++;r.crushed+=v.crushed;v.seeds.forEach((n,i)=>r.seeds[i]+=n)}
+ return [...by.values()].map(r=>({...r,yieldPerPlanted:r.planted?r.harvested/r.planted:null,seedPerBerry:r.crushed?r.seeds.map(n=>n/r.crushed):null,scope:'Personal observations only; not verified future yields or moisture deadlines'})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+return {nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;

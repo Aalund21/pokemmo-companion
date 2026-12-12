@@ -1,0 +1,14 @@
+(function ui(){
+ const $=id=>document.getElementById(id),api=globalThis.V5FarmSustain,events=[];
+ const add=(p,t,s)=>{const n=document.createElement(t);n.textContent=s;p.append(n);return n;};
+ const values=f=>Object.fromEntries(new FormData(f));
+ const n=x=>x===""||x===undefined?null:Number(x);
+ const show=(id,lines)=>{const p=$(id);p.replaceChildren();for(const line of lines)add(p,"p",line);};
+ function render(){const p=$("events");p.replaceChildren();events.forEach((e,i)=>{const row=add(p,"div",(i+1)+". "+e.kind+(e.amount===undefined?"":" · "+e.amount+" HP"));row.className="entry";const b=add(row,"button","Remove");b.type="button";b.addEventListener("click",()=>{events.splice(i,1);render();});});$("hpResult").replaceChildren();}
+ $("append").addEventListener("click",()=>{const kind=$("event").value,amount=n($("amount").value);if(events.length>=100){show("hpResult",["Limit of 100 events."]);return;}if(!["poison-on","poison-off"].includes(kind)&&(!Number.isSafeInteger(amount)||amount<0||amount>10000)){show("hpResult",["Enter a measured HP amount."]);return;}events.push({kind,...(!["poison-on","poison-off"].includes(kind)?{amount}:{})});render();});
+ $("hp").addEventListener("input",()=>{$("hpResult").replaceChildren();});
+ $("berry").addEventListener("input",()=>{$("berryResult").replaceChildren();});
+ $("hp").addEventListener("submit",e=>{e.preventDefault();try{const v=values(e.currentTarget),input={turns:events,initialPoisoned:v.initialPoisoned==="on",confirmed:v.confirmed==="on"};for(const k of ["maxHP","initialHP","reserveHP","attempts"])input[k]=n(v[k]);const r=api.hp(input);show("hpResult",r.status==="unresolved"?[r.reason]:[r.completedAttempts+"/"+input.attempts+" completed attempts · "+r.status,"Ending HP: "+r.endingHP+" · lowest HP: "+r.lowestHP,"Restored HP: "+r.healedHP+" · wasted HP: "+r.wastedHP,r.reason||r.scope]);}catch(err){show("hpResult",[err.message]);}});
+ $("berry").addEventListener("submit",e=>{e.preventDefault();try{const v=values(e.currentTarget),input={...v,confirmed:v.confirmed==="on",restockConfirmed:v.restockConfirmed==="on"};for(const k of ["maxPP","initialPP","ppPerAttempt","restorePP","stock","attempts","secondsPerAttempt","unitCost","secondsPerBerry","triggerPP"])input[k]=n(v[k]);const r=api.berry(input);show("berryResult",r.status==="unresolved"?[r.reason]:[r.completedAttempts+"/"+input.attempts+" completed attempts · "+r.status,"Ending PP: "+r.endingPP+" · berries used: "+r.berriesUsed+" · stock left: "+r.remainingStock,"Berry cost: "+r.cost.toLocaleString()+" Pokéyen · seconds: "+r.totalSeconds+" · wasted PP: "+r.wastedPP,r.reason||r.scope]);}catch(err){show("berryResult",[err.message]);}});
+ for(const r of api.references()){const row=add($("sources"),"div","");row.className="entry";add(row,"strong",r.label+" · "+r.authority);add(row,"p",r.note);const a=add(row,"a","Source");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";}
+})();

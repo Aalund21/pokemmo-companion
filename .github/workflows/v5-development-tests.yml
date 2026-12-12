@@ -1,7 +1,7 @@
 name: v5 development tests
 on:
   push:
-    branches: [v5-development]
+    branches: [v5-development, 'chatgpt/v5-beta-integration-check', 'chatgpt/v5-beta-reconciled-navigation', 'chatgpt/v5-local-npc-art-picker']
     paths:
       - 'v5-preview/**'
       - '.github/workflows/v5-development-tests.yml'
@@ -48,3 +48,152 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: node tests/playthrough-browser.cjs
+
+      - name: Run reconciled keyboard and recovery browser regressions
+        if: github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: |
+          node scripts/assert-v5-keyboard-navigation.cjs
+          node v5-preview/tests/recovery-session-browser.cjs
+
+  hosted-image:
+    if: github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated private beta image (no push or deployment)
+        run: docker build -t companion-beta-ci ./v5-preview
+      - name: Exercise hosted image with synthetic credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          password='synthetic-ci-only-password'
+          docker run --rm -d --name companion-beta-ci -p 127.0.0.1:18765:8080 -e BETA_PASSWORD="$password" companion-beta-ci
+          trap 'docker rm -f companion-beta-ci >/dev/null 2>&1 || true' EXIT
+          base=http://127.0.0.1:18765
+          for i in {1..30}; do
+            if curl -fsS "$base/healthz" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$base/healthz" | grep -qx ok
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/")" = 401
+          for page in / /v5-core.js /build-alternatives.html /build-planning.html /drop-route-planner.html /ev-optimizer.html /ev-party.html /ev-preparation.html /farm-roles.html /farm-sustain.html /item-drop-review.html /resource-readiness.html /rock-evidence.html; do
+            curl -fsS -u "beta:$password" "$base$page" >/dev/null
+          done
+          for page in /beta-server.cjs /BETA-TESTING.md /tests/browser-smoke.cjs /exports/owned.json; do
+            test "$(curl -s -u "beta:$password" -o /dev/null -w '%{http_code}' "$base$page")" = 404
+          done
+          test "$(curl -s -u "beta:$password" -X POST -o /dev/null -w '%{http_code}' "$base/")" = 405
+          # Compare decoded compressed representation to the original, including auth and negotiation.
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: identity' "$base/" -o /tmp/beta-identity.html
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: gzip' -D /tmp/beta-gzip.headers "$base/" -o /tmp/beta-index.gz
+          grep -qi '^Content-Encoding: gzip' /tmp/beta-gzip.headers
+          gzip -dc /tmp/beta-index.gz | cmp - /tmp/beta-identity.html
+          test "$(wc -c </tmp/beta-index.gz)" -lt "$(wc -c </tmp/beta-identity.html)"
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: gzip;q=0, br;q=0, *;q=1' "$base/" -o /tmp/beta-no-gzip.html
+          cmp /tmp/beta-identity.html /tmp/beta-no-gzip.html
+          echo "HTML transfer: $(wc -c </tmp/beta-identity.html) bytes original, $(wc -c </tmp/beta-index.gz) bytes compressed."
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: br, gzip' -D /tmp/beta-br.headers "$base/" -o /tmp/beta-index.br
+          grep -qi '^Content-Encoding: br' /tmp/beta-br.headers
+          node -e "const fs=require('node:fs'),z=require('node:zlib'),assert=require('node:assert/strict');assert.deepEqual(z.brotliDecompressSync(fs.readFileSync('/tmp/beta-index.br')),fs.readFileSync('/tmp/beta-identity.html'))"
+          test "$(wc -c </tmp/beta-index.br)" -lt "$(wc -c </tmp/beta-identity.html)"
+          echo "HTML Brotli transfer: $(wc -c </tmp/beta-index.br) bytes."
+          curl -fsS -u "beta:$password" -H 'Accept-Encoding: br, gzip' -D /tmp/beta-cache.headers "$base/v5-core.js" -o /tmp/beta-core-first
+          tag=$(awk 'tolower($1)=="etag:" {gsub(/\r/,"",$2); print $2}' /tmp/beta-cache.headers)
+          test -n "$tag"
+          grep -qi '^Cache-Control: private, no-cache, must-revalidate' /tmp/beta-cache.headers
+          test "$(curl -s -u "beta:$password" -H 'Accept-Encoding: br, gzip' -H "If-None-Match: $tag" -o /tmp/beta-core-repeat -w '%{http_code}' "$base/v5-core.js")" = 304
+          test "$(curl -s -H "If-None-Match: $tag" -o /dev/null -w '%{http_code}' "$base/v5-core.js")" = 401
+          test "$(curl -s -u "beta:$password" -H 'Accept-Encoding: identity' -H "If-None-Match: $tag" -o /dev/null -w '%{http_code}' "$base/v5-core.js")" = 200
+          echo 'Authenticated image, health check, all reviewed tools and restricted paths passed.'
+
+      - name: Benchmark complete static sessions under bounded synthetic concurrency
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name companion-beta-bench --cpus=1 --memory=512m -p 127.0.0.1:18766:8080 -e BETA_PASSWORD=synthetic-benchmark-only-password -e BETA_REQUESTS_PER_MINUTE=100000 -e BETA_EGRESS_MIB_PER_HOUR=4096 companion-beta-ci
+          trap 'docker rm -f companion-beta-bench >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:18766/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18766/healthz | grep -qx ok
+          node v5-preview/tests/hosted-usage-benchmark.cjs
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser for bundled image smoke
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run comprehensive browser smoke against bundled private beta
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          BETA_HOSTED_SMOKE_ORIGIN: http://127.0.0.1:18767
+          BETA_HOSTED_SMOKE_PASSWORD: synthetic-hosted-browser-password
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name companion-beta-browser -p 127.0.0.1:18767:8080 -e BETA_PASSWORD="$BETA_HOSTED_SMOKE_PASSWORD" companion-beta-ci
+          trap 'docker rm -f companion-beta-browser >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS "$BETA_HOSTED_SMOKE_ORIGIN/healthz" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BETA_HOSTED_SMOKE_ORIGIN/healthz" | grep -qx ok
+          node v5-preview/tests/browser-smoke.cjs
+
+  dex-integration:
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: '"$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium'
+      - name: Run integrated Pokédex and itinerary regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/dex-integration-browser.cjs
+
+  specialist-browser:
+    if: github.ref == 'refs/heads/chatgpt/v5-beta-integration-check' || github.ref == 'refs/heads/chatgpt/v5-beta-reconciled-navigation' || github.ref == 'refs/heads/chatgpt/v5-local-npc-art-picker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Install browser engines and synthetic media dependency
+        run: |
+          "$RUNNER_TEMP/v5-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Run existing specialist regression scripts
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: |
+          failed=0
+          for file in ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs farming-mobile-browser.cjs issue-report-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+            echo "::group::$file"
+            if node "tests/$file"; then
+              echo "PASS $file"
+            else
+              echo "::error::$file failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"

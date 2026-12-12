@@ -1,0 +1,310 @@
+/* National-name fallback and sourced encounter hints. No private game export redistribution. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5StarterDex=api})(globalThis,function(){
+'use strict';
+const norm=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/♀/g,'female').replace(/♂/g,'male').replace(/[^a-z0-9]/g,'');
+const wiki='https://pokemmo.shoutwiki.com/wiki/Pok%C3%A9dex';
+const gen=id=>id<=151?1:id<=251?2:id<=386?3:id<=493?4:5;
+function sourceURL(name){return 'https://pokemmo.shoutwiki.com/w/index.php?title=Special%3ASearch&search='+encodeURIComponent(name.replace(/’/g,"'"));}
+function build(names,imports,routes){
+ if(!Array.isArray(names)||names.length!==649||names.some(n=>typeof n!=='string'||!n.trim())||new Set(names.map(norm)).size!==649)throw Error('National reference must contain 649 unique identities');
+ const byId=new Map(),byName=new Map(),hints=new Map(),index=new Map();
+ for(const p of Array.isArray(imports)?imports:[]){const k=norm(p?.name),a=byName.get(k)||[];a.push(p);byName.set(k,a);const b=byId.get(p?.id)||[];b.push(p);byId.set(p?.id,b)}
+ // Only explicitly named sector records are usable; aggregate row counts are not species evidence.
+ for(const r of Array.isArray(routes)?routes:[])for(const sector of r.encounterSectors||[])for(const x of sector.lure||[]){
+  if(typeof x.species!=='string'||!x.species.trim())continue;
+  const k=norm(x.species),a=hints.get(k)||[];
+  a.push({routeId:r.id,region:r.region,area:r.name,sector:sector.name,method:x.method??null,level:x.level??null,condition:'Lure encounter; exact lure type not established',source:r.source?.revision||r.source?.url||null});hints.set(k,a);
+ }
+ for(const [i,name] of names.entries()){
+  const id=i+1,k=norm(name),matches=byName.get(k)||[],p=matches.length===1&&byId.get(matches[0].id)?.length===1?matches[0]:null;
+  // The national number is not presumed to be the game's internal form ID.
+  index.set(id,{id,name,generation:gen(id),imported:p,sourceURL:sourceURL(name),hints:hints.get(k)||[],locations:Array.isArray(p?.locations)?p.locations:[],obtainable:typeof p?.obtainable==='boolean'?p.obtainable:null});
+ }
+ return index;
+}
+function search(index,{query='',generation='all',region='',method='',evidence='all'}={}){
+ const q=String(query).trim(),numeric=/^#?\d+$/.test(q),key=norm(q);
+ return [...index.values()].filter(p=>{
+  if(generation!=='all'&&p.generation!==Number(generation))return false;
+  if(q&&(numeric?p.id!==Number(q.replace(/^#/,'')):!norm(p.name).includes(key)))return false;
+  if(evidence==='imported'&&!p.imported||evidence==='unresolved'&&(p.locations.length||p.hints.length)||evidence==='local'&&!(p.locations.length||p.hints.length))return false;
+  if(region||method){const rows=[...p.locations.map(l=>({region:l.region_name,method:l.type})),...p.hints];if(!rows.some(l=>(!region||norm(l.region)===norm(region))&&(!method||norm(l.method).includes(norm(method)))))return false}
+  return true;
+ });
+}
+// Imported directed relationships only. Never infer a national ID, form, or breeding outcome.
+function evolutionAcquisition(target,all,owned,dex={},options={},guard=null){
+ const result={status:'unresolved',paths:[],roots:[],ownedSnapshot:Array.isArray(owned),truncated:false};
+ if(!target||!Array.isArray(all)||all.length>20000)return result;
+ const byId=new Map(),duplicates=new Set(),byName=new Map();
+ for(const p of all){if(!Number.isInteger(p?.id)||p.id<=0||typeof p.name!=='string'||!p.name.trim())continue;if(byId.has(p.id))duplicates.add(p.id);else byId.set(p.id,p);const k=norm(p.name);byName.set(k,(byName.get(k)||0)+1);}
+ const unique=p=>p&&byId.get(p.id)===p&&!duplicates.has(p.id)&&byName.get(norm(p.name))===1;
+ if(!unique(target))return result;
+ const incoming=new Map();
+ for(const p of byId.values())if(unique(p))for(const e of Array.isArray(p.evolutions)?p.evolutions:[]){
+  const to=byId.get(e?.id);if(!unique(to)||p.id===to.id||e.name&&norm(e.name)!==norm(to.name))continue;
+  const k=JSON.stringify([p.id,to.id]),m=incoming.get(to.id)||new Map(),row=m.get(k)||{from:p.id,to:to.id,fromName:p.name,toName:to.name,methods:[]};
+  const method={id:e.id,type:typeof e.type==='string'?e.type:null,val:['string','number'].includes(typeof e.val)?e.val:null,item_name:typeof e.item_name==='string'?e.item_name:null};
+  if(!row.methods.some(x=>JSON.stringify(x)===JSON.stringify(method)))row.methods.push(method);
+  m.set(k,row);incoming.set(to.id,m);
+ }
+ const seen=new Set(),records=Array.isArray(owned)&&owned.length<=100000?owned:[],ids=new Set(),dup=new Set();
+ for(const p of records){if(typeof p?.object_id!=='string'||!p.object_id)continue;if(ids.has(p.object_id))dup.add(p.object_id);ids.add(p.object_id);}
+ const consumed=new Set(options.consumedIds||[]),reserved=new Set(options.reservedIds||[]),protectedIds=new Set(options.protectedIds||[]),byOwned=new Map();
+ for(const p of records){const ref=byId.get(p?.species_id);if(!unique(ref)||typeof p.object_id!=='string'||!p.object_id||dup.has(p.object_id)||consumed.has(p.object_id)||!['party','pc'].includes(p.location)||p.form_id!==0||norm(p.species_name)!==norm(ref.name))continue;
+  const protectedRecord=reserved.has(p.object_id)||protectedIds.has(p.object_id)||p.shiny===true||p.secret_shiny===true||p.alpha===true||p.hidden_ability===true||p.location==='party'||p.locations?.includes('party')||p.capture_data?.fateful_encounter===true||p.ribbons?.length>0||p.particles?.length>0;
+  const a=byOwned.get(ref.id)||[];a.push({level:Number.isInteger(p.level)?p.level:null,location:p.location,protected:!!protectedRecord});byOwned.set(ref.id,a);
+ }
+ const guards=guard?.list?.()||[],queue=[{id:target.id,steps:[],visited:[target.id]}],roots=new Set();
+ for(let i=0;i<queue.length;i++){
+  const node=queue[i],p=byId.get(node.id),edges=[...(incoming.get(node.id)?.values()||[])];
+  if(!edges.length)roots.add(node.id);
+  if(node.steps.length){
+   const key=JSON.stringify(node.steps.map(s=>[s.from,s.to]));if(!seen.has(key)){seen.add(key);const candidates=byOwned.get(p.id)||[],warnings=node.steps.flatMap(s=>guards.filter(g=>norm(g.from)===norm(s.fromName)&&norm(g.to)===norm(s.toName)));
+    result.paths.push({id:p.id,name:p.name,steps:node.steps,owned:candidates.slice(0,20),ownedCount:candidates.length,protectedCount:candidates.filter(x=>x.protected).length,ot:dex?.[p.id]?.ot===true,locations:Array.isArray(p.locations)?p.locations.filter(l=>l?.location_name_full||l?.location_name).length:0,warnings});}
+  }
+  for(const e of edges){if(node.visited.includes(e.from)){result.truncated=true;continue;}if(queue.length>=256||node.steps.length>=12){result.truncated=true;continue;}queue.push({id:e.from,steps:[e,...node.steps],visited:[...node.visited,e.from]});}
+ }
+ result.roots=[...roots].map(id=>{const p=byId.get(id),groups=Array.isArray(p.egg_groups)?p.egg_groups.filter(g=>typeof g==='string'&&g.trim()):[];return {id,name:p.name,groups,review:groups.length&&!groups.some(g=>['cannotbreed','ditto','undiscovered'].includes(norm(g)))?'preview-required':'special-case-or-unknown'};});
+ result.paths.sort((a,b)=>Number(b.ownedCount>0)-Number(a.ownedCount>0)||a.steps.length-b.steps.length||a.name.localeCompare(b.name));result.status='reference-only';return result;
+}
+// Completion is a character tracker status, not a claim of availability, capture or ownership.
+const acquisitionKey=x=>typeof x==='string'?x.normalize('NFKC').trim().toLowerCase().replace(/’/g,"'"):'';
+function completionDirectory(index,directory,dex={}){
+ const rows=new Map(),byId=new Map(),duplicate=new Set(),incoming=new Map();
+ for(const x of index.values())if(Number.isInteger(x.imported?.id)&&x.imported.id>0){const id=x.imported.id;if(byId.has(id))duplicate.add(id);else byId.set(id,x);}
+ for(const x of byId.values())if(!duplicate.has(x.imported.id))for(const e of Array.isArray(x.imported.evolutions)?x.imported.evolutions:[]){
+  const to=byId.get(e?.id);if(!to||duplicate.has(e.id)||e.id===x.imported.id||e.name&&norm(e.name)!==norm(to.name))continue;
+  const a=incoming.get(e.id)||new Set();a.add(x.imported.id);incoming.set(e.id,a);
+ }
+ const counts={total:0,ot:0,seen:0,unmarked:0,unresolved:0,withEvidence:0,noEvidence:0,alternatives:0,notMarkedObtainable:0};
+ for(const x of index.values()){
+  const p=x.imported,id=p?.id,identity=Number.isInteger(id)&&id>0&&!duplicate.has(id)&&byId.get(id)===x;
+  const d=identity&&Object.prototype.hasOwnProperty.call(dex||{},id)?dex[id]:null,status=!identity?'unresolved':d?.ot===true?'ot':d?.seen===true?'seen':'unmarked';
+  const methods=new Set(),locations=x.locations.filter(l=>l?.location_name_full||l?.location_name).length+x.hints.length;
+  if(locations)methods.add('encounter');
+  const entries=directory?.get(acquisitionKey(x.name))||[];
+  for(const e of entries)methods.add(e.method);
+  const predecessors=identity?[...(incoming.get(id)||[])]:[];
+  if(predecessors.length)methods.add('evolution');
+  const row={id:x.id,name:x.name,status,obtainable:x.obtainable,methods:[...methods],locations,predecessors:predecessors.length,entries};
+  rows.set(x.id,row);counts.total++;counts[status]++;counts[methods.size?'withEvidence':'noEvidence']++;if(methods.size>1)counts.alternatives++;if(x.obtainable===false)counts.notMarkedObtainable++;
+ }
+ return {rows,counts};
+}
+function completionFilter(row,filter='all'){
+ if(!row)return false;
+ return filter==='all'||filter==='pending'&&['seen','unmarked'].includes(row.status)&&row.obtainable!==false||filter==='ot'&&row.status==='ot'||filter==='identity'&&row.status==='unresolved'||filter==='no-evidence'&&!row.methods.length||filter==='alternatives'&&row.methods.length>1||filter==='not-marked'&&row.obtainable===false;
+}
+function acquisitionComparison(row,evolution){
+ if(!row)return [];
+ const labels={encounter:'Listed encounter',gift:'Gift Pokémon',egg:'Gift egg',starter:'Starter choice',purchase:'NPC purchase',trade:'NPC trade',fossil:'Fossil revival',evolution:'Evolution'};
+ const rows=row.methods.map(method=>{
+  const refs=row.entries.filter(x=>x.method===method).map(x=>x.record);
+  let detail=method==='encounter'?row.locations+' named encounter references':method==='evolution'?row.predecessors+' immediate earlier species':method==='fossil'?refs.map(x=>x.item+' · '+x.stations.length+' listed stations · '+x.pickups.length+' listed pickups').join('; '):refs.length+' source reference(s)';
+  if(method==='evolution'&&evolution?.status==='reference-only')detail+=' · '+evolution.paths.filter(x=>x.ownedCount>0).length+' paths with matching owned candidates; '+evolution.paths.filter(x=>x.protectedCount>0||x.warnings.length).length+' paths with protection/build warnings';
+  return {method,label:labels[method]||method,detail,status:'review-required'};
+ });
+ if(evolution?.status==='reference-only'&&evolution.roots.some(x=>x.review==='preview-required'))rows.push({method:'breeding',label:'Conditional breeding route',detail:evolution.roots.filter(x=>x.review==='preview-required').map(x=>x.name).join(' / ')+' · verify offspring preview and any evolution steps',status:'review-required'});
+ return rows;
+}
+// Keep exact imported condition fields; do not derive the in-game clock from wall time.
+const conditionPresent=v=>v!==null&&v!==undefined&&v!==false&&v!==0&&!(typeof v==='string'&&['','false','none','unknown','not specified','no','0'].includes(v.trim().toLowerCase()));
+function encounterConditionRecord(l,hint=false){
+ return {method:typeof l.type==='string'?l.type:typeof l.method==='string'?l.method:null,season:l.season??null,
+  rarity:{morning:l.rarity_morning??null,day:l.rarity_day??null,night:l.rarity_night??null},
+  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
+  hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
+}
+function encounterWindow(record,context={}){
+ const reasons=[],mismatch=[],review=[],season=String(context.season??'').trim().toLowerCase(),time=String(context.time??'').trim().toLowerCase(),validSeasons=['spring','summer','autumn','winter'],times=['morning','day','night'];
+ const seasonKey=v=>String(v??'').trim().toLowerCase().replace(/^fall$/,'autumn');
+ const label=v=>typeof v==='string'?v:JSON.stringify(v);
+ if(!record)return {status:'review',reasons:['Exact condition record unavailable']};
+ const s=seasonKey(record.season);
+ if(validSeasons.includes(s)){if(!validSeasons.includes(season))review.push('Select planned in-game season: '+s);else if(s!==season)mismatch.push('Listed season '+s+' differs from selected '+season);else reasons.push('Listed season matches '+season);}
+ else if(s&&!['all','any','none','all seasons'].includes(s))review.push('Season value needs interpretation: '+label(record.season));
+ // Rarity encodings are export-specific. Only explicit percentage strings are interpreted;
+ // raw numeric/enum values are preserved and never treated as guaranteed spawn or absence.
+ const rarity=record.rarity||{},pct=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)>=0&&parseFloat(v)<=100?parseFloat(v):null;
+ if(times.includes(time)){const v=rarity[time],n=pct(v);if(n===0)mismatch.push('Explicit 0% for selected '+time);else if(n!==null)reasons.push('Listed '+time+' rarity: '+v);else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Selected time rarity encoding or value unresolved');}
+ else if(Object.values(rarity).some(v=>v!==null&&v!==undefined))review.push('Select planned in-game time to review rarity');
+ const method=String(record.method??'').trim();
+ if(!method)review.push('Encounter method unspecified');
+ if(record.hint||/lure|swarm|phenomen|alpha|event|weather|honey|headbutt|rock smash|rock_smash/i.test(method))review.push('Special encounter or required setup: '+(method||'lure reference'));
+ for(const c of record.conditions||[])review.push(c.key+': '+label(c.value)+' — verify at this exact location');
+ return {status:mismatch.length?'mismatch':review.length?'review':'no-listed-conflict',reasons:[...mismatch,...review,...reasons]};
+}
+// Area-level acquisition targets retain their distinct source method and earlier-form identity.
+function acquisitionTravelTargets(x,row,ev,index,targets){
+ const result=new Map(),add=(region,area,method,detail,source=null,condition=null)=>{
+  if(typeof region!=='string'||!region.trim()||typeof area!=='string'||!area.trim())return;
+  const target=targets?.resolve(region,area)||null,key=target?.id||JSON.stringify(['unmatched',region,area]),r=result.get(key)||{key,target,region:target?.region||region,area:target?.area||area,notes:[]};
+  if(!r.notes.some(n=>n.method===method&&n.detail===detail&&n.source===source&&JSON.stringify(n.condition??null)===JSON.stringify(condition)))r.notes.push({method,detail,source,condition});result.set(key,r);
+ };
+ const encounters=(p,label)=>{for(const l of p.locations||[])add(l.region_name,l.location_name_full||l.location_name,label,[l.type,l.season,l.min_level!=null?'Lv '+l.min_level+'–'+(l.max_level??'?'):''].filter(Boolean).join(' · ')||'Method unspecified',null,encounterConditionRecord(l));
+  for(const h of p.hints||[])add(h.region,h.area,label,[h.sector,h.method,h.condition].filter(Boolean).join(' · '),h.source,encounterConditionRecord(h,true));};
+ encounters(x,'Encounter: '+x.name);
+ for(const e of row.entries||[]){const q=e.record;
+  if(e.method==='fossil'){for(const p of q.pickups)add(p.region,p.area,'Fossil pickup',q.item+' · '+p.location+(p.choiceGroup?' · Alternative choice':'')+' · Revival separate',p.source);for(const s of q.stations)add(s.region,s.area,'Fossil revival',q.item+' · '+s.location+' · Requires fossil and station access',s.source);}
+  else add(q.region,q.area,e.method,e.method==='trade'?(q.input?'Offer '+q.input:'Offer unresolved')+' · '+q.location:q.location,q.source);
+ }
+ const earlier=new Set((ev?.paths||[]).map(p=>p.id));
+ for(const p of index.values())if(p.imported&&earlier.has(p.imported.id))encounters(p,'Earlier form: '+p.name);
+ return [...result.values()].sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area));
+}
+// One exact destination per explicit comparison; travel readiness never implies encounter or gift readiness.
+function acquisitionTravelReview(targets,key,context,plan){
+ const t=targets.find(x=>x.key===key&&x.target);if(!t)return {status:'unresolved',options:[]};
+ if(!context?.from||!context.region)return {status:'choose-start',options:[]};
+ if(t.region!==context.region)return {status:'interregional',options:[]};
+ if(typeof plan!=='function')return {status:'unresolved',options:[]};
+ const q=plan(t.target.id);
+ if(!q||!Array.isArray(q.options))return {status:'unresolved',options:[]};
+ return {status:q.status,options:q.options.map(o=>({method:o.method,status:o.status,start:o.start?.area,walkingTransitions:o.walkingTransitions,reasons:(o.reasons||[]).map(r=>r.reason)})),guidance:q.guidance};
+}
+function updateAcquisitionRevisit(rows,entry,targets,remove=false){
+ const clean=Array.isArray(rows)?rows.filter(x=>x&&Number.isInteger(x.speciesId)&&typeof x.target==='string'&&typeof x.reason==='string').slice(0,200):[];
+ if(!Number.isInteger(entry?.speciesId)||typeof entry.target!=='string')return clean;
+ const rest=clean.filter(x=>x.speciesId!==entry.speciesId||x.target!==entry.target);
+ if(remove)return rest;
+ if(!targets.some(x=>x.key===entry.target&&x.target)||typeof entry.reason!=='string'||!entry.reason.trim()||entry.reason.trim().length>240||rest.length>=200)return clean;
+ return [...rest,{speciesId:entry.speciesId,target:entry.target,reason:entry.reason.trim()}];
+}
+// Greedy coverage groups, not a shortest-path or guaranteed catch itinerary.
+// Each tracked missing species is assigned to at most one suggested direct encounter stop.
+function regionalCompletionItinerary(index,completion,targets,{region='',origin='',revisits=[],window={}}={}){
+ const groups=new Map(),pending=new Set(),review=new Map(),deferred=new Map(),unmatched=new Map(),alternatives=new Map(),conditionReview=new Map();
+ const result={region,stops:[],review:[],deferred:[],unmatched:[],alternatives:[],conditionReview:[],counts:{pending:0,assigned:0,stops:0,review:0,deferred:0,unmatched:0,alternatives:0,conditionReview:0}};
+ if(typeof region!=='string'||!region.trim()||!targets?.resolve)return result;
+ const deferredKeys=new Set((Array.isArray(revisits)?revisits:[]).filter(q=>q&&typeof q.reason==='string'&&q.reason.trim()).map(q=>JSON.stringify([q.speciesId,q.target])));
+ const put=(map,x,t,notes)=>{const a=map.get(x.id)||{id:x.id,name:x.name,areas:[]};a.areas.push({key:t.key,region:t.region,area:t.area,target:t.target,notes});map.set(x.id,a);};
+ for(const x of index.values()){
+  const row=completion.rows.get(x.id);if(!row||row.status==='ot'||row.obtainable===false)continue;
+  const local=acquisitionTravelTargets(x,row,null,new Map(),targets).filter(t=>norm(t.region)===norm(region));
+  for(const t of local){
+   const encounter=t.notes.filter(n=>n.method==='Encounter: '+x.name&&!/^(gift|trade|purchase|egg|fossil|starter|evolution|breed)(\b|_)/i.test(n.detail));
+   const other=t.notes.filter(n=>!encounter.includes(n));
+   if(other.length)put(alternatives,x,t,other);
+   if(!t.target){put(unmatched,x,t,t.notes);continue;}
+   if(row.status==='unresolved'||row.obtainable!==true){put(review,x,t,t.notes);continue;}
+   if(!encounter.length)continue;
+   pending.add(x.id);
+   if(deferredKeys.has(JSON.stringify([x.id,t.key]))){put(deferred,x,t,encounter);continue;}
+   const checked=encounter.map(n=>({...n,window:encounterWindow(n.condition,window)}));
+   const excluded=checked.filter(n=>window.mode==='reviewed-only'?n.window.status!=='no-listed-conflict':window.mode==='exclude-mismatch'?n.window.status==='mismatch':false);
+   if(excluded.length)put(conditionReview,x,t,excluded);
+   const included=checked.filter(n=>!excluded.includes(n));if(!included.length)continue;
+   const group=groups.get(t.key)||{key:t.key,target:t.target,region:t.region,area:t.area,species:new Map()};
+   group.species.set(x.id,{id:x.id,name:x.name,notes:included});groups.set(t.key,group);
+  }
+ }
+ const remaining=new Set(pending),selected=new Set(),locationsBySpecies=new Map();
+ for(const g of groups.values())for(const id of g.species.keys())locationsBySpecies.set(id,(locationsBySpecies.get(id)||0)+1);
+ while(remaining.size){
+  const ranked=[...groups.values()].filter(g=>!selected.has(g.key)).map(g=>({g,newSpecies:[...g.species.values()].filter(x=>remaining.has(x.id))})).filter(x=>x.newSpecies.length).sort((a,b)=>b.newSpecies.length-a.newSpecies.length||Number(b.g.key===origin)-Number(a.g.key===origin)||a.g.area.localeCompare(b.g.area)||a.g.key.localeCompare(b.g.key));
+  if(!ranked.length)break;
+  const {g,newSpecies}=ranked[0];selected.add(g.key);for(const x of newSpecies)remaining.delete(x.id);
+  result.stops.push({key:g.key,target:g.target,region:g.region,area:g.area,assigned:newSpecies.map(x=>({...x,otherAreas:(locationsBySpecies.get(x.id)||1)-1})).sort((a,b)=>a.name.localeCompare(b.name)),listed:g.species.size});
+ }
+ const sort=m=>[...m.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ result.review=sort(review);result.deferred=sort(deferred);result.unmatched=sort(unmatched);result.alternatives=sort(alternatives);result.conditionReview=sort(conditionReview);
+ result.counts={pending:pending.size,assigned:pending.size-remaining.size,stops:result.stops.length,review:review.size,deferred:deferred.size,unmatched:unmatched.size,alternatives:alternatives.size,conditionReview:conditionReview.size};
+ return result;
+}
+// Planning suggestions from exact method labels, never a claim that a specific item enables a spawn.
+function huntSetup(record){
+ const method=String(record?.method??'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' '),requirements=new Set(),review=new Set();
+ if(!method)review.add('Encounter method not specified');
+ const rods={'old rod':'Old Rod','good rod':'Good Rod','super rod':'Super Rod'};
+ if(Object.hasOwn(rods,method))requirements.add(rods[method]);
+ else if(/\b(fish|fishing|rod)\b/.test(method))review.add('Confirm required fishing rod');
+ if(['surf','surfing'].includes(method))requirements.add('Surf');
+ if(['rock smash','rock smashing'].includes(method))requirements.add('Rock Smash');
+ if(method==='headbutt')requirements.add('Headbutt');
+ if(record?.hint||/\blure\b/.test(method))review.add('Confirm exact lure and stock');
+ if(/swarm|phenomen|alpha|event|honey/.test(method))review.add('Verify temporary encounter and special setup in game');
+ if(record?.hordes?.length)review.add('Optional Sweet Scent / horde setup; verify method, PP and target safety');
+ for(const c of record?.conditions||[]){
+  const k=String(c.key).toLowerCase(),v=typeof c.value==='string'?c.value:JSON.stringify(c.value);
+  if(/lure/.test(k))review.add('Confirm exact lure and stock');
+  else review.add('Verify '+k+': '+v);
+ }
+ return {requirements:[...requirements],review:[...review]};
+}
+function itineraryHuntPreparation(stops,region,{fieldStatus=[],hmEntries=[],routes=[],stock=[],items=[]}={}){
+ const equipment=new Map(),checks=new Map(),species=new Set(),byStop=[];
+ const exact=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.trim().toLowerCase()===b.trim().toLowerCase();
+ for(const t of stops||[]){
+  if(t.region!==region)continue;
+  const group={key:t.key,area:t.area,species:[]};
+  for(const s of t.assigned||[]){
+   if(species.has(s.id))continue;species.add(s.id);
+   const options=(s.notes||[]).map(n=>({detail:n.detail,...huntSetup(n.condition)}));
+   if(!options.length)options.push(huntSetup(null));
+   const all=new Set(options.flatMap(x=>x.requirements)),common=[...all].filter(x=>options.every(o=>o.requirements.includes(x)));
+   for(const name of all){const x=equipment.get(name)||{name,required:new Set(),alternative:new Set()};(common.includes(name)?x.required:x.alternative).add(s.id);equipment.set(name,x);}
+   for(const review of new Set(options.flatMap(x=>x.review))){const x=checks.get(review)||new Set();x.add(s.id);checks.set(review,x);}
+   group.species.push({id:s.id,name:s.name,options,common});
+  }
+  if(group.species.length)byStop.push(group);
+ }
+ const rows=[...equipment.values()].map(x=>{
+  const f=fieldStatus.filter(s=>s.region===region&&exact(s.ability,x.name)),h=hmEntries.filter(s=>s.region===region&&exact(s.ability,x.name)),i=items.filter(s=>exact(s.name,x.name)),st=i.length===1?stock.filter(s=>s.id===i[0].id):[];
+  const pickups=routes.filter(r=>r.region===region).flatMap(r=>(r.items||[]).filter(y=>y.identityUnknown!==true&&exact(y.name,x.name)).map(y=>({area:r.name,location:y.location,source:r.source?.revision||r.source?.url})));
+  const field=['Surf','Rock Smash','Headbutt'].includes(x.name);
+  return {name:x.name,required:x.required.size,alternative:x.alternative.size,status:field?(f.length===1?f[0].available===true?'field-recorded':'field-not-confirmed':'field-unknown'):st.length===1&&Number.isInteger(st[0].qty)?st[0].qty>0?'stock-recorded':'stock-zero':'stock-unknown',missing:f.length===1?f[0].missing||[]:[],hm:h.length===1?h[0]:null,pickups};
+ });
+ return {targets:species.size,equipment:rows.sort((a,b)=>a.name.localeCompare(b.name)),checks:[...checks].map(([label,ids])=>({label,count:ids.size})),stops:byStop};
+}
+// Deliberate supply budget, no probability or catch success assumption.
+function itineraryBallBudget(prep,items,ballId,throws){
+ if(!Number.isSafeInteger(prep?.targets)||prep.targets<1||prep.targets>649||!Number.isInteger(ballId)||!Number.isInteger(throws)||throws<1||throws>100)return null;
+ const matches=items.filter(x=>x.id===ballId),p=matches[0];
+ if(matches.length!==1||!/(?:^|\s)ball$/i.test(p.name)||/master ball/i.test(p.name))return null;
+ return {id:p.id,name:p.name,qty:prep.targets*throws,targets:prep.targets,throws};
+}
+// Read-only capability review, not an optimal team or a claim that a move will succeed.
+function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],reservedIds=[],protectedIds=[]}={}){
+ const roleDefs=[{id:'hp',label:'HP reduction',moves:['False Swipe']},{id:'sleep',label:'Sleep',moves:['Spore','Sleep Powder','Hypnosis','Sing','Yawn','Lovely Kiss','Grass Whistle']},{id:'soak',label:'Type-change support',moves:['Soak']},{id:'scent',label:'Horde setup (optional)',moves:['Sweet Scent']},{id:'substitute',label:'Substitute support (situational)',moves:['Substitute']}];
+ const roles=roleDefs.map(x=>({...x,party:[],storage:[],review:[]}));
+ const result={snapshot:Array.isArray(owned),cap:Number.isInteger(cap)&&cap>=1&&cap<=100?cap:null,roles,targets:[],excluded:{invalid:0,duplicate:0,consumed:0,account:0,form:0,reference:0},reviewCount:0};
+ const namesById=new Map(),dupNames=new Set(),speciesById=new Map(),dupSpecies=new Set(),moveById=new Map(),dupMoves=new Set();
+ for(const x of index.values()){const p=x.imported;if(!p||!Number.isInteger(p.id)||p.id<=0)continue;if(speciesById.has(p.id))dupSpecies.add(p.id);speciesById.set(p.id,p);const k=norm(p.name);if(namesById.has(k))dupNames.add(k);namesById.set(k,p.id);}
+ for(const m of Array.isArray(moves)?moves:[]){if(!Number.isInteger(m?.id)||typeof m.name!=='string'||!m.name.trim())continue;if(moveById.has(m.id))dupMoves.add(m.id);moveById.set(m.id,m);}
+ const records=Array.isArray(owned)&&owned.length<=100000?owned:[],seen=new Set(),duplicates=new Set();
+ for(const p of records){if(typeof p?.object_id!=='string'||!p.object_id)continue;if(seen.has(p.object_id))duplicates.add(p.object_id);seen.add(p.object_id);}
+ const consumed=new Set(consumedIds),reserved=new Set(reservedIds),protectedSet=new Set(protectedIds);
+ for(const p of records){
+  if(!p||typeof p.object_id!=='string'||!p.object_id||!Number.isInteger(p.level)||p.level<1||p.level>100){result.excluded.invalid++;continue;}
+  if(duplicates.has(p.object_id)){result.excluded.duplicate++;continue;}
+  if(consumed.has(p.object_id)){result.excluded.consumed++;continue;}
+  if(!['party','pc'].includes(p.location)){result.excluded.account++;continue;}
+  if(p.form_id!==0){result.excluded.form++;continue;}
+  const ref=speciesById.get(p.species_id);if(!ref||dupSpecies.has(p.species_id)||dupNames.has(norm(ref.name))||norm(ref.name)!==norm(p.species_name)){result.excluded.reference++;continue;}
+  const known=new Set(),unknown=[];
+  for(const m of Array.isArray(p.moves)?p.moves:[]){const v=moveById.get(m?.move_id);if(!v||dupMoves.has(m.move_id)||m.move_name&&norm(m.move_name)!==norm(v.name)){unknown.push(m?.move_name||'Unresolved move');continue;}known.add(norm(v.name));}
+  const flags=[...(reserved.has(p.object_id)?['Reserved for breeding']:[]),...(protectedSet.has(p.object_id)||p.shiny===true||p.secret_shiny===true||p.alpha===true||p.hidden_ability===true||p.capture_data?.fateful_encounter===true||p.ribbons?.length||p.particles?.length?['Protected / valuable']:[]),...(result.cap!==null&&p.level>result.cap?['Above recorded level cap']:[]),...(!Array.isArray(p.moves)||unknown.length?['Move data incomplete']:[])];
+  const row={name:ref.name,level:p.level,location:p.location,ability:typeof p.ability_name==='string'?p.ability_name:null,flags};
+  for(const role of roles){const match=role.moves.filter(m=>known.has(norm(m)));if(match.length)role[flags.length?'review':p.location==='party'?'party':'storage'].push({...row,moves:match});}
+ }
+ for(const role of roles){for(const k of ['party','storage','review']){role[k].sort((a,b)=>a.name.localeCompare(b.name)||b.level-a.level);role[k+'Count']=role[k].length;role[k]=role[k].slice(0,20);}role.status=role.partyCount?'party-listed':role.storageCount?'storage-listed':role.reviewCount?'review-only':result.snapshot?'not-found':'no-snapshot';}
+ const targets=new Set();
+ for(const t of stops||[])for(const x of t.assigned||[]){
+  if(targets.has(x.id))continue;targets.add(x.id);
+  const p=index.get(x.id)?.imported,types=Array.isArray(p?.types)?p.types.filter(v=>typeof v==='string'):[],abilities=Array.isArray(p?.abilities)?p.abilities.map(a=>a?.name).filter(v=>typeof v==='string'):[],warnings=[];
+  if(!types.length)warnings.push('Target type unresolved');
+  if(types.some(v=>norm(v)==='ghost'))warnings.push('Ghost type listed: review False Swipe immunity and suitable type-change or ability support');
+  if(types.some(v=>norm(v)==='grass'))warnings.push('Grass type listed: review powder-move restrictions and alternative status moves');
+  const possible=abilities.filter(a=>['insomnia','vitalspirit','sapsipper','soundproof','overcoat','wonderguard','magicbounce','limber'].includes(norm(a)));
+  if(possible.length)warnings.push('Possible ability restrictions: '+possible.join(', ')+'; actual encounter ability unknown');
+  if(!abilities.length)warnings.push('Target ability reference unresolved');
+  if(norm(x.name)==='ditto')warnings.push('Review Transform and Substitute setup before battle');
+  if(warnings.length)result.targets.push({id:x.id,name:x.name,types,abilities:possible,warnings});
+ }
+ result.reviewCount=result.targets.length;
+ return result;
+}
+function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
+return {build,search,coverage,sourceURL,wiki,norm,evolutionAcquisition,completionDirectory,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+});

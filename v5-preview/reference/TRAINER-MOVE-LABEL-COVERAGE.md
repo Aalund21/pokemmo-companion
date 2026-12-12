@@ -1,0 +1,7 @@
+# Trainer move labels — Dec 4, 2026
+
+Display-only elemental type and damage category; not a damage calculator, moveset confirmation, or current-patch game test. Public PokeMMO-specific community reference: https://mmobreeder.com/moves ; cross-check https://pokemmo.fandom.com/wiki/List_of_Moves and https://mmoshowdown.com/dex/moves/ . Only factual type/category tags for move names already present in the bundled trainer data; no copied descriptions, numerical move data or assets.
+
+The pinned unified candidate lists 273 distinct spellings across trainer records including variants and nested phases. 268 now have full fixed labels, Hidden Power is Special with variable elemental type, and four remain unresolved: Burning Wind, Fusion Fire, Purification, Sacred Fire☆. Do not normalize these into standard move names without exact evidence. Faint Attack and Hi Jump Kick are historical spelling aliases for Feint Attack and High Jump Kick respectively; retain original spelling on the card. Spacing and hyphens are normalized, but star/plus markers are retained. Imported exact move metadata takes precedence; conflicting imports stay unknown. Hidden Power never displays a fixed elemental color merely from catalog metadata.
+
+The 273-name count is not the complete game move catalogue and does not imply any trainer roster is verified. New source move names should trigger the coverage regression and be reviewed; do not invent labels. Native browser and physical device tests remain outstanding.

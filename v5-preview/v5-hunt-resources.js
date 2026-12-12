@@ -8,14 +8,45 @@ function repels(steps,items){
  const rows=items.map(x=>{const duration=whole(x.duration,1,1000000,'repel duration'),stock=whole(x.stock,0,1000000,'owned quantity'),price=whole(x.price,0,1e9,'unit price'),count=Math.ceil(steps/duration),buy=Math.max(0,count-stock);return {name:String(x.name),duration,stock,price,count,buy,cost:buy*price,value:count*price,unused:count*duration-steps}});
  return {steps,rows,best:rows.slice().sort((a,b)=>a.cost-b.cost||a.value-b.value||a.unused-b.unused)[0]};
 }
+// A party move PP bar and an Ocarina's charges must not be added together.
+const scentReference=Object.freeze({
+ move:Object.freeze({
+  basePP:20, overworldPPPerUse:5, leppaPP:10,
+  costSource:'https://forums.pokemmo.com/index.php?/topic/62654-changelog-01042016/&do=findComment&comment=1245925',
+  capacitySource:'https://forums.pokemmo.com/index.php?/topic/72850-sweet-scent-pokemmo-map-ev-and-shiny/',
+  leppaSource:'https://forums.pokemmo.com/index.php?/topic/120706-pokemmo-shiny-hunting-guide-2026-encnespt-released-in-2020/',
+  automatedRestoreSource:'https://forums.pokemmo.com/index.php?/topic/189893-changelog-shiny-wars-2025/',
+ }),
+ ocarina:Object.freeze({
+  refillAtPC:true, partyMovePPIsSeparate:true,
+  capacity:null,
+  refillSource:'https://forums.pokemmo.com/index.php?/topic/192933-changelog-halloween-2025/',
+ }),
+});
 function scent(input){
- const goal=whole(input.hordes,0,100000,'planned hordes'),maxPP=whole(input.maxPP,1,1000,'maximum PP'),initialPP=whole(input.initialPP,0,maxPP,'starting PP'),perUse=whole(input.perUse,1,maxPP,'PP per successful use'),restorePP=whole(input.restorePP,1,maxPP,'PP restored per item'),stock=whole(input.stock,0,100000,'restoration stock'),price=whole(input.price,0,1e9,'restoration cost'),heals=whole(input.heals,0,100000,'planned full heals');
- // Simulate spending PP and restoring only when too low to cast. Full heals first, then items.
+ const recoveryPolicy=input.recoveryPolicy===undefined?'plan-purchases':input.recoveryPolicy;
+ if(!['plan-purchases','owned-items-only','full-heals-only'].includes(recoveryPolicy))throw Error('Choose a valid PP recovery policy');
+ const itemsAllowed=recoveryPolicy!=='full-heals-only';
+ const goal=whole(input.hordes,0,100000,'planned hordes'),maxPP=whole(input.maxPP,1,1000,'maximum PP'),initialPP=whole(input.initialPP,0,maxPP,'starting PP'),perUse=whole(input.perUse,1,maxPP,'PP per successful use'),heals=whole(input.heals,0,100000,'planned full heals');
+ const restorePP=itemsAllowed?whole(input.restorePP,1,maxPP,'PP restored per item'):0;
+ const stock=itemsAllowed?whole(input.stock,0,100000,'restoration stock'):0;
+ const price=recoveryPolicy==='plan-purchases'?whole(input.price,0,1e9,'restoration cost'):0;
+ // Full heals first. An unavailable item is never applied in a restricted policy.
  let pp=initialPP,usedHeals=0,usedItems=0,casts=0,wastedPP=0;
- while(casts<goal){if(pp>=perUse){pp-=perUse;casts++;continue}
- if(usedHeals<heals){pp=maxPP;usedHeals++;continue}
- const restored=Math.min(maxPP-pp,restorePP);wastedPP+=restorePP-restored;pp+=restored;usedItems++}
- return {goal,initialCasts:Math.floor(initialPP/perUse),castsPerFull:Math.floor(maxPP/perUse),usedHeals,usedItems,buy:Math.max(0,usedItems-stock),cost:Math.max(0,usedItems-stock)*price,remainingPP:pp,wastedPP};
+ while(casts<goal){
+  const next=Math.min(goal-casts,Math.floor(pp/perUse));
+  if(next){pp-=next*perUse;casts+=next;continue}
+  if(usedHeals<heals){pp=maxPP;usedHeals++;continue}
+  if(!itemsAllowed||(recoveryPolicy==='owned-items-only'&&usedItems>=stock))break;
+  const missing=perUse-pp;
+  const requiredItems=Math.ceil(missing/restorePP);
+  const items=recoveryPolicy==='owned-items-only'?Math.min(requiredItems,stock-usedItems):requiredItems;
+  // Don't consume even part of a refill if the remaining stock cannot fund one cast.
+  if(items<requiredItems)break;
+  const restored=Math.min(maxPP-pp,items*restorePP);wastedPP+=items*restorePP-restored;pp+=restored;usedItems+=items;
+ }
+ const buy=recoveryPolicy==='plan-purchases'?Math.max(0,usedItems-stock):0;
+ return {goal,initialCasts:Math.floor(initialPP/perUse),castsPerFull:Math.floor(maxPP/perUse),usedHeals,usedItems,buy,cost:buy*price,remainingPP:pp,wastedPP,recoveryPolicy,plannedCastsCovered:casts,uncoveredCasts:goal-casts};
 }
 function huntOdds(input){
  const encounters=whole(input.encounters,0,100000000,'encounter count'),perEncounter=whole(input.perEncounter,1,5,'Pokémon per encounter'),denominator=whole(input.denominator,1,1000000000,'odds denominator'),targetPercent=Number(input.targetPercent),seconds=Number(input.seconds);
@@ -84,6 +115,6 @@ function alphaPreparation(input,owned,items,report=null,now=Date.now()){
  return {team,supplies,totalMinutes,timing,readyForReview:team.length>0&&team.every(x=>x.status==='Reviewed role')&&supplies.length>0,notice:'Manual checklist and time allowance only. Does not verify Alpha activity, capture strategy, catch probability, team effectiveness or access. A callout without a known spawn and duration has unknown expiry.'};
 }
 
-return {guideVideos,alphaRoleFingerprint,alphaPreparation,repels,scent,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
+return {guideVideos,alphaRoleFingerprint,alphaPreparation,repels,scent,scentReference,huntOdds,fishing,catchBudget,fieldAbilities,abilityCandidates,gemRecipes,gemPlan};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5HuntResources;

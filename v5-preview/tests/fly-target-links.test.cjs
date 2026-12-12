@@ -1,0 +1,33 @@
+'use strict';
+const test=require('node:test'),fs=require('node:fs'),path=require('node:path');
+function run({routes,G,T,uiSource,indexSource}){
+ const assert=(x,m)=>{if(!x)throw Error(m)};let count=0;const check=(m,f)=>{f();count++};
+ const idx=T.makeTargetIndex(routes,G.key),u=x=>G.key('Unova',x);
+ check('same route number in different regions stays distinct',()=>{assert(idx.resolve('Kanto','Route 9')?.id!==idx.resolve('Unova','Route 9')?.id&&idx.resolve('Unova','Route 9'),'region')});
+ check('no floor fallback or region guess',()=>{assert(idx.resolve('Unova','Route 9 B1F')===null&&idx.resolve('','Route 9')===null,'floor')});
+ check('encounter group preserves conditions and unmatched rows',()=>{const q=idx.encounters({locations:[{region_name:'Unova',location_name:'Route 9',type:'Grass',season:'Winter'},{region_name:'Unova',location_name:'Route 9',type:'Horde',is_horde_5x:true},{region_name:'Unova',location_name:'Route 9 B1F',location_name_full:'Route 9 B1F',type:'Cave'}]});assert(q.matched.length===1&&q.matched[0].notes.length===2&&q.unmatched.length===1,'conditions')});
+ check('actual item acquisition retains unknown requirements',()=>{const q=idx.acquisition(['TM - Sludge Wave']);assert(q.matched.some(x=>x.target.id===u('Route 8')&&x.notes.some(n=>n.includes('requirements not fully reviewed'))),'item')});
+ check('no fuzzy item matches',()=>{assert(idx.acquisition(['Sludge Wav']).matched.length===0,'fuzzy')});
+ const now=Date.now(),report={kind:'Alpha',region:'Unova',area:'Route 9',label:'Synthetic Alpha',observedAt:now-1000,expiresAt:null};
+ check('unknown expiry not active',()=>{assert(idx.event(report,now).status.startsWith('Expiry unknown'),'expiry')});
+ check('expired/caught reports historical',()=>{assert(idx.event({...report,expiresAt:now-1},now).status.startsWith('Past')&&idx.event({...report,caught:true},now).status.startsWith('Ended'),'historical')});
+ check('future report rejected',()=>{assert(idx.event({...report,observedAt:now+1000},now)===null,'future')});
+ check('loader order',()=>{assert(indexSource.indexOf('src="v5-fly-target-links.js"')>indexSource.indexOf('src="v5-callouts-ui.js"')&&indexSource.indexOf('src="v5-fly-target-links-ui.js"')>indexSource.indexOf('src="v5-fly-target-links.js"'),'loader')});
+ const profile=()=>({ui:{},drafts:{},sightings:[],farmCareV5:[]}),profiles=[profile(),profile()];let active=0,events={},alerts=[];
+ const V=()=>profiles[active],document={addEventListener:(k,f)=>(events[k]??=[]).push(f)},renderers=Object.fromEntries(['Location atlas','Linked reference','Reviewed events','Sightings','Hunting resources','Community callouts','Farming','Find items & moves'].map(k=>[k,()=>'<p>existing '+k+'</p>']));
+ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),card=(t,b)=>'<h2>'+t+'</h2>'+b,details=card,grid=x=>x,select=(n,l,options)=>'<select name="'+n+'">'+options.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select>',save=()=>{},rerender=()=>{},alert=x=>alerts.push(x),formData=f=>f.values;
+ const species=[{id:1,name:'Synthetic',locations:[{region_name:'Unova',location_name:'Route 9',type:'Grass'}]}],items=[{id:2,name:'TM - Sludge Wave'}],moves=[{id:3,name:'Sludge Wave'}],v5Data=k=>({species,items,moves}[k]);
+ const deps={V5FlyTargets:T,V5Routes:routes,V5PathGraph:G,renderers,V,document,esc,card,details,grid,select,save,rerender,alert,formData,v5Data};new Function(...Object.keys(deps),uiSource)(...Object.values(deps));
+ const view=t=>renderers[t](),hasLink=h=>h.includes('data-fly-route-target='),submit=values=>{for(const f of events.submit)f({target:{dataset:{flyCropLink:'1'},values},preventDefault(){}})};
+ check('location atlas exact handoff',()=>{V().ui.locationV5={key:JSON.stringify(['Unova','Route 9'])};assert(hasLink(view('Location atlas'))&&view('Location atlas').includes('existing Location atlas'),'atlas')});
+ check('species direct link',()=>{V().ui.referenceV5={kind:'species',selected:1};assert(hasLink(view('Linked reference')),'species')});
+ check('item direct link',()=>{V().ui.referenceV5={kind:'items',selected:2};assert(hasLink(view('Linked reference')),'item')});
+ check('move machine link',()=>{V().ui.referenceV5={kind:'moves',selected:3};assert(hasLink(view('Linked reference')),'move')});
+ check('reviewed Alpha and preparation share exact target',()=>{V().drafts.eventHubV5={reports:[{...report,id:'alpha'}]};V().drafts.alphaPrepV5={reportId:'alpha'};assert(hasLink(view('Reviewed events'))&&hasLink(view('Hunting resources'))&&hasLink(view('Community callouts')),'alpha')});
+ check('expired report not actionable',()=>{V().sightings=[{kind:'Swarm',region:'Unova',location:'Route 9',species:'Test',seen:now-1000,ends:now-1}];assert(!hasLink(view('Sightings'))&&view('Sightings').includes('Historical report only'),'expired')});
+ check('crop location never guessed; explicit save and clear',()=>{V().farmCareV5=[{id:'crop',name:'Leppa',location:'Route 9',done:0}];assert(!hasLink(view('Farming')),'guess');submit({batch:'crop',area:u('Route 9')});assert(hasLink(view('Farming')),'save');submit({batch:'crop',area:''});assert(!hasLink(view('Farming')),'clear')});
+ check('crop target private, changed location invalidates binding',()=>{submit({batch:'crop',area:u('Route 9')});active=1;V().farmCareV5=[{id:'crop',name:'Leppa',location:'Route 9',done:0}];assert(!hasLink(view('Farming')),'isolation');active=0;assert(hasLink(view('Farming')),'return');V().farmCareV5[0].location='Different plot';assert(!hasLink(view('Farming')),'changed')});
+ check('invalid crop target rejected',()=>{submit({batch:'crop',area:'fake'});assert(alerts.length===1,'invalid')});
+ return count;
+}
+test('shared navigation target links',()=>{const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');run({routes:new Function(read('v5-route-data.js')+'\nreturn V5Routes')(),G:require('../v5-path-graph.js'),T:require('../v5-fly-target-links.js'),uiSource:read('v5-fly-target-links-ui.js'),indexSource:read('index.html')})});

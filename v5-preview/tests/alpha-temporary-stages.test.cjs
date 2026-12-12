@@ -1,0 +1,33 @@
+const test=require('node:test'),assert=require('node:assert/strict'),B=require('../v5-encounter-review.js'),T=require('../v5-battle-text.js');
+const now=100000,sighting={id:'alpha1',kind:'Alpha',label:'Crobat',observedAt:1000,expiresAt:null},species=[{id:169,name:'Crobat'}],start={id:'battle1',at:2000,speciesId:169,confirmed:true,alphaTargetConfirmed:true,evidence:'Reviewed Alpha'};
+const initial=()=>B.start([],sighting,start,species,now);
+const record=(rows,input)=>B.battleObservation(rows,'battle1',{at:3000,confirmed:true,actorConfirmed:true,evidence:'Reviewed actual message',...input},now);
+test('exact Alpha changes are parsed without confusing player moves or counting wild might twice',()=>{
+ const line=s=>T.alphaEncounterCandidate('[10:38:16 AM] [Battle] '+s,'Crobat','Example',[]);
+ const boost=line("The wild Alpha Crobat's Attack, Defense, Sp. Attack, Sp. Defense, and Speed rose!");
+ assert.equal(boost.kind,'stat-change');assert.deepEqual(boost.stats,['atk','def','spa','spd','spe']);assert.equal(boost.delta,1);
+ assert.equal(line("The wild Alpha Crobat's Special Attack rose sharply!").delta,2);
+ assert.equal(line("The wild Alpha Crobat's Attack fell harshly!").delta,-2);
+ assert.equal(line("Samurott's Attack rose sharply!"),null);
+ assert.equal(line("The wild Alpha Golbat's Attack rose!"),null);
+ assert.equal(line('Oh, no! The Pokémon broke free!').requiresEncounterConfirmation,true);
+ let rows=record(initial(),{kind:'alpha-wild-might'});
+ assert.throws(()=>record(rows,boost));
+ rows=record(rows,{...boost,confirmed:true});rows=record(rows,{...boost,confirmed:true});
+ const q=B.battleSummary(rows[0]);assert.equal(q.wildMightMessages,1);assert.equal(q.reportedChanges.atk,1);assert.equal(q.currentStagesKnown,false);
+});
+test('incomplete transcript stays uncertain; snapshots and changes are battle-only and chronological',()=>{
+ let rows=record(initial(),{kind:'stage-snapshot',stages:{spa:4}});
+ rows=record(rows,{kind:'stat-change',stats:['spa'],delta:2,at:4000});
+ rows=record(rows,{kind:'capture-break-free',at:5000});
+ const q=B.battleSummary(rows[0]);assert.equal(q.lastObserved.spa.value,4);assert.equal(q.lastObserved.spa.subsequentChange,true);assert.equal(q.reportedChanges.spa,2);assert.equal(q.failedCaptureMessages,1);assert.equal(q.currentStagesKnown,false);
+ for(const p of [{kind:'stage-snapshot',stages:{spa:7}},{kind:'stage-snapshot',stages:{hp:3}},{kind:'stat-change',stats:['atk','atk'],delta:1},{kind:'stat-change',stats:['atk'],delta:0},{kind:'capture-break-free',actorConfirmed:false}])assert.throws(()=>record(rows,p));
+ assert.throws(()=>B.finish(rows,'battle1',{at:4500,outcome:'player-lost',confirmed:true,evidence:'Reviewed result'},now));
+ rows=B.finish(rows,'battle1',{at:6000,outcome:'player-lost',confirmed:true,evidence:'Reviewed result'},now);
+ rows=B.start(rows,sighting,{...start,id:'battle2',at:7000},species,now);
+ assert.equal(B.battleSummary(rows[1]).observations,0);
+ assert.deepEqual(rows[1].capture,{});
+ assert.equal(B.battleSummary(rows[0]).failedCaptureMessages,1);
+ assert.throws(()=>record(rows,{kind:'capture-break-free',at:8000}));
+ assert.equal(Object.hasOwn(B.publicObservation(rows[0],true),'battleObservations'),false);
+});

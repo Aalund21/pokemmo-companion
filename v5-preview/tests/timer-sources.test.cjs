@@ -1,0 +1,33 @@
+'use strict';
+const test=require('node:test'),fs=require('node:fs'),path=require('node:path');
+function verify({S,G,T,routes}){
+ const idx=T.makeTargetIndex(routes,G.key),now=1800000000000,m=60000,area=idx.resolve('Unova','Route 8'),bridge=idx.resolve('Unova','Tubeline Bridge');
+ const report={id:'event',kind:'Alpha',region:'Unova',area:'Route 8',label:'Synthetic Alpha',observedAt:now-m,expiresAt:now+20*m};
+ const batch={id:'crop',name:'Leppa',location:'Plot A',done:0},inspection={deadline:now+10*m,mature:now+30*m,limit:now+60*m},cropLinks={crop:{location:'Plot A',areaId:area.id}};
+ const trainer={activity:{id:'trainer:1',name:'Synthetic trainer'},areaId:area.id,ready:false,next:now+5*m,gate:0,locked:false};
+ const collect=(extra={})=>S.collectTimerSources({targetIndex:idx,now,reports:[report],crops:[{batch,inspection}],cropLinks,rematches:[trainer],...extra});
+ const task=(s,extra={})=>({id:'a',areaId:s.node.id,sourceId:s.sourceId,label:s.label,duration:2,required:true,ready:0,deadline:null,...extra});
+ const assert=(x,m)=>{if(!x)throw Error(m)},checks=[];const check=(label,fn)=>{fn();checks.push(label)};
+ check('absolute event expiry converts to departure minutes',()=>{const s=collect()[0],q=S.resolveTimerActivities([task(s)],collect(),now+5*m);assert(q.available[0].deadline===15&&q.available[0].ready===0,'event')});
+ check('ended event blocked',()=>assert(collect({reports:[{...report,endedAt:now} ]})[0].reason.includes('ended'),'ended'));
+ check('unknown event expiry blocked',()=>assert(collect({reports:[{...report,expiresAt:null}]})[0].reason.includes('Expiry unknown'),'unknown'));
+ check('expired event blocked',()=>assert(collect({reports:[{...report,expiresAt:now}]})[0].reason.includes('Past'),'past'));
+ check('exact region and floor only',()=>assert(collect({reports:[{...report,area:'Route 8 B1F'}]})[0].reason.includes('not linked'),'floor'));
+ check('future observation blocked',()=>assert(collect({reports:[{...report,observedAt:now+m}]})[0].reason.includes('invalid'),'future'));
+ check('crop care deadline uses recorded observation',()=>{const s=collect().find(x=>x.kind==='crop-check');assert(s.deadlineAt===now+10*m&&!s.reason,'crop check')});
+ check('harvest cannot start before maturity',()=>{const s=collect({crops:[{batch,inspection:{...inspection,deadline:inspection.limit}}]}).find(x=>x.kind==='harvest'),q=S.resolveTimerActivities([task(s)],[s],now);assert(q.available[0].ready===30&&q.available[0].deadline===60,'harvest')});
+ check('unlinked or changed crop location blocks timer',()=>assert(collect({crops:[{batch:{...batch,location:'Other'},inspection}]}).find(x=>x.kind==='crop-check').reason.includes('Confirm exact'),'crop link'));
+ check('closed crop absent',()=>assert(!collect({crops:[{batch:{...batch,done:1},inspection}]}).some(x=>x.kind==='crop-check'),'closed'));
+ check('overdue crop requires review',()=>assert(collect({crops:[{batch,inspection:{...inspection,deadline:now-m}}]}).find(x=>x.kind==='crop-check').reason.includes('passed'),'overdue'));
+ check('rematch cooldown only when other wins satisfied',()=>{const s=collect().find(x=>x.kind==='rematch'),q=S.resolveTimerActivities([task(s)],[s],now);assert(q.available[0].ready===5&&q.available[0].deadline===null,'cooldown')});
+ check('future cooldown with missing other wins excluded',()=>assert(collect({rematches:[{...trainer,gate:2}]}).find(x=>x.kind==='rematch').reason.includes('Other eligible wins'),'wins'));
+ check('locked gym excluded',()=>assert(collect({rematches:[{...trainer,locked:true}]}).find(x=>x.kind==='rematch').reason.includes('league'),'locked'));
+ check('unlogged opponent excluded',()=>assert(collect({rematches:[{...trainer,gate:null}]}).find(x=>x.kind==='rematch').reason.includes('No logged'),'unknown rematch'));
+ check('removed source remains visible as exclusion',()=>{const s=collect()[0],q=S.resolveTimerActivities([task(s)],[],now);assert(q.excluded.length===1&&q.excluded[0].required,'removed')});
+ check('changed source area not silently retargeted',()=>{const s=collect()[0],q=S.resolveTimerActivities([task(s)],[{...s,node:bridge}],now);assert(q.excluded[0].reason.includes('area changed'),'area change')});
+ check('manual activities unchanged',()=>{const a={id:'manual',areaId:area.id,ready:5,deadline:10},q=S.resolveTimerActivities([a],collect(),now);assert(q.available[0]===a,'manual')});
+ check('source beyond horizon excluded',()=>{const s=collect()[0],q=S.resolveTimerActivities([task(s)],[{...s,deadlineAt:now+10081*m}],now);assert(q.excluded.length===1,'horizon')});
+ check('previously imported expired source is rechecked',()=>{const s=collect()[0],q=S.resolveTimerActivities([task(s)],collect({now:now+21*m}),now+21*m);assert(q.excluded[0].reason.includes('Past'),'recheck')});
+ return checks.length;
+}
+test('activity timer sources and revalidation',()=>{const routes=new Function(fs.readFileSync(path.join(__dirname,'..','v5-route-data.js'),'utf8')+'\nreturn V5Routes')();verify({S:require('../v5-timer-sources.js'),G:require('../v5-path-graph.js'),T:require('../v5-fly-target-links.js'),routes})});

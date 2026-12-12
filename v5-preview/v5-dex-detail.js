@@ -10,6 +10,54 @@ const V5DexDetail=(function dex(){
  function summary(p){let stats=statKeys.map(k=>({key:k,value:Number.isFinite(p.stats?.[k])?p.stats[k]:null,ev:Number.isFinite(p.yields?.['ev_'+k])?p.yields['ev_'+k]:null}));return {stats,total:stats.every(s=>s.value!==null)?stats.reduce((n,s)=>n+s.value,0):null,gender:p.gender_ratio===255?'Genderless':p.gender_ratio===254?'Female only':p.gender_ratio===0?'Male only':null,genderRaw:p.gender_ratio??null}}
  function moveDetails(entry,move){return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,known:!!move}}
 function genderLabel(code){const female={0:0,31:12.5,63:25,127:50,191:75,254:100};if(code===255)return 'Genderless';return Object.hasOwn(female,code)?(100-female[code])+'% male / '+female[code]+'% female':null}
-return {types,match,defense,family,summary,moveDetails,genderLabel};
+ const abilityList=x=>Array.isArray(x)?x:[];
+ const abilityText=x=>typeof x==='string'?x.trim():'';
+ const abilityKey=x=>abilityText(x).normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
+ const abilitySources={
+  release:'https://forums.pokemmo.com/index.php?/topic/150494-changelog-15102022-pokemmos-10th-anniversary-part-3/',
+  breeding:'https://forums.pokemmo.com/index.php?/topic/161120-breeding-guide-for-hidden-ability-ha-shiny-ot/',
+  items:'https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/&do=findComment&comment=1734808'
+ };
+ function abilityRows(p){
+  const by=new Map();
+  for(const a of abilityList(p?.abilities)){
+   const name=abilityText(a?.name??a),key=abilityKey(name);
+   if(!key||name.length>100||/[\x00-\x1f\x7f]/.test(name))continue;
+   const slot=a?.is_hidden===true?'hidden':a?.is_hidden===false?'ordinary':'unknown',abilityId=Number.isSafeInteger(a?.id)&&a.id>0?a.id:null;
+   if(!by.has(key))by.set(key,{name,key,slot,abilityId,identityConflict:false});
+   else {const prior=by.get(key);if(prior.slot!==slot)prior.slot='unknown';if(prior.abilityId!==null&&abilityId!==null&&prior.abilityId!==abilityId)prior.identityConflict=true;prior.abilityId??=abilityId;}
+  }
+  return [...by.values()];
+ }
+ function abilityEncounters(p){
+  const by=new Map();
+  for(const l of abilityList(p?.locations)){
+   const area=abilityText(l?.location_name_full)||abilityText(l?.location_name);if(!area)continue;
+   const min=l.min_level,max=l.max_level;
+   const slot={region:abilityText(l.region_name)||null,area,method:abilityText(l.type)||null,season:abilityText(l.season)||null,
+    levels:Number.isSafeInteger(min)&&Number.isSafeInteger(max)&&min>0&&max>=min?[min,max]:null,
+    horde:l.is_horde_5x===true?5:l.is_horde_3x===true?3:null,
+    rarities:[['Morning',abilityText(l.rarity_morning)],['Day',abilityText(l.rarity_day)],['Night',abilityText(l.rarity_night)]].filter(x=>x[1])};
+   by.set(JSON.stringify(slot),slot);
+  }
+  return [...by.values()];
+ }
+ function abilityLookup(index,id,name){
+  const target=index?.sp?.get(id),selected=abilityRows(target).find(a=>a.key===abilityKey(name));if(!selected||selected.identityConflict)return null;
+  const line=family(id,index),sameLine=new Set(line.nodes.map(x=>x.id)),carriers=[];
+  for(const p of index.sp.values()){
+   const row=abilityRows(p).find(a=>a.key===selected.key);if(!row||row.identityConflict||selected.abilityId!==null&&row.abilityId!==null&&selected.abilityId!==row.abilityId)continue;
+   const encounters=abilityEncounters(p);
+   carriers.push({id:p.id,name:p.name,slot:row.slot,match:selected.abilityId!==null&&row.abilityId!==null?'id-and-name':'name-only',sameLine:sameLine.has(p.id),encounters,obtainable:p.obtainable===true});
+  }
+  carriers.sort((a,b)=>Number(b.id===id)-Number(a.id===id)||Number(b.sameLine)-Number(a.sameLine)||Number(b.encounters.length>0)-Number(a.encounters.length>0)||a.name.localeCompare(b.name)||a.id-b.id);
+  const hasMultiple=abilityRows(target).filter(x=>x.slot==='ordinary').length>=2;
+  const parentsOf=new Set(line.edges.filter(e=>sameLine.has(e.from)&&sameLine.has(e.to)).map(e=>e.to));
+  const earlier=line.nodes.filter(p=>p.id!==id&&!parentsOf.has(p.id)).map(p=>({id:p.id,name:p.name}));
+  return {target:{id,name:target.name},ability:selected,carriers,hasMultiple,earlier,eggGroups:[...new Set(abilityList(target.egg_groups).map(abilityText).filter(Boolean))],
+   // A species reference is not a current encounter result, parent preview, or hidden unlock.
+   guaranteesAbility:false,certifiesPair:false,sources:abilitySources};
+ }
+return {types,match,defense,family,summary,moveDetails,genderLabel,abilityRows,abilityEncounters,abilityLookup};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5DexDetail;

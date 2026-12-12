@@ -125,3 +125,20 @@ test('party readiness uses manual regional cap, excludes PC-only and flags consu
  const q=api.partyReadiness(roster,[spec],[move],{cap:30,region:'Unova',consumedIds:['c'],protectedIds:['a']});
  eq(q.rows.length,4);eq(q.within,2);eq(q.above,1);eq(q.rows[0].protected,true);eq(q.rows[0].knownMoves[0].name,'Hit');ok(q.rows[0].targetEV);eq(q.rows[2].status,'Recorded as consumed — refresh snapshot');eq(api.partyReadiness([mon('a')],[spec],[move]).rows[0].status,'Confirm current obedience cap');
 });
+
+test('one-step breeding excludes incomplete or impossible parents and rejects duplicate IDs',()=>{
+ const assert=require('node:assert/strict'),{p}=fixture();
+ const ref=[{id:1,name:'Synthetic female-only target',egg_groups:['field'],gender_ratio:254,evolutions:[]},{id:3,name:'Synthetic mixed donor',egg_groups:['field'],gender_ratio:127,evolutions:[]},{id:132,name:'Ditto',egg_groups:['ditto'],gender_ratio:255,evolutions:[]}];
+ const mother=p('mother',1,1,[31,0,0,0,0,0]),donor=p('donor',3,0,[0,31,0,0,0,0]),ditto=p('ditto',132,-1,[0,31,0,0,0,0]),costs={brace:10,stone:5,gender:0};
+ const plan=records=>api.breeding(records,ref,1,[0,1],'',costs);
+ assert.equal(plan([mother,donor]).completeCount,1);
+ assert.equal(plan([mother,ditto]).completeCount,1);
+ assert.equal(plan([mother,{...ditto,gender:0}]).pairs,0);
+ assert.equal(plan([{...mother,gender:0},ditto]).pairs,0);
+ assert.equal(plan([mother,{...donor,form_id:undefined}]).pairs,0);
+ assert.equal(plan([mother,{...donor,iv:[0,31,0,0,0,32]}]).pairs,0);
+ assert.equal(plan([mother,{...donor,iv:[0,'31',0,0,0,0]}]).pairs,0);
+ assert.equal(plan([mother,{...donor,object_id:''}]).pairs,0);
+ assert.throws(()=>plan([mother,donor,{...donor,location:'party'}]),/Deduplicate/);
+ assert.equal(plan([mother,donor,{...ditto,shiny:true}]).protectedCount,1);
+});

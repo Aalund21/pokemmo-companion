@@ -1,0 +1,65 @@
+const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
+const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
+test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
+ const before=JSON.stringify(routes),cards=routes.flatMap(r=>R.npcInteractionCards(r)).filter(n=>!n.derived);
+ a.equal(cards.length,43);a.equal(cards.filter(n=>n.linked.length).length,11);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),16);a.ok(cards.every(n=>n.unresolved.length===0&&n.source));
+ a.equal(JSON.stringify(routes),before);
+});
+test('Juniper rewards retain source thresholds and existing item progress independently',()=>{
+ const r=routes.find(x=>x.id==='unova:nuvema-town'),checks={[JSON.stringify([r.id,'items','false-swipe'])]:true},before=JSON.stringify(checks),n=R.npcInteractionCards(r,checks).find(x=>x.name==='Professor Juniper');
+ a.equal(n.linked.length,4);a.equal(n.linked.find(x=>x.id==='false-swipe').status,'Marked collected');a.ok(n.linked.find(x=>x.id==='false-swipe').location.includes('25 seen'));a.ok(n.linked.find(x=>x.id==='protect').location.includes('60 seen'));a.equal(n.linked.find(x=>x.id==='protect').status,'Not marked collected');a.equal(JSON.stringify(checks),before);
+});
+test('missing, duplicate or conflicting IDs fail closed, not name matched',()=>{
+ const item={id:'i',name:'Gift',requires:[]},npc={id:'n',name:'NPC',itemIds:['i','elsewhere','i']},r={id:'area',npcs:[npc],items:[item],trainers:[]};
+ let q=R.npcInteractionCards(r)[0];a.equal(q.linked.length,1);a.deepEqual(q.unresolved,['elsewhere']);
+ q=R.npcInteractionCards({...r,items:[item,item]})[0];a.equal(q.linked.length,0);a.deepEqual(q.unresolved,['i','elsewhere']);
+ a.deepEqual(R.npcInteractionCards({...r,npcs:[npc,npc]}),[]);a.deepEqual(R.npcInteractionCards({...r,trainers:[{id:'n'}]}),[]);
+});
+test('alternative and repeatable gift labels follow the existing completion rules',()=>{
+ const r={id:'a',npcs:[{id:'n',name:'NPC',itemIds:['x','y','z']}],items:[{id:'x',name:'A',choiceGroup:'g'},{id:'y',name:'B',choiceGroup:'g'},{id:'z',name:'C',repeat:'Daily'}]},checks={[JSON.stringify(['a','items','x'])]:true,[JSON.stringify(['a','items','z'])]:true};
+ const rows=R.npcInteractionCards(r,checks)[0].linked;a.equal(rows[1].status,'Alternative already selected');a.equal(rows[2].status,'Previously collected; repeatable');
+});
+
+test('named NPC panel renders gift buttons and validates current-area identity before navigation',()=>{
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
+ a.ok(start>=0&&end>start);
+ const r=routes.find(x=>x.id==='unova:nuvema-town'),calls=[];let listener;
+ const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),regionStart=indexHtml.indexOf('const regionData='),regionEnd=indexHtml.indexOf('const walkthrough',regionStart),regionalData=new Function(indexHtml.slice(regionStart,regionEnd)+';return regionData;')();
+ const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window','regionData','p',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),x=>String(x).replace(/"/g,'&quot;'),(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:r.id}),{v5OpenAreaCheckpoint:key=>calls.push(key)},regionalData,()=>({checks:{}}));
+ const markup=panel(r);a.ok(markup.includes('Professor Juniper'));a.ok(markup.includes('25 seen'));a.ok(markup.includes('Open collectible'));
+ const click=pair=>listener({target:{closest:s=>s==='[data-npc-linked-item]'?({dataset:{npcLinkedItem:JSON.stringify(pair)}}):null}});
+ const n=r.npcs.find(x=>x.name==='Professor Juniper');click([n.id,'false-swipe']);click([n.id,'super-rod']);click(['unknown','false-swipe']);
+ a.deepEqual(calls,[JSON.stringify([r.id,'items','false-swipe'])]);
+ a.ok(ui.includes('+observedGroupPrep(r)+nonbattleNPCPanel(r)+other+areaDialogue(r,null)'));
+ a.ok(ui.includes("mode==='collect'?referenceItemPanel(area)+nonbattleNPCPanel(area)+areaCollectPanel(area)"));
+});
+
+test('Kanto item-derived interaction leads are scoped to exact current source and item records',()=>{
+ const before=JSON.stringify(routes),cards=routes.filter(r=>r.region==='Kanto').flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
+ a.equal(cards.length,33);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),36);a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+ const r=routes.find(r=>r.id==='kanto:pallet-town'),oak=R.npcInteractionCards(r).find(n=>n.name==='Professor Oak');a.equal(oak.linked.length,2);
+ a.equal(R.npcInteractionCards({...r,source:{...r.source,revision:'changed'}}).length,0);
+ const changed={...r,items:r.items.map(i=>i.id==='oak-dex'?{...i,location:'Different NPC'}:i)};a.ok(!R.npcInteractionCards(changed).some(n=>n.name==='Professor Oak'));
+ const explicit={...r,npcs:[{id:'reviewed',name:'Reviewed Oak',itemIds:['oak-dex']}]};a.ok(!R.npcInteractionCards(explicit).some(n=>n.derived&&n.name==='Professor Oak'));
+ a.equal(JSON.stringify(routes),before);
+});
+test('alternative field paths remain alternatives rather than no field move listed',()=>{
+ const r=routes.find(r=>r.id==='kanto:viridian-city'),n=R.npcInteractionCards(r).find(n=>n.name==='Man beyond southwest tree');
+ a.equal(n.linked[0].fieldRequirements,'Cut OR Surf');
+});
+
+test('four additional regional lead inventories resolve exact source-linked rewards without duplicate objectives',()=>{
+ const before=JSON.stringify(routes),expected={"johto":[46,53,29],"hoenn":[59,64,28],"sinnoh":[56,65,33],"unova":[65,83,32]};
+ for(const [region,counts] of Object.entries(expected)){
+  const rr=routes.filter(r=>r.id.startsWith(region+':')),cards=rr.flatMap(r=>R.npcInteractionCards(r)).filter(n=>n.derived);
+  a.equal(cards.length,counts[0]);a.equal(cards.reduce((s,n)=>s+n.linked.length,0),counts[1]);a.equal(rr.filter(r=>R.npcInteractionCards(r).some(n=>n.derived)).length,counts[2]);
+  a.ok(cards.every(n=>n.source&&n.unresolved.length===0));
+  const keys=cards.flatMap(n=>n.linked.map(i=>i.key));a.equal(new Set(keys).size,keys.length);
+ }a.equal(JSON.stringify(routes),before);
+});
+test('conditional rewards, choices and explicit NPC references remain independent',()=>{
+ const r=routes.find(x=>x.id==='unova:castelia-city'),cards=R.npcInteractionCards(r),outsider=cards.find(n=>n.id.endsWith(':outsider'));
+ a.equal(outsider.linked.length,6);a.ok(outsider.linked.find(i=>i.id==='outsider-50').location.includes('50 distinct outsider IDs'));
+ const old=routes.find(x=>x.id==='hoenn:rustboro-city');a.ok(R.npcInteractionCards(old).some(n=>n.name==='Mr. Stone'&&!n.derived));a.ok(R.npcInteractionCards(old).some(n=>n.name==='Southwest apartment boy'&&n.derived));
+ const castle=routes.find(x=>x.id==='unova:relic-castle'),checks={[JSON.stringify([castle.id,'items','cover-fossil-1'])]:true},choice=R.npcInteractionCards(castle,checks).find(n=>n.id.endsWith(':backpacker'));a.equal(choice.linked.find(i=>i.id==='plume-fossil-2').status,'Alternative already selected');
+});

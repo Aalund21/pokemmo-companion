@@ -1,0 +1,7 @@
+const test=require('node:test'),a=require('node:assert/strict'),api=require('../v5-ev-draft.js');
+const zero="0,0,0,0,0,0",target="0,252,0,0,0,252";
+test("empty party draft is not pending",()=>a.equal(api.pending("party",{label:"",participation:"unknown",current0:"0",target0:"0",yield0:"0"}),false));
+test("every party draft edit counts, including missing numeric value",()=>{for(const patch of [{label:"Breloom"},{participation:"active"},{confirmed:"on"},{current0:"5"},{target1:"1"},{yield2:""}])a.equal(api.pending("party",{label:"",participation:"unknown",...patch}),true)});
+test("optimizer member defaults alone are not pending",()=>{a.equal(api.pending("member",{current:zero,target}),false);for(const patch of [{label:"A"},{current:"1,0,0,0,0,0"},{target:""},{target:zero}])a.equal(api.pending("member",{current:zero,target,...patch}),true)});
+test("optimizer options detect timings and zero entered deliberately",()=>{const base={"gain-m1":zero};a.equal(api.pending("option",base),false);for(const patch of [{label:"A"},{seconds:"5"},{setup:"0"},{reviewed:"on"},{"gain-m1":"1,0,0,0,0,0"},{"gain-m1":""},{"confirm-m1":"on"}])a.equal(api.pending("option",{...base,...patch}),true)});
+test("clear guard blocks any unfinished data, not a clean form",()=>{a.throws(()=>api.requireClear("party",{label:"A"}),/unfinished party member/);a.throws(()=>api.requireClear("option",{setup:"0"}),/unfinished training configuration/);a.equal(api.requireClear("option",{"gain-m1":zero}),undefined);a.throws(()=>api.pending("unknown",{}))});

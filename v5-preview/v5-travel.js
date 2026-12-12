@@ -2,6 +2,14 @@
 (function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.V5Travel=a})(globalThis,function(){
 'use strict';
 const ports=Object.freeze({Kanto:'Vermilion City',Johto:'Olivine City',Hoenn:'Slateport City',Sinnoh:'Pastoria City',Unova:'Castelia City'}),regions=Object.keys(ports),source='https://support.pokemmo.com/knowledgebase/article/traveling-system';
+const wikiArticles=Object.freeze([
+ ['return','Returning to a cleared region','Yes. You can leave a new region and return to the cleared one without finishing the new story. Pick your new starter, then talk to Mom before the new port is available. She sends you to the previous region only. Once the port is accessible, use its Captain instead.',source],
+ ['ports','First trip and port access','The first region change needs four badges in the starting region and an accessible Captain. After that, check the current region’s port access rather than assuming every region needs four badges or that Mom can send you anywhere.',source],
+ ['party','Pokémon, items and obedience','First entry starts a new regional story. Your previous party goes to the shared PC, not away permanently. Pokémon are still subject to the local obedience cap. Money and ordinary items carry over; regional key items, HM items and field permissions are not interchangeable. Your cleared region does not lose its badges.', 'https://forums.pokemmo.com/index.php?/topic/78231-a-question-about-travelling-from-region-to-region/&do=findComment&comment=1804948'],
+ ['rematches','Returning for gym rematches','A cleared region keeps its own gym rematch eligibility. Its Elite Four requirement is separate from the new story. Cooldowns and qualifying wins still matter; switching regions is not a reset.', 'https://support.pokemmo.com/knowledgebase/article/trainer-and-gym-leader-rematches'],
+ ['raid-entry','Permanent legendary raids','These are endgame encounters, not mandatory regional story battles. The permanent legendary dens require Mt. Silver access and a preformed link of four; they do not offer matchmaking. Save PC space for the reward capture. Recheck the specific den’s party and outcome rules.', 'https://forums.pokemmo.com/index.php?/topic/196308-changelog-lunar-new-year-2026/'],
+ ['seasonal-raids','Seasonal raid series','Seasonal dens follow published event dates and unlock chains. For example, Halloween 2026 required seven event raid wins before Newmoon Island opened. That is historical, not a current unlock or a rule for the next Halloween.', 'https://forums.pokemmo.com/index.php?/topic/201445-changelog-halloween-2026/']
+].map(([id,title,body,source])=>Object.freeze({id,title,body,source})));
 const valid=r=>regions.includes(r);
 function plan(f){
  if(!valid(f.start)||!valid(f.current)||!valid(f.destination))throw Error('Select all regions');
@@ -50,5 +58,5 @@ function regionalReadiness(records,progress,{consumed=[],reserved=[],query='',lo
  return {summary,rows:selected,total:rows.length,consumedExcluded:records.length-rows.length,matched:selected.length};
 }
 
-return {ports,regions,source,plan,caps,levelCap,teamEligibility,regionalReadiness};
+return {ports,regions,source,plan,wikiArticles,caps,levelCap,teamEligibility,regionalReadiness};
 });

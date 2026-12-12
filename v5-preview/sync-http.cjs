@@ -6,8 +6,18 @@ const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:f
 const SMALL=8192,LARGE=23*1024*1024;
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 function limiter({clock=Date.now,windowMs=60000,maxKeys=2048}={}){
- const buckets=new Map();
- return (key,limit)=>{const now=clock();for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);let b=buckets.get(key);if(!b){if(buckets.size>=maxKeys)return false;b={count:0,until:now+windowMs};buckets.set(key,b)}if(b.count>=limit)return false;b.count++;return true};
+ if(typeof clock!=='function'||!Number.isSafeInteger(windowMs)||windowMs<1||!Number.isSafeInteger(maxKeys)||maxKeys<1)throw Error('Invalid rate limiter options');
+ const buckets=new Map();let last=-1;
+ return (key,limit)=>{
+  const now=clock();
+  if(!Number.isSafeInteger(now)||now<0||now<last||!Number.isSafeInteger(now+windowMs)||typeof key!=='string'||!key||!Number.isSafeInteger(limit)||limit<1)return false;
+  last=now;
+  // Fixed-duration windows are inserted in nondecreasing expiry order; never refresh on access.
+  for(const [k,v] of buckets){if(v.until>now)break;buckets.delete(k)}
+  let b=buckets.get(key);
+  if(!b){if(buckets.size>=maxKeys)return false;b={count:0,until:now+windowMs};buckets.set(key,b)}
+  if(b.count>=limit)return false;b.count++;return true;
+ };
 }
 function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,recoveryLimit=10,communityLimit=15,maxInflight=4,browserTest=false}={}){
  const allow=limiter({clock});let inflight=0;
@@ -25,6 +35,7 @@ function createSyncHttp(storage,{clock=Date.now,ipLimit=120,credentialLimit=60,r
  'PUT /v1/reminders/schedule':{auth:true,body:['expectedVersion','rows','confirmed'],limit:65536,run:(t,b)=>storage.replaceReminders(t,b.expectedVersion,b.rows,b.confirmed)},
  'GET /v1/reminders/pending':{auth:true,run:t=>storage.pendingReminders(t)},
  'POST /v1/reminders/acknowledge':{auth:true,body:['version','key','confirmed'],run:(t,b)=>storage.acknowledgeReminder(t,b.version,b.key,b.confirmed)},
+ 'GET /v1/snapshot/status':{auth:true,run:t=>storage.snapshotStatus(t)},
  'GET /v1/snapshot':{auth:true,run:t=>storage.get(t)},
  'PUT /v1/snapshot':{auth:true,body:['expectedVersion','snapshot'],large:true,run:(t,b)=>storage.write(t,b.expectedVersion,b.snapshot)},
  'GET /v1/devices':{auth:true,run:t=>storage.listDevices(t)},

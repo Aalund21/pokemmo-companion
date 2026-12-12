@@ -61,5 +61,92 @@ function filtered(value,{group='all',status='all',query=''}={}){
 }
 function groupSummary(value){return Object.entries(groups).map(([group,ids])=>{const d=clean(value),counts={untested:0,pass:0,issue:0,blocked:0};for(const id of ids)counts[d[id]?.status||'untested']++;return {group,total:ids.length,...counts}})}
 
-return {build,checks,statuses,clean,change,summary,report,groups,current,update,filtered,groupSummary};
+
+// A report is explicitly assembled for manual sharing; no profile state or uploads.
+const reportLimits=Object.freeze({screenshots:3,screenshotBytes:4*1024*1024,
+ clipSeconds:30,clipBytes:12*1024*1024,totalBytes:16*1024*1024,links:5});
+const reportTypes=Object.freeze({
+ 'image/png':['screenshot','png'],'image/jpeg':['screenshot','jpg'],'image/webp':['screenshot','webp'],
+ 'video/mp4':['clip','mp4'],'video/quicktime':['clip','mov'],'video/webm':['clip','webm']
+});
+function reportField(v,max,required=false){
+ if(v==null&&!required)return '';
+ if(typeof v!=='string'||(required&&!v.trim())||v.length>max||/[\u0000-\u0008\u000b-\u000c\u000e-\u001f\u007f]/.test(v))throw Error('Check the report text and length.');
+ return v.trim();
+}
+function reportLinks(value){
+ const raw=reportField(value,8192),links=[];
+ for(const text of raw.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){
+  if(text.length>1500||!/^https:\/\//i.test(text)||/\s/.test(text))throw Error('Use HTTPS reference links, one per line.');
+  let url;try{url=new URL(text)}catch{throw Error('Enter a valid HTTPS reference link.')}
+  if(url.protocol!=='https:'||!url.hostname||url.username||url.password)throw Error('Reference links must not include sign-in credentials.');
+  if(!links.includes(url.href))links.push(url.href);
+ }
+ if(links.length>reportLimits.links)throw Error('Add at most five reference links.');
+ return links;
+}
+function reportAttachment(file,kind,duration=null){
+ const type=file?.type,ext=Object.hasOwn(reportTypes,type)?reportTypes[type]:null,size=file?.size;
+ if(!ext||ext[0]!==kind)throw Error('Use PNG, JPEG or WebP screenshots, or MP4, MOV or WebM video.');
+ if(!Number.isSafeInteger(size)||size<=0||size>(kind==='clip'?reportLimits.clipBytes:reportLimits.screenshotBytes))throw Error('File too large or empty. Use screenshots up to 4 MiB and clips up to 12 MiB.');
+ if(kind==='clip'&&duration!==null&&(!Number.isFinite(duration)||duration<=0||duration>reportLimits.clipSeconds))throw Error('Use a video clip of 30 seconds or less.');
+ return {type,extension:ext[1],bytes:size};
+}
+function composeIssueReport(input={},files=[],at=new Date().toISOString()){
+ if(!Array.isArray(files)||files.length>reportLimits.screenshots+1||!Number.isFinite(Date.parse(at)))throw Error('Invalid report packet.');
+ let screenshots=0,clips=0,total=0;
+ const attachments=files.map(x=>{
+  const meta=reportAttachment(x.file,x.kind,x.duration??null);
+  const n=x.kind==='clip'?++clips:++screenshots;
+  if(clips>1||screenshots>reportLimits.screenshots)throw Error('Choose up to three screenshots and one clip.');
+  total+=meta.bytes;
+  if(total>reportLimits.totalBytes)throw Error('Report attachments exceed 16 MiB combined.');
+  const result={kind:x.kind,type:meta.type,bytes:meta.bytes,file:x.kind+'-'+n+'.'+meta.extension};
+  if(x.kind==='clip'){
+   if(!Number.isFinite(x.duration)||x.duration<=0)throw Error('The clip duration could not be verified.');
+   result.seconds=x.duration;
+  }
+  return result;
+ });
+ return {format:'pokemmo-v5-issue-report-v1',build,at:new Date(at).toISOString(),
+  title:reportField(input.title,120,true),location:reportField(input.location,120),
+  description:reportField(input.description,4000,true),links:reportLinks(input.links),attachments};
+}
+function evidenceSignature(bytes,type){
+ const ascii=(offset,s)=>[...s].every((v,i)=>bytes[offset+i]===v.charCodeAt(0));
+ if(type==='image/png')return [137,80,78,71,13,10,26,10].every((b,i)=>bytes[i]===b);
+ if(type==='image/jpeg')return bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+ if(type==='image/webp')return ascii(0,'RIFF')&&ascii(8,'WEBP');
+ if(type==='video/webm')return [26,69,223,163].every((b,i)=>bytes[i]===b);
+ return ascii(4,'ftyp')||type==='video/quicktime'&&(ascii(4,'moov')||ascii(4,'mdat')||ascii(4,'wide'));
+}
+const reportCrcTable=Uint32Array.from({length:256},(_,n)=>{
+ let c=n;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0;
+});
+function reportCrc(bytes){
+ let c=0xffffffff;for(const b of bytes)c=(c>>>8)^reportCrcTable[(c^b)&255];return (c^0xffffffff)>>>0;
+}
+// Small uncompressed ZIP with generated names. Never put user filenames in archive paths.
+async function issueReportZip(input,files,reviewed,at){
+ if(reviewed!==true)throw Error('Preview the packet and confirm it is safe to share.');
+ const manifest=composeIssueReport(input,files,at),encoder=new TextEncoder();
+ const entries=[['report.json',new Blob([JSON.stringify(manifest,null,2)+'\n'])],
+  ...manifest.attachments.map((a,i)=>[a.file,files[i].file])];
+ const locals=[],central=[];let offset=0,directorySize=0;
+ for(const [i,[path,blob]] of entries.entries()){
+  if(!(blob instanceof Blob))throw Error('Select the attachment again.');
+  const bytes=new Uint8Array(await blob.arrayBuffer()),name=encoder.encode(path),check=reportCrc(bytes);
+  if(i&&!evidenceSignature(bytes,manifest.attachments[i-1].type))throw Error('That attachment does not match its reported media type.');
+  const a=new Uint8Array(30+name.length),b=new Uint8Array(46+name.length);
+  const v=new DataView(a.buffer),w=new DataView(b.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,33,true);v.setUint32(14,check,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);a.set(name,30);
+  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(14,33,true);w.setUint32(16,check,true);w.setUint32(20,bytes.length,true);w.setUint32(24,bytes.length,true);w.setUint16(28,name.length,true);w.setUint32(42,offset,true);b.set(name,46);
+  locals.push(a,bytes);central.push(b);offset+=a.length+bytes.length;directorySize+=b.length;
+ }
+ const end=new ArrayBuffer(22),v=new DataView(end);
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,directorySize,true);v.setUint32(16,offset,true);
+ return new Blob([...locals,...central,end],{type:'application/zip'});
+}
+
+return {build,checks,statuses,clean,change,summary,report,groups,current,update,filtered,groupSummary,reportLimits,reportAttachment,composeIssueReport,issueReportZip};
 });

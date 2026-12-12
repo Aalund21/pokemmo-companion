@@ -1,0 +1,115 @@
+(function(){
+'use strict';
+const tab='Walking & Fly',A=V5FlyAreaAdapter,G=V5PathGraph,R=V5RouteAlternatives,F=V5FlyApproach;
+const draft=()=>V().drafts.flyApproachV5??={region:'Kanto',from:'',to:'',departure:'unknown',landings:[],planned:false};
+// One-entry, character-scoped cache: immutable bundled route data and exact current access snapshot.
+let plannerCache=null;
+function planner(){
+ const owner=V(),rules=owner.drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]);
+ const context={checks,character:typeof state==='undefined'?undefined:state.current,storyReview:owner.drafts.storyGateReviewV5,status:snap.status,zones:owner.drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
+ const signature=JSON.stringify(context);
+ if(plannerCache?.owner===owner&&plannerCache.routes===V5Routes&&plannerCache.size===V5Routes.length&&plannerCache.signature===signature)return plannerCache.engine;
+ plannerCache=null;
+ const engine=A.buildFlyAreaPlanner({routes:V5Routes,graphApi:G,alternativesApi:R,flyApi:F,context});
+ plannerCache={owner,routes:V5Routes,size:V5Routes.length,signature,engine};
+ return engine;
+}
+const labels=[['unknown','Not confirmed'],['yes','Confirmed in game'],['no','Not currently accessible']];
+const tri=x=>x==='yes'?true:x==='no'?false:undefined;
+function savedLandings(f,nodes){
+ const valid=new Set(nodes.map(n=>n.id)),seen=new Set();
+ return (Array.isArray(f.landings)?f.landings:[]).filter(l=>l&&valid.has(l.areaId)&&!seen.has(l.areaId)&&seen.add(l.areaId)&&['yes','no','unknown'].includes(l.state)).slice(0,60);
+}
+function panel(){
+ const f=draft();let engine;
+ try{engine=planner()}catch(err){return section(tab,'Reviewed regional area navigation.')+card('Navigation unavailable','<p role="alert">'+esc(err.message)+'</p>')}
+ const nodes=engine.nodes.filter(n=>n.region===f.region).sort((a,b)=>a.area.localeCompare(b.area)),by=new Map(nodes.map(n=>[n.id,n])),choices=[['','Choose area'],...nodes.map(n=>[n.id,n.area])],name=id=>by.get(id)?.area||'Unknown area',landings=savedLandings(f,engine.nodes),local=landings.filter(l=>by.has(l.areaId));
+ let body='<p>Compare walking and Fly-assisted approaches using recorded story progress and strict regional field access. Confirm departure and landing separately; do not mark a destination unlocked unless verified in game. No automatic game access.</p>'+
+ '<form data-fly-approach="region">'+select('region','Region',regions,f.region)+'<button type="submit">Choose region</button></form>'+
+ '<form data-fly-approach="plan">'+grid(select('from','Starting area',choices,f.from)+select('to','Destination',choices,f.to)+select('departure','Can you Fly from this exact starting area?',labels,f.departure||'unknown'))+'<button type="submit">Compare walking and Fly routes</button></form>'+
+ '<p>Regional Fly and HM rules come from Map atlas. Landing confirmations are private to this character.</p>'+btn('go','Review regional field access','Adventure|Map atlas')+
+ '<details><summary>Manage Fly destinations ('+local.length+')</summary><form data-fly-approach="landing">'+grid(select('area','Fly landing area',choices,'')+select('state','In-game destination access',labels,'unknown'))+'<button type="submit">Save destination confirmation</button></form>'+
+ local.map(l=>'<div class="vrow"><span>'+esc(name(l.areaId)+' · '+labels.find(x=>x[0]===l.state)[1])+'</span><button type="button" data-fly-landing-remove="'+esc(l.areaId)+'">Remove</button></div>').join('')+'</details>';
+ if(f.planned&&by.has(f.from)&&by.has(f.to)){
+  try{
+   const q=engine.plan({from:f.from,to:f.to,departureAccess:tri(f.departure),landings:local.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))});
+   body+='<h3>Approaches to '+esc(name(f.to))+'</h3><p>'+esc(q.guidance)+' Area-level references only; not exact tile directions.</p>';
+   for(const [status,title] of [['available','Available under recorded access'],['locked','Additional access required'],['unknown','Access or route not confirmed']]){
+    const rows=q.options.filter(x=>x.status===status);body+='<h4>'+title+' ('+rows.length+')</h4>';
+    if(!rows.length)body+='<p>None discovered.</p>';
+    rows.forEach((x,i)=>{
+     const headline=(x.method==='fly'?'Fly to '+x.start.area:'Walk from '+x.start.area)+(x.walkingTransitions===null?'':' · '+x.walkingTransitions+' remaining area transitions');
+     body+='<details '+(i===0&&status==='available'?'open':'')+'><summary>'+esc(headline)+'</summary>'+
+     (x.method==='fly'&&status==='available'?'<p>Fly to '+esc(x.start.area)+', then follow the reviewed area chain below.</p>':'')+
+     x.reasons.map(z=>'<p>'+esc(z.reason)+'</p>').join('')+
+     (x.steps.length?x.steps.map(e=>'<div class="vrow"><div><b>'+esc(name(e.from)+' → '+name(e.to))+'</b><small>'+esc(e.direction+(e.requires.length?' · '+e.requires.join(', '):''))+'</small>'+e.throughNotes.map(t=>'<small>'+esc(t)+'</small>').join('')+'<small>'+esc(e.source)+'</small></div></div>').join(''):status==='available'?'<p>No additional area transitions; check the exact in-area destination separately.</p>':'<p>No actionable area chain shown.</p>')+
+     '</details>';
+    });
+   }
+  }catch(err){body+='<p role="alert">'+esc(err.message)+'</p>'}
+ }
+ return section(tab,'Progression-aware walking and Fly approaches.')+card('Route comparison',body);
+}
+function openTarget(region,area){
+ const engine=planner(),id=G.key(region,area);
+ if(!engine.nodes.some(n=>n.id===id&&n.region===region))return false;
+ const f=draft();if(f.region!==region){f.region=region;f.from='';f.departure='unknown'}
+ f.to=id;f.planned=false;save();go('Adventure',tab);return true;
+}
+document.addEventListener('change',e=>{
+ const form=e.target.closest('form[data-fly-approach="plan"]');
+ if(form&&e.target.name==='from')form.elements.departure.value='unknown';
+});
+document.addEventListener('submit',e=>{
+ const k=e.target.dataset.flyApproach;if(!k)return;e.preventDefault();
+ try{
+  const f=draft(),v=formData(e.target),engine=planner(),nodes=engine.nodes,local=id=>nodes.some(n=>n.id===id&&n.region===f.region);
+  if(k==='region'){if(!regions.includes(v.region))throw Error('Choose a region');if(v.region!==f.region)Object.assign(f,{region:v.region,from:'',to:'',departure:'unknown',planned:false})}
+  else if(k==='plan'){if(!local(v.from)||!local(v.to)||!labels.some(x=>x[0]===v.departure))throw Error('Choose starting area, destination and departure access');Object.assign(f,{from:v.from,to:v.to,departure:v.departure,planned:true})}
+  else if(k==='landing'){if(!local(v.area)||!labels.some(x=>x[0]===v.state))throw Error('Choose an exact landing area and its observed access');const landings=savedLandings(f,nodes).filter(l=>l.areaId!==v.area);if(landings.length>=60||landings.filter(l=>local(l.areaId)).length>=12)throw Error('Keep at most 12 candidate landings per region');f.landings=[...landings,{areaId:v.area,state:v.state}]}
+  save();rerender();
+ }catch(err){alert(err.message)}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fly-landing-remove]');if(!b)return;const f=draft();f.landings=savedLandings(f,planner().nodes).filter(l=>l.areaId!==b.dataset.flyLandingRemove);save();rerender();
+});
+// Read-only comparison for other reference pages. Saved origin and landings are not live position.
+function reviewContext(){
+ const f=V().drafts.flyApproachV5||{};
+ return {region:f.region||'',from:f.from||'',departure:f.departure||'unknown'};
+}
+function reviewTarget(id){
+ const f=V().drafts.flyApproachV5||{},engine=planner(),origin=engine.nodes.find(n=>n.id===f.from&&n.region===f.region),dest=engine.nodes.find(n=>n.id===id);
+ if(!origin||!dest)return {status:'choose-start',options:[]};
+ if(origin.region!==dest.region)return {status:'interregional',options:[]};
+ const landings=savedLandings(f,engine.nodes).filter(l=>engine.nodes.some(n=>n.id===l.areaId&&n.region===origin.region)).slice(0,12);
+ return engine.plan({from:origin.id,to:dest.id,departureAccess:tri(f.departure),landings:landings.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))});
+}
+function reviewItinerary(region,stops){
+ const f=V().drafts.flyApproachV5||{},engine=planner(),origin=engine.nodes.find(n=>n.id===f.from&&n.region===f.region);
+ if(!origin||origin.region!==region)return {status:'choose-start',legs:[],unplaced:stops.map(s=>({...s,status:'choose-start'}))};
+ const landings=savedLandings(f,engine.nodes).filter(l=>engine.nodes.some(n=>n.id===l.areaId&&n.region===region)).slice(0,12);
+ return {status:'reviewed',...engine.itinerary({from:origin.id,stops,departureAccess:tri(f.departure),landings:landings.map(l=>({areaId:l.areaId,unlocked:tri(l.state)}))})};
+}
+globalThis.V5FlyNavigation={openTarget,reviewContext,reviewTarget,reviewItinerary};
+moduleTabs.Adventure.push(tab);renderers[tab]=panel;
+// Add an exact-area handoff without modifying the Route library or map graph source.
+function routeHandoff(region,area){return '<button type="button" data-fly-route-target="'+esc(G.key(region,area))+'">Plan walking &amp; Fly to '+esc(region+' · '+area)+'</button>'}
+const originalLibrary=renderers['Route library'];
+if(typeof originalLibrary==='function')renderers['Route library']=function(){
+ const html=originalLibrary(),r=V5Routes.find(x=>x.id===V().ui.routeLibraryV5?.id);
+ return r?card('Navigate to selected area',routeHandoff(r.region,r.name))+html:html;
+};
+const originalConnections=renderers['Map connections'];
+if(typeof originalConnections==='function')renderers['Map connections']=function(){
+ const html=originalConnections(),id=V().drafts.pathGraphV5?.to;
+ if(!id)return html;
+ const n=planner().nodes.find(x=>x.id===id);
+ return n?card('Compare walking and Fly',routeHandoff(n.region,n.area))+html:html;
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fly-route-target]');if(!b)return;
+ try{const n=planner().nodes.find(x=>x.id===b.dataset.flyRouteTarget);if(n)openTarget(n.region,n.area)}catch(err){alert(err.message)}
+});
+
+})();
