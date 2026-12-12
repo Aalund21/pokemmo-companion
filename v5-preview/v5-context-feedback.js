@@ -32,17 +32,18 @@ function context(input){
  if(feature!==null&&(!featureIds.has(feature)||input.kind==='page'||(feature==='playthrough-clock')!==(input.kind==='timer')))throw Error('Invalid stable feature identifier');
  return {module:input.module.trim(),page:input.page.trim(),kind:input.kind,path:path.slice(),...(feature===null?{}:{feature})};
 }
+function revision(value){return typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null}
 function create(input,history=[],now=Date.now()){
  if(!Array.isArray(history)||history.length>=500)throw Error('Local report limit reached; export and clear reviewed reports');
  if(!label(input.id,120)||history.some(x=>x.id===input.id)||!label(input.build,40)||!categories.includes(input.category)||!description(input.description)||input.confirmed!==true||!Number.isSafeInteger(now)||now<=0)throw Error('Describe the problem and confirm the report preview');
  const target=context(input.target),component=typeof input.component==='string'?input.component.trim():'';
  if(component&&!label(component,120))throw Error('Use a short non-private feature label');
- const row={id:input.id,build:input.build,at:now,target,component,category:input.category,description:input.description.trim()};
+ const row={id:input.id,build:input.build,revision:revision(input.revision),at:now,target,component,category:input.category,description:input.description.trim()};
  return [...history,row];
 }
 function exportReport(row){
  if(!row||!label(row.id,120)||!label(row.build,40)||!Number.isSafeInteger(row.at)||row.at<=0||!categories.includes(row.category)||!description(row.description)||typeof row.component!=='string'||row.component&&!label(row.component,120))throw Error('Invalid report');
- return {format:'pokemmo-v5-context-feedback-v1',report:{id:row.id,build:row.build,at:row.at,target:context(row.target),component:row.component,category:row.category,description:row.description}};
+ return {format:'pokemmo-v5-context-feedback-v1',report:{id:row.id,build:row.build,revision:revision(row.revision),at:row.at,target:context(row.target),component:row.component,category:row.category,description:row.description}};
 }
 const githubIssues='https://github.com/Aalund21/pokemmo-companion/issues/new';
 function githubDraft(row,{title,summary}={}){
@@ -54,6 +55,7 @@ function githubDraft(row,{title,summary}={}){
  const body=[
   '### Companion report', '',
   '- Build: '+build,
+  '- Revision: '+(report.revision||'Unknown (not recorded)'),
   '- Page: '+quote(t.module+' → '+t.page),
   '- Target: '+t.kind,
   ...(t.feature?['- Feature: '+t.feature]:[]),
@@ -67,5 +69,5 @@ function githubDraft(row,{title,summary}={}){
  // Do not silently truncate longer (especially multilingual) reports.
  return {title:cleanTitle,body,url:draft.length<=3800?draft:null};
 }
-return {categories,kinds,features,context,create,exportReport,githubIssues,githubDraft};
+return {categories,kinds,features,context,revision,create,exportReport,githubIssues,githubDraft};
 });

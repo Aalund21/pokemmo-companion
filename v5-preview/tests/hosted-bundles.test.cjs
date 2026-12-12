@@ -16,3 +16,11 @@ test('real startup plan covers every original script in order with bounded group
  assert.deepEqual([...r.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]));
  for(const [name,source] of r.files){assert.match(name,/^v5-hosted-bundle-[a-f0-9]{24}\.js$/);new vm.Script(source)}
 });
+
+test('hosted revision stamp is exact, optional and rejects duplicate metadata',()=>{
+ const {stampRevision}=require('../build-hosted-bundles.cjs'),html='<html><head></head><body></body></html>',sha='a'.repeat(40);
+ assert.equal(stampRevision(html,sha),'<html><head><meta name="companion-build-revision" content="'+sha+'"></head><body></body></html>');
+ for(const invalid of [undefined,'','<script>','A'.repeat(40),'a'.repeat(39)])assert.equal(stampRevision(html,invalid),html);
+ assert.throws(()=>stampRevision(stampRevision(html,sha),'b'.repeat(40)),/Invalid revision stamp target/);
+ assert.throws(()=>stampRevision('<body></body>',sha),/Invalid revision stamp target/);
+});

@@ -37,11 +37,16 @@ function bundleHtml(html,read,{maxFiles=12,maxBytes=524288}={}){
  if(groups.flat().length!==original)throw Error('Lost startup scripts');
  return {html:out,files,groups,original,requests:groups.length};
 }
+function stampRevision(html,value){
+ if(typeof value!=='string'||! /^[a-f0-9]{40}$/.test(value))return html;
+ if(!/<\/head>/i.test(html)||/name=["']companion-build-revision["']/i.test(html))throw Error('Invalid revision stamp target');
+ return html.replace(/<\/head>/i,'<meta name="companion-build-revision" content="'+value+'"></head>');
+}
 if(require.main===module){
  const dir=path.resolve(process.argv[2]||__dirname),file=path.join(dir,'index.html'),html=fs.readFileSync(file,'utf8'),r=bundleHtml(html,name=>fs.readFileSync(path.join(dir,name),'utf8'));
  if(r.original<100||r.requests>=r.original)throw Error('Unexpected hosted bundle coverage');
  for(const [name,source] of r.files)fs.writeFileSync(path.join(dir,name),source);
- fs.writeFileSync(file,r.html);
+ fs.writeFileSync(file,stampRevision(r.html,process.env.RAILWAY_GIT_COMMIT_SHA));
  console.log('HOSTED_BUNDLE_BUILD '+JSON.stringify({originalScripts:r.original,hostedScripts:r.requests,bundles:r.files.size}));
 }
-module.exports={bundleHtml,safe};
+module.exports={bundleHtml,safe,stampRevision};
