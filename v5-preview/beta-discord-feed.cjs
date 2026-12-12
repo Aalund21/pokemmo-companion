@@ -92,7 +92,8 @@ function parseReport(message,pair,now,reject){
  if(/\btest\b/i.test(title+' '+String(e.description||'')))return fail('testMarker');
  if(!Number.isFinite(observedAt)||observedAt>now+60000)return fail('invalidTimestamp');
  const fields=Array.isArray(e.fields)?e.fields.slice(0,25).filter(f=>f&&typeof f.name==='string'&&typeof f.value==='string'):[];
- const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>f.name.slice(0,200)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
+ const fieldLabel=value=>clean(value.slice(0,200)).replace(/\*\*/g,'').trim().replace(/:\s*$/,'').trim();
+ const chunks=[String(e.description||'').slice(0,4000),...fields.map(f=>fieldLabel(f.name)+': '+f.value.slice(0,1000)),String(e.footer?.text||'').slice(0,1000)];
  const raw=chunks.join('\n').replace(/\*\*/g,'').replace(/\r/g,'');
  // Blank fields must never consume the next line as their value.
  const get=key=>clean(raw.match(new RegExp('(?:^|\\n)'+key+':[ \\t]*([^\\n]+)','i'))?.[1]);
@@ -105,7 +106,7 @@ function parseReport(message,pair,now,reject){
   const names=['Altering Cave','Johto Safari','Sinnoh Safari','Trophy Garden','Legendary Roamers'];
   const sections=[];
   for(const name of names){
-   const f=fields.find(f=>clean(f.name).replace(/\*\*/g,'')===name);
+   const f=fields.find(f=>fieldLabel(f.name)===name);
    const lines=raw.split('\n');const start=lines.findIndex(l=>l.trim().replace(/^#+\s*/,'').replace(/:$/,'')===name);
    let body=f?.value;
    if(!body&&start>=0){const following=lines.slice(start+1);const end=following.findIndex(l=>names.includes(l.trim().replace(/^#+\s*/,'').replace(/:$/,''))||/^Next rotation/i.test(l.trim()));body=following.slice(0,end<0?following.length:end).filter(l=>!/^[-─]{2,}$/.test(l.trim())).join(' ')}

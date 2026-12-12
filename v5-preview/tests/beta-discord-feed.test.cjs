@@ -341,3 +341,21 @@ test('Retry-After accepts HTTP dates and fractional seconds, defaults to cadence
   await reader();a.equal(calls,1);time=now+delay-1;await reader();a.equal(calls,1,header);time=now+delay+120000;await reader();a.equal(calls,2,header);
  }
 });
+
+
+test('trusted embed field labels accept optional bold and trailing colon without changing trust or blank-field rules',()=>{
+ for(const kind of ['alpha','swarm'])for(const format of ['plain','colon','bold','boldColon']){
+  const fmt=x=>({plain:x,colon:x+':',bold:'**'+x+'**',boldColon:'**'+x+':**'})[format];
+  const e={title:kind==='alpha'?'Alpha Pineco':'Pineco Swarm',fields:[{name:fmt('Region'),value:'Johto'},{name:fmt('Location'),value:'Route 36'},{name:fmt('Shiny Tier'),value:'2'}]};
+  const r=parse({...message,embeds:[e]},{...pair,kind},now);
+  a.equal(r?.region,'Johto');a.equal(r?.area,'Route 36');a.equal(r?.shinyTier,'2');
+  a.equal(parse({...message,webhook_id:'123456789012345681',embeds:[e]},{...pair,kind},now),null);
+  a.equal(parse({...message,embeds:[e,e]},{...pair,kind},now),null);
+  for(const index of [0,1]){
+   const fields=e.fields.map((f,i)=>i===index?{...f,value:''}:f);
+   a.equal(parse({...message,embeds:[{...e,fields}]},{...pair,kind},now),null);
+  }
+ }
+ const rot=parse({...message,embeds:[{title:'Pokemon Rotations',fields:[{name:'**Altering Cave:**',value:'Gem Type: Ghost'},{name:'Johto Safari:',value:'Undiscovered'}]}]},{...pair,kind:'rotation'},now);
+ a.equal(rot?.sections.length,2);a.equal(rot?.sections[0].value,'Gem Type: Ghost');a.equal(rot?.sections[1].undiscovered,true);
+});
