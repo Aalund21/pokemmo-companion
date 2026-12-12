@@ -32,7 +32,14 @@ function canTraverse(type,abilities,avoidEncounters=false){if(!types.includes(ty
 function routeTerrain(maps,steps,now=Date.now()){const used=new Set(steps.map(p=>p.mapId)),by=new Map(maps.filter(m=>used.has(m.id)).map(m=>[m.id,effectiveGrid(m.tileGrid,now)])),counts={},actions=[];let encounters=0;for(const p of steps.slice(1)){const g=by.get(p.mapId),type=g.cells[index(g,p)],rule=terrain[type];if(rule?.encounter)encounters++;if(rule){counts[type]=(counts[type]||0)+1;if(rule.requires?.length)actions.push({...p,terrain:type,requires:rule.requires.slice()})}}return {counts,encounters,actions}}
 function find(g,surf=false,avoidTrainers=false,unlocked=[],avoidEncounters=false,now=Date.now()){validate(g);g=effectiveGrid(g,now);if(!g.start||!g.end)return {status:'Choose start and destination',steps:[]};const start=index(g,g.start),end=index(g,g.end),risk=avoidTrainers?trainerRisk(g):new Set(),abilities=abilitySet([...unlocked,...(surf?['Surf']:[])]),pass=i=>!risk.has(i)&&canTraverse(g.cells[i],abilities,avoidEncounters);if(!pass(start)||!pass(end))return {status:'Start or destination is not confirmed traversable',steps:[]};const prev=new Int32Array(g.cells.length);prev.fill(-2);prev[start]=-1;const q=[start];for(let n=0;n<q.length;n++){const at=q[n];if(at===end){const steps=[];for(let i=end;i>=0;i=prev[i])steps.push(point(g,i));return {status:'Connected',steps:steps.reverse()}}let p=point(g,at),t=g.cells[at];for(const [dx,dy,d] of dirs){if(dirs.some(x=>x[2]===t)&&t!==d)continue;let col=p.col+dx,row=p.row+dy;if(col<0||row<0||col>=g.cols||row>=g.rows)continue;const i=row*g.cols+col;if(prev[i]!==-2||!pass(i))continue;prev[i]=at;q.push(i)}}return {status:'No confirmed path',steps:[]}}
 function center(g,p){index(g,p);return {x:(p.col+.5)/g.cols,y:(p.row+.5)/g.rows}}
+// Quarantine the exact known oblique source from reviewed tile navigation.
+function sourceGridEligible(m){
+ const v=m?.visualReference;
+ return !(m?.region==='Unova'&&m.title==='Anville Town'&&m.width===339&&m.height===344&&v?.routeId==='unova:anville-town'&&v.file==='Anville Town - PokeMMO Wiki.pdf'&&v.page===1&&v.object===74&&v.label==='Town overview'&&v.width===339&&v.height===344&&v.confirmed===true&&v.key===JSON.stringify([v.routeId,v.file,v.page,v.object,v.label,v.width,v.height]));
+}
+
 function landmarkPortalCurrent(map,p){
+ if(!sourceGridEligible(map))return false;
  try{
   const g=validate(map.tileGrid),portal=g.portals.find(x=>x.col===p.col&&x.row===p.row),e=portal?.privateLandmarkEndpoint;
   if(!portal)return false;if(e===undefined)return true;
@@ -91,6 +98,7 @@ function routeSegments(steps,crossings=[]){
 }
 function corridor(maps,links,from,to){
  if(!Array.isArray(maps)||maps.length>2000||!Array.isArray(links)||links.length>10000)throw Error('Atlas navigation supports up to 2,000 saved grids and 10,000 connections');
+ maps=maps.filter(sourceGridEligible);
  const ids=new Set(),forward=new Map(),reverse=new Map();
  for(const m of maps){if(typeof m.id!=='string'||!m.id||ids.has(m.id))throw Error('Duplicate or invalid map identity');ids.add(m.id)}
  if(!ids.has(from?.mapId)||!ids.has(to?.mapId))throw Error('Choose existing start and destination tiles');
@@ -372,6 +380,6 @@ function applyReviewedTerrain(g,scan,selected,confirmed){
  return validate(next);
 }
 
-return {landmarkPortalCurrent,physicalFloor,sameFloor,recordedWindowShape,applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
+return {sourceGridEligible,landmarkPortalCurrent,physicalFloor,sameFloor,recordedWindowShape,applyReviewedTerrain,reviewedSandDrop,sandDropValid,reviewedSurfaceCrossing,surfaceCrossingValid,reviewedTrajectory,trajectoryValid,passageTypes,passageValid,reviewedPassage,sectionLinkValid,corridor,earliestExpiry,directions,routeSegments,makePattern,stampPattern,rectangle,farmSweep,types,create,validate,cellAt,edit,find,center,portalRef,multiFind,multiFindBatch,trainerEdit,trainerRisk,objectivePlan,terrain,fieldAbilities,canTraverse,routeTerrain,specialLink,specialRules,accessRule,regionalAccess,removable,obstacleEdit,obstacleState};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5TilePath;

@@ -88,6 +88,7 @@ function reviewedSelection(binding,map,draft,input,A,T){
 }
 // An offset grid may become a separate cropped map, never a stretched parent grid.
 function cropPlan(binding,map,T){
+ if(!T.sourceGridEligible(map))throw Error('Oblique source requires measured alignment review; square-grid crop is unavailable');
  const p=current(binding,map),c=calibration(p);
  if(!p||!p.grid||c.full)throw Error('Choose a checksum-matched offset source grid');
  const width=c.cols*c.size,height=c.rows*c.size;
