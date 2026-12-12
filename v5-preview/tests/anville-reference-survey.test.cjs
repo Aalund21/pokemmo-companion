@@ -272,3 +272,36 @@ test('Anville terrain review is optional and isolated to the selected surface or
  assert.ok(q.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior}
 });
+
+test('Anville zoom stays bounded, preserves map selection and never scales room geometry',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id};
+ let v=M.anvilleViewport();assert.deepEqual(v,{zoom:1,x:169.5,y:172});
+ for(let i=0;i<10;i++)v=M.anvilleViewport(v,'in');assert.equal(v.zoom,3);
+ for(let i=0;i<20;i++){v=M.anvilleViewport(v,'right');v=M.anvilleViewport(v,'up')}
+ assert.equal(v.x,339-339/6);assert.equal(v.y,344/6);
+ assert.deepEqual(M.anvilleViewport(v,'reset'),{zoom:1,x:169.5,y:172});
+ for(const view of ['town','rail-yard','station','north-grass','south-edge'])for(const zoom of [1,1.5,2,3]){
+ const h=M.render(id,{selected:view,viewport:{zoom,x:169.5,y:172}},null,r);
+ assert.ok(h.includes('viewBox="'+[169.5-339/(2*zoom),172-344/(2*zoom),339/zoom,344/zoom].join(' ')+'"'));
+ assert.ok(h.includes(Math.round(zoom*100)+'% · exterior overview only'));
+ assert.ok(h.includes('data-builtin-room="'+view+'" aria-pressed="true"'));
+ }
+ for(const view of ['interior-n','interior-sw','interior-se']){
+ const h=M.render(id,{selected:view,viewport:v},null,r);assert.doesNotMatch(h,/data-anville-viewport-controls/);assert.match(h,/viewBox="0 0 100 100"/);assert.match(h,/viewBox="0 0 339 344"/);
+ }
+});
+test('Anville destinations remain on one map page and use only recorded section connections',()=>{
+ const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id};
+ for(const view of ['town','rail-yard','station','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+ const rows=M.anvilleDestinationPreviews(id,r,view),h=M.render(id,{selected:view},null,r);
+ assert.equal(rows.length,5);assert.ok(rows.every(x=>x.previewOnly&&!x.routable&&!x.tileVerified));
+ assert.match(h,/<details data-anville-destinations>/);assert.equal((h.match(/data-anville-destination-action="choose"/g)||[]).length,5);
+ for(const d of rows){const v=M.anvilleDestinationAction(id,r,{selected:view},'choose',d.id);assert.deepEqual(v,{selected:view,destination:d.id});
+ const next=M.anvilleDestinationAction(id,r,v,'next');assert.deepEqual(next,d.nextView?{selected:d.nextView,destination:d.id}:null);
+ const active=M.render(id,{selected:view,destination:d.id},null,r);assert.match(active,/<details data-anville-destinations open>/);assert.ok(active.includes('data-anville-active-destination="'+d.id+'"'));
+ assert.deepEqual(M.anvilleDestinationAction(id,r,v,'clear'),{selected:view,destination:null});
+ }
+ }
+ assert.ok(M.anvilleDestinationPreviews(id,r,'north-grass').every(x=>!x.steps.length&&!x.nextView));
+ assert.equal(M.anvilleDestinationAction(id,r,{selected:'town'},'choose','invalid'),null);
+});
