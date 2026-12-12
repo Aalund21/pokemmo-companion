@@ -74,3 +74,22 @@ test('Celestial Tower directions stop before an unreviewed forward connection',(
  const reversed={...ct,gameplayEvidence:{...ct.gameplayEvidence,transitions:ct.gameplayEvidence.transitions.map(t=>({...t,from:t.to,to:t.from}))}};
  a.doesNotMatch(M.render(celestial,{},Atlas,reversed),/<li><b>2F:/);
 });
+
+test('historical Route 8 winter traces are separate views, not a shared grid',()=>{
+ const r=require('../routes/unova-route-8.json');
+ a.equal(M.available(r.id,Atlas,r),true);a.equal(M.available(r.id,Atlas,record),false);
+ for(const selected of ['r8-sign','r8-pond','r8-gate']){
+  a.equal(M.room(r.id,selected,Atlas,r).id,selected);
+  const html=M.render(r.id,{selected},Atlas,r);
+  a.match(html,new RegExp('data-builtin-view="'+selected+'"'));a.match(html,/no shared tile origin/);
+  a.equal((html.match(/data-builtin-view=/g)||[]).length,1);
+ }
+ a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/<ol>/);
+});
+test('historical Icirrus Gym diagram preserves five observed sections and switch disclosure',()=>{
+ const r=require('../routes/unova-icirrus-city.json');
+ a.equal(M.available(r.id,Atlas,r),true);a.equal(M.available(r.id,Atlas,record),false);
+ for(let n=0;n<5;n++){const selected='ice-'+n,html=M.render(r.id,{selected},Atlas,r);a.match(html,new RegExp('data-builtin-view="'+selected+'"'));a.match(html,/not a calibrated ice puzzle tile map/)}
+ a.match(M.render(r.id,{selected:'ice-2'},Atlas,r),/Observed guide rotation/);
+ a.doesNotMatch(M.render(r.id,{selected:'ice-2',symbols:false},Atlas,r),/Observed guide rotation/);
+});
