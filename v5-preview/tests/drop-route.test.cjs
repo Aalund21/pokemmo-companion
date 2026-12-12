@@ -16,4 +16,19 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("unknown rates never become profitable rankings",()=>{const r=api.optimize({...config,sites:[{...config.sites[0],probability:null},config.sites[1]]});assert.equal(r.objective,"shortest-time");assert.equal(r.best.netPerHour,null);assert.equal(r.best.order.join(","),"a,b")});
  test("unknown readiness and duplicate site identity rejected or blocked",()=>{assert.equal(api.optimize({...config,sites:[{...config.sites[0],readyAfter:null}]}).best,null);assert.throws(()=>api.optimize({...config,sites:[config.sites[0],config.sites[0]]}))});
  test("unreviewed manual edges cannot produce a plan",()=>{const g=graphApi.graph(rows,[{fromRegion:"Unova",from:"A",toRegion:"Unova",to:"B",requires:[],source:"manual",direction:"shortcut"}]);const t=g.edges.filter(e=>e.authority==="manual").map(e=>({key:api.edgeKey(e),seconds:1,cost:0}));assert.equal(api.simulate({...config,graph:g,timings:t},["a","b"]).status,"unresolved")});
+
+ test("free reviewed recovery fits inside cooldown instead of buying faster healing",()=>{
+  const sites=[config.sites[0],{...config.sites[1],readyAfter:100}],healing={mode:"field",capacity:1,initial:1,centers:[{node:C,reviewed:true,seconds:5}],fieldStops:[{id:"paid",label:"Paid recovery",node:A,reviewed:true,seconds:2,cost:20}]};
+  const r=api.simulate({...config,sites,healing},["a","b"]);
+  assert.equal(r.totalSeconds,110);assert.equal(r.cost,4);assert.equal(r.steps.filter(x=>x.kind==="heal-center").length,1);assert.equal(r.netProfit,96);
+  const noWait=api.simulate({...config,healing},["a","b"]);assert.equal(noWait.totalSeconds,32);assert.equal(noWait.cost,24);assert.equal(noWait.steps.filter(x=>x.kind==="heal-field").length,1);
+ });
+ test("locked or untimed recovery remains excluded even during long wait",()=>{
+  const sites=[config.sites[0],{...config.sites[1],readyAfter:100}],healing={mode:"field",capacity:1,initial:1,centers:[{node:C,reviewed:true,seconds:5}],fieldStops:[{id:"paid",label:"Paid recovery",node:A,reviewed:true,seconds:2,cost:20}]};
+  const r=api.simulate({...config,sites,healing,timings:timings.filter(t=>t.seconds===10)},["a","b"]);assert.equal(r.totalSeconds,110);assert.equal(r.cost,24);assert.equal(r.steps.filter(x=>x.kind==="heal-field").length,1);
+ });
+ test("timed but unresolved story or field requirements never establish access",()=>{
+  const g={...graph,edges:graph.edges.map(e=>({...e,requirementsUnknown:true}))};
+  assert.equal(api.simulate({...config,graph:g},["a","b"]).status,"unresolved");
+ });
 })(test,assert,require('../v5-drop-route.js'),require('../v5-path-graph.js'));

@@ -1,0 +1,58 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const R=require('../v5-rematch.js'),A=require('../v5-route-tools.js');
+const area=(id,name,connections=[])=>({id,name,region:'Unova',connections,items:[],trainers:[]});
+const edge=(name,requires)=>({name,requires});
+const routes=[area('start','Start',[edge('Short',['Surf']),edge('Detour',[]),edge('Unknown',null)]),area('short','Short',[edge('Goal',[])]),area('detour','Detour',[edge('Long',[])]),area('long','Long',[edge('Goal',[])]),area('goal','Goal'),area('unknown','Unknown')];
+const a={id:'npc:test:a',name:'A',region:'Unova',location:'Goal'},b={id:'npc:test:b',name:'B',region:'Unova',location:'Unknown'},c={id:'npc:test:c',name:'C',region:'Unova',location:'Start'};
+const planner=access=>R.areaTravelPlanner(routes,A,'Unova','Start',access);
+test('missing Surf uses longer listed alternative',()=>assert.equal(planner([])(null,a).connections,3));
+test('confirmed Surf permits shorter path',()=>assert.equal(planner(['Surf'])(null,a).connections,2));
+test('unknown requirements excluded',()=>assert.equal(planner([])(null,b).allowed,false));
+test('same area has zero connections but local path unverified',()=>{const x=planner([])(null,c);assert.equal(x.connections,0);assert.ok(x.status.includes('unverified'))});
+test('reverse travel is not inferred',()=>assert.equal(planner([])(a,c).allowed,false));
+test('unresolved location excluded',()=>assert.equal(planner([])(null,{...a,id:'npc:test:x',location:'Missing'}).allowed,false));
+test('other region excluded',()=>assert.equal(planner([])(null,{...a,region:'Kanto'}).allowed,false));
+test('start area required',()=>assert.throws(()=>R.areaTravelPlanner(routes,A,'Unova','Missing',[])));
+test('explicit field access required',()=>assert.throws(()=>R.areaTravelPlanner(routes,A,'Unova','Start',null)));
+const now=1800000000000,other=Array.from({length:5},(_,i)=>({id:'npc:test:other'+i,name:'Other'+i,region:'Unova'})),activities=[a,b,c,...other],records=Object.fromEntries(activities.map((x,i)=>[x.id,{last:now-(i<3?12:8)*3600000}]));
+const history=[{endedAt:now-1,bonus:'none',battles:[{opponent:a.id,gross:1000,battleMinutes:2},{opponent:b.id,gross:9000,battleMinutes:1},{opponent:c.id,gross:500,battleMinutes:1}]}];
+const opts={region:'Unova',bonus:'none',budgetMinutes:30,changeMinutes:2,reserveMinutes:1,expenses:100,perStopExpense:10,perAreaExpense:20,maxOpponents:3,startLocation:'Start',travelPlanner:planner([])};
+test('profit ranking cannot select an unresolved route',()=>{const q=R.recommendRun(activities,records,{},history,opts,now);assert.ok(!q.rows.some(x=>x.id===b.id));assert.ok(q.travelExcluded.some(x=>x.id===b.id))});
+test('travel minutes and expenses use number of source connections',()=>{const q=R.recommendRun(activities,records,{},history,opts,now),x=q.rows.find(x=>x.id===a.id);assert.equal(x.travelMinutes,6);assert.equal(x.variableExpense,70);assert.equal(q.net,1320)});
+test('shorter accessible chain reduces modeled travel',()=>{const q=R.recommendRun(activities,records,{},history,{...opts,travelPlanner:planner(['Surf'])},now);assert.equal(q.rows.find(x=>x.id===a.id).travelMinutes,4)});
+test('source-chain travel requires one region',()=>assert.throws(()=>R.recommendRun(activities,records,{},history,{...opts,region:''},now)));
+
+test('existing recommendation UI consumes reviewed regional access without extra fields or mutation',()=>{
+ const fs=require('node:fs'),T=require('../v5-tile-path.js'),source=fs.readFileSync(__dirname+'/../v5-rematch-ui.js','utf8');
+ const start=source.indexOf('function recommendation(f)'),end=source.indexOf('function recommendationPanel()',start);
+ assert.ok(start>=0&&end>start);
+ const profile={drafts:{atlasRegionalAccessV5:{enabled:true,records:[],flyMaps:[]}},activity:records};
+ const checks={},before=JSON.stringify([profile,checks,history]);
+ const recommend=new Function('V','p','V5Rematch','V5Routes','V5RouteTools','V5TilePath','activities','confirmed','runStore',source.slice(start,end)+'return recommendation;')(()=>profile,()=>({checks}),{...R,recommendRun:(a,b,c,d,e)=>R.recommendRun(a,b,c,d,e,now)},routes,A,T,()=>activities,()=>({}),()=>({history}));
+ const q=recommend({...opts,travelPlanner:undefined});
+ assert.equal(q.sourceTravel,true);
+ assert.equal(q.rows.find(x=>x.id===a.id).travelMinutes,6);
+ assert.ok(q.travelExcluded.some(x=>x.id===b.id));
+ assert.equal(JSON.stringify([profile,checks,history]),before);
+ profile.drafts.atlasRegionalAccessV5.enabled=false;
+ const fallback=recommend({...opts,travelPlanner:undefined});
+ assert.equal(fallback.sourceTravel,false);
+ assert.ok(fallback.rows.some(x=>x.id===b.id));
+ profile.drafts.atlasRegionalAccessV5.enabled=true;
+ assert.equal(recommend({...opts,region:'',travelPlanner:undefined}).sourceTravel,false);
+ assert.equal(recommend({...opts,startLocation:'',travelPlanner:undefined}).sourceTravel,false);
+});
+
+test('regional graph built once and directional queries cached for a single recommendation',()=>{
+ let builds=0,queries=0;
+ const access=['Surf'],p=R.areaTravelPlanner(routes,{...A,connections:r=>{builds++;return A.connections(r)},referencePathFromConnections:(...args)=>{queries++;return A.referencePathFromConnections(...args)}},'Unova','Start',access);
+ access.length=0;
+ assert.equal(p(null,a).connections,2);
+ assert.equal(p(null,a).connections,2);
+ assert.equal(p(a,c).allowed,false);
+ assert.equal(p(a,c).allowed,false);
+ assert.equal(p(null,c).connections,0);
+ assert.equal(builds,1);
+ assert.equal(queries,2);
+});

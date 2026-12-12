@@ -196,7 +196,7 @@ function sightingDetails(e){
  return {areaId,markup:'<article class="cal-sighting-detail" data-cal-sighting="'+type+'"><p class="calendar-event-kind">'+esc(e.category+(e.community?' · Community report':' · Private observation'))+'</p>'+
   (location?'<p class="cal-sighting-location">'+esc(location)+'</p>':'')+
   '<p class="cal-sighting-status">'+esc(line)+'</p><dl class="cal-sighting-times">'+when('Observed',e.at)+
-  (Number.isFinite(r.endedAt)?when('Marked ended',r.endedAt):r.resetAt?when('Entered reset',r.resetAt):Number.isFinite(r.expiresAt)?when('Estimated end',r.expiresAt):'')+'</dl>'+
+  (Number.isFinite(r.endedAt)?when('Marked ended',r.endedAt):r.resetAt?when('Entered reset',r.resetAt):Number.isFinite(r.expiresAt)?when(r.expirySource==='directly-entered'?'Reported end':'Estimated end',r.expiresAt):'')+'</dl>'+
   (facts||rows?'<dl class="cal-sighting-facts">'+facts+rows+'</dl>':'')+extra+map+(link?'<p class="cal-sighting-source">'+link+'</p>':'')+'</article>'};
 }
 function detail(trigger,e){

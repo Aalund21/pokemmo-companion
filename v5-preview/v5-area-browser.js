@@ -153,7 +153,33 @@ function areaBrowseRoutes(routes,L,kantoSnapshot){return [...routes,
  ...L.publicReferenceAreas(routes,'Unova',{areas:['Trial Chamber'],source:'https://www.pikammo.fr/Pokemmo/en/locations/trial-chamber'}),
  ...L.publicReferenceAreas(routes,'Sinnoh',{areas:['Honey Tree'],source:'https://pikammo.fr/Pokemmo/en/locations/arbre-a-miel'})
  ];}
-if(typeof module==='object'&&module.exports){module.exports={encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
+// Read-only puzzle guidance stays in the selected area. Historical sources never unlock game access.
+function areaPuzzleGuideMarkup(r,checks,regions,R,E){
+ if(!r||r.referenceOnly||!R||!E||!R.reference(r.id))return '';
+ const progress=R.profileProgress(r.id,checks,regions);
+ const reference=R.render(r.id,progress),evidence=E.renderGuide(r);
+ return '<details data-ab-puzzle-guide><summary>Gym &amp; dungeon puzzle guide</summary><p>Source-listed guidance and reviewed observations only. Current-patch layout and exact paths may need verification. Reading marks do not record game progress.</p>'+reference+evidence+'</details>';
+}
+// Use only currently selected run objectives with explicit puzzle bindings, never infer ordering.
+function runPuzzleTarget(r,row,blocked,P){
+ if(!r||r.referenceOnly||!row||row.wanted!==true||!['selected','access-review'].includes(row.state)||blocked?.has(row.key)||!P)return null;
+ let k;try{k=JSON.parse(row.key)}catch{return null}
+ if(!Array.isArray(k)||k.length!==3||k[0]!==r.id||typeof k[2]!=='string'||!['items','trainers'].includes(k[1])||row.kind!==k[1])return null;
+ const id=(k[1]==='items'?'item:':'trainer:')+k[2];
+ return P.hasSourceBinding(r,id)?id:null;
+}
+function runPuzzleMarkup(r,row,c,P,context){
+ const id=runPuzzleTarget(r,row,c.blocked,P);
+ if(!id)return '';
+ const q=P.plan(r,id,c.ctx.checks,context);
+ if(!q||q.status!=='source-checkpoints'||['recorded-complete','alternative-recorded','conflicting-choice','previously-collected-repeatable'].includes(q.targetStatus))return '';
+ return '<section data-ab-run-puzzle-result aria-label="Puzzle objective guidance"><p><b>Selected playthrough objective — reference only</b></p><p>Not a verified walking route or a recommendation to do this objective before other required steps.</p>'+P.renderPlan(q,false)+'</section>';
+}
+function areaOrientationMarkup(view){
+ const text=view==='search'?'Choose a region and area to open its map, trainers, Pokémon, items and exits.':view==='area'?'Map Overview opens the map for this area. Return to area reference keeps your selected section and filters.':'';
+ return text?'<p class="ab-sub" data-ab-orientation="'+view+'">'+text+'</p>':'';
+}
+if(typeof module==='object'&&module.exports){module.exports={areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
 const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
@@ -166,17 +192,22 @@ const levels=s=>Number.isInteger(s.level)?'Lv '+s.level:s.levelRange?'Lv '+s.lev
 const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
+function areaSearchRow(r,extra=''){
+ const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id,extra);
+ if(r.referenceOnly)return main;
+ return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
+}
 function searchResults(u){
  const rows=areaSearch(index,u.term,u.region),out=[];
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
-  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id)).join(''));
+  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
  }
  const remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,u.limit||pageSize);
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
-  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>row(x.area.name,x.area.region+(x.area.referenceOnly?' · Encounter reference':''),'open',x.area.id,rank===0?'ab-exact':'')).join(''));
+  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'')).join(''));
  }
  return '<small role="status">'+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||'<p>No areas match. Try a shorter name or another region.</p>')+
@@ -184,7 +215,7 @@ function searchResults(u){
 }
 function searchScreen(u){
  const r=byId.get(u.id);
- return (r?back('area',r.name):'')+title('Find an area')+
+ return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+
   '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
@@ -369,7 +400,7 @@ function activeRunPanel(r,u){
  '<small>Run-specific verified progress, separate from the manual area checklist. Required objectives first; unknowns need review.</small>'+
  '<p>'+esc(summary.done+' / '+summary.total+' selected requirements complete · '+summary.deferred+' deferred · '+summary.exceptions+' exceptions')+'</p>'+
  (ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+
- (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small>'+blockedNotes(ctx.blockedObjectives||[],x.key,runObjectiveName).map(note=>'<small class="ab-run-blocked">'+esc(note)+'</small>').join('')+'<div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
+ (pending.length?'<div data-ab-run-pending>'+pending.slice(0,12).map(x=>'<div class="ab-run-row"><b>'+esc(x.name)+'</b><small>'+esc(classLabel(x.classification)+' · '+(blocked.has(x.key)?'Earlier story action required':runStateLabels[x.state]||x.state))+'</small>'+blockedNotes(ctx.blockedObjectives||[],x.key,runObjectiveName).map(note=>'<small class="ab-run-blocked">'+esc(note)+'</small>').join('')+'<div class="ab-run-actions">'+(A.checkpoint([r],x.key)?cmd('run-reference','Open reference',x.key)+(x.state==='selected'&&!blocked.has(x.key)?cmd('run-map','Review map marker',x.key):''):cmd('playthrough','Review story action'))+(runPuzzleTarget(r,x,blocked,typeof V5PuzzleObjectives==='undefined'?null:V5PuzzleObjectives)?cmd('run-puzzle','Puzzle guidance',x.key):'')+'</div></div>').join('')+'</div>':'<p>No pending non-deferred listed trainer/item/story objectives.</p>')+
  (pending.length>12?'<small>'+esc((pending.length-12)+' more in the full playthrough view')+'</small>':'')+
  '<small>'+g.missing+' encounter requirements unresolved. This is not an exit or walking-path guarantee.</small>'+runReturnPanel(r,c)+
  '<div class="ab-run-actions">'+cmd('playthrough','Open playthrough for this area')+cmd('run-navigation','Review next objective path')+'</div></details>';
@@ -384,9 +415,10 @@ function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-prog
 function areaScreen(u,r){
  if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
-  '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+
+  '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+areaOrientationMarkup('area')+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
   activeRunPanel(r,u)+
+  areaPuzzleGuideMarkup(r,p().checks||{},regionData,typeof V5PuzzleReferences==='undefined'?null:V5PuzzleReferences,typeof V5PuzzleEvidence==='undefined'?null:V5PuzzleEvidence)+
   '<div class="ab-tabs" role="group" aria-label="Area sections">'+tabs.map(([v,label])=>'<button type="button" data-ab-action="tab" data-ab-value="'+v+'" aria-pressed="'+(u.tab===v||!u.tab&&v==='trainers')+'">'+label+'</button>').join('')+'</div>'+
   areaRecords(r,u.tab||'trainers',u)+'<p>'+cmd('advanced','Full area reference','','ab-back')+'</p>';
 }
@@ -512,6 +544,15 @@ document.addEventListener('click',e=>{
   const r=byId.get(u.id),c=r&&activeRunContext(r);if(!c||!byId.has(v)||!runReturnRows(r,c).some(x=>x.routeId===v))return;
   open(u,v);u.runFocus=true;save();draw();return;
  }
+ if(k==='run-puzzle'){
+  const r=byId.get(u.id),c=r&&u.view==='area'&&activeRunContext(r),row=c&&c.pending.find(x=>x.key===v);
+  if(!row||typeof V5PuzzleObjectives==='undefined')return;
+  const host=b.closest('.ab-run-row');if(!host)return;
+  const old=host.querySelector('[data-ab-run-puzzle-result]');if(old){old.remove();b.setAttribute('aria-expanded','false');return}
+  const content=runPuzzleMarkup(r,row,c,V5PuzzleObjectives,{tools:A,snapshot:c.access,hmEntries:V5HMReference.entries,routes:rs});
+  if(content){host.insertAdjacentHTML('beforeend',content);b.setAttribute('aria-expanded','true')}
+  return;
+ }
  if(k==='run-reference'||k==='run-map'||k==='run-navigation'){
   const r=byId.get(u.id),d=V().drafts.challengeV5;if(!r||!d?.run||u.view!=='area')return;
   const c=activeRunContext(r);if(!c)return;
@@ -543,8 +584,11 @@ document.addEventListener('click',e=>{
  if(k==='advanced'){window.v5OpenAreaReference?.(u.id);return;}
  if(k==='legacy-trainer'){window.v5OpenAreaCheckpoint?.(JSON.stringify([u.id,'trainers',u.trainer]),{stage:u.stage});return;}
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
- if(k==='map'){const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
-  Object.assign(atlas,{areaDestination:{id:u.id,returnMode:'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+ if(k==='map'||k==='search-map'){
+  const id=k==='search-map'?v:u.id,area=byId.get(id);
+  if(!area||area.referenceOnly||k==='search-map'&&u.view!=='search')return;
+  const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
+  Object.assign(atlas,{areaDestination:{id,returnMode:k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
   save();go('Adventure','Map atlas');return;}
  if(k==='search'||k==='area')u.view=k;
  if(k==='tab'&&tabs.some(t=>t[0]===v))u.tab=v;
@@ -559,6 +603,10 @@ window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnl
 window.v5OpenCompactArea=function(id){
  if(!byId.has(id))return false;
  open(pstate(),id);save();go('Adventure',route);return true;
+};
+window.v5ReturnCompactSearch=function(id){
+ if(!byId.has(id))return false;
+ pstate().view='search';save();go('Adventure',route);return true;
 };
 renderers[route]=panel;moduleTabs.Adventure.push(route);v5ReadPanels.add(route);
 const fullLibrary=renderers['Route library'];
@@ -583,6 +631,7 @@ html:has(.ab[data-screen="area"]){scroll-padding-bottom:100px}.ab[data-screen="a
 .ab .ab-active,.ab [aria-pressed=true],.ab .ab-exact{color:#d4ffee;background:#18423e;border-color:#376c60}
 .ab .ab-row,.ab .ab-list{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;width:100%;border:1px solid var(--ab-edge);background:var(--ab-panel);border-radius:10px;padding:8px 12px;min-height:50px;margin:5px 0}
 .ab-row small,.ab-list small{display:block;margin-top:2px}
+.ab .ab-search-entry{display:flex;gap:5px;align-items:stretch}.ab .ab-search-entry>.ab-row{flex:1;min-width:0;width:auto}.ab .ab-search-map{flex:none;min-width:48px;min-height:44px;margin:5px 0;padding:4px 8px}
 .ab .ab-list{display:block}.ab .ab-list button{margin-top:6px}
 .ab .ab-exit-requirements{margin:4px 0 8px;padding:4px 6px;border-inline-start:2px solid var(--ab-edge)}.ab .ab-exit-requirements summary{font-size:12px;cursor:pointer}.ab .ab-exit-requirements small{display:block}
 .ab [data-ab-run-panel]{border:1px solid var(--ab-edge);border-radius:8px;padding:8px;margin:6px 0}.ab [data-ab-run-panel]>summary{cursor:pointer}.ab .ab-run-row{display:grid;gap:2px;border-top:1px solid var(--ab-edge);padding:5px 0}.ab .ab-run-row small{font-size:11px}.ab .ab-run-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.ab .ab-run-actions button{font-size:12px;min-height:38px}

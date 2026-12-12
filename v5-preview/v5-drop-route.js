@@ -6,7 +6,7 @@
   if(!Array.isArray(graph?.nodes)||!Array.isArray(graph?.edges)||!Array.isArray(timings)||!Array.isArray(unlocked))throw Error("Invalid route inputs");
   const nodes=new Set(graph.nodes.map(n=>n.id)),allowed=new Set(unlocked.map(norm)),times=new Map(),adj=new Map(),cache=new Map();
   for(const row of timings){if(typeof row.key!=="string"||times.has(row.key))throw Error("Invalid or duplicate travel timing");times.set(row.key,{seconds:num(row.seconds,"travel seconds",.001),cost:num(row.cost,"travel cost")});}
-  for(const e of graph.edges){if(e.authority!=="reviewed"||!nodes.has(e.from)||!nodes.has(e.to)||!e.requires.every(r=>allowed.has(norm(r))))continue;const t=times.get(edgeKey(e));if(!t)continue;if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push({...e,...t});}
+  for(const e of graph.edges){if(e.authority!=="reviewed"||e.requirementsUnknown===true||!nodes.has(e.from)||!nodes.has(e.to)||!e.requires.every(r=>allowed.has(norm(r))))continue;const t=times.get(edgeKey(e));if(!t)continue;if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push({...e,...t});}
   function path(from,to){
    if(!nodes.has(from)||!nodes.has(to))throw Error("Unknown area ID");
    const k=JSON.stringify([from,to]);if(cache.has(k))return cache.get(k);
@@ -50,7 +50,8 @@
     if(h.mode==="items"){steps.push({kind:"heal-items",node:at,start:time,end:time+h.seconds,cost:h.cost});time+=h.seconds;cost+=h.cost;budget=h.capacity;}
     else {
      const stops=[...h.centers.map(c=>({...c,kind:"heal-center",cost:0})),...(h.mode==="field"?h.fieldStops.map(c=>({...c,kind:"heal-field"})):[])];
-     const candidates=stops.map(c=>({c,in:net.path(at,c.node),out:net.path(c.node,s.node)})).filter(x=>x.in&&x.out).sort((a,b)=>(a.in.seconds+a.c.seconds+a.out.seconds)-(b.in.seconds+b.c.seconds+b.out.seconds)||(a.in.cost+a.c.cost+a.out.cost)-(b.in.cost+b.c.cost+b.out.cost));
+     // A healing detour that fits inside a known cooldown wait costs no additional farming time.
+     const candidates=stops.map(c=>({c,in:net.path(at,c.node),out:net.path(c.node,s.node)})).filter(x=>x.in&&x.out).map(x=>{const seconds=x.in.seconds+x.c.seconds+x.out.seconds;return {...x,seconds,visitAt:Math.max(due,time+seconds),expense:x.in.cost+x.c.cost+x.out.cost}}).sort((a,b)=>a.visitAt-b.visitAt||a.expense-b.expense||a.seconds-b.seconds);
      const x=candidates[0];if(!x)return fail(h.mode==="field"?"No reachable reviewed and timed healing detour":"No reachable reviewed and timed Pokémon Center detour",id);
      travel(x.c.node,x.in);steps.push({kind:x.c.kind,node:at,start:time,end:time+x.c.seconds,cost:x.c.cost,...(x.c.kind==="heal-field"?{healerId:x.c.id,label:x.c.label}:{})});time+=x.c.seconds;cost+=x.c.cost;budget=h.capacity;
     }

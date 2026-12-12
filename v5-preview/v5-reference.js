@@ -43,6 +43,12 @@ function holderLocations(idx,itemId){
   return {speciesId:species.id,name:species.name,obtainable:species.obtainable===true,areas:[...areas.values()].map(a=>({region:a.region,area:a.area,methods:[...a.methods].sort(),seasons:[...a.seasons].sort()})).sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area))};
  }).sort((a,b)=>a.name.localeCompare(b.name)||a.speciesId-b.speciesId);
 }
+// Preserve the individual encounter conditions rather than merging independent method/season records.
+function holderEncounterDetails(idx,speciesId,region,area){
+ const p=idx.sp.get(speciesId);
+ if(!p||typeof region!=='string'||!region.trim()||typeof area!=='string'||!area.trim())return [];
+ return [...new Set(list(p.locations).filter(l=>l&&String(l.region_name??'').trim()===region&&String(l.location_name_full||l.location_name||'').trim()===area).map(huntEncounterText))];
+}
 function collectionCount(idx,tracked,kind){const map=kind==='items'?idx.it:idx.sp;let marked=0,available=0,availableMarked=0;for(const [k,p] of map){let r=tracked[String(k)];if(r?.collected===true)marked++;if(kind==='species'&&p.obtainable===true){available++;if(r?.collected===true)availableMarked++}}return {total:map.size,marked,available,availableMarked};}
 function record(input,idx){if(!['items','species'].includes(input.kind)||!id(input.id)||!(input.kind==='items'?idx.it:idx.sp).has(input.id))throw Error('Unknown catalog record');const quantity=Number(input.quantity);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)throw Error('Quantity must be a nonnegative whole number');return {collected:input.collected===true,quantity,note:String(input.note??'').slice(0,500)}}
 const acquisitionMethods=Object.freeze(['Shop','Wild held item','Thief / Covet','Pickup ability','Direct wild reward','Rock Smash reward','Repeatable NPC reward','Ground item','Hidden item','NPC gift','Reward','Crafting','Other']);
@@ -178,6 +184,6 @@ function farmingAreaReference(routes,region,area){
  const matches=list(routes).filter(x=>norm(x.region)===norm(region)&&norm(x.name)===norm(area)&&typeof x.id==='string'&&x.id.trim());
  return matches.length===1?matches[0].id:null;
 }
-return {rockSmashStops,rockSmashItinerary,rockSmashSourcePlan,holderLocations,communityFarmingReferences,acquisitionMethods,farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
+return {rockSmashStops,rockSmashItinerary,rockSmashSourcePlan,holderLocations,holderEncounterDetails,communityFarmingReferences,acquisitionMethods,farmingAreaReference,huntLocations,huntEncounterText,huntListedPercent,huntLocationFilters,integrityAudit,index,evolutionText,itemLinks,collectionCount,record,acquisition,acquisitionCoverage,acquisitionMatches,speciesCoverage,speciesMatches};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Reference;
