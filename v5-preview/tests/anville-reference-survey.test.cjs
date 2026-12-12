@@ -130,3 +130,43 @@ test('Measured source movement labels and conditional corridor preserve source-l
  assert.doesNotMatch(without,/data-anville-review-movement=/);
  assert.equal(q.routable,false);assert.equal(q.corridor.routable,false);
 });
+
+test('Anville alignment nudges clamp and reset; endpoint markers remain candidate-only',()=>{
+ const q=S.alignmentReview({id:'unova:anville-town'}),p=q.planes[0],plane=p.map.plane;
+ assert.equal(S.alignmentOffsetAction(-3.75,'left'),-4);
+ assert.equal(S.alignmentOffsetAction(-3.75,'right'),-3.5);
+ assert.equal(S.alignmentOffsetAction(-7.5,'left'),-7.5);
+ assert.equal(S.alignmentOffsetAction(3.75,'right'),3.75);
+ assert.equal(S.alignmentOffsetAction(2,'reset'),-3.75);
+ assert.equal(S.alignmentOffsetAction(2,'invalid'),null);
+ const walk=p.map.cells.filter(c=>c.terrain==='walk'&&c.status==='candidate');
+ const unknown={col:1000,row:1000};
+ const html=S.alignmentDiagram(q,plane,{start:walk[0],end:walk[1]});
+ assert.match(html,/data-anville-review-marker="start"/);
+ assert.match(html,/data-anville-review-marker="end"/);
+ assert.doesNotMatch(S.alignmentDiagram(q,plane,{start:unknown}),/data-anville-review-marker=/);
+ assert.match(S.alignmentPanel({id:'unova:anville-town'}),/data-anville-review-offset-action="reset"/);
+ assert.equal(q.routable,false);
+});
+
+test('Recovered Anville player view exposes original house artwork without certifying navigation',()=>{
+ const M=require('../v5-built-in-area-maps.js'),r={id:'unova:anville-town'},ids=['interior-n','interior-sw','interior-se'];
+ assert.equal(M.available(r.id,null,r),true);
+ assert.equal(M.available(r.id,null,{id:'unova:route-8'}),false);
+ assert.equal(M.activeRoom(r.id,'invalid',null,r).id,'town');
+ const town=M.render(r.id,{selected:'town'},null,r);
+ assert.match(town,/data-builtin-view="anville-exterior"/);
+ for(const [i,id] of ids.entries()){
+  const h=M.render(r.id,{selected:id},null,r),hidden=M.render(r.id,{selected:id,landmarks:false},null,r);
+  assert.equal(M.room(r.id,id,null,r).id,id);
+  assert.match(h,new RegExp('data-anville-room-drawing="'+id+'"'));
+  assert.match(h,new RegExp('data-builtin-room="'+id+'" aria-pressed="true"'));
+  assert.match(h,/data-anville-map-passage="room-exit" data-builtin-room="town"/);
+  assert.equal((h.match(/data-anville-room-outline=/g)||[]).length,[11,10,14][i]);
+  assert.equal((h.match(/data-anville-room-npc/g)||[]).length,[2,2,1][i]);
+  assert.doesNotMatch(hidden,/data-anville-room-npc/);
+  assert.match(h,/<details data-anville-room-review>/);
+  assert.match(h,/no gameplay arrival or route certified/);
+  assert.doesNotMatch(h,/<image|<iframe|data-builtin-view="anville-exterior"/);
+ }
+});

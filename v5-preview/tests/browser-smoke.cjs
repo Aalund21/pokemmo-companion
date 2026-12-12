@@ -236,6 +236,23 @@ async function anvilleHistoricalReferenceWorkflow(page){
  await form.getByRole('button',{name:'Filter',exact:true}).click();
  await indexOpen(page,'unova:anville-town').click();
  const before=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+ await page.getByRole('button',{name:'View built-in diagram',exact:true}).click();
+ const town=page.locator('[data-builtin-view="anville-exterior"]');
+ await town.waitFor({state:'visible'});
+ for(const [id,label] of [['interior-n','Northern house interior'],['interior-sw','Southwestern house interior'],['interior-se','Southeastern house interior']]){
+  const button=page.getByRole('button',{name:label,exact:true});
+  await button.focus();
+  await button.press('Enter');
+  const room=page.locator('[data-anville-room-drawing="'+id+'"]');
+  await room.waitFor({state:'visible'});
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  assert.equal(await button.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await page.locator('[data-anville-room-review]').evaluate(el=>el.open),false);
+  await page.getByRole('button',{name:'Exit to town overview',exact:true}).click();
+  await town.waitFor({state:'visible'});
+ }
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before);
+ await page.getByRole('button',{name:'Full reference',exact:true}).click();
  await page.getByRole('button',{name:'Review historical map evidence',exact:true}).click();
  const panel=page.locator('[data-anville-historical-reference]');
  assert.equal(await panel.count(),1);
