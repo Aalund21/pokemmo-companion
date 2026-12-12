@@ -12,7 +12,7 @@ export function runFarmPreview(input,scheduler){
  const reserved=blocked.map(([start,end])=>({start,end}));
  const batches=[],skipped=[],ids=new Set(),quota=input.crops.length===1?1:Math.floor(16/input.crops.length);
  for(const c of input.crops){
-   if(!c||!key(c.id)||ids.has(c.id)||!key(c.cropId)||!key(c.plotGroup)||!int(c.plots,1,180)||!int(c.earliestHours,0,input.hours)||!c.timing||!int(c.low,0,100)||!int(c.expected,c.low,100)||!int(c.high,c.expected,100)||!int(c.reserve,0,18000)||!int(c.salePrice)||!int(c.saleFee)||!int(c.otherCost)||!Array.isArray(c.seeds)||!c.seeds.length||c.seeds.length>10)throw Error("Invalid crop candidate");
+   if(!c||!key(c.id)||ids.has(c.id)||!key(c.cropId)||!key(c.plotGroup)||!int(c.plots,1,180)||!int(c.earliestHours,0,input.hours)||!c.timing||!int(c.low,0,100)||!int(c.expected,c.low,100)||!int(c.high,c.expected,100)||!int(c.reserve,0,18000)||!int(c.salePrice)||!(c.saleFeeBps===undefined?int(c.saleFee):c.saleFee===undefined&&int(c.saleFeeBps,0,10000))||!int(c.otherCost)||!Array.isArray(c.seeds)||!c.seeds.length||c.seeds.length>10)throw Error("Invalid crop candidate");
    ids.add(c.id);
    const q=(assetKey,amount)=>({assetKey,amount,basis:"manual-estimate",reviewed:true,currency:"pokeyen",observedAt:now});
    const inputs=c.seeds.map(s=>{
@@ -24,7 +24,7 @@ export function runFarmPreview(input,scheduler){
    const index=ids.size-1,preferred=valid[Math.min(index,valid.length-1)];
    const choices=[...new Set([valid[0],preferred,...valid].filter(Boolean))].slice(0,quota);let added=0,lastReason='no-fitting-schedule';
    for(const choice of choices){
-   const batch={id:c.id+':'+added,alternativeGroup:c.id,scope,cropId:c.cropId,plots:c.plots,plotIds:Array.from({length:c.plots},(_,i)=>`${c.plotGroup}:${i+1}`),recipeReviewed:true,yieldReviewed:true,accessReviewed:true,yieldPerPlot:{low:c.low,expected:c.expected,high:c.high},reserveBerries:c.reserve,inputs,otherCostsReviewed:true,otherCashCost:c.otherCost,saleQuote:q(c.cropId,c.salePrice),saleFeeReviewed:true,saleFee:c.saleFee};
+   const batch={id:c.id+':'+added,alternativeGroup:c.id,scope,cropId:c.cropId,plots:c.plots,plotIds:Array.from({length:c.plots},(_,i)=>`${c.plotGroup}:${i+1}`),recipeReviewed:true,yieldReviewed:true,accessReviewed:true,yieldPerPlot:{low:c.low,expected:c.expected,high:c.high},reserveBerries:c.reserve,inputs,otherCostsReviewed:true,otherCashCost:c.otherCost,saleQuote:q(c.cropId,c.salePrice),saleFeeReviewed:true,saleFee:c.saleFee,saleFeeBps:c.saleFeeBps};
    const adapted=farmScheduleAdapter(choice,batch,{scope,timingReviewed:true,berryName:c.cropId},scheduler);
    if(adapted.status!=="planned"){lastReason=adapted.reason;continue;}
    if(adapted.batch.visits.some(v=>{for(let t=v.start;t<v.end;t+=M)if(!scheduler.active(t,week))return true;return false;})){lastReason="outside-availability";continue;}

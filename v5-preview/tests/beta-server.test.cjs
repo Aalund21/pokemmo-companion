@@ -67,3 +67,14 @@ test('authenticated disabled and misconfigured feed return safe diagnostic state
  }finally{await new Promise(r=>s.close(r))}
  }
 });
+
+test('farm preview modules are explicitly shipped, authenticated and served as JavaScript',async()=>{
+ const modules=["farm-patch-preview-adapter.mjs","farm-planning-preview.mjs","farm-schedule-adapter.mjs","farm-candidate-optimizer.mjs","farm-economics-reference.mjs","farm-portfolio-reference.mjs"],password='synthetic-farm-module-password',headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')},s=createServer({password,revalidateAssets:true});
+ await new Promise(r=>s.listen(0,'127.0.0.1',r));try{
+ const url='http://127.0.0.1:'+s.address().port;
+ const docker=require('node:fs').readFileSync(require('node:path').join(__dirname,'../Dockerfile'),'utf8'),copy=docker.split('\n').find(l=>l.startsWith('COPY ')&&l.includes('farm-patch-preview-adapter.mjs'));
+ assert.ok(copy);assert.ok(!copy.includes('*'));
+ for(const name of modules){assert.ok(copy.split(' ').includes(name),name);assert.equal((await fetch(url+'/'+name)).status,401,name);const r=await fetch(url+'/'+name,{headers});assert.equal(r.status,200,name);assert.match(r.headers.get('content-type'),/^text\/javascript/);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.match(r.headers.get('cache-control'),/private, no-cache/);const body=await r.text();for(const m of body.matchAll(/from ['"]\.\/([^'"]+)['"]/g))assert.ok(modules.includes(m[1]),m[1]);}
+ for(const name of ['buyer-bulk-search.mjs','inventory-wealth-reference.mjs','tests/farm-planning-preview.synthetic.mjs','%66arm-planning-preview.mjs','farm-planning-preview.mjs.gz'])assert.equal((await fetch(url+'/'+name,{headers})).status,404,name);
+ }finally{await new Promise(r=>s.close(r))}
+});

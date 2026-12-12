@@ -6,7 +6,8 @@ const DiscordFeed=require('./beta-discord-feed.cjs');
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 // Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
 const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html"]);
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
+const farmModules=new Set(["/farm-patch-preview-adapter.mjs","/farm-planning-preview.mjs","/farm-schedule-adapter.mjs","/farm-candidate-optimizer.mjs","/farm-economics-reference.mjs","/farm-portfolio-reference.mjs"]);
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.png':'image/png'};
 const digest=x=>crypto.createHash('sha256').update(x).digest();
 function encodingPreferences(header){
  const values=String(header||'').toLowerCase().split(',').map(v=>v.trim().split(';').map(p=>p.trim()));
@@ -76,13 +77,13 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  if(p==='/api/discord-world-feed'&&expected){if(req.method==='HEAD')return send(200,'',{'Content-Type':'application/json; charset=utf-8'});const disabledCode=discordConfigError?'configuration-invalid':'server-disabled';const body=JSON.stringify(discordFeed?await discordFeed():{enabled:false,code:disabledCode,reports:[],status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{supported:kind!=='pheno',configured:false,last:0,stale:true,code:disabledCode}]))});const allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);return send(200,body,{'Content-Type':'application/json; charset=utf-8'})}
  // Only literal allowlisted paths: no decoding, normalization or traversal.
  const filename=p==='/'?'/index.html':p;
- if(!asset.test(filename)&&!toolPages.has(filename))return send(404,'Not found');
- const ext=path.extname(filename),file=path.join(root,filename.slice(1)),textAsset=ext==='.html'||ext==='.js';let data,encoding;
+ if(!asset.test(filename)&&!toolPages.has(filename)&&!farmModules.has(filename))return send(404,'Not found');
+ const ext=path.extname(filename),file=path.join(root,filename.slice(1)),textAsset=ext==='.html'||ext==='.js'||ext==='.mjs';let data,encoding;
  if(precompressed&&textAsset){for(const candidate of encodingPreferences(req.headers['accept-encoding'])){try{data=await readAsset(file+(candidate==='br'?'.br':'.gz'));encoding=candidate;break}catch(e){if(e.code!=='ENOENT')throw e}}}
  if(!data){try{data=await readAsset(file)}catch(e){if(e.code==='ENOENT')return send(404,'Not found');throw e}}
  // Only shipped JS/icons may be retained by a private browser cache. HTML and errors remain no-store.
  // Authorization and request limits have already been checked; each reuse requires revalidation.
- const cacheable=revalidateAssets&&(ext==='.js'||ext==='.png'),etag=cacheable?validator(data,encoding):null;
+ const cacheable=revalidateAssets&&(ext==='.js'||ext==='.mjs'||ext==='.png'),etag=cacheable?validator(data,encoding):null;
  const representation={...headers,...(cacheable?{'Cache-Control':'private, no-cache, must-revalidate','ETag':etag,'Vary':textAsset&&precompressed?'Authorization, Accept-Encoding':'Authorization'}:precompressed&&textAsset?{'Vary':'Accept-Encoding'}:{}),...(encoding?{'Content-Encoding':encoding}:{}),'Content-Type':mime[ext]};
  if(etag&&matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,representation);res.end();return}
  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);

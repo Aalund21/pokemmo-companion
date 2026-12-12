@@ -24,12 +24,15 @@ export function estimateFarmBatch(batch,policy){
  }
  const cash=sum([...parts.map(x=>x.cash),batch.otherCostsReviewed===true&&int(batch.otherCashCost)?BigInt(batch.otherCashCost):null]);
  const economic=sum([cash,...parts.map(x=>x.owned)]);
- const quote=read(batch.saleQuote,batch.cropId),fee=batch.saleFeeReviewed===true&&int(batch.saleFee)?BigInt(batch.saleFee):null;
+ const quote=read(batch.saleQuote,batch.cropId),percentage=batch.saleFeeBps!==undefined;
+ const fee=batch.saleFeeReviewed===true&&(percentage?batch.saleFee===undefined&&int(batch.saleFeeBps,0,10000):int(batch.saleFee))?BigInt(percentage?batch.saleFeeBps:batch.saleFee):null;
  const scenarios={};
  for(const label of ["low","expected","high"]){
    const harvested=BigInt(batch.plots)*BigInt(b[label]),reserve=BigInt(batch.reserveBerries),saleUnits=harvested>reserve?harvested-reserve:0n;
    const revenue=quote===null?null:saleUnits*quote;
-   const net=revenue===null||fee===null?null:revenue-fee;
+   // Conservative whole-Pokeyen scenario rounding; not verified GTL fee mechanics.
+   const scenarioFee=fee===null||revenue===null?null:percentage?(revenue*fee+9999n)/10000n:fee;
+   const net=revenue===null||scenarioFee===null?null:revenue-scenarioFee;
    const profit=net===null||economic===null?null:net-economic,cashSurplus=net===null||cash===null?null:net-cash;
    scenarios[label]={harvested:str(harvested),reserved:str(harvested-saleUnits),reserveShortfall:str(reserve>harvested?reserve-harvested:0n),saleUnits:str(saleUnits),revenue:str(revenue),economicProfit:str(profit),cashSurplus:str(cashSurplus),perActiveHour:profit===null?null:Number(profit)*60/activeMinutes,perElapsedDay:profit===null?null:Number(profit)*1440/elapsedMinutes};
  }
