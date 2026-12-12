@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+  "policy": "Historical source composition only; no runtime promotion or use of mainline rosters. Rematch claims and source differences require current evidence.",
+  "rows": [
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:preschooler-sarah",
+      "trainer": "Preschooler Sarah",
+      "sourceName": "Preschooler Sarah",
+      "composition": [
+        "Herdier"
+      ],
+      "listedLevels": [
+        26
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:preschooler-billy",
+      "trainer": "Preschooler Billy",
+      "sourceName": "Preschooler Billy",
+      "composition": [
+        "Herdier"
+      ],
+      "listedLevels": [
+        26
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:baker-jenn",
+      "trainer": "Baker Jenn",
+      "sourceName": "Baker Jenn",
+      "composition": [
+        "Pansear",
+        "Panpour",
+        "Pansage"
+      ],
+      "listedLevels": [
+        21,
+        21,
+        21
+      ],
+      "sourceNote": "Guide spells Panpour Pansour",
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:harlequin-paul",
+      "trainer": "Harlequin Paul",
+      "sourceName": "Harlequinn Paul",
+      "composition": [
+        "Whirlipede",
+        "Whirlipede"
+      ],
+      "listedLevels": [
+        22,
+        22
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [
+        "Name conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:dancer-brian",
+      "trainer": "Dancer Brian",
+      "sourceName": "Dancer Brian",
+      "composition": [
+        "Darumaka",
+        "Darumaka"
+      ],
+      "listedLevels": [
+        22,
+        22
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:artist-horton",
+      "trainer": "Artist Horton",
+      "sourceName": "Artist Horton",
+      "composition": [
+        "Sigilyph"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:backpacker-lois",
+      "trainer": "Backpacker Lois",
+      "sourceName": "Backpacker Lois",
+      "composition": [
+        "Munna"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:backpacker-micheal",
+      "trainer": "Backpacker Micheal",
+      "sourceName": "Backpacker Michael",
+      "composition": [
+        "Palpitoad"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_5",
+      "issues": [
+        "Name conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:driftveil-city",
+      "trainerId": "npc:unova:driftveil-city:motorcyclist-charles",
+      "trainer": "Motorcyclist Charles",
+      "sourceName": "Motorcyclist Charles",
+      "composition": [
+        "Zebstrika",
+        "Krokorok",
+        "Basculin"
+      ],
+      "listedLevels": [
+        27,
+        27,
+        27
+      ],
+      "sourceNote": "Guide spells Basculin Baculin; triple/rotation battle reported historically; actual format not established",
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Driftveil_City&oldid=66145",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    }
+  ],
+  "unmapped": [
+    {
+      "areaId": "unova:route-5",
+      "name": "Musician Preston",
+      "composition": [
+        "Blitzle",
+        "Blitzle"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1631132&do=findComment",
+      "status": "Historical identity lead; not in bundle"
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "name": "GAME FREAK Morimoto",
+      "composition": [
+        "Liepard",
+        "Simipour",
+        "Simisear",
+        "Simisage",
+        "Swoobat",
+        "Zebstrika"
+      ],
+      "levels": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        77
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Castelia_City",
+      "status": "Postgame source reference; not in area trainer list, possible other league reference; not verified"
+    }
+  ],
+  "rematchLeads": [
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-ingrid",
+      "name": "Clerk Ingrid",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-clemens",
+      "name": "Clerk Clemens",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:scientist-randall",
+      "name": "Scientist Randall",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-warren",
+      "name": "Clerk Warren",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-alberta",
+      "name": "Clerk Alberta",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-ivan",
+      "name": "Clerk Ivan",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:scientist-samantha",
+      "name": "Scientist Samantha",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:scientist-steve",
+      "name": "Scientist Steve",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:castelia-city",
+      "trainerId": "npc:unova:castelia-city:clerk-wade",
+      "name": "Clerk Wade",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:baker-jenn",
+      "name": "Baker Jenn",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:harlequin-paul",
+      "name": "Harlequin Paul",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:dancer-brian",
+      "name": "Dancer Brian",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:artist-horton",
+      "name": "Artist Horton",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:backpacker-lois",
+      "name": "Backpacker Lois",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-5",
+      "trainerId": "npc:unova:route-5:backpacker-micheal",
+      "name": "Backpacker Micheal",
+      "currentFlag": false,
+      "reportedHistorically": true,
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2Fpage%2F2%2F="
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:policeman-daniel",
+      "name": "Policeman Daniel",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:cyclist-krissa",
+      "name": "Cyclist Krissa",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:backpacker-stephen",
+      "name": "Backpacker Stephen",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:backpacker-peter",
+      "name": "Backpacker Peter",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:cyclist-hector",
+      "name": "Cyclist Hector",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    },
+    {
+      "areaId": "unova:route-16",
+      "trainerId": "npc:unova:route-16:backpacker-lora",
+      "name": "Backpacker Lora",
+      "currentFlag": true,
+      "wikiFlag": false,
+      "reportedHistorically": true,
+      "sources": [
+        "https://pokemmo.fandom.com/wiki/Unova_Route_16",
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F69442-money-guide-npc-re-match-guide%2F=&comment=1395773&do=findComment"
+      ]
+    }
+  ],
+  "conflictingBianca": {
+    "areaId": "unova:castelia-city",
+    "trainerId": "npc:unova:castelia-city:rival-bianca",
+    "bundleLevels": [
+      21,
+      20,
+      20,
+      22
+    ],
+    "alternateLevels": [
+      16,
+      16,
+      16,
+      18
+    ],
+    "source": "https://pokemmo.fandom.com/wiki/Castelia_City",
+    "status": "Version conflict; no replacement"
+  }
+}

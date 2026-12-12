@@ -1,0 +1,5 @@
+# Earlier Unova trainer historical roster review
+
+Source: [2017 PokeMMO storyline guide](https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132). Pinned candidate d3ed24316ed143cc15e9ba19c3b9731beee2fd93. All entries are review leads only, not verified current rosters. No order, moves, abilities, payouts or exact map tiles asserted. 31 named records, 29 matching identity/slot-count leads, 2 conflicts. Matching rows represent 47 candidate Pokémon identities. Doctor Jerry slot count differs; Worker Victor source name differs. Known species misspellings normalized with explicit note. Four historical Cold Storage Plasma teams remain unmatched to three database records; no numbering assumptions.
+
+Offline triage `tools/historical-roster-review.cjs` checks exact IDs, name, slot count, stage, levels, revision and conflicts with existing named species. No promotion pathway. Six new targeted checks passed using a JS harness; native Node not run. No runtime roster modifications.

@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-04",
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "policy": "Historical PokeMMO leads only; not current roster, order, level, reward, rematch availability or location verification. Do not automatically apply to runtime.",
+  "sources": {
+    "story": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",
+    "rematch": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/&do=findComment&comment=1395777",
+    "aggregate": "https://www.pikammo.fr/Pokemmo/en/locations/celestial-tower"
+  },
+  "route7": {
+    "areaId": "unova:route-7",
+    "source": "story",
+    "trainers": [
+      {
+        "trainerId": "npc:unova:route-7:backpacker-terrance",
+        "name": "Backpacker Terrance",
+        "speciesComposition": [
+          "Simisear"
+        ],
+        "listedSlots": 1
+      },
+      {
+        "trainerId": "npc:unova:route-7:youngster-mikey",
+        "name": "Youngster Mikey",
+        "speciesComposition": [
+          "Dwebble",
+          "Simisage"
+        ],
+        "listedSlots": 2
+      },
+      {
+        "trainerId": "npc:unova:route-7:youngster-parker",
+        "name": "Youngster Parker",
+        "speciesComposition": [
+          "Palpitoad",
+          "Shelmet",
+          "Scolipede"
+        ],
+        "listedSlots": 3
+      },
+      {
+        "trainerId": "npc:unova:route-7:ace-trainer-elmer",
+        "name": "Ace Trainer Elmer",
+        "speciesComposition": [
+          "Liepard",
+          "Watchog",
+          "Swoobat"
+        ],
+        "listedSlots": 3
+      },
+      {
+        "trainerId": "npc:unova:route-7:backpacker-ruth",
+        "name": "Backpacker Ruth",
+        "speciesComposition": [
+          "Minccino"
+        ],
+        "listedSlots": 1
+      },
+      {
+        "trainerId": "npc:unova:route-7:pok-mon-ranger-mary",
+        "name": "Pokémon Ranger Mary",
+        "speciesComposition": [
+          "Swadloon",
+          "Tranquill",
+          "Simipour"
+        ],
+        "listedSlots": 3
+      },
+      {
+        "trainerId": "npc:unova:route-7:pok-mon-ranger-pedro",
+        "name": "Pokémon Ranger Pedro",
+        "speciesComposition": [
+          "Solosis",
+          "Axew"
+        ],
+        "listedSlots": 2
+      },
+      {
+        "trainerId": "npc:unova:route-7:harlequin-pat",
+        "name": "Harlequin Pat",
+        "speciesComposition": [
+          "Emolga",
+          "Sigilyph"
+        ],
+        "listedSlots": 2
+      },
+      {
+        "trainerId": "npc:unova:route-7:harlequin-ian",
+        "name": "Harlequin Ian",
+        "speciesComposition": [
+          "Tynamo",
+          "Ducklett",
+          "Tranquill"
+        ],
+        "listedSlots": 3
+      }
+    ]
+  },
+  "celestialTower": {
+    "areaId": "unova:celestial-tower",
+    "sourceIds": [
+      "story",
+      "rematch"
+    ],
+    "trainers": [
+      {
+        "name": "Psychic Doreen",
+        "speciesComposition": [
+          "Solosis",
+          "Sigilyph"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Lass Kara",
+        "speciesComposition": [
+          "Deerling",
+          "Gothita"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Pokéfan Jude",
+        "speciesComposition": [
+          "Emolga",
+          "Herdier"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Pokéfan Georgia",
+        "speciesComposition": [
+          "Swadloon"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Psychic Belle",
+        "speciesComposition": [
+          "Musharna"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Psychic Micki",
+        "speciesComposition": [
+          "Yamask",
+          "Golett"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Psychic Lin",
+        "speciesComposition": [
+          "Litwick",
+          "Swoobat"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Psychic Bryce",
+        "speciesComposition": [
+          "Duosion"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Nurse Sachiko",
+        "speciesComposition": [
+          "Gothita",
+          "Alomomola"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Ace Trainer Beckett",
+        "speciesComposition": [
+          "Stoutland"
+        ],
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      },
+      {
+        "name": "Ace Trainer Kassandra",
+        "speciesComposition": null,
+        "canonicalTrainerId": null,
+        "stage": "unverified"
+      }
+    ],
+    "note": "Existing recording U-video-2 already samples floors and NPC figures; identities not confirmed. Aggregate current community page lists ten common trainers by class but omits nurse; not proof of absence. No level or floor assignments made."
+  },
+  "rematchConflicts": {
+    "source": "rematch",
+    "rows": [
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:scientist-william",
+        "name": "Scientist William",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:pok-mon-ranger-shanti",
+        "name": "Pokémon Ranger Shanti",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:parasol-lady-nicole",
+        "name": "Parasol Lady Nicole",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:scientist-ron",
+        "name": "Scientist Ron",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:scientist-maria",
+        "name": "Scientist Maria",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:parasol-lady-tihana",
+        "name": "Parasol Lady Tihana",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-6",
+        "trainerId": "npc:unova:route-6:pok-mon-ranger-richard",
+        "name": "Pokémon Ranger Richard",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:mistralton-cave",
+        "trainerId": "npc:unova:mistralton-cave:hiker-hugh",
+        "name": "Hiker Hugh",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:mistralton-cave",
+        "trainerId": "npc:unova:mistralton-cave:hiker-clarke",
+        "name": "Hiker Clarke",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:scientist-ronald",
+        "name": "Scientist Ronald",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:ace-trainer-jared",
+        "name": "Ace Trainer Jared",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:hiker-hardy",
+        "name": "Hiker Hardy",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:scientist-naoko",
+        "name": "Scientist Naoko",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:scientist-orville",
+        "name": "Scientist Orville",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:ace-trainer-corky",
+        "name": "Ace Trainer Corky",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:doctor-wayne",
+        "name": "Doctor Wayne",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:ace-trainer-allison",
+        "name": "Ace Trainer Allison",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:chargestone-cave",
+        "trainerId": "npc:unova:chargestone-cave:ace-trainer-stella",
+        "name": "Ace Trainer Stella",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:hiker-terrell",
+        "name": "Hiker Terrell",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:hiker-darrell",
+        "name": "Hiker Darrell",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:ace-trainer-caroll",
+        "name": "Ace Trainer Caroll",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:battle-girl-sharon",
+        "name": "Battle Girl Sharon",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:worker-brand",
+        "name": "Worker Brand",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:worker-heath",
+        "name": "Worker Heath",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:worker-rob",
+        "name": "Worker Rob",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:worker-cairn",
+        "name": "Worker Cairn",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:doctor-hank",
+        "name": "Doctor Hank",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:hiker-neil",
+        "name": "Hiker Neil",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:black-belt-teppei",
+        "name": "Black Belt Teppei",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:worker-rich",
+        "name": "Worker Rich",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:twist-mountain",
+        "trainerId": "npc:unova:twist-mountain:ace-trainer-jordan",
+        "name": "Ace Trainer Jordan",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-8",
+        "trainerId": "npc:unova:route-8:pok-mon-ranger-lewis",
+        "name": "Pokémon Ranger Lewis",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-8",
+        "trainerId": "npc:unova:route-8:parasol-lady-melita",
+        "name": "Parasol Lady Melita",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-8",
+        "trainerId": "npc:unova:route-8:pok-mon-ranger-annie",
+        "name": "Pokémon Ranger Annie",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-8",
+        "trainerId": "npc:unova:route-8:fisherman-bruce",
+        "name": "Fisherman Bruce",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:route-8",
+        "trainerId": "npc:unova:route-8:parasol-lady-lumi",
+        "name": "Parasol Lady Lumi",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:moor-of-icirrus",
+        "trainerId": "npc:unova:moor-of-icirrus:fisherman-damon",
+        "name": "Fisherman Damon",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:moor-of-icirrus",
+        "trainerId": "npc:unova:moor-of-icirrus:pokemon-ranger-chloris",
+        "name": "Pokémon Ranger Chloris",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:moor-of-icirrus",
+        "trainerId": "npc:unova:moor-of-icirrus:pokemon-ranger-harry",
+        "name": "Pokémon Ranger Harry",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      },
+      {
+        "areaId": "unova:moor-of-icirrus",
+        "trainerId": "npc:unova:moor-of-icirrus:parasol-lady-mariah",
+        "name": "Parasol Lady Mariah",
+        "sourceListedRematch": false,
+        "historicalRematchLead": true
+      }
+    ],
+    "note": "Historical rematch report conflicts with false flags in bundled records. Do not turn on reminders or promise rematch access until current patch evidence."
+  }
+}

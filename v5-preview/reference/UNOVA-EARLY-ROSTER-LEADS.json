@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132",
+  "policy": "Historical source leads only; composition unordered. No promotion. Generic numbered Plasma grunts are not matched by numbering.",
+  "rows": [
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:fisherman-hubert",
+      "trainer": "Fisherman Hubert",
+      "sourceName": "Fisherman Hubert",
+      "composition": [
+        "Basculin",
+        "Basculin"
+      ],
+      "listedLevels": [
+        18,
+        18
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:fisherman-andrew",
+      "trainer": "Fisherman Andrew",
+      "sourceName": "Fisherman Andrew",
+      "composition": [
+        "Basculin",
+        "Basculin",
+        "Basculin",
+        "Basculin"
+      ],
+      "listedLevels": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:parasol-lady-april",
+      "trainer": "Parasol Lady April",
+      "sourceName": "Parasol Lady April",
+      "composition": [
+        "Tympole",
+        "Tympole"
+      ],
+      "listedLevels": [
+        18,
+        18
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:worker-gus",
+      "trainer": "Worker Gus",
+      "sourceName": "Worker Gus",
+      "composition": [
+        "Roggenrola",
+        "Roggenrola",
+        "Timburr"
+      ],
+      "listedLevels": [
+        17,
+        17,
+        17
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:worker-shelby",
+      "trainer": "Worker Shelby",
+      "sourceName": "Worker Shelby",
+      "composition": [
+        "Timburr"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:backpacker-keane",
+      "trainer": "Backpacker Keane",
+      "sourceName": "Backpacker Keane",
+      "composition": [
+        "Darumaka"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:backpacker-anna",
+      "trainer": "Backpacker Anna",
+      "sourceName": "Backpacker Anna",
+      "composition": [
+        "Cottonee"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:backpacker-jill",
+      "trainer": "Backpacker Jill",
+      "sourceName": "Backpacker Jill",
+      "composition": [
+        "Petilil"
+      ],
+      "listedLevels": [
+        18
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:backpacker-waylon",
+      "trainer": "Backpacker Waylon",
+      "sourceName": "Backpacker Waylon",
+      "composition": [
+        "Blitzle"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": "Source species spelling Bliztle",
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:worker-scott",
+      "trainer": "Worker Scott",
+      "sourceName": "Worker Scott",
+      "composition": [
+        "Roggenrola",
+        "Timburr"
+      ],
+      "listedLevels": [
+        18,
+        18
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:worker-zack",
+      "trainer": "Worker Zack",
+      "sourceName": "Worker Zack",
+      "composition": [
+        "Timburr"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:route-4",
+      "trainerId": "npc:unova:route-4:backpacker-jerome",
+      "trainer": "Backpacker Jerome",
+      "sourceName": "Backpacker Jerome",
+      "composition": [
+        "Pidove"
+      ],
+      "listedLevels": [
+        19
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Unova_Route_4",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:doctor-jerry",
+      "trainer": "Doctor Jerry",
+      "sourceName": "Doctor Jerry",
+      "composition": [
+        "Solosis"
+      ],
+      "listedLevels": [
+        23,
+        21
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [
+        "Slot count conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:backpacker-kelsey",
+      "trainer": "Backpacker Kelsey",
+      "sourceName": "Backpacker Kelsey",
+      "composition": [
+        "Tranquill"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:backpacker-liz",
+      "trainer": "Backpacker Liz",
+      "sourceName": "Backpacker Liz",
+      "composition": [
+        "Watchog"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": "Source species spelling Watchdog",
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:backpacker-nate",
+      "trainer": "Backpacker Nate",
+      "sourceName": "Backpacker Nate",
+      "composition": [
+        "Dwebble"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:psychic-cybil",
+      "trainer": "Psychic Cybil",
+      "sourceName": "Psychic Cybil",
+      "composition": [
+        "Gothita"
+      ],
+      "listedLevels": [
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:backpacker-elaine",
+      "trainer": "Backpacker Elaine",
+      "sourceName": "Backpacker Elaine",
+      "composition": [
+        "Maractus"
+      ],
+      "listedLevels": [
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:psychic-low",
+      "trainer": "Psychic Low",
+      "sourceName": "Psychic Low",
+      "composition": [
+        "Yamask",
+        "Munna"
+      ],
+      "listedLevels": [
+        22,
+        22
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:pokemon-ranger-mylene",
+      "trainer": "Pokémon Ranger Mylene",
+      "sourceName": "Pokémon Ranger Mylene",
+      "composition": [
+        "Ducklett"
+      ],
+      "listedLevels": [
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:pokemon-ranger-jaden",
+      "trainer": "Pokémon Ranger Jaden",
+      "sourceName": "Pokémon Ranger Jaden",
+      "composition": [
+        "Darumaka",
+        "Blitzle"
+      ],
+      "listedLevels": [
+        23,
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:desert-resort",
+      "trainerId": "npc:unova:desert-resort:psychic-gaven",
+      "trainer": "Psychic Gaven",
+      "sourceName": "Psychic Gaven",
+      "composition": [
+        "Woobat",
+        "Solosis"
+      ],
+      "listedLevels": [
+        23,
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Desert_Resort&oldid=68878",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:youngster-kenneth",
+      "trainer": "Youngster Kenneth",
+      "sourceName": "Youngster Kenneth",
+      "composition": [
+        "Whirlipede",
+        "Karrablast"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:youngster-albert",
+      "trainer": "Youngster Albert",
+      "sourceName": "Youngster Albert",
+      "composition": [
+        "Joltik",
+        "Dwebble"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-eddie",
+      "trainer": "Worker Eddie",
+      "sourceName": "Worker Eddie",
+      "composition": [
+        "Pansage",
+        "Timburr"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-victor",
+      "trainer": "Worker Victor",
+      "sourceName": "Worker Victory",
+      "composition": [
+        "Pansear",
+        "Timburr"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [
+        "Name conflict"
+      ],
+      "status": "Needs conflict review",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-glenn",
+      "trainer": "Worker Glenn",
+      "sourceName": "Worker Glenn",
+      "composition": [
+        "Panpour",
+        "Timburr"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-filipe",
+      "trainer": "Worker Filipe",
+      "sourceName": "Worker Filipe",
+      "composition": [
+        "Gurdurr"
+      ],
+      "listedLevels": [
+        25
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-patton",
+      "trainer": "Worker Patton",
+      "sourceName": "Worker Patton",
+      "composition": [
+        "Vanillite",
+        "Timburr"
+      ],
+      "listedLevels": [
+        24,
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:cold-storage",
+      "trainerId": "npc:unova:cold-storage:worker-ryan",
+      "trainer": "Worker Ryan",
+      "sourceName": "Worker Ryan",
+      "composition": [
+        "Timburr",
+        "Timburr",
+        "Vanillite"
+      ],
+      "listedLevels": [
+        24,
+        23,
+        23
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Cold_Storage",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    },
+    {
+      "areaId": "unova:relic-castle",
+      "trainerId": "npc:unova:relic-castle:psychic-perry-1",
+      "trainer": "Psychic Perry",
+      "sourceName": "Psychic Perry",
+      "composition": [
+        "Sigilyph"
+      ],
+      "listedLevels": [
+        24
+      ],
+      "sourceNote": null,
+      "stage": "historical initial",
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Relic_Castle",
+      "issues": [],
+      "status": "Historical lead; verify current game",
+      "promotionAllowed": false
+    }
+  ],
+  "unmappedHistoricalColdStorageGrunts": [
+    [
+      "Watchog",
+      "Scraggy"
+    ],
+    [
+      "Liepard"
+    ],
+    [
+      "Trubbish"
+    ],
+    [
+      "Sandile",
+      "Watchog"
+    ]
+  ],
+  "note": "Four historical grunt fights versus three current bundled records; exact encounter identity/order unknown. Do not map by numbering."
+}

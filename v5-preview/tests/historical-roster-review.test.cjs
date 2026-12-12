@@ -1,0 +1,8 @@
+const test=require('node:test'),a=require('node:assert/strict'),R=require('../tools/historical-roster-review.cjs');
+const route={id:'area',source:{revision:'rev'},trainers:[{id:'t',name:'Trainer',team:[{species:null,level:10}]}]},row={areaId:'area',trainerId:'t',trainer:'Trainer',sourceName:'Trainer',composition:['Pikachu'],listedLevels:[10],sourceRosterRevision:'rev'};
+test('matching historical lead never permits promotion',()=>{const x=R.review([route],[row])[0];a.deepEqual(x.issues,[]);a.equal(x.promotionAllowed,false);});
+test('name and slot conflicts stay distinct',()=>{const x=R.review([route],[{...row,sourceName:'Other',composition:['Pikachu','Raichu']}])[0];a.deepEqual(x.issues,['Name conflict','Slot count conflict']);});
+test('exact canonical ID must be unique',()=>{a.equal(R.review([{...route,trainers:[...route.trainers,...route.trainers]}],[row])[0].issues[0],'Exact identity missing or ambiguous');});
+test('changed source level and revision invalidate prior matching',()=>{const x=R.review([{...route,source:{revision:'new'},trainers:[{...route.trainers[0],team:[{species:null,level:11}]}]}],[row])[0];a.deepEqual(x.issues,['Listed level snapshot changed','Source revision changed']);});
+test('existing species contradiction is detected',()=>{const x=R.review([{...route,trainers:[{...route.trainers[0],team:[{species:'Raichu',level:10}]}]}],[row])[0];a.deepEqual(x.issues,['Conflict with existing species']);});
+test('starter-dependent or unassigned stage is not assumed generic',()=>{for(const extra of [{stageUnresolved:true},{teamVariants:[{starter:'Fire'}]}])a.deepEqual(R.review([{...route,trainers:[{...route.trainers[0],...extra}]}],[row])[0].issues,['Stage or variant requires separate scope']);});
