@@ -146,7 +146,7 @@
       ],
       "listedReward": 4600,
       "rematchListed": false,
-      "teamStatus": "Named starter-dependent source rosters",
+      "teamStatus": "Community-listed starter branches; full teams and levels still need current-game verification",
       "rewardStatus": "Source-listed payout; verify in game",
       "teamVariants": [
         {
@@ -163,7 +163,7 @@
         {
           "starter": "Cyndaquil",
           "species": [
-            "Meganium",
+            "Feraligatr",
             "Weavile",
             "Golbat",
             "Gengar",
@@ -174,7 +174,7 @@
         {
           "starter": "Totodile",
           "species": [
-            "Feraligatr",
+            "Meganium",
             "Weavile",
             "Golbat",
             "Gengar",
@@ -182,7 +182,8 @@
             "Alakazam"
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.fandom.com/wiki/Victory_Road_(Johto)"
     }
   ],
   "navigationNotes": [

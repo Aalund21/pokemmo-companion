@@ -9,7 +9,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending.",
+    "changes": "Selected factual data; independently phrased locations; no artwork. Complete owner PDF reviewed; prior objective IDs preserved. Detailed rival roster entries checked against https://pokemmo.shoutwiki.com/wiki/Gary on 2026-12-02; current-game validation pending. Defog item-ball acquisition cross-referenced to the official November 19, 2026 update: https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
     "authority": "community wiki"
   },
   "map": {
@@ -115,6 +115,17 @@
       "requires": null,
       "floor": "7F",
       "note": "Itemfinder required; not a normal hidden item"
+    },
+    {
+      "id": "hm-defog",
+      "name": "HM - Defog",
+      "kind": "item",
+      "location": "Item ball on the first floor; exact tile not documented.",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
+      "floor": "1F"
     }
   ],
   "trainers": [
@@ -649,7 +660,7 @@
     "Complete PDF confirms seven floors, 10 pickups, Itemfinder return visit and 17 battle records. Rival variants retained; source does not supply a normal trainer card for story Marowak; do not infer a roster."
   ],
   "coverage": {
-    "items": "Ten source rows; Poké Flute remains in Lavender Town",
+    "items": "Ten community rows plus the official Defog pickup; Poké Flute remains in Lavender Town",
     "trainers": "16 ordinary cards and one rival with three variants"
   },
   "layoutReferences": [

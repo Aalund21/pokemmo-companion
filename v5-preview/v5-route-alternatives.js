@@ -55,7 +55,14 @@ function enumerate({from,to,adj,edgeKey,edgeAccess,startAccess=[],maxSearch=100,
 function areas(g,from,to,ctx,includeManual=true){
  const nodes=new Map(g.nodes.map(n=>[n.id,n]));if(!nodes.has(from)||!nodes.has(to))throw Error('Choose known areas');
  const adj=new Map();for(const [i,e] of g.edges.entries()){if(!includeManual&&e.authority==='manual')continue;const x={...e,edgeId:String(i)};if(!adj.has(e.from))adj.set(e.from,[]);adj.get(e.from).push(x)}
- return enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>e.requires.map(r=>access(nodes.get(e.from).region,r,ctx)),maxSearch:100,maxPaths:6});
+ const result=enumerate({from,to,adj:n=>adj.get(n)||[],edgeKey:e=>e.edgeId,edgeAccess:e=>{
+  const src=nodes.get(e.from),dst=nodes.get(e.to);
+  const checks=e.requires.map(r=>access(src.region,r,ctx));
+  if(e.requirementsUnknown===true)checks.push({region:src.region,requirement:src.area+' → '+dst.area,available:false,reason:'Connection listed; access requirements unverified',kind:'unknown-access',guidance:null});
+  return checks;
+ },maxSearch:100,maxPaths:6});
+ if(!result.available.length&&result.locked.some(r=>r.missing.some(x=>x.kind==='unknown-access')))result.status='Recorded options have locked or unconfirmed access';
+ return result;
 }
 function tiles(map,T,ctx,settings={},now=Date.now()){
  const g=T.validate(map.tileGrid);if(!g.start||!g.end)return {available:[],locked:[],status:'Choose start and destination',bounded:true,searches:0};

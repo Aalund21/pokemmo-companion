@@ -410,7 +410,7 @@
       ],
       "listedReward": 2176,
       "rematchListed": false,
-      "teamStatus": "Source named starter-dependent rosters",
+      "teamStatus": "Community-listed starter branches; full teams and levels still need current-game verification",
       "rewardStatus": "Source-listed payout; game verification pending",
       "floor": "B2F",
       "teamVariants": [
@@ -427,7 +427,7 @@
         {
           "starter": "Cyndaquil",
           "species": [
-            "Meganium",
+            "Feraligatr",
             "Magnezone",
             "Sneasel",
             "Golbat",
@@ -437,14 +437,15 @@
         {
           "starter": "Totodile",
           "species": [
-            "Feraligatr",
+            "Meganium",
             "Magnezone",
             "Sneasel",
             "Golbat",
             "Haunter"
           ]
         }
-      ]
+      ],
+      "variantSource": "https://pokemmo.fandom.com/wiki/Goldenrod_Tunnel"
     }
   ],
   "navigationNotes": [

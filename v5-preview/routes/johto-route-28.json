@@ -10,7 +10,7 @@
     "reviewed": "2026-11-30",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual data, independently worded; no artwork.",
+    "changes": "Selected factual data, independently worded; no artwork. Defog item-ball acquisition cross-referenced to the official November 19, 2026 update: https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
     "authority": "community wiki"
   },
   "map": {
@@ -35,10 +35,11 @@
       "id": "hm-defog",
       "name": "HM - Defog",
       "kind": "item",
-      "location": "Location not supplied",
+      "location": "Item ball on Route 28; exact tile and approach not documented.",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706"
     },
     {
       "id": "rare-candy",
@@ -67,7 +68,7 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Mountain path from reception gate to Mt. Silver. Grass, Surf and 5x hordes in source. Defog listed without location; regional usefulness/actual pickup unverified. Generic HM infobox not treated as required abilities."
+    "Mountain path from reception gate to Mt. Silver. Grass, Surf and 5x hordes in source. The official update confirms a Defog item ball; its exact tile, approach and regional field-use rules remain unverified. Generic HM infobox not treated as required abilities."
   ],
   "coverage": {
     "items": "Four rows, one without exact location",
