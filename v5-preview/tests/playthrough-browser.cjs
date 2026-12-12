@@ -240,6 +240,71 @@ async function progressionWorkflow(page,origin){
  assert.deepEqual(problems,[]);
 }
 
+
+async function leagueLossWorkflow(page,origin){
+ const problems=[];
+ page.on('pageerror',e=>problems.push(e.message));
+ page.on('dialog',async d=>{problems.push(d.message());await d.dismiss()});
+ await page.goto(origin,{waitUntil:'load'});
+ const open=()=>page.evaluate(()=>go('Adventure','Playthrough'));
+ await open();
+ const form=page.locator('form[data-challenge=new]');
+ await form.locator('[name=at]').fill('2025-01-01T00:00');
+ await form.locator('button[type=submit]').click();
+ const area=page.locator('form[data-challenge=area]');
+ await area.locator('[name=area]').selectOption('unova:pokemon-league');
+ await area.locator('button[type=submit]').click();
+ const event=kind=>page.locator('form[data-v5-league-event="'+kind+'"]');
+ const state=()=>page.evaluate(()=>({
+  attempts:V().drafts.leagueAttemptsV5||[],
+  evidence:V().drafts.storyEvidenceV5||[],
+  checks:V().routeChecksV5||{}
+ }));
+ const initial=await state();
+ const submit=async(kind,day)=>{
+  const f=event(kind);
+  await f.evaluate(el=>{for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+  if(kind==='start')await f.locator('[name=rosterConfirmed]').check();
+  if(kind==='victory'||kind==='loss'){
+   const first=await f.locator('[name=opponent] option').first().getAttribute('value');
+   assert.ok(first);
+   await f.locator('[name=opponent]').selectOption(first);
+  }
+  await f.locator('[name=at]').fill('2025-01-'+String(day).padStart(2,'0')+'T00:00');
+  await f.locator('[name=note]').fill('Synthetic reviewed '+kind);
+  await f.locator('[name=confirmed]').check();
+  await f.locator('button[type=submit]').click();
+ };
+ const credit=async n=>page.getByText(new RegExp(n+'/4 wins credited to current attempt')).waitFor();
+ await submit('start',2);
+ await submit('victory',3);
+ await credit(1);
+ assert.deepEqual((await state()).evidence,initial.evidence);
+ assert.deepEqual((await state()).checks,initial.checks);
+ await submit('loss',4);
+ await credit(0);
+ await page.getByText('Restart required',{exact:true}).waitFor();
+ assert.equal(await event('victory').count(),0);
+ await page.reload();await open();
+ await credit(0);
+ assert.equal((await state()).attempts[0].status,'failed');
+ assert.equal((await state()).attempts[0].wins.length,1);
+ await submit('start',5);
+ for(let i=0;i<4;i++)await submit('victory',6+i);
+ await credit(4);
+ const done=await state();
+ assert.deepEqual(done.attempts.map(a=>a.status),['failed','complete']);
+ assert.equal(done.evidence.filter(x=>x.source==='reviewed-league-attempt'&&x.kind==='trainer-victory').length,4);
+ assert.equal(done.evidence.filter(x=>x.kind==='league-attempt').length,1);
+ await page.getByText('Regional finale evidence pending',{exact:true}).waitFor();
+ assert.equal(await page.locator('form[data-v5-regional-finale]').count(),0);
+ await page.reload();await open();
+ await credit(4);
+ assert.deepEqual(await state(),done);
+ assert.deepEqual(problems,[]);
+ console.log('Unova League loss, reload, restart, reviewed wins and pending Castle finale passed at '+page.viewportSize().width+' px');
+}
+
 const server=createServer();
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -261,6 +326,12 @@ const server=createServer();
     await evidencePage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());
     await storyEvidenceScopeWorkflow(evidencePage,origin);
    }finally{await evidencePage.close()}
+   const leaguePage=await browser.newPage({viewport});
+   leaguePage.setDefaultTimeout(10000);
+   try{
+    await leaguePage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());
+    await leagueLossWorkflow(leaguePage,origin);
+   }finally{await leaguePage.close()}
   }
  } finally {await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.close());
