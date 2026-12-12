@@ -7,3 +7,9 @@ test('both duplicate physical rock contexts blocked regardless of order',()=>{co
 test('different rocks sharing a corrupt record identity both blocked',()=>{const q=rows([first,{...first,rockId:'South rock'}]);a.ok(q.every(x=>x.reason.includes('Duplicate record ID')));});
 test('null entries do not disable other valid private timers',()=>{const q=rows([null,first]);a.equal(q.length,1);a.equal(q[0].reason,null);a.equal(q[0].readyAt,now+5*m);});
 test('removing a conflict restores the remaining eligible observation',()=>{a.equal(rows([first])[0].reason,null);a.ok(rows([first,{...first,id:'two',rockId:'South rock'}]).every(x=>x.reason===null));});
+
+test('conflicts excluded by actual timed-trip source resolver',()=>{
+ const S=require('../v5-timer-sources.js'),other={...first,id:'two',rockId:' NORTH ROCK ',patch:'new'},sources=rows([first,other]),tasks=sources.map((s,i)=>({id:String(i),areaId:'area',sourceId:s.sourceId}));
+ const q=S.resolveTimerActivities(tasks,sources,now);a.equal(q.available.length,0);a.equal(q.excluded.length,2);
+ const restored=S.resolveTimerActivities(tasks,rows([first]),now);a.equal(restored.available.length,1);a.equal(restored.available[0].ready,5);a.equal(restored.excluded.length,1);
+});
