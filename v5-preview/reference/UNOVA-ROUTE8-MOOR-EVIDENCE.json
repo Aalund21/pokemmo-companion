@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "candidate": "d3ed24316ed143cc15e9ba19c3b9731beee2fd93",
+  "sources": {
+    "story": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331",
+    "rematch": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/&do=findComment&comment=1395773",
+    "recentRematchLead": "https://forums.pokemmo.com/index.php?/profile/437871-dkookz/"
+  },
+  "policy": "Historical PokeMMO first-battle composition leads only. Source order is not verified. Rematch reports do not establish current access, level, payout, or stage. Do not apply automatically.",
+  "rows": [
+    {
+      "areaId": "unova:route-8",
+      "trainerId": "npc:unova:route-8:pok-mon-ranger-lewis",
+      "name": "Pokémon Ranger Lewis",
+      "sourceName": "Pokémon Ranger Lewis",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Cubchoo",
+        "Maractus",
+        "Palpitoad"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": true,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:route-8",
+      "trainerId": "npc:unova:route-8:parasol-lady-melita",
+      "name": "Parasol Lady Melita",
+      "sourceName": "Parasol Lady Melita",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Frillish",
+        "Ducklett"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": false,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:route-8",
+      "trainerId": "npc:unova:route-8:pok-mon-ranger-annie",
+      "name": "Pokémon Ranger Annie",
+      "sourceName": "Pokémon Ranger Annie",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Cinccino"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        36
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": true,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:route-8",
+      "trainerId": "npc:unova:route-8:fisherman-bruce",
+      "name": "Fisherman Bruce",
+      "sourceName": "Fisherman Bruce",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Basculin",
+        "Basculin"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": false,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:route-8",
+      "trainerId": "npc:unova:route-8:parasol-lady-lumi",
+      "name": "Parasol Lady Lumi",
+      "sourceName": "Parasol Lady Lumi",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Alomomola"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        35
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/w/index.php?title=Unova_Route_8&oldid=60932",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": false,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:moor-of-icirrus",
+      "trainerId": "npc:unova:moor-of-icirrus:fisherman-damon",
+      "name": "Fisherman Damon",
+      "sourceName": "Fisherman Damon",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Basculin",
+        "Stunfisk"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": false,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:moor-of-icirrus",
+      "trainerId": "npc:unova:moor-of-icirrus:pokemon-ranger-chloris",
+      "name": "Pokémon Ranger Chloris",
+      "sourceName": "Pokémon Ranger Chloris",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Emolga",
+        "Maractus",
+        "Alomomola"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": true,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:moor-of-icirrus",
+      "trainerId": "npc:unova:moor-of-icirrus:pokemon-ranger-harry",
+      "name": "Pokémon Ranger Harry",
+      "sourceName": "Pokemon Ranger Harris",
+      "identityStatus": "historical spelling conflict; exact encounter required",
+      "speciesComposition": [
+        "Vanillish",
+        "Fraxure"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        35,
+        35
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": true,
+      "seasonNote": null,
+      "stageUnresolved": false,
+      "verification": "pending"
+    },
+    {
+      "areaId": "unova:moor-of-icirrus",
+      "trainerId": "npc:unova:moor-of-icirrus:parasol-lady-mariah",
+      "name": "Parasol Lady Mariah",
+      "sourceName": "Parasol Lady Mariah",
+      "identityStatus": "name matched, not current-patch verified",
+      "speciesComposition": [
+        "Frillish",
+        "Frillish"
+      ],
+      "orderVerified": false,
+      "listedLevels": [
+        34,
+        34
+      ],
+      "sourceRosterRevision": "https://pokemmo.shoutwiki.com/wiki/Moor_of_Icirrus",
+      "currentRematchFlag": false,
+      "rematchReportedHistorically": true,
+      "additionalRematchLead": false,
+      "seasonNote": "Non-winter only.",
+      "stageUnresolved": true,
+      "verification": "pending"
+    }
+  ]
+}
