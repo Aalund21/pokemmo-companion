@@ -1078,7 +1078,7 @@ function builtInMapPrefs(u,areaId){
 function mapPassageEvidence(r){const html=V5BuiltInAreaMaps.sectionOverview(r,V5Atlas);return html?details('Recorded internal passage evidence',html,'map-passages-'+r.id):'';}
 function builtInMapPanel(r){
  const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas')+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
+ return card('Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer]');if(!b)return;
