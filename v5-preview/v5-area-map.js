@@ -76,6 +76,13 @@ function missingReference(route,map,point,kind,description){
  const g=map.tileGrid,valid=g&&Number.isInteger(g.cols)&&g.cols>0&&Number.isInteger(g.rows)&&g.rows>0;
  return ['PokeMMO Companion — missing map feature','Region: '+route.region,'Area: '+route.name,'Feature type: '+kind,'Map floor: '+(map.floor||'Unspecified'),'Local map position: '+(point.x*100).toFixed(1)+'%, '+(point.y*100).toFixed(1)+'%',...(valid?['Local grid column '+Math.min(g.cols,Math.floor(point.x*g.cols)+1)+', row '+Math.min(g.rows,Math.floor(point.y*g.rows)+1)+' ('+g.cols+' × '+g.rows+' grid)']:[]),'Observed feature: '+note,'Status: Unverified report; no marker or progress changed.'].join('\n');
 }
-return {mapsFor,markers,position,appearance,priority,iconMarkup,runLegend,reportReference,missingKinds,missingReference};
+/* Text-only status for unplaced reference rows; never implies a map position. */
+function referenceStatus(route,kind,entry,checks,tools,challenge,records=[]){
+ const c=challenge.objectiveClass(route,kind,entry,records),z=tools.completion(route,kind,entry,checks);
+ const classification=c==='required'?'Story required':c==='optional'?'Optional':'Requirement unknown';
+ const progress=z.conflict?'Choice needs review':z.excluded?'Alternative excluded':z.done?(z.repeatable?'Previously collected':'Marked complete'):entry.identityUnknown||entry.stageUnresolved?'Identity needs review':'Not marked complete';
+ return {classification,progress};
+}
+return {mapsFor,markers,position,appearance,priority,iconMarkup,runLegend,reportReference,missingKinds,missingReference,referenceStatus};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AreaMap;
