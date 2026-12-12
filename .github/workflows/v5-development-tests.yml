@@ -455,7 +455,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
         run: |
           failed=0
-          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dashboard-sighting-entry-browser.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs dex-detail-coverage-browser.cjs dex-full-matchup-audit-browser.cjs dex-name-suggestions-browser.cjs ev-quick-browser.cjs farm-patch-tracker-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs npc-art-review-browser.cjs private-callout-history-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
+          for file in activity-plan-quick-browser.cjs ability-lookup-browser.cjs area-evidence-browser.cjs breeding-ui-smoke.cjs dashboard-sighting-entry-browser.cjs dex-compact-evolution-browser.cjs dex-compact-filters-browser.cjs dex-unified-entry-browser.cjs dex-detail-coverage-browser.cjs dex-full-matchup-audit-browser.cjs dex-name-suggestions-browser.cjs ev-quick-browser.cjs farm-patch-tracker-browser.cjs farming-mobile-browser.cjs issue-report-browser.cjs npc-art-review-browser.cjs private-callout-history-browser.cjs private-map-review-evidence-browser.cjs raid-wiki-navigation-browser.cjs reviewed-events-tools-browser.cjs rotation-observation-browser.cjs trainer-reference-browser.cjs wiki-acquisition-browser.cjs; do
             echo "::group::$file"
             if node "tests/$file"; then
               echo "PASS $file"
