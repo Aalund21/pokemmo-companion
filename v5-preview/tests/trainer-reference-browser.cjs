@@ -26,7 +26,20 @@ const canvas=document.createElement('canvas');canvas.width=4;canvas.height=4;can
 const blob=await new Promise(resolve=>canvas.toBlob(resolve));
 await new Promise((resolve,reject)=>{const r=indexedDB.open('mmo-private-assets-v5-preview',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('files','readwrite');t.objectStore('files').put({kind:'image',blob},path);t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>reject(t.error);}});
 },path);
-const art=p.locator('form[data-npc-art]').first();await open(art);await art.locator('[name=path]').fill(path);await art.locator('[name=evidence]').fill('Synthetic sprite test only');await art.getByRole('checkbox').check();await art.getByRole('button',{name:'Save appearance association'}).click();
+const art=p.locator('form[data-npc-art]').first();await open(art);await art.locator('[name=path]').fill(path);await art.locator('[name=evidence]').fill('Synthetic sprite test only');await art.getByRole('checkbox').check();
+await art.getByRole('button',{name:'Browse local sprites'}).click();
+const picker=art.locator('[data-npc-art-picker]');
+await picker.getByLabel('Sprite category').selectOption('overworld');
+await picker.getByText('No matching local sprites',{exact:true}).waitFor();
+await picker.getByLabel('Sprite category').selectOption('trainer');
+await picker.getByLabel('Filter sprite filenames').fill('987.PNG');
+await picker.getByText(path,{exact:true}).waitFor();
+a.equal(await picker.getByRole('button',{name:'Use this path'}).count(),1);
+const image=picker.locator('img');await image.waitFor();await image.evaluate(i=>i.decode());a.equal(await image.evaluate(i=>i.src.startsWith('blob:')&&i.naturalWidth===4),true);
+await picker.getByRole('button',{name:'Use this path'}).click();a.equal(await art.locator('[name=path]').inputValue(),path);a.equal(await art.getByRole('checkbox').isChecked(),false);
+await art.getByRole('checkbox').check();await art.locator('[name=evidence]').fill('Updated synthetic evidence only');a.equal(await art.getByRole('checkbox').isChecked(),false);
+await art.getByRole('button',{name:'Close sprite browser'}).click();a.equal(await picker.isVisible(),false);
+await art.getByRole('checkbox').check();await art.getByRole('button',{name:'Save appearance association'}).click();
 // Compact art loads near the viewport, so return to the battle heading after the association form rerenders.
 await p.waitForFunction(path=>Object.values(V().drafts.npcSpriteLinksV5||{}).some(x=>x.path===path&&x.routeId==='unova:route-8'),path);
 await card.getByRole('heading',{name:'Battle preparation: Rival Bianca',exact:true}).scrollIntoViewIfNeeded();
