@@ -38,6 +38,26 @@ const server=createServer();
     a.match(await popup.locator('[data-dex-encounter-locations]').innerText(),/Safari percentages are spawn rates, not catch rates/);
     await popup.getByRole('button',{name:'Close Pokémon details'}).click();
     a.equal(await search.inputValue(),'psyduck');
+    // Local synthetic snapshot: no external data, no changes to actual inventory.
+    await page.evaluate(()=>{
+     v5Owner=state.current;
+     v5Loaded={...v5Loaded,species:{data:[{id:1,name:'Synthetic catcher',obtainable:true,stats:{},yields:{},abilities:[],moves:[{id:1},{id:2}],egg_groups:[],locations:[]}]},moves:{data:[{id:1,name:'False Swipe',skill_damage_type:'Physical'},{id:2,name:'Spore',skill_damage_type:'Status'}]},owned:{data:{records:[{object_id:'synthetic-private-id',species_id:1,species_name:'Synthetic catcher',level:40,moves:[{move_id:1},{move_id:2}]}]}}};
+     V().drafts.savedBreedingPlansV5=[];V().ui.farmTeamPresetV5='catching';
+     go('Workshop','Hunting resources');
+    });
+    const team=page.locator('[data-farm-team-panel]'),activity=team.locator('[data-farm-team-preset]');
+    await team.locator('summary').click();
+    a.match(await team.innerText(),/2 \/ 2 roles matched/);
+    a.match(await team.innerText(),/Synthetic catcher/);
+    a.doesNotMatch(await team.innerText(),/synthetic-private-id/);
+    await activity.selectOption('hordes');
+    a.equal(await team.getAttribute('open'),'');
+    a.equal(await activity.inputValue(),'hordes');
+    a.match(await team.innerText(),/0 \/ 1 roles matched/);
+    a.match(await team.innerText(),/Missing roles: Horde caller/);
+    a.equal(await activity.evaluate(el=>el===document.activeElement),true);
+    await activity.selectOption('catching');
+    a.match(await team.innerText(),/2 \/ 2 roles matched/);
     a.deepEqual(errors,[]);
     await page.close();
    }finally{await browser.close();}
