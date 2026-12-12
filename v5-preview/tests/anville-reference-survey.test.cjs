@@ -251,3 +251,24 @@ test('Recovered Anville references and section graph remain historical and unver
  const h=M.render(id,{selected:'town'},null,r);
  assert.match(h,/<details data-anville-reference-tasks>/);assert.match(h,/Historical item walkthrough \(4 stops\)/);assert.match(h,/Map verification targets · 0 of 11 verified/);assert.equal((h.match(/data-anville-target=/g)||[]).length,11);assert.doesNotMatch(h,/<image|<iframe/);
 });
+
+test('Anville terrain review is optional and isolated to the selected surface or room',()=>{
+ const M=require('../v5-built-in-area-maps.js'),S=require('../v5-anville-reference-survey.js'),id='unova:anville-town',r={id},prior=globalThis.V5AnvilleReferenceSurvey;
+ globalThis.V5AnvilleReferenceSurvey=S;
+ try{
+ const q=S.alignmentReview(r),surfaces={"town":["wiki-town-ground-hypothesis"],"south-edge":["wiki-town-ground-hypothesis"],"rail-yard":["bridge-upper-appearance"],"station":["station-lower-appearance","station-stairs-appearance"],"north-grass":["north-clearing-appearance","north-paving-appearance"]};
+ const counts={...Object.fromEntries(Object.entries(surfaces).map(([k,ns])=>[k,ns.reduce((n,name)=>n+q.planes.find(p=>p.map.plane===name).map.cells.length,0)])),'interior-n':99,'interior-sw':99,'interior-se':99};
+ for(const [view,count] of Object.entries(counts)){
+ const h=M.render(id,{selected:view,terrainOverlay:true},null,r),off=M.render(id,{selected:view},null,r);
+ assert.equal((h.match(/data-anville-(?:room-)?terrain-cell=/g)||[]).length,count);
+ assert.match(h,/data-builtin-layer="terrainOverlay" aria-pressed="true"/);
+ assert.match(off,/data-builtin-layer="terrainOverlay" aria-pressed="false"/);
+ assert.doesNotMatch(off,/data-anville-(?:room-)?terrain-cell=/);
+ assert.match(h,/data-anville-terrain-legend/);assert.doesNotMatch(h,/NaN|Infinity/);
+ assert.match(h,/pointer-events="none"/);assert.doesNotMatch(h,/<image|<iframe/);
+ if(view.startsWith('interior'))assert.ok(h.indexOf('data-anville-room-terrain-overlay')<h.indexOf('data-anville-map-passage="room-exit"'));
+ else for(const name of surfaces[view])assert.ok(h.includes('data-terrain-plane="'+name+'"'));
+ }
+ assert.ok(q.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior}
+});
