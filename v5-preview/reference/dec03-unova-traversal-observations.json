@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "status": "review-candidate-not-runtime",
+  "source": {
+    "type": "manual gameplay review",
+    "date": "2026-12-03",
+    "clip": "A",
+    "rawEvidencePublished": false
+  },
+  "region": "Unova",
+  "nodes": [
+    {
+      "id": "nimbasa-city",
+      "label": "Nimbasa City",
+      "seconds": 20
+    },
+    {
+      "id": "nimbasa-gate",
+      "label": "Nimbasa Gate",
+      "seconds": 24
+    },
+    {
+      "id": "route-4",
+      "label": "Route 4",
+      "seconds": 28
+    },
+    {
+      "id": "desert-resort-outer",
+      "label": "Desert Resort (Outer)",
+      "seconds": 112
+    },
+    {
+      "id": "desert-resort-route-gate",
+      "label": "Route Gate",
+      "seconds": 536
+    },
+    {
+      "id": "desert-resort-inner",
+      "label": "Desert Resort (Inner)",
+      "seconds": 542
+    }
+  ],
+  "edges": [
+    {
+      "from": "nimbasa-city",
+      "to": "nimbasa-gate",
+      "observed": true,
+      "reverseVerified": false,
+      "requirements": null,
+      "observedAtSeconds": [
+        20,
+        24
+      ],
+      "directions": "south from city via staircase"
+    },
+    {
+      "from": "nimbasa-gate",
+      "to": "route-4",
+      "observed": true,
+      "reverseVerified": false,
+      "requirements": null,
+      "observedAtSeconds": [
+        24,
+        28
+      ],
+      "directions": "south through gate"
+    },
+    {
+      "from": "route-4",
+      "to": "desert-resort-outer",
+      "observed": true,
+      "reverseVerified": false,
+      "requirements": null,
+      "observedAtSeconds": [
+        28,
+        112
+      ],
+      "directions": "south under highway, west through construction area, north through narrow cliff passage"
+    },
+    {
+      "from": "desert-resort-outer",
+      "to": "desert-resort-route-gate",
+      "observed": true,
+      "reverseVerified": false,
+      "requirements": null,
+      "observedAtSeconds": [
+        112,
+        536
+      ],
+      "directions": "west along sand corridor, north into gate"
+    },
+    {
+      "from": "desert-resort-route-gate",
+      "to": "desert-resort-inner",
+      "observed": true,
+      "reverseVerified": false,
+      "requirements": null,
+      "observedAtSeconds": [
+        536,
+        542
+      ],
+      "directions": "north through gate into Inner"
+    }
+  ],
+  "localLandmarks": [
+    {
+      "node": "route-4",
+      "seconds": 44,
+      "description": "Elevated highway crossing; road continues below it."
+    },
+    {
+      "node": "route-4",
+      "seconds": 76,
+      "description": "Westward construction corridor beside blue-roofed building and fence; northbound opening under highway."
+    },
+    {
+      "node": "desert-resort-outer",
+      "seconds": 128,
+      "description": "Narrow sandy northbound passage turns west between cliff faces."
+    },
+    {
+      "node": "desert-resort-outer",
+      "seconds": 140,
+      "description": "North-facing green-roofed gate approached from sandy corridor; square obstacle beside gate."
+    },
+    {
+      "node": "desert-resort-inner",
+      "seconds": 542,
+      "description": "Southern gate exits into sandy clearing bounded by cliffs; doctor near eastern cliff."
+    }
+  ],
+  "weatherObservations": [
+    {
+      "node": "route-4",
+      "season": "Winter",
+      "weather": "Snowy",
+      "seconds": 108
+    },
+    {
+      "node": "desert-resort-outer",
+      "season": "Winter",
+      "weather": "Sandstorm",
+      "seconds": 112
+    },
+    {
+      "node": "desert-resort-inner",
+      "season": "Winter",
+      "weather": "Sandstorm",
+      "seconds": 542
+    }
+  ],
+  "wildSamples": [
+    {
+      "node": "desert-resort-outer",
+      "species": "Darumaka",
+      "level": 19,
+      "seconds": 118
+    },
+    {
+      "node": "desert-resort-outer",
+      "species": "Darumaka",
+      "level": 22,
+      "seconds": 146
+    },
+    {
+      "node": "desert-resort-outer",
+      "species": "Sandile",
+      "level": 22,
+      "seconds": 168
+    },
+    {
+      "node": "desert-resort-outer",
+      "species": "Dwebble",
+      "level": 22,
+      "seconds": 320
+    }
+  ],
+  "limitations": [
+    "Forward traversal only; reverse edges and access requirements not established.",
+    "Names and route order confirmed by game location labels. Route Gate generic label requires contextual ID.",
+    "Observed wild levels are samples, not full ranges or rates.",
+    "No absolute tiles, collision grid, NPC identities or movement costs inferred.",
+    "No player information or raw imagery included."
+  ]
+}
