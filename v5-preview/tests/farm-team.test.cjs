@@ -15,3 +15,5 @@ const input={attempts:15,usesPerAttempt:2,maxPP:10,initialPP:10,restorePP:10,sto
 test('budget includes multiple uses, heals and item recovery',()=>{const q=F.budget(input,R);assert.equal(q.goal,30);assert.equal(q.usedHeals,1);assert.equal(q.usedItems,1);assert.equal(q.cost,0);assert.equal(q.recoverySeconds,63)});
 test('restoration purchases count only shortage',()=>{const q=F.budget({...input,stock:0},R);assert.equal(q.cost,100)});
 test('missing assumption rejected',()=>bad(()=>F.budget({...input,initialPP:''},R)));
+
+test('single role candidate list rejects duplicate eligible identities',()=>assert.throws(()=>F.candidates(idx,[owned[0],owned[0]],'held'),/Duplicate owned Pokémon identity/));

@@ -15,3 +15,8 @@ test('unobtainable species not proposed as new',()=>assert.equal(F.combine(idx,[
 test('same physical individual cannot be selected twice',()=>{const q=F.combine(idx,[owned[0]],['held','rock','scent','catch','sleep'],{allowSetup:true,maxSlots:6});assert.equal(q.team.length,1);assert.equal(q.complete,false)});
 test('owned member preferred over equivalent new member',()=>{const q=run(['held'],{allowNew:true});assert.equal(q.newCount,0);assert.equal(q.team[0].id,'a')});
 test('empty data shows missing roles without fake recommendation',()=>{const q=F.combine(A.index([],[],[]),[],['pickup']);assert.equal(q.team.length,0);assert.equal(q.missing[0],'pickup')});
+
+test('conflicting duplicate imported identity cannot fill two roles',()=>assert.throws(()=>F.combine(idx,[owned[0],{...owned[1],object_id:'a'}],['frisk','pickup']),/Duplicate owned Pokémon identity/));
+test('identical duplicate imported identity is rejected',()=>assert.throws(()=>F.combine(idx,[owned[0],owned[0]],['held']),/Duplicate owned Pokémon identity/));
+test('missing imported identity is rejected',()=>assert.throws(()=>F.combine(idx,[{...owned[0],object_id:''}],['held']),/identity missing/));
+test('excluded duplicate rows cannot appear in the recommendation',()=>{const q=F.combine(idx,[owned[0],owned[0],owned[1]],['held','pickup'],{excluded:['a']});assert.equal(q.complete,false);assert.equal(q.team[0].id,'b')});

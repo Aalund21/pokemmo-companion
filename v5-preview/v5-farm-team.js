@@ -12,8 +12,22 @@ const roles=Object.freeze({
  fish:{label:'Fishing support',abilities:['Sticky Hold','Suction Cups'],moves:[],note:'Historical field ability references; confirm current effect.'}
 });
 const norm=x=>String(x??'').trim().toLowerCase();
+/* Reject ambiguous import identities instead of recommending one individual twice. */
+function eligibleOwned(owned,excluded){
+ if(!Array.isArray(owned)||!Array.isArray(excluded))throw Error('Invalid owned Pokémon snapshot');
+ const blocked=new Set(excluded),seen=new Set(),rows=[];
+ for(const row of owned){
+  const id=row?.object_id;
+  if(typeof id!=='string'||!id.trim())throw Error('Owned Pokémon identity missing — refresh the import');
+  if(blocked.has(id))continue;
+  if(seen.has(id))throw Error('Duplicate owned Pokémon identity — refresh the import');
+  seen.add(id);rows.push(row);
+ }
+ return rows;
+}
 function candidates(idx,owned,role,{excluded=[],query='',ownedOnly=false}={}){
  const rule=roles[role];if(!Object.hasOwn(roles,role))throw Error('Choose a farming role');
+ owned=eligibleOwned(owned,excluded);
  const names=new Set(rule.moves.map(norm)),abilities=new Set(rule.abilities.map(norm)),moveIds=new Set([...idx.mv.values()].filter(m=>names.has(norm(m.name))).map(m=>m.id)),blocked=new Set(excluded),q=norm(query);
  const out=[];
  for(const p of idx.sp.values()){
@@ -40,6 +54,7 @@ function budget(input,R){
 /* Role cover: one ability per member, at most four distinct moves, never treat planned setups as actual. */
 function combine(idx,owned,requested,{excluded=[],maxSlots=6,allowSetup=false,allowNew=false}={}){
  if(!Array.isArray(requested)||!requested.length||requested.length>8||new Set(requested).size!==requested.length||requested.some(k=>!Object.hasOwn(roles,k))||!Number.isInteger(maxSlots)||maxSlots<1||maxSlots>6)throw Error('Choose distinct roles and one to six team slots');
+ owned=eligibleOwned(owned,excluded);
  const blocked=new Set(excluded),full=(1<<requested.length)-1,groups=[],pop=x=>{let n=0;while(x){x&=x-1;n++}return n};
  const matchingMoves=requested.map(k=>new Set([...idx.mv.values()].filter(m=>roles[k].moves.some(n=>norm(n)===norm(m.name))).map(m=>m.id)));
  function variants(p,o){
