@@ -94,3 +94,19 @@ test('Recovered Anville alignment review keeps six surfaces separate and unverif
  assert.match(S.historicalReference(route),/data-anville-measured-review/);
  assert.doesNotMatch(S.alignmentPanel(route),/<img|<iframe|<svg/);
 });
+
+
+test('Anville full-image inspection shares measured phase and never promotes unknown cells',()=>{
+ const q=S.alignmentReview({id:'unova:anville-town'}),p=q.planes[0],g=q.grid,plane=p.map.plane;
+ const cell=p.map.cells.find(c=>c.terrain==='walk'&&c.status==='candidate'),x=g.originX+cell.col*g.pitchX,y=g.originY+cell.row*g.pitchY;
+ const a=S.alignmentHit(q,plane,x,y);
+ assert.equal(a.col,cell.col);assert.equal(a.row,cell.row);assert.equal(a.candidate,true);assert.equal(a.routable,false);
+ const unknown=S.alignmentHit(q,plane,0,0);assert.equal(unknown.candidate,false);assert.equal(unknown.routable,false);
+ assert.equal(S.alignmentHit(q,plane,339,0),null);assert.equal(S.alignmentHit(q,plane,0,-1),null);assert.equal(S.alignmentHit(q,'missing',x,y),null);
+ assert.match(S.alignmentDiagram(q,plane,{selected:a}),/data-anville-review-selected/);
+ assert.doesNotMatch(S.alignmentDiagram(q,plane,{showGrid:false}),/data-anville-review-full-grid/);
+ assert.match(S.alignmentDiagram(q,plane),/data-anville-review-full-grid/);
+ assert.match(S.movementReviewSummary(q),/affected directed movements/);
+ assert.ok(q.north.groups.every((v,i,rows)=>i===0||rows[i-1].affectedEdges>=v.affectedEdges));
+ assert.match(S.alignmentPanel({id:'unova:anville-town'}),/data-anville-review-grid/);
+});
