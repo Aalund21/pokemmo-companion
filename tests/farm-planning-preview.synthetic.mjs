@@ -23,6 +23,11 @@ function previewTests(run,scheduler){
  ["overlapping reservations",()=>{const blocked=[[start,start+1800000],[start+600000,start+3600000]],o=r({...p,blocked});return o.result.selectedIds.length===1&&o.visits.every(v=>v.start>=start+3600000)}],
  ["fully reserved horizon",()=>{const o=r({...p,blocked:[[start,start+48*3600000]]});return !o.result.selectedIds.length&&!o.visits.length&&o.skipped[0].reason==="no-fitting-schedule"}],
  ["reject invalid reservations",()=>[null,{},[[start,start]],[[start+1,start]],[[start,Infinity]],[[start+.5,start+1000]],Array.from({length:2001},()=>[start,start+1])].every(blocked=>throws(()=>r({...p,blocked})))],
+ ["automatic stagger across 2–8 patches",()=>{for(let n=2;n<=8;n++){const crops=Array.from({length:n},(_,i)=>({...c,id:"crop-"+i,plotGroup:"patch-"+i,seeds:[{...c.seeds[0],owned:0}]})),input={...p,crops,cashBudget:40000,stock:[]},before=JSON.stringify(input),o=r(input);if(o.result.selectedIds.length!==n||new Set(o.result.selectedIds).size!==n||o.scheduleAlternatives>16||o.result.objectiveProfit!==String(5800*n)||o.visits.some((v,i)=>i&&v.start<o.visits[i-1].end)||o.result.portfolio.accepted.some(a=>!o.result.selectedIds.includes(a.id))||JSON.stringify(input)!==before)return false;}return true;}],
+ ["shared stock cannot be counted twice",()=>r({...p,cashBudget:10000,crops:[c,{...c,id:"second",plotGroup:"other"}]}).result.selectedIds.length===1],
+ ["alternatives respect cash cap",()=>r({...p,cashBudget:3000,stock:[],crops:[c,{...c,id:"second",plotGroup:"other"}].map(x=>({...x,seeds:[{...x.seeds[0],owned:0}]}))}).result.selectedIds.length===0],
+ ["excluded alternatives collapse to original crop IDs",()=>{const o=r({...p,cashBudget:0,crops:[c,{...c,id:"second:0",plotGroup:"other"}]});return o.result.excluded.length===2&&o.result.excluded.every(x=>["crop-a","second:0"].includes(x.id)&&x.reason==="individual-resource-limit")}],
+ ["selected IDs and visit IDs agree",()=>{const o=r({...p,cashBudget:10000,stock:[],crops:[c,{...c,id:"second:0",plotGroup:"other"}].map(x=>({...x,seeds:[{...x.seeds[0],owned:0}]}))});return o.result.selectedIds.length===2&&o.visits.every(v=>o.result.selectedIds.includes(v.id))}],
  ["outside horizon",()=>r({...p,hours:24,crops:[{...c,earliestHours:20}]}).skipped.length===1]
  ];for(const [n,f] of cases)if(!f())throw Error(n);return cases.length;
 }
