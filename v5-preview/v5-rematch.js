@@ -166,6 +166,9 @@ function areaTravelPlanner(routes,tools,region,startLocation,available){
  const starts=regional.filter(r=>r.id===startLocation||norm(r.name)===norm(startLocation));
  if(starts.length!==1)throw Error('Choose an exact sourced starting area');
  const start=starts[0],cache=new Map(),areas=new Map();
+ // Build the regional graph once per recommendation; each distinct directed pair is still evaluated separately.
+ const graph=typeof tools.connections==='function'&&typeof tools.referencePathFromConnections==='function'?tools.connections(regional):null;
+ const options={available:available.slice(),avoidUnreviewedThrough:true};
  function area(a){
   if(!a)return start;
   if(a.region!==region)return null;
@@ -182,7 +185,7 @@ function areaTravelPlanner(routes,tools,region,startLocation,available){
   let z;
   if(a.id===b.id)z={allowed:true,status:'Same area; local path unverified',connections:0,steps:[],required:[]};
   else{
-   const q=tools.referencePath(regional,a.id,b.id,{available,avoidUnreviewedThrough:true});
+   const q=graph?tools.referencePathFromConnections(graph,a.id,b.id,options):tools.referencePath(regional,a.id,b.id,options);
    const ok=q.status==='Source-listed chain'&&!q.unknownRequirements&&q.steps.length>0;
    z={allowed:ok,status:ok?'Source chain; story and local access unverified':'No chain with confirmed listed field requirements',connections:ok?q.steps.length:null,steps:ok?q.steps:[],required:ok?q.required:[]};
   }

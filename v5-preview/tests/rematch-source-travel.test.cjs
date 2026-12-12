@@ -43,3 +43,16 @@ test('existing recommendation UI consumes reviewed regional access without extra
  assert.equal(recommend({...opts,region:'',travelPlanner:undefined}).sourceTravel,false);
  assert.equal(recommend({...opts,startLocation:'',travelPlanner:undefined}).sourceTravel,false);
 });
+
+test('regional graph built once and directional queries cached for a single recommendation',()=>{
+ let builds=0,queries=0;
+ const access=['Surf'],p=R.areaTravelPlanner(routes,{...A,connections:r=>{builds++;return A.connections(r)},referencePathFromConnections:(...args)=>{queries++;return A.referencePathFromConnections(...args)}},'Unova','Start',access);
+ access.length=0;
+ assert.equal(p(null,a).connections,2);
+ assert.equal(p(null,a).connections,2);
+ assert.equal(p(a,c).allowed,false);
+ assert.equal(p(a,c).allowed,false);
+ assert.equal(p(null,c).connections,0);
+ assert.equal(builds,1);
+ assert.equal(queries,2);
+});
