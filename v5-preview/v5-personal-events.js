@@ -31,7 +31,12 @@ function farm(batches,history,catalog,input,now=Date.now()){
   updated=batch;rows=[...batches,batch];
  }else{
   batch=batches.find(b=>b.id===input.id);if(!batch)throw Error('Select an existing batch');
-  if(history.some(e=>e.batchId===batch.id&&e.kind===kind&&e.at===at))return {batches,history,applied:false};
+  const previous=history.find(e=>e.batchId===batch.id&&e.kind===kind&&e.at===at);
+  if(previous){
+   if(kind==='harvest'&&previous.quantity!==number(input.quantity,0,1000000000,true))throw Error('Conflicting harvest quantity; review the existing action');
+   if((kind==='water'||kind==='inspect')&&previous.checkHours!==number(input.checkHours,.25,48))throw Error('Conflicting inspection deadline; review the existing action');
+   return {batches,history,applied:false};
+  }
   if(batch.done)throw Error('Batch already closed');
   if(at<batch.start||at<(batch.observation?.at||batch.start)||history.some(e=>e.batchId===batch.id&&e.at>at))throw Error('Action precedes the latest known batch observation');
   updated={...batch};

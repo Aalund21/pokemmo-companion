@@ -19,11 +19,11 @@ function inspect(batch,settings,now=Date.now()){
  const next=visit(now,deadline,'water');return {state:next===null?'Watering at risk':deadline-now<=buffer*M+durations.water*M?'Check urgently':'Growing — check planned',mature,limit,deadline,next,reason:next===null?'No available full visit fits before the check deadline':'User-entered inspection deadline; check moisture before watering'};
 }
 function rank(candidates,settings,now=Date.now()){
- if(!Array.isArray(candidates)||candidates.length>20)throw Error('Maximum 20 crop estimates');const rows=[];
- for(const c of candidates){if(!A.presets[c.strategy]||typeof c.name!=='string'||!c.name.trim())throw Error('Choose a supported timing strategy and name');const plots=int(c.plots,1,100000),low=num(c.low,0,100),expected=num(c.expected,low,100),price=num(c.price,0,1e9),seedCost=num(c.seedCost,0,1e9),fee=num(c.fee,0,100),other=num(c.other,0,1e9);let cfg={...settings,...A.presets[c.strategy],start:now,limit:1};let r=A.plan(cfg),best=r.choices[0]||null;
+ if(!Array.isArray(candidates)||candidates.length>20)throw Error('Maximum 20 crop estimates');const rows=[],plans=new Map();
+ for(const c of candidates){if(!A.presets[c.strategy]||typeof c.name!=='string'||!c.name.trim())throw Error('Choose a supported timing strategy and name');const plots=int(c.plots,1,100000),low=num(c.low,0,100),expected=num(c.expected,low,100),price=num(c.price,0,1e9),seedCost=num(c.seedCost,0,1e9),fee=num(c.fee,0,100),other=num(c.other,0,1e9);let r=plans.get(c.strategy);if(!r){const cfg={...settings,...A.presets[c.strategy],start:now,limit:1,order:'completion'};r=A.plan(cfg);plans.set(c.strategy,r)}const best=r.choices[0]||null;
  const net=y=>plots*(y*price*(1-fee/100)-seedCost)-other;
  const hours=best?(best.harvest+best.durations.harvest*M-now)/H:null;
- rows.push({name:c.name,strategy:c.strategy,plots,expectedNet:net(expected),lowNet:net(low),feasible:r.feasible,best,perDay:hours>0?net(expected)*24/hours:null,elapsedHours:hours});}
+ rows.push({name:c.name,strategy:c.strategy,plots,expectedNet:net(expected),lowNet:net(low),feasible:r.feasible,best:best?{...best,water:[...best.water],durations:{...best.durations}}:null,perDay:hours>0?net(expected)*24/hours:null,elapsedHours:hours});}
  return rows.sort((a,b)=>Number(!!b.best)-Number(!!a.best)||(a.best&&b.best?b.perDay-a.perDay||b.lowNet-a.lowNet||a.best.visits-b.best.visits:0));
 }
 
