@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized; paraphrased locations; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -58,11 +58,11 @@
     {
       "id": "rock-smash",
       "name": "HM - Rock Smash",
-      "location": "Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "location": "Hiker on the initial Route 203–Oreburgh corridor, before the Oreburgh Gym. Exact tile unverified.",
       "quantity": 1,
       "kind": "gift",
       "requires": [],
-      "requirementsUnknown": true
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"
     },
     {
       "id": "flash",

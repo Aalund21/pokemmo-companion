@@ -3,6 +3,7 @@ Community references only; supplied forum threads returned access errors.
 No copied guide prose, screenshots, or artwork. */
 const V5HMReference=(function(){
 const sources={
+  "regionalStory": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
   "nov19": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
   "table": "https://pkmn.games/pokemmo/#",
   "cut": "https://pokemmo.wiki/guides/where-to-get-cut-in-pokemmo",
@@ -203,13 +204,14 @@ const entries=[
   {
     "region": "Johto",
     "ability": "Flash",
-    "location": null,
+    "location": "Sprout Tower 3F, from Elder Li after defeating him",
     "badge": null,
     "badgeName": null,
     "status": "unverified",
-    "note": "Check TM/field acquisition and badge requirement.",
+    "note": "Acquisition is source-listed. The regional field-use badge remains unverified.",
     "sources": [
-      "johto"
+      "johto",
+      "regionalStory"
     ]
   },
   {

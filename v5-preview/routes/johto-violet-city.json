@@ -10,7 +10,7 @@
     "reviewed": "2026-11-29",
     "license": "CC BY 4.0 (text only, unless otherwise noted)",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied.",
+    "changes": "Selected factual checkpoints reorganized and location descriptions paraphrased; no artwork copied. Additional PokeMMO reference: https://forums.pokemmo.com/index.php?/topic/194228-how-to-get-onix-in-johto-early-guide/",
     "authority": "community wiki"
   },
   "map": {
@@ -118,5 +118,19 @@
     "trainers": "Source-listed battles; unresolved species retained",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:violet-city:onix-trader",
+      "name": "Boy (Onix trade)",
+      "location": "House southwest of the Pokémon Center",
+      "kind": "Trade",
+      "role": "Optional: trade a Bellsprout for Onix. The existing Persim Berry objective refers to the held item, not a second trade.",
+      "itemIds": [
+        "trade-persim"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/194228-how-to-get-onix-in-johto-early-guide/",
+      "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    }
+  ]
 }
