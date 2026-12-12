@@ -22,3 +22,24 @@ test('profit ranking cannot select an unresolved route',()=>{const q=R.recommend
 test('travel minutes and expenses use number of source connections',()=>{const q=R.recommendRun(activities,records,{},history,opts,now),x=q.rows.find(x=>x.id===a.id);assert.equal(x.travelMinutes,6);assert.equal(x.variableExpense,70);assert.equal(q.net,1320)});
 test('shorter accessible chain reduces modeled travel',()=>{const q=R.recommendRun(activities,records,{},history,{...opts,travelPlanner:planner(['Surf'])},now);assert.equal(q.rows.find(x=>x.id===a.id).travelMinutes,4)});
 test('source-chain travel requires one region',()=>assert.throws(()=>R.recommendRun(activities,records,{},history,{...opts,region:''},now)));
+
+test('existing recommendation UI consumes reviewed regional access without extra fields or mutation',()=>{
+ const fs=require('node:fs'),T=require('../v5-tile-path.js'),source=fs.readFileSync(__dirname+'/../v5-rematch-ui.js','utf8');
+ const start=source.indexOf('function recommendation(f)'),end=source.indexOf('function recommendationPanel()',start);
+ assert.ok(start>=0&&end>start);
+ const profile={drafts:{atlasRegionalAccessV5:{enabled:true,records:[],flyMaps:[]}},activity:records};
+ const checks={},before=JSON.stringify([profile,checks,history]);
+ const recommend=new Function('V','p','V5Rematch','V5Routes','V5RouteTools','V5TilePath','activities','confirmed','runStore',source.slice(start,end)+'return recommendation;')(()=>profile,()=>({checks}),{...R,recommendRun:(a,b,c,d,e)=>R.recommendRun(a,b,c,d,e,now)},routes,A,T,()=>activities,()=>({}),()=>({history}));
+ const q=recommend({...opts,travelPlanner:undefined});
+ assert.equal(q.sourceTravel,true);
+ assert.equal(q.rows.find(x=>x.id===a.id).travelMinutes,6);
+ assert.ok(q.travelExcluded.some(x=>x.id===b.id));
+ assert.equal(JSON.stringify([profile,checks,history]),before);
+ profile.drafts.atlasRegionalAccessV5.enabled=false;
+ const fallback=recommend({...opts,travelPlanner:undefined});
+ assert.equal(fallback.sourceTravel,false);
+ assert.ok(fallback.rows.some(x=>x.id===b.id));
+ profile.drafts.atlasRegionalAccessV5.enabled=true;
+ assert.equal(recommend({...opts,region:'',travelPlanner:undefined}).sourceTravel,false);
+ assert.equal(recommend({...opts,startLocation:'',travelPlanner:undefined}).sourceTravel,false);
+});
