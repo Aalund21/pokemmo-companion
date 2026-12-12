@@ -48,3 +48,19 @@ test('week can show adjacent intervals on the same lane across a month boundary'
  a.equal(layout.height,1);
  a.equal(layout.items[0].position.x+layout.items[0].position.width,layout.items[1].position.x);
 });
+
+test('mounted calendar time marker tracks elapsed time without replacing its node',()=>{
+ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../v5-calendar-timeline-ui.js'),'utf8');
+ const start=source.indexOf('function updateNowMarker('),end=source.indexOf('V5VisibleTicker.add(15000,now=>',start);
+ a.ok(start>=0&&end>start);
+ const offset=(p,x)=>(100*x/p.width).toFixed(6)+'%';
+ const update=new Function('C','axisOffset',source.slice(start,end)+';return updateNowMarker')(C,offset);
+ for(const mode of ['day','week','month']){
+  const p=C.period(mode,'2026-12-11'),el={hidden:false,style:{left:''}};
+  for(const [now,hidden] of [[p.start-1,true],[p.start,false],[p.start+3600000,false],[p.end-1,false],[p.end,true]]){
+   update(el,p,now);a.equal(el.hidden,hidden);
+   if(!hidden)a.equal(el.style.left,offset(p,C.position(p,now)));
+  }
+  a.doesNotThrow(()=>update(null,p,p.start));
+ }
+});

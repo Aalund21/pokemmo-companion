@@ -124,7 +124,7 @@ function render(){
  const hidden=new Set(u.hiddenEntries.flatMap(x=>Array.isArray(x?.keys)?x.keys:[])),hiddenKinds=new Set(u.hiddenKinds);
  const rows=C.collect(p,events(p,hidden).filter(e=>!hiddenKinds.has(e.kind)&&!hidden.has(visibilityKey(e)))).map((e,key)=>({...e,key}));
  const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
- cache.set(owner,{rows});
+ cache.set(owner,{rows,period:p});
  const daily=p.mode==='day',week=p.mode==='week';
  const endTick=daily?'<div class="calendar-day-end"><span aria-label="'+esc(tickLabel(p,p.end)+' next day')+'">'+esc(tickLabel(p,p.end))+'</span></div>':'';
  const ticks=p.ticks.map((t,i)=>{
@@ -141,7 +141,7 @@ function render(){
   '<small class="calendar-tip">Local time · '+(daily?'midnight to midnight':'tap a date for its day view')+'.</small>'+
   '<div class="calendar-scroll" data-cal-scroll role="group" aria-label="'+modes[p.mode]+' calendar timeline"><div class="calendar-axis" style="--cal-days:'+p.days+'">'+
    '<div class="calendar-ticks">'+ticks+endTick+'</div>'+
-   (nowMark!==null?'<span class="calendar-now" style="left:'+axisOffset(p,nowMark)+'" aria-hidden="true"></span>':'')+
+   ('<span class="calendar-now"'+(nowMark===null?' hidden':' style="left:'+axisOffset(p,nowMark)+'"')+' aria-hidden="true"></span>')+
    (lanes(p,rows)||'<p class="calendar-no-items">No visible events in this period.</p>')+
   '</div></div></section>';
 }
@@ -426,6 +426,17 @@ const style=document.createElement('style');style.textContent=`
 
 `;document.head.append(style);
 const host=document.getElementById('v5OverviewCalendar');
+// Update the mounted time marker only, without rebuilding the calendar or dialogs.
+function updateNowMarker(marker,p,now){
+ if(!marker||!p)return;
+ const visible=now>=p.start&&now<p.end;
+ marker.hidden=!visible;
+ if(visible){const left=axisOffset(p,C.position(p,now));if(marker.style.left!==left)marker.style.left=left}
+}
+V5VisibleTicker.add(15000,now=>{
+ if(document.hidden||host.hidden||!onOverview())return;
+ updateNowMarker(host.querySelector('.calendar-now'),cache.get(V())?.period,now);
+});
 const previousRender=window.render;
 window.render=function(){
  previousRender.apply(this,arguments);
