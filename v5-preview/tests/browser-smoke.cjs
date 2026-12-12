@@ -248,7 +248,11 @@ async function anvilleHistoricalReferenceWorkflow(page){
   assert.equal(await button.getAttribute('aria-pressed'),'true');
   assert.equal(await button.evaluate(el=>el===document.activeElement),true);
   assert.equal(await page.locator('[data-anville-room-review]').evaluate(el=>el.open),false);
-  await page.getByRole('button',{name:'Exit to town overview',exact:true}).click();
+  const exitId=id==='interior-n'?'town':'south-edge';
+  const overview=page.locator('[data-anville-town-overview]');
+  assert.equal(await overview.evaluate(el=>el.open),false);
+  await page.getByRole('button',{name:'Exit to exterior',exact:true}).click();
+  assert.equal(await page.locator('button[data-builtin-room="'+exitId+'"]').getAttribute('aria-pressed'),'true');
   await town.waitFor({state:'visible'});
  }
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before);

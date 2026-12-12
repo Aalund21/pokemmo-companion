@@ -161,13 +161,17 @@ test('Recovered Anville player view exposes original house artwork without certi
   assert.equal(M.room(r.id,id,null,r).id,id);
   assert.match(h,new RegExp('data-anville-room-drawing="'+id+'"'));
   assert.match(h,new RegExp('data-builtin-room="'+id+'" aria-pressed="true"'));
-  assert.match(h,/data-anville-map-passage="room-exit" data-builtin-room="town"/);
+  const exitId=id==='interior-n'?'town':'south-edge';
+  assert.ok(h.includes('data-anville-map-passage="room-exit" data-builtin-room="'+exitId+'"'));
+  assert.ok(h.includes('data-builtin-room="'+exitId+'">Exit to exterior</button>'));
+  assert.match(h,/<details data-anville-town-overview><summary>Town overview<\/summary><svg/);
   assert.equal((h.match(/data-anville-room-outline=/g)||[]).length,[11,10,14][i]);
   assert.equal((h.match(/data-anville-room-npc/g)||[]).length,[2,2,1][i]);
   assert.doesNotMatch(hidden,/data-anville-room-npc/);
   assert.match(h,/<details data-anville-room-review>/);
   assert.match(h,/no gameplay arrival or route certified/);
-  assert.doesNotMatch(h,/<image|<iframe|data-builtin-view="anville-exterior"/);
+  assert.doesNotMatch(h,/<image|<iframe/);
+  assert.equal((h.match(/data-builtin-view="anville-exterior"/g)||[]).length,1);
  }
 });
 
