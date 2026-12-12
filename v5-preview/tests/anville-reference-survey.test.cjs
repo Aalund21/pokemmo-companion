@@ -110,3 +110,23 @@ test('Anville full-image inspection shares measured phase and never promotes unk
  assert.ok(q.north.groups.every((v,i,rows)=>i===0||rows[i-1].affectedEdges>=v.affectedEdges));
  assert.match(S.alignmentPanel({id:'unova:anville-town'}),/data-anville-review-grid/);
 });
+
+
+test('Measured source movement labels and conditional corridor preserve source-local evidence',()=>{
+ const q=S.alignmentReview({id:'unova:anville-town'}),shift=S.alignmentReview({id:'unova:anville-town'},-5),ground=q.planes[0].map.plane,other=q.planes[1].map.plane;
+ const points=S.alignmentMovementPoints(q),p=points[0];
+ assert.equal(points.length,65);
+ assert.equal(points.filter(x=>x.component==='North').length,43);
+ assert.equal(points.filter(x=>x.component==='South').length,22);
+ assert.ok(S.alignmentSelectedEvidence(q,ground,p).some(x=>x.component===p.component&&x.status===p.status));
+ assert.deepEqual(S.alignmentSelectedEvidence(q,other,p),[]);
+ assert.deepEqual(S.alignmentSelectedEvidence(q,ground,null),[]);
+ const html=S.alignmentDiagram(q,ground,{movement:true}),without=S.alignmentDiagram(q,ground),shifted=S.alignmentDiagram(shift,ground);
+ assert.match(html,/North local /);assert.match(html,/South local /);
+ assert.equal((html.match(/data-anville-review-movement="contradiction"/g)||[]).length,3);
+ const corridor=x=>x.match(/data-anville-conditional-corridor points="([^"]+)"/)?.[1];
+ assert.equal(corridor(html),corridor(shifted));assert.equal(corridor(html).split(' ').length,10);
+ assert.equal(corridor(S.alignmentDiagram(q,other)),undefined);
+ assert.doesNotMatch(without,/data-anville-review-movement=/);
+ assert.equal(q.routable,false);assert.equal(q.corridor.routable,false);
+});
