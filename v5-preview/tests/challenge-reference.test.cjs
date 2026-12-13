@@ -195,3 +195,21 @@ test('Sinnoh prototype walkthrough connects advisory milestones without inventin
  }
  for(const id of ['iron-island-strength','veilstone-hq-resolution'])assert.deepEqual(ids.get(id).targets,[]);
 });
+
+test('Unova prototype guide links first League clear, temporary capture and distinct Castle battles', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ for(const [before,after] of [["nuvema-starter","nuvema-bianca"],["nuvema-bianca","nuvema-cheren"],["nuvema-cheren","nuvema-dex"],["nuvema-dex","accumula-n"],["accumula-n","route2-bianca"],["route2-bianca","striaton-cheren"],["striaton-cheren","unova-gym0"],["dreamyard-story-grunts","striaton-cgear"],["striaton-cgear","route3-cheren"],["route3-cheren","wellspring-rescue"],["wellspring-rescue","nacrene-n"],["unova-gym1","pinwheel-skull"],["pinwheel-skull","castelia-plasma"],["unova-gym2","castelia-bianca"],["castelia-bianca","route4-cheren"],["route4-cheren","nimbasa-plasma-rescue"],["nimbasa-plasma-rescue","nimbasa-bicycle"],["nimbasa-bicycle","nimbasa-n"],["nimbasa-n","unova-gym3"],["unova-gym3","route5-cheren"],["route5-cheren","cold-storage-plasma"],["cold-storage-plasma","unova-gym4"],["unova-gym4","driftveil-bianca"],["driftveil-bianca","driftveil-fly"],["driftveil-fly","route6-clay-clearance"],["route6-clay-clearance","chargestone-n"],["chargestone-n","celestial-bell"],["unova-gym5","twist-cheren"],["twist-cheren","twist-surf"],["twist-surf","unova-gym6"],["unova-gym6","dragonspiral-n"],["relic-castle-confrontation","nacrene-dark-stone"],["nacrene-dark-stone","route8-bianca"],["route8-bianca","opelucid-dialogue"],["unova-gym7","opelucid-master-ball"],["unova-gym7","route10-cheren"],["route10-cheren","unova-first-elite-four"],["unova-first-elite-four","n-castle-story-zekrom"],["n-castle-story-zekrom","castle-n-battle"],["castle-n-battle","castle-ghetsis-battle"]]){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('unova:')&&ids.get(after).areaId.startsWith('unova:'));
+ }
+ for(const id of ["castelia-bianca","nimbasa-plasma-rescue","nimbasa-bicycle","nimbasa-n","route5-cheren","driftveil-bianca","driftveil-fly","route6-clay-clearance","twist-cheren","twist-surf","nacrene-dark-stone","opelucid-master-ball","route10-cheren","unova-first-elite-four","castle-n-battle","castle-ghetsis-battle"]){
+  assert.equal(rows.filter(x=>x.id===id).length,1);const row=ids.get(id);
+  assert.equal(row.classification,'unknown');assert.ok(!R.objectives.some(x=>x.id===id));
+  for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+ }
+ const league=ids.get('unova-first-elite-four');assert.equal(league.targets.length,4);assert.ok(!league.targets.some(x=>x[1].includes('alder')));
+ assert.deepEqual(ids.get('nacrene-dark-stone').targets,[]);
+ assert.equal(ids.get('n-castle-story-zekrom').kind,'temporary-capture');
+});
