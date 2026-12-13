@@ -193,7 +193,7 @@ test('Sinnoh prototype walkthrough connects advisory milestones without inventin
   assert.equal(row.classification,'unknown');assert.ok(!R.objectives.some(x=>x.id===id));
   for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
  }
- for(const id of ['iron-island-strength','veilstone-hq-resolution'])assert.deepEqual(ids.get(id).targets,[]);
+ assert.deepEqual(ids.get('iron-island-strength').targets,[['items','riley-hm-strength']]);assert.deepEqual(ids.get('veilstone-hq-resolution').targets,[]);
 });
 
 test('Unova prototype guide links first League clear, temporary capture and distinct Castle battles', () => {
@@ -295,4 +295,15 @@ test('Flute receipt and whole Ho-Oh boss victory use existing distinct evidence 
   assert.equal(state([{...event,kind:'capture'}]),'awaiting-observation');assert.equal(state([{...event,objective:key+'-phase-1'}]),'awaiting-observation');
   assert.equal(state([{...event,runId:'different-run'}]),'awaiting-observation');assert.equal(state([event]),'observed');
  }
+});
+
+
+test('Iron Island Strength receipt never substitutes optional Riolu Egg or field permission',()=>{
+ const C=require('../v5-challenge.js'),route=byId.get('sinnoh:iron-island'),row=R.storyReviewCandidates.find(x=>x.id==='iron-island-strength');
+ assert.equal(row.classification,'unknown');assert.equal(row.kind,'collect');assert.ok(!R.objectives.some(x=>x.id===row.id));
+ const key=JSON.stringify([route.id,'items','riley-hm-strength']),egg=JSON.stringify([route.id,'items','riley-riolu-egg']);
+ assert.equal(T.checkpoint(routes,key).entry.name,'HM - Strength');assert.equal(T.checkpoint(routes,egg).entry.name,'Riolu Egg');assert.equal(T.checkpoint(routes,key).entry.requirementsUnknown,true);
+ const run=C.newRun({id:'strength-run',name:'Strength run',at:1},100),event={runId:run.id,areaId:route.id,objective:key,kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic reviewed Strength receipt',at:20};
+ const state=h=>C.storyGuideStatus(run,route,h,100).find(x=>x.id===row.id).state;
+ assert.equal(state([]),'awaiting-observation');assert.equal(state([{...event,objective:egg}]),'awaiting-observation');assert.equal(state([{...event,kind:'field-use'}]),'awaiting-observation');assert.equal(state([{...event,runId:'other-run'}]),'awaiting-observation');assert.equal(state([event]),'observed');
 });

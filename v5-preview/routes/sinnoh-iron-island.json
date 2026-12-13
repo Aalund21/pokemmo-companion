@@ -45,6 +45,21 @@
       "requires": null,
       "source": "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/",
       "requirementsUnknown": true
+    },
+    {
+      "id": "riley-hm-strength",
+      "name": "HM - Strength",
+      "kind": "gift",
+      "location": "Riley near the cave entrance on Iron Island (exact tile unverified)",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.fandom.com/wiki/Strength",
+      "additionalSources": [
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ],
+      "note": "One-time source-listed HM receipt, separate from optional Riolu Egg escort; current field-use and story gates unverified."
     }
   ],
   "trainers": [],
@@ -63,7 +78,7 @@
     "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed."
   ],
   "coverage": {
-    "items": "Two sourced objectives: optional Riolu Egg and hidden Iron Plate. Full item list not independently verified.",
+    "items": "Three sourced objectives: Strength HM, optional Riolu Egg and hidden Iron Plate. Full item list not independently verified.",
     "trainers": "Grunts mentioned in prose but no trainer cards; battle count unknown",
     "encounters": "Seven source sections summarized; official imported encounter data remains primary"
   },
@@ -105,6 +120,18 @@
       ],
       "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
       "verification": "PokeMMO player or community reference; exact tile not independently verified"
+    },
+    {
+      "id": "interaction:sinnoh:iron-island:riley-strength",
+      "name": "Riley (Strength gift)",
+      "location": "Outside near cave entrance; exact tile unverified",
+      "kind": "Story gift",
+      "role": "Receive Strength on the arrival visit, separately from the optional interior escort.",
+      "itemIds": [
+        "riley-hm-strength"
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Strength",
+      "verification": "Corroborated PokeMMO references; current game and exact interaction unverified."
     }
   ]
 }

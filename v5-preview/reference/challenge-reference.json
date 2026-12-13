@@ -318,6 +318,10 @@
     "area-sinnoh-first-league": {
       "type": "community-wiki",
       "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League"
+    },
+    "sinnoh-strength-wiki": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.fandom.com/wiki/Strength"
     }
   },
   "objectives": [
@@ -3187,11 +3191,18 @@
       "id": "iron-island-strength",
       "areaId": "sinnoh:iron-island",
       "kind": "collect",
-      "targets": [],
-      "note": "Obtain Strength from Riley near the island cave entrance on the documented route. The canonical item checkpoint is missing; do not invent one or count this as the Riolu Egg.",
+      "targets": [
+        [
+          "items",
+          "riley-hm-strength"
+        ]
+      ],
+      "note": "Receive Strength from Riley near the cave entrance on the documented Iron Island visit. HM receipt is separate from the optional Riolu Egg escort and does not prove field-use permission or a current access gate.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-strength-wiki",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
