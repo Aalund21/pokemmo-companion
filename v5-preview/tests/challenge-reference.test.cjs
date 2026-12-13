@@ -244,3 +244,17 @@ test('Kanto final gym follows all seven earlier badge milestones without changin
  }
  assert.equal(plan[idx.get('kanto-gym7')].sequenceStatus,'guide-order');
 });
+
+
+test('four regional first League walkthroughs retain separate advisory Elite Four and Champion objectives',()=>{
+ const rows=new Map(R.storyReviewCandidates.map(x=>[x.id,x]));
+ for(const region of ['kanto','johto','hoenn','sinnoh']){
+  const elite=rows.get(region+'-first-elite-four'),champ=rows.get(region+'-first-champion');
+  assert.equal(elite.targets.length,4);assert.equal(champ.targets.length,1);
+  assert.equal(elite.classification,'unknown');assert.equal(champ.classification,'unknown');
+  assert.ok(!R.objectives.some(x=>x.id===elite.id||x.id===champ.id));
+  for(const row of [elite,champ])for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+  assert.ok(R.storySequence.some(e=>e.before===elite.id&&e.after===champ.id&&e.status==='guide-order'));
+ }
+ assert.ok(R.storySequence.some(e=>e.before==='sinnoh-league-barry'&&e.after==='sinnoh-first-elite-four'));
+});
