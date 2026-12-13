@@ -73,6 +73,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.match(await landmarks.innerText(),/Mr\. Pokémon/);
    await landmarks.locator('summary').filter({hasText:/Connections/}).click();
    assert.match(await landmarks.innerText(),/Route 31 · north · Check story\/access requirements separately/);
+   const story=content.locator('[data-map-reference-story]');
+   assert.equal(await story.count(),1);
+   await story.locator('summary').click();
+   assert.match(await story.innerText(),/route 30 egg · Sourced story objective/);
+   assert.match(await story.innerText(),/Following guide steps: elm egg delivery \(New Bark Town\)/);
+   assert.match(await story.innerText(),/route 30 joey · Requirement needs review/);
+   assert.match(await story.innerText(),/not verified tile directions or proof of completion/);
+
 
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
