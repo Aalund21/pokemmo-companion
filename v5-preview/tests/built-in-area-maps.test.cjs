@@ -238,3 +238,10 @@ test('Hoenn Sinnoh and Unova third-gym references retain directed gates and hone
  }
  const route=require('../routes/hoenn-route-110.json');a.match(M.render(route.id,{selected:'starter-cycle'},Atlas,route),/not a mandatory story requirement/);
 });
+
+
+test('fourth-gym regional references preserve directed access and distinguish unplaced sections',()=>{
+ for(const [file,count,selected] of [["kanto-route-9",0,"starter-west"],["kanto-route-10",2,"starter-plant"],["kanto-rock-tunnel",0,"starter-ladder"],["kanto-lavender-town",3,"starter-tower"],["kanto-route-8",3,"starter-grass"],["kanto-underground-route-7-8",2,"starter-east"],["kanto-route-7",3,"starter-terraces"],["kanto-celadon-city",2,"starter-store"],["johto-route-35",3,"starter-cut"],["johto-national-park",1,"starter-dome"],["johto-route-36",4,"starter-tree"],["johto-route-37",2,"starter-ledges"],["johto-ecruteak-city",5,"starter-gym"],["hoenn-route-111",3,"starter-hill"],["hoenn-route-112",1,"starter-cable"],["hoenn-fiery-path",2,"starter-strength"],["hoenn-route-113",2,"starter-ash"],["hoenn-fallarbor-town",2,"starter-cozmo"],["hoenn-route-114",2,"starter-houses"],["hoenn-meteor-falls",0,"starter-rooms"],["hoenn-mt-chimney",1,"starter-maxie"],["hoenn-jagged-pass",2,"starter-hideout"],["hoenn-lavaridge-town",2,"starter-goggles"],["sinnoh-route-209",2,"starter-rival"],["sinnoh-solaceon-town",3,"starter-daycare"],["sinnoh-route-210",3,"starter-psyduck"],["sinnoh-route-215",2,"starter-bridges"],["sinnoh-veilstone-city",2,"starter-store"],["unova-route-4",3,"starter-sand"],["unova-nimbasa-city",3,"starter-stadium"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
