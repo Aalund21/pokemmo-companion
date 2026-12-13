@@ -56,6 +56,8 @@ function recordedTravelRequirements(routes,checks={}){
  if(mansions.length===1){const keys=mansions[0].items.filter(x=>x.id==='secret-key-14');if(keys.length===1&&keys[0].name==='Secret Key'&&keys[0].floor==='B1F'&&keys[0].kind==='item'&&!keys[0].identityUnknown&&checks?.[JSON.stringify(['kanto:pokemon-mansion','items','secret-key-14'])]===true)result.push('Secret Key acquired');}
  const silph=routes.filter(r=>r.id==='kanto:silph-co'&&r.region==='Kanto');
  if(silph.length===1&&silph[0].trainers.filter(t=>t.id==='npc:kanto:silph-co:11f-boss-giovanni'&&t.floor==='11F').length===1&&complete('kanto:silph-co','Kanto','npc:kanto:silph-co:11f-boss-giovanni','Boss Giovanni'))result.push('Silph Co. Giovanni defeated');
+ const lavender=routes.filter(r=>r.id==='kanto:lavender-town'&&r.region==='Kanto');
+ if(lavender.length===1){const flute=lavender[0].items.filter(x=>x.id==='poke-flute');if(flute.length===1&&flute[0].name==='Poké Flute'&&flute[0].kind==='reward'&&flute[0].location==='Mr. Fuji after completing Pokémon Tower'&&!flute[0].identityUnknown&&checks?.[JSON.stringify(['kanto:lavender-town','items','poke-flute'])]===true)result.push('Mr. Fuji rescued');}
  return result;
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){

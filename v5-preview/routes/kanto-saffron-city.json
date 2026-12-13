@@ -49,7 +49,9 @@
     {
       "name": "Silph Co.",
       "direction": "interior",
-      "requires": null
+      "requires": [
+        "Mr. Fuji rescued"
+      ]
     },
     {
       "name": "Fighting Dojo",
@@ -891,7 +893,8 @@
     "Tea from Celadon opens all four gates. Silph Co. has eleven floors, warp tiles and Card Key doors; Master Ball reward belongs to interior. Fighting Dojo offers choice of Hitmonlee or Hitmonchan after Koichi; do not count both as fixed pickups. Sabrina gym has nine rooms joined by warp tiles.",
     "Confirm Tea delivered to a guard, not just acquired in Celadon. One shared guard clearance applies to the four surface gates; the two separate underground paths remain independent of this condition.",
     "Gym revisit shortcut: after earning the Marsh Badge, the warp maze can be skipped. This does not replace the first-visit approach.",
-    "Saffron Gym entrance requires defeating Giovanni at Silph Co., not the separate Game Corner battle or Viridian Gym battle. Community corroboration: https://www.reddit.com/r/pokemmo/comments/1pejrnx/cant_get_into_saffron_city_gym/; current gameplay verification pending."
+    "Saffron Gym entrance requires defeating Giovanni at Silph Co., not the separate Game Corner battle or Viridian Gym battle. Community corroboration: https://www.reddit.com/r/pokemmo/comments/1pejrnx/cant_get_into_saffron_city_gym/; current gameplay verification pending.",
+    "Silph Co. exterior guard clears after rescuing Mr. Fuji in Pokémon Tower. The existing Lavender Poké Flute reward is sufficient recorded evidence of that rescue; collecting the reward is not asserted as an additional entrance requirement. Card Key and floor warps remain separate. PokeMMO community guide: https://www.youtube.com/watch?v=p_zfg7AQvdc ; reward source: https://pokemmo.fandom.com/wiki/Pok%C3%A9_Flute."
   ],
   "coverage": {
     "items": "Four supplied city item entries plus one optional Fighting Dojo gift choice; Silph rewards remain separate interior references.",
