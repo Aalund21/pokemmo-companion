@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
    const coverage=embedded.locator('[data-map-catalog-coverage]');
-   assert.match(await coverage.innerText(),/All regions catalog: 143 of 358 areas have built-in diagrams · 24 section-only references · 358 external source references/);
+   assert.match(await coverage.innerText(),/All regions catalog: 160 of 358 areas have built-in diagrams · 31 section-only references · 358 external source references/);
    const builtOnly=embedded.getByLabel(/Built-in diagrams only/);
    await builtOnly.check();
    assert.ok(await areaRows.count()>0);
@@ -35,7 +35,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.locator('#ab-search').fill('Striaton City');
    assert.equal(await areaRows.count(),1);
    await content.locator('#ab-region').selectOption('Kanto');
-   assert.match(await coverage.innerText(),/Kanto catalog: 31 of 70 areas have built-in diagrams · 7 section-only references · 70 external source references/);
+   assert.match(await coverage.innerText(),/Kanto catalog: 35 of 70 areas have built-in diagrams · 9 section-only references · 70 external source references/);
    assert.equal(await areaRows.count(),0);
    assert.match(await embedded.innerText(),/No built-in diagrams match/);
    await content.locator('#ab-region').selectOption('Johto');
@@ -45,7 +45,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await areaRows.count(),1);
    assert.match(await areaRows.first().innerText(),/Section reference \(no diagram\)/);
    await clear.click();
-   assert.match(await coverage.innerText(),/All regions catalog: 143 of 358/);
+   assert.match(await coverage.innerText(),/All regions catalog: 160 of 358/);
    assert.equal(await builtOnly.isChecked(),false);
    assert.equal(await areaRows.count(),0);
    await content.locator('#ab-region').selectOption('Johto');
@@ -109,8 +109,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await embedded.getByRole('button',{name:'Open map: Route 30, Johto',exact:true}).count(),1);
    await builtOnly.check();
    assert.equal(await embedded.getByRole('button',{name:'Open diagram: Route 30, Johto',exact:true}).count(),1,'Recent area with a newly available diagram remains in the filter');
-   await content.locator('#ab-search').fill('Route 43');
-   assert.equal(await areaRows.count(),0,'Unmapped Route 43 remains excluded by the diagram filter');
+   await content.locator('#ab-search').fill('Route 44');
+   assert.equal(await areaRows.count(),0,'Unmapped Route 44 remains excluded by the diagram filter');
    await content.locator('#ab-search').fill('');
    await builtOnly.uncheck();
    assert.equal(await embedded.getByRole('button',{name:'Open map: Route 30, Johto',exact:true}).count(),1,'Disabling the filter restores recent map results');
