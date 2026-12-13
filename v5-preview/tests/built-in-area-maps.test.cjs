@@ -210,3 +210,9 @@ test('second-gym Kanto and Johto corridors keep unresolved cave sections distinc
  const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+test('Hoenn Sinnoh Unova second-gym reference corridors retain known directions and unplaced sections',()=>{
+ for(const [file,count,selected] of [["hoenn-route-116",2,"starter-grass"],["hoenn-rusturf-tunnel",0,"starter-rustboro"],["hoenn-dewford-town",2,"starter-boat"],["hoenn-route-106",3,"starter-beach"],["hoenn-granite-cave",0,"starter-entrance"],["sinnoh-route-204",2,"starter-cave"],["sinnoh-ravaged-path",0,"starter-south-mouth"],["sinnoh-floaroma-town",3,"starter-shop"],["sinnoh-floaroma-meadow",2,"starter-key"],["sinnoh-valley-windworks",1,"starter-plant"],["sinnoh-route-205",3,"starter-forest"],["sinnoh-eterna-forest",2,"starter-gates"],["sinnoh-eterna-city",3,"starter-gym"],["unova-dreamyard",1,"starter-gift"],["unova-route-3",3,"starter-rival"],["unova-wellspring-cave",0,"starter-entrance"],["unova-nacrene-city",2,"starter-gym"]]){
+ const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
