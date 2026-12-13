@@ -950,7 +950,7 @@ test('strict crossing access requires explicit nonempty mandatory requirements a
 
 
 test('strict Kanto forest crossing selects exact north or south exit without Cut, never a tile route',()=>{
- const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\\nV5Routes;');
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
  const id=x=>'kanto:'+x,ids=['pallet-town','route-1','viridian-city','route-2','viridian-forest','pewter-city','diglett-s-cave'].map(id),rows=routes.filter(r=>ids.includes(r.id)),p=(a,b,rr=rows)=>A.referencePath(rr,id(a),id(b),{available:[],avoidUnreviewedThrough:true});
  for(const [from,to,exit] of [['viridian-city','pewter-city','north exit'],['pewter-city','viridian-city','south exit']]){const q=p(from,to);assert.equal(q.status,'Source-listed chain');assert.deepEqual(q.steps.map(e=>e.to),['route-2','viridian-forest','route-2',to].map(id));assert.equal(q.steps[2].direction,exit);assert.deepEqual(q.required,[]);assert.equal(q.unknownRequirements,false);assert.deepEqual(q.throughWarnings,[]);}
  const full=p('pallet-town','pewter-city');assert.deepEqual(full.steps.map(e=>e.to),['route-1','viridian-city','route-2','viridian-forest','route-2','pewter-city'].map(id));assert.equal(p('diglett-s-cave','pewter-city').status,'No sourced chain');
