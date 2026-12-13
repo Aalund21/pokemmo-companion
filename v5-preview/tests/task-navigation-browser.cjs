@@ -80,6 +80,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.match(await story.innerText(),/Following guide steps: elm egg delivery \(New Bark Town\)/);
    assert.match(await story.innerText(),/route 30 joey · Requirement needs review/);
    assert.match(await story.innerText(),/not verified tile directions or proof of completion/);
+   await story.getByRole('button',{name:'Open map: New Bark Town',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Map atlas');
+   assert.match(await content.innerText(),/Requested area · New Bark Town/);
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'johto:new-bark-town');
+   await content.getByRole('button',{name:'Return to starting map',exact:true}).click();
+   assert.match(await content.innerText(),/Requested area · Route 30/);
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.returnMode),'map-search');
+
 
 
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
