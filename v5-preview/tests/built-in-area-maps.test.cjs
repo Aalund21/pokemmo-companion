@@ -146,3 +146,61 @@ test('same-frame platform and ground-patch outlines preserve source boundaries',
  a.doesNotMatch(M.render(id,{selected:'rc-c-1f-fossil',perspective:true},atlas),/data-relic-patch-overview/);
 });
 
+
+test('three starter town directional diagrams are available only for exact canonical areas, without invented tile paths',()=>{
+ for(const [id,file,count] of [['kanto:pallet-town','kanto-pallet-town',3],['johto:new-bark-town','johto-new-bark-town',3],['unova:nuvema-town','unova-nuvema-town',5]]){
+  const route=require('../routes/'+file+'.json');
+  a.equal(M.available(id,Atlas,route),true);a.equal(M.available(id,Atlas),false);
+  const h=M.render(id,{},Atlas,route);
+  a.match(h,/data-starter-map/);a.match(h,/Not to scale/);a.match(h,/no building footprint, collision grid, exact doors/);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);
+  a.doesNotMatch(h,/<img|blob:|data:image/);
+  a.match(M.render(id,{selected:'starter-lab'},Atlas,route),/data-builtin-room="starter-lab" aria-pressed="true"/);
+  a.doesNotMatch(M.render(id,{landmarks:false},Atlas,route),/data-starter-landmark=/);
+  a.equal(M.room(id,'starter-lab',Atlas,route).id,'starter-lab');
+  a.equal(M.activeRoom(id,'invalid',Atlas,route).id,M.activeRoom(id,undefined,Atlas,route).id);
+ }
+});
+
+test('Hoenn and Sinnoh starter routes use sourced directions and keep unlocated story landmarks off the diagram',()=>{
+ for(const [file,placed,unplaced] of [['hoenn-littleroot-town',1,'starter-lab'],['sinnoh-twinleaf-town',2,'starter-home'],['hoenn-route-101',2,'starter-rescue'],['sinnoh-route-201',3,'starter-rival']]){
+  const route=require('../routes/'+file+'.json'),id=route.id;
+  a.equal(M.available(id,Atlas,route),true);a.equal(M.available(id,Atlas),false);
+  const h=M.render(id,{selected:unplaced},Atlas,route);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,placed);
+  a.ok(h.includes('data-builtin-room="'+unplaced+'" aria-pressed="true"'));
+  a.ok(!h.includes('data-starter-landmark="'+unplaced+'"'));
+  a.match(h,/position unverified/);a.match(h,/Not to scale/);
+  a.equal(M.room(id,unplaced,Atlas,route).x,null);
+  a.equal(M.room(id,unplaced,Atlas,route).y,null);
+  a.doesNotMatch(M.render(id,{landmarks:false},Atlas,route),/data-starter-landmark=/);
+ }
+});
+
+test('early Kanto Johto Unova connections are selectable without inventing encounter positions',()=>{
+ for(const [file,count,unknown] of [["kanto-route-1",2,"starter-potion"],["johto-route-29",5,"starter-tutorial"],["unova-route-1",3,"starter-juniper"],["kanto-viridian-city",4,"starter-gym"],["johto-cherrygrove-city",2,"starter-guide"],["unova-accumula-town",2,"starter-n"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;
+  a.equal(M.available(id,Atlas,route),true);
+  const h=M.render(id,{selected:unknown},Atlas,route);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);
+  a.ok(h.includes('data-builtin-room="'+unknown+'" aria-pressed="true"'));
+  a.ok(!h.includes('data-starter-landmark="'+unknown+'"'));
+  a.equal(M.room(id,unknown,Atlas,route).x,null);
+  a.match(h,/position unverified/);a.match(h,/Not to scale/);
+ }
+});
+
+test('first-gym directional corridors preserve separate exits and unlocated objectives',()=>{
+ for(const [file,count,unknown] of [["kanto-route-2",4,"starter-flash"],["kanto-viridian-forest",3,"starter-trainers"],["kanto-pewter-city",3,"starter-gym"],["johto-route-30",4,"starter-egg"],["johto-route-31",3,"starter-wade"],["johto-violet-city",3,"starter-tower"],["unova-route-2",3,"starter-bianca"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);
+  const h=M.render(id,{selected:unknown},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+unknown+'" aria-pressed="true"'));a.ok(!h.includes('data-starter-landmark="'+unknown+'"'));a.equal(M.room(id,unknown,Atlas,route).x,null);a.match(h,/position unverified/);
+ }
+ const forest=require('../routes/kanto-viridian-forest.json');a.notEqual(M.room(forest.id,'starter-north',Atlas,forest).y,M.room(forest.id,'starter-south',Atlas,forest).y);
+});
+
+test('Hoenn and Sinnoh first-gym corridors retain source directions and unresolved landmark positions',()=>{
+ for(const [file,count,selected] of [["hoenn-oldale-town",3,"starter-north"],["hoenn-route-102",2,"starter-trainers"],["hoenn-petalburg-city",2,"starter-gym"],["hoenn-route-104",3,"starter-woods"],["hoenn-petalburg-woods",3,"starter-aqua"],["hoenn-rustboro-city",3,"starter-gym"],["sinnoh-sandgem-town",3,"starter-lab"],["sinnoh-route-202",2,"starter-tutorial"],["sinnoh-jubilife-city",4,"starter-coupons"],["sinnoh-route-203",2,"starter-barry"],["sinnoh-oreburgh-gate",2,"starter-rock-smash"],["sinnoh-oreburgh-city",3,"starter-gym"],["sinnoh-oreburgh-mine",3,"starter-entrance"]]){
+ const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);
+ const v=M.room(id,selected,Atlas,route);if(v.x===null){a.ok(!h.includes('data-starter-landmark="'+selected+'"'));a.match(h,/position unverified/);}
+ }
+});

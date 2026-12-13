@@ -486,8 +486,10 @@ async function checkGenderAlignment(icons){
    const mapLink=mapPanel.getByRole('link',{name:'Route 29 area map, Johto',exact:true}).first();
    assert.equal(await mapLink.getAttribute('data-dex-area-map'),'johto:route-29');
    await mapLink.click();
-   await page.getByText('Requested area · Route 29',{exact:true}).waitFor();
-   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'johto:route-29');
+   await page.locator('[data-starter-map]').waitFor();
+   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'johto:route-29');
+    assert.match(await page.locator('#content').innerText(),/Area map · Route 29/);
+    assert.equal(await page.locator('[data-starter-landmark="starter-east"]').count(),1);
    await page.evaluate(()=>v5OpenRequestedSpecies('Bulbasaur'));
    if(await mapPanel.getAttribute('open')===null)await mapPanel.locator(':scope > summary').click();
    const filterSummary=mapPanel.locator('[data-dex-encounter-filter-summary]');
