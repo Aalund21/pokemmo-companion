@@ -26,6 +26,7 @@ function verify({P}){
  check('unknown route excluded',()=>assert(run({engine:{nodes,plan:()=>({options:[{method:'walk',status:'unknown',walkingTransitions:1}]})},pools:pools.map(p=>({...p,current:p.max}))}).visits===0,'unknown'));
  check('actual stock and PP unchanged',()=>{const items=[item('Elixir','member',2,2)],before=JSON.stringify([pools,site,items]);run({policy:{mode:'items',items}});assert(before===JSON.stringify([pools,site,items]),'mutation')});
  check('recovery search bounded and disclosed',()=>{const q=run({pools:[{id:'a',member:'Slot 1',move:'Move',max:1000,current:0}],sites:[{...site,costs:{a:300}}],policy:{mode:'items',items:[item('Ether','move',1,500,.001)]},horizon:20});assert(q.searchLimited&&q.visits===0,'bound')});
+ check('equivalent refill orders enqueue each distinct state only once',()=>{const six=Array.from({length:6},(_,i)=>({id:'p'+i,member:'Slot '+(1+Math.floor(i/4)),move:'Move '+i,max:1,current:0}));const q=run({pools:six,sites:[{...site,costs:Object.fromEntries(six.map(p=>[p.id,1]))}],policy:{mode:'items',items:[item('Ether','move',1,6)]},maxVisits:1});assert(q.visits===1&&q.itemUses===6&&!q.searchLimited&&q.recoveryStatesQueued===64,'six binary pools need only 64 distinct states');assert(q.steps.filter(x=>x.kind==='item').flatMap(x=>x.targets).join(',')===six.map(p=>p.id).join(','),'stable refill order')});
  return count;
 }
 test('party farming PP and shared item recovery contracts',()=>verify({P:require('../v5-party-loop.js')}));

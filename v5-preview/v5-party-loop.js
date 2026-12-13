@@ -20,7 +20,7 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
  const items=policy.mode==='items'?policy.items:[],itemIds=new Set(),itemNames=new Set();
  if(!Array.isArray(items)||items.length>4)throw Error('Allocate up to four distinct owned recovery items');
  for(const x of items){const k=String(x.label).trim().toLowerCase();if(!label(x.id)||!label(x.label)||itemIds.has(x.id)||itemNames.has(k)||!['move','member'].includes(x.target)||x.effectConfirmed!==true||!integer(x.stock,0,10000)||!(x.restore==='full'||integer(x.restore,1,1000))||!number(x.duration,.001,120))throw Error('Confirm unique owned item quantity, target, effect and time');itemIds.add(x.id);itemNames.add(k)}
- let power=pools.map(p=>p.current),stock=items.map(x=>x.stock),time=0,at=originId,visits=0,heals=0,itemUses=0,queries=0,searchLimited=false;
+ let power=pools.map(p=>p.current),stock=items.map(x=>x.stock),time=0,at=originId,visits=0,heals=0,itemUses=0,queries=0,searchLimited=false,recoveryStatesQueued=0;
  const steps=[],memo=new Map(),snapshot=values=>pools.map((p,i)=>({id:p.id,member:p.member,move:p.move,pp:values[i]}));
  function leg(from,to){
   if(from===to)return {minutes:0,walkingTransitions:0,steps:[]};
@@ -32,10 +32,12 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
  const sufficient=(v,s)=>v.every((x,i)=>x>=s.needs[i]);
  // Search only item actions that address at least one immediate deficit. Each action consumes shared stock.
  function recover(s){
-  const queue=[{power:[...power],stock:[...stock],elapsed:0,actions:[]}],seen=new Map();let checked=0;
+  const queue=[{power:[...power],stock:[...stock],elapsed:0,actions:[]}],seen=new Map([[JSON.stringify([power,stock]),0]]);let checked=0;
+  recoveryStatesQueued++;
+  // Record the cheapest queued state immediately: different refill orders often converge.
   while(queue.length&&checked<256){
    queue.sort((a,b)=>a.elapsed-b.elapsed||a.actions.length-b.actions.length);
-   const q=queue.shift(),key=JSON.stringify([q.power,q.stock]);if(seen.has(key)&&seen.get(key)<=q.elapsed)continue;seen.set(key,q.elapsed);checked++;
+   const q=queue.shift(),key=JSON.stringify([q.power,q.stock]);if(seen.get(key)<q.elapsed)continue;checked++;
    if(sufficient(q.power,s))return q;
    for(const [j,item] of items.entries()){
     if(q.stock[j]<=0)continue;
@@ -47,6 +49,7 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
      const elapsed=q.elapsed+item.duration;if(time+elapsed>horizon)continue;
      const k=JSON.stringify([v,st]);if(seen.has(k)&&seen.get(k)<=elapsed)continue;
      if(queue.length>=1024){searchLimited=true;continue}
+     seen.set(k,elapsed);recoveryStatesQueued++;
      queue.push({power:v,stock:st,elapsed,actions:[...q.actions,{kind:'item',itemId:item.id,label:item.label,quantity:1,areaId:at,targets:target.map(i=>pools[i].id),start:time+q.elapsed,finish:time+elapsed,ppAfter:snapshot(v)}]});
     }
    }
@@ -92,7 +95,7 @@ function simulatePartyLoop({engine,originId,sites,pools,healers=[],policy,minute
   steps.push({kind:'visit',id:c.s.id,label:c.s.label,areaId:c.s.areaId,leg:c.l,arrive:c.arrive,start:c.start,finish:c.finish,wait:c.start-c.arrive,ppAfter:snapshot(power)});
   c.s.ready=c.finish+c.s.cooldown;at=c.s.areaId;time=c.finish;visits++;
  }
- return {steps,visits,heals,itemUses,remainingPP:snapshot(power),remainingStock:items.map((x,i)=>({id:x.id,label:x.label,quantity:stock[i]})),finish:time,queries,searchLimited,limitReached:visits===maxVisits,excluded:records.filter(s=>!steps.some(x=>x.kind==='visit'&&x.id===s.id)).map(s=>({id:s.id,reason:'No modeled feasible visit found under the selected route, resource and time limits.'})),notice:'Conditional bounded simulation, not globally optimal. Optional two-visit lookahead considers proactive full-party recovery; item recovery remains immediate-deficit only. Fixed reviewed move usage only; no HP/status, held-item triggers, purchases or guaranteed respawns. Actual timers and inventory unchanged.'};
+ return {steps,visits,heals,itemUses,remainingPP:snapshot(power),remainingStock:items.map((x,i)=>({id:x.id,label:x.label,quantity:stock[i]})),finish:time,queries,recoveryStatesQueued,searchLimited,limitReached:visits===maxVisits,excluded:records.filter(s=>!steps.some(x=>x.kind==='visit'&&x.id===s.id)).map(s=>({id:s.id,reason:'No modeled feasible visit found under the selected route, resource and time limits.'})),notice:'Conditional bounded simulation, not globally optimal. Optional two-visit lookahead considers proactive full-party recovery; item recovery remains immediate-deficit only. Fixed reviewed move usage only; no HP/status, held-item triggers, purchases or guaranteed respawns. Actual timers and inventory unchanged.'};
 }
 function optimizePartyLoop(input){
  const memo=new Map(),engine={nodes:input.engine.nodes,plan(q){const k=JSON.stringify([q.from,q.to]);if(!memo.has(k))memo.set(k,input.engine.plan(q));return memo.get(k)}};
