@@ -31,7 +31,9 @@
     {
       "name": "Route 9",
       "direction": "east",
-      "requires": null
+      "requires": [
+        "Cut"
+      ]
     },
     {
       "name": "Route 5",
@@ -645,7 +647,8 @@
     }
   ],
   "navigationNotes": [
-    "Bike voucher from Vermilion; confirm exchange. Gym pool walkways and crafting service require independent markers."
+    "Bike voucher from Vermilion; confirm exchange. Gym pool walkways and crafting service require independent markers.",
+    "The eastbound Route 9 approach requires usable Cut; see https://forums.pokemmo.com/index.php?%2Ftopic%2F187806-complete-all-regions-with-a-single-team-simultaneously-guide%2F=&comment=2243945&do=findComment and https://pokemmo.fandom.com/wiki/Kanto_Route_9. Exact cut tree position unreviewed."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
