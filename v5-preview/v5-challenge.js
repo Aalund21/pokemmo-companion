@@ -65,6 +65,14 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'route-36-sudowoodo':['obstruction-cleared','Resolve Route 36 Sudowoodo obstruction'],
+ 'route16-snorlax-clearance':['obstruction-cleared','Resolve Route 16 Snorlax obstruction'],
+ 'fortree-gym-blocker':['obstruction-cleared','Resolve Fortree Gym approach obstruction'],
+ 'route6-clay-clearance':['obstruction-cleared','Resolve Chargestone entrance web'],
+ 'burned-tower-beasts':['scene-completed','Witness Burned Tower beasts scene'],
+ 'sky-pillar-rayquaza':['scene-completed','Complete Sky Pillar Rayquaza scene'],
+ 'celestial-bell':['scene-completed','Ring Celestial Tower summit bell'],
+ 'dragonspiral-n':['scene-completed','Witness Dragonspiral summit N scene'],
  'elm-egg-delivery':['delivery-completed','Deliver Mystery Egg to Elm'],
  'lighthouse-jasmine':['dialogue-completed','Speak with Jasmine about Ampharos'],
  'lighthouse-medicine-delivery':['delivery-completed','Deliver medicine to Jasmine'],
