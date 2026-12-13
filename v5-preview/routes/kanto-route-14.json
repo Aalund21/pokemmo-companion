@@ -22,12 +22,12 @@
     {
       "name": "Route 13",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 15",
       "direction": "west",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -273,7 +273,9 @@
     }
   ],
   "navigationNotes": [
-    "Cut opens the grass and upper Route 15 approach; main lower route does not require Cut. Exact paths unreviewed."
+    "Cut opens the grass and upper Route 15 approach; main lower route does not require Cut. Exact paths unreviewed.",
+    "Source-listed ordinary lower-road approach to Route 15 has no Cut requirement; the northern upper-road entrance is a separate Cut-gated spur. Exact tiles remain unreviewed. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_14.",
+    "Ordinary road reaches Route 13 without Cut; optional grass and upper Route 15 detours are separate. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",

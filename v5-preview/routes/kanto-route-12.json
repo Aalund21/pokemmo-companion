@@ -21,7 +21,7 @@
     {
       "name": "Lavender Town",
       "direction": "north",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 11",
@@ -31,7 +31,7 @@
     {
       "name": "Route 13",
       "direction": "south",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -259,7 +259,8 @@
   ],
   "navigationNotes": [
     "Snorlax story blockade at the junction requires verification. Fishing house service and bridge piers need separate markers.",
-    "Route 12 Snorlax is independent of the Route 16 encounter. The northern and southern approaches and Route 11 junction must not be combined into an unchecked through route. References: https://pokemmo.fandom.com/wiki/Kanto_Route_12 and https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html."
+    "Route 12 Snorlax is independent of the Route 16 encounter. The northern and southern approaches and Route 11 junction must not be combined into an unchecked through route. References: https://pokemmo.fandom.com/wiki/Kanto_Route_12 and https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html.",
+    "Northern and southern walking approaches are distinct; passing between them requires independent Route 12 Snorlax clearance. Cut-gated item detours are not the main coastal road. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
