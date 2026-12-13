@@ -30,3 +30,6 @@ test('public map filters and verified display facts survive a missing snapshot w
  a.equal(new URL(R.alphapediaLocationUrl({...pheno,phenoMapId:'https://bad.invalid/'})).searchParams.has('map'),false);
  a.equal(R.alphapediaLocationUrl({...pheno,publicReport:false}),'');
 });
+
+test('invalid region and fractional observation time cannot replace the latest report',()=>{const old=report('alpha','01',20),bad=report('alpha','02',40);const q=R.choose([old,{...bad,region:'Unknown'},{...bad,observedAt:40.5}],null,60);a.equal(q.alpha.id,old.id);a.equal(R.clean(old,NaN),null)});
+test('expiry normalization follows the provider window and preserves immediate expiry',()=>{const r=report('alpha','01',20);for(const expiresAt of [19,20.5,20+49*3600000])a.equal(R.clean({...r,expiresAt},60).expiresAt,null);a.equal(R.clean({...r,expiresAt:20},60).expiresAt,20);a.equal(R.clean({...r,expiresAt:20+48*3600000},60).expiresAt,20+48*3600000)});
