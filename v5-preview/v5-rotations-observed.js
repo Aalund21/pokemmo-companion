@@ -26,15 +26,16 @@ function status(r,now=Date.now()){if(siteInfo(r.site).historicalOnly)return r.si
 function latest(rows){
  const groups=new Map();
  for(const r of rows){
-  const key=JSON.stringify([r.site,r.area,r.slot,r.slot==='unknown'?r.label:'']);
+  if(!r||!normLabel(r.area)||!normLabel(r.label)||!Number.isSafeInteger(r.at)||r.at<=0)continue;
+  const area=normLabel(r.area),label=normLabel(r.label),key=JSON.stringify([r.site,area,r.slot,r.slot==='unknown'?label:'']);
   let g=groups.get(key);
   if(!g||r.at>g.at){g={at:r.at,labels:new Map()};groups.set(key,g)}
   else if(r.at<g.at)continue;
-  if(!g.labels.has(r.label))g.labels.set(r.label,r);
+  if(!g.labels.has(label))g.labels.set(label,r);
  }
  return [...groups.values()].flatMap(g=>[...g.labels.values()]).sort((a,b)=>b.at-a.at);
 }
-function reminders(rows,now=Date.now()){return latest(rows).filter(r=>!siteInfo(r.site).historicalOnly&&Number.isFinite(r.resetAt)&&r.resetAt>=now).map(r=>{const s=siteInfo(r.site);return {id:'rotation:'+JSON.stringify([r.site,r.area,r.slot,r.label,r.resetAt]),at:r.resetAt,name:'Recheck '+s.name+' ('+s.region+') · '+r.area+' · '+r.label,cat:'World reports'}})}
+function reminders(rows,now=Date.now()){return latest(rows.filter(r=>r&&Number.isSafeInteger(r.at)&&r.at<=now)).filter(r=>!siteInfo(r.site).historicalOnly&&Number.isSafeInteger(r.resetAt)&&r.resetAt>r.at&&r.resetAt>=now).map(r=>{const s=siteInfo(r.site);return {id:'rotation:'+JSON.stringify([r.site,r.area,r.slot,r.label,r.resetAt]),at:r.resetAt,name:'Recheck '+s.name+' ('+s.region+') · '+r.area+' · '+r.label,cat:'World reports'}})}
 function chance(input){if(input.base===''||input.base==null)return null;const base=Number(input.base),bonus=Number(input.bonus),n=Number(input.encounters);if(!Number.isFinite(base)||base<0||base>100||!Number.isFinite(bonus)||bonus<0||bonus>1000||!Number.isSafeInteger(n)||n<1||n>1000000)throw Error('Invalid probability inputs');const p=Math.min(1,base/100*(1+bonus/100));return {perEncounter:p,atLeastOne:p===1?1:-Math.expm1(n*Math.log1p(-p)),mean:p===0?null:1/p,encounters:n}}
 // Historical labels only: no active-spawn, complete-pool or encounter-weight inference.
 const safariMechanics=Object.freeze({
