@@ -222,3 +222,11 @@ test('Kanto and Johto third-gym references distinguish gates, bypasses and unpla
  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+
+test('reference kinds distinguish section-only coverage from diagrams and suppress empty landmark controls',()=>{
+ for(const file of ['johto-sprout-tower','johto-union-cave','johto-slowpoke-well','hoenn-rusturf-tunnel','hoenn-granite-cave','sinnoh-ravaged-path','unova-wellspring-cave','kanto-s-s-anne']){
+  const route=require('../routes/'+file+'.json');a.equal(M.referenceKind(route.id,Atlas,route),'section');a.equal(M.available(route.id,Atlas,route),true);const h=M.render(route.id,{},Atlas,route);a.match(h,/Original section reference/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);
+ }
+ const route=require('../routes/kanto-route-3.json');a.equal(M.referenceKind(route.id,Atlas,route),'diagram');a.match(M.render(route.id,{},Atlas,route),/data-builtin-layer="landmarks"/);a.equal(M.referenceKind('unknown:missing',Atlas,{}),null);
+});

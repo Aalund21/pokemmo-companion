@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
    const coverage=embedded.locator('[data-map-catalog-coverage]');
-   assert.match(await coverage.innerText(),/All regions catalog: 79 of 358 areas have built-in diagrams · 358 external source references/);
+   assert.match(await coverage.innerText(),/All regions catalog: 71 of 358 areas have built-in diagrams · 8 section-only references · 358 external source references/);
    const builtOnly=embedded.getByLabel(/Built-in diagrams only/);
    await builtOnly.check();
    assert.ok(await areaRows.count()>0);
@@ -35,11 +35,17 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.locator('#ab-search').fill('Striaton City');
    assert.equal(await areaRows.count(),1);
    await content.locator('#ab-region').selectOption('Kanto');
-   assert.match(await coverage.innerText(),/Kanto catalog: 17 of 70 areas have built-in diagrams · 70 external source references/);
+   assert.match(await coverage.innerText(),/Kanto catalog: 16 of 70 areas have built-in diagrams · 1 section-only references · 70 external source references/);
    assert.equal(await areaRows.count(),0);
    assert.match(await embedded.innerText(),/No built-in diagrams match/);
+   await content.locator('#ab-region').selectOption('Johto');
+   await content.locator('#ab-search').fill('Sprout Tower');
+   assert.equal(await areaRows.count(),0,'Section-only references are excluded from diagram filter');
+   await builtOnly.uncheck();
+   assert.equal(await areaRows.count(),1);
+   assert.match(await areaRows.first().innerText(),/Section reference \(no diagram\)/);
    await clear.click();
-   assert.match(await coverage.innerText(),/All regions catalog: 79 of 358/);
+   assert.match(await coverage.innerText(),/All regions catalog: 71 of 358/);
    assert.equal(await builtOnly.isChecked(),false);
    assert.equal(await areaRows.count(),0);
    await content.locator('#ab-region').selectOption('Johto');
