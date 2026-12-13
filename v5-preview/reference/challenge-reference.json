@@ -302,6 +302,22 @@
     "saffron-dojo-community": {
       "type": "community-wiki",
       "url": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers"
+    },
+    "area-kanto-first-league": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Kanto)"
+    },
+    "area-johto-first-league": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Indigo_Plateau_(Johto)"
+    },
+    "area-hoenn-first-league": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City"
+    },
+    "area-sinnoh-first-league": {
+      "type": "community-wiki",
+      "url": "https://pokemmo.shoutwiki.com/wiki/Sinnoh_Pok%C3%A9mon_League"
     }
   },
   "objectives": [
@@ -3544,6 +3560,225 @@
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-first-elite-four",
+      "areaId": "kanto:indigo-plateau",
+      "kind": "battle-all",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:indigo-plateau:elite-four-lorelei-area"
+        ],
+        [
+          "trainers",
+          "npc:kanto:indigo-plateau:elite-four-bruno-area"
+        ],
+        [
+          "trainers",
+          "npc:kanto:indigo-plateau:elite-four-agatha-area"
+        ],
+        [
+          "trainers",
+          "npc:kanto:indigo-plateau:elite-four-lance-area"
+        ]
+      ],
+      "note": "Win the four initial Elite Four battles. These references do not establish a valid single-run clear from victories across separate attempts; use the existing regional finale tracker for run-scoped completion.",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-first-champion",
+      "areaId": "kanto:indigo-plateau",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:indigo-plateau:champion-gary-area"
+        ]
+      ],
+      "note": "Defeat the initial Champion after the Elite Four. Rematches and actual regional completion evidence remain separate.",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-first-elite-four",
+      "areaId": "johto:indigo-plateau",
+      "kind": "battle-all",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:indigo-plateau:elite-four-will-1"
+        ],
+        [
+          "trainers",
+          "npc:johto:indigo-plateau:elite-four-koga-2"
+        ],
+        [
+          "trainers",
+          "npc:johto:indigo-plateau:elite-four-bruno-3"
+        ],
+        [
+          "trainers",
+          "npc:johto:indigo-plateau:elite-four-karen-4"
+        ]
+      ],
+      "note": "Win the four initial Elite Four battles. These references do not establish a valid single-run clear from victories across separate attempts; use the existing regional finale tracker for run-scoped completion.",
+      "sourceIds": [
+        "playthrough",
+        "area-johto-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-first-champion",
+      "areaId": "johto:indigo-plateau",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:indigo-plateau:champion-lance-5"
+        ]
+      ],
+      "note": "Defeat the initial Champion after the Elite Four. Rematches and actual regional completion evidence remain separate.",
+      "sourceIds": [
+        "playthrough",
+        "area-johto-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-first-elite-four",
+      "areaId": "hoenn:ever-grande-city",
+      "kind": "battle-all",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:ever-grande-city:elite-four-sidney"
+        ],
+        [
+          "trainers",
+          "npc:hoenn:ever-grande-city:elite-four-phoebe"
+        ],
+        [
+          "trainers",
+          "npc:hoenn:ever-grande-city:elite-four-glacia"
+        ],
+        [
+          "trainers",
+          "npc:hoenn:ever-grande-city:elite-four-drake"
+        ]
+      ],
+      "note": "Win the four initial Elite Four battles. These references do not establish a valid single-run clear from victories across separate attempts; use the existing regional finale tracker for run-scoped completion.",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-first-champion",
+      "areaId": "hoenn:ever-grande-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:ever-grande-city:champion-wallace"
+        ]
+      ],
+      "note": "Defeat the initial Champion after the Elite Four. Rematches and actual regional completion evidence remain separate.",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-league-barry",
+      "areaId": "sinnoh:pokemon-league",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:rival-barry"
+        ]
+      ],
+      "note": "First League approach rival battle, separate from the Elite Four and Champion; exact current trigger remains under review.",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-first-elite-four",
+      "areaId": "sinnoh:pokemon-league",
+      "kind": "battle-all",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:elite-four-aaron"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:elite-four-bertha"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:elite-four-flint"
+        ],
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:elite-four-lucian"
+        ]
+      ],
+      "note": "Win the four initial Elite Four battles. These references do not establish a valid single-run clear from victories across separate attempts; use the existing regional finale tracker for run-scoped completion.",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-first-champion",
+      "areaId": "sinnoh:pokemon-league",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:pokemon-league:champion-cynthia"
+        ]
+      ],
+      "note": "Defeat the initial Champion after the Elite Four. Rematches and actual regional completion evidence remain separate.",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -5962,6 +6197,96 @@
       ],
       "status": "guide-order",
       "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym7",
+      "after": "kanto-first-elite-four",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "kanto-first-elite-four",
+      "after": "kanto-first-champion",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "johto-gym7",
+      "after": "johto-first-elite-four",
+      "sourceIds": [
+        "playthrough",
+        "area-johto-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "johto-first-elite-four",
+      "after": "johto-first-champion",
+      "sourceIds": [
+        "playthrough",
+        "area-johto-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "hoenn-gym7",
+      "after": "hoenn-first-elite-four",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "hoenn-first-elite-four",
+      "after": "hoenn-first-champion",
+      "sourceIds": [
+        "playthrough",
+        "area-hoenn-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "sunyshore-waterfall",
+      "after": "sinnoh-league-barry",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "sinnoh-league-barry",
+      "after": "sinnoh-first-elite-four",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "sinnoh-first-elite-four",
+      "after": "sinnoh-first-champion",
+      "sourceIds": [
+        "playthrough",
+        "area-sinnoh-first-league"
+      ],
+      "status": "guide-order",
+      "note": "Advisory first-story League sequence; no new access or completion gate."
     }
   ],
   "storyRequirements": [
