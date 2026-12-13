@@ -3030,6 +3030,214 @@
       "note": "Listed rival battle; verify mandatory victory and Dark Stone gate separately.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hideout-lift-key",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "lift-key-14"
+        ]
+      ],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-rocket-scope"
+      ],
+      "note": "Obtain the Lift Key from the Rocket encounter before using the elevator to reach Giovanni. Existing canonical item record and walkthrough differ on floor; use the item identity, not a precise floor marker. Current access enforcement remains unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route16-snorlax-clearance",
+      "areaId": "kanto:route-16",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-fuji-flute"
+      ],
+      "note": "Use the Poké Flute to resolve the Route 16 Snorlax encounter before the conventional Cycling Road approach to Fuchsia. This is route-specific, not a universal story gate or a permanent catch requirement.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mauville-rock-smash",
+      "areaId": "hoenn:mauville-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-smash"
+        ]
+      ],
+      "sourceIds": [
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Collect Rock Smash at the listed house before the conventional northern story route. Field permission and alternate travel are separate from obtaining the HM.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "chimney-meteorite",
+      "areaId": "hoenn:mt-chimney",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "meteorite"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "area-hoenn-mt-chimney"
+      ],
+      "note": "Retrieve the Meteorite from the summit machine after Maxie on the documented route. Whether retrieval itself is required for onward travel is unverified.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "pyre-magma-emblem",
+      "areaId": "hoenn:mt-pyre",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "summit-magma-emblem-3"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Collect the Magma Emblem at the summit before the Magma Hideout story; exact current-client gate and individual Aqua battle bindings need review.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "oreburgh-gate-rock-smash",
+      "areaId": "sinnoh:oreburgh-gate",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-smash"
+        ]
+      ],
+      "note": "Receive Rock Smash from the hiker while crossing toward Oreburgh. The guide places the gift on the entry crossing; existing area floor evidence conflicts. No exact tile or current gate enforcement asserted.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "oreburgh-mine-roark",
+      "areaId": "sinnoh:oreburgh-mine",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Speak with Roark at the mine before returning to challenge his gym. Exact NPC location is not verified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "iron-island-strength",
+      "areaId": "sinnoh:iron-island",
+      "kind": "collect",
+      "targets": [],
+      "note": "Obtain Strength from Riley near the island cave entrance on the documented route. The canonical item checkpoint is missing; do not invent one or count this as the Riolu Egg.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "canalave-library-meeting",
+      "areaId": "sinnoh:canalave-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Attend the post-gym library meeting before the lake crisis; precise location and dialogue triggers remain unverified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route217-rock-climb",
+      "areaId": "sinnoh:route-217",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-climb"
+        ]
+      ],
+      "note": "Collect Rock Climb on the snowy route before Snowpoint; acquisition and badge-based field permission remain separate.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "veilstone-hq-resolution",
+      "areaId": "sinnoh:veilstone-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Complete the documented Galactic warehouse and headquarters sequence, obtain the access key, defeat the leaders and release the captive Pokémon. Headquarters subareas lack canonical records; no exact trainer, item or map binding asserted.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sunyshore-lighthouse-volkner",
+      "areaId": "sinnoh:sunyshore-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Speak with Volkner at the Vista Lighthouse before the gym visit. Exact interaction tile and current trigger remain unverified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sunyshore-waterfall",
+      "areaId": "sinnoh:sunyshore-city",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-waterfall"
+        ]
+      ],
+      "note": "Receive Waterfall from Jasmine after the gym; field permission and actual use remain separate.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -4182,6 +4390,802 @@
       ],
       "status": "guide-order",
       "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "cherrygrove-tour",
+      "after": "cherrygrove-shoes",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "cherrygrove-shoes",
+      "after": "route-30-egg",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "elm-egg-delivery",
+      "after": "sprout-elder",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough",
+        "johto-route30-egg-wiki"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym0",
+      "after": "azalea-kurt",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym1",
+      "after": "azalea-silver",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "ilex-cut",
+      "after": "johto-gym2",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym2",
+      "after": "goldenrod-squirt",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route-36-sudowoodo",
+      "after": "ecruteak-rocket",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route-36-sudowoodo",
+      "after": "burned-tower-silver",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym3",
+      "after": "lighthouse-jasmine",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "cianwood-medicine",
+      "after": "johto-gym4",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym4",
+      "after": "lighthouse-medicine-delivery",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym5",
+      "after": "route42-strength",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route42-strength",
+      "after": "rage-lance",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "hq-whirlpool",
+      "after": "johto-gym6",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym6",
+      "after": "radio-disguise",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "radio-archer",
+      "after": "dragon-den-trial",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "dragon-den-trial",
+      "after": "johto-gym7",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "dragon-den-trial",
+      "after": "ecruteak-kimono",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "pallet-starter",
+      "after": "pallet-first-rival",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "pallet-first-rival",
+      "after": "viridian-parcel",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "pallet-dex",
+      "after": "kanto-gym0",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym0",
+      "after": "mt-moon-fossil-choice",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "mt-moon-fossil-choice",
+      "after": "bill-ticket",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "bill-ticket",
+      "after": "kanto-gym1",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym1",
+      "after": "cerulean-rocket",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "cerulean-rocket",
+      "after": "ss-anne-gary",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym2",
+      "after": "celadon-tea",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "celadon-tea",
+      "after": "hideout-lift-key",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "hideout-lift-key",
+      "after": "hideout-giovanni",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "hideout-scope",
+      "after": "kanto-gym3",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym3",
+      "after": "tower-gary",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "tower-fuji-flute",
+      "after": "route16-snorlax-clearance",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "route16-snorlax-clearance",
+      "after": "kanto-gym4",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "birch-dex",
+      "after": "petalburg-woods-aqua",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "petalburg-woods-aqua",
+      "after": "hoenn-gym0",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym0",
+      "after": "rusturf-aqua-grunt",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "briney-transport",
+      "after": "hoenn-gym1",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym1",
+      "after": "granite-letter",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "granite-letter",
+      "after": "slateport-aqua",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "slateport-goods",
+      "after": "mauville-rock-smash",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "mauville-rock-smash",
+      "after": "hoenn-gym2",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym2",
+      "after": "chimney-maxie",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "chimney-maxie",
+      "after": "hoenn-gym3",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym3",
+      "after": "hoenn-gym4",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym4",
+      "after": "petalburg-surf",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "petalburg-surf",
+      "after": "weather-shelly",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "route119-rival",
+      "after": "route120-scope",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "chimney-maxie",
+      "after": "chimney-meteorite",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym5",
+      "after": "pyre-magma-emblem",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "pyre-magma-emblem",
+      "after": "magma-maxie",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "aqua-matt",
+      "after": "hoenn-gym6",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym6",
+      "after": "mossdeep-dive",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "seafloor-archie",
+      "after": "origin-wallace",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "sinnoh-starter",
+      "after": "sinnoh-initial-rival",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-initial-rival",
+      "after": "rowan-dex",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "rowan-dex",
+      "after": "jubilife-poketch",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "jubilife-poketch",
+      "after": "barry-route203",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "barry-route203",
+      "after": "oreburgh-gate-rock-smash",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "oreburgh-gate-rock-smash",
+      "after": "oreburgh-mine-roark",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "oreburgh-mine-roark",
+      "after": "sinnoh-gym0",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym0",
+      "after": "jubilife-galactic",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "jubilife-galactic",
+      "after": "floaroma-meadow-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "windworks-mars",
+      "after": "eterna-cut",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-cut",
+      "after": "sinnoh-gym1",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym1",
+      "after": "eterna-cycle-shop-rescue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-cycle-shop-rescue",
+      "after": "eterna-bicycle",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-bicycle",
+      "after": "sinnoh-gym2",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym2",
+      "after": "sinnoh-gym3",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym3",
+      "after": "veilstone-dex-rescue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "veilstone-dex-rescue",
+      "after": "sinnoh-gym4",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym4",
+      "after": "route-210-psyduck",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "celestic-surf",
+      "after": "sinnoh-gym5",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym5",
+      "after": "iron-island-strength",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "iron-island-strength",
+      "after": "canalave-library-meeting",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "canalave-library-meeting",
+      "after": "valor-saturn",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "verity-mars",
+      "after": "route217-rock-climb",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "route217-rock-climb",
+      "after": "sinnoh-gym6",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym6",
+      "after": "acuity-barry",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "acuity-barry",
+      "after": "veilstone-hq-resolution",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "veilstone-hq-resolution",
+      "after": "spear-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "distortion-giratina",
+      "after": "sunyshore-lighthouse-volkner",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sunyshore-lighthouse-volkner",
+      "after": "sinnoh-gym7",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym7",
+      "after": "sunyshore-waterfall",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
     }
   ],
   "storyRequirements": [
