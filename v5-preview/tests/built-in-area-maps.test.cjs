@@ -189,3 +189,11 @@ test('early Kanto Johto Unova connections are selectable without inventing encou
   a.match(h,/position unverified/);a.match(h,/Not to scale/);
  }
 });
+
+test('first-gym directional corridors preserve separate exits and unlocated objectives',()=>{
+ for(const [file,count,unknown] of [["kanto-route-2",4,"starter-flash"],["kanto-viridian-forest",3,"starter-trainers"],["kanto-pewter-city",3,"starter-gym"],["johto-route-30",4,"starter-egg"],["johto-route-31",3,"starter-wade"],["johto-violet-city",3,"starter-tower"],["unova-route-2",3,"starter-bianca"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);
+  const h=M.render(id,{selected:unknown},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+unknown+'" aria-pressed="true"'));a.ok(!h.includes('data-starter-landmark="'+unknown+'"'));a.equal(M.room(id,unknown,Atlas,route).x,null);a.match(h,/position unverified/);
+ }
+ const forest=require('../routes/kanto-viridian-forest.json');a.notEqual(M.room(forest.id,'starter-north',Atlas,forest).y,M.room(forest.id,'starter-south',Atlas,forest).y);
+});
