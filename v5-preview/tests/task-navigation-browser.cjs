@@ -55,6 +55,11 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>sub),'Map');
    await mapResult.click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
+   const sourceLink=content.getByRole('link',{name:/Open source reference/});
+   assert.equal(await sourceLink.getAttribute('href'),'https://pokemmo.shoutwiki.com/wiki/Johto_Route_30');
+   assert.equal(await sourceLink.getAttribute('target'),'_blank');
+   assert.match(await sourceLink.getAttribute('rel'),/noopener/);
+   assert.match(await content.innerText(),/image and tile coverage not verified/);
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
    assert.equal(await content.locator('#ab-search').inputValue(),'Route 30');
