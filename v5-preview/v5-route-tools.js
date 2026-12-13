@@ -81,7 +81,7 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
   for(const crossing of g.byId.get(cur.id).reviewedSectorCrossings||[]){
    if(crossing.from!==cur.prev||!crossing.source||!Array.isArray(crossing.requires)||crossing.requires.some(x=>!has(x))||!Array.isArray(crossing.steps)||crossing.steps.length<2||crossing.steps.at(-1)?.to!==crossing.to)continue;
    let at=cur.id,prev=cur.prev,steps=[],valid=true;
-   for(const leg of crossing.steps){const choices=(adj.get(at)||[]).filter(e=>e.to===leg.to);if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0];if(e.requires===null){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?e.requires:[...new Set([...e.requires,...crossing.requires])]});prev=at;at=e.to;}
+   for(const leg of crossing.steps){const choices=(adj.get(at)||[]).filter(e=>e.to===leg.to&&(leg.connectionDirection===undefined||typeof leg.connectionDirection==='string'&&leg.connectionDirection===e.direction));if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0];if(e.requires===null){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?e.requires:[...new Set([...e.requires,...crossing.requires])]});prev=at;at=e.to;}
    if(valid&&at===crossing.to)enqueue({id:at,prev,cost:cur.cost+steps.length,parent:cur,edges:steps,warning:null});
   }
  }
