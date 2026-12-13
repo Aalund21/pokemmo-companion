@@ -73,6 +73,22 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.match(await landmarks.innerText(),/Mr\. Pokémon/);
    await landmarks.locator('summary').filter({hasText:/Connections/}).click();
    assert.match(await landmarks.innerText(),/Route 31 · north · Check story\/access requirements separately/);
+   const story=content.locator('[data-map-reference-story]');
+   assert.equal(await story.count(),1);
+   await story.locator('summary').click();
+   assert.match(await story.innerText(),/route 30 egg · Sourced story objective/);
+   assert.match(await story.innerText(),/Following guide steps: elm egg delivery \(New Bark Town\)/);
+   assert.match(await story.innerText(),/route 30 joey · Requirement needs review/);
+   assert.match(await story.innerText(),/not verified tile directions or proof of completion/);
+   await story.getByRole('button',{name:'Open map: New Bark Town',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Map atlas');
+   assert.match(await content.innerText(),/Requested area · New Bark Town/);
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'johto:new-bark-town');
+   await content.getByRole('button',{name:'Return to starting map',exact:true}).click();
+   assert.match(await content.innerText(),/Requested area · Route 30/);
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.returnMode),'map-search');
+
+
 
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
