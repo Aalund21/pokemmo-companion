@@ -219,3 +219,18 @@ test('quick walkthrough confirmation records just-completed events without manda
  state.drafts.challengeV5.area=routes[2].id;const medicine=C.guideActionOptions(routes[2]).find(x=>x.id==='lighthouse-medicine-delivery');click(routes[2],medicine);assert.equal(saves,2);assert.equal(prompts,3);
  assert.equal(renders,2);assert.equal(state.drafts.challengeV5.run,active);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,2);assert.ok(state.drafts.storyEvidenceV5.every(x=>x.source==='manual-reviewed-observation'&&x.kind==='story-action'));assert.deepEqual(A.reviewedRun(state.drafts.storyEvidenceV5,active).storyReviews,[]);assert.deepEqual(A.checks(state.drafts.storyEvidenceV5,active),{});
 });
+
+
+test('ten regional story interactions accept only exact advisory outcomes and preserve later disguise chronology',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const active=C.newRun({id:'regional-guide',name:'Regional guide',at:start},now);
+ const entries=[['johto-azalea-town','azalea-kurt'],['kanto-pokemon-tower','tower-ghost'],['sinnoh-lake-acuity','acuity-barry'],['hoenn-granite-cave','granite-letter'],['hoenn-slateport-city','slateport-goods'],['hoenn-cave-of-origin','origin-wallace'],['hoenn-sootopolis-city','sootopolis-resolution'],['johto-goldenrod-city','radio-disguise'],['unova-opelucid-city','opelucid-dialogue'],['sinnoh-canalave-city','canalave-library-meeting']];
+ for(const [area,id] of entries){const r=require('../routes/'+area+'.json'),q=C.guideActionOptions(r).find(x=>x.id===id);assert.ok(q,id);
+  const e={kind:'story-action',objective:q.key,result:q.result,at:now-1000,confirmed:true,actionCompleted:true,evidence:'Synthetic completed exact event'};
+  let current=active;const status=(run,h)=>C.storyGuideStatus(run,r,h,now).find(x=>x.id===q.id).state;
+  if(q.visitStage){assert.equal(status(active,[]),'later-visit');assert.throws(()=>A.record([],active,r,T,C,e,now),/later story visit/);current=C.recordStoryGuideVisit(active,r,{stage:q.visitStage.id,confirmed:true,at:now-2000,evidence:'Synthetic actual later visit'},now);assert.throws(()=>A.record([],current,r,T,C,{...e,at:now-3000},now),/later story visit/);}
+  assert.equal(status(current,[]),'awaiting-observation');
+  for(const patch of [{result:'capture'},{result:'victory'},{result:q.result==='scene-completed'?'delivery-completed':'scene-completed'},{actionCompleted:false},{confirmed:false},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],current,r,T,C,{...e,...patch},now));
+  const h=A.record([],current,r,T,C,e,now);assert.equal(status(current,h),'observed');assert.equal(status(current,[{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status(current,[h[0],h[0]]),'reference-review');assert.deepEqual(A.checks(h,current),{});assert.deepEqual(A.reviewedRun(h,current).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,current).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,current),r,{},T,null),C.areaObjectives(A.reviewedRun([],current),r,{},T,null));
+ }
+});
