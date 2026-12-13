@@ -253,3 +253,10 @@ test('fifth-gym regional references distinguish optional detours and separate st
  }
  const petalburg=require('../routes/hoenn-petalburg-city.json');a.match(M.render(petalburg.id,{selected:'starter-gym'},Atlas,petalburg),/Post-Balance Badge trainer-room puzzle can be skipped/);
 });
+
+
+test('sixth-gym references retain story gates and distinguish unplaced interiors',()=>{
+ for(const [file,count,selected] of [["kanto-saffron-city",4,"starter-gym"],["kanto-silph-co",0,"starter-warps"],["kanto-pokemon-tower",0,"starter-fuji"],["kanto-route-11",3,"starter-gate"],["johto-route-42",2,"starter-suicune"],["johto-mt-mortar",0,"starter-basement"],["johto-mahogany-town",3,"starter-gym"],["johto-whirl-islands",0,"starter-lugia"],["johto-burned-tower",0,"starter-basement"],["hoenn-route-118",3,"starter-water"],["hoenn-route-119",2,"starter-terrain"],["hoenn-weather-institute",0,"starter-upper"],["hoenn-fortree-city",2,"starter-bridges"],["hoenn-route-120",2,"starter-kecleon"],["sinnoh-route-212",2,"starter-marsh"],["sinnoh-route-218",2,"starter-tree"],["sinnoh-canalave-city",1,"starter-library"],["sinnoh-iron-island",0,"starter-riley"],["unova-route-6",2,"starter-foongus"],["unova-chargestone-cave",2,"starter-plasma"],["unova-mistralton-city",2,"starter-cargo"],["unova-route-7",3,"starter-houses"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
