@@ -596,6 +596,16 @@ function rosterObservationReview(route,trainer,rows){
  return {...x,reviewStatus:status};});
 }
 
-return {rosterObservation,rosterObservationReview,spriteSize,spriteDistance,rankSprites,exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
+// Index once across the full queue; retain source route/trainer ordering and all peer observations.
+function rosterQueueReview(routes,rows){
+ const grouped=new Map();
+ for(const row of rows){const k=JSON.stringify([row.routeId,row.trainerId]);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(row);}
+ if(!grouped.size)return [];
+ const reviewed=[];
+ for(const route of routes)for(const trainer of route.trainers){const hits=grouped.get(JSON.stringify([route.id,trainer.id]));if(hits)reviewed.push(...rosterObservationReview(route,trainer,hits));}
+ return reviewed;
+}
+
+return {rosterObservation,rosterObservationReview,rosterQueueReview,spriteSize,spriteDistance,rankSprites,exactTerrainScan,positionBatchReview,terrainClassifier,terrainExampleConflicts,screenshotReview,screenshotTemplate,screenshotSummary,locatePositionBatch,mosaicAudit,previewAlignmentStep,positionCrops,locatePosition,bedFrameCrops,bedFrameSuggestions,compactBedCandidates,terrainExample,regionalTerrainExamples,scanRegionalTerrain,scanIndependentTerrain,opaqueTerrainSignature,gridCandidates,calibrateGrid,mosaicDrift,detailedMosaic,mosaicConsensus,mosaicViewConsensus,mosaicFrames,appendMosaicFrame,alignFrames,composeFrames,transitionCandidates,confirmTransition,reviewKey,encounterEvent,encounterSummary,identity,typedTemplates,typedReview,reviewSummary,terrainScan,applyTerrainCandidates,notificationCandidates,notificationGroups,size,crop,signature,distance,classify,times,segments,makeReview};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5Recognition;

@@ -2,11 +2,12 @@
 const V5HuntResources=(function(){
 'use strict';
 function whole(x,min,max,label){if(x===''||x===null||x===undefined||!Number.isSafeInteger(Number(x))||Number(x)<min||Number(x)>max)throw Error('Invalid '+label);return Number(x)}
-function repels(steps,items){
+function repels(steps,items,activeSteps=0){
  steps=whole(steps,0,1000000,'covered steps');
+ activeSteps=whole(activeSteps,0,1000000,'remaining active Repel steps');const startingCoverage=Math.min(steps,activeSteps),remainingSteps=steps-startingCoverage;
  if(!Array.isArray(items)||!items.length||items.length>10)throw Error('Choose 1–10 repel options');
- const rows=items.map(x=>{const duration=whole(x.duration,1,1000000,'repel duration'),stock=whole(x.stock,0,1000000,'owned quantity'),price=whole(x.price,0,1e9,'unit price'),count=Math.ceil(steps/duration),buy=Math.max(0,count-stock);return {name:String(x.name),duration,stock,price,count,buy,cost:buy*price,value:count*price,unused:count*duration-steps}});
- return {steps,rows,best:rows.slice().sort((a,b)=>a.cost-b.cost||a.value-b.value||a.unused-b.unused)[0]};
+ const rows=items.map(x=>{const duration=whole(x.duration,1,1000000,'repel duration'),stock=whole(x.stock,0,1000000,'owned quantity'),price=whole(x.price,0,1e9,'unit price'),count=Math.ceil(remainingSteps/duration),buy=Math.max(0,count-stock);return {name:String(x.name),duration,stock,price,count,buy,cost:buy*price,value:count*price,unused:activeSteps+count*duration-steps}});
+ return {steps,activeSteps,startingCoverage,remainingSteps,rows,best:rows.slice().sort((a,b)=>a.cost-b.cost||a.value-b.value||a.unused-b.unused)[0]};
 }
 // A party move PP bar and an Ocarina's charges must not be added together.
 const scentReference=Object.freeze({
