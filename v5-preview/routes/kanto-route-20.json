@@ -262,7 +262,8 @@
     }
   ],
   "navigationNotes": [
-    "Seafoam Islands divide the sea route. Source describes strong currents inside cave and boulder puzzle; exact crossing must be reviewed."
+    "Seafoam Islands divide the sea route. Source describes strong currents inside cave and boulder puzzle; exact crossing must be reviewed.",
+    "Forward area-level crossing via Seafoam requires usable Surf and Strength for the water-current puzzle; exact puzzle tiles and reverse passage not reviewed. Pallet Town via Route 21 is a separate Surf-only alternative for players already able to reach Pallet. Sources: https://pokemmo.fandom.com/wiki/Kanto_Route_20 ; https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=&tab=comments."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
@@ -290,6 +291,35 @@
       ],
       "requirementMode": "unresolved",
       "note": "Reverse crossing not verified."
+    }
+  ],
+  "reviewedSectorCrossings": [
+    {
+      "from": "kanto:route-19",
+      "to": "kanto:cinnabar-island",
+      "requires": [
+        "Surf",
+        "Strength"
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Kanto_Route_20",
+      "steps": [
+        {
+          "to": "kanto:seafoam-islands",
+          "direction": "eastern sea approach to Seafoam cave",
+          "connectionDirection": "central cave entrances"
+        },
+        {
+          "to": "kanto:route-20",
+          "direction": "western sea exit after boulder/current puzzle",
+          "connectionDirection": "island entrances",
+          "reviewedRequires": []
+        },
+        {
+          "to": "kanto:cinnabar-island",
+          "direction": "west across sea toward Cinnabar",
+          "connectionDirection": "west"
+        }
+      ]
     }
   ]
 }
