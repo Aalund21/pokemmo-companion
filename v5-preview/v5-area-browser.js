@@ -203,24 +203,24 @@ function builtInAreas(){
  if(!builtInIds)builtInIds=new Set(browseRoutes.filter(r=>!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r)).map(r=>r.id));
  return builtInIds;
 }
-function areaSearchRow(r,extra=''){
- const built=builtInAreas().has(r.id);
+function areaSearchRow(r,extra='',diagramOnly=false){
+ const built=builtInAreas().has(r.id),direct=built&&diagramOnly;
  const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
- return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
+ return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc((direct?'Open diagram: ':'Open map: ')+r.name+', '+r.region)+'">'+(direct?'Diagram':'Map')+'</button></div>';
 }
 function searchResults(u,embedded=false){
  const out=[],onlyBuilt=embedded&&u.mapBuiltOnly===true,eligible=r=>!onlyBuilt||builtInAreas().has(r.id);
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region)&&eligible(r));
-  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
+  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r,'',onlyBuilt)).join(''));
  }
  if(embedded&&!u.term&&!u.region&&!onlyBuilt)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
  const rows=areaSearch(index,u.term,u.region).filter(x=>eligible(x.area)),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
-  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'')).join(''));
+  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'',onlyBuilt)).join(''));
  }
  return '<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||(onlyBuilt?'<p>No built-in diagrams match. Clear the diagram filter to see other area references.</p>':'<p>No areas match. Try a shorter name or another region.</p>'))+
@@ -618,8 +618,11 @@ document.addEventListener('click',e=>{
   const id=k==='search-map'?v:u.id,area=byId.get(id);
   if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
   if(mapSearch)rememberArea(u,id);
+  const direct=mapSearch&&k==='search-map'&&u.mapBuiltOnly===true&&builtInAreas().has(id);
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
-  Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+  Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact',...(direct?{directDiagram:true}:{})},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+  if(direct&&window.v5OpenBuiltInAreaMap?.(id,{fromAtlas:true}))return;
+  if(direct)delete atlas.areaDestination.directDiagram;
   save();go('Adventure','Map atlas');return;}
  if(k==='search'||k==='area')u.view=k;
  if(k==='tab'&&tabs.some(t=>t[0]===v))u.tab=v;
