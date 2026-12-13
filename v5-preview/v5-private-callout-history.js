@@ -66,6 +66,19 @@
   }
   return {counts,units:'distinct recorded callouts, not verified spawns',groups:[...a.values()]};
  }
+ // Validate persisted data before any read or write; do not silently replace corrupt history.
+ function validateArchive(rows){
+  if(!Array.isArray(rows)||rows.length>LIMIT)fail('Invalid local archive');
+  const seen=new Set();
+  for(const r of rows){
+   if(!exact(r,['kind','source','basis','reportedAt','species','region','area','subzone'],['duplicateCopies'])||!Object.hasOwn(SOURCES,r.kind)||r.source!==SOURCES[r.kind]||!BASIS.includes(r.basis)||!REGION.includes(r.region))fail('Invalid local archive record');
+   timestamp(r.reportedAt);
+   if(label(r.species,60)!==r.species||label(r.area,140)!==r.area||(r.subzone!==''&&label(r.subzone,140)!==r.subzone))fail('Invalid local archive label');
+   if(Object.hasOwn(r,'duplicateCopies')&&(!Number.isSafeInteger(r.duplicateCopies)||r.duplicateCopies<0||r.duplicateCopies>=LIMIT))fail('Invalid local archive copy count');
+   const k=rowKey(r);if(seen.has(k))fail('Duplicate local archive record');seen.add(k);
+  }
+  return rows;
+ }
  function profileKey(key){
   if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{16,128}$/.test(key))fail('An opaque local profile ID is required');
   return key;
@@ -84,7 +97,7 @@
   const p=profileKey(key),db=await open(dbFactory);
   try{return await new Promise((resolve,reject)=>{
    const tx=db.transaction(STORE,mode),s=tx.objectStore(STORE),q=s.get(p);let result,reason;
-   q.onsuccess=()=>{try{const rows=q.result||[];if(!Array.isArray(rows))fail('Invalid local archive');result=fn(rows,s,p)}catch(e){reason=e;tx.abort()}};
+   q.onsuccess=()=>{try{const rows=validateArchive(q.result===undefined?[]:q.result);result=fn(rows,s,p)}catch(e){reason=e;tx.abort()}};
    tx.oncomplete=()=>resolve(result);
    tx.onabort=()=>reject(reason||tx.error||new Error('Private callout transaction failed'));
    tx.onerror=()=>reject(reason||tx.error||new Error('Private callout transaction failed'));
@@ -104,5 +117,5 @@
   if(confirmed!==true)fail('Confirm clearing the local callout archive');
   return access(dbFactory,key,'readwrite',(rows,s,p)=>{s.delete(p);return {removed:rows.length}});
  }
- return {FORMAT,LIMIT,SOURCES,packet,merge,summarize,importPacket,statistics,clear};
+ return {FORMAT,LIMIT,SOURCES,packet,merge,summarize,validateArchive,importPacket,statistics,clear};
 });

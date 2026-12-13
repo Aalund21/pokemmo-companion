@@ -21,7 +21,13 @@
      if(storage.getItem(key)!==raw)throw Error("History changed in another view; reload before editing");
      const next=JSON.stringify({version:1,revision,rows});storage.setItem(key,next);raw=next;current={revision,ledger:candidate.ledger};return true;
    }
-   return {query:f=>current.ledger.query(f),summarize:f=>current.ledger.summarize(f),addSample:r=>edit(l=>l.addSample(r)),addSighting:r=>edit(l=>l.addSighting(r)),remove:id=>edit(l=>l.remove(id)),clear:()=>edit(l=>{if(!l.query().length)return false;l.clear();return true;}),reload:()=>{const next=storage.getItem(key),state=decode(next);raw=next;current=state;},revision:()=>current.revision};
+   // One scoped, atomic edit for already-reviewed import observations. Never infer missing evidence.
+   function addBatch(rows){
+     if(!Array.isArray(rows)||rows.length>maxRows)throw Error("Invalid observation batch");
+     if(!rows.length)return false;
+     return edit(ledger=>{let changed=false;for(const row of rows){let added;if(row?.kind==="sample")added=ledger.addSample(row);else if(row?.kind==="sighting")added=ledger.addSighting(row);else throw Error("Unknown imported observation");if(added)changed=true;}return changed;});
+   }
+   return {addBatch,query:f=>current.ledger.query(f),summarize:f=>current.ledger.summarize(f),addSample:r=>edit(l=>l.addSample(r)),addSighting:r=>edit(l=>l.addSighting(r)),remove:id=>edit(l=>l.remove(id)),clear:()=>edit(l=>{if(!l.query().length)return false;l.clear();return true;}),reload:()=>{const next=storage.getItem(key),state=decode(next);raw=next;current=state;},revision:()=>current.revision};
  }
  return {open};
 });

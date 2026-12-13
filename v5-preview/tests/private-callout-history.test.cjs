@@ -47,3 +47,7 @@ test('per-spot copy counts stay separate, stable and visible after overlapping r
  const g=A.summarize(singles.rows,routes).groups[0];a.equal(g.reportCount,2);a.equal(g.duplicateCopies,2);
  a.equal(A.summarize(A.packet(make()),routes).groups[0].duplicateCopies,0);
 });
+
+test('persisted archive validates both legacy and copy-count rows',()=>{const old=A.packet(make()),merged=A.merge([],old).rows;a.equal(A.validateArchive(old),old);a.equal(A.validateArchive(merged),merged);a.deepEqual(A.validateArchive([]),[])});
+test('malformed stored archives fail closed instead of hiding or inflating history',()=>{const valid=A.merge([],A.packet(make())).rows[0];for(const bad of [null,false,{},Array(1),[valid,valid],[{...valid,kind:'other'}],[{...valid,source:'https://example.com'}],[{...valid,reportedAt:'bad'}],[{...valid,duplicateCopies:-1}],[{...valid,duplicateCopies:A.LIMIT}],[{...valid,reporter:'private'}]])a.throws(()=>A.validateArchive(bad));});
+test('normalized duplicates in persisted archive are not counted twice',()=>{const valid=A.merge([],A.packet(make())).rows[0];a.throws(()=>A.validateArchive([valid,{...valid,species:valid.species.toLowerCase()}]),/Duplicate local archive/);});
