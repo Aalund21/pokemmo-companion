@@ -197,13 +197,14 @@ function areaSearchRow(r,extra=''){
  if(r.referenceOnly)return main;
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
 }
-function searchResults(u){
+function searchResults(u,embedded=false){
  const rows=areaSearch(index,u.term,u.region),out=[];
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
   if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
  }
+ if(embedded&&!u.term&&!u.region)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
  const remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,u.limit||pageSize);
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
@@ -215,8 +216,10 @@ function searchResults(u){
 }
 function searchScreen(u){
  const r=byId.get(u.id);
- return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+
-  '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u)+'</div>';
+ return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+searchControls(u);
+}
+function searchControls(u,embedded=false){
+ return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
 let graph, assignCache, publicAreaCache, storyGateIndex, evidenceRows;
@@ -454,7 +457,7 @@ function panel(){
  return '<div class="ab" data-area-browser data-screen="'+screen+'">'+(screen==='trainer'?trainerScreen(u,r,t):screen==='area'?areaScreen(u,r):searchScreen(u))+'</div>';
 }
 function drawResults(){
- const root=document.querySelector('[data-ab-results]');if(root)root.innerHTML=searchResults(pstate());
+ const root=document.querySelector('[data-ab-results]');if(root)root.innerHTML=searchResults(pstate(),!!root.closest('[data-map-area-search]'));
 }
 function draw(focus='title'){
  rerender();
@@ -526,7 +529,8 @@ document.addEventListener('click',e=>{
   }catch(err){alert(err.message)}return;
  }
  const b=e.target.closest('[data-ab-action]');if(!b)return;
- const {abAction:k,abValue:v}=b.dataset,u=pstate();
+ const {abAction:k,abValue:v}=b.dataset,u=pstate(),mapSearch=!!b.closest('[data-map-area-search]');
+ if(mapSearch&&k==='open'){window.v5OpenCompactArea?.(v);return;}
  if(k==='more'){
   const n=(u.limit||pageSize);u.limit=n+pageSize;drawResults();save();
   document.querySelectorAll('[data-ab-results] [data-ab-action="open"]').item(n+(u.term?0:(u.recent||[]).filter(id=>byId.has(id)&&(!u.region||byId.get(id).region===u.region)).length))?.focus();return;
@@ -586,9 +590,9 @@ document.addEventListener('click',e=>{
  if(k==='dex'){window.v5OpenRequestedSpecies?.(v,true);return;}
  if(k==='map'||k==='search-map'){
   const id=k==='search-map'?v:u.id,area=byId.get(id);
-  if(!area||area.referenceOnly||k==='search-map'&&u.view!=='search')return;
+  if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
-  Object.assign(atlas,{areaDestination:{id,returnMode:k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
+  Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
   save();go('Adventure','Map atlas');return;}
  if(k==='search'||k==='area')u.view=k;
  if(k==='tab'&&tabs.some(t=>t[0]===v))u.tab=v;
@@ -603,6 +607,10 @@ window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnl
 window.v5OpenCompactArea=function(id){
  if(!byId.has(id))return false;
  open(pstate(),id);save();go('Adventure',route);return true;
+};
+window.v5MapAreaSearch=()=>'<div class="ab" data-map-area-search>'+searchControls(pstate(),true)+'</div>';
+window.v5OpenCompactSearch=function(){
+ pstate().view='search';save();go('Adventure',route);document.querySelector('#ab-search')?.focus({preventScroll:true});return true;
 };
 window.v5ReturnCompactSearch=function(id){
  if(!byId.has(id))return false;
