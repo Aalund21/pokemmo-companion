@@ -129,3 +129,19 @@ test('strict progression requires reviewed coverage even with an empty encounter
 });
 
 test('offline browser reference mirror matches reviewed JSON', () => { assert.deepEqual(require('../v5-challenge-reference.js'), R); });
+
+test('Johto prototype walkthrough connects guide milestones without creating verified gates', () => {
+ const edges=R.storySequence, ids=new Map([...R.objectives,...R.storyReviewCandidates,...R.gymMilestones].map(x=>[x.id,x]));
+ const pairs=[["cherrygrove-tour","cherrygrove-shoes"],["cherrygrove-shoes","route-30-egg"],["elm-egg-delivery","sprout-elder"],["johto-gym0","azalea-kurt"],["johto-gym1","azalea-silver"],["ilex-cut","johto-gym2"],["johto-gym2","goldenrod-squirt"],["route-36-sudowoodo","ecruteak-rocket"],["route-36-sudowoodo","burned-tower-silver"],["johto-gym3","lighthouse-jasmine"],["cianwood-medicine","johto-gym4"],["johto-gym4","lighthouse-medicine-delivery"],["johto-gym5","route42-strength"],["route42-strength","rage-lance"],["hq-whirlpool","johto-gym6"],["johto-gym6","radio-disguise"],["radio-archer","dragon-den-trial"],["dragon-den-trial","johto-gym7"],["dragon-den-trial","ecruteak-kimono"]];
+ for(const [before,after] of pairs){
+  const matches=edges.filter(e=>e.before===before&&e.after===after);
+  assert.equal(matches.length,1);assert.equal(matches[0].status,'guide-order');
+  assert.ok(matches[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('johto:')&&ids.get(after).areaId.startsWith('johto:'));
+ }
+ const visiting=new Set(),done=new Set();
+ function visit(id){assert.ok(!visiting.has(id),'cycle: '+id);if(done.has(id))return;visiting.add(id);for(const e of edges.filter(x=>x.before===id))visit(e.after);visiting.delete(id);done.add(id);}
+ for(const id of ids.keys())visit(id);
+ assert.equal(ids.get('elm-egg-delivery').classification,'unknown');
+ assert.equal(ids.get('dragon-den-trial').classification,'unknown');
+});

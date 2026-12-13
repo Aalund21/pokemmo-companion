@@ -4182,6 +4182,197 @@
       ],
       "status": "guide-order",
       "note": "Existing guide and area records; advisory progression order, not a verified universal gate."
+    },
+    {
+      "before": "cherrygrove-tour",
+      "after": "cherrygrove-shoes",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "cherrygrove-shoes",
+      "after": "route-30-egg",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "elm-egg-delivery",
+      "after": "sprout-elder",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough",
+        "johto-route30-egg-wiki"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym0",
+      "after": "azalea-kurt",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym1",
+      "after": "azalea-silver",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "ilex-cut",
+      "after": "johto-gym2",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym2",
+      "after": "goldenrod-squirt",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route-36-sudowoodo",
+      "after": "ecruteak-rocket",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route-36-sudowoodo",
+      "after": "burned-tower-silver",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym3",
+      "after": "lighthouse-jasmine",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "cianwood-medicine",
+      "after": "johto-gym4",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym4",
+      "after": "lighthouse-medicine-delivery",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym5",
+      "after": "route42-strength",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "route42-strength",
+      "after": "rage-lance",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "hq-whirlpool",
+      "after": "johto-gym6",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "johto-gym6",
+      "after": "radio-disguise",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "radio-archer",
+      "after": "dragon-den-trial",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "dragon-den-trial",
+      "after": "johto-gym7",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "dragon-den-trial",
+      "after": "ecruteak-kimono",
+      "sourceIds": [
+        "johto-walkthrough",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
     }
   ],
   "storyRequirements": [
