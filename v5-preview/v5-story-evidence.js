@@ -28,13 +28,17 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  const old=rows(history,run),at=date(input.at,now);
  if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
  const key=input.objective;
- if(input.result==='starter-selected'&&(input.kind!=='story-action'||!C.guideActionTarget?.(route,key)))throw Error('Starter selection requires the exact advisory starter objective');
+ const guideTarget=C.guideActionTarget?.(route,key);
+ if(input.result==='starter-selected'&&(input.kind!=='story-action'||guideTarget?.result!=='starter-selected'))throw Error('Starter selection requires the exact advisory starter objective');
+ if(['delivery-completed','dialogue-completed','transport-arranged'].includes(input.result)&&(input.kind!=='story-action'||guideTarget?.result!==input.result))throw Error('Choose the exact advisory story action and matching outcome');
  if(leagueCheckpoint(route,key))throw Error('Use consecutive league attempt tracking for this opponent');
  let name,scope;
  if(input.kind==='story-action'){
-  const guide=C.guideActionTarget?.(route,key);
+  const guide=guideTarget;
   if(guide){
-   if(input.actionCompleted!==true||input.result!=='starter-selected')throw Error('Confirm actual starter selection, not arrival, dialogue or a wild catch');
+   if(input.actionCompleted!==true||input.result!==guide.result)throw Error('Confirm the exact completed walkthrough action, not arrival or an unrelated event');
+   const timing=C.guideActionTiming(run,route,guide,now);
+   if(!timing.ready||at<timing.from)throw Error('Confirm the actual later story visit before recording this action');
    name=guide.name;scope=guide.scope;
   }else{
   const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);

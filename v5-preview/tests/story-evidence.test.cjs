@@ -100,7 +100,7 @@ test('all five starter selections record only exact advisory run evidence, not c
  const areas=['kanto:pallet-town','johto:new-bark-town','hoenn:route-101','sinnoh:route-201','unova:nuvema-town'].map(id=>require('../routes/'+id.replace(':','-')+'.json'));
  const active=Actual.newRun({id:'starter-guide',name:'Starter guide',at:start},now);
  for(const r of areas){
-  const [q]=Actual.guideActionOptions(r);assert.ok(q);assert.equal(Actual.guideActionOptions(r).length,1);assert.equal(R.storyReviewCandidates.find(x=>x.id===q.id).classification,'unknown');
+  const q=Actual.guideActionOptions(r).find(x=>x.result==='starter-selected');assert.ok(q);assert.equal(Actual.guideActionOptions(r).filter(x=>x.result==='starter-selected').length,1);assert.equal(R.storyReviewCandidates.find(x=>x.id===q.id).classification,'unknown');
   const event={kind:'story-action',objective:q.key,at:now-1000,confirmed:true,actionCompleted:true,result:'starter-selected',evidence:'Synthetic actual starter choice'};
   const state=(h,rr=active)=>Actual.storyGuideStatus(rr,r,h,now).find(x=>x.id===q.id).state;
   assert.equal(state([]),'awaiting-observation');
@@ -134,4 +134,56 @@ test('starter review UI saves only the exact advisory observation and rejects st
  state.drafts.challengeV5.area=routes[1].id;submit(input);assert.equal(saves,0);
  state.drafts.challengeV5.area=routes[0].id;submit(input);assert.equal(saves,1);assert.equal(renders,1);assert.equal(state.drafts.challengeV5.run,active);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,1);
  submit(input);assert.equal(saves,1);assert.equal(alerts.at(-1),'Already recorded');
+});
+
+
+test('six advisory actions require matching outcomes and later Jasmine visit chronology',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const active=C.newRun({id:'dialogue-guide',name:'Dialogue guide',at:start},now);
+ const routes=['johto-new-bark-town','johto-glitter-lighthouse','hoenn-route-104','sinnoh-oreburgh-mine','sinnoh-sunyshore-city'].map(id=>require('../routes/'+id+'.json'));
+ let total=0;
+ for(const r of routes)for(const q of C.guideActionOptions(r).filter(x=>x.result!=='starter-selected')){
+  total++;const event={kind:'story-action',objective:q.key,result:q.result,at:now-1000,confirmed:true,actionCompleted:true,evidence:'Synthetic completed exact action'};
+  const state=(run,h)=>C.storyGuideStatus(run,r,h,now).find(x=>x.id===q.id).state;
+  let current=active;
+  if(q.visitStage){assert.equal(state(active,[]),'later-visit');assert.throws(()=>A.record([],active,r,T,C,event,now),/later story visit/);current=C.recordStoryGuideVisit(active,r,{stage:q.visitStage.id,confirmed:true,at:now-2000,evidence:'Synthetic actual return'},now);assert.throws(()=>A.record([],current,r,T,C,{...event,at:now-3000},now),/later story visit/);}
+  assert.equal(state(current,[]),'awaiting-observation');
+  for(const patch of [{actionCompleted:false},{result:'starter-selected'},{result:'capture'},{confirmed:false},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],current,r,T,C,{...event,...patch},now));
+  const h=A.record([],current,r,T,C,event,now);assert.equal(state(current,h),'observed');assert.equal(state({...current,id:'other'},h),q.visitStage?'visit-review':'awaiting-observation');assert.deepEqual(A.checks(h,current),{});assert.deepEqual(A.reviewedRun(h,current).storyReviews,[]);
+  assert.deepEqual(C.areaObjectives(A.reviewedRun(h,current),r,{},T,null),C.areaObjectives(A.reviewedRun([],current),r,{},T,null));
+  if(q.id==='lighthouse-medicine-delivery')assert.equal(C.storyGuideStatus(current,r,h,now).find(x=>x.id==='lighthouse-jasmine').state,'awaiting-observation');
+ }
+ assert.equal(total,6);
+});
+
+
+test('advisory starter observations establish a prior visit for return suggestions, never an access grant',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const pallet=require('../routes/kanto-pallet-town.json'),viridian=require('../routes/kanto-viridian-city.json'),active=C.newRun({id:'return-guide',name:'Return guide',at:start},now);
+ const q=C.guideActionOptions(pallet).find(x=>x.result==='starter-selected'),event={kind:'story-action',objective:q.key,result:q.result,at:now-3000,confirmed:true,actionCompleted:true,evidence:'Synthetic selection'};
+ const h=A.record([],active,pallet,T,C,event,now),parcel={runId:active.id,areaId:viridian.id,objective:JSON.stringify([viridian.id,'items','oak-parcel']),kind:'item-collected',at:now-1000,evidence:'Synthetic actual Parcel receipt',source:'manual-reviewed-observation'};
+ const returns=history=>C.storyGuideReturns(active,[pallet,viridian],history,viridian.id,now).find(x=>x.areaId===pallet.id);
+ assert.equal(returns([]),undefined);assert.equal(returns(h).state,'waiting-evidence');assert.equal(returns([...h,parcel]).state,'review-return');
+ assert.equal(returns([{...h[0],scope:'wrong'},parcel]),undefined);assert.equal(returns([{...h[0],runId:'other'},parcel]),undefined);assert.equal(returns([h[0],h[0],parcel]),undefined);
+ assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);
+});
+
+
+test('advisory dialogue, delivery and transport UI submits exact outcomes and preserves chronology',()=>{
+ const fs=require('node:fs'),path=require('node:path'),C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const routes=[require('../routes/johto-glitter-lighthouse.json'),require('../routes/hoenn-route-104.json')];
+ const active=C.newRun({id:'guide-ui',name:'Guide UI',at:start},now),state={drafts:{challengeV5:{area:routes[0].id,run:active},storyEvidenceV5:[]},routeChecksV5:{existing:true}},handlers=[],alerts=[];let saves=0,renders=0;
+ const document={addEventListener:(type,fn)=>{if(type==='submit')handlers.push(fn)}};
+ new Function('V5StoryEvidence','V5Challenge','V5RouteTools','V5Routes','V','sub','renderers','document','formData','alert','save','rerender',fs.readFileSync(path.join(__dirname,'../v5-story-evidence-ui.js'),'utf8'))(A,C,T,routes,()=>state,'Playthrough',{},document,x=>x.data,x=>alerts.push(x),()=>saves++,()=>renders++);
+ const [first,second]=['lighthouse-jasmine','lighthouse-medicine-delivery'].map(id=>C.guideActionOptions(routes[0]).find(x=>x.id===id));
+ const event=(q,at)=>({objective:q.key,outcome:'guide-'+q.result,at,confirmed:true,evidence:'Synthetic observed event'});
+ const submit=data=>{for(const fn of handlers)fn({target:{dataset:{v5StoryEvidence:'1'},data},preventDefault(){}})};
+ submit(event(second,now-4000));assert.equal(saves,0);
+ submit({...event(first,now-5000),outcome:'guide-delivery-completed'});assert.equal(saves,0);
+ submit(event(first,now-5000));assert.equal(saves,1);
+ const returned=C.recordStoryGuideVisit(active,routes[0],{stage:'medicine-return',confirmed:true,at:now-3000,evidence:'Synthetic return'},now);state.drafts.challengeV5.run=returned;
+ submit(event(second,now-4000));assert.equal(saves,1);submit(event(second,now-2000));assert.equal(saves,2);submit(event(second,now-2000));assert.equal(saves,2);
+ const status=C.storyGuideStatus(returned,routes[0],state.drafts.storyEvidenceV5,now);assert.equal(status.find(x=>x.id===first.id).state,'observed');assert.equal(status.find(x=>x.id===second.id).state,'observed');
+ state.drafts.challengeV5.area=routes[1].id;const boat=C.guideActionOptions(routes[1]).find(x=>x.result==='transport-arranged');submit({...event(boat,now-1000),outcome:'guide-dialogue-completed'});assert.equal(saves,2);submit(event(boat,now-1000));assert.equal(saves,3);
+ assert.equal(renders,3);assert.equal(state.drafts.challengeV5.run,returned);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,3);
 });
