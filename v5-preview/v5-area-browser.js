@@ -231,7 +231,7 @@ function searchScreen(u){
  return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+searchControls(u);
 }
 function searchControls(u,embedded=false){
- return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Johto Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select>'+(embedded?'<label class="check"><input type="checkbox" id="ab-built-only" '+(u.mapBuiltOnly===true?'checked':'')+'>Built-in diagrams only ('+builtInAreas().size+')</label><small>Partial evidence diagrams, not complete walkable maps.</small><button type="button" data-ab-action="clear-search"'+(!u.term&&!u.region&&u.mapBuiltOnly!==true?' disabled':'')+'>Clear filters</button>':'')+'</div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
+ return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Johto Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select>'+(embedded?'<label class="ab-diagram-filter"><input type="checkbox" id="ab-built-only" '+(u.mapBuiltOnly===true?'checked':'')+'>Built-in diagrams only ('+builtInAreas().size+')</label><small>Partial evidence diagrams, not complete walkable maps.</small><button type="button" data-ab-action="clear-search"'+(!u.term&&!u.region&&u.mapBuiltOnly!==true?' disabled':'')+'>Clear filters</button>':'')+'</div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
 let graph, assignCache, publicAreaCache, storyGateIndex, evidenceRows;
@@ -665,6 +665,11 @@ const style=document.createElement('style');style.textContent=`
 .ab .ab-back span{margin-right:5px}.ab .ab-query{display:grid;gap:6px;margin:8px 0 12px}
 .ab .ab-query input,.ab .ab-query select,.ab select{width:100%;min-width:0;min-height:42px}
 .ab .ab-query label,.ab .ab-stage span{font-size:13px;color:var(--ab-muted)}
+.ab[data-map-area-search] .ab-query{grid-template-columns:minmax(0,1fr)}
+.ab .ab-query .ab-diagram-filter{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.ab .ab-query .ab-diagram-filter input[type=checkbox]{width:23px;height:23px;min-height:0;flex:none;margin:0}
+.ab[data-map-area-search] .ab-query button{min-width:0;min-height:44px;scroll-margin-block:12px 100px}
+html:has([data-map-area-search]){scroll-padding-bottom:100px}
 .ab .ab-actions,.ab .ab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .ab .ab-actions button,.ab .ab-tabs button{min-height:44px}
 .ab .ab-tabs button{flex:1;padding:4px 6px;font-size:13px}
