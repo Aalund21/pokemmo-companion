@@ -111,7 +111,7 @@ test('all five starter selections record only exact advisory run evidence, not c
   assert.deepEqual(Actual.areaObjectives(A.reviewedRun(h,active),r,{},T,null),Actual.areaObjectives(A.reviewedRun([],active),r,{},T,null));
   assert.equal(Actual.storySequenceEvidence(active,r.region,areas,h,null,null,now).find(x=>x.id===q.id).evidenceState,'observed');
  }
- assert.deepEqual(Actual.guideActionOptions({id:'johto:route-36'}),[]);
+ assert.deepEqual(Actual.guideActionOptions({id:'johto:route-35'}),[]);
 });
 
 
@@ -186,4 +186,36 @@ test('advisory dialogue, delivery and transport UI submits exact outcomes and pr
  const status=C.storyGuideStatus(returned,routes[0],state.drafts.storyEvidenceV5,now);assert.equal(status.find(x=>x.id===first.id).state,'observed');assert.equal(status.find(x=>x.id===second.id).state,'observed');
  state.drafts.challengeV5.area=routes[1].id;const boat=C.guideActionOptions(routes[1]).find(x=>x.result==='transport-arranged');submit({...event(boat,now-1000),outcome:'guide-dialogue-completed'});assert.equal(saves,2);submit(event(boat,now-1000));assert.equal(saves,3);
  assert.equal(renders,3);assert.equal(state.drafts.challengeV5.run,returned);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,3);
+});
+
+
+test('eight obstruction and scene observations never grant access, ordinary victories or catches',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const active=C.newRun({id:'scene-guide',name:'Scene guide',at:start},now);
+ const ids=['johto-route-36','kanto-route-16','hoenn-fortree-city','unova-route-6','johto-burned-tower','hoenn-sky-pillar','unova-celestial-tower','unova-dragonspiral-tower'];
+ let count=0;
+ for(const id of ids){const r=require('../routes/'+id+'.json');for(const q of C.guideActionOptions(r).filter(x=>['obstruction-cleared','scene-completed'].includes(x.result))){
+  count++;const e={kind:'story-action',objective:q.key,result:q.result,at:now-1000,confirmed:true,actionCompleted:true,evidence:'Synthetic completed exact event'},status=h=>C.storyGuideStatus(active,r,h,now).find(x=>x.id===q.id).state;
+  assert.equal(status([]),'awaiting-observation');
+  for(const patch of [{result:'capture'},{result:'victory'},{result:'dialogue-completed'},{result:q.result==='scene-completed'?'obstruction-cleared':'scene-completed'},{actionCompleted:false},{confirmed:false},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],active,r,T,C,{...e,...patch},now));
+  const h=A.record([],active,r,T,C,e,now);assert.equal(status(h),'observed');assert.equal(status([{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status([h[0],h[0]]),'reference-review');
+  assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,active).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,active),r,{},T,null),C.areaObjectives(A.reviewedRun([],active),r,{},T,null));
+ }}assert.equal(count,8);
+});
+
+
+test('quick walkthrough confirmation records just-completed events without mandatory checklist changes',()=>{
+ const fs=require('node:fs'),path=require('node:path'),C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const routes=[require('../routes/kanto-route-16.json'),require('../routes/hoenn-sky-pillar.json'),require('../routes/johto-glitter-lighthouse.json')];
+ const active=C.newRun({id:'quick-guide',name:'Quick guide',at:Date.now()-60000}),state={drafts:{challengeV5:{area:routes[0].id,run:active},storyEvidenceV5:[]},routeChecksV5:{existing:true}},handlers=[],alerts=[];let saves=0,renders=0,confirmed=false,prompts=0;
+ const document={addEventListener:(type,fn)=>{if(type==='click')handlers.push(fn)}};
+ new Function('V5StoryEvidence','V5Challenge','V5RouteTools','V5Routes','V','sub','renderers','document','alert','save','rerender','confirm',fs.readFileSync(path.join(__dirname,'../v5-story-evidence-ui.js'),'utf8'))(A,C,T,routes,()=>state,'Playthrough',{},document,x=>alerts.push(x),()=>saves++,()=>renders++,()=>{prompts++;return confirmed});
+ const click=(r,q,patch={})=>{for(const fn of handlers)fn({target:{closest:s=>s==='[data-v5-guide-now]'?{dataset:{v5GuideNow:q.key,run:active.id,area:r.id,...patch}}:null}})};
+ const q=C.guideActionOptions(routes[0])[0];click(routes[0],q);assert.equal(prompts,1);assert.equal(saves,0);confirmed=true;
+ click(routes[0],q,{run:'other'});assert.equal(prompts,1);assert.equal(saves,0);
+ click(routes[0],q);assert.equal(saves,1);click(routes[0],q);assert.equal(saves,1);assert.equal(prompts,2);
+ state.drafts.challengeV5.area=routes[1].id;click(routes[0],q);assert.equal(saves,1);
+ const scene=C.guideActionOptions(routes[1])[0];click(routes[1],scene);assert.equal(saves,2);
+ state.drafts.challengeV5.area=routes[2].id;const medicine=C.guideActionOptions(routes[2]).find(x=>x.id==='lighthouse-medicine-delivery');click(routes[2],medicine);assert.equal(saves,2);assert.equal(prompts,3);
+ assert.equal(renders,2);assert.equal(state.drafts.challengeV5.run,active);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,2);assert.ok(state.drafts.storyEvidenceV5.every(x=>x.source==='manual-reviewed-observation'&&x.kind==='story-action'));assert.deepEqual(A.reviewedRun(state.drafts.storyEvidenceV5,active).storyReviews,[]);assert.deepEqual(A.checks(state.drafts.storyEvidenceV5,active),{});
 });
