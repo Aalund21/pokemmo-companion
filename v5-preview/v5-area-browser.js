@@ -5,9 +5,14 @@ const clean=v=>String(v??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase
 const natural=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const routeName=q=>q.replace(/^r(?:oute)?\s*(\d+)$/,'route $1').replace(/^(\d+)$/,'route $1');
 function areaSearch(index,raw='',region=''){
- const term=routeName(clean(raw));
+ const words=clean(raw).split(' ').filter(Boolean),regions=['kanto','johto','hoenn','sinnoh','unova'];
+ const first=regions.includes(words[0])?words.shift():null,last=regions.includes(words.at(-1))?words.pop():null;
+ if(first&&last&&first!==last)return [];
+ const namedRegion=first||last;
+ if(namedRegion&&region&&clean(region)!==namedRegion)return [];
+ const term=routeName(words.join(' '));
  return index.flatMap(x=>{
-  if(region&&x.area.region!==region)return [];
+  if(region&&x.area.region!==region||namedRegion&&clean(x.area.region)!==namedRegion)return [];
   const rank=!term?1:x.name===term?0:x.name.startsWith(term)?1:x.name.includes(term)?2:-1;
   return rank<0?[]:[{area:x.area,rank}];
  }).sort((a,b)=>a.rank-b.rank||natural.compare(a.area.name,b.area.name)||natural.compare(a.area.region,b.area.region)||natural.compare(a.area.id,b.area.id));
@@ -181,7 +186,8 @@ function areaOrientationMarkup(view){
 }
 if(typeof module==='object'&&module.exports){module.exports={areaOrientationMarkup,runPuzzleTarget,runPuzzleMarkup,areaPuzzleGuideMarkup,encounterGapStatus,encounterGapSource,encounterGapMessage,encounterGapNotice,areaBrowseRoutes,areaSearch,makeIndex,trainerSearch,itemSearch,encounterSummary,areaConnections,accessLabel,npcSearch,progressRows,pendingRunRows,blockedNotes,exitReviewLabel,encounterCoverage,exitRunSummary,exitRunReviewMarkup};return;}
 const A=V5RouteTools, route='Area browser', rs=V5Routes, browseRoutes=areaBrowseRoutes(rs,V5Locations,typeof V5KantoEncounterSnapshot==='undefined'?null:V5KantoEncounterSnapshot), byId=new Map(browseRoutes.map(r=>[r.id,r])), index=makeIndex(browseRoutes);
-const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20;
+const allRegions=[...new Set(rs.map(r=>r.region))], pageSize=20,mapPageSize=6;
+const searchLimit=(u,embedded)=>embedded?(Number.isSafeInteger(u.mapLimit)&&u.mapLimit>=mapPageSize?u.mapLimit:mapPageSize):(u.limit||pageSize);
 const pstate=()=>V().ui.compactAreasV5??={view:'search',id:'',term:'',region:'',limit:pageSize};
 const title=t=>'<h2 tabindex="-1" data-ab-title>'+esc(t)+'</h2>';
 const cmd=(action,label,val='',klass='')=>'<button type="button" class="'+esc(klass)+'" data-ab-action="'+esc(action)+'" data-ab-value="'+esc(val)+'">'+label+'</button>';
@@ -198,19 +204,19 @@ function areaSearchRow(r,extra=''){
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
 }
 function searchResults(u,embedded=false){
- const rows=areaSearch(index,u.term,u.region),out=[];
+ const out=[];
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
   if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
  }
  if(embedded&&!u.term&&!u.region)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
- const remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,u.limit||pageSize);
+ const rows=areaSearch(index,u.term,u.region),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
   if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'')).join(''));
  }
- return '<small role="status">'+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
+ return '<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||'<p>No areas match. Try a shorter name or another region.</p>')+
   (show.length<remaining.length?cmd('more','Show more areas'):'');
 }
@@ -219,7 +225,7 @@ function searchScreen(u){
  return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+searchControls(u);
 }
 function searchControls(u,embedded=false){
- return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select></div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
+ return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Johto Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select>'+(embedded?'<button type="button" data-ab-action="clear-search"'+(!u.term&&!u.region?' disabled':'')+'>Clear filters</button>':'')+'</div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
 let graph, assignCache, publicAreaCache, storyGateIndex, evidenceRows;
@@ -457,7 +463,9 @@ function panel(){
  return '<div class="ab" data-area-browser data-screen="'+screen+'">'+(screen==='trainer'?trainerScreen(u,r,t):screen==='area'?areaScreen(u,r):searchScreen(u))+'</div>';
 }
 function drawResults(){
- const root=document.querySelector('[data-ab-results]');if(root)root.innerHTML=searchResults(pstate(),!!root.closest('[data-map-area-search]'));
+ const root=document.querySelector('[data-ab-results]');if(!root)return;
+ const u=pstate(),host=root.closest('[data-map-area-search]');root.innerHTML=searchResults(u,!!host);
+ const clear=host?.querySelector('[data-ab-action="clear-search"]');if(clear)clear.disabled=!u.term&&!u.region;
 }
 function draw(focus='title'){
  rerender();
@@ -484,7 +492,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='ab-item-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.itemQuery=e.target.value.slice(0,100);drawItems(r,u);save();return}
  if(e.target.id==='ab-trainer-search'){const u=pstate(),r=byId.get(u.id);if(!r)return;u.trainerQuery=e.target.value.slice(0,100);const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u);save();return}
  if(e.target.id!=='ab-search')return;
- const u=pstate();u.term=e.target.value.slice(0,100);u.limit=pageSize;drawResults();save();
+ const u=pstate();u.term=e.target.value.slice(0,100);u.limit=pageSize;u.mapLimit=mapPageSize;drawResults();save();
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
@@ -506,7 +514,7 @@ document.addEventListener('change',e=>{
  if(id==='ab-item-status'){const r=byId.get(u.id);if(!r)return;u.itemStatus=['all','remaining','done','review'].includes(v)?v:'all';drawItems(r,u)}
  if(id==='ab-trainer-status'){const r=byId.get(u.id);if(!r)return;u.trainerStatus=trainerStatusOptions.some(x=>x[0]===v)?v:'all';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
  if(id==='ab-trainer-floor'){const r=byId.get(u.id);if(!r)return;u.trainerFloor=r.trainers.some(t=>t.floor===v)?v:'';const results=document.querySelector('[data-ab-trainer-results]');if(results)results.innerHTML=trainerResults(r,u)}
- if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;drawResults();}
+ if(id==='ab-region'){u.region=allRegions.includes(v)?v:'';u.limit=pageSize;u.mapLimit=mapPageSize;drawResults();}
  if(id==='ab-stage'){u.stage=v;u.variant=null;u.slot=null;draw('#ab-stage');}
  if(id==='ab-variant'){u.variant=Number(v);u.slot=null;draw('#ab-variant');}
  save();
@@ -531,9 +539,14 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ab-action]');if(!b)return;
  const {abAction:k,abValue:v}=b.dataset,u=pstate(),mapSearch=!!b.closest('[data-map-area-search]');
  if(mapSearch&&k==='open'){window.v5OpenCompactArea?.(v);return;}
+ if(mapSearch&&k==='clear-search'){
+  Object.assign(u,{term:'',region:'',limit:pageSize,mapLimit:mapPageSize});
+  const query=document.getElementById('ab-search'),region=document.getElementById('ab-region');if(query)query.value='';if(region)region.value='';drawResults();save();query?.focus({preventScroll:true});return;
+ }
  if(k==='more'){
-  const n=(u.limit||pageSize);u.limit=n+pageSize;drawResults();save();
-  document.querySelectorAll('[data-ab-results] [data-ab-action="open"]').item(n+(u.term?0:(u.recent||[]).filter(id=>byId.has(id)&&(!u.region||byId.get(id).region===u.region)).length))?.focus();return;
+  const rows='[data-ab-results] [data-ab-action="open"]',n=document.querySelectorAll(rows).length;
+  if(mapSearch)u.mapLimit=searchLimit(u,true)+mapPageSize;else u.limit=searchLimit(u,false)+pageSize;
+  drawResults();save();document.querySelectorAll(rows).item(n)?.focus();return;
  }
  if(k==='npc-item'||k==='prerequisite'){
   const r=byId.get(u.id);if(!r||u.view!=='area')return;

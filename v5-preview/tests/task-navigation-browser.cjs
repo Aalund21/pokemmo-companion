@@ -24,6 +24,18 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
    assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
    assert.equal(await content.locator('[data-map-area-search]').count(),1);
+   const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
+   assert.equal(await clear.isDisabled(),true);
+   await content.locator('#ab-region').selectOption('Johto');
+   assert.equal(await areaRows.count(),6);
+   await embedded.getByRole('button',{name:'Show more areas',exact:true}).click();
+   assert.equal(await areaRows.count(),12);
+   assert.equal(await areaRows.nth(6).evaluate(e=>document.activeElement===e),true);
+   await clear.click();
+   assert.equal(await content.locator('#ab-region').inputValue(),'');
+   assert.equal(await content.locator('#ab-search').inputValue(),'');
+   assert.equal(await clear.isDisabled(),true);
+   assert.equal(await areaRows.count(),0);
    await content.locator('#ab-search').fill('Route 30');
    await content.locator('#ab-region').selectOption('Johto');
    const mapResult=content.getByRole('button',{name:'Open map: Route 30, Johto',exact:true});
