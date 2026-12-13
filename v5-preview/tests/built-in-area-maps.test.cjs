@@ -204,3 +204,9 @@ test('Hoenn and Sinnoh first-gym corridors retain source directions and unresolv
  const v=M.room(id,selected,Atlas,route);if(v.x===null){a.ok(!h.includes('data-starter-landmark="'+selected+'"'));a.match(h,/position unverified/);}
  }
 });
+
+test('second-gym Kanto and Johto corridors keep unresolved cave sections distinct and unplaced',()=>{
+ for(const [file,count,selected] of [["kanto-route-3",2,"starter-center"],["kanto-route-4",2,"starter-west-mouth"],["kanto-mt-moon",2,"starter-ladders"],["kanto-cerulean-city",4,"starter-gym"],["johto-sprout-tower",0,"starter-entrance"],["johto-route-32",3,"starter-paths"],["johto-union-cave",0,"starter-main"],["johto-route-33",2,"starter-weather"],["johto-azalea-town",3,"starter-kurt"],["johto-slowpoke-well",0,"starter-entrance"]]){
+ const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
