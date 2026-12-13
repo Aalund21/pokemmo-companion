@@ -998,3 +998,19 @@ test('Kanto forward Cycling Road crossing requires independent western Snorlax c
  a.equal(p('pallet-town','pewter-city',[]).status,'Source-listed chain');a.equal(p('pewter-city','cerulean-city',['Brock defeated']).status,'Source-listed chain');a.equal(p('cerulean-city','lavender-town',['Cut']).status,'Source-listed chain');
  for(const x of ['celadon-city','route-16']){const r=rows.find(r=>r.id===id(x));a.equal(r.map.coordinates,null);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
 });
+
+test('Kanto forward Seafoam crossing preserves Surf and Strength gates and separate Pallet alternative',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const id=x=>'kanto:'+x,gate=['Surf','Strength'],p=(f,t,h=gate,rr=rows)=>A.referencePath(rr,id(f),id(t),{available:h,avoidUnreviewedThrough:true}),q=p('fuchsia-city','cinnabar-island');
+ a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),['route-19','route-20','seafoam-islands','route-20','cinnabar-island'].map(id));a.deepEqual([...q.required].sort(),[...gate].sort());a.equal(q.unknownRequirements,false);a.deepEqual(q.throughWarnings,[]);
+ for(const h of [[],['Surf'],['Strength'],['Fly','Surf']])a.equal(p('fuchsia-city','cinnabar-island',h).status,'No sourced chain');
+ a.equal(p('fuchsia-city','route-19',[]).status,'Source-listed chain');a.equal(p('route-20','cinnabar-island').status,'Source-listed chain');a.equal(p('cinnabar-island','fuchsia-city').status,'No sourced chain');
+ const alt=p('pallet-town','cinnabar-island',['Surf']);a.equal(alt.status,'Source-listed chain');a.deepEqual(alt.steps.map(e=>e.to),['route-21','cinnabar-island'].map(id));a.deepEqual(alt.required,['Surf']);a.equal(p('pallet-town','cinnabar-island',[]).status,'No sourced chain');
+ const alter=(which,fn)=>rows.map(r=>r.id===id(which)?fn(r):r);
+ a.equal(p('fuchsia-city','cinnabar-island',gate,alter('seafoam-islands',r=>({...r,connections:[]}))).status,'No sourced chain');
+ a.equal(p('fuchsia-city','cinnabar-island',gate,alter('seafoam-islands',r=>({...r,connections:[...r.connections,...r.connections]}))).status,'No sourced chain');
+ a.equal(p('fuchsia-city','cinnabar-island',gate,alter('seafoam-islands',r=>({...r,connections:r.connections.map(c=>({...c,requires:['Dive']}))}))).status,'No sourced chain');
+ a.equal(p('fuchsia-city','cinnabar-island',gate,alter('route-20',r=>({...r,throughReview:[...r.throughReview,{from:'Route 19',to:'Seafoam Islands',requirementMode:'blocked'}]}))).status,'No sourced chain');
+ a.equal(p('pallet-town','pewter-city',[]).status,'Source-listed chain');a.equal(p('pewter-city','cerulean-city',['Brock defeated']).status,'Source-listed chain');a.equal(p('cerulean-city','lavender-town',['Cut']).status,'Source-listed chain');a.equal(p('celadon-city','fuchsia-city',['Route 16 Snorlax cleared','Bike']).status,'Source-listed chain');
+ for(const x of ['fuchsia-city','route-20']){const r=rows.find(r=>r.id===id(x));a.equal(r.map.coordinates,null);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
+});
