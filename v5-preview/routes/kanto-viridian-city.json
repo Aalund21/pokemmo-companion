@@ -78,6 +78,16 @@
       "quantity": 1,
       "kind": "gift",
       "requires": []
+    },
+    {
+      "id": "oak-parcel",
+      "name": "Oak's Parcel",
+      "location": "Viridian Poké Mart (exact interaction tile unverified)",
+      "quantity": 1,
+      "kind": "gift",
+      "requires": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "note": "Source-listed one-time story receipt; return to Oak in Pallet Town afterward. Current gameplay verification pending."
     }
   ],
   "trainers": [

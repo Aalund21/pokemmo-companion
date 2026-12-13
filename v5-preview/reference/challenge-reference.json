@@ -2571,14 +2571,19 @@
     {
       "id": "viridian-parcel",
       "areaId": "kanto:viridian-city",
-      "kind": "story-action",
+      "kind": "collect",
       "classification": "unknown",
-      "targets": [],
+      "targets": [
+        [
+          "items",
+          "oak-parcel"
+        ]
+      ],
       "sourceIds": [
         "playthrough",
         "area-kanto-viridian-city"
       ],
-      "note": "Collect Oak's parcel for the return to Pallet; no exact item checkpoint currently exists.",
+      "note": "Receive Oak's Parcel at the Viridian Poké Mart, then return south via Route 1 to Oak in Pallet Town. Pickup alone does not establish delivery or Pokédex receipt; exact interaction tile and current gate enforcement are unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
