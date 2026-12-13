@@ -42,11 +42,13 @@ function travelRequirements(routes){
  return [...values.values()].sort();
 }
 function recordedTravelRequirements(routes,checks={}){
- const routeId='johto:blackthorn-city',trainerId='npc:johto:blackthorn-city:gym-leader-clair';
- const matching=routes.filter(r=>r.id===routeId&&r.region==='Johto');
- if(matching.length!==1)return [];
- const trainers=matching[0].trainers.filter(t=>t.id===trainerId&&t.name==='Gym Leader Clair'&&!t.identityUnknown&&!t.stageUnresolved);
- return trainers.length===1&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true?['Clair defeated']:[];
+ const gates=[['johto:blackthorn-city','Johto','npc:johto:blackthorn-city:gym-leader-clair','Gym Leader Clair','Clair defeated'],['kanto:pewter-city','Kanto','npc:kanto:pewter-city:gym-leader-brock','Gym Leader Brock','Brock defeated']];
+ return gates.flatMap(([routeId,region,trainerId,name,requirement])=>{
+  const matching=routes.filter(r=>r.id===routeId&&r.region===region);
+  if(matching.length!==1)return [];
+  const trainers=matching[0].trainers.filter(t=>t.id===trainerId);
+  return trainers.length===1&&trainers[0].name===name&&!trainers[0].identityUnknown&&!trainers[0].stageUnresolved&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true?[requirement]:[];
+ });
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
  return referencePathFromConnections(connections(routes),from,to,{available,avoidUnreviewedThrough});
@@ -79,9 +81,9 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
    enqueue({id:e.to,prev:cur.id,cost:cur.cost+1,parent:cur,edges:[e],warning:review?{area:r.name,from:previous.name,to:next.name,via:review.via,requires,note:review.note,requirementMode:mode}:null});
   }
   for(const crossing of g.byId.get(cur.id).reviewedSectorCrossings||[]){
-   if(crossing.from!==cur.prev||!crossing.source||!Array.isArray(crossing.requires)||crossing.requires.some(x=>!has(x))||!Array.isArray(crossing.steps)||crossing.steps.length<2||crossing.steps.at(-1)?.to!==crossing.to)continue;
+   if((crossing.from!==cur.prev&&!(crossing.allowFromStart===true&&cur.parent===null&&cur.prev===null))||!crossing.source||!Array.isArray(crossing.requires)||crossing.requires.some(x=>!has(x))||!Array.isArray(crossing.steps)||crossing.steps.length<2||crossing.steps.at(-1)?.to!==crossing.to)continue;
    let at=cur.id,prev=cur.prev,steps=[],valid=true;
-   for(const leg of crossing.steps){const choices=(adj.get(at)||[]).filter(e=>e.to===leg.to&&(leg.connectionDirection===undefined||typeof leg.connectionDirection==='string'&&leg.connectionDirection===e.direction));if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0];if(e.requires===null){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?e.requires:[...new Set([...e.requires,...crossing.requires])]});prev=at;at=e.to;}
+   for(const leg of crossing.steps){const choices=g.edges.filter(e=>e.from===at&&e.to===leg.to&&(leg.connectionDirection===undefined||typeof leg.connectionDirection==='string'&&leg.connectionDirection===e.direction));if(choices.length!==1||!leg.direction){valid=false;break}const e=choices[0],previous=g.byId.get(prev),next=g.byId.get(e.to),blocked=(g.byId.get(at).throughReview||[]).some(w=>w.requirementMode==='blocked'&&previous&&next&&norm(w.from)===norm(previous.name)&&norm(w.to)===norm(next.name));const reviewed=e.requires===null&&typeof leg.connectionDirection==='string'&&Array.isArray(leg.reviewedRequires)?leg.reviewedRequires:e.requires;if(blocked||!Array.isArray(reviewed)||reviewed.some(x=>typeof x!=='string'||!x.trim()||!has(x))){valid=false;break}steps.push({...e,direction:leg.direction,source:crossing.source,requires:steps.length?reviewed:[...new Set([...reviewed,...crossing.requires])]});prev=at;at=e.to;}
    if(valid&&at===crossing.to)enqueue({id:at,prev,cost:cur.cost+steps.length,parent:cur,edges:steps,warning:null});
   }
  }
