@@ -162,3 +162,20 @@ test('Kanto prototype walkthrough preserves route-specific and unresolved refere
  assert.ok(T.checkpoint(routes,JSON.stringify(['kanto:rocket-game-corner','items','lift-key-14'])));
  assert.deepEqual(ids.get('route16-snorlax-clearance').targets,[]);
 });
+
+test('Hoenn prototype walkthrough connects guide milestones and preserves unverified pickup status', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ const pairs=[["birch-dex","petalburg-woods-aqua"],["petalburg-woods-aqua","hoenn-gym0"],["hoenn-gym0","rusturf-aqua-grunt"],["briney-transport","hoenn-gym1"],["hoenn-gym1","granite-letter"],["granite-letter","slateport-aqua"],["slateport-goods","mauville-rock-smash"],["mauville-rock-smash","hoenn-gym2"],["hoenn-gym2","chimney-maxie"],["chimney-maxie","hoenn-gym3"],["hoenn-gym3","hoenn-gym4"],["hoenn-gym4","petalburg-surf"],["petalburg-surf","weather-shelly"],["route119-rival","route120-scope"],["chimney-maxie","chimney-meteorite"],["hoenn-gym5","pyre-magma-emblem"],["pyre-magma-emblem","magma-maxie"],["aqua-matt","hoenn-gym6"],["hoenn-gym6","mossdeep-dive"],["seafloor-archie","origin-wallace"]];
+ for(const [before,after] of pairs){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('hoenn:')&&ids.get(after).areaId.startsWith('hoenn:'));
+ }
+ for(const id of ['mauville-rock-smash','chimney-meteorite','pyre-magma-emblem']){
+  assert.equal(rows.filter(x=>x.id===id).length,1);const row=ids.get(id);
+  assert.equal(row.classification,'unknown');
+  assert.ok(!R.objectives.some(x=>x.id===id));
+  for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+ }
+});

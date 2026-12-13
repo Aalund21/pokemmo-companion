@@ -3063,6 +3063,62 @@
       "note": "Use the Poké Flute to resolve the Route 16 Snorlax encounter before the conventional Cycling Road approach to Fuchsia. This is route-specific, not a universal story gate or a permanent catch requirement.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mauville-rock-smash",
+      "areaId": "hoenn:mauville-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-smash"
+        ]
+      ],
+      "sourceIds": [
+        "regional-playthrough-crosscheck"
+      ],
+      "note": "Collect Rock Smash at the listed house before the conventional northern story route. Field permission and alternate travel are separate from obtaining the HM.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "chimney-meteorite",
+      "areaId": "hoenn:mt-chimney",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "meteorite"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "area-hoenn-mt-chimney"
+      ],
+      "note": "Retrieve the Meteorite from the summit machine after Maxie on the documented route. Whether retrieval itself is required for onward travel is unverified.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "pyre-magma-emblem",
+      "areaId": "hoenn:mt-pyre",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "summit-magma-emblem-3"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Collect the Magma Emblem at the summit before the Magma Hideout story; exact current-client gate and individual Aqua battle bindings need review.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -4541,6 +4597,206 @@
       ],
       "status": "guide-order",
       "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "birch-dex",
+      "after": "petalburg-woods-aqua",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "petalburg-woods-aqua",
+      "after": "hoenn-gym0",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym0",
+      "after": "rusturf-aqua-grunt",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "briney-transport",
+      "after": "hoenn-gym1",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym1",
+      "after": "granite-letter",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "granite-letter",
+      "after": "slateport-aqua",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "slateport-goods",
+      "after": "mauville-rock-smash",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "mauville-rock-smash",
+      "after": "hoenn-gym2",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym2",
+      "after": "chimney-maxie",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "chimney-maxie",
+      "after": "hoenn-gym3",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym3",
+      "after": "hoenn-gym4",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym4",
+      "after": "petalburg-surf",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "petalburg-surf",
+      "after": "weather-shelly",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "route119-rival",
+      "after": "route120-scope",
+      "sourceIds": [
+        "regional-playthrough-crosscheck",
+        "playthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "chimney-maxie",
+      "after": "chimney-meteorite",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym5",
+      "after": "pyre-magma-emblem",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "pyre-magma-emblem",
+      "after": "magma-maxie",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "aqua-matt",
+      "after": "hoenn-gym6",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "hoenn-gym6",
+      "after": "mossdeep-dive",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "seafloor-archie",
+      "after": "origin-wallace",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
     }
   ],
   "storyRequirements": [
