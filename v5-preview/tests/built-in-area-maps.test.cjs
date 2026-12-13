@@ -176,3 +176,16 @@ test('Hoenn and Sinnoh starter routes use sourced directions and keep unlocated 
   a.doesNotMatch(M.render(id,{landmarks:false},Atlas,route),/data-starter-landmark=/);
  }
 });
+
+test('early Kanto Johto Unova connections are selectable without inventing encounter positions',()=>{
+ for(const [file,count,unknown] of [["kanto-route-1",2,"starter-potion"],["johto-route-29",5,"starter-tutorial"],["unova-route-1",3,"starter-juniper"],["kanto-viridian-city",4,"starter-gym"],["johto-cherrygrove-city",2,"starter-guide"],["unova-accumula-town",2,"starter-n"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;
+  a.equal(M.available(id,Atlas,route),true);
+  const h=M.render(id,{selected:unknown},Atlas,route);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);
+  a.ok(h.includes('data-builtin-room="'+unknown+'" aria-pressed="true"'));
+  a.ok(!h.includes('data-starter-landmark="'+unknown+'"'));
+  a.equal(M.room(id,unknown,Atlas,route).x,null);
+  a.match(h,/position unverified/);a.match(h,/Not to scale/);
+ }
+});
