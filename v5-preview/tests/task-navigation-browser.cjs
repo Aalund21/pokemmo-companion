@@ -64,6 +64,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-region').inputValue(),'Johto');
    await content.locator('#ab-region').selectOption('Unova');
    await content.locator('#ab-search').fill('Striaton City');
+   assert.match(await embedded.locator('[data-ab-action="open"][data-ab-value="unova:striaton-city"]').innerText(),/Built-in diagram/);
    await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
    await content.getByRole('button',{name:'View built-in diagram',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Route library');
@@ -74,6 +75,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>sub),'Map');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await content.locator('#ab-region').inputValue(),'Unova');
+   await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
+   await content.getByRole('button',{name:'View built-in diagram',exact:true}).click();
+   await content.getByRole('button',{name:'Return to map search',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Map');
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination),null);
+   assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
+   assert.equal(await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
    await pick('Adventure|Map');

@@ -199,7 +199,8 @@ const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
 function areaSearchRow(r,extra=''){
- const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id,extra);
+ const built=!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r);
+ const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
 }
