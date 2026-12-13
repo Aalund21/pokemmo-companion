@@ -3119,6 +3119,125 @@
       "note": "Collect the Magma Emblem at the summit before the Magma Hideout story; exact current-client gate and individual Aqua battle bindings need review.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "oreburgh-gate-rock-smash",
+      "areaId": "sinnoh:oreburgh-gate",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-smash"
+        ]
+      ],
+      "note": "Receive Rock Smash from the hiker while crossing toward Oreburgh. The guide places the gift on the entry crossing; existing area floor evidence conflicts. No exact tile or current gate enforcement asserted.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "oreburgh-mine-roark",
+      "areaId": "sinnoh:oreburgh-mine",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Speak with Roark at the mine before returning to challenge his gym. Exact NPC location is not verified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "iron-island-strength",
+      "areaId": "sinnoh:iron-island",
+      "kind": "collect",
+      "targets": [],
+      "note": "Obtain Strength from Riley near the island cave entrance on the documented route. The canonical item checkpoint is missing; do not invent one or count this as the Riolu Egg.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "canalave-library-meeting",
+      "areaId": "sinnoh:canalave-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Attend the post-gym library meeting before the lake crisis; precise location and dialogue triggers remain unverified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route217-rock-climb",
+      "areaId": "sinnoh:route-217",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "rock-climb"
+        ]
+      ],
+      "note": "Collect Rock Climb on the snowy route before Snowpoint; acquisition and badge-based field permission remain separate.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "veilstone-hq-resolution",
+      "areaId": "sinnoh:veilstone-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Complete the documented Galactic warehouse and headquarters sequence, obtain the access key, defeat the leaders and release the captive Pokémon. Headquarters subareas lack canonical records; no exact trainer, item or map binding asserted.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sunyshore-lighthouse-volkner",
+      "areaId": "sinnoh:sunyshore-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Speak with Volkner at the Vista Lighthouse before the gym visit. Exact interaction tile and current trigger remain unverified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sunyshore-waterfall",
+      "areaId": "sinnoh:sunyshore-city",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-waterfall"
+        ]
+      ],
+      "note": "Receive Waterfall from Jasmine after the gym; field permission and actual use remain separate.",
+      "classification": "unknown",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -4797,6 +4916,276 @@
       ],
       "status": "guide-order",
       "note": "Advisory conventional Hoenn route order; optional detours, current-client access and mandatory status remain separate."
+    },
+    {
+      "before": "sinnoh-starter",
+      "after": "sinnoh-initial-rival",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-initial-rival",
+      "after": "rowan-dex",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "rowan-dex",
+      "after": "jubilife-poketch",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "jubilife-poketch",
+      "after": "barry-route203",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "barry-route203",
+      "after": "oreburgh-gate-rock-smash",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "oreburgh-gate-rock-smash",
+      "after": "oreburgh-mine-roark",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "oreburgh-mine-roark",
+      "after": "sinnoh-gym0",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym0",
+      "after": "jubilife-galactic",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "jubilife-galactic",
+      "after": "floaroma-meadow-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "windworks-mars",
+      "after": "eterna-cut",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-cut",
+      "after": "sinnoh-gym1",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym1",
+      "after": "eterna-cycle-shop-rescue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-cycle-shop-rescue",
+      "after": "eterna-bicycle",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "eterna-bicycle",
+      "after": "sinnoh-gym2",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym2",
+      "after": "sinnoh-gym3",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym3",
+      "after": "veilstone-dex-rescue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "veilstone-dex-rescue",
+      "after": "sinnoh-gym4",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym4",
+      "after": "route-210-psyduck",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "celestic-surf",
+      "after": "sinnoh-gym5",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym5",
+      "after": "iron-island-strength",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "iron-island-strength",
+      "after": "canalave-library-meeting",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "canalave-library-meeting",
+      "after": "valor-saturn",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "verity-mars",
+      "after": "route217-rock-climb",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "route217-rock-climb",
+      "after": "sinnoh-gym6",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym6",
+      "after": "acuity-barry",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "acuity-barry",
+      "after": "veilstone-hq-resolution",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "veilstone-hq-resolution",
+      "after": "spear-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "distortion-giratina",
+      "after": "sunyshore-lighthouse-volkner",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sunyshore-lighthouse-volkner",
+      "after": "sinnoh-gym7",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "sinnoh-gym7",
+      "after": "sunyshore-waterfall",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022"
+      ],
+      "status": "guide-order",
+      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
     }
   ],
   "storyRequirements": [

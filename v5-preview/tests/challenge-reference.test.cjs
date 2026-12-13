@@ -179,3 +179,19 @@ test('Hoenn prototype walkthrough connects guide milestones and preserves unveri
   for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
  }
 });
+
+test('Sinnoh prototype walkthrough connects advisory milestones without inventing missing checkpoint identities', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ for(const [before,after] of [["sinnoh-starter","sinnoh-initial-rival"],["sinnoh-initial-rival","rowan-dex"],["rowan-dex","jubilife-poketch"],["jubilife-poketch","barry-route203"],["barry-route203","oreburgh-gate-rock-smash"],["oreburgh-gate-rock-smash","oreburgh-mine-roark"],["oreburgh-mine-roark","sinnoh-gym0"],["sinnoh-gym0","jubilife-galactic"],["jubilife-galactic","floaroma-meadow-grunts"],["windworks-mars","eterna-cut"],["eterna-cut","sinnoh-gym1"],["sinnoh-gym1","eterna-cycle-shop-rescue"],["eterna-cycle-shop-rescue","eterna-bicycle"],["eterna-bicycle","sinnoh-gym2"],["sinnoh-gym2","sinnoh-gym3"],["sinnoh-gym3","veilstone-dex-rescue"],["veilstone-dex-rescue","sinnoh-gym4"],["sinnoh-gym4","route-210-psyduck"],["celestic-surf","sinnoh-gym5"],["sinnoh-gym5","iron-island-strength"],["iron-island-strength","canalave-library-meeting"],["canalave-library-meeting","valor-saturn"],["verity-mars","route217-rock-climb"],["route217-rock-climb","sinnoh-gym6"],["sinnoh-gym6","acuity-barry"],["acuity-barry","veilstone-hq-resolution"],["veilstone-hq-resolution","spear-grunts"],["distortion-giratina","sunyshore-lighthouse-volkner"],["sunyshore-lighthouse-volkner","sinnoh-gym7"],["sinnoh-gym7","sunyshore-waterfall"]]){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('sinnoh:')&&ids.get(after).areaId.startsWith('sinnoh:'));
+ }
+ for(const id of ["oreburgh-gate-rock-smash","oreburgh-mine-roark","iron-island-strength","canalave-library-meeting","route217-rock-climb","veilstone-hq-resolution","sunyshore-lighthouse-volkner","sunyshore-waterfall"]){
+  assert.equal(rows.filter(x=>x.id===id).length,1);const row=ids.get(id);
+  assert.equal(row.classification,'unknown');assert.ok(!R.objectives.some(x=>x.id===id));
+  for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+ }
+ for(const id of ['iron-island-strength','veilstone-hq-resolution'])assert.deepEqual(ids.get(id).targets,[]);
+});
