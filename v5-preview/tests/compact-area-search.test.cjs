@@ -233,3 +233,13 @@ test('unverified areas explain source scope without manufacturing no-wild claims
   a.equal(encounterGapNotice(r,{pokemon:[{rows:[{}]}]},String,()=>''),'');
  }
 });
+
+test('region-qualified area searches work before or after the name without overriding the selected region',()=>{
+ for(const q of ['Unova Route 1','route1 unova','UNOVA · R1','Unova 1'])a.deepEqual(areaSearch(i,q).map(x=>x.area.id),['unova:route-1']);
+ a.deepEqual(areaSearch(i,'Kanto Pokémon Tower').map(x=>x.area.id),['kanto:pokemon-tower']);
+ a.equal(areaSearch(i,'Kanto Route 1','Unova').length,0);
+ a.equal(areaSearch(i,'Kanto Route 1 Unova').length,0);
+ a.equal(areaSearch(i,'Kanto').length,5);
+ a.equal(areaSearch(i,'Sinnoh').length,0);
+ a.deepEqual(areaSearch(i,'Unova Route 1','Unova').map(x=>x.area.id),['unova:route-1']);
+});
