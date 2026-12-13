@@ -216,3 +216,9 @@ test('Hoenn Sinnoh Unova second-gym reference corridors retain known directions 
  const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+test('Kanto and Johto third-gym references distinguish gates, bypasses and unplaced interiors',()=>{
+ for(const [file,count,selected] of [["kanto-route-24",2,"starter-bridge"],["kanto-route-25",2,"starter-maze"],["kanto-route-5",3,"starter-ledges"],["kanto-underground-route-5-6",2,"starter-trade"],["kanto-route-6",2,"starter-underground"],["kanto-vermilion-city",2,"starter-harbor"],["kanto-s-s-anne",0,"starter-harbor"],["johto-ilex-forest",1,"starter-route34"],["johto-route-34",2,"starter-daycare"],["johto-goldenrod-city",2,"starter-gym"]]){
+ const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
