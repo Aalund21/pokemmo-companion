@@ -28,15 +28,22 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  const old=rows(history,run),at=date(input.at,now);
  if(at<date(run.startedAt,now)||input.confirmed!==true||!label(input.evidence)||!['trainer-victory','item-collected','story-action'].includes(input.kind))throw Error('Confirm the actual completed action during this run');
  const key=input.objective;
+ if(input.result==='starter-selected'&&(input.kind!=='story-action'||!C.guideActionTarget?.(route,key)))throw Error('Starter selection requires the exact advisory starter objective');
  if(leagueCheckpoint(route,key))throw Error('Use consecutive league attempt tracking for this opponent');
  let name,scope;
  if(input.kind==='story-action'){
+  const guide=C.guideActionTarget?.(route,key);
+  if(guide){
+   if(input.actionCompleted!==true||input.result!=='starter-selected')throw Error('Confirm actual starter selection, not arrival, dialogue or a wild catch');
+   name=guide.name;scope=guide.scope;
+  }else{
   const hit=C.areaObjectives(run,route,checks(history,run),tools,null).rows.find(x=>x.kind==='story'&&x.key===key);
   if(!hit||input.actionCompleted!==true)throw Error('Dialogue alone does not prove a completed story action');
   const kind=storyKind(C,route,key);
   if(['battle','battle-all'].includes(kind)&&(input.result!=='victory'||input.stage!=='story'))throw Error('Confirm actual required story victory, not dialogue alone');
   if(kind==='temporary-capture'&&input.result!=='capture')throw Error('Confirm actual temporary story capture, not dialogue alone');
   name=hit.name;scope=hit.scope;
+  }
  }else{
   const hit=tools.checkpoint([route],key),kind=input.kind==='trainer-victory'?'trainers':'items';
   if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
@@ -61,7 +68,7 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  return [...history,{runId:run.id,areaId:route.id,objective:key,kind:input.kind,name,at,evidence:input.evidence.trim(),...(scope!==undefined?{scope}:{}),source:'manual-reviewed-observation'}];
 }
 function reviewedRun(history,run){
- const story=rows(history,run).filter(x=>x.kind==='story-action').map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence,...(typeof x.scope==='string'?{scope:x.scope}:{})}));
+ const story=rows(history,run).filter(x=>x.kind==='story-action'&&!String(x.objective).startsWith(JSON.stringify([x.areaId,'guide-action']).slice(0,-1)+',')).map(x=>({key:x.objective,at:x.at,confirmed:true,evidence:x.evidence,...(typeof x.scope==='string'?{scope:x.scope}:{})}));
  const storyVisitEvidence=rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(x.source)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&label(x.evidence)).map(x=>({key:x.objective,at:x.at}));
  return {...run,storyReviews:story,storyVisitEvidence};
 }
