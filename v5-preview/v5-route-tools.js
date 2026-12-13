@@ -56,6 +56,9 @@ function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=fal
 function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedThrough=false}={}){
  if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
+ // An area name alone cannot identify a player's side of a split corridor.
+ const startSectorUnresolved=from!==to&&['kanto:route-2','kanto:viridian-forest','kanto:route-4','kanto:mt-moon','kanto:route-10','kanto:rock-tunnel','kanto:route-12','kanto:route-16','kanto:route-20','kanto:seafoam-islands'].includes(from);
+ if(startSectorUnresolved&&avoidUnreviewedThrough)return {status:'No sourced chain',steps:[],required:[],unknownRequirements:true,throughWarnings:[],startSectorUnresolved:true};
  const access=available===null?null:new Set(available.map(abilityKey)),adj=new Map(),has=x=>access===null||access.has(abilityKey(x));
  for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}
  const seen=new Map([[JSON.stringify([null,from]),0]]),queue=[{id:from,prev:null,cost:0,parent:null,edges:[],warning:null}];
@@ -68,7 +71,7 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
    for(let cursor=cur;cursor.parent;cursor=cursor.parent){for(let j=cursor.edges.length-1;j>=0;j--)steps.push(cursor.edges[j]);if(cursor.warning)throughWarnings.push(cursor.warning);}
    steps.reverse();throughWarnings.reverse();
    const required=[...new Map([...steps.flatMap(e=>e.requires||[]),...throughWarnings.filter(w=>w.requirementMode==='mandatory').flatMap(w=>w.requires)].map(x=>[abilityKey(x),x])).values()];
-   return {status:'Source-listed chain',steps,required,unknownRequirements:steps.some(e=>e.requires===null)||throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings};
+   return {status:'Source-listed chain',steps,required,unknownRequirements:startSectorUnresolved||steps.some(e=>e.requires===null)||throughWarnings.some(w=>w.requirementMode!=='mandatory'),throughWarnings,...(startSectorUnresolved?{startSectorUnresolved:true}:{})};
   }
   for(const e of adj.get(cur.id)||[]){
    if(e.to===cur.prev)continue;
@@ -87,7 +90,7 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
    if(valid&&at===crossing.to)enqueue({id:at,prev,cost:cur.cost+steps.length,parent:cur,edges:steps,warning:null});
   }
  }
- return {status:'No sourced chain',steps:[],required:[],unknownRequirements:false,throughWarnings:[]};
+ return {status:'No sourced chain',steps:[],required:[],unknownRequirements:startSectorUnresolved,throughWarnings:[],...(startSectorUnresolved?{startSectorUnresolved:true}:{})};
 }
 function checkpointLookup(routes){const index=new Map();for(const route of routes){if(index.has(route.id))continue;const kinds={};for(const kind of ['items','trainers']){const entries=new Map();for(const e of route[kind]||[])if(!entries.has(e.id))entries.set(e.id,e);kinds[kind]=entries}index.set(route.id,{route,kinds})}return key=>{let v;try{v=JSON.parse(key)}catch{return null}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||!['items','trainers'].includes(v[1]))return null;const r=index.get(v[0]),entry=r?.kinds[v[1]].get(v[2]);return entry?{route:r.route,kind:v[1],entry,key:JSON.stringify(v)}:null}}
 function sourceMarkerCurrent(routes,map,p){
