@@ -93,3 +93,45 @@ test('exact unbound story scope survives evidence replay and explicit scope re-r
  assert.equal(row(legacy,r).state,'story-review');
  assert.equal(row(A.record(legacy,active,r,T,Actual,{...event,replaceScope:true},now),r).state,'done');
 });
+
+
+test('all five starter selections record only exact advisory run evidence, not catches or gates',()=>{
+ const Actual=require('../v5-challenge.js'),T=require('../v5-route-tools.js'),R=require('../reference/challenge-reference.json');
+ const areas=['kanto:pallet-town','johto:new-bark-town','hoenn:route-101','sinnoh:route-201','unova:nuvema-town'].map(id=>require('../routes/'+id.replace(':','-')+'.json'));
+ const active=Actual.newRun({id:'starter-guide',name:'Starter guide',at:start},now);
+ for(const r of areas){
+  const [q]=Actual.guideActionOptions(r);assert.ok(q);assert.equal(Actual.guideActionOptions(r).length,1);assert.equal(R.storyReviewCandidates.find(x=>x.id===q.id).classification,'unknown');
+  const event={kind:'story-action',objective:q.key,at:now-1000,confirmed:true,actionCompleted:true,result:'starter-selected',evidence:'Synthetic actual starter choice'};
+  const state=(h,rr=active)=>Actual.storyGuideStatus(rr,r,h,now).find(x=>x.id===q.id).state;
+  assert.equal(state([]),'awaiting-observation');
+  for(const patch of [{confirmed:false},{actionCompleted:false},{result:null},{result:'capture'},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],active,r,T,Actual,{...event,...patch},now));
+  const h=A.record([],active,r,T,Actual,event,now);assert.equal(state(h),'observed');assert.equal(state(h,{...active,id:'other'}),'awaiting-observation');
+  assert.equal(state([{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(state([{...h[0],source:'reviewed-league-attempt'}]),'awaiting-observation');assert.equal(state([h[0],h[0]]),'reference-review');
+  assert.equal(A.record(h,active,r,T,Actual,event,now),h);assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,active).catches,[]);
+  assert.deepEqual(Actual.areaObjectives(A.reviewedRun(h,active),r,{},T,null),Actual.areaObjectives(A.reviewedRun([],active),r,{},T,null));
+  assert.equal(Actual.storySequenceEvidence(active,r.region,areas,h,null,null,now).find(x=>x.id===q.id).evidenceState,'observed');
+ }
+ assert.deepEqual(Actual.guideActionOptions({id:'johto:route-36'}),[]);
+});
+
+
+test('starter outcome cannot be applied to a mandatory story action or ordinary item',()=>{
+ for(const objective of [story,item,trainer])assert.throws(()=>A.record([],run,route,tools,C,{...input,kind:objective===item?'item-collected':'story-action',objective,actionCompleted:true,result:'starter-selected'},now),/exact advisory starter objective/);
+});
+
+
+test('starter review UI saves only the exact advisory observation and rejects stale area or duplicate submissions',()=>{
+ const fs=require('node:fs'),path=require('node:path'),Actual=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const routes=[require('../routes/kanto-pallet-town.json'),require('../routes/kanto-viridian-city.json')];
+ const active=Actual.newRun({id:'starter-ui',name:'Starter UI',at:start},now),state={drafts:{challengeV5:{area:routes[0].id,run:active},storyEvidenceV5:[]},routeChecksV5:{existing:true}},handlers=[],alerts=[];
+ let saves=0,renders=0;
+ const document={addEventListener:(type,fn)=>{if(type==='submit')handlers.push(fn)}};
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-story-evidence-ui.js'),'utf8');
+ new Function('V5StoryEvidence','V5Challenge','V5RouteTools','V5Routes','V','sub','renderers','document','formData','alert','save','rerender',ui)(A,Actual,T,routes,()=>state,'Playthrough',{},document,x=>x.data,x=>alerts.push(x),()=>saves++,()=>renders++);
+ const q=Actual.guideActionOptions(routes[0])[0],input={objective:q.key,outcome:'guide-starter',at:now-1000,confirmed:true,evidence:'Synthetic starter choice'};
+ const submit=data=>{for(const fn of handlers)fn({target:{dataset:{v5StoryEvidence:'1'},data},preventDefault(){}})};
+ submit({...input,confirmed:false});assert.equal(saves,0);
+ state.drafts.challengeV5.area=routes[1].id;submit(input);assert.equal(saves,0);
+ state.drafts.challengeV5.area=routes[0].id;submit(input);assert.equal(saves,1);assert.equal(renders,1);assert.equal(state.drafts.challengeV5.run,active);assert.deepEqual(state.routeChecksV5,{existing:true});assert.equal(state.drafts.storyEvidenceV5.length,1);
+ submit(input);assert.equal(saves,1);assert.equal(alerts.at(-1),'Already recorded');
+});
