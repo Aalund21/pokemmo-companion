@@ -19,12 +19,12 @@ function routeTools(){
 
 function placeTools(){
  const locations=available('Location atlas')?renderers['Location atlas']:null;
- return card('Find a place',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Route library')+'</div>')+'<div class="flex">'+shortcut('Open map atlas','Map atlas')+'</div>')
+ return card('Find a place',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Route library')+'</div>')+'<div class="flex">'+(available('Map atlas')?'<button type="button" data-map-task-atlas>Open full map atlas</button>':'')+'</div>')
    +(locations?details('Search encounters by location',locations(),'v5-map-task-locations'):'');
 }
 
 function reviewTools(){
- const links=shortcut('Town terrain evidence','Town terrain evidence')+shortcut('Open full map atlas','Map atlas')
+ const links=shortcut('Town terrain evidence','Town terrain evidence')
   +(moduleTabs.Settings.includes('Video review')&&typeof renderers['Video review']==='function'?btn('go','Review a recording','Settings|Video review','quiet'):'');
  return links?details('Map review','<p>Inspect terrain, floors, or recordings when a map is incomplete. Unreviewed sections are not confirmed routes.</p><div class="flex">'+links+'</div>','v5-map-task-review'):'';
 }
@@ -37,5 +37,6 @@ function mapLanding(){
 
 if(!moduleTabs.Adventure.includes(mapTab))moduleTabs.Adventure.push(mapTab);
 renderers[mapTab]=mapLanding;
+document.addEventListener('click',e=>{if(sub===mapTab&&e.target.closest('[data-map-task-atlas]'))window.v5OpenFullAtlas?.()});
 
 })();

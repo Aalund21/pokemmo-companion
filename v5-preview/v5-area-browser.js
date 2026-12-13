@@ -199,7 +199,8 @@ const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
 function areaSearchRow(r,extra=''){
- const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':''),'open',r.id,extra);
+ const built=!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r);
+ const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
 }
@@ -422,9 +423,9 @@ function areaProgress(r){
 }
 function drawAreaProgress(r){const el=document.querySelector('[data-ab-area-progress]');if(el)el.innerHTML=areaProgress(r)}
 function areaScreen(u,r){
- if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+cmd('search','Change')+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
+ if(r.referenceOnly)return '<small>'+esc(r.region+' · Encounter reference')+'</small>'+title(r.name)+'<div class="ab-actions">'+(u.mapSearchOrigin===r.id?cmd('map-search-return','Return to map search'):cmd('search','Change'))+'</div><p>Encounter-only location. Map, access, trainers, items and story requirements have not been reviewed. This page does not add playthrough objectives.</p><p>'+L(r.source.url,r.source.date?'Public encounter snapshot · '+r.source.date:'Public encounter reference')+'</p>'+(r.region==='Sinnoh'&&r.name==='Honey Tree'?'<p>Regional honey-tree encounter pool, not a physical destination or an individual tree. Tree-specific availability and timing are not established by these records.</p>':'')+areaRecords(r,'pokemon',u);
  return '<small>'+esc(r.region)+'</small>'+title(r.name)+
-  '<div class="ab-actions">'+cmd('search','Change')+cmd('map','Map Overview','','ab-active')+'</div>'+areaOrientationMarkup('area')+
+  '<div class="ab-actions">'+(u.mapSearchOrigin===r.id?cmd('map-search-return','Return to map search'):cmd('search','Change'))+cmd('map','Map Overview','','ab-active')+'</div>'+areaOrientationMarkup('area')+
   '<div data-ab-area-progress aria-live="polite">'+areaProgress(r)+'</div>'+
   activeRunPanel(r,u)+
   areaPuzzleGuideMarkup(r,p().checks||{},regionData,typeof V5PuzzleReferences==='undefined'?null:V5PuzzleReferences,typeof V5PuzzleEvidence==='undefined'?null:V5PuzzleEvidence)+
@@ -474,10 +475,15 @@ function draw(focus='title'){
  else if(focus==='slot')root?.querySelector('[data-ab-slot-detail]')?.focus();
  else if(focus)root?.querySelector(focus)?.focus({preventScroll:true});
 }
+function rememberArea(u,id){
+ if(!byId.has(id))return;
+ u.recent=[id,...(Array.isArray(u.recent)?u.recent:[]).filter(k=>k!==id&&byId.has(k))].slice(0,4);
+}
 function open(u,id){
  if(!byId.has(id))return;
+ delete u.mapSearchOrigin;
  if(u.id!==id){u.tab=byId.get(id).referenceOnly?'pokemon':'trainers';u.trainerQuery='';u.trainerFloor='';u.trainerStatus='all';u.runFocus=false;u.trainerClass='all';u.itemClass='all';u.npcQuery='';u.itemQuery='';u.itemStatus='all';u.itemFloor='';u.encounterQuery='';u.encounterMethod='';u.encounterDex='all';u.encounterCondition='all';u.encounterHorde='all'}
- u.id=id;u.view='area';u.recent=[id,...(u.recent||[]).filter(k=>k!==id)].slice(0,4);
+ u.id=id;u.view='area';rememberArea(u,id);
 }
 function trainer(u,id){
  if(!byId.get(u.id)?.trainers.some(t=>t.id===id))return;
@@ -538,7 +544,8 @@ document.addEventListener('click',e=>{
  }
  const b=e.target.closest('[data-ab-action]');if(!b)return;
  const {abAction:k,abValue:v}=b.dataset,u=pstate(),mapSearch=!!b.closest('[data-map-area-search]');
- if(mapSearch&&k==='open'){window.v5OpenCompactArea?.(v);return;}
+ if(mapSearch&&k==='open'){window.v5OpenCompactArea?.(v,{fromMapSearch:true});return;}
+ if(k==='map-search-return'&&u.view==='area'&&u.mapSearchOrigin===u.id){window.v5ReturnMapSearch?.(u.id,'open');return;}
  if(mapSearch&&k==='clear-search'){
   Object.assign(u,{term:'',region:'',limit:pageSize,mapLimit:mapPageSize});
   const query=document.getElementById('ab-search'),region=document.getElementById('ab-region');if(query)query.value='';if(region)region.value='';drawResults();save();query?.focus({preventScroll:true});return;
@@ -604,6 +611,7 @@ document.addEventListener('click',e=>{
  if(k==='map'||k==='search-map'){
   const id=k==='search-map'?v:u.id,area=byId.get(id);
   if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
+  if(mapSearch)rememberArea(u,id);
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
   save();go('Adventure','Map atlas');return;}
@@ -617,9 +625,16 @@ document.addEventListener('click',e=>{
 });
 // Expose a read-only summary of the same directory used for exact compact area navigation.
 window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnly})=>({id,region,name,referenceOnly:referenceOnly===true}));
-window.v5OpenCompactArea=function(id){
+window.v5OpenCompactArea=function(id,{fromMapSearch=false,returnFromAtlas=false}={}){
  if(!byId.has(id))return false;
- open(pstate(),id);save();go('Adventure',route);return true;
+ const u=pstate(),origin=fromMapSearch||returnFromAtlas&&u.mapSearchOrigin===id;
+ open(u,id);if(origin)u.mapSearchOrigin=id;save();go('Adventure',route);return true;
+};
+window.v5ReturnMapSearch=function(id,action='search-map'){
+ if(!byId.has(id))return false;
+ go('Adventure','Map');
+ const root=document.querySelector('[data-map-area-search]'),button=[...(root?.querySelectorAll('[data-ab-action]')||[])].find(b=>b.dataset.abAction===action&&b.dataset.abValue===id);
+ (button||root?.querySelector('#ab-search'))?.focus({preventScroll:true});return true;
 };
 window.v5MapAreaSearch=()=>'<div class="ab" data-map-area-search>'+searchControls(pstate(),true)+'</div>';
 window.v5OpenCompactSearch=function(){
