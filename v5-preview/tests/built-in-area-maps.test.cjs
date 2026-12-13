@@ -288,3 +288,43 @@ test('Hoenn and Unova optional references preserve current, tide and access dist
   const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+
+test('remaining Hoenn and Unova references preserve separate underwater sectors and optional access',()=>{
+ for(const [file,count,selected] of [["hoenn-abandoned-ship",0,"starter-captain"],["unova-giant-chasm",0,"starter-field"],["unova-abundant-shrine",1,"starter-items"],["hoenn-new-mauville",0,"starter-return"],["hoenn-desert-underpass",0,"starter-fossil"],["hoenn-sealed-chamber",0,"starter-chamber"],["hoenn-artisan-cave",0,"starter-floors"],["hoenn-battle-frontier",0,"starter-cave"],["hoenn-altering-cave-hoenn",0,"starter-rotation"],["unova-p2-laboratory",0,"starter-lab"],["hoenn-safari-zone",0,"starter-south"],["hoenn-underwater",0,"starter-ship"],["unova-poke-transfer-lab",0,"starter-transfer"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
+
+
+test('Kanto and Johto optional references preserve directional gates and historical limits',()=>{
+ for(const [file,count,selected] of [["kanto-diglett-s-cave",2,"starter-tunnel"],["johto-dark-cave",0,"starter-dark"],["johto-cliff-cave",0,"starter-floors"],["johto-route-28",2,"starter-east"],["johto-safari-zone-gate",2,"starter-bazaar"],["johto-ruins-of-alph",3,"starter-puzzles"],["kanto-power-plant",0,"starter-mimics"],["johto-pokeathlon-dome",1,"starter-competition"],["johto-frontier-access",2,"starter-shops"],["kanto-cerulean-cave",1,"starter-floors"],["johto-bell-tower",0,"starter-boss"],["johto-bellchime-trail",0,"starter-tower"],["kanto-rocket-game-corner",0,"starter-office"],["johto-goldenrod-tunnel",0,"starter-switch"],["johto-global-terminal",0,"starter-floors"],["johto-moomoo-farm",0,"starter-farmhouse"],["johto-battle-frontier",0,"starter-facilities"],["johto-mt-silver",0,"starter-cave"],["kanto-four-island",1,"starter-town"],["kanto-icefall-cave",0,"starter-story"],["kanto-rocket-warehouse",0,"starter-gideon"],["kanto-altering-cave",0,"starter-rotation"],["kanto-berry-forest",0,"starter-silver"],["kanto-six-island",1,"starter-town"],["kanto-seven-island",2,"starter-town"],["johto-mt-silver-cave",0,"starter-red"],["johto-embedded-tower",0,"starter-tower"],["kanto-mt-ember",1,"starter-ruby"],["kanto-kindle-road",1,"starter-rocks"],["kanto-water-path",3,"starter-south"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
+
+
+test('remaining Kanto and Sinnoh optional references preserve source-only and directional distinctions',()=>{
+ for(const [file,count,selected] of [["kanto-treasure-beach",0,"starter-beach"],["kanto-cape-brink",0,"starter-approach"],["kanto-ruin-valley",1,"starter-rewards"],["kanto-memorial-pillar",0,"starter-site"],["kanto-sevault-canyon",0,"starter-site"],["kanto-three-isle-port",0,"starter-port"],["kanto-outcast-island",0,"starter-cave"],["kanto-tanoby-ruins",0,"starter-ruins"],["sinnoh-route-211",2,"starter-mountain"],["sinnoh-lost-tower",0,"starter-review"],["sinnoh-snowpoint-temple",0,"starter-regigigas"],["sinnoh-route-219",2,"starter-beach"],["sinnoh-route-220",2,"starter-lanes"],["sinnoh-route-221",2,"starter-gift"],["sinnoh-resort-area",1,"starter-villa"],["sinnoh-route-225",2,"starter-terrain"],["sinnoh-route-227",2,"starter-heal"],["sinnoh-route-228",2,"starter-tutor"],["sinnoh-route-230",2,"starter-island"],["sinnoh-celestic-town",2,"starter-ruins"],["sinnoh-route-226",3,"starter-water"],["sinnoh-route-229",3,"starter-pond"],["sinnoh-fight-area",2,"starter-frontier"],["sinnoh-survival-area",2,"starter-barry"],["sinnoh-fuego-ironworks",0,"starter-fuego"],["sinnoh-stark-mountain",1,"starter-story"],["sinnoh-old-chateau",0,"starter-tv"],["sinnoh-solaceon-ruins",1,"starter-upper"],["sinnoh-amity-square",0,"starter-walk"],["sinnoh-maniac-tunnel",0,"starter-upper"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
+
+
+test('final Sinnoh references preserve unavailable features and unverified maze routes',()=>{
+ for(const [file,count,selected] of [["sinnoh-hallowed-tower",0,"starter-site"],["sinnoh-wayward-cave",0,"starter-b1"],["sinnoh-spring-path",0,"starter-lake"],["sinnoh-great-marsh",0,"starter-terrain"],["sinnoh-verity-lakefront",2,"starter-north"],["sinnoh-pokemon-mansion",0,"starter-garden"],["sinnoh-trophy-garden",0,"starter-encounters"],["sinnoh-sendoff-spring",0,"starter-cave"],["sinnoh-pal-park",0,"starter-site"],["sinnoh-turnback-cave",0,"starter-maze"],["sinnoh-battle-frontier",0,"starter-site"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
+
+
+test('every bundled area has a classified reference without claiming missing geometry',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ a.equal(routes.length,358);a.equal(new Set(routes.map(r=>r.id)).size,routes.length);
+ const counts={diagram:0,section:0};
+ for(const route of routes){const kind=M.referenceKind(route.id,Atlas,route);a.ok(kind==='diagram'||kind==='section',route.id);a.equal(M.available(route.id,Atlas,route),true,route.id);counts[kind]++;}
+ a.deepEqual(counts,{diagram:251,section:107});
+ for(const id of ['sinnoh:pal-park','sinnoh:battle-frontier','sinnoh:distortion-world','kanto:tanoby-ruins']){const route=routes.find(r=>r.id===id);a.equal(M.referenceKind(id,Atlas,route),'section');a.doesNotMatch(M.render(id,{},Atlas,route),/data-starter-map|data-builtin-layer="landmarks"/);}
+ a.equal(M.referenceKind('sinnoh:unknown-fixture',Atlas,null),null);
+});
