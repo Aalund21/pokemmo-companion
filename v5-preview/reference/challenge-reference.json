@@ -1736,14 +1736,20 @@
     },
     {
       "id": "tower-fuji-flute",
-      "areaId": "kanto:pokemon-tower",
+      "areaId": "kanto:lavender-town",
       "classification": "unknown",
-      "kind": "story-action",
-      "targets": [],
-      "sourceIds": [
-        "playthrough"
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "poke-flute"
+        ]
       ],
-      "note": "Rescue Fuji and speak to him at his house for the flute; the area record has no matching item checkpoint.",
+      "sourceIds": [
+        "playthrough",
+        "kanto-fuji-flute"
+      ],
+      "note": "After the separate Pokémon Tower Rocket rescue, receive the Poké Flute from Mr. Fuji at his house in Lavender Town. A tower victory or arrival does not itself prove receipt; exact interaction tile unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2296,11 +2302,16 @@
       "areaId": "johto:bell-tower",
       "classification": "unknown",
       "kind": "battle",
-      "targets": [],
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:bell-tower:roof-ho-oh-boss-encounter"
+        ]
+      ],
       "sourceIds": [
         "playthrough"
       ],
-      "note": "Resolve the Ho-Oh story battle; not a permanent capture checkpoint.",
+      "note": "Resolve the complete two-phase Ho-Oh story boss battle on the Bell Tower rooftop. Only a reviewed whole-battle victory counts as observed; a single phase, capture or ordinary encounter does not establish completion. Exact mechanics remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
