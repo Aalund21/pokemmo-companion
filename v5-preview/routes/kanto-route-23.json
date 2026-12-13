@@ -106,7 +106,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Eight badge checkpoints across southern segment. Surf crosses waterway; Victory Road separates northern segment. Strength boulder puzzles and Double-Edge tutor reported inside Victory Road; cave items and trainer data belong to separate area."
+    "Eight badge checkpoints across southern segment. Surf crosses waterway; Victory Road separates northern segment. Strength boulder puzzles and Double-Edge tutor reported inside Victory Road; cave items and trainer data belong to separate area.",
+    "Forward league approach uses all eight Kanto badges, the separate required late Route 22 rival victory, Surf and Strength; pass through Victory Road rather than jumping directly to the northern Route 23 sector. Sources: https://pokemmo.fandom.com/wiki/Kanto_Route_23 ; https://pokemmo.fandom.com/wiki/Kanto_Route_22 ; https://pokemmo.fandom.com/wiki/Victory_Road_(Kanto)."
   ],
   "coverage": {
     "items": "Supplied item table reviewed; exact tiles unverified",
@@ -117,12 +118,9 @@
       "from": "Route 22",
       "to": "Indigo Plateau",
       "via": "Badge checkpoints and Victory Road",
-      "requires": [
-        "Surf",
-        "Strength"
-      ],
-      "requirementMode": "mandatory",
-      "note": "Source describes water crossing and boulder puzzles; all eight Kanto badges also required. Exact movement path unverified."
+      "requires": [],
+      "requirementMode": "blocked",
+      "note": "Not a direct walking connection: the forward route must pass through Victory Road. Use the reviewed directional itinerary; exact tiles remain unreviewed."
     },
     {
       "from": "Indigo Plateau",
@@ -131,6 +129,39 @@
       "requires": [],
       "requirementMode": "unresolved",
       "note": "Reverse puzzle and water crossing not reviewed."
+    }
+  ],
+  "reviewedSectorCrossings": [
+    {
+      "from": "kanto:route-22",
+      "to": "kanto:indigo-plateau",
+      "requires": [
+        "Kanto eight badges",
+        "Route 22 late rival defeated",
+        "Surf",
+        "Strength"
+      ],
+      "source": "https://pokemmo.fandom.com/wiki/Kanto_Route_23",
+      "steps": [
+        {
+          "to": "kanto:victory-road",
+          "direction": "northern cave approach after badge checkpoints and waterway",
+          "connectionDirection": "cave entrance",
+          "reviewedRequires": []
+        },
+        {
+          "to": "kanto:route-23",
+          "direction": "far cave exit to northern Route 23",
+          "connectionDirection": "entrance",
+          "reviewedRequires": []
+        },
+        {
+          "to": "kanto:indigo-plateau",
+          "direction": "north from the far side of Victory Road",
+          "connectionDirection": "north; beyond Victory Road",
+          "reviewedRequires": []
+        }
+      ]
     }
   ]
 }
