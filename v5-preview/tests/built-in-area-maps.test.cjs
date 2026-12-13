@@ -10,7 +10,14 @@ test('selected room and separate layers change only the diagram presentation',()
 });
 test('route library loader and view expose built-in maps without imports',()=>{
  const fs=require('node:fs'),p=require('node:path'),read=f=>fs.readFileSync(p.join(__dirname,'..',f),'utf8'),index=read('index.html'),ui=read('v5-route-library-ui.js');
- a.ok(index.indexOf('src="v5-built-in-area-maps.js"')>=0);a.ok(index.indexOf('src="v5-built-in-area-maps.js"')<index.indexOf('src="v5-route-library-ui.js"'));a.match(ui,/mode==='map'\)return focusBar\(area\)\+builtInMapPanel\(area\)/);a.match(ui,/No built-in area map available yet/);
+ a.ok(index.indexOf('src="v5-built-in-area-maps.js"')>=0);a.ok(index.indexOf('src="v5-built-in-area-maps.js"')<index.indexOf('src="v5-route-library-ui.js"'));const start=ui.indexOf('function panel(){const focus='),end=ui.indexOf("if(area&&['overview','battle','collect','travel']",start);
+ a.ok(start>=0&&end>start);
+ const area={id},focus={id,focusMode:'map'},atlas={areaDestination:null};
+ const panel=new Function('prefs','rs','V','esc','focusBar','builtInMapPanel',ui.slice(start,end)+'} return panel;')(()=>focus,[area],()=>({ui:{atlasV5:atlas}}),String,r=>'WORKSPACE:'+r.id,r=>'DIAGRAM:'+r.id);
+ a.equal(panel(),'WORKSPACE:'+id+'DIAGRAM:'+id);
+ focus.builtInAtlasReturn=id;atlas.areaDestination={id,returnMode:'map-search'};
+ a.match(panel(),/Return to map search/);a.match(panel(),/Return to requested map/);a.ok(panel().endsWith('WORKSPACE:'+id+'DIAGRAM:'+id));
+ atlas.areaDestination={id:'unova:route-2',returnMode:'map-search'};a.equal(panel(),'WORKSPACE:'+id+'DIAGRAM:'+id);a.match(ui,/No built-in area map available yet/);
 });
 
 const Atlas=require('../v5-atlas.js'),relic='unova:relic-castle';
