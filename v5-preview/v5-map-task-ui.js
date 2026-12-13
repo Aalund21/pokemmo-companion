@@ -19,7 +19,7 @@ function routeTools(){
 
 function placeTools(){
  const locations=available('Location atlas')?renderers['Location atlas']:null;
- return card('Find a place','<p>Open an area for its trainers, items, and map. For caves and buildings, choose the area first, then use its floor or interior entries where listed.</p><div class="flex">'+shortcut('Find an area or interior','Route library')+shortcut('Open map atlas','Map atlas')+'</div>')
+ return card('Find a place','<p>Open an area for its trainers, items, and map. For caves and buildings, choose the area first, then use its floor or interior entries where listed.</p><div class="flex">'+(available('Area browser')?'<button type="button" data-map-task-search>Find an area or interior</button>':shortcut('Find an area or interior','Route library'))+shortcut('Open map atlas','Map atlas')+'</div>')
    +(locations?details('Search encounters by location',locations(),'v5-map-task-locations'):'');
 }
 
@@ -37,5 +37,6 @@ function mapLanding(){
 
 if(!moduleTabs.Adventure.includes(mapTab))moduleTabs.Adventure.push(mapTab);
 renderers[mapTab]=mapLanding;
+document.addEventListener('click',e=>{if(e.target.closest('[data-map-task-search]')&&sub===mapTab)window.v5OpenCompactSearch?.()});
 
 })();

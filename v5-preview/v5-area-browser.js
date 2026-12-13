@@ -604,6 +604,9 @@ window.v5OpenCompactArea=function(id){
  if(!byId.has(id))return false;
  open(pstate(),id);save();go('Adventure',route);return true;
 };
+window.v5OpenCompactSearch=function(){
+ pstate().view='search';save();go('Adventure',route);document.querySelector('#ab-search')?.focus({preventScroll:true});return true;
+};
 window.v5ReturnCompactSearch=function(id){
  if(!byId.has(id))return false;
  pstate().view='search';save();go('Adventure',route);return true;
