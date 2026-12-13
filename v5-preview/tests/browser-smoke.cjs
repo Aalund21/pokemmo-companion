@@ -598,8 +598,11 @@ async function pokemonWorkflow(page){
  const origin=hostedOrigin||'http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});
  await require('./sync-browser-workflow.cjs').syncBrowserWorkflow(browser);
- for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
- const ctx=await browser.newContext({viewport,...(hostedOrigin?{httpCredentials:{username:'beta',password:hostedPassword}}:{})}),page=await ctx.newPage(),errors=[],external=[];
+ const viewports=[{width:390,height:844},{width:1280,height:900}];
+ async function runViewport(viewport){
+ const ctx=await browser.newContext({viewport,...(hostedOrigin?{httpCredentials:{username:'beta',password:hostedPassword}}:{})});
+ try{
+ const page=await ctx.newPage(),errors=[],external=[];
  page.on('pageerror',err=>errors.push(err.message));
  await ctx.route('**/*',route=>{if(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master\/sprites\/pokemon\/other\/official-artwork\/(?:shiny\/)?\d+|d7b009d97244ac1454f6ef44ed808ad5b9f8edab\/sprites\/items\/[a-z0-9-]+|d7b009d97244ac1454f6ef44ed808ad5b9f8edab\/sprites\/pokemon\/other\/home\/0)\.png$/.test(route.request().url()))return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><rect width="475" height="475" fill="#999"/></svg>'});if(!route.request().url().startsWith(origin+'/')&&!route.request().url().startsWith('blob:'+origin+'/')){external.push(route.request().url());return route.abort()}return route.continue()});
  await page.goto(origin+'/',{waitUntil:'load'});
@@ -829,7 +832,16 @@ async function pokemonWorkflow(page){
  assert.equal(await page.evaluate(()=>localStorage.getItem('synthetic-startup-sentinel')),'keep');
  assert.equal(await page.evaluate(()=>V().tasks[0].id),'restored-task');
  await page.evaluate(()=>localStorage.removeItem('synthetic-startup-sentinel'));
- await ctx.close();
+ }finally{await ctx.close()}
  }
+ // Opt-in only for local loopback smoke. Hosted quota and startup checks stay sequential.
+ const smokeStart=Date.now(),parallel=!hostedOrigin&&process.env.V5_SMOKE_PARALLEL==='1';
+ console.log('Viewport smoke mode: '+(parallel?'parallel (2 contexts)':'sequential'));
+ if(parallel){
+  const outcomes=await Promise.allSettled(viewports.map(runViewport));
+  const failures=outcomes.flatMap((result,i)=>result.status==='rejected'?[new Error(viewports[i].width+'px smoke failed',{cause:result.reason})]:[]);
+  if(failures.length)throw new AggregateError(failures,'Parallel viewport smoke failed');
+ }else for(const viewport of viewports)await runViewport(viewport);
+ console.log('Viewport smoke elapsed: '+((Date.now()-smokeStart)/1000).toFixed(2)+'s');
  }finally{if(browser)await browser.close();if(server.listening)server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
