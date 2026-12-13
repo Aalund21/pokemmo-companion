@@ -64,8 +64,25 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 }
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
+const otherGuideActions={
+ 'elm-egg-delivery':['delivery-completed','Deliver Mystery Egg to Elm'],
+ 'lighthouse-jasmine':['dialogue-completed','Speak with Jasmine about Ampharos'],
+ 'lighthouse-medicine-delivery':['delivery-completed','Deliver medicine to Jasmine'],
+ 'briney-transport':['transport-arranged','Arrange actual boat passage with Briney'],
+ 'oreburgh-mine-roark':['dialogue-completed','Complete Roark mine dialogue'],
+ 'sunyshore-lighthouse-volkner':['dialogue-completed','Complete Volkner lighthouse dialogue']
+};
 function guideActionOptions(route){
- return (referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&starterGuideIds.has(x.id)&&x.classification==='unknown'&&x.kind==='story-action'&&x.targets.length===0&&!x.visitStage).map(x=>({id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(['starter-selection-v1',route.id,x.id]),name:'Starter selected (walkthrough only)',note:x.note}));
+ return (referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.classification==='unknown'&&x.kind==='story-action'&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
+ const starter=starterGuideIds.has(x.id),[result,name]=starter?['starter-selected','Starter selected']:otherGuideActions[x.id];
+ return {id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(starter?['starter-selection-v1',route.id,x.id]:['guide-observation-v1',route.id,x.id,result,x.visitStage?.id||null]),name:name+' (walkthrough only)',note:x.note,result,visitStage:x.visitStage||null};
+ });
+}
+function guideActionTiming(run,route,guide,now=Date.now()){
+ if(!guide.visitStage)return {ready:true,from:run.startedAt};
+ const visit=storyGuideVisit(run,route,now),s=guide.visitStage;
+ const seen=visit.valid&&(run.storyGuideVisits||[]).find(x=>x.runId===run.id&&x.areaId===route.id&&x.stageId===s.id&&x.order===s.order);
+ return seen&&visit.current.order>=s.order?{ready:true,from:seen.at}:{ready:false,from:null};
 }
 function guideActionTarget(route,key){
  const hits=guideActionOptions(route).filter(x=>x.key===key);return hits.length===1?hits[0]:null;
@@ -173,6 +190,10 @@ function storyGuideReturns(run,routes,history,currentId='',now=Date.now()){
   try{
    const k=JSON.parse(x.objective),r=areas.get(x.areaId);
    if(!Array.isArray(k)||k.length!==3||k[0]!==r.id||typeof k[2]!=='string'||JSON.stringify(k)!==x.objective)return false;
+   if(k[1]==='guide-action'){
+    const q=guideActionTarget(r,x.objective),timing=q&&guideActionTiming(run,r,q,now);
+    return !!q&&x.kind==='story-action'&&x.source==='manual-reviewed-observation'&&x.scope===q.scope&&timing.ready&&x.at>=timing.from;
+   }
    if(k[1]==='story'){
     const q=refs.get(k[2]);
     return x.kind==='story-action'&&q?.areaId===r.id&&q.classification==='mandatory'&&unboundStory(run,r).some(y=>y.key===x.objective&&(x.scope===y.scope||(!q.targets.length&&x.scope===undefined)));
@@ -187,7 +208,7 @@ function storyGuideReturns(run,routes,history,currentId='',now=Date.now()){
  for(const x of visits)if(x.runId===run.id&&x.confirmed===true&&label(x.evidence)&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&areas.has(x.areaId)&&storyGuideVisit(run,areas.get(x.areaId),now).valid)visited.add(x.areaId);
  const observed=x=>{
   const r=areas.get(x?.areaId);if(!r||!x?.targets)return false;
-  if(x.visitStage)return storyGuideStatus(run,r,valid,now).find(y=>y.id===x.id)?.state==='observed';
+  if(x.visitStage||guideActionTarget(r,JSON.stringify([r.id,'guide-action',x.id])))return storyGuideStatus(run,r,valid,now).find(y=>y.id===x.id)?.state==='observed';
   if(!x.targets.length){
    if(x.classification!=='mandatory')return false;
    const key=JSON.stringify([r.id,'story',x.id]),scope=JSON.stringify([x.kind,[]]);
@@ -551,5 +572,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
