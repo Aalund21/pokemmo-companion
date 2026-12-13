@@ -983,3 +983,18 @@ test('Kanto forward Rock Tunnel crossing uses Cut and separate cave mouths witho
  a.equal(p('pallet-town','pewter-city',[]).status,'Source-listed chain');a.equal(p('pewter-city','cerulean-city',['Brock defeated']).status,'Source-listed chain');
  for(const x of ['cerulean-city','route-9']){const r=rows.find(r=>r.id===id(x));a.equal(r.map.coordinates,null);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
 });
+
+test('Kanto forward Cycling Road crossing requires independent western Snorlax clearance and Bike',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const id=x=>'kanto:'+x,gate=['Route 16 Snorlax cleared','Bike'],p=(f,t,h=gate,rr=rows)=>A.referencePath(rr,id(f),id(t),{available:h,avoidUnreviewedThrough:true}),q=p('celadon-city','fuchsia-city');
+ a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),['route-16','route-17','route-18','fuchsia-city'].map(id));a.deepEqual(new Set(q.required),new Set(gate));a.equal(q.unknownRequirements,false);a.deepEqual(q.throughWarnings,[]);
+ for(const h of [[],['Bike'],['Route 16 Snorlax cleared'],['Route 12 Snorlax cleared','Bike'],['Poké Flute','Bike'],['Cut','Bike']])a.equal(p('celadon-city','fuchsia-city',h).status,'No sourced chain');
+ a.equal(p('celadon-city','route-16',[]).status,'Source-listed chain');a.equal(p('route-16','fuchsia-city').status,'No sourced chain');a.equal(p('fuchsia-city','celadon-city').status,'No sourced chain');a.equal(p('lavender-town','fuchsia-city').status,'Source-listed chain');
+ const alter=(which,fn)=>rows.map(r=>r.id===id(which)?fn(r):r);
+ a.equal(p('celadon-city','fuchsia-city',gate,alter('route-18',r=>({...r,connections:r.connections.filter(c=>c.name!=='Fuchsia City')}))).status,'No sourced chain');
+ a.equal(p('celadon-city','fuchsia-city',gate,alter('route-18',r=>({...r,connections:[...r.connections,r.connections.find(c=>c.name==='Fuchsia City')]}))).status,'No sourced chain');
+ a.equal(p('celadon-city','fuchsia-city',gate,alter('route-18',r=>({...r,connections:r.connections.map(c=>c.name==='Fuchsia City'?{...c,requires:['Surf']}:c)}))).status,'No sourced chain');
+ a.equal(p('celadon-city','fuchsia-city',gate,alter('route-16',r=>({...r,throughReview:[...r.throughReview,{from:'Celadon City',to:'Route 17',requirementMode:'blocked'}]}))).status,'No sourced chain');
+ a.equal(p('pallet-town','pewter-city',[]).status,'Source-listed chain');a.equal(p('pewter-city','cerulean-city',['Brock defeated']).status,'Source-listed chain');a.equal(p('cerulean-city','lavender-town',['Cut']).status,'Source-listed chain');
+ for(const x of ['celadon-city','route-16']){const r=rows.find(r=>r.id===id(x));a.equal(r.map.coordinates,null);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
+});

@@ -374,7 +374,8 @@
   "navigationNotes": [
     "Northern Cut detour leads to Fly gift; bicycle not needed there.",
     "Snorlax blocks main road until flute event. Cycling Road gate requires a bicycle; story access unverified.",
-    "Route 16 Snorlax is independent of Route 12. Main-road crossing requires the western encounter cleared and a bicycle; HM Fly remains a separate Cut-gated gift. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_16."
+    "Route 16 Snorlax is independent of Route 12. Main-road crossing requires the western encounter cleared and a bicycle; HM Fly remains a separate Cut-gated gift. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_16.",
+    "Source-listed forward Cycling Road crossing from Celadon requires the independent western Snorlax resolved and a bicycle. The Poké Flute enables the encounter, but possession alone is not clearance. No exact tile or reverse crossing is asserted. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F= ; https://pokemmo.fandom.com/wiki/Bicycle."
   ],
   "coverage": {
     "items": "Rendered table reviewed; aide reward condition unverified",
@@ -402,6 +403,35 @@
       ],
       "requirementMode": "mandatory",
       "note": "Resolve the separate western Snorlax before passing the main road. The northern Cut spur to HM Fly is not a Cycling Road traversal."
+    }
+  ],
+  "reviewedSectorCrossings": [
+    {
+      "from": "kanto:celadon-city",
+      "to": "kanto:fuchsia-city",
+      "requires": [
+        "Route 16 Snorlax cleared",
+        "Bike"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?%2Ftopic%2F76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items%2F=",
+      "steps": [
+        {
+          "to": "kanto:route-17",
+          "direction": "main Cycling Road entrance after western Snorlax",
+          "connectionDirection": "south"
+        },
+        {
+          "to": "kanto:route-18",
+          "direction": "south along Cycling Road",
+          "connectionDirection": "south"
+        },
+        {
+          "to": "kanto:fuchsia-city",
+          "direction": "east through Route 18 gate toward Fuchsia",
+          "connectionDirection": "east",
+          "reviewedRequires": []
+        }
+      ]
     }
   ]
 }
