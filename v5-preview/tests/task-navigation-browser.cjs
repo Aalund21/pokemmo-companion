@@ -26,6 +26,18 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('[data-map-area-search]').count(),1);
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
+   const builtOnly=embedded.getByLabel(/Built-in diagrams only/);
+   await builtOnly.check();
+   assert.ok(await areaRows.count()>0);
+   assert.ok((await areaRows.allTextContents()).every(x=>x.includes('Built-in diagram')));
+   await content.locator('#ab-search').fill('Striaton City');
+   assert.equal(await areaRows.count(),1);
+   await content.locator('#ab-region').selectOption('Kanto');
+   assert.equal(await areaRows.count(),0);
+   assert.match(await embedded.innerText(),/No built-in diagrams match/);
+   await clear.click();
+   assert.equal(await builtOnly.isChecked(),false);
+   assert.equal(await areaRows.count(),0);
    await content.locator('#ab-region').selectOption('Johto');
    assert.equal(await areaRows.count(),6);
    await embedded.getByRole('button',{name:'Show more areas',exact:true}).click();
