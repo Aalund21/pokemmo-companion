@@ -21,7 +21,7 @@
     {
       "name": "Route 16",
       "direction": "west",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 7",
@@ -767,7 +767,8 @@
   "navigationNotes": [
     "Tea unlocks Saffron guard gates per source. Erika gym access involves Cut and at least one battle. Rocket Hideout stairs are behind poster switch; actual tile geometry pending. Department store has six levels including roof.",
     "Baron Moray in Celadon Hotel exchanges Shiny Pokémon for Prismatic Pearls, amount depends on rarity (source lists 4+); voluntary trade, not a guaranteed pickup. Do not suggest surrendering a Pokémon as required completion.",
-    "Gym revisit shortcut: after earning the Rainbow Badge, the indoor trees clear. This does not replace the first-visit approach."
+    "Gym revisit shortcut: after earning the Rainbow Badge, the indoor trees clear. This does not replace the first-visit approach.",
+    "The western approach reaches the eastern side of Route 16; it does not establish passage beyond Snorlax. Reference: https://pokemmo.fandom.com/wiki/Kanto_Route_16."
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",
