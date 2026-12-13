@@ -611,7 +611,7 @@ document.addEventListener('click',e=>{
  if(k==='map'||k==='search-map'){
   const id=k==='search-map'?v:u.id,area=byId.get(id);
   if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
-  rememberArea(u,id);
+  if(mapSearch)rememberArea(u,id);
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact'},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
   save();go('Adventure','Map atlas');return;}
