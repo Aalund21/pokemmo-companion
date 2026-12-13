@@ -133,7 +133,23 @@ function storyReferencePlan(region,routes){
  }
  for(const e of p?.storySequence||[])if(rows.has(e.after)&&rows.has(e.before))rows.get(e.after).previous.push({id:e.before,areaId:rows.get(e.before).areaId});
  for(const e of p?.storyRequirements||[])if(rows.has(e.objectiveId))rows.get(e.objectiveId).requirements.push(e.note);
- return [...rows.values()];
+ // Stable topological display order only. Unlinked references are retained separately.
+ const connected=new Set(),outgoing=new Map(),pending=new Map();
+ for(const row of rows.values())for(const prior of row.previous){
+  connected.add(prior.id);connected.add(row.id);
+  const next=outgoing.get(prior.id)||[];if(!next.includes(row.id))next.push(row.id);outgoing.set(prior.id,next);
+ }
+ for(const row of rows.values())pending.set(row.id,new Set(row.previous.map(x=>x.id)).size);
+ const ordered=[],emitted=new Set();
+ while(ordered.length<connected.size){
+  const row=[...rows.values()].find(x=>connected.has(x.id)&&!emitted.has(x.id)&&pending.get(x.id)===0);
+  if(!row)break;
+  ordered.push(row);emitted.add(row.id);
+  for(const next of outgoing.get(row.id)||[])pending.set(next,pending.get(next)-1);
+ }
+ const valid=ordered.length===connected.size;
+ const orderedRows=valid?ordered:[...rows.values()].filter(x=>connected.has(x.id));
+ return [...orderedRows.map(x=>({...x,sequenceStatus:valid?'guide-order':'order-review'})),...[...rows.values()].filter(x=>!connected.has(x.id)).map(x=>({...x,sequenceStatus:'unsequenced'}))];
 }
 
 // Advisory revisit queue: recorded run evidence only, not badge checklists or assumed access.

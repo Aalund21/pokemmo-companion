@@ -213,3 +213,21 @@ test('Unova prototype guide links first League clear, temporary capture and dist
  assert.deepEqual(ids.get('nacrene-dark-stone').targets,[]);
  assert.equal(ids.get('n-castle-story-zekrom').kind,'temporary-capture');
 });
+
+test('regional story guide displays all linked milestones in advisory order and retains unsequenced references',()=>{
+ const C=require('../v5-challenge.js');
+ const refs=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones];
+ for(const region of ['Kanto','Johto','Hoenn','Sinnoh','Unova']){
+  const plan=C.storyReferencePlan(region,routes),idx=new Map(plan.map((r,i)=>[r.id,i]));
+  assert.equal(plan.length,refs.filter(x=>x.areaId.startsWith(region.toLowerCase()+':')).length);
+  assert.equal(idx.size,plan.length);
+  const linked=new Set();
+  for(const e of R.storySequence.filter(x=>idx.has(x.before)&&idx.has(x.after))){
+   assert.ok(idx.get(e.before)<idx.get(e.after),e.before+' before '+e.after);
+   linked.add(e.before);linked.add(e.after);
+  }
+  assert.ok(plan.slice(0,linked.size).every(x=>x.sequenceStatus==='guide-order'&&linked.has(x.id)));
+  assert.ok(plan.slice(linked.size).every(x=>x.sequenceStatus==='unsequenced'&&!linked.has(x.id)));
+  assert.deepEqual(plan,C.storyReferencePlan(region,routes));
+ }
+});
