@@ -65,6 +65,14 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'cold-storage-plasma':['sequence-completed','Complete the Cold Storage Plasma occupation resolution'],
+ 'relic-castle-confrontation':['scene-completed','Complete Relic Castle Alder and Ghetsis confrontation'],
+ 'rage-lance':['sequence-completed','Resolve Lake of Rage story and meet Lance'],
+ 'hq-passwords':['passwords-obtained','Obtain the required Rocket HQ passwords'],
+ 'hq-signal':['signal-disabled','Shut down Rocket HQ signal after resolving Electrodes'],
+ 'dragon-den-trial':['sequence-completed','Complete Dragon’s Den shrine trial'],
+ 'wellspring-rescue':['sequence-completed','Complete Wellspring stolen Pokémon rescue'],
+ 'cherrygrove-tour':['scene-completed','Complete Guide Gent tour if undertaken'],
  'azalea-kurt':['dialogue-completed','Complete Kurt dialogue before well rescue'],
  'tower-ghost':['obstruction-cleared','Resolve Pokémon Tower Marowak ghost'],
  'acuity-barry':['dialogue-completed','Complete post-Snowpoint Barry interaction at Lake Acuity'],
