@@ -835,10 +835,13 @@ async function pokemonWorkflow(page){
  }finally{await ctx.close()}
  }
  // Opt-in only for local loopback smoke. Hosted quota and startup checks stay sequential.
- if(!hostedOrigin&&process.env.V5_SMOKE_PARALLEL==='1'){
+ const smokeStart=Date.now(),parallel=!hostedOrigin&&process.env.V5_SMOKE_PARALLEL==='1';
+ console.log('Viewport smoke mode: '+(parallel?'parallel (2 contexts)':'sequential'));
+ if(parallel){
   const outcomes=await Promise.allSettled(viewports.map(runViewport));
   const failures=outcomes.flatMap((result,i)=>result.status==='rejected'?[new Error(viewports[i].width+'px smoke failed',{cause:result.reason})]:[]);
   if(failures.length)throw new AggregateError(failures,'Parallel viewport smoke failed');
  }else for(const viewport of viewports)await runViewport(viewport);
+ console.log('Viewport smoke elapsed: '+((Date.now()-smokeStart)/1000).toFixed(2)+'s');
  }finally{if(browser)await browser.close();if(server.listening)server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
