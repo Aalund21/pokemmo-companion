@@ -258,3 +258,21 @@ test('four regional first League walkthroughs retain separate advisory Elite Fou
  }
  assert.ok(R.storySequence.some(e=>e.before==='sinnoh-league-barry'&&e.after==='sinnoh-first-elite-four'));
 });
+
+
+test('Kanto Parcel receipt is a unique advisory item observation scoped to the current run',()=>{
+ const C=require('../v5-challenge.js'),route=byId.get('kanto:viridian-city'),row=R.storyReviewCandidates.find(x=>x.id==='viridian-parcel');
+ assert.equal(row.kind,'collect');assert.equal(row.classification,'unknown');assert.deepEqual(row.targets,[['items','oak-parcel']]);
+ assert.ok(!R.objectives.some(x=>x.id===row.id));
+ const key=JSON.stringify([route.id,'items','oak-parcel']),checkpoint=T.checkpoint(routes,key);
+ assert.equal(checkpoint.entry.name,"Oak's Parcel");assert.equal(route.items.filter(x=>x.id==='oak-parcel').length,1);
+ const run=C.newRun({id:'parcel-run',name:'Parcel run',at:1},100),now=100;
+ const event={runId:run.id,areaId:route.id,objective:key,kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic reviewed receipt',at:20};
+ const state=history=>C.storyGuideStatus(run,route,history,now).find(x=>x.id===row.id).state;
+ assert.equal(state([]),'awaiting-observation');
+ assert.equal(state([{...event,objective:JSON.stringify([route.id,'items','north-potion'])}]),'awaiting-observation');
+ assert.equal(state([{...event,runId:'other-run'}]),'awaiting-observation');
+ assert.equal(state([{...event,areaId:'kanto:pallet-town'}]),'awaiting-observation');
+ assert.equal(state([event]),'observed');
+ assert.equal(C.storyGuideStatus(run,byId.get('kanto:pallet-town'),[event],now).find(x=>x.id==='pallet-dex').state,'later-visit');
+});
