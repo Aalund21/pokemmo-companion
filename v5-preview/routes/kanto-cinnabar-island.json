@@ -36,7 +36,7 @@
     {
       "name": "Pokémon Mansion",
       "direction": "interior",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Cinnabar Gym",
@@ -707,7 +707,8 @@
     }
   ],
   "navigationNotes": [
-    "Recover Secret Key in Pokémon Mansion before gym entry. Lab offers fossil revival and two NPC trades; exact exchange terms not provided. Poké Mart beside Center."
+    "Recover Secret Key in Pokémon Mansion before gym entry. Lab offers fossil revival and two NPC trades; exact exchange terms not provided. Poké Mart beside Center.",
+    "Mansion exterior entrance only; statue switches, balcony drops and the basement Secret Key remain separate interior objectives. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",
