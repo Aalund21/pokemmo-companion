@@ -309,3 +309,10 @@ test('remaining Kanto and Sinnoh optional references preserve source-only and di
   const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+
+test('final Sinnoh references preserve unavailable features and unverified maze routes',()=>{
+ for(const [file,count,selected] of [["sinnoh-hallowed-tower",0,"starter-site"],["sinnoh-wayward-cave",0,"starter-b1"],["sinnoh-spring-path",0,"starter-lake"],["sinnoh-great-marsh",0,"starter-terrain"],["sinnoh-verity-lakefront",2,"starter-north"],["sinnoh-pokemon-mansion",0,"starter-garden"],["sinnoh-trophy-garden",0,"starter-encounters"],["sinnoh-sendoff-spring",0,"starter-cave"],["sinnoh-pal-park",0,"starter-site"],["sinnoh-turnback-cave",0,"starter-maze"],["sinnoh-battle-frontier",0,"starter-site"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
