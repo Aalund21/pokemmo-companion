@@ -145,3 +145,20 @@ test('Johto prototype walkthrough connects guide milestones without creating ver
  assert.equal(ids.get('elm-egg-delivery').classification,'unknown');
  assert.equal(ids.get('dragon-den-trial').classification,'unknown');
 });
+
+test('Kanto prototype walkthrough preserves route-specific and unresolved references', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ const pairs=[["pallet-starter","pallet-first-rival"],["pallet-first-rival","viridian-parcel"],["pallet-dex","kanto-gym0"],["kanto-gym0","mt-moon-fossil-choice"],["mt-moon-fossil-choice","bill-ticket"],["bill-ticket","kanto-gym1"],["kanto-gym1","cerulean-rocket"],["cerulean-rocket","ss-anne-gary"],["kanto-gym2","celadon-tea"],["celadon-tea","hideout-lift-key"],["hideout-lift-key","hideout-giovanni"],["hideout-scope","kanto-gym3"],["kanto-gym3","tower-gary"],["tower-fuji-flute","route16-snorlax-clearance"],["route16-snorlax-clearance","kanto-gym4"]];
+ for(const [before,after] of pairs){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('kanto:')&&ids.get(after).areaId.startsWith('kanto:'));
+ }
+ for(const id of ['hideout-lift-key','route16-snorlax-clearance']){
+  assert.equal(rows.filter(x=>x.id===id).length,1);assert.equal(ids.get(id).classification,'unknown');
+  assert.ok(!R.objectives.some(x=>x.id===id));
+ }
+ assert.ok(T.checkpoint(routes,JSON.stringify(['kanto:rocket-game-corner','items','lift-key-14'])));
+ assert.deepEqual(ids.get('route16-snorlax-clearance').targets,[]);
+});

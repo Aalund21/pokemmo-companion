@@ -3030,6 +3030,39 @@
       "note": "Listed rival battle; verify mandatory victory and Dark Stone gate separately.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hideout-lift-key",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "lift-key-14"
+        ]
+      ],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-rocket-scope"
+      ],
+      "note": "Obtain the Lift Key from the Rocket encounter before using the elevator to reach Giovanni. Existing canonical item record and walkthrough differ on floor; use the item identity, not a precise floor marker. Current access enforcement remains unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route16-snorlax-clearance",
+      "areaId": "kanto:route-16",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-fuji-flute"
+      ],
+      "note": "Use the Poké Flute to resolve the Route 16 Snorlax encounter before the conventional Cycling Road approach to Fuchsia. This is route-specific, not a universal story gate or a permanent catch requirement.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -4373,6 +4406,141 @@
       ],
       "status": "guide-order",
       "note": "Conventional reference-backed walkthrough order, not a verified universal access gate or mandatory classification."
+    },
+    {
+      "before": "pallet-starter",
+      "after": "pallet-first-rival",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "pallet-first-rival",
+      "after": "viridian-parcel",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "pallet-dex",
+      "after": "kanto-gym0",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym0",
+      "after": "mt-moon-fossil-choice",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "mt-moon-fossil-choice",
+      "after": "bill-ticket",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "bill-ticket",
+      "after": "kanto-gym1",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym1",
+      "after": "cerulean-rocket",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "cerulean-rocket",
+      "after": "ss-anne-gary",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym2",
+      "after": "celadon-tea",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "celadon-tea",
+      "after": "hideout-lift-key",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "hideout-lift-key",
+      "after": "hideout-giovanni",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "hideout-scope",
+      "after": "kanto-gym3",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "kanto-gym3",
+      "after": "tower-gary",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "tower-fuji-flute",
+      "after": "route16-snorlax-clearance",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
+    },
+    {
+      "before": "route16-snorlax-clearance",
+      "after": "kanto-gym4",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Advisory route order from the 2022 Kanto walkthrough; not verified current-client access, mandatory classification or a universal progression restriction."
     }
   ],
   "storyRequirements": [
