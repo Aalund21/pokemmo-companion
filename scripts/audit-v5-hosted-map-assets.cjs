@@ -2,6 +2,11 @@
 const fs=require('node:fs'),path=require('node:path');
 const uiIcons=new Set(['icon-192.png','icon-512.png']);
 const image=/\.(?:apng|avif|gif|ico|jpe?g|png|svg|webp)$/i;
+function externalReferenceUrl(r){
+ if(r?.map?.status!=='external-reference-only')return null;
+ try{const u=new URL(r.map.url);if(typeof r.map.url==='string'&&u.protocol==='https:'&&!u.username&&!u.password)return u.href;}catch{}
+ throw Error('Invalid external map source for '+r.id);
+}
 function countRoutes(routes){
  const rows=Object.create(null),seen=new Set();
  for(const r of routes){
@@ -9,7 +14,7 @@ function countRoutes(routes){
   seen.add(r.id);
   const x=rows[r.region]??={areas:0,externalMapReferences:0,sourcePanelRecords:0,explicitUnpublishedPanelRecords:0,coordinateRecords:0,localGridEvidenceRecords:0};
   x.areas++;
-  if(r.map?.status==='external-reference-only')x.externalMapReferences++;
+  if(externalReferenceUrl(r))x.externalMapReferences++;
   if(r.map?.coordinates!=null)x.coordinateRecords++;
   if(r.visualMapEvidence){x.sourcePanelRecords++;if(r.visualMapEvidence.artworkPublished===false)x.explicitUnpublishedPanelRecords++}
   if(r.gameplayEvidence?.localGrids?.length)x.localGridEvidenceRecords++;
@@ -40,7 +45,7 @@ function audit(preview){
  const m=/^\s*const V5Routes\s*=\s*(\[[\s\S]*\])\s*;\s*$/.exec(js);
  if(!m)throw Error('Review changed browser area catalog format manually');
  const catalog=JSON.parse(m[1]),a=countRoutes(areaRows),b=countRoutes(catalog);
- const projection=list=>list.map(r=>[r.id,r.region,r.map?.status??null,r.map?.coordinates!=null,!!r.visualMapEvidence,r.visualMapEvidence?.artworkPublished??null,!!r.gameplayEvidence?.localGrids?.length]).sort((a,b)=>a[0].localeCompare(b[0]));
+ const projection=list=>list.map(r=>[r.id,r.region,r.map?.status??null,externalReferenceUrl(r),r.map?.coordinates!=null,!!r.visualMapEvidence,r.visualMapEvidence?.artworkPublished??null,!!r.gameplayEvidence?.localGrids?.length]).sort((a,b)=>a[0].localeCompare(b[0]));
  if(JSON.stringify(a)!==JSON.stringify(b)||JSON.stringify(projection(areaRows))!==JSON.stringify(projection(catalog)))throw Error('Canonical and browser area coverage differ');
  return {schemaVersion:1,...a,copiedImages:copiedImages(fs.readFileSync(path.join(preview,'Dockerfile'),'utf8'),fsNames)};
 }

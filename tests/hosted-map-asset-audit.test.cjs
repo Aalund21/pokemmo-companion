@@ -10,10 +10,15 @@ test('cover hosted-source area references without counting them as distributable
  assert.deepEqual(x.copiedImages,{siteIcons:['icon-192.png','icon-512.png'],otherCopiedImages:[]});
 });
 test('local evidence and unpublished panels remain separate from coordinates or area counts',()=>{
- const r={id:'kanto:fixture',region:'Kanto',map:{status:'external-reference-only',coordinates:null},visualMapEvidence:{artworkPublished:false,file:'unnamed fixture'},gameplayEvidence:{localGrids:[{}]}};
+ const r={id:'kanto:fixture',region:'Kanto',map:{status:'external-reference-only',url:'https://example.com/map',coordinates:null},visualMapEvidence:{artworkPublished:false,file:'unnamed fixture'},gameplayEvidence:{localGrids:[{}]}};
  assert.deepEqual(A.countRoutes([r]).total,{areas:1,externalMapReferences:1,sourcePanelRecords:1,explicitUnpublishedPanelRecords:1,coordinateRecords:0,localGridEvidenceRecords:1});
  assert.throws(()=>A.countRoutes([r,r]),/duplicate/);
  assert.ok(!JSON.stringify(A.countRoutes([r])).includes('unnamed fixture'));
+});
+test('reject malformed or credential-bearing external map references',()=>{
+ const r={id:'kanto:fixture',region:'Kanto',map:{status:'external-reference-only'}};
+ for(const url of [undefined,'','http://example.com','javascript:alert(1)','https://user:pass@example.com','not a url'])assert.throws(()=>A.countRoutes([{...r,map:{...r.map,url}}]),/Invalid external map source/);
+ assert.equal(A.countRoutes([{...r,map:{...r.map,url:'https://example.com/area'}}]).total.externalMapReferences,1);
 });
 test('show additional copied art separately and reject packaging that needs a manual review',()=>{
  const names=['icon-192.png','sample-map.png','beta-server.cjs'];

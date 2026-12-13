@@ -203,6 +203,11 @@ function builtInAreas(){
  if(!builtInIds)builtInIds=new Set(browseRoutes.filter(r=>!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r)).map(r=>r.id));
  return builtInIds;
 }
+function mapCoverageText(routes,built,region=''){
+ const rows=routes.filter(r=>!r.referenceOnly&&(!region||r.region===region));
+ const diagrams=rows.filter(r=>built.has(r.id)).length,refs=rows.filter(r=>r.map?.status==='external-reference-only'&&typeof r.map.url==='string'&&r.map.url.trim()).length;
+ return (region||'All regions')+' catalog: '+diagrams+' of '+rows.length+' areas have built-in diagrams · '+refs+' external source references.';
+}
 function areaSearchRow(r,extra='',diagramOnly=false){
  const built=builtInAreas().has(r.id),direct=built&&diagramOnly;
  const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
@@ -211,18 +216,19 @@ function areaSearchRow(r,extra='',diagramOnly=false){
 }
 function searchResults(u,embedded=false){
  const out=[],onlyBuilt=embedded&&u.mapBuiltOnly===true,eligible=r=>!onlyBuilt||builtInAreas().has(r.id);
+ const coverage=embedded?'<p class="ab-sub" data-map-catalog-coverage>'+esc(mapCoverageText(rs,builtInAreas(),u.region))+'</p>':'';
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region)&&eligible(r));
   if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r,'',onlyBuilt)).join(''));
  }
- if(embedded&&!u.term&&!u.region&&!onlyBuilt)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
+ if(embedded&&!u.term&&!u.region&&!onlyBuilt)return coverage+(out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
  const rows=areaSearch(index,u.term,u.region).filter(x=>eligible(x.area)),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
   if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'',onlyBuilt)).join(''));
  }
- return '<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
+ return coverage+'<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||(onlyBuilt?'<p>No built-in diagrams match. Clear the diagram filter to see other area references.</p>':'<p>No areas match. Try a shorter name or another region.</p>'))+
   (show.length<remaining.length?cmd('more','Show more areas'):'');
 }
