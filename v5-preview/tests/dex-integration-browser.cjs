@@ -122,8 +122,17 @@ async function workflow(page,origin){
   assert.match(await page.locator('#content').innerText(),/Not to scale/);
   await page.evaluate(()=>window.v5OpenAreaWorkspace('unova:route-6'));
   await page.locator('[data-library-focus="map"]').first().click();
-  assert.match(await page.locator('#content').innerText(),/No built-in area map available yet/);
- assert.equal(await page.locator('[data-builtin-room]').count(),0);
+  assert.equal(await page.locator('[data-starter-map]').count(),1);
+  assert.equal(await page.locator('[data-starter-landmark="starter-east"]').count(),1);
+  assert.match(await page.locator('#content').innerText(),/Not to scale/);
+  // Preserve source-only fallback coverage without assuming a specific route remains unmapped forever.
+  const unmappedId=await page.evaluate(()=>V5Routes.find(r=>!V5BuiltInAreaMaps.available(r.id,V5Atlas,r))?.id||null);
+  if(unmappedId){
+   await page.evaluate(id=>window.v5OpenAreaWorkspace(id),unmappedId);
+   await page.locator('[data-library-focus="map"]').first().click();
+   assert.match(await page.locator('#content').innerText(),/No built-in area map available yet/);
+   assert.equal(await page.locator('[data-builtin-room]').count(),0);
+  }
  await page.evaluate(()=>window.v5OpenAreaWorkspace('unova:icirrus-city'));
  await page.locator('[data-workspace-travel="unova:icirrus-city"]').click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');

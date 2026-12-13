@@ -516,8 +516,11 @@ async function checkGenderAlignment(icons){
    assert.match(await east.innerText(),/Map overview/);
    assert.equal(await mapPanel.locator('[data-dex-encounter-row]').filter({hasText:'B2F West'}).count(),1);
    await overview.click();
-   await page.getByText('Requested area · Iron Island',{exact:true}).waitFor();
-   assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'sinnoh:iron-island');
+   await page.getByText('Area map · Iron Island',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'sinnoh:iron-island');
+   assert.match(await page.locator('#content').innerText(),/Section reference only: no directional landmark positions established/);
+   assert.equal(await page.locator('[data-starter-map]').count(),0);
+   assert.equal(await page.locator('[data-builtin-room="starter-ship"]').count(),1);
    assert.deepEqual(errors,[]);
    console.log('Tracker dex '+engine+' passed at '+width+' px');
    await context.close();

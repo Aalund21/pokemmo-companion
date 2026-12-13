@@ -198,19 +198,24 @@ const levels=s=>Number.isInteger(s.level)?'Lv '+s.level:s.levelRange?'Lv '+s.lev
 const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
-let builtInIds;
+let builtInIds,builtInKinds;
 function builtInAreas(){
- if(!builtInIds)builtInIds=new Set(browseRoutes.filter(r=>!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r)).map(r=>r.id));
+ if(!builtInIds){
+  builtInKinds=new Map();
+  if(typeof V5BuiltInAreaMaps!=='undefined')for(const r of browseRoutes){if(r.referenceOnly)continue;const kind=V5BuiltInAreaMaps.referenceKind(r.id,V5Atlas,r);if(kind)builtInKinds.set(r.id,kind);}
+  builtInIds=new Set([...builtInKinds].filter(([,kind])=>kind==='diagram').map(([id])=>id));
+ }
  return builtInIds;
 }
+function builtInKind(id){builtInAreas();return builtInKinds.get(id);}
 function mapCoverageText(routes,built,region=''){
  const rows=routes.filter(r=>!r.referenceOnly&&(!region||r.region===region));
- const diagrams=rows.filter(r=>built.has(r.id)).length,refs=rows.filter(r=>r.map?.status==='external-reference-only'&&typeof r.map.url==='string'&&r.map.url.trim()).length;
- return (region||'All regions')+' catalog: '+diagrams+' of '+rows.length+' areas have built-in diagrams · '+refs+' external source references.';
+ const diagrams=rows.filter(r=>built.has(r.id)).length,sections=rows.filter(r=>builtInKind(r.id)==='section').length,refs=rows.filter(r=>r.map?.status==='external-reference-only'&&typeof r.map.url==='string'&&r.map.url.trim()).length;
+ return (region||'All regions')+' catalog: '+diagrams+' of '+rows.length+' areas have built-in diagrams · '+sections+' section-only references · '+refs+' external source references.';
 }
 function areaSearchRow(r,extra='',diagramOnly=false){
  const built=builtInAreas().has(r.id),direct=built&&diagramOnly;
- const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
+ const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':builtInKind(r.id)==='section'?' · Section reference (no diagram)':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc((direct?'Open diagram: ':'Open map: ')+r.name+', '+r.region)+'">'+(direct?'Diagram':'Map')+'</button></div>';
 }
