@@ -288,3 +288,10 @@ test('Hoenn and Unova optional references preserve current, tide and access dist
   const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+
+test('remaining Hoenn and Unova references preserve separate underwater sectors and optional access',()=>{
+ for(const [file,count,selected] of [["hoenn-abandoned-ship",0,"starter-captain"],["unova-giant-chasm",0,"starter-field"],["unova-abundant-shrine",1,"starter-items"],["hoenn-new-mauville",0,"starter-return"],["hoenn-desert-underpass",0,"starter-fossil"],["hoenn-sealed-chamber",0,"starter-chamber"],["hoenn-artisan-cave",0,"starter-floors"],["hoenn-battle-frontier",0,"starter-cave"],["hoenn-altering-cave-hoenn",0,"starter-rotation"],["unova-p2-laboratory",0,"starter-lab"],["hoenn-safari-zone",0,"starter-south"],["hoenn-underwater",0,"starter-ship"],["unova-poke-transfer-lab",0,"starter-transfer"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+});
