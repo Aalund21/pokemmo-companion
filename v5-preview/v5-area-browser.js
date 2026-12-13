@@ -198,27 +198,32 @@ const levels=s=>Number.isInteger(s.level)?'Lv '+s.level:s.levelRange?'Lv '+s.lev
 const gym=t=>/^gym leader\b/i.test(t.name)||!!t.gymActivityId;
 const shortName=t=>t.name.replace(/^Gym Leader\s+/i,'');
 const sectionNote=t=>[t.location,t.rematchListed?'Rematches listed':''].filter(Boolean).join(' · ')||'Trainer reference';
+let builtInIds;
+function builtInAreas(){
+ if(!builtInIds)builtInIds=new Set(browseRoutes.filter(r=>!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r)).map(r=>r.id));
+ return builtInIds;
+}
 function areaSearchRow(r,extra=''){
- const built=!r.referenceOnly&&typeof V5BuiltInAreaMaps!=='undefined'&&V5BuiltInAreaMaps.available(r.id,V5Atlas,r);
+ const built=builtInAreas().has(r.id);
  const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
  return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc('Open map: '+r.name+', '+r.region)+'">Map</button></div>';
 }
 function searchResults(u,embedded=false){
- const out=[];
+ const out=[],onlyBuilt=embedded&&u.mapBuiltOnly===true,eligible=r=>!onlyBuilt||builtInAreas().has(r.id);
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
-  recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region));
+  recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region)&&eligible(r));
   if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r)).join(''));
  }
- if(embedded&&!u.term&&!u.region)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
- const rows=areaSearch(index,u.term,u.region),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
+ if(embedded&&!u.term&&!u.region&&!onlyBuilt)return (out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
+ const rows=areaSearch(index,u.term,u.region).filter(x=>eligible(x.area)),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
   if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'')).join(''));
  }
  return '<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
-  (out.join('')||'<p>No areas match. Try a shorter name or another region.</p>')+
+  (out.join('')||(onlyBuilt?'<p>No built-in diagrams match. Clear the diagram filter to see other area references.</p>':'<p>No areas match. Try a shorter name or another region.</p>'))+
   (show.length<remaining.length?cmd('more','Show more areas'):'');
 }
 function searchScreen(u){
@@ -226,7 +231,7 @@ function searchScreen(u){
  return (r?back('area',r.name):'')+title('Find an area')+areaOrientationMarkup('search')+searchControls(u);
 }
 function searchControls(u,embedded=false){
- return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Johto Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select>'+(embedded?'<button type="button" data-ab-action="clear-search"'+(!u.term&&!u.region?' disabled':'')+'>Clear filters</button>':'')+'</div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
+ return '<div class="ab-query"><label for="ab-search">Name or route number</label><input id="ab-search" type="search" autocomplete="off" maxlength="100" placeholder="e.g. Johto Route 30 or Pewter" value="'+esc(u.term)+'"><label for="ab-region">Region</label><select id="ab-region">'+opt('','All regions',u.region)+allRegions.map(r=>opt(r,r,u.region)).join('')+'</select>'+(embedded?'<label class="check"><input type="checkbox" id="ab-built-only" '+(u.mapBuiltOnly===true?'checked':'')+'>Built-in diagrams only ('+builtInAreas().size+')</label><small>Partial evidence diagrams, not complete walkable maps.</small><button type="button" data-ab-action="clear-search"'+(!u.term&&!u.region&&u.mapBuiltOnly!==true?' disabled':'')+'>Clear filters</button>':'')+'</div><div data-ab-results>'+searchResults(u,embedded)+'</div>';
 }
 const tabs=[['trainers','Trainers'],['pokemon','Pokémon'],['items','Items & gifts'],['npcs','NPCs'],['exits','Exits & access'],['coverage','Reference review']];
 let graph, assignCache, publicAreaCache, storyGateIndex, evidenceRows;
@@ -466,7 +471,7 @@ function panel(){
 function drawResults(){
  const root=document.querySelector('[data-ab-results]');if(!root)return;
  const u=pstate(),host=root.closest('[data-map-area-search]');root.innerHTML=searchResults(u,!!host);
- const clear=host?.querySelector('[data-ab-action="clear-search"]');if(clear)clear.disabled=!u.term&&!u.region;
+ const clear=host?.querySelector('[data-ab-action="clear-search"]');if(clear)clear.disabled=!u.term&&!u.region&&u.mapBuiltOnly!==true;
 }
 function draw(focus='title'){
  rerender();
@@ -502,6 +507,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
+ if(id==='ab-built-only'&&e.target.closest('[data-map-area-search]')){const u=pstate();u.mapBuiltOnly=e.target.checked===true;u.mapLimit=mapPageSize;drawResults();save();return;}
  if(!['ab-region','ab-stage','ab-variant','ab-trainer-floor','ab-trainer-status','ab-item-status','ab-item-floor','ab-trainer-classification','ab-item-classification','ab-encounter-method','ab-encounter-dex','ab-encounter-condition','ab-encounter-horde'].includes(id))return;
  const u=pstate(),v=e.target.value;
  if(id.startsWith('ab-encounter-')){const r=byId.get(u.id);if(!r)return;
@@ -547,8 +553,8 @@ document.addEventListener('click',e=>{
  if(mapSearch&&k==='open'){window.v5OpenCompactArea?.(v,{fromMapSearch:true});return;}
  if(k==='map-search-return'&&u.view==='area'&&u.mapSearchOrigin===u.id){window.v5ReturnMapSearch?.(u.id,'open');return;}
  if(mapSearch&&k==='clear-search'){
-  Object.assign(u,{term:'',region:'',limit:pageSize,mapLimit:mapPageSize});
-  const query=document.getElementById('ab-search'),region=document.getElementById('ab-region');if(query)query.value='';if(region)region.value='';drawResults();save();query?.focus({preventScroll:true});return;
+  Object.assign(u,{term:'',region:'',limit:pageSize,mapLimit:mapPageSize,mapBuiltOnly:false});
+  const query=document.getElementById('ab-search'),region=document.getElementById('ab-region');if(query)query.value='';if(region)region.value='';const built=document.getElementById('ab-built-only');if(built)built.checked=false;drawResults();save();query?.focus({preventScroll:true});return;
  }
  if(k==='more'){
   const rows='[data-ab-results] [data-ab-action="open"]',n=document.querySelectorAll(rows).length;
