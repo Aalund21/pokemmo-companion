@@ -1057,7 +1057,7 @@ test('Kanto ordinary building entrances are distinct from interior story gates',
  for(const [x,y] of pairs){for(const [f,t] of [[x,y],[y,x]]){const q=A.referencePath(rows,id(f),id(t),{available:[],avoidUnreviewedThrough:true});a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),[id(t)]);a.deepEqual(q.required,[]);a.equal(q.unknownRequirements,false);const r=rows.find(z=>z.id===id(f));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+f+'.json'),'utf8'))));} }
  const mansion=rows.find(r=>r.id===id('pokemon-mansion'));a.equal(mansion.items.find(x=>x.id==='secret-key-14').floor,'B1F');a.deepEqual(Array.from(rows.find(r=>r.id===id('cinnabar-island')).connections.find(c=>c.name==='Cinnabar Gym').requires),['Secret Key acquired']);
  a.deepEqual(Array.from(rows.find(r=>r.id===id('saffron-city')).connections.find(c=>c.name==='Silph Co.').requires),['Mr. Fuji rescued']);
- a.equal(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires,null);
+ a.deepEqual(Array.from(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires),['Safari admission fee payable (per visit)']);
 });
 
 
@@ -1085,4 +1085,14 @@ test('Silph Co. guard uses recorded Fuji rescue independently of Tea, gym victor
  const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
  a.equal(p('saffron-city','silph-co',[]).status,'No sourced chain');a.equal(p('saffron-city','silph-co',['Saffron guards given Tea']).status,'No sourced chain');a.deepEqual(p('saffron-city','silph-co',g()).steps.map(x=>x.to),[id('silph-co')]);a.equal(p('silph-co','saffron-city',[]).status,'Source-listed chain');
  const city=rows.find(r=>r.id===id('saffron-city'));a.equal(JSON.stringify(city),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-saffron-city.json'),'utf8'))));a.deepEqual(Array.from(city.connections.find(x=>x.name==='Saffron Gym').requires),['Silph Co. Giovanni defeated']);a.equal(city.map.coordinates,null);
+});
+
+test('Kanto Safari admission is a per-visit planning condition, not permanent story progress',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x,gate='Safari admission fee payable (per visit)';
+ const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
+ a.equal(p('fuchsia-city','safari-zone',[]).status,'No sourced chain');a.equal(p('fuchsia-city','safari-zone',['Surf','Strength']).status,'No sourced chain');
+ const enter=p('fuchsia-city','safari-zone',[gate]);a.equal(enter.status,'Source-listed chain');a.deepEqual(enter.steps.map(e=>e.to),[id('safari-zone')]);a.deepEqual(enter.required,[gate]);
+ const exit=p('safari-zone','fuchsia-city',[]);a.equal(exit.status,'Source-listed chain');a.deepEqual(exit.required,[]);
+ const checks=Object.fromEntries(['gold-teeth-10','hm-surf-12'].map(x=>[JSON.stringify([id('safari-zone'),'items',x]),true]));a.ok(!A.recordedTravelRequirements(rows,checks).includes(gate));a.ok(A.travelRequirements(rows).includes(gate));
+ for(const x of ['fuchsia-city','safari-zone']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
 });
