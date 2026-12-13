@@ -30,7 +30,7 @@ function record(history,run,route,tools,C,input,now=Date.now()){
  const key=input.objective;
  const guideTarget=C.guideActionTarget?.(route,key);
  if(input.result==='starter-selected'&&(input.kind!=='story-action'||guideTarget?.result!=='starter-selected'))throw Error('Starter selection requires the exact advisory starter objective');
- if(['delivery-completed','dialogue-completed','transport-arranged','obstruction-cleared','scene-completed','disguise-obtained'].includes(input.result)&&(input.kind!=='story-action'||guideTarget?.result!==input.result))throw Error('Choose the exact advisory story action and matching outcome');
+ if(['delivery-completed','dialogue-completed','transport-arranged','obstruction-cleared','scene-completed','disguise-obtained','sequence-completed','passwords-obtained','signal-disabled'].includes(input.result)&&(input.kind!=='story-action'||guideTarget?.result!==input.result))throw Error('Choose the exact advisory story action and matching outcome');
  if(leagueCheckpoint(route,key))throw Error('Use consecutive league attempt tracking for this opponent');
  let name,scope;
  if(input.kind==='story-action'){

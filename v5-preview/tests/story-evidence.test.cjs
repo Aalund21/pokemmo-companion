@@ -234,3 +234,17 @@ test('ten regional story interactions accept only exact advisory outcomes and pr
   const h=A.record([],current,r,T,C,e,now);assert.equal(status(current,h),'observed');assert.equal(status(current,[{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status(current,[h[0],h[0]]),'reference-review');assert.deepEqual(A.checks(h,current),{});assert.deepEqual(A.reviewedRun(h,current).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,current).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,current),r,{},T,null),C.areaObjectives(A.reviewedRun([],current),r,{},T,null));
  }
 });
+
+
+test('eight remaining story milestones require the exact completed outcome without inferring sub-battles, badge or access credit',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const active=C.newRun({id:'milestone-guide',name:'Milestone guide',at:start},now);
+ const entries=[['unova-cold-storage','cold-storage-plasma'],['unova-relic-castle','relic-castle-confrontation'],['johto-lake-of-rage','rage-lance'],['johto-team-rocket-hq','hq-passwords'],['johto-team-rocket-hq','hq-signal'],['johto-dragon-s-den','dragon-den-trial'],['unova-wellspring-cave','wellspring-rescue'],['johto-cherrygrove-city','cherrygrove-tour']];
+ for(const [area,id] of entries){const r=require('../routes/'+area+'.json'),q=C.guideActionOptions(r).find(x=>x.id===id);assert.ok(q,id);
+  const e={kind:'story-action',objective:q.key,result:q.result,at:now-1000,confirmed:true,actionCompleted:true,evidence:'Synthetic completed exact event'},status=h=>C.storyGuideStatus(active,r,h,now).find(x=>x.id===q.id).state;
+  assert.equal(status([]),'awaiting-observation');
+  for(const patch of [{result:'capture'},{result:'victory'},{result:q.result==='scene-completed'?'sequence-completed':'scene-completed'},{actionCompleted:false},{confirmed:false},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],active,r,T,C,{...e,...patch},now));
+  const h=A.record([],active,r,T,C,e,now);assert.equal(status(h),'observed');assert.equal(status([{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status([h[0],h[0]]),'reference-review');assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,active).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,active),r,{},T,null),C.areaObjectives(A.reviewedRun([],active),r,{},T,null));
+  if(id==='hq-passwords'||id==='hq-signal'){const other=id==='hq-passwords'?'hq-signal':'hq-passwords';assert.equal(C.storyGuideStatus(active,r,h,now).find(x=>x.id===other).state,'awaiting-observation');}
+ }
+});
