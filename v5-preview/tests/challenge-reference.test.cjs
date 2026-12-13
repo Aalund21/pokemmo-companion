@@ -276,3 +276,23 @@ test('Kanto Parcel receipt is a unique advisory item observation scoped to the c
  assert.equal(state([event]),'observed');
  assert.equal(C.storyGuideStatus(run,byId.get('kanto:pallet-town'),[event],now).find(x=>x.id==='pallet-dex').state,'later-visit');
 });
+
+
+test('Flute receipt and whole Ho-Oh boss victory use existing distinct evidence identities',()=>{
+ const C=require('../v5-challenge.js'),run=C.newRun({id:'story-bindings',name:'Story bindings',at:1},100);
+ const rows=new Map(R.storyReviewCandidates.map(x=>[x.id,x]));
+ const flute=rows.get('tower-fuji-flute'),ho=rows.get('bell-tower-ho-oh');
+ assert.equal(flute.areaId,'kanto:lavender-town');assert.equal(flute.kind,'collect');assert.deepEqual(flute.targets,[['items','poke-flute']]);
+ assert.equal(ho.kind,'battle');assert.deepEqual(ho.targets,[['trainers','npc:johto:bell-tower:roof-ho-oh-boss-encounter']]);
+ assert.ok(R.storySequence.some(x=>x.before==='tower-rocket-rescue'&&x.after===flute.id));
+ for(const [row,kind] of [[flute,'item-collected'],[ho,'trainer-victory']]){
+  assert.equal(row.classification,'unknown');assert.ok(!R.objectives.some(x=>x.id===row.id));
+  const route=byId.get(row.areaId),key=JSON.stringify([row.areaId,...row.targets[0]]),cp=T.checkpoint(routes,key);
+  assert.ok(cp);if(row===ho)assert.equal(cp.entry.battlePhases.length,2);
+  const event={runId:run.id,areaId:route.id,objective:key,kind,source:'manual-reviewed-observation',evidence:'Synthetic reviewed complete receipt or battle',at:20};
+  const state=history=>C.storyGuideStatus(run,route,history,100).find(x=>x.id===row.id).state;
+  assert.equal(state([]),'awaiting-observation');assert.equal(state([{...event,areaId:'kanto:pokemon-tower'}]),'awaiting-observation');
+  assert.equal(state([{...event,kind:'capture'}]),'awaiting-observation');assert.equal(state([{...event,objective:key+'-phase-1'}]),'awaiting-observation');
+  assert.equal(state([{...event,runId:'different-run'}]),'awaiting-observation');assert.equal(state([event]),'observed');
+ }
+});
