@@ -23,7 +23,17 @@ function observation(input,now=Date.now()){
 }
 function add(rows,input,now=Date.now()){const r=observation(input,now),same=rows.find(x=>x.site===r.site&&x.area===r.area&&x.slot===r.slot&&x.at===r.at&&x.label===r.label);if(same){if(same.resetAt!==r.resetAt)throw Error('Conflicting reset for existing observation');return rows}if(rows.length>=2000)throw Error('Observation limit reached');return [...rows,r]}
 function status(r,now=Date.now()){if(siteInfo(r.site).historicalOnly)return r.site===legacy.id?'Region not recorded — historical only':'Location unrecognized — historical only';return r.resetAt===null?'Reset unknown — may be stale':r.resetAt<=now?'Past entered reset — recheck':'Observed; entered reset pending'}
-function latest(rows){const result=new Map();for(const r of rows){const key=JSON.stringify([r.site,r.area,r.slot,r.slot==='unknown'?r.label:'']);const prior=result.get(key);if(!prior||r.at>prior.at)result.set(key,r);else if(r.at===prior.at&&r.label!==prior.label)result.set(JSON.stringify([key,r.label]),r)}return [...result.values()].sort((a,b)=>b.at-a.at)}
+function latest(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const key=JSON.stringify([r.site,r.area,r.slot,r.slot==='unknown'?r.label:'']);
+  let g=groups.get(key);
+  if(!g||r.at>g.at){g={at:r.at,labels:new Map()};groups.set(key,g)}
+  else if(r.at<g.at)continue;
+  if(!g.labels.has(r.label))g.labels.set(r.label,r);
+ }
+ return [...groups.values()].flatMap(g=>[...g.labels.values()]).sort((a,b)=>b.at-a.at);
+}
 function reminders(rows,now=Date.now()){return latest(rows).filter(r=>!siteInfo(r.site).historicalOnly&&Number.isFinite(r.resetAt)&&r.resetAt>=now).map(r=>{const s=siteInfo(r.site);return {id:'rotation:'+JSON.stringify([r.site,r.area,r.slot,r.label,r.resetAt]),at:r.resetAt,name:'Recheck '+s.name+' ('+s.region+') · '+r.area+' · '+r.label,cat:'World reports'}})}
 function chance(input){if(input.base===''||input.base==null)return null;const base=Number(input.base),bonus=Number(input.bonus),n=Number(input.encounters);if(!Number.isFinite(base)||base<0||base>100||!Number.isFinite(bonus)||bonus<0||bonus>1000||!Number.isSafeInteger(n)||n<1||n>1000000)throw Error('Invalid probability inputs');const p=Math.min(1,base/100*(1+bonus/100));return {perEncounter:p,atLeastOne:p===1?1:-Math.expm1(n*Math.log1p(-p)),mean:p===0?null:1/p,encounters:n}}
 // Historical labels only: no active-spawn, complete-pool or encounter-weight inference.

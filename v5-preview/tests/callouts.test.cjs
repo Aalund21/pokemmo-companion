@@ -11,3 +11,5 @@ test('old sightings remain in history but cannot be copied or exported as a rece
 });
 
 test('direct expiry can be copied accurately but is not misrepresented in v1 export',()=>{const q={...r,expiresAt:now+60000,expirySource:'directly-entered'};assert.ok(A.format(q,now).includes('Reported ends'));assert.throws(()=>A.share(q,now),/v1 export requires known spawn/);});
+
+test('export and import share exact timing validation and valid packets round-trip',()=>{for(const q of [r,{...r,spawnAt:now-120000,durationMinutes:5,expiresAt:now+180000}]){const p=A.share(q,now);assert.deepEqual(A.incoming(p,now),p)}for(const q of [{...r,expiresAt:now+60000},{...r,spawnAt:now+1000},{...r,durationMinutes:5},{...r,spawnAt:now-120000,durationMinutes:5,expiresAt:now+100000},{...r,observedAt:now-1000.5},{...r,expiresAt:Infinity}])assert.throws(()=>A.share(q,now));});
