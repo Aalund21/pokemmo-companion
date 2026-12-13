@@ -230,3 +230,11 @@ test('reference kinds distinguish section-only coverage from diagrams and suppre
  }
  const route=require('../routes/kanto-route-3.json');a.equal(M.referenceKind(route.id,Atlas,route),'diagram');a.match(M.render(route.id,{},Atlas,route),/data-builtin-layer="landmarks"/);a.equal(M.referenceKind('unknown:missing',Atlas,{}),null);
 });
+
+
+test('Hoenn Sinnoh and Unova third-gym references retain directed gates and honest unplaced sections',()=>{
+ for(const [file,count,selected] of [["hoenn-route-109",2,"starter-house"],["hoenn-slateport-city",2,"starter-market"],["hoenn-route-110",3,"starter-rival"],["hoenn-mauville-city",4,"starter-rock"],["sinnoh-route-206",2,"starter-exp"],["sinnoh-route-207",3,"starter-gift"],["sinnoh-mt-coronet",2,"starter-fog"],["sinnoh-route-208",2,"starter-berry"],["sinnoh-hearthome-city",4,"starter-gym"],["unova-pinwheel-forest",0,"starter-bridge"],["unova-skyarrow-bridge",0,"starter-gift"],["unova-castelia-city",2,"starter-company"]]){
+  const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
+ }
+ const route=require('../routes/hoenn-route-110.json');a.match(M.render(route.id,{selected:'starter-cycle'},Atlas,route),/not a mandatory story requirement/);
+});
