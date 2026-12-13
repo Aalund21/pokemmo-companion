@@ -13,7 +13,7 @@ function context(input){
 }
 function observation(input){
  const c=context(input);
- if(input.confirmed!==true||!nonempty(input.evidence)||!Array.isArray(input.team)||input.team.length<1||input.team.length>6||input.team.some(x=>!x||!nonempty(x.species)||!integer(x.level,1,100)))throw Error("Confirm an observed roster and evidence");
+ if(input.confirmed!==true||!nonempty(input.evidence)||!Array.isArray(input.team)||input.team.length<1||input.team.length>6||Array.from({length:input.team.length},(_,i)=>Object.hasOwn(input.team,i)?input.team[i]:null).some(x=>!x||!nonempty(x.species)||!integer(x.level,1,100)))throw Error("Confirm an observed roster and evidence");
  const reward=input.reward??null,bonus=input.bonus??null;
  if(reward!==null&&!integer(reward,0,1000000000)||bonus!==null&&!["none","amulet","other","mixed"].includes(bonus))throw Error("Invalid reward context");
  return {...c,confirmed:true,team:input.team.map(x=>({species:x.species,level:x.level})),complete:input.complete===true,reward,bonus,evidence:input.evidence};
@@ -36,7 +36,7 @@ function key(input){
 function resolve(query,records){
  const c=context(query);
  if(!Array.isArray(records)||records.length>10000)throw Error("Invalid observation collection");
- const same=records.map(x=>observation(x)).filter(x=>x.trainerId===c.trainerId&&x.region===c.region);
+ const same=Array.from({length:records.length},(_,i)=>observation(Object.hasOwn(records,i)?records[i]:null)).filter(x=>x.trainerId===c.trainerId&&x.region===c.region);
  const exact=ready(c)?same.filter(x=>ready(x)&&key(x)===key(c)&&x.complete):[];
  const unique=new Map(exact.map(x=>[JSON.stringify(x.team),x.team]));
  return {status:!ready(c)?"context-incomplete":unique.size>1?"conflicting":unique.size===1?"observed-match":"unverified",team:unique.size===1?[...unique.values()][0]:null,matchingSamples:exact.length,otherObservations:same.length-exact.length,notice:"No level interpolation or promotion from unknown battle stages. Observed roster is not a guaranteed game rule."};

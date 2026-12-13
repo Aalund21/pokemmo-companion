@@ -71,3 +71,7 @@ test('shared League comparison rejects mixed tier',()=>{const q=[leagueQuery[0],
 test('shared League comparison rejects mixed party level',()=>{const q=[leagueQuery[0],{...leagueQuery[1],partyMaxLevel:90}];assert.equal(api.rematchLeaguePlan(league,q,q.map(x=>make(x)),'Unova','synthetic',true).complete,false)});
 test('shared League comparison rejects incomplete observations',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery,[leagueObs[0],{...leagueObs[1],complete:false}],'Unova','synthetic',true).complete,false));
 test('shared League comparison remains locked without actual completion',()=>assert.equal(api.rematchLeaguePlan(league,leagueQuery,leagueObs,'Unova','synthetic',false).stages.length,0));
+
+test('sparse observed roster cannot be accepted as complete',()=>assert.throws(()=>api.resolve(b,[{...make(),team:Array(2)}])));
+test('partly missing roster cannot feed battle preparation',()=>{const team=Array(2);team[1]={species:'Audino',level:29};assert.throws(()=>prepare(b,[{...make(),team}]))});
+test('sparse observation collection is rejected',()=>{const records=Array(2);records[1]=make();assert.throws(()=>api.resolve(b,records))});
