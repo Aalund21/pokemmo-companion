@@ -65,6 +65,10 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'veilstone-hq-resolution':['sequence-completed','Complete the entire Galactic HQ sequence and release the captive Pokémon'],
+ 'distortion-cyrus':['guide-battle-won','Defeat Cyrus in Distortion World'],
+ 'distortion-giratina':['guide-battle-won','Defeat Giratina in the Distortion World story encounter'],
+ 'nacrene-dark-stone':['story-stone-received','Receive the museum story stone (item identity requires review)'],
  'cold-storage-plasma':['sequence-completed','Complete the Cold Storage Plasma occupation resolution'],
  'relic-castle-confrontation':['scene-completed','Complete Relic Castle Alder and Ghetsis confrontation'],
  'rage-lance':['sequence-completed','Resolve Lake of Rage story and meet Lance'],
@@ -99,7 +103,7 @@ const otherGuideActions={
  'sunyshore-lighthouse-volkner':['dialogue-completed','Complete Volkner lighthouse dialogue']
 };
 function guideActionOptions(route){
- return (referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.classification==='unknown'&&x.kind==='story-action'&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
+ return (referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.classification==='unknown'&&(x.kind==='story-action'||x.kind==='battle'&&['distortion-cyrus','distortion-giratina'].includes(x.id))&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
  const starter=starterGuideIds.has(x.id),[result,name]=starter?['starter-selected','Starter selected']:otherGuideActions[x.id];
  return {id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(starter?['starter-selection-v1',route.id,x.id]:['guide-observation-v1',route.id,x.id,result,x.visitStage?.id||null]),name:name+' (walkthrough only)',note:x.note,result,visitStage:x.visitStage||null};
  });

@@ -248,3 +248,18 @@ test('eight remaining story milestones require the exact completed outcome witho
   if(id==='hq-passwords'||id==='hq-signal'){const other=id==='hq-passwords'?'hq-signal':'hq-passwords';assert.equal(C.storyGuideStatus(active,r,h,now).find(x=>x.id===other).state,'awaiting-observation');}
  }
 });
+
+
+test('four final advisory observations preserve unresolved identities and distinct Distortion World victories',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const active=C.newRun({id:'final-guide',name:'Final guide',at:start},now);
+ const entries=[['sinnoh-veilstone-city','veilstone-hq-resolution'],['sinnoh-distortion-world','distortion-cyrus'],['sinnoh-distortion-world','distortion-giratina'],['unova-nacrene-city','nacrene-dark-stone']];
+ for(const [area,id] of entries){const r=require('../routes/'+area+'.json'),q=C.guideActionOptions(r).find(x=>x.id===id);assert.ok(q,id);
+ const e={kind:'story-action',objective:q.key,result:q.result,at:now-1000,confirmed:true,actionCompleted:true,evidence:'Synthetic completed exact event'},status=h=>C.storyGuideStatus(active,r,h,now).find(x=>x.id===q.id).state;
+ assert.equal(status([]),'awaiting-observation');
+ for(const patch of [{result:'capture'},{result:'victory'},{result:'item-collected'},{result:q.result==='sequence-completed'?'guide-battle-won':'sequence-completed'},{actionCompleted:false},{confirmed:false},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],active,r,T,C,{...e,...patch},now));
+ const h=A.record([],active,r,T,C,e,now);assert.equal(status(h),'observed');assert.equal(status([{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status([h[0],h[0]]),'reference-review');assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,active).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,active),r,{},T,null),C.areaObjectives(A.reviewedRun([],active),r,{},T,null));
+ if(id.startsWith('distortion-')){const other=id==='distortion-cyrus'?'distortion-giratina':'distortion-cyrus';assert.equal(C.storyGuideStatus(active,r,h,now).find(x=>x.id===other).state,'awaiting-observation');assert.equal(r.trainers.length,0);}
+ if(id==='nacrene-dark-stone'){assert.equal(r.items.find(x=>x.id==='light').name,'Light Stone');assert.match(q.name,/identity requires review/);}
+ }
+});
