@@ -42,13 +42,17 @@ function travelRequirements(routes){
  return [...values.values()].sort();
 }
 function recordedTravelRequirements(routes,checks={}){
- const gates=[['johto:blackthorn-city','Johto','npc:johto:blackthorn-city:gym-leader-clair','Gym Leader Clair','Clair defeated'],['kanto:pewter-city','Kanto','npc:kanto:pewter-city:gym-leader-brock','Gym Leader Brock','Brock defeated']];
- return gates.flatMap(([routeId,region,trainerId,name,requirement])=>{
+ const complete=(routeId,region,trainerId,name,gymActivityId=null)=>{
   const matching=routes.filter(r=>r.id===routeId&&r.region===region);
-  if(matching.length!==1)return [];
+  if(matching.length!==1)return false;
   const trainers=matching[0].trainers.filter(t=>t.id===trainerId);
-  return trainers.length===1&&trainers[0].name===name&&!trainers[0].identityUnknown&&!trainers[0].stageUnresolved&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true?[requirement]:[];
- });
+  return trainers.length===1&&trainers[0].name===name&&!trainers[0].identityUnknown&&!trainers[0].stageUnresolved&&(!gymActivityId||trainers[0].gymActivityId===gymActivityId)&&checks?.[JSON.stringify([routeId,'trainers',trainerId])]===true;
+ };
+ const gates=[['johto:blackthorn-city','Johto','npc:johto:blackthorn-city:gym-leader-clair','Gym Leader Clair','Clair defeated'],['kanto:pewter-city','Kanto','npc:kanto:pewter-city:gym-leader-brock','Gym Leader Brock','Brock defeated'],['kanto:route-22','Kanto','npc:kanto:route-22:gary-late','Rival Gary (required)','Route 22 late rival defeated']];
+ const result=gates.flatMap(([route,region,id,name,requirement])=>complete(route,region,id,name)?[requirement]:[]);
+ const gyms=[['pewter-city','brock','Brock'],['cerulean-city','misty','Misty'],['vermilion-city','lt-surge','Lt. Surge'],['celadon-city','erika','Erika'],['fuchsia-city','koga','Koga'],['saffron-city','sabrina','Sabrina'],['cinnabar-island','blaine','Blaine'],['viridian-city','giovanni','Giovanni']];
+ if(gyms.every(([city,slug,name],i)=>complete('kanto:'+city,'Kanto','npc:kanto:'+city+':gym-leader-'+slug,'Gym Leader '+name,'gym:Kanto:'+i)))result.push('Kanto eight badges');
+ return result;
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
  return referencePathFromConnections(connections(routes),from,to,{available,avoidUnreviewedThrough});
@@ -57,7 +61,7 @@ function referencePathFromConnections(g,from,to,{available=null,avoidUnreviewedT
  if(!g.byId.has(from)||!g.byId.has(to))throw Error('Choose sourced start and destination areas');
  if(available!==null&&!Array.isArray(available))throw Error('Invalid field access selection');
  // An area name alone cannot identify a player's side of a split corridor.
- const startSectorUnresolved=from!==to&&['kanto:route-2','kanto:viridian-forest','kanto:route-4','kanto:mt-moon','kanto:route-10','kanto:rock-tunnel','kanto:route-12','kanto:route-16','kanto:route-20','kanto:seafoam-islands'].includes(from);
+ const startSectorUnresolved=from!==to&&['kanto:route-2','kanto:viridian-forest','kanto:route-4','kanto:mt-moon','kanto:route-10','kanto:rock-tunnel','kanto:route-12','kanto:route-16','kanto:route-20','kanto:seafoam-islands','kanto:route-23','kanto:victory-road'].includes(from);
  if(startSectorUnresolved&&avoidUnreviewedThrough)return {status:'No sourced chain',steps:[],required:[],unknownRequirements:true,throughWarnings:[],startSectorUnresolved:true};
  const access=available===null?null:new Set(available.map(abilityKey)),adj=new Map(),has=x=>access===null||access.has(abilityKey(x));
  for(const e of g.edges){if(!e.to||access&&(e.requires===null||e.requires.some(x=>!has(x))))continue;const a=adj.get(e.from)||[];a.push(e);adj.set(e.from,a)}

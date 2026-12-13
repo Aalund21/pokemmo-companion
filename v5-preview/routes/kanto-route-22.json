@@ -26,7 +26,9 @@
     {
       "name": "Route 23",
       "direction": "league reception gate",
-      "requires": null
+      "requires": [
+        "Brock defeated"
+      ]
     }
   ],
   "items": [],
@@ -443,7 +445,8 @@
   ],
   "navigationNotes": [
     "Westbound ledge and eastbound return passage require separate route review.",
-    "Fixed-item coverage not verified."
+    "Fixed-item coverage not verified.",
+    "The reception gate begins the badge-check sequence; this first approach uses Boulder Badge evidence, not automatic credit for all eight badges. The required late rival battle is separate from the optional early battle. Sources: https://pokemmo.fandom.com/wiki/Kanto_Route_22 ; https://pokemmo.fandom.com/wiki/Kanto_Route_23."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
