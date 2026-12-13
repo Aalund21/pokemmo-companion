@@ -231,3 +231,16 @@ test('regional story guide displays all linked milestones in advisory order and 
   assert.deepEqual(plan,C.storyReferencePlan(region,routes));
  }
 });
+
+
+test('Kanto final gym follows all seven earlier badge milestones without changing completion policy',()=>{
+ const C=require('../v5-challenge.js');
+ const plan=C.storyReferencePlan('Kanto',routes), idx=new Map(plan.map((r,i)=>[r.id,i]));
+ for(let i=0;i<7;i++){
+  const id='kanto-gym'+i;
+  const edge=R.storySequence.filter(e=>e.before===id&&e.after==='kanto-gym7');
+  assert.equal(edge.length,1);assert.equal(edge[0].status,'guide-order');
+  assert.ok(idx.get(id)<idx.get('kanto-gym7'));
+ }
+ assert.equal(plan[idx.get('kanto-gym7')].sequenceStatus,'guide-order');
+});
