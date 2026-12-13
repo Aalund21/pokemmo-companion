@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
    const coverage=embedded.locator('[data-map-catalog-coverage]');
-   assert.match(await coverage.innerText(),/All regions catalog: 9 of 358 areas have built-in diagrams · 358 external source references/);
+   assert.match(await coverage.innerText(),/All regions catalog: 12 of 358 areas have built-in diagrams · 358 external source references/);
    const builtOnly=embedded.getByLabel(/Built-in diagrams only/);
    await builtOnly.check();
    assert.ok(await areaRows.count()>0);
@@ -35,11 +35,11 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.locator('#ab-search').fill('Striaton City');
    assert.equal(await areaRows.count(),1);
    await content.locator('#ab-region').selectOption('Kanto');
-   assert.match(await coverage.innerText(),/Kanto catalog: 0 of 70 areas have built-in diagrams · 70 external source references/);
+   assert.match(await coverage.innerText(),/Kanto catalog: 1 of 70 areas have built-in diagrams · 70 external source references/);
    assert.equal(await areaRows.count(),0);
    assert.match(await embedded.innerText(),/No built-in diagrams match/);
    await clear.click();
-   assert.match(await coverage.innerText(),/All regions catalog: 9 of 358/);
+   assert.match(await coverage.innerText(),/All regions catalog: 12 of 358/);
    assert.equal(await builtOnly.isChecked(),false);
    assert.equal(await areaRows.count(),0);
    await content.locator('#ab-region').selectOption('Johto');
@@ -83,6 +83,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await story.getByRole('button',{name:'Open map: New Bark Town',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    assert.match(await content.innerText(),/Requested area · New Bark Town/);
+   assert.equal(await content.getByRole('button',{name:'View built-in diagram',exact:true}).count(),1);
+
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination.id),'johto:new-bark-town');
    await content.getByRole('button',{name:'Return to starting map',exact:true}).click();
    assert.match(await content.innerText(),/Requested area · Route 30/);

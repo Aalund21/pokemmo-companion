@@ -146,3 +146,18 @@ test('same-frame platform and ground-patch outlines preserve source boundaries',
  a.doesNotMatch(M.render(id,{selected:'rc-c-1f-fossil',perspective:true},atlas),/data-relic-patch-overview/);
 });
 
+
+test('three starter town directional diagrams are available only for exact canonical areas, without invented tile paths',()=>{
+ for(const [id,file,count] of [['kanto:pallet-town','kanto-pallet-town',3],['johto:new-bark-town','johto-new-bark-town',3],['unova:nuvema-town','unova-nuvema-town',5]]){
+  const route=require('../routes/'+file+'.json');
+  a.equal(M.available(id,Atlas,route),true);a.equal(M.available(id,Atlas),false);
+  const h=M.render(id,{},Atlas,route);
+  a.match(h,/data-starter-map/);a.match(h,/Not to scale/);a.match(h,/no building footprint, collision grid, exact doors/);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);
+  a.doesNotMatch(h,/<img|blob:|data:image/);
+  a.match(M.render(id,{selected:'starter-lab'},Atlas,route),/data-builtin-room="starter-lab" aria-pressed="true"/);
+  a.doesNotMatch(M.render(id,{landmarks:false},Atlas,route),/data-starter-landmark=/);
+  a.equal(M.room(id,'starter-lab',Atlas,route).id,'starter-lab');
+  a.equal(M.activeRoom(id,'invalid',Atlas,route).id,M.activeRoom(id,undefined,Atlas,route).id);
+ }
+});
