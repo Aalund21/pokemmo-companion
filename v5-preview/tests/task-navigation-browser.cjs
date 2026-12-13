@@ -85,7 +85,6 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await areaRows.count(),1);
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Route library','Diagram filter opens the built-in diagram without an atlas detour');
-   assert.equal(await page.evaluate(()=>sub),'Route library');
    assert.match(await content.innerText(),/Area map · Striaton City/);
    await content.getByRole('button',{name:'Open requested map',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
@@ -110,6 +109,11 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await areaRows.count(),1);
    await builtOnly.uncheck();
    await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
+   await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
+   await content.getByRole('button',{name:'View built-in diagram',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Route library','Unfiltered search retains the existing requested atlas entry');
+   await content.getByRole('button',{name:'Return to requested map',exact:true}).click();
+   assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
    await pick('Adventure|Map');
    await content.getByRole('button',{name:'Open full map atlas',exact:true}).click();
