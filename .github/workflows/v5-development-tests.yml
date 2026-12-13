@@ -173,6 +173,7 @@ jobs:
         working-directory: v5-preview
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          V5_SMOKE_PARALLEL: '1'
         run: node tests/browser-smoke.cjs
 
       - name: Run Playthrough mobile and desktop regression
