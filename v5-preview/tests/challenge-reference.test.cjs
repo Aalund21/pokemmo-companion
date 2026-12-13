@@ -129,3 +129,69 @@ test('strict progression requires reviewed coverage even with an empty encounter
 });
 
 test('offline browser reference mirror matches reviewed JSON', () => { assert.deepEqual(require('../v5-challenge-reference.js'), R); });
+
+test('Johto prototype walkthrough connects guide milestones without creating verified gates', () => {
+ const edges=R.storySequence, ids=new Map([...R.objectives,...R.storyReviewCandidates,...R.gymMilestones].map(x=>[x.id,x]));
+ const pairs=[["cherrygrove-tour","cherrygrove-shoes"],["cherrygrove-shoes","route-30-egg"],["elm-egg-delivery","sprout-elder"],["johto-gym0","azalea-kurt"],["johto-gym1","azalea-silver"],["ilex-cut","johto-gym2"],["johto-gym2","goldenrod-squirt"],["route-36-sudowoodo","ecruteak-rocket"],["route-36-sudowoodo","burned-tower-silver"],["johto-gym3","lighthouse-jasmine"],["cianwood-medicine","johto-gym4"],["johto-gym4","lighthouse-medicine-delivery"],["johto-gym5","route42-strength"],["route42-strength","rage-lance"],["hq-whirlpool","johto-gym6"],["johto-gym6","radio-disguise"],["radio-archer","dragon-den-trial"],["dragon-den-trial","johto-gym7"],["dragon-den-trial","ecruteak-kimono"]];
+ for(const [before,after] of pairs){
+  const matches=edges.filter(e=>e.before===before&&e.after===after);
+  assert.equal(matches.length,1);assert.equal(matches[0].status,'guide-order');
+  assert.ok(matches[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('johto:')&&ids.get(after).areaId.startsWith('johto:'));
+ }
+ const visiting=new Set(),done=new Set();
+ function visit(id){assert.ok(!visiting.has(id),'cycle: '+id);if(done.has(id))return;visiting.add(id);for(const e of edges.filter(x=>x.before===id))visit(e.after);visiting.delete(id);done.add(id);}
+ for(const id of ids.keys())visit(id);
+ assert.equal(ids.get('elm-egg-delivery').classification,'unknown');
+ assert.equal(ids.get('dragon-den-trial').classification,'unknown');
+});
+
+test('Kanto prototype walkthrough preserves route-specific and unresolved references', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ const pairs=[["pallet-starter","pallet-first-rival"],["pallet-first-rival","viridian-parcel"],["pallet-dex","kanto-gym0"],["kanto-gym0","mt-moon-fossil-choice"],["mt-moon-fossil-choice","bill-ticket"],["bill-ticket","kanto-gym1"],["kanto-gym1","cerulean-rocket"],["cerulean-rocket","ss-anne-gary"],["kanto-gym2","celadon-tea"],["celadon-tea","hideout-lift-key"],["hideout-lift-key","hideout-giovanni"],["hideout-scope","kanto-gym3"],["kanto-gym3","tower-gary"],["tower-fuji-flute","route16-snorlax-clearance"],["route16-snorlax-clearance","kanto-gym4"]];
+ for(const [before,after] of pairs){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('kanto:')&&ids.get(after).areaId.startsWith('kanto:'));
+ }
+ for(const id of ['hideout-lift-key','route16-snorlax-clearance']){
+  assert.equal(rows.filter(x=>x.id===id).length,1);assert.equal(ids.get(id).classification,'unknown');
+  assert.ok(!R.objectives.some(x=>x.id===id));
+ }
+ assert.ok(T.checkpoint(routes,JSON.stringify(['kanto:rocket-game-corner','items','lift-key-14'])));
+ assert.deepEqual(ids.get('route16-snorlax-clearance').targets,[]);
+});
+
+test('Hoenn prototype walkthrough connects guide milestones and preserves unverified pickup status', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ const pairs=[["birch-dex","petalburg-woods-aqua"],["petalburg-woods-aqua","hoenn-gym0"],["hoenn-gym0","rusturf-aqua-grunt"],["briney-transport","hoenn-gym1"],["hoenn-gym1","granite-letter"],["granite-letter","slateport-aqua"],["slateport-goods","mauville-rock-smash"],["mauville-rock-smash","hoenn-gym2"],["hoenn-gym2","chimney-maxie"],["chimney-maxie","hoenn-gym3"],["hoenn-gym3","hoenn-gym4"],["hoenn-gym4","petalburg-surf"],["petalburg-surf","weather-shelly"],["route119-rival","route120-scope"],["chimney-maxie","chimney-meteorite"],["hoenn-gym5","pyre-magma-emblem"],["pyre-magma-emblem","magma-maxie"],["aqua-matt","hoenn-gym6"],["hoenn-gym6","mossdeep-dive"],["seafloor-archie","origin-wallace"]];
+ for(const [before,after] of pairs){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('hoenn:')&&ids.get(after).areaId.startsWith('hoenn:'));
+ }
+ for(const id of ['mauville-rock-smash','chimney-meteorite','pyre-magma-emblem']){
+  assert.equal(rows.filter(x=>x.id===id).length,1);const row=ids.get(id);
+  assert.equal(row.classification,'unknown');
+  assert.ok(!R.objectives.some(x=>x.id===id));
+  for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+ }
+});
+
+test('Sinnoh prototype walkthrough connects advisory milestones without inventing missing checkpoint identities', () => {
+ const rows=[...R.objectives,...R.storyReviewCandidates,...R.gymMilestones], ids=new Map(rows.map(x=>[x.id,x]));
+ for(const [before,after] of [["sinnoh-starter","sinnoh-initial-rival"],["sinnoh-initial-rival","rowan-dex"],["rowan-dex","jubilife-poketch"],["jubilife-poketch","barry-route203"],["barry-route203","oreburgh-gate-rock-smash"],["oreburgh-gate-rock-smash","oreburgh-mine-roark"],["oreburgh-mine-roark","sinnoh-gym0"],["sinnoh-gym0","jubilife-galactic"],["jubilife-galactic","floaroma-meadow-grunts"],["windworks-mars","eterna-cut"],["eterna-cut","sinnoh-gym1"],["sinnoh-gym1","eterna-cycle-shop-rescue"],["eterna-cycle-shop-rescue","eterna-bicycle"],["eterna-bicycle","sinnoh-gym2"],["sinnoh-gym2","sinnoh-gym3"],["sinnoh-gym3","veilstone-dex-rescue"],["veilstone-dex-rescue","sinnoh-gym4"],["sinnoh-gym4","route-210-psyduck"],["celestic-surf","sinnoh-gym5"],["sinnoh-gym5","iron-island-strength"],["iron-island-strength","canalave-library-meeting"],["canalave-library-meeting","valor-saturn"],["verity-mars","route217-rock-climb"],["route217-rock-climb","sinnoh-gym6"],["sinnoh-gym6","acuity-barry"],["acuity-barry","veilstone-hq-resolution"],["veilstone-hq-resolution","spear-grunts"],["distortion-giratina","sunyshore-lighthouse-volkner"],["sunyshore-lighthouse-volkner","sinnoh-gym7"],["sinnoh-gym7","sunyshore-waterfall"]]){
+  const e=R.storySequence.filter(x=>x.before===before&&x.after===after);
+  assert.equal(e.length,1);assert.equal(e[0].status,'guide-order');
+  assert.ok(e[0].sourceIds.every(id=>R.sources[id]?.url));
+  assert.ok(ids.get(before).areaId.startsWith('sinnoh:')&&ids.get(after).areaId.startsWith('sinnoh:'));
+ }
+ for(const id of ["oreburgh-gate-rock-smash","oreburgh-mine-roark","iron-island-strength","canalave-library-meeting","route217-rock-climb","veilstone-hq-resolution","sunyshore-lighthouse-volkner","sunyshore-waterfall"]){
+  assert.equal(rows.filter(x=>x.id===id).length,1);const row=ids.get(id);
+  assert.equal(row.classification,'unknown');assert.ok(!R.objectives.some(x=>x.id===id));
+  for(const target of row.targets)assert.ok(T.checkpoint(routes,JSON.stringify([row.areaId,...target])));
+ }
+ for(const id of ['iron-island-strength','veilstone-hq-resolution'])assert.deepEqual(ids.get(id).targets,[]);
+});
