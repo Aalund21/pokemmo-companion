@@ -181,5 +181,53 @@
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
     }
+  ],
+  "reviewedSectorCrossings": [
+    {
+      "from": "kanto:viridian-city",
+      "to": "kanto:pewter-city",
+      "requires": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+      "steps": [
+        {
+          "to": "kanto:viridian-forest",
+          "direction": "Western forest entrance from southern Route 2",
+          "connectionDirection": "western path"
+        },
+        {
+          "to": "kanto:route-2",
+          "direction": "north exit",
+          "connectionDirection": "north exit"
+        },
+        {
+          "to": "kanto:pewter-city",
+          "direction": "north",
+          "connectionDirection": "north"
+        }
+      ]
+    },
+    {
+      "from": "kanto:pewter-city",
+      "to": "kanto:viridian-city",
+      "requires": [],
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Kanto_Route_2&oldid=61203",
+      "steps": [
+        {
+          "to": "kanto:viridian-forest",
+          "direction": "Western forest entrance from northern Route 2",
+          "connectionDirection": "western path"
+        },
+        {
+          "to": "kanto:route-2",
+          "direction": "south exit",
+          "connectionDirection": "south exit"
+        },
+        {
+          "to": "kanto:viridian-city",
+          "direction": "south",
+          "connectionDirection": "south"
+        }
+      ]
+    }
   ]
 }
