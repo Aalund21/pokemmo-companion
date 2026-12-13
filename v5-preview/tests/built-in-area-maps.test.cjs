@@ -316,3 +316,15 @@ test('final Sinnoh references preserve unavailable features and unverified maze 
   const route=require('../routes/'+file+'.json'),id=route.id;a.equal(M.referenceKind(id,Atlas,route),count?'diagram':'section');const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map|data-builtin-layer="landmarks"/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
+
+
+test('every bundled area has a classified reference without claiming missing geometry',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ a.equal(routes.length,358);a.equal(new Set(routes.map(r=>r.id)).size,routes.length);
+ const counts={diagram:0,section:0};
+ for(const route of routes){const kind=M.referenceKind(route.id,Atlas,route);a.ok(kind==='diagram'||kind==='section',route.id);a.equal(M.available(route.id,Atlas,route),true,route.id);counts[kind]++;}
+ a.deepEqual(counts,{diagram:251,section:107});
+ for(const id of ['sinnoh:pal-park','sinnoh:battle-frontier','sinnoh:distortion-world','kanto:tanoby-ruins']){const route=routes.find(r=>r.id===id);a.equal(M.referenceKind(id,Atlas,route),'section');a.doesNotMatch(M.render(id,{},Atlas,route),/data-starter-map|data-builtin-layer="landmarks"/);}
+ a.equal(M.referenceKind('sinnoh:unknown-fixture',Atlas,null),null);
+});
