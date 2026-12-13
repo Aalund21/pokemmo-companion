@@ -1050,3 +1050,12 @@ test('Kanto final league approach requires all eight recorded badges, late rival
  for(const gate of full)a.equal(p('viridian-city','indigo-plateau',full.filter(x=>x!==gate)).status,'No sourced chain');a.equal(p('viridian-city','route-23',['Brock defeated']).status,'Source-listed chain');a.equal(p('route-23','indigo-plateau',full).startSectorUnresolved,true);a.equal(p('victory-road','indigo-plateau',full).startSectorUnresolved,true);a.equal(p('route-23','route-23',full).status,'Source-listed chain');a.equal(p('indigo-plateau','viridian-city',full).status,'No sourced chain');
  for(const x of ['route-22','route-23','victory-road']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
 });
+
+test('Kanto ordinary building entrances are distinct from interior story gates',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x;
+ const pairs=[['celadon-city','rocket-game-corner'],['lavender-town','pokemon-tower'],['cinnabar-island','pokemon-mansion']];
+ for(const [x,y] of pairs){for(const [f,t] of [[x,y],[y,x]]){const q=A.referencePath(rows,id(f),id(t),{available:[],avoidUnreviewedThrough:true});a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),[id(t)]);a.deepEqual(q.required,[]);a.equal(q.unknownRequirements,false);const r=rows.find(z=>z.id===id(f));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+f+'.json'),'utf8'))));} }
+ const mansion=rows.find(r=>r.id===id('pokemon-mansion'));a.equal(mansion.items.find(x=>x.id==='secret-key-14').floor,'B1F');a.equal(rows.find(r=>r.id===id('cinnabar-island')).connections.find(c=>c.name==='Cinnabar Gym').requires,null);
+ a.equal(rows.find(r=>r.id===id('saffron-city')).connections.find(c=>c.name==='Silph Co.').requires,null);
+ a.equal(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires,null);
+});

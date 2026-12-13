@@ -37,7 +37,7 @@
     {
       "name": "Pokémon Tower",
       "direction": "interior",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -54,7 +54,8 @@
   "trainers": [],
   "navigationNotes": [
     "Pokémon Tower has seven floors; source describes Silph Scope gate for encounters and rescue of Mr. Fuji. Tower battles and pickups belong to separate area. Mart south of tower.",
-    "South walking approach reaches northern Route 12 before the eastern Snorlax junction. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
+    "South walking approach reaches northern Route 12 before the eastern Snorlax junction. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+    "Ground-floor tower entrance only; Silph Scope and the upper-floor Marowak story gate remain separate. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unknown",

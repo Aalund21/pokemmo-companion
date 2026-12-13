@@ -21,7 +21,7 @@
     {
       "name": "Celadon City",
       "direction": "street entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -542,7 +542,8 @@
     }
   ],
   "navigationNotes": [
-    "Defeat the ground-floor guard, then interact with poster to reveal stairs. B2F and B3F maze paths and elevator entry require tile verification. Lift Key opens B4F office; Silph Scope enables Pokémon Tower story."
+    "Defeat the ground-floor guard, then interact with poster to reveal stairs. B2F and B3F maze paths and elevator entry require tile verification. Lift Key opens B4F office; Silph Scope enables Pokémon Tower story.",
+    "Street-level Game Corner entrance only; the guard battle and poster interaction remain separate prerequisites for entering the hideout basement. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "18 source-listed rows",

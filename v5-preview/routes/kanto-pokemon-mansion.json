@@ -21,7 +21,7 @@
     {
       "name": "Cinnabar Island",
       "direction": "entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -301,7 +301,8 @@
     }
   ],
   "navigationNotes": [
-    "Statue switches toggle door access; third-floor east drop returns to 2F, west drop reaches 1F basement approach. SE 1F exit returns to front. Secret Key unlocks Cinnabar Gym. Ignore erroneous Pewter City links in infobox."
+    "Statue switches toggle door access; third-floor east drop returns to 2F, west drop reaches 1F basement approach. SE 1F exit returns to front. Secret Key unlocks Cinnabar Gym. Ignore erroneous Pewter City links in infobox.",
+    "Mansion exterior entrance only; statue switches, balcony drops and the basement Secret Key remain separate interior objectives. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "15 listed pickups",

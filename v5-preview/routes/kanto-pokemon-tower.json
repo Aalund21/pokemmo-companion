@@ -21,7 +21,7 @@
     {
       "name": "Lavender Town",
       "direction": "entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -657,7 +657,8 @@
   ],
   "navigationNotes": [
     "Seven floors; wild encounters from 3F. Silph Scope required to reveal disguised wild Pokémon. Story Marowak encounter cannot be caught per source. Safe healing area on 5F. Rescue Mr. Fuji; Poké Flute objective remains in Lavender Town to prevent duplication.",
-    "Complete PDF confirms seven floors, 10 pickups, Itemfinder return visit and 17 battle records. Rival variants retained; source does not supply a normal trainer card for story Marowak; do not infer a roster."
+    "Complete PDF confirms seven floors, 10 pickups, Itemfinder return visit and 17 battle records. Rival variants retained; source does not supply a normal trainer card for story Marowak; do not infer a roster.",
+    "Ground-floor tower entrance only; Silph Scope and the upper-floor Marowak story gate remain separate. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Ten source rows; Poké Flute remains in Lavender Town",
