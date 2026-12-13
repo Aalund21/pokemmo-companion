@@ -32,7 +32,7 @@
     {
       "name": "Route 12",
       "direction": "south",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Pokémon Tower",
@@ -53,7 +53,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Pokémon Tower has seven floors; source describes Silph Scope gate for encounters and rescue of Mr. Fuji. Tower battles and pickups belong to separate area. Mart south of tower."
+    "Pokémon Tower has seven floors; source describes Silph Scope gate for encounters and rescue of Mr. Fuji. Tower battles and pickups belong to separate area. Mart south of tower.",
+    "South walking approach reaches northern Route 12 before the eastern Snorlax junction. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unknown",

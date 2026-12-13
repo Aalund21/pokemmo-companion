@@ -988,7 +988,8 @@ test('Kanto forward Cycling Road crossing requires independent western Snorlax c
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
  const id=x=>'kanto:'+x,gate=['Route 16 Snorlax cleared','Bike'],p=(f,t,h=gate,rr=rows)=>A.referencePath(rr,id(f),id(t),{available:h,avoidUnreviewedThrough:true}),q=p('celadon-city','fuchsia-city');
  a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),['route-16','route-17','route-18','fuchsia-city'].map(id));a.deepEqual(new Set(q.required),new Set(gate));a.equal(q.unknownRequirements,false);a.deepEqual(q.throughWarnings,[]);
- for(const h of [[],['Bike'],['Route 16 Snorlax cleared'],['Route 12 Snorlax cleared','Bike'],['Poké Flute','Bike'],['Cut','Bike']])a.equal(p('celadon-city','fuchsia-city',h).status,'No sourced chain');
+ for(const h of [[],['Bike'],['Route 16 Snorlax cleared'],['Poké Flute','Bike'],['Cut','Bike']])a.equal(p('celadon-city','fuchsia-city',h).status,'No sourced chain');
+ const east=p('celadon-city','fuchsia-city',['Route 12 Snorlax cleared','Bike']);a.equal(east.status,'Source-listed chain');a.ok(east.steps.some(e=>e.to===id('route-12')));a.ok(!east.steps.some(e=>e.to===id('route-17')));a.deepEqual(east.required,['Route 12 Snorlax cleared']);
  a.equal(p('celadon-city','route-16',[]).status,'Source-listed chain');a.equal(p('route-16','fuchsia-city').status,'No sourced chain');a.equal(p('fuchsia-city','celadon-city').status,'No sourced chain');a.equal(p('lavender-town','fuchsia-city').status,'Source-listed chain');
  const alter=(which,fn)=>rows.map(r=>r.id===id(which)?fn(r):r);
  a.equal(p('celadon-city','fuchsia-city',gate,alter('route-18',r=>({...r,connections:r.connections.filter(c=>c.name!=='Fuchsia City')}))).status,'No sourced chain');
@@ -1023,4 +1024,18 @@ test('Kanto unknown starting sector cannot bypass cave mouths, ledges or Snorlax
  for(const [from,to,h] of [['pallet-town','pewter-city',[]],['pewter-city','cerulean-city',['Brock defeated']],['cerulean-city','lavender-town',['Cut']],['celadon-city','fuchsia-city',['Bike','Route 16 Snorlax cleared']],['fuchsia-city','cinnabar-island',['Surf','Strength']],['pallet-town','cinnabar-island',['Surf']]]){const q=A.referencePath(rows,id(from),id(to),{available:h,avoidUnreviewedThrough:true});a.equal(q.status,'Source-listed chain');a.equal(q.startSectorUnresolved,undefined);}
  const detour=A.referencePath(rows,id('cerulean-city'),id('pewter-city'),{available,avoidUnreviewedThrough:true});a.equal(detour.status,'Source-listed chain');a.ok(!detour.steps.some((e,i)=>i>0&&detour.steps[i-1].from===id('cerulean-city')&&e.from===id('route-4')&&[id('route-3'),id('mt-moon')].includes(e.to)));
  const src=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');a.ok(src.includes('result.startSectorUnresolved'));a.ok(src.includes('Starting sector unresolved:'));
+});
+
+ test('Kanto Route 14 and 15 lower road is walkable independently of upper Cut spur',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x;
+ for(const [from,to] of [['route-14','fuchsia-city'],['fuchsia-city','route-14']]){const q=A.referencePath(rows,id(from),id(to),{available:[],avoidUnreviewedThrough:true});a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),[id('route-15'),id(to)]);a.deepEqual(q.required,[]);a.equal(q.unknownRequirements,false);}
+ const upper=rows.find(r=>r.id===id('route-15')).items.find(i=>i.id==='whirlwind');a.ok(upper.requires.includes('Cut'));a.equal(upper.floor,'Upper Road');
+ for(const x of ['route-14','route-15','fuchsia-city']){const r=rows.find(r=>r.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
+});
+
+test('Kanto eastern coastal alternative requires independent Route 12 clearance, not Bike or Cut',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x,gate='Route 12 Snorlax cleared',p=(f,t,h)=>A.referencePath(rows,id(f),id(t),{available:h,avoidUnreviewedThrough:true});
+ for(const [from,to,steps] of [['lavender-town','fuchsia-city',['route-12','route-13','route-14','route-15','fuchsia-city']],['fuchsia-city','lavender-town',['route-15','route-14','route-13','route-12','lavender-town']]]){const q=p(from,to,[gate]);a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),steps.map(id));a.deepEqual(q.required,[gate]);a.equal(q.unknownRequirements,false);for(const h of [[],['Poke Flute'],['Route 16 Snorlax cleared'],['Bike','Cut']])a.equal(p(from,to,h).status,'No sourced chain');}
+ a.equal(p('lavender-town','route-12',[]).status,'Source-listed chain');a.equal(p('route-12','route-13',[gate]).startSectorUnresolved,true);
+ for(const x of ['lavender-town','route-12','route-13','route-14']){const r=rows.find(r=>r.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));}
 });

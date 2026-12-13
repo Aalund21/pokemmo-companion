@@ -21,12 +21,12 @@
     {
       "name": "Route 12",
       "direction": "Unknown",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 14",
       "direction": "Unknown",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -275,7 +275,8 @@
   ],
   "navigationNotes": [
     "Source search extract reviewed; adjacent route geometry and exact positions not reviewed.",
-    "The community reference lists Route 12 and Route 14 as neighbors. Compass directions are not reconciled between its diagram and prose. Entrance positions, field requirements and story access remain unverified."
+    "The community reference lists Route 12 and Route 14 as neighbors. Compass directions are not reconciled between its diagram and prose. Entrance positions, field requirements and story access remain unverified.",
+    "Ordinary coastal walking route connects Routes 12 and 14; Cut-gated grass or item detours are separate. Exact compass labels and tiles remain unreviewed. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",

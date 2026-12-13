@@ -26,7 +26,7 @@
     {
       "name": "Route 15",
       "direction": "east",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Route 19",
@@ -724,7 +724,8 @@
   "navigationNotes": [
     "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified.",
     "Gym revisit shortcut: after earning the Soul Badge, the invisible walls open. This does not replace the first-visit approach.",
-    "South walking approach reaches the Route 19 beach; onward sea travel requires usable Surf. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_19."
+    "South walking approach reaches the Route 19 beach; onward sea travel requires usable Surf. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_19.",
+    "The eastern gate joins Route 15's ordinary lower road without a field-move gate. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_15."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",

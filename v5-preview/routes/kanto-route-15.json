@@ -21,12 +21,12 @@
     {
       "name": "Route 14",
       "direction": "east",
-      "requires": null
+      "requires": []
     },
     {
       "name": "Fuchsia City",
       "direction": "west",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -296,7 +296,8 @@
     }
   ],
   "navigationNotes": [
-    "Upper road accessed through Cut tree from Route 14. Ledge permits descent only; lower road is the main east-west passage."
+    "Upper road accessed through Cut tree from Route 14. Ledge permits descent only; lower road is the main east-west passage.",
+    "The lower road connects Route 14 and Fuchsia City in both directions without a field-move gate; upper road requires Cut at its eastern entrance and permits descent to the lower road, not ascent across the ledge. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_15. Exact tiles remain unreviewed."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
