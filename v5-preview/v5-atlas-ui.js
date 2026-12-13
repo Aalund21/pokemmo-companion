@@ -503,7 +503,7 @@ function referenceMapStory(r,plan){
  const local=plan.filter(x=>x.areaId===r.id);
  if(!local.length)return '';
  const names=new Map(plan.map(x=>[x.id,x])),label=id=>{const x=names.get(id);return id.replace(/-/g,' ')+(x?' ('+x.area+')':'');};
- const jump=id=>{const x=names.get(id);return x?.available&&x.areaId!==r.id?'<button type="button" data-atlas-story-area="'+esc(x.areaId)+'" data-atlas-story-step="'+esc(id)+'">Open map: '+esc(x.area)+'</button>':'';};
+ const jump=id=>{const x=names.get(id);return x?.available&&x.areaId!==r.id?'<button type="button" data-atlas-story-area="'+esc(x.areaId)+'" data-atlas-story-step="'+esc(id)+'">Open map: '+esc(x.area)+' — '+esc(id.replace(/-/g,' '))+'</button>':'';};
  const classification=x=>x.kind==='gym'?'Badge reference':x.classification==='mandatory'?'Sourced story objective':x.classification==='optional'?'Optional objective':'Requirement needs review';
  const item=x=>{
   const next=plan.filter(y=>y.previous.some(p=>p.id===x.id));
