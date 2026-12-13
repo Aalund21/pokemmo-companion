@@ -197,3 +197,10 @@ test('first-gym directional corridors preserve separate exits and unlocated obje
  }
  const forest=require('../routes/kanto-viridian-forest.json');a.notEqual(M.room(forest.id,'starter-north',Atlas,forest).y,M.room(forest.id,'starter-south',Atlas,forest).y);
 });
+
+test('Hoenn and Sinnoh first-gym corridors retain source directions and unresolved landmark positions',()=>{
+ for(const [file,count,selected] of [["hoenn-oldale-town",3,"starter-north"],["hoenn-route-102",2,"starter-trainers"],["hoenn-petalburg-city",2,"starter-gym"],["hoenn-route-104",3,"starter-woods"],["hoenn-petalburg-woods",3,"starter-aqua"],["hoenn-rustboro-city",3,"starter-gym"],["sinnoh-sandgem-town",3,"starter-lab"],["sinnoh-route-202",2,"starter-tutorial"],["sinnoh-jubilife-city",4,"starter-coupons"],["sinnoh-route-203",2,"starter-barry"],["sinnoh-oreburgh-gate",2,"starter-rock-smash"],["sinnoh-oreburgh-city",3,"starter-gym"],["sinnoh-oreburgh-mine",3,"starter-entrance"]]){
+ const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);
+ const v=M.room(id,selected,Atlas,route);if(v.x===null){a.ok(!h.includes('data-starter-landmark="'+selected+'"'));a.match(h,/position unverified/);}
+ }
+});
