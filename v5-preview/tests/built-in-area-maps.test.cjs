@@ -161,3 +161,18 @@ test('three starter town directional diagrams are available only for exact canon
   a.equal(M.activeRoom(id,'invalid',Atlas,route).id,M.activeRoom(id,undefined,Atlas,route).id);
  }
 });
+
+test('Hoenn and Sinnoh starter routes use sourced directions and keep unlocated story landmarks off the diagram',()=>{
+ for(const [file,placed,unplaced] of [['hoenn-littleroot-town',1,'starter-lab'],['sinnoh-twinleaf-town',2,'starter-home'],['hoenn-route-101',2,'starter-rescue'],['sinnoh-route-201',3,'starter-rival']]){
+  const route=require('../routes/'+file+'.json'),id=route.id;
+  a.equal(M.available(id,Atlas,route),true);a.equal(M.available(id,Atlas),false);
+  const h=M.render(id,{selected:unplaced},Atlas,route);
+  a.equal((h.match(/data-starter-landmark=/g)||[]).length,placed);
+  a.ok(h.includes('data-builtin-room="'+unplaced+'" aria-pressed="true"'));
+  a.ok(!h.includes('data-starter-landmark="'+unplaced+'"'));
+  a.match(h,/position unverified/);a.match(h,/Not to scale/);
+  a.equal(M.room(id,unplaced,Atlas,route).x,null);
+  a.equal(M.room(id,unplaced,Atlas,route).y,null);
+  a.doesNotMatch(M.render(id,{landmarks:false},Atlas,route),/data-starter-landmark=/);
+ }
+});

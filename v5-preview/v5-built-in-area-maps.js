@@ -720,6 +720,28 @@ const starterSketches={
   ['lab',"Elm's lab",100,65,'Beside the western approach; starter selection and Mystery Egg return.'],
   ['east','Route 27',255,110,'Eastern connection; Surf required.']
  ],
+ 'hoenn:littleroot-town':[
+  ['north','Route 101',150,20,'Northbound connection toward Oldale Town. The starter rescue occurs on Route 101.'],
+  ['lab',"Birch's lab",null,null,'Receive the Pokédex after the rival battle. Position not established by the stored reference.'],
+  ['home',"Player's home",null,null,'Mother provides Running Shoes after Pokédex; Amulet Coin is a later badge reward. Position not established.']
+ ],
+ 'sinnoh:twinleaf-town':[
+  ['north','Route 201',150,20,'Northern exit; starter selection is referenced on Route 201.'],
+  ['pond','Southern pond',150,220,'Hidden Odd Keystone is listed with Surf; exact pickup position unverified.'],
+  ['home',"Player's house",null,null,'Mother provides early journey gifts; exact location not mapped.'],
+  ['rival',"Rival's house",null,null,'Two floors are source-listed; exact building placement is not mapped.']
+ ],
+ 'hoenn:route-101':[
+  ['north','Oldale Town',150,20,'Northern exit. Three grass patches are listed on the northbound route.'],
+  ['south','Littleroot Town',150,220,'Southern exit. A southbound ledge shortcut is described; no exact ledge or collision map.'],
+  ['rescue','Birch rescue',null,null,'Starter selection during the rescue. Exact encounter position is not established.']
+ ],
+ 'sinnoh:route-201':[
+  ['south','Twinleaf Town',150,220,'Southern exit.'],
+  ['east','Sandgem Town',255,110,'Eastern exit.'],
+  ['west','Verity Lakefront',45,110,'Western connection.'],
+  ['rival','First rival battle',null,null,'Separate opening rival encounter is listed; exact battle position and trigger not established.']
+ ],
  'unova:nuvema-town':[
   ['north','Route 1',150,20,'Northern exit toward Accumula Town.'],
   ['lab',"Juniper's lab",75,65,'Northwestern landmark; Pokédex after the opening rival battles.'],
@@ -735,9 +757,9 @@ function starterViews(areaId,route){
 function starterRender(areaId,options,route){
  const views=starterViews(areaId,route);if(!views.length)return '';
  const selected=views.find(x=>x.id===options.selected)||views[0],landmarks=options.landmarks!==false;
- const diagram=views.map(v=>'<g data-starter-landmark="'+escape(v.id)+'"><rect x="'+(v.x-36)+'" y="'+(v.y-12)+'" width="72" height="24" rx="5" fill="'+(v.id===selected.id?'#946a35':'#40576a')+'" stroke="'+(v.id===selected.id?'#ffe29a':'#a6becb')+'"/><text x="'+v.x+'" y="'+(v.y+3)+'" text-anchor="middle" font-size="8.5" fill="white">'+escape(v.name)+'</text></g>').join('');
+ const diagram=views.filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)).map(v=>'<g data-starter-landmark="'+escape(v.id)+'"><rect x="'+(v.x-36)+'" y="'+(v.y-12)+'" width="72" height="24" rx="5" fill="'+(v.id===selected.id?'#946a35':'#40576a')+'" stroke="'+(v.id===selected.id?'#ffe29a':'#a6becb')+'"/><text x="'+v.x+'" y="'+(v.y+3)+'" text-anchor="middle" font-size="8.5" fill="white">'+escape(v.name)+'</text></g>').join('');
  const unplaced=areaId==='kanto:pallet-town'?"Player and rival homes are source-listed; exact placement is not shown.":areaId==='johto:new-bark-town'?"Player home and friend's home (south of player home) are source-listed; precise placement is not shown.":'';
- return '<p>Original reference-backed directional sketch · '+escape(route.name)+'</p><p>Not to scale. Symbol positions illustrate only source-described directions; no building footprint, collision grid, exact doors or guaranteed walking path is represented.</p><svg role="img" data-starter-map aria-label="'+escape(route.name+' directional landmarks')+'" viewBox="0 0 300 245" style="display:block;width:100%;max-width:520px;margin:8px auto;background:#233c38;border-radius:12px"><rect x="5" y="5" width="290" height="235" rx="12" fill="none" stroke="#88a79a" stroke-dasharray="5 5"/><text x="280" y="19" fill="white" font-size="10">N ↑</text>'+ (landmarks?diagram:'')+'</svg><div class="flex" role="group" aria-label="Inspect directional landmarks">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(v.id===selected.id)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><h3>'+escape(selected.name)+'</h3><p>'+escape(selected.note)+'</p>'+(unplaced?'<p>'+escape(unplaced)+'</p>':'')+'<small>Source: PokeMMO Wiki area prose, reviewed Dec 13, 2026. Original symbols only; no game art copied. See the area source reference for attribution.</small>';
+ return '<p>Original reference-backed directional sketch · '+escape(route.name)+'</p><p>Not to scale. Symbol positions illustrate only source-described directions; no building footprint, collision grid, exact doors or guaranteed walking path is represented.</p><svg role="img" data-starter-map aria-label="'+escape(route.name+' directional landmarks')+'" viewBox="0 0 300 245" style="display:block;width:100%;max-width:520px;margin:8px auto;background:#233c38;border-radius:12px"><rect x="5" y="5" width="290" height="235" rx="12" fill="none" stroke="#88a79a" stroke-dasharray="5 5"/><text x="280" y="19" fill="white" font-size="10">N ↑</text>'+ (landmarks?diagram:'')+'</svg><div class="flex" role="group" aria-label="Inspect directional landmarks">'+views.map(v=>'<button type="button" data-builtin-room="'+escape(v.id)+'" aria-pressed="'+(v.id===selected.id)+'">'+escape(v.name)+(v.x===null?' (position unverified)':'')+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button><h3>'+escape(selected.name)+'</h3><p>'+escape(selected.note)+'</p>'+(unplaced?'<p>'+escape(unplaced)+'</p>':'')+'<small>Source: stored PokeMMO Wiki area references. Original symbols only; no game art copied. See the area source reference for attribution.</small>';
 }
 function available(areaId,atlas,route){if(starterViews(areaId,route).length)return true;if(areaId===anvilleId)return anvilleViews(route).length>0;return route8Views(areaId,route).length>0||iceViews(areaId,atlas,route).length===5||mirageViews(areaId,route).length>0||pyreViews(areaId,route).length>0||areaId===id||!!celestialEvidence(areaId,route)||relicViews(areaId,atlas).length>0||towerViews(areaId,atlas,route).length>0}
 function room(areaId,roomId,atlas,route){if(starterViews(areaId,route).length)return starterViews(areaId,route).find(r=>r.id===roomId)||null;return (areaId===anvilleId?anvilleViews(route):areaId===route8Id?route8Views(areaId,route):areaId===iceId?iceViews(areaId,atlas,route):areaId===mirageId?mirageViews(areaId,route):areaId===pyreId?pyreViews(areaId,route):areaId===id?rooms:areaId===towerId?towerViews(areaId,atlas,route):areaId===celestialId?(celestialEvidence(areaId,route)?celestialFloors:[]):relicViews(areaId,atlas)).find(r=>r.id===roomId)||null}
