@@ -5892,6 +5892,76 @@
       ],
       "status": "guide-order",
       "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "kanto-gym0",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym1",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym2",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym3",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym4",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym5",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
+    },
+    {
+      "before": "kanto-gym6",
+      "after": "kanto-gym7",
+      "sourceIds": [
+        "playthrough",
+        "area-kanto-viridian-city"
+      ],
+      "status": "guide-order",
+      "note": "Viridian Gym follows the other seven Kanto badges in the existing area reference. Advisory display order only; does not create a new access or completion gate."
     }
   ],
   "storyRequirements": [
