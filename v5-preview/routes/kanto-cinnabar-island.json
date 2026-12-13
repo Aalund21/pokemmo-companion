@@ -41,7 +41,9 @@
     {
       "name": "Cinnabar Gym",
       "direction": "interior; Secret Key required",
-      "requires": null
+      "requires": [
+        "Secret Key acquired"
+      ]
     },
     {
       "name": "Pokémon Lab",
@@ -708,7 +710,8 @@
   ],
   "navigationNotes": [
     "Recover Secret Key in Pokémon Mansion before gym entry. Lab offers fossil revival and two NPC trades; exact exchange terms not provided. Poké Mart beside Center.",
-    "Mansion exterior entrance only; statue switches, balcony drops and the basement Secret Key remain separate interior objectives. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
+    "Mansion exterior entrance only; statue switches, balcony drops and the basement Secret Key remain separate interior objectives. Ordinary exterior doorway only, not a floor-to-floor path. Historical PokeMMO walkthrough: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+    "Cinnabar Gym entrance prerequisite is the existing Pokémon Mansion B1F Secret Key checkpoint; no floor geometry or duplicate trainer record. Source: https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",

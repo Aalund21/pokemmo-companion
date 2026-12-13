@@ -1059,3 +1059,19 @@ test('Kanto ordinary building entrances are distinct from interior story gates',
  a.equal(rows.find(r=>r.id===id('saffron-city')).connections.find(c=>c.name==='Silph Co.').requires,null);
  a.equal(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires,null);
 });
+
+
+test('Kanto gym entrance gates derive only from exact Mansion key and Silph boss checkpoints',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const key=JSON.stringify(['kanto:pokemon-mansion','items','secret-key-14']),boss=JSON.stringify(['kanto:silph-co','trainers','npc:kanto:silph-co:11f-boss-giovanni']),marks={[key]:true,[boss]:true};
+ const g=(r=rows,m=marks)=>A.recordedTravelRequirements(r,m);
+ a.deepEqual(g(),['Secret Key acquired','Silph Co. Giovanni defeated']);a.deepEqual(g(rows,{}),[]);a.deepEqual(g(rows,{[key]:true}),['Secret Key acquired']);a.deepEqual(g(rows,{[boss]:true}),['Silph Co. Giovanni defeated']);
+ const mansion=rows.find(r=>r.id==='kanto:pokemon-mansion'),silph=rows.find(r=>r.id==='kanto:silph-co');
+ const replace=(target,next)=>rows.map(r=>r===target?next:r);
+ a.ok(!g(replace(mansion,{...mansion,items:[...mansion.items,mansion.items.find(x=>x.id==='secret-key-14')]})).includes('Secret Key acquired'));
+ a.ok(!g(replace(mansion,{...mansion,items:mansion.items.map(x=>x.id==='secret-key-14'?{...x,floor:'1F'}:x)})).includes('Secret Key acquired'));
+ a.ok(!g(replace(silph,{...silph,trainers:silph.trainers.map(x=>x.id==='npc:kanto:silph-co:11f-boss-giovanni'?{...x,floor:'7F'}:x)})).includes('Silph Co. Giovanni defeated'));
+ a.ok(!g([...rows,silph]).includes('Silph Co. Giovanni defeated'));
+ a.deepEqual(g(rows,{[JSON.stringify(['kanto:viridian-city','trainers','npc:kanto:viridian-city:gym-leader-giovanni'])]:true}),[]);
+ for(const [city,gym,gate] of [['cinnabar-island','Cinnabar Gym','Secret Key acquired'],['saffron-city','Saffron Gym','Silph Co. Giovanni defeated']]){const r=rows.find(z=>z.id==='kanto:'+city);a.deepEqual(Array.from(r.connections.find(c=>c.name===gym).requires),[gate]);a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+city+'.json'),'utf8'))));a.ok(A.travelRequirements(rows).includes(gate));a.equal(A.connections(rows).edges.find(e=>e.from===r.id&&e.name===gym).to,null);}
+});
