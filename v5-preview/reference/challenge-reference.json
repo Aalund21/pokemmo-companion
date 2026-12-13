@@ -3238,6 +3238,312 @@
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castelia-bianca",
+      "areaId": "unova:castelia-city",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:castelia-city:rival-bianca"
+        ]
+      ],
+      "note": "Resolve the rival encounter on departure toward Route 4; precise mandatory victory behavior unverified.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nimbasa-plasma-rescue",
+      "areaId": "unova:nimbasa-city",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nimbasa-city:team-plasma-grunt"
+        ]
+      ],
+      "note": "Resolve the Day-Care man's Plasma encounter before receiving the bicycle.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nimbasa-bicycle",
+      "areaId": "unova:nimbasa-city",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "bike"
+        ]
+      ],
+      "note": "Receive the bicycle after the rescue; acquisition is distinct from winning the battle.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nimbasa-n",
+      "areaId": "unova:nimbasa-city",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:nimbasa-city:n"
+        ]
+      ],
+      "note": "Resolve N's amusement park encounter before the gym on the documented route.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route5-cheren",
+      "areaId": "unova:route-5",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:route-5:rival-cheren"
+        ]
+      ],
+      "note": "Resolve Cheren's battle on the westward route after Elesa.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "driftveil-bianca",
+      "areaId": "unova:driftveil-city",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:driftveil-city:rival-bianca"
+        ]
+      ],
+      "note": "Battle Bianca after Clay, before the Route 6 departure.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "driftveil-fly",
+      "areaId": "unova:driftveil-city",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "fly"
+        ]
+      ],
+      "note": "Receive Fly after the rival encounter; actual use and unlocked destinations are separate.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route6-clay-clearance",
+      "areaId": "unova:route-6",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Resolve the web obstruction at the Chargestone entrance following Clay's gym. Current exact trigger and tile not established.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "twist-cheren",
+      "areaId": "unova:twist-mountain",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:twist-mountain:rival-cheren"
+        ]
+      ],
+      "note": "Battle Cheren at the Route 7 approach to Twist Mountain; canonical area binding does not establish a tile.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "twist-surf",
+      "areaId": "unova:twist-mountain",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "surf"
+        ]
+      ],
+      "note": "Receive Surf from Alder after the rival battle, before the mountain crossing.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nacrene-dark-stone",
+      "areaId": "unova:nacrene-city",
+      "kind": "story-action",
+      "targets": [],
+      "note": "Return to the museum for the story stone after Relic Castle. PokeMMO guides identify the Dark Stone; the canonical item row currently says Light Stone. Keep identity unresolved rather than binding that item.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "opelucid-master-ball",
+      "areaId": "unova:opelucid-city",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "master"
+        ]
+      ],
+      "note": "Juniper's gift after the gym on the documented route; mandatory collection status unverified, not permission to use it on temporary Zekrom.",
+      "proposedClassification": "unknown",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route10-cheren",
+      "areaId": "unova:route-10",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:route-10:rival-cheren"
+        ]
+      ],
+      "note": "Resolve the rival encounter before the badge gates on the documented first-story route.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "unova-first-elite-four",
+      "areaId": "unova:pokemon-league",
+      "kind": "battle-all",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:pokemon-league:elite-four-shauntal-1"
+        ],
+        [
+          "trainers",
+          "npc:unova:pokemon-league:elite-four-marshal-2"
+        ],
+        [
+          "trainers",
+          "npc:unova:pokemon-league:elite-four-grimsley-3"
+        ],
+        [
+          "trainers",
+          "npc:unova:pokemon-league:elite-four-caitlin"
+        ]
+      ],
+      "note": "Win all four initial League battles; no order imposed here. Alder is not part of the initial League clear.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-n-battle",
+      "areaId": "unova:n-s-castle",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:n-s-castle:n"
+        ]
+      ],
+      "note": "Defeat N after the temporary Zekrom capture; separate from the Ghetsis battle.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castle-ghetsis-battle",
+      "areaId": "unova:n-s-castle",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:unova:n-s-castle:team-plasma-leader-ghetsis"
+        ]
+      ],
+      "note": "Defeat Ghetsis after N. The last battle does not itself establish the exact completion flag or subsequent forced dialogue.",
+      "classification": "unknown",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -5186,6 +5492,406 @@
       ],
       "status": "guide-order",
       "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
+    },
+    {
+      "before": "nuvema-starter",
+      "after": "nuvema-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nuvema-bianca",
+      "after": "nuvema-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nuvema-cheren",
+      "after": "nuvema-dex",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nuvema-dex",
+      "after": "accumula-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "accumula-n",
+      "after": "route2-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route2-bianca",
+      "after": "striaton-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "striaton-cheren",
+      "after": "unova-gym0",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "dreamyard-story-grunts",
+      "after": "striaton-cgear",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "striaton-cgear",
+      "after": "route3-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route3-cheren",
+      "after": "wellspring-rescue",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "wellspring-rescue",
+      "after": "nacrene-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym1",
+      "after": "pinwheel-skull",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "pinwheel-skull",
+      "after": "castelia-plasma",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym2",
+      "after": "castelia-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "castelia-bianca",
+      "after": "route4-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route4-cheren",
+      "after": "nimbasa-plasma-rescue",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nimbasa-plasma-rescue",
+      "after": "nimbasa-bicycle",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nimbasa-bicycle",
+      "after": "nimbasa-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nimbasa-n",
+      "after": "unova-gym3",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym3",
+      "after": "route5-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route5-cheren",
+      "after": "cold-storage-plasma",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "cold-storage-plasma",
+      "after": "unova-gym4",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym4",
+      "after": "driftveil-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "driftveil-bianca",
+      "after": "driftveil-fly",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "driftveil-fly",
+      "after": "route6-clay-clearance",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route6-clay-clearance",
+      "after": "chargestone-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "chargestone-n",
+      "after": "celestial-bell",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym5",
+      "after": "twist-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "twist-cheren",
+      "after": "twist-surf",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "twist-surf",
+      "after": "unova-gym6",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym6",
+      "after": "dragonspiral-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "relic-castle-confrontation",
+      "after": "nacrene-dark-stone",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "nacrene-dark-stone",
+      "after": "route8-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route8-bianca",
+      "after": "opelucid-dialogue",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym7",
+      "after": "opelucid-master-ball",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-gym7",
+      "after": "route10-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "route10-cheren",
+      "after": "unova-first-elite-four",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "unova-first-elite-four",
+      "after": "n-castle-story-zekrom",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "n-castle-story-zekrom",
+      "after": "castle-n-battle",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
+    },
+    {
+      "before": "castle-n-battle",
+      "after": "castle-ghetsis-battle",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Reference-backed Unova walkthrough order, not independently verified current-client access or a universal restriction."
     }
   ],
   "storyRequirements": [
