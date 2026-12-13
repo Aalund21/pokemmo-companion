@@ -65,6 +65,16 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'azalea-kurt':['dialogue-completed','Complete Kurt dialogue before well rescue'],
+ 'tower-ghost':['obstruction-cleared','Resolve Pokémon Tower Marowak ghost'],
+ 'acuity-barry':['dialogue-completed','Complete post-Snowpoint Barry interaction at Lake Acuity'],
+ 'granite-letter':['delivery-completed','Deliver Devon letter to Steven'],
+ 'slateport-goods':['delivery-completed','Deliver goods to Captain Stern'],
+ 'origin-wallace':['dialogue-completed','Speak with Wallace about Sky Pillar'],
+ 'sootopolis-resolution':['scene-completed','Resolve Sootopolis legendary confrontation'],
+ 'radio-disguise':['disguise-obtained','Obtain Rocket disguise during takeover'],
+ 'opelucid-dialogue':['dialogue-completed','Complete Drayden house story dialogue'],
+ 'canalave-library-meeting':['scene-completed','Attend Canalave library story meeting'],
  'route-36-sudowoodo':['obstruction-cleared','Resolve Route 36 Sudowoodo obstruction'],
  'route16-snorlax-clearance':['obstruction-cleared','Resolve Route 16 Snorlax obstruction'],
  'fortree-gym-blocker':['obstruction-cleared','Resolve Fortree Gym approach obstruction'],
