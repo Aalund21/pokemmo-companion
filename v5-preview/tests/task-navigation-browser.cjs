@@ -64,6 +64,16 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await sourceLink.getAttribute('target'),'_blank');
    assert.match(await sourceLink.getAttribute('rel'),/noopener/);
    assert.match(await content.innerText(),/image and tile coverage not verified/);
+   const landmarks=content.locator('[data-map-reference-landmarks]');
+   assert.equal(await landmarks.count(),1);
+   assert.match(await landmarks.innerText(),/Not map pins, exact walking directions or proof of current access/);
+   await landmarks.locator('summary').filter({hasText:/Items and gifts/}).click();
+   assert.match(await landmarks.innerText(),/Potion · East of south entrance/);
+   await landmarks.locator('summary').filter({hasText:/NPCs/}).click();
+   assert.match(await landmarks.innerText(),/Mr\. Pokémon/);
+   await landmarks.locator('summary').filter({hasText:/Connections/}).click();
+   assert.match(await landmarks.innerText(),/Route 31 · north · Check story\/access requirements separately/);
+
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
    assert.equal(await content.locator('#ab-search').inputValue(),'Route 30');
