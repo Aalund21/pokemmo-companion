@@ -250,7 +250,7 @@ async function anvilleHistoricalReferenceWorkflow(page){
  await recorded.locator('[data-anville-preview-action="clear"]').click();
  assert.equal(await recorded.locator('[data-anville-recorded-endpoint="start"]').inputValue(),'');
  assert.equal(await recorded.evaluate(el=>el.open),true);
- await recorded.locator('summary').click();
+ await recorded.locator(':scope > summary').click();
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before);
  const zoom=page.locator('[data-anville-viewport="in"]');
  await zoom.click();
