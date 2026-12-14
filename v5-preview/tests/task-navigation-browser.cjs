@@ -131,8 +131,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await builtOnly.check();
    assert.equal(await areaRows.count(),1);
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Route library','Diagram filter opens the built-in diagram without an atlas detour');
-   assert.match(await content.innerText(),/Area map · Striaton City/);
+   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
+   assert.equal(await content.locator('[data-map-embedded-area="unova:striaton-city"] svg').count(),1);
    await content.getByRole('button',{name:'Open requested map',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
@@ -141,7 +141,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-region').inputValue(),'Unova');
    assert.equal(await builtOnly.isChecked(),true,'Returning from the requested atlas retains the filter');
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Route library','Diagram filter opens the built-in diagram without an atlas detour');
+   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
    await content.getByRole('button',{name:'Return to map search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination),null);
@@ -154,6 +154,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await builtOnly.isChecked(),true,'Reload retains the map filter');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await areaRows.count(),1);
+   for(const [region,name,id] of [['Kanto','Pallet Town','kanto:pallet-town'],['Johto','Cherrygrove City','johto:cherrygrove-city'],['Hoenn','Oldale Town','hoenn:oldale-town'],['Sinnoh','Sandgem Town','sinnoh:sandgem-town'],['Unova','Nacrene City','unova:nacrene-city']]){
+    await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
+    const result=content.getByRole('button',{name:'Open diagram: '+name+', '+region,exact:true});await result.click();
+    assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
+    await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);assert.equal(await builtOnly.isChecked(),true);
+   }
+   await content.locator('#ab-region').selectOption('Unova');await content.locator('#ab-search').fill('Striaton City');
    await builtOnly.uncheck();
    await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();

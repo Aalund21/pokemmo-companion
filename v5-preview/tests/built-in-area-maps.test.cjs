@@ -431,3 +431,32 @@ test('Direct map pilot expands only to established diagrams and isolates charact
  env.setTab('Route library');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:anville-town'),false);aAssert.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:'unova:route-8'}})}),null);
  aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.equal(saves,renders);aAssert.equal(focus,scroll);
 });
+
+
+test('Catalog direct inspection covers every canonical diagram without promoting section-only references',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+ const source=read('v5-route-library-ui.js'),rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
+ const first={ui:{routeLibraryV5:{id:'unova:striaton-city'},atlasV5:{zoom:125}},routeChecksV5:{}},second={ui:{}};
+ let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
+ const counts={diagram:0,section:0};
+ for(const r of rows){
+  const kind=M.referenceKind(r.id,Atlas,r),before=JSON.stringify(current);
+  if(kind==='diagram'){
+   a.equal(window.v5OpenEmbeddedAreaMap(r.id,true),true,r.id);const html=window.v5EmbeddedAreaMapPanel();
+   a.ok(html.includes('data-map-embedded-area="'+r.id+'"'),r.id);a.match(html,/<svg/,r.id);a.match(html,/data-map-embedded-atlas/,r.id);
+   a.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:r.id}})}),current.ui.mapEmbeddedAreaV5,r.id);
+   a.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:'invalid:foreign'}})}),null,r.id);
+  }else{
+   a.equal(window.v5OpenEmbeddedAreaMap(r.id,true),false,r.id);a.equal(JSON.stringify(current),before,r.id);
+  }
+  counts[kind]++;
+ }
+ a.deepEqual(counts,{diagram:251,section:107});
+ a.equal(window.v5OpenEmbeddedAreaMap('invalid:unknown',true),false);
+ a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town'),false,'Unfiltered atlas flow remains intact');
+ const prior=JSON.stringify(first);current=second;a.equal(window.v5EmbeddedAreaMapPanel(),'');a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true),true);a.equal(JSON.stringify(first),prior);
+ env.setTab('Route library');a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true),false);
+ a.deepEqual(first.ui.routeLibraryV5,{id:'unova:striaton-city'});a.deepEqual(first.ui.atlasV5,{zoom:125});a.deepEqual(first.routeChecksV5,{});a.equal(saves,renders);a.equal(focus,scroll);
+});
