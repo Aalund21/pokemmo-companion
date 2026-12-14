@@ -1043,7 +1043,7 @@ document.addEventListener('click',e=>{
 });
 // Direct map diagrams have their own character-local view state, not the Route Library focus.
 const embeddedMapPrefs=()=>V().ui.mapEmbeddedAreaV5;
-const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower']);
+const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower','hoenn:mt-pyre']);
 function embeddedMapRoute(id){
  if(!embeddedMapIds.has(id))return null;
  const r=rs.find(x=>x.id===id&&!x.referenceOnly);return r&&V5BuiltInAreaMaps.referenceKind(id,V5Atlas,r)==='diagram'?r:null;
@@ -1055,13 +1055,16 @@ function mapActionContext(b){
 }
 // Source-listed reference layers: calculate only the active category; never create guessed pins.
 const mapReferenceModes=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both'],['alpha','Historical Alpha']];
+function mapReferenceFloor(r,room){
+ return typeof room?.floor==='string'&&room.floor.trim()?room.floor:((r.id==='hoenn:mt-pyre'||r.id==='hoenn:mirage-tower')&&/^[1-6]F$/.test(room?.name||'')?room.name:'');
+}
 function mapReferenceLayers(r,m){
  const mode=mapReferenceModes.some(([id])=>id===m.referenceLayer)?m.referenceLayer:'none';
  const controls='<div class="flex" role="group" aria-label="Map reference layers">'+mapReferenceModes.map(([id,label])=>'<button type="button" data-map-reference-layer="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'primary':'')+'">'+esc(label)+'</button>').join('')+'</div>';
  if(mode==='none')return card('Map reference layers',controls);
  const withFloor=mode==='trainers'||mode==='items'||mode==='both';
  const room=withFloor?V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r):null;
- const floor=typeof room?.floor==='string'&&room.floor.trim()?room.floor:'';
+ const floor=mapReferenceFloor(r,room);
  const normFloor=x=>typeof x==='string'?x.trim().toLowerCase():'';
  const filterOn=!!floor&&m.floorOnly===true;
  const floorControl=floor?'<button type="button" data-map-reference-floor aria-pressed="'+filterOn+'">'+(filterOn?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'';
@@ -1091,7 +1094,7 @@ document.addEventListener('click',e=>{
  }
  if(b.hasAttribute('data-map-reference-floor')){
   const m=builtInMapPrefs(u,r.id),room=V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r);
-  if(!['trainers','items','both'].includes(m.referenceLayer)||!room?.floor)return;
+  if(!['trainers','items','both'].includes(m.referenceLayer)||!mapReferenceFloor(r,room))return;
   m.floorOnly=!m.floorOnly;save();rerender();document.querySelector('[data-map-reference-floor]')?.focus({preventScroll:true});return;
  }
  const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
