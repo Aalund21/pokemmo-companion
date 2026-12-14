@@ -379,3 +379,13 @@ test('Low-conflict ground overlay isolates four unresolved positions in two boun
   }
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
 });
+
+test('Anville ground review reports the independent frontage disagreement without promoting navigation',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  const q=M.anvilleMainGridReview(route,'town',{offset:.25,movement:true});
+  assert.equal(q.frontage.disagree,true);assert.equal(q.frontage.best.dy,-10);assert.equal(q.frontage.terrainFit.dy,-9);
+  assert.equal(q.routable,false);assert.equal(q.reviewed,false);
+  for(const view of ['station','north-grass','rail-yard'])assert.equal(M.anvilleMainGridReview(route,view,{offset:.25,movement:true}).frontage,null);
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
