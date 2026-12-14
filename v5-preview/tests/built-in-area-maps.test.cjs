@@ -346,19 +346,22 @@ test('Embedded Anville map actions stay scoped to the current character and map 
  const prefsFn=slice('function builtInMapPrefs(','function mapPassageEvidence(');
  const handler=slice("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]","// Source-listed neighbors");
  const pilot=id=>({id,focusMode:'map'}),character=()=>({ui:{mapEmbeddedAreaV5:pilot(route.id),routeLibraryV5:pilot('unova:striaton-city')},routeChecksV5:{}});
- const first=character(),second=character();let current=first,click,updates=0,saves=0;
- const document={addEventListener:(kind,fn)=>{aAssert.equal(kind,'click');click=fn},querySelector:()=>null,querySelectorAll:()=>[]};
+ const first=character(),second=character();let current=first,click,updates=0,saves=0,scrolls=0;
+ const document={addEventListener:(kind,fn)=>{aAssert.equal(kind,'click');click=fn},querySelector:selector=>selector.startsWith('[data-map-embedded-area]')?{scrollIntoView:()=>scrolls++}:null,querySelectorAll:()=>[]};
  const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','document','save','rerender',"let sub='Map';"+context+prefsFn+handler+'return {setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,[route],M,null,document,()=>saves++,()=>updates++);
- const action=(dataset,rootId=route.id)=>{const b={dataset,closest:selector=>selector==='[data-map-embedded-area]'?(rootId?{dataset:{mapEmbeddedArea:rootId}}:null):b};click({target:b})};
+ const action=(dataset,rootId=route.id,keyScope=true)=>{const b={dataset,closest:selector=>selector==='[data-map-embedded-area]'?(rootId?{dataset:{mapEmbeddedArea:rootId}}:null):selector==='[data-anville-overview-key]'?(keyScope?b:null):b};click({target:b})};
  const view=c=>c.ui.mapEmbeddedAreaV5.builtInMapByAreaV5?.[route.id];
- action({anvilleViewport:'in'});aAssert.equal(view(first).anvilleViewport.zoom,1.5);
- action({builtinRoom:'interior-se'});aAssert.equal(view(first).selected,'interior-se');
+ action({anvilleViewport:'in'});aAssert.equal(view(first).anvilleViewport.zoom,1.5);aAssert.equal(scrolls,0);
+ action({builtinRoom:'interior-se'});aAssert.equal(view(first).selected,'interior-se');aAssert.equal(scrolls,1);
  const count=updates;action({anvilleViewport:'in'});aAssert.equal(updates,count);
  action({builtinRoom:'town'});action({anvilleDestinationAction:'choose',anvilleDestinationId:'rare-candy'});aAssert.equal(view(first).destination,'rare-candy');
- action({anvilleDestinationAction:'inspect'});aAssert.equal(view(first).selected,'interior-se');
+ action({anvilleDestinationAction:'inspect'});aAssert.equal(view(first).selected,'interior-se');aAssert.equal(scrolls,3);
  action({anvilleDestinationAction:'clear'});aAssert.equal(view(first).destination,null);
  action({builtinLayer:'landmarks'});aAssert.equal(view(first).landmarks,false);
  current=second;action({anvilleViewport:'in'});aAssert.equal(view(second).anvilleViewport.zoom,1.5);aAssert.equal(view(second).selected,undefined);aAssert.equal(view(first).selected,'interior-se');
+ action({anvilleKeyView:'north-grass'});aAssert.equal(view(second).selected,'north-grass');
+ const keyCount=updates;action({anvilleKeyView:'interior-se'},route.id,false);action({anvilleKeyView:'town'});action({anvilleKeyView:'interior-se'},null);aAssert.equal(updates,keyCount);
+ action({anvilleKeyView:'interior-se'});aAssert.equal(view(second).selected,'interior-se');action({anvilleKeyView:'station'});aAssert.equal(view(second).selected,'interior-se');
  const before=JSON.stringify(second),n=updates;action({builtinRoom:'interior-sw'},'unova:route-4');action({builtinRoom:'interior-sw'},null);env.setTab('Route library');action({builtinRoom:'interior-sw'});aAssert.equal(JSON.stringify(second),before);aAssert.equal(updates,n);
  aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.equal(second.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.deepEqual(second.routeChecksV5,{});aAssert.equal(updates,saves);
 
@@ -373,4 +376,21 @@ test('Embedded Anville map key matches the seven existing approximate section ma
   a.equal(markers.length,7);a.deepEqual(keys,markers);a.match(h,/Approximate areas, not exact interaction tiles/);
  }
  for(const opts of [{overviewFirst:true,landmarks:false},{overviewFirst:true,selected:'interior-se'},{}])a.doesNotMatch(M.render(id,opts,null,route),/data-anville-overview-key/);
+});
+
+test('Anville key exposes only known area views without guessing the den approach',()=>{
+ const route=require('../routes/unova-anville-town.json'),h=M.render(route.id,{overviewFirst:true},null,route);
+ a.deepEqual([...h.matchAll(/data-anville-key-view="([^"]+)"/g)].map(m=>m[1]),['north-grass','station','rail-yard','interior-n','interior-sw','interior-se']);
+ a.match(h,/Raid den area <small>Approach unverified/);a.doesNotMatch(h,/data-anville-key-view="den-area"/);
+});
+
+test('Embedded Anville puts each interior drawing before section controls, preserving legacy order',()=>{
+ const route=require('../routes/unova-anville-town.json'),id=route.id;
+ for(const selected of ['interior-n','interior-sw','interior-se']){
+  const marker='data-anville-room-drawing="'+selected+'"',controls='aria-label="Inspect Anville Town"';
+  const compact=M.render(id,{overviewFirst:true,selected},null,route),legacy=M.render(id,{selected},null,route);
+  a.ok(compact.indexOf(marker)>=0&&compact.indexOf(marker)<compact.indexOf(controls));
+  a.ok(legacy.indexOf(controls)>=0&&legacy.indexOf(controls)<legacy.indexOf(marker));
+  a.match(compact,/Exit to exterior/);a.match(compact,/Exact trigger and collision unknown/);
+ }
 });
