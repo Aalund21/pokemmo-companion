@@ -234,11 +234,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-search').inputValue(),'Anville Town');
    assert.equal(await content.getByRole('button',{name:'Open diagram: Anville Town, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    await builtOnly.uncheck();
-   for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f'],['Mt. Pyre','Hoenn','hoenn:mt-pyre','pyre-2f']]){
+   for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f'],['Mt. Pyre','Hoenn','hoenn:mt-pyre','pyre-2f'],['Relic Castle','Unova','unova:relic-castle','rc-b1-platform'],['Dragonspiral Tower','Unova','unova:dragonspiral-tower','3f-lower-central-strip']]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open map: '+name+', '+region,exact:true});await result.click();
     assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
-    await direct.locator('button[data-builtin-room="'+room+'"]').click();assert.equal(await direct.locator('button[data-builtin-room="'+room+'"]').getAttribute('aria-pressed'),'true');
+    const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):direct).locator('button[data-builtin-room="'+room+'"]');
+    await roomButton.click();assert.equal(await roomButton.getAttribute('aria-pressed'),'true');
+    if(id==='unova:dragonspiral-tower')assert.ok(await direct.locator('[data-builtin-view="'+room+'"]').isVisible());
+    if(id==='unova:relic-castle')assert.match(await direct.innerText(),/not full floors or a walkable grid/);
     if(id==='hoenn:mt-pyre'||id==='hoenn:mirage-tower'){
      await direct.getByRole('button',{name:'Collectibles',exact:true}).click();
      await direct.getByRole('button',{name:'Show 2F only',exact:true}).click();
