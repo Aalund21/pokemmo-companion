@@ -413,13 +413,13 @@ test('Explicit map-search returns clear only the current character stale embedde
 
 test('Direct map pilot expands only to established diagrams and isolates characters and fallback navigation',()=>{
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),aAssert=a;
- const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower','hoenn-mt-pyre'].map(id=>require('../routes/'+id+'.json'));
+ const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower','hoenn-mt-pyre','unova-relic-castle','unova-dragonspiral-tower'].map(id=>require('../routes/'+id+'.json'));
  const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start);
  const openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  aAssert.ok(start>=0&&end>start&&openStart>=0&&openEnd>openStart);
  const first={ui:{routeLibraryV5:{id:'unova:striaton-city'}},routeChecksV5:{}},second={ui:{}};
  let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
- const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,null,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},null,r));
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,Atlas,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},Atlas,r));
  for(const r of rows.filter(r=>!r.referenceOnly)){
   aAssert.equal(window.v5OpenEmbeddedAreaMap(r.id),true);aAssert.equal(current.ui.mapEmbeddedAreaV5.id,r.id);
   aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('data-map-embedded-area="'+r.id+'"'));aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('<svg'));
