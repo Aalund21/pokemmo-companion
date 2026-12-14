@@ -490,7 +490,11 @@ function anvilleInteriorFootageArt(markup){
  return markup.replace(/(<g data-anville-room-art="tv"[\s\S]*?<\/g><\/g>)/g,g=>g.replace(/#7699a2/g,'#86d3df').replace(/#d3e4e0/g,'#d5f8fa'))
  .replace(/(<g data-anville-room-art="(?:upper-bed|lower-bed|bed-n|bed-s|bed-upper|bed-lower)"[\s\S]*?<\/g><\/g>)/g,g=>g.replace(/#78a3be/g,'#68504b').replace(/#547b96/g,'#44363b').replace(/#9cc5d4/g,'#957871'))
  .replace(/(<g data-anville-room-art="bin"[\s\S]*?<\/g><\/g>)/g,g=>g.replace(/#809097/g,'#ab424b').replace(/#51616b/g,'#742f36').replace(/#485960/g,'#47272c'))
- .replace(/(<g data-anville-room-art="(?:storage|rear-storage|shelves)"[\s\S]*?<\/g><\/g>)/g,g=>g.replace(/#ba9970/g,'#d5a153').replace(/#bcad76/g,'#ae434d').replace(/#a75d50/g,'#a84047'));
+ .replace(/(<g data-anville-room-art="(?:storage|rear-storage|shelves)"[\s\S]*?<\/g><\/g>)/g,g=>g.replace(/#ba9970/g,'#d5a153').replace(/#bcad76/g,'#ae434d').replace(/#a75d50/g,'#a84047'))
+ .replace(/(<g data-anville-room-art="([^"]+)"[^>]*><g transform="[^"]+">)([\s\S]*?)(<\/g><\/g>)/g,(all,head,name,body,tail)=>{
+  const detail=/bed/.test(name)?'<path d="M1.5 1.7H8.5M1.3 3.5H8.7" stroke="#e6d8c6" stroke-width=".22"/><path d="M1.3 4.15H8.7M1.4 8.45H8.6M8.6 4.4V8.35" stroke="#b18e80" stroke-width=".35" fill="none"/><path d="M2 9.15v.7M8 9.15v.7" stroke="#594432" stroke-width=".55"/>':name==='tv'?'<path d="M1 .8H9" stroke="#9ca8a6" stroke-width=".27"/><path d="M1.5 1.7H8.4" stroke="#e1f9f5" stroke-width=".23"/><circle cx="8.9" cy="7.6" r=".23" fill="#b9e4a0"/>':/storage|shelves/.test(name)?'<path d="M.8 1H9.2M1 6.1H9M1.2 9H8.8" stroke="#e3ba87" stroke-width=".27"/><path d="M2.6 7.35H4M6 7.35H7.4" stroke="#60452e" stroke-width=".35"/>':/kitchen/.test(name)?'<path d="M1 .8H9M1 5.7H9" stroke="#f7f1e2" stroke-width=".28"/><path d="M2.9 1.5V2.2H3.8" fill="none" stroke="#d1d8d8" stroke-width=".4"/><circle cx="7.2" cy="2.8" r=".65" fill="none" stroke="#26383c" stroke-width=".24"/>':name==='bin'?'<path d="M2.8 4.1L3.3 8.4M6.8 4.1L6.4 8.4" stroke="#d06d67" stroke-width=".32"/>':'';
+  return detail?head+body+'<g data-anville-furniture-detail="'+name+'">'+detail+'</g>'+tail:all;
+ });
 }
 // Daylight owner screen recording Dec 5, 10:01:45, 89–102s.
 // The shed's eastern face has dark paired windows and roof ventilation housings.
@@ -508,6 +512,31 @@ function anvilleDaylightRailArt(svg){
 // Owner's Dec 5 10:01:45 gameplay, 12–67s and 215–222s.
 // The visible train is a recorded example, not a permanent train-rotation claim.
 // Preserve all existing geometry, entrances and evidence coordinates.
+// Appearance only: render parallel steel rails and sleepers along the
+// existing five approach centerlines. No extra railway connections.
+function anvilleRailMaterialArt(svg){
+ const trace=(points,gauge,bed)=>{
+  const p=points.map(([x,y])=>({x,y})),num=x=>Number(x.toFixed(3)),fmt=q=>num(q.x)+','+num(q.y);
+  const seg=p.slice(1).map((v,i)=>{const a=p[i],dx=v.x-a.x,dy=v.y-a.y,L=Math.hypot(dx,dy);return {a,dx,dy,L,nx:-dy/L,ny:dx/L}});
+  const offset=d=>p.map((v,i)=>{
+   const a=seg[Math.max(0,i-1)],b=seg[Math.min(seg.length-1,i)],x=a.nx+b.nx,y=a.ny+b.ny,den=x*b.nx+y*b.ny;
+   return fmt({x:v.x+d*x/den,y:v.y+d*y/den});
+  }).join(' ');
+  const center=p.map(fmt).join(' '),path=(pts,color,w)=>'<polyline points="'+pts+'" stroke="'+color+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round"/>';
+  let sleepers='',travel=0,next=2;
+  for(const s of seg){
+   while(next<travel+s.L){
+    const t=(next-travel)/s.L,x=s.a.x+s.dx*t,y=s.a.y+s.dy*t,a={x:x+s.nx*(bed/2-1),y:y+s.ny*(bed/2-1)},b={x:x-s.nx*(bed/2-1),y:y-s.ny*(bed/2-1)};
+    sleepers+='<path d="M'+fmt(a)+'L'+fmt(b)+'" stroke="#56483f" stroke-width="1.6"/><path d="M'+fmt(a)+'L'+fmt(b)+'" stroke="#927a62" stroke-width=".65"/>';next+=4.2;
+   }
+   travel+=s.L;
+  }
+  const rails=[-gauge/2,gauge/2].map(d=>{const o=offset(d);return path(o,'#4a4946',2)+path(o,'#aeb5b2',1.15)+path(offset(d-.3),'#d0d2c6',.36)}).join('');
+  return '<g data-anville-detailed-track pointer-events="none">'+path(center,'#857b6e',bed)+path(center,'#b8aa92',bed-2)+path(center,'#a59b89',bed-4)+sleepers+rails+'</g>';
+ };
+ svg=svg.replace(/(<g data-anville-rail-trace>)(<polyline points="([^"]+)"[\s\S]*?)(<\/g>)/g,(_,head,old,pts,tail)=>head+trace(pts.split(' ').map(v=>v.split(',').map(Number)),7,15)+tail);
+ return svg.replace(/<path d="M98 220V344" stroke="#8c8174"[^>]*\/><path d="M98 220V344"[^>]*\/><path d="M90 220V344 M106 220V344"[^>]*\/>/,trace([[98,220],[98,344]],16,25));
+}
 function anvilleTrainFootageArt(svg){
  const table='<g data-anville-turntable-art data-anville-footage-turntable pointer-events="none"><ellipse cx="97.5" cy="145.5" rx="54" ry="39" fill="#726c65" stroke="#a9a196" stroke-width="1.6"/><ellipse cx="97.5" cy="145.5" rx="51" ry="36" fill="#484540" stroke="#534e48" stroke-width="1.8"/><ellipse cx="97.5" cy="145.5" rx="47" ry="32" fill="#6b645d" stroke="#90857a" stroke-width="1"/><ellipse cx="97.5" cy="145.5" rx="43" ry="29" fill="#625c55" stroke="#4a4541" stroke-width="1.2"/><path d="M83 109H112V182H83Z" fill="#6c6860" stroke="#49463f" stroke-width=".9"/><path d="M85 111V181 M110 111V181" stroke="#a28c79" stroke-width="1.3"/>'+Array.from({length:13},(_,i)=>'<path d="M83 '+(112+i*5.5)+'H112" stroke="#433d36" stroke-width="1.2"/>').join('')+'<path d="M89 110V182 M106 110V182" stroke="#aeb0a5" stroke-width="1.6"/><path d="M89 110V182 M106 110V182" stroke="#615c54" stroke-width=".45"/></g>';
  const engine='<g data-anville-engine-art data-anville-footage-train="display" pointer-events="none"><ellipse cx="98" cy="159" rx="15" ry="5" fill="#333b3b" opacity=".45"/><path d="M85 96Q98 92 111 96V154L108 161H88L85 154Z" fill="#6e7975" stroke="#38413e" stroke-width=".9"/><path d="M87 97Q98 93 109 97V146H87Z" fill="#c0c4b8" stroke="#68716b" stroke-width=".65"/><path d="M89 98V145 M107 98V145" stroke="#e3e4da" stroke-width=".9"/><rect data-anville-train-roof-vent x="90" y="107" width="16" height="14" rx="1" fill="#929b91" stroke="#727b72" stroke-width=".7"/><path d="M92 110H104 M92 114H104 M92 118H104" stroke="#c9d0c3" stroke-width=".9"/><path d="M87 125H109 M87 136H109" stroke="#8b958d" stroke-width=".75"/><path d="M85 146H111L109 160H87Z" fill="#39433f" stroke="#242c2a" stroke-width=".65"/><rect x="88" y="147" width="9" height="8" rx=".45" fill="#263b42" stroke="#9ca8a0" stroke-width=".65"/><rect x="99" y="147" width="9" height="8" rx=".45" fill="#263b42" stroke="#9ca8a0" stroke-width=".65"/><path data-anville-train-green-band d="M87 156H109L108 158H88Z" fill="#428159"/><path d="M88 159H108" stroke="#b9c6b6" stroke-width=".7"/><circle cx="89" cy="158" r=".7" fill="#dfd1a4"/><circle cx="107" cy="158" r=".7" fill="#dfd1a4"/><rect x="95" y="160" width="6" height="2" fill="#363d3b"/></g>';
@@ -528,7 +557,7 @@ function anvilleEvergreenPattern(){
 }
 function anvilleTerrainFootageArt(svg){
  const patterns={
-  'av-grass':'<pattern id="av-grass" width="27" height="21" patternUnits="userSpaceOnUse"><rect width="27" height="21" fill="#a8d19a"/><path d="M0 4L7 2 15 6 27 3V7L17 9 7 6 0 8ZM0 15L10 12 19 17 27 14V19L17 21 9 17 0 19Z" fill="#b8d8a7" opacity=".5"/><path d="M4 11l1 -2 1 2 M19 3l1 -2 1 2 M24 17l1 -2 1 2" stroke="#8eb980" stroke-width=".55" fill="none"/></pattern>',
+  'av-grass':'<pattern id="av-grass" data-anville-ground-material="short-grass" width="32" height="29" patternUnits="userSpaceOnUse"><rect width="32" height="29" fill="#a8d19a"/><path d="M1 5l3-.6 2 .5m11 8 3-.5 2 .5m4 11 3-.6M4 22l3-.5" stroke="#95bf87" stroke-width=".6" opacity=".48" fill="none"/><path d="M4 11l1-1.7 .8 1.6M24 5l.8-1.5 1 1.4M15 25l.8-1.5 1 1.3" stroke="#80b577" stroke-width=".45" fill="none"/><path d="M9 3h1.1m20 12h1M12 17h1.4M3 27h.9" stroke="#c0dfa9" stroke-width=".55"/></pattern>',
   'av-forest':anvilleEvergreenPattern(),
   'av-bank':'<pattern id="av-bank" data-anville-cliff-material="stratified-earth" width="23" height="29" patternUnits="userSpaceOnUse"><rect width="23" height="29" fill="#794b38"/><path d="M0 0H7L5 7 8 13 6 21 8 29H0ZM12 0H19L17 7 22 13 18 21 21 29H13L10 22 13 12 10 7Z" fill="#8b573d"/><path d="M5 0L3 7 6 13 4 21 6 29M18 0L15 7 20 14 16 21 19 29" stroke="#59392e" stroke-width="1.8" fill="none"/><path d="M8 0L10 6 8 12 10 18 8 23 10 29M22 0L21 6 23 10" stroke="#aa7550" stroke-width="1.1" fill="none"/><path d="M1 8L4 7M8 19L12 18M16 26L19 25M13 4L16 3" stroke="#b17a53" stroke-width=".65" opacity=".72"/><path d="M0 28H23" stroke="#51372d" stroke-width=".65" opacity=".4"/></pattern>',
   'av-yard-sand':'<pattern id="av-yard-sand" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#dcd1a2"/><path d="M1 3h2 M11 7h3 M5 13h2 M16 2h1" stroke="#b9b48e" stroke-width=".65" opacity=".7"/><path d="M5 5h2 M13 12h2" stroke="#ede3bd" stroke-width=".8"/></pattern>'
@@ -543,8 +572,8 @@ function anvilleTerrainFootageArt(svg){
  // Fence segments reuse their original polyline endpoints. Decorative posts are not collision cells.
  svg=svg.replace(/(<g data-anville-map-detail="([^"]*fence[^"]*)"[^>]*>[\s\S]*?<polyline points="([^"]+)"[\s\S]*?<\/g>)/g,(all,whole,name,pts)=>{
   const p=pts.split(' ').map(v=>v.split(',').map(Number));let posts='';
-  for(let i=1;i<p.length;i++){const [x0,y0]=p[i-1],[x1,y1]=p[i],n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/8));for(let j=0;j<=n;j++){if(i>1&&j===0)continue;const x=(x0+(x1-x0)*j/n).toFixed(2),y=(y0+(y1-y0)*j/n).toFixed(2);posts+='<rect x="'+(Number(x)-1.15)+'" y="'+(Number(y)-2.5)+'" width="2.3" height="4" fill="#827353" stroke="#5c533e" stroke-width=".4"/><path d="M'+(Number(x)-.7)+' '+(Number(y)-2)+'h1.4" stroke="#b1a17d" stroke-width=".6"/>';}}
-  return whole+'<g data-anville-footage-fence="'+name+'" pointer-events="none"><polyline points="'+pts+'" stroke="#665c48" stroke-width="2.2" fill="none"/><polyline points="'+pts+'" stroke="#ae9c76" stroke-width=".85" fill="none"/>'+posts+'</g>';
+  for(let i=1;i<p.length;i++){const [x0,y0]=p[i-1],[x1,y1]=p[i],n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/8));for(let j=0;j<=n;j++){if(i>1&&j===0)continue;const x=(x0+(x1-x0)*j/n).toFixed(2),y=(y0+(y1-y0)*j/n).toFixed(2);posts+='<rect x="'+(Number(x)-1.15)+'" y="'+(Number(y)-2.5)+'" width="2.3" height="4" fill="#a4916e" stroke="#5c533e" stroke-width=".4"/><path d="M'+(Number(x)+.65)+' '+(Number(y)-2.4)+'v3.9" stroke="#6e624d" stroke-width=".65"/><path d="M'+(Number(x)-.7)+' '+(Number(y)-2)+'h1.4" stroke="#d7c6a1" stroke-width=".6"/>';}}
+  return whole+'<g data-anville-footage-fence="'+name+'" data-anville-fence-material="wood" pointer-events="none"><polyline points="'+pts+'" stroke="#675c48" stroke-width="2.2" fill="none"/><polyline points="'+pts+'" stroke="#a99a7a" stroke-width="1.25" fill="none"/><polyline points="'+pts+'" stroke="#d2c19b" stroke-width=".4" fill="none"/>'+posts+'</g>';
  });
  const flowers='<g data-anville-flower-patches pointer-events="none">'+[[194,124],[226,137],[274,159],[270,263],[9,198]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-anville-flower-patch="'+i+'"><path d="M-5 1l1 -3 1 3 M0 4l1 -4 1 4 M4 0l1 -3 1 3" stroke="#669a5e" stroke-width=".8" fill="none"/><g fill="#e9e7ca"><circle cx="-4" cy="-2" r="1.1"/><circle cx="1" cy="0" r="1.1"/><circle cx="5" cy="-3" r=".9"/></g><g fill="#d9aa79"><circle cx="-4" cy="-2" r=".45"/><circle cx="1" cy="0" r=".45"/></g></g>').join('')+'</g>';
  const hedges='<g data-anville-footage-hedges pointer-events="none">'+[[193,180],[155,236],[267,236]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-anville-footage-hedge="'+i+'"><ellipse cy="6" rx="4.8" ry="2.5" fill="#45663b" opacity=".5"/><path d="M-4 4V-5Q0 -9 4 -5V4L2 7H-2Z" fill="#648e36" stroke="#41612c" stroke-width=".8"/><path d="M-3 2V-5L0 -6 2 -4V2Z" fill="#92b74b"/><path d="M-2 5H2" stroke="#53752c" stroke-width=".8"/></g>').join('')+'</g>';
@@ -554,7 +583,7 @@ function anvilleTerrainFootageArt(svg){
  return svg.replace('<g data-anville-art-house="north-house-footprint"',houseShadows+flowers+hedges+'<g data-anville-art-house="north-house-footprint"');
 }
 function anvilleVisualExterior(id,landmarks){
- let svg=anvilleTerrainFootageArt(anvilleTrainFootageArt(anvilleDaylightRailArt(anvilleHouseFootageArt(anvilleFootageArt(anvilleStructureArt(anvilleEnvironmentArt(anvilleTownSvg(id,landmarks)))))))).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
+ let svg=anvilleRailMaterialArt(anvilleTerrainFootageArt(anvilleTrainFootageArt(anvilleDaylightRailArt(anvilleHouseFootageArt(anvilleFootageArt(anvilleStructureArt(anvilleEnvironmentArt(anvilleTownSvg(id,landmarks))))))))).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
  // The turntable and bank are recognisable scenery. Keep their section
  // names in accessible titles/controls rather than across the artwork.
  svg=svg.replace(/<text[^>]*>(?:Turntable|Raised bank)<\/text>/g,'');
