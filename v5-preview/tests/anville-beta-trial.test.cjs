@@ -350,3 +350,32 @@ test('Recorded direction arrows preserve both independent components, unresolved
   }
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
 });
+
+test('Anville December 5 raid shelf and two lawn figures refine appearance without claiming standing tiles',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [false,true]){
+  const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.equal(h.includes('data-anville-visual-feature="den-area" data-position-certainty="area-only" transform="translate(246 55)"'),landmarks);
+  assert.doesNotMatch(h,/data-anville-visual-feature="den-area" data-position-certainty="area-only" transform="translate\(281 43\)"/);
+  assert.equal(h.includes('data-anville-den-shelf-placement="approximate"'),landmarks);
+  const figures=[...h.matchAll(/data-anville-exterior-npc="([^"]+)" data-position-certainty="observed-approximate" data-source-time="[^"]+" transform="translate\(([^)]+)\)"/g)].map(m=>[m[1],m[2]]);
+  assert.deepEqual(figures,landmarks?[['rail-yard-lawn','162 158'],['south-house-lawn','200 267']]:[]);
+  assert.doesNotMatch(h,/NaN|undefined/);
+ }
+});
+test('Low-conflict ground overlay isolates seven unresolved positions in three boundary groups without certifying new edges',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  for(const view of ['town','south-edge','rail-yard','station','north-grass'])for(const movement of [true,false]){
+   const q=M.anvilleMainGridReview(route,view,{offset:.25,movement});
+   const ground=['town','south-edge'].includes(view),show=ground&&movement;
+   assert.equal(q.markup.includes('data-anville-boundary-cells'),show);
+   assert.equal((q.markup.match(/data-anville-boundary-cell=/g)||[]).length,show?7:0);
+   assert.equal(q.reviewed,false);assert.equal(q.routable,false);
+   if(ground){
+    assert.equal(q.boundaries.unresolved,10);
+    assert.deepEqual(q.boundaries.groups.map(g=>[g.source,g.affectedEdges]),[['east-dense-trees',5],['continuous-town-lawn + sw-house-envelope',4],['continuous-town-lawn + north-house-envelope',1]]);
+    if(movement)assert.equal((q.markup.match(/data-anville-recorded-edge=/g)||[]).length,81);
+   }else assert.equal(q.boundaries,null);
+  }
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
