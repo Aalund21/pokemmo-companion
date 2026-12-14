@@ -337,3 +337,29 @@ test('Anville embedded overview puts actual map before controls while legacy lay
  a.match(compact,/viewBox="0 0 339 344"/);a.match(compact,/Exact collision and entry tiles unverified/);
  a.match(M.render(id,{overviewFirst:true,selected:'interior-se'},null,route),/data-anville-interior="interior-se"/);
 });
+
+test('Embedded Anville map actions stay scoped to the current character and map root',()=>{
+ const ui=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),route=require('../routes/unova-anville-town.json'),aAssert=a;
+
+ const slice=(start,end)=>{const a=ui.indexOf(start),b=ui.indexOf(end,a+start.length);aAssert.ok(a>=0&&b>a);return ui.slice(a,b)};
+ const context=slice('const embeddedMapPrefs=','// Source-listed reference layers:');
+ const prefsFn=slice('function builtInMapPrefs(','function mapPassageEvidence(');
+ const handler=slice("document.addEventListener('click',e=>{\n const b=e.target.closest('[data-builtin-room]","// Source-listed neighbors");
+ const pilot=id=>({id,focusMode:'map'}),character=()=>({ui:{mapEmbeddedAreaV5:pilot(route.id),routeLibraryV5:pilot('unova:striaton-city')},routeChecksV5:{}});
+ const first=character(),second=character();let current=first,click,updates=0,saves=0;
+ const document={addEventListener:(kind,fn)=>{aAssert.equal(kind,'click');click=fn},querySelector:()=>null,querySelectorAll:()=>[]};
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','document','save','rerender',"let sub='Map';"+context+prefsFn+handler+'return {setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,[route],M,null,document,()=>saves++,()=>updates++);
+ const action=(dataset,rootId=route.id)=>{const b={dataset,closest:selector=>selector==='[data-map-embedded-area]'?(rootId?{dataset:{mapEmbeddedArea:rootId}}:null):b};click({target:b})};
+ const view=c=>c.ui.mapEmbeddedAreaV5.builtInMapByAreaV5?.[route.id];
+ action({anvilleViewport:'in'});aAssert.equal(view(first).anvilleViewport.zoom,1.5);
+ action({builtinRoom:'interior-se'});aAssert.equal(view(first).selected,'interior-se');
+ const count=updates;action({anvilleViewport:'in'});aAssert.equal(updates,count);
+ action({builtinRoom:'town'});action({anvilleDestinationAction:'choose',anvilleDestinationId:'rare-candy'});aAssert.equal(view(first).destination,'rare-candy');
+ action({anvilleDestinationAction:'inspect'});aAssert.equal(view(first).selected,'interior-se');
+ action({anvilleDestinationAction:'clear'});aAssert.equal(view(first).destination,null);
+ action({builtinLayer:'landmarks'});aAssert.equal(view(first).landmarks,false);
+ current=second;action({anvilleViewport:'in'});aAssert.equal(view(second).anvilleViewport.zoom,1.5);aAssert.equal(view(second).selected,undefined);aAssert.equal(view(first).selected,'interior-se');
+ const before=JSON.stringify(second),n=updates;action({builtinRoom:'interior-sw'},'unova:route-4');action({builtinRoom:'interior-sw'},null);env.setTab('Route library');action({builtinRoom:'interior-sw'});aAssert.equal(JSON.stringify(second),before);aAssert.equal(updates,n);
+ aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.equal(second.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.deepEqual(second.routeChecksV5,{});aAssert.equal(updates,saves);
+
+});
