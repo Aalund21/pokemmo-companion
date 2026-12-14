@@ -245,7 +245,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open map: '+name+', '+region,exact:true});await result.click();
     assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
-    const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):direct).locator('button[data-builtin-room="'+room+'"]');
+    const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):id==='unova:dragonspiral-tower'?direct.getByRole('group',{name:'Choose observed platform'}):direct).locator('button[data-builtin-room="'+room+'"]');
     await roomButton.click();assert.equal(await roomButton.getAttribute('aria-pressed'),'true');
     if(id==='unova:dragonspiral-tower')assert.ok(await direct.locator('[data-builtin-view="'+room+'"]').isVisible());
     if(id==='unova:relic-castle'){
