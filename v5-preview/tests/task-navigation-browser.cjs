@@ -262,9 +262,9 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.match(await gridStatus.innerText(),/South 25\/25 compatible directed movements, 0 contradictory positions/);
    assert.ok(await gridHost.locator('[data-anville-main-movement="unresolved"]').count()>0);
    assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),.25);
-   await mapTap(pilot.locator('button[data-builtin-room="north-grass"]'));
+   await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]'));
    assert.equal(await pilot.locator('[data-anville-main-grid-action="low-conflict"]').count(),0);
-   await mapTap(pilot.locator('button[data-builtin-room="town"]'));
+   await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]'));
    assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'0.25','Section switching retains the saved trial phase');
    assert.equal(await gridHost.getAttribute('data-anville-main-grid-movement'),'true');
    await mapTap(gridAction('reset'));
