@@ -723,7 +723,7 @@ function anvilleStairTrial(route){
 // are drawn; checked/current/remaining colors use the existing progress model.
 function anvilleTrialDiagrams(q,state,names){
  if(!q?.segments?.length)return '';
- const h=anvillePreviewHighlights(q,state),active=h.walks.find(w=>w.status==='current')?.segmentIndex??h.doors.find(d=>d.status==='current')?.segmentIndex;
+ const h=anvillePreviewHighlights(q,state),doorIndex=h.doors.findIndex(d=>d.status==='current'),active=h.walks.find(w=>w.status==='current')?.segmentIndex??(doorIndex>=0?doorIndex:null);
  return '<div data-anville-trial-diagrams>'+q.segments.map((seg,i)=>{
   const points=q.points.filter(p=>p.plane===seg.plane),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
   if(!points.length||!seg.steps.length)return '';
