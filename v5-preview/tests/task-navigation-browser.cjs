@@ -276,7 +276,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     }
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);
    }
-   for(const [region,name,id,panels] of [['Johto','Glitter Lighthouse','johto:glitter-lighthouse',7],['Kanto','Silph Co','kanto:silph-co',11],['Hoenn','Seafloor Cavern','hoenn:seafloor-cavern',11]]){
+   for(const [region,name,id,panels] of [['Johto','Glitter Lighthouse','johto:glitter-lighthouse',7],['Kanto','Silph Co.','kanto:silph-co',11],['Hoenn','Seafloor Cavern','hoenn:seafloor-cavern',11]]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open sections: '+name+', '+region,exact:true});await result.click();
     const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await page.evaluate(()=>sub),'Map');assert.match(await direct.innerText(),/Original section reference/);
