@@ -145,3 +145,15 @@ test('Anville source-informed terrain keeps surface geometry and decorates origi
   }
  }
 });
+test('Dec 5 recorded NPC arrangement uses bridge span and platform edge, without exact tile claims',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.deepEqual([...h.matchAll(/data-anville-bridge-figure="[^"]+" data-position-certainty="observed-approximate" transform="translate\(([^)]+)\)"/g)].map(x=>x[1]),landmarks?['-31 -6','15 -6','52 -6']:[]);
+   assert.equal(h.includes('data-anville-station-figure data-position-certainty="observed-approximate" transform="translate(25 -2)"'),landmarks);
+   assert.equal((h.match(/data-position-certainty="area-only"/g)||[]).length,landmarks?7:0);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
