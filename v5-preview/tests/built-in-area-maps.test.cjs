@@ -363,3 +363,14 @@ test('Embedded Anville map actions stay scoped to the current character and map 
  aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.equal(second.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.deepEqual(second.routeChecksV5,{});aAssert.equal(updates,saves);
 
 });
+
+test('Embedded Anville map key matches the seven existing approximate section markers and landmark toggle',()=>{
+ const route=require('../routes/unova-anville-town.json'),id=route.id;
+ for(const selected of ['town','rail-yard','station','north-grass','south-edge']){
+  const h=M.render(id,{overviewFirst:true,selected},null,route);
+  const markers=[...h.matchAll(/data-anville-section-label="([^"]+)"/g)].map(m=>m[1]);
+  const keys=[...h.matchAll(/data-anville-key="([^"]+)"/g)].map(m=>m[1]);
+  a.equal(markers.length,7);a.deepEqual(keys,markers);a.match(h,/Approximate areas, not exact interaction tiles/);
+ }
+ for(const opts of [{overviewFirst:true,landmarks:false},{overviewFirst:true,selected:'interior-se'},{}])a.doesNotMatch(M.render(id,opts,null,route),/data-anville-overview-key/);
+});

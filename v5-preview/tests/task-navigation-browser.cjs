@@ -183,6 +183,11 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await exterior.getAttribute('viewBox'),'0 0 339 344');
    assert.equal(await exterior.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [data-anville-viewport-controls]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    assert.ok((await exterior.boundingBox()).width<=width,'Map remains within mobile viewport width');
+   assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
+   await pilot.locator('button[data-builtin-layer="landmarks"]').click();
+   assert.equal(await pilot.locator('[data-anville-overview-key]').count(),0);
+   await pilot.locator('button[data-builtin-layer="landmarks"]').click();
+   assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
    await pilot.locator('[data-anville-viewport="in"]').click();
    assert.notEqual(await pilot.locator('[data-builtin-view="anville-exterior"]').getAttribute('viewBox'),'0 0 339 344');
    await pilot.locator('[data-anville-viewport="reset"]').click();
