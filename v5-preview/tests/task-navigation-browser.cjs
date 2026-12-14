@@ -211,6 +211,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await exterior.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [data-anville-viewport-controls]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    assert.ok((await exterior.boundingBox()).width<=width,'Map remains within mobile viewport width');
    assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
+   assert.equal(await pilot.locator('[data-anville-visual-feature="den-area"]').getAttribute('transform'),'translate(246 55)');
+   assert.equal(await pilot.locator('[data-anville-exterior-npc]').count(),2);
    assert.equal(await pilot.locator('[data-anville-key-view]').count(),7);
    // Anville trial presets on the clean Map tab, including doorway-only steps and manual reset.
    const trial=pilot.locator('[data-anville-beta-trial]'),preset=key=>trial.locator('[data-anville-preview-action="preset"][data-anville-preview-value="'+key+'"]'),control=key=>trial.locator('[data-anville-preview-action="progress"][data-anville-preview-value="'+key+'"]');
@@ -266,6 +268,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="compatible"]').count(),71);
    assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="unresolved"]').count(),10);
    assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="contradiction"]').count(),0);
+   assert.equal(await gridHost.locator('[data-anville-boundary-cell]').count(),7);
+   const boundarySummary=gridHost.locator('[data-anville-boundary-priorities] summary');
+   assert.match(await boundarySummary.innerText(),/10 unresolved northern directions · 3 boundary groups/);
+   await mapTap(boundarySummary);
+   assert.match(await gridHost.locator('[data-anville-boundary-priorities]').innerText(),/east-dense-trees — 3 positions, 5 affected directions/);
+   assert.match(await gridHost.locator('[data-anville-boundary-priorities]').innerText(),/sw-house-envelope — 3 positions, 4 affected directions/);
+   assert.match(await gridHost.locator('[data-anville-boundary-priorities]').innerText(),/north-house-envelope — 1 positions, 1 affected directions/);
    assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),.25);
    await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]'));
    assert.equal(await pilot.locator('[data-anville-main-grid-action="low-conflict"]').count(),0);
@@ -278,6 +287,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),-3.75);
    if(await gridHost.getAttribute('data-anville-main-grid-movement')==='true')await mapTap(gridAction('movement'));
    assert.equal(await gridHost.locator('[data-anville-main-movement-layer]').count(),0);
+   assert.equal(await gridHost.locator('[data-anville-boundary-priorities]').count(),0);
+   assert.equal(await gridHost.locator('[data-anville-boundary-cell]').count(),0);
    assert.equal(await pilot.locator('[data-anville-recorded-edges]').count(),0);
    await mapTap(terrain);
    // A section preview is not a player position or a certified walking path.
