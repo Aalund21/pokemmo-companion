@@ -1149,6 +1149,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action],[data-anville-key-view]');if(!b)return;
  const u=mapActionContext(b),api=V5BuiltInAreaMaps,r=u&&rs.find(x=>x.id===u.id);if(!r||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,destinationFocus=false;
+ const relicChamberFocus=u.id==='unova:relic-castle'&&!!b.closest('[aria-label="Choose chamber"]');
  const reviewSelectors=['details[data-anville-town-overview]','details[data-anville-reference-tasks]','details[data-anville-room-review]','details[data-anville-destinations]','details[data-anville-recorded-preview]'];
  const reopen=u.id==='unova:anville-town'&&!b.dataset.builtinRoom?reviewSelectors.filter(selector=>document.querySelector(selector)?.open):[];
  const priorRoom=api.activeRoom(u.id,m.selected,V5Atlas,r)?.id;
@@ -1165,7 +1166,7 @@ document.addEventListener('click',e=>{
  if(viewportFocus){const buttons=Array.from(document.querySelectorAll('[data-anville-viewport]:not(:disabled)'));(buttons.find(x=>x.dataset.anvilleViewport===viewportFocus)||buttons[0])?.focus({preventScroll:true})}
  if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
  if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
- if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
+ if(roomFocus){const buttons=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).filter(el=>el.dataset.builtinRoom===roomFocus);const button=relicChamberFocus?buttons.find(el=>el.closest('[aria-label="Choose chamber"]'))||buttons[0]:buttons[0];button?.focus({preventScroll:true})}
  if(changedEmbeddedSection){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]')||document.querySelector('[data-map-embedded-area] [data-builtin-view]')||document.querySelector('[data-map-embedded-area] svg');map?.scrollIntoView?.({block:'start'});}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
