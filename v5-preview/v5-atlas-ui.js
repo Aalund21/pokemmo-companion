@@ -24,9 +24,30 @@ function storedAtlasRecord(row){
  const {blob,...rest}=row;return {...rest,imageBytesV1:bytes,imageMimeV1:blob.type};
 }
 async function db(mode,fn){const d=await open();try{return await new Promise((res,rej)=>{let t=d.transaction('maps',mode),r=fn(t.objectStore('maps')),value;r.onsuccess=()=>{try{value=Array.isArray(r.result)?r.result.map(hydrateAtlasRecord):r.result}catch(e){rej(e);t.abort()}};t.oncomplete=()=>res(value);t.onabort=()=>rej(t.error||Error('Storage transaction aborted'));t.onerror=()=>rej(t.error||Error('Storage error'))})}finally{d.close()}}
-async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Map atlas')rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas')rerender()}}finally{if(ticket===loadEpoch)loading=''}}
+async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}if(which==='video'&&videoURL){URL.revokeObjectURL(videoURL);videoURL=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
+// Exact source-linked local artwork; no external fetch or automatic map assignment.
+window.v5LocalAreaArtwork=function(id){
+ const name=state.current,u=V().ui.mapEmbeddedAreaV5;
+ if(sub!=='Map'||u?.id!==id)return '';
+ const d=globalThis.V5WikiNavigation?.destination(V5Routes,id);
+ if(!d)return '';
+ if(owner!==name){queueMicrotask(()=>load(name));return '<p data-local-area-artwork-status>Checking private map images…</p>';}
+ const matches=V5WikiNavigation.atlasMatches(maps,d).filter(m=>m.owner===name&&m.blob instanceof Blob);
+ if(!matches.length)return '<p data-local-area-artwork-status>No exact linked local artwork. Open requested map to use private map tools.</p>';
+ const m=matches.length===1?matches[0]:matches.find(x=>x.id===u.localArtworkId);
+ const choose=matches.length>1?'<div data-local-artwork-choices role="group" aria-label="Choose local map floor or section"><p data-local-area-artwork-status>'+matches.length+' exact linked local images. Choose the correct floor or section.</p><div class="flex">'+matches.map(x=>'<button type="button" data-local-artwork-select="'+esc(x.id)+'" aria-pressed="'+(x.id===m?.id)+'">'+esc(x.floor?x.floor+' · '+x.title:x.title)+'</button>').join('')+'</div></div>':'';
+ if(!m)return choose;
+ return choose+'<section data-local-area-artwork><h3>Private map image · '+esc(m.floor||m.title)+'</h3><img src="'+esc(mapImageSource(m,name))+'" alt="'+esc(d.name+' · '+(m.floor||m.title))+'" style="display:block;width:100%;height:auto;max-width:100%;object-fit:contain;image-rendering:pixelated" /><p><small>Exact source-linked local artwork. Floor and movement coverage may be incomplete; no route or tile collision inferred.</small></p></section>';
+};
+window.v5SelectLocalAreaArtwork=function(id,mapId){
+ const name=state.current,u=V().ui.mapEmbeddedAreaV5;
+ if(sub!=='Map'||u?.id!==id||owner!==name)return false;
+ const d=globalThis.V5WikiNavigation?.destination(V5Routes,id);
+ if(!d||!V5WikiNavigation.atlasMatches(maps,d).some(m=>m.id===mapId&&m.owner===name&&m.blob instanceof Blob))return false;
+ u.localArtworkId=mapId;return true;
+};
 function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
 let crossResult=null,focusedMarker=null,playResult=null,localAlternatives=null;
 const playPrefs=()=>V().ui.atlasPlayV5??={mode:'items',region:'',avoid:true};

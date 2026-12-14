@@ -630,3 +630,29 @@ test('Center selected landmark keeps every positioned marker in the zoomed viewp
  a.equal(count,545);
  const vp=M.starterViewport({zoom:2,x:100,y:90});a.deepEqual(M.starterViewportCenter(vp,{x:null,y:null}),vp);
 });
+
+test('Embedded map artwork accepts only exact, current-profile local images and does not choose between floors',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-atlas-ui.js'),nav=require('../v5-wiki-navigation.js');
+ const routes=[{id:'unova:route-8',region:'Unova',name:'Route 8'},{id:'johto:route-8',region:'Johto',name:'Route 8'}],name='owner-a',state={current:name},window={},u={ui:{mapEmbeddedAreaV5:{id:routes[0].id}}};
+ const start=source.indexOf('window.v5LocalAreaArtwork=function'),end=source.indexOf('function dims(file)',start);
+ class LocalBlob{};let requests=0,urls=0;
+ const factory=new Function('window','state','globalThis','V5WikiNavigation','V5Routes','sub','V','owner','maps','Blob','queueMicrotask','load','esc','mapImageSource',source.slice(start,end));
+ const good={id:'map-a',owner:name,region:'Unova',title:'Route 8 image',floor:'1F',visualReference:{routeId:routes[0].id},blob:new LocalBlob()};
+ const render=(maps,owner=name,sub='Map')=>{factory(window,state,{V5WikiNavigation:nav},nav,routes,sub,()=>u,owner,maps,LocalBlob,fn=>fn(),()=>requests++,String,()=>{urls++;return 'blob:local-only'});return window.v5LocalAreaArtwork(routes[0].id)};
+ a.match(render([good]),/data-local-area-artwork><h3>Private map image · 1F/);a.equal(urls,1);
+ a.match(render([{...good,id:'other',owner:'owner-b'}]),/No exact linked local artwork/);
+ a.match(render([{...good,region:'Johto'}]),/No exact linked local artwork/);
+ a.match(render([{...good,visualReference:null}]),/No exact linked local artwork/);
+ a.match(render([{...good,candidateEvidence:{routeId:'other'}}]),/No exact linked local artwork/);
+ a.match(render([{...good,blob:null}]),/No exact linked local artwork/);
+ const other={...good,id:'map-b',floor:'2F'},foreign={...good,id:'foreign',owner:'owner-b'},conflict={...good,id:'conflict',candidateEvidence:{routeId:'other'}};
+ const choices=render([good,other,foreign,conflict]);a.match(choices,/2 exact linked local images/);a.match(choices,/data-local-artwork-select="map-b"/);a.doesNotMatch(choices,/data-local-area-artwork>/);a.doesNotMatch(choices,/data-local-artwork-select="foreign"/);a.equal(urls,1);
+ a.equal(window.v5SelectLocalAreaArtwork(routes[0].id,'foreign'),false);a.equal(window.v5SelectLocalAreaArtwork(routes[0].id,'conflict'),false);a.equal(window.v5SelectLocalAreaArtwork(routes[1].id,'map-b'),false);
+ a.equal(window.v5SelectLocalAreaArtwork(routes[0].id,'map-b'),true);
+ a.match(render([good,other]),/data-local-area-artwork><h3>Private map image · 2F/);a.equal(urls,2);
+ a.match(render([good,other]),/data-local-artwork-select="map-b" aria-pressed="true"/);a.equal(urls,3);
+ u.ui.mapEmbeddedAreaV5.localArtworkId='missing';a.doesNotMatch(render([good,other]),/data-local-area-artwork>/);a.equal(urls,3);
+ a.match(render([good],'owner-b'),/Checking private map images/);a.equal(requests,1);
+ a.equal(render([good],name,'Route library'),'');
+ u.ui.mapEmbeddedAreaV5.id='different';a.equal(render([good]),'');a.equal(urls,3);
+});

@@ -1198,10 +1198,10 @@ window.v5OpenEmbeddedAreaMap=function(id,catalogDiagram=false,kind='diagram'){
 window.v5EmbeddedAreaMapPanel=function(){
  const u=embeddedMapPrefs(),r=u&&embeddedMapRoute(u.id,u.referenceKind);
  if(!r)return '';
- return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button>'+(u.previousArea?'<button type="button" data-map-embedded-back>Previous area</button>':'')+'<button type="button" data-map-embedded-atlas>Open requested map</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+builtInMapPanel(r,u,true)+'</section>';
+ return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button>'+(u.previousArea?'<button type="button" data-map-embedded-back>Previous area</button>':'')+'<button type="button" data-map-embedded-atlas>Open requested map</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+(window.v5LocalAreaArtwork?.(r.id)||'')+builtInMapPanel(r,u,true)+'</section>';
 };
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-map-embedded-return],[data-map-embedded-atlas],[data-map-embedded-back],[data-map-exit-target]');if(!b)return;
+ const b=e.target.closest('[data-map-embedded-return],[data-map-embedded-atlas],[data-map-embedded-back],[data-map-exit-target],[data-local-artwork-select]');if(!b)return;
  const u=mapActionContext(b);if(!u)return;
  if(sub==='Route library'){
   if(!b.hasAttribute('data-map-exit-target'))return;
@@ -1211,6 +1211,10 @@ document.addEventListener('click',e=>{
  }
  if(sub!=='Map')return;
  const id=u.id,origin=u.searchOrigin||id;
+ if(b.hasAttribute('data-local-artwork-select')){
+  if(!b.closest('[data-local-artwork-choices]')||!window.v5SelectLocalAreaArtwork?.(id,b.dataset.localArtworkSelect))return;
+  save();rerender();Array.from(document.querySelectorAll('[data-local-artwork-select]')).find(el=>el.dataset.localArtworkSelect===b.dataset.localArtworkSelect)?.focus({preventScroll:true});return;
+ }
  if(b.hasAttribute('data-map-exit-target')||b.hasAttribute('data-map-embedded-back')){
   const back=b.hasAttribute('data-map-embedded-back'),target=back?u.previousArea:b.dataset.mapExitTarget;
   if(!target||target===id||(!back&&!outgoingAreaConnections(id).some(e=>e.to===target)))return;
