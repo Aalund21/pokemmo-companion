@@ -129,3 +129,19 @@ test('Dec 5 railway footage preserves turntable, both trains and platform furnit
   }
  }
 });
+test('Anville source-informed terrain keeps surface geometry and decorates original fence runs',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-terrain-bank-lips/g)||[]).length,1);
+   assert.equal((h.match(/data-anville-footage-fence=/g)||[]).length,7);
+   assert.equal((h.match(/data-anville-flower-patch=/g)||[]).length,5);
+   assert.equal((h.match(/data-anville-footage-hedge=/g)||[]).length,3);
+   assert.match(h,/id="av-forest" width="14" height="14"/);
+   assert.match(h,/data-anville-surface="yard-apron"[^>]*fill="url\(#av-yard-sand\)"/);
+   assert.match(h,/data-anville-surface="north-paving"[^>]*fill="url\(#av-yard-sand\)"/);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
