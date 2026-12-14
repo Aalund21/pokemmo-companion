@@ -577,7 +577,7 @@ test('Directional sketch viewport controls cover every positioned starter diagra
   count++;markers+=(h.match(/data-starter-landmark=/g)||[]).length;
   const zoom=M.starterViewport(null,'in'),z=M.render(r.id,{starterViewport:zoom},Atlas,r);
   a.match(h,/viewBox="0 0 300 245"/);a.match(z,/150% · directional sketch only/);
-  a.equal((z.match(/data-starter-viewport=/g)||[]).length,7);
+  a.equal((z.match(/data-starter-viewport=/g)||[]).length,7+(Number.isFinite(M.activeRoom(r.id,undefined,Atlas,r)?.x)?1:0));
   a.deepEqual([...h.matchAll(/data-starter-landmark="([^"]+)"/g)].map(x=>x[1]),[...z.matchAll(/data-starter-landmark="([^"]+)"/g)].map(x=>x[1]));
   const pan=M.starterViewport(zoom,'right');a.ok(pan.x>zoom.x);
   a.deepEqual(M.starterViewport(pan,'reset'),{zoom:1,x:150,y:122.5});
@@ -588,4 +588,45 @@ test('Directional sketch viewport controls cover every positioned starter diagra
   const v=M.starterViewport({zoom,x:-1000,y:1000},action);
   a.ok(v.x>=150/v.zoom&&v.x<=300-150/v.zoom);a.ok(v.y>=122.5/v.zoom&&v.y<=245-122.5/v.zoom);
  }
+});
+
+test('Zoomed directional sketches show an accurate overview window without adding positions',()=>{
+ const fs=require('node:fs'),path=require('node:path'),rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ let count=0,markers=0;
+ for(const r of rows){
+  const full=M.render(r.id,{},Atlas,r);
+  a.doesNotMatch(full,/data-starter-viewport-overview/);
+  if(!full.includes('data-starter-map aria-label'))continue;
+  count++;
+  const expected=[...full.matchAll(/data-starter-landmark="([^"]+)"[^>]*><title>[^<]*<\/title><rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)].map(m=>[m[1],Number(m[2])+Number(m[4])/2,Number(m[3])+Number(m[5])/2]);
+  markers+=expected.length;
+  const vp=M.starterViewport(M.starterViewport(null,'in'),'right'),z=M.render(r.id,{starterViewport:vp},Atlas,r);
+  const window=z.match(/data-starter-overview-window x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);
+  a.ok(window);a.deepEqual(window.slice(1).map(Number),[vp.x-150/vp.zoom,vp.y-122.5/vp.zoom,300/vp.zoom,245/vp.zoom]);
+  a.deepEqual([...z.matchAll(/data-starter-overview-landmark="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)].map(m=>[m[1],Number(m[2]),Number(m[3])]),expected);
+  const hidden=M.render(r.id,{starterViewport:vp,landmarks:false},Atlas,r);a.match(hidden,/data-starter-overview-window/);a.doesNotMatch(hidden,/data-starter-overview-landmark=/);
+ }
+ a.equal(count,242);a.equal(markers,545);
+});
+
+test('Center selected landmark keeps every positioned marker in the zoomed viewport and never locates an unknown section',()=>{
+ const fs=require('node:fs'),path=require('node:path'),rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ let count=0;
+ for(const r of rows){
+  const full=M.render(r.id,{},Atlas,r);
+  if(!full.includes('data-starter-map aria-label'))continue;
+  const ids=[...full.matchAll(/data-starter-landmark="([^"]+)"/g)].map(m=>m[1]);
+  for(const id of ids){
+   const room=M.room(r.id,id,Atlas,r);count++;
+   for(const zoom of [1.5,2,3]){
+    const vp=M.starterViewportCenter({zoom,x:150,y:122.5},room);
+    a.equal(vp.zoom,zoom);a.ok(Math.abs(vp.x-room.x)<=150/zoom);a.ok(Math.abs(vp.y-room.y)<=122.5/zoom);
+    const html=M.render(r.id,{selected:id,starterViewport:vp},Atlas,r);
+    a.match(html,/data-starter-viewport="center"/);
+    a.doesNotMatch(M.render(r.id,{selected:id,starterViewport:vp,landmarks:false},Atlas,r),/data-starter-viewport="center"/);
+   }
+  }
+ }
+ a.equal(count,545);
+ const vp=M.starterViewport({zoom:2,x:100,y:90});a.deepEqual(M.starterViewportCenter(vp,{x:null,y:null}),vp);
 });

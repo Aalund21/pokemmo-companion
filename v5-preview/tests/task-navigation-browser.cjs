@@ -168,8 +168,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     const svg=direct.locator('[data-starter-map]'),full=await svg.getAttribute('viewBox');
     await direct.locator('[data-starter-viewport="in"]').click();assert.notEqual(await svg.getAttribute('viewBox'),full);
     assert.equal(await direct.locator('[data-starter-viewport="in"]').evaluate(e=>document.activeElement===e),true);
-    const zoomed=await svg.getAttribute('viewBox');await direct.locator('[data-starter-viewport="right"]').click();assert.notEqual(await svg.getAttribute('viewBox'),zoomed);
-    await direct.locator('[data-starter-viewport="reset"]').click();assert.equal(await svg.getAttribute('viewBox'),full);
+    const overview=direct.locator('[data-starter-viewport-overview]'),windowBox=overview.locator('[data-starter-overview-window]');
+    assert.equal(await overview.count(),1);assert.equal(await overview.locator('[data-starter-overview-landmark]').count(),await markers.count());
+    const oldX=await windowBox.getAttribute('x'),zoomed=await svg.getAttribute('viewBox');await direct.locator('[data-starter-viewport="right"]').click();assert.notEqual(await svg.getAttribute('viewBox'),zoomed);assert.notEqual(await windowBox.getAttribute('x'),oldX);
+    await direct.locator('[data-starter-viewport="center"]').click();assert.equal(await direct.locator('[data-starter-viewport="center"]').evaluate(e=>document.activeElement===e),true);
+    await direct.locator('button[data-builtin-layer="landmarks"]').click();assert.equal(await overview.locator('[data-starter-overview-landmark]').count(),0);assert.equal(await direct.locator('[data-starter-viewport="center"]').count(),0);assert.equal(await windowBox.count(),1);
+    await direct.locator('button[data-builtin-layer="landmarks"]').click();
+    await direct.locator('[data-starter-viewport="reset"]').click();assert.equal(await svg.getAttribute('viewBox'),full);assert.equal(await overview.count(),0);
 
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);assert.equal(await builtOnly.isChecked(),true);
    }
