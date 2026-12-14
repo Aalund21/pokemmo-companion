@@ -83,3 +83,21 @@ test('Anville Movie 8 appearance pass distinguishes bridge and station objects f
   }
  }
 });
+test('Movie 7 house artwork retains existing house footprints and recorded furniture',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-footage-house=/g)||[]).length,3);
+   assert.equal((h.match(/data-anville-house-awning/g)||[]).length,3);
+   assert.equal((h.match(/data-anville-house-window=/g)||[]).length,6);
+   assert.match(h,/id="av-house-roof" width="8" height="13"/);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   if(selected.startsWith('interior-')){
+    assert.match(h,/#86d3df/);
+    assert.match(h,/#68504b/);
+    assert.match(h,/#ab424b/);
+   }
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
