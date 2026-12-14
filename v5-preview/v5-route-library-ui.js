@@ -1188,7 +1188,7 @@ function mapSourceEvidencePanel(r){
 }
 function builtInMapPanel(r,u=prefs(),overviewFirst=false){
  const m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card(V5BuiltInAreaMaps.referenceKind(r.id,V5Atlas,r)==='section'?'Area sections · '+esc(r.name):overviewFirst?'Area map':'Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,destination:m.destination,overviewFirst},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapExitReferencePanel(r)+mapPassageEvidence(r)+mapSourceEvidencePanel(r);
+ return card(V5BuiltInAreaMaps.referenceKind(r.id,V5Atlas,r)==='section'?'Area sections · '+esc(r.name):overviewFirst?'Area map':'Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,starterViewport:m.starterViewport,destination:m.destination,overviewFirst},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapExitReferencePanel(r)+mapPassageEvidence(r)+mapSourceEvidencePanel(r);
 }
 window.v5OpenEmbeddedAreaMap=function(id,catalogDiagram=false,kind='diagram'){
  if(sub!=='Map'||(!embeddedMapIds.has(id)&&catalogDiagram!==true)||!embeddedMapRoute(id,kind))return false;
@@ -1228,14 +1228,15 @@ document.addEventListener('click',e=>{
  save();window.v5ReturnMapSearch?.(origin);
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action],[data-anville-key-view],[data-starter-map-select]');if(!b)return;
+ const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action],[data-anville-key-view],[data-starter-map-select],[data-starter-viewport]');if(!b)return;
  const u=mapActionContext(b),api=V5BuiltInAreaMaps,r=u&&rs.find(x=>x.id===u.id);if(!r||!api.available(u.id,V5Atlas,r))return;
- const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,destinationFocus=false;
+ const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,starterViewportFocus=null,destinationFocus=false;
  const relicChamberFocus=u.id==='unova:relic-castle'&&!!b.closest('[aria-label="Choose chamber"]');
  const reviewSelectors=['details[data-anville-town-overview]','details[data-anville-reference-tasks]','details[data-anville-room-review]','details[data-anville-destinations]','details[data-anville-recorded-preview]'];
  const reopen=u.id==='unova:anville-town'&&!b.dataset.builtinRoom?reviewSelectors.filter(selector=>document.querySelector(selector)?.open):[];
  const priorRoom=api.activeRoom(u.id,m.selected,V5Atlas,r)?.id;
- if(b.dataset.anvilleViewport){const action=b.dataset.anvilleViewport;if(u.id!=='unova:anville-town'||!['in','out','reset','left','right','up','down'].includes(action)||priorRoom?.startsWith('interior-'))return;m.anvilleViewport=api.anvilleViewport(m.anvilleViewport,action);viewportFocus=action}
+ if(b.dataset.starterViewport){const action=b.dataset.starterViewport,room=api.activeRoom(u.id,m.selected,V5Atlas,r);if(!b.closest('[data-starter-viewport-controls]')||!room?.id.startsWith('starter-')||api.referenceKind(u.id,V5Atlas,r)!=='diagram'||!['in','out','reset','left','right','up','down'].includes(action))return;m.starterViewport=api.starterViewport(m.starterViewport,action);starterViewportFocus=action}
+ else if(b.dataset.anvilleViewport){const action=b.dataset.anvilleViewport;if(u.id!=='unova:anville-town'||!['in','out','reset','left','right','up','down'].includes(action)||priorRoom?.startsWith('interior-'))return;m.anvilleViewport=api.anvilleViewport(m.anvilleViewport,action);viewportFocus=action}
  else if(b.dataset.anvilleDestinationAction){if(u.id!=='unova:anville-town')return;const next=api.anvilleDestinationAction(u.id,r,m,b.dataset.anvilleDestinationAction,b.dataset.anvilleDestinationId);if(!next)return;m.selected=next.selected;m.destination=next.destination;destinationFocus=true}
  else if(b.dataset.anvilleKeyView){if(u.id!=='unova:anville-town'||!b.closest('[data-map-embedded-area]')||!b.closest('[data-anville-overview-key]')||priorRoom?.startsWith('interior-')||!['north-grass','station','rail-yard','interior-n','interior-sw','interior-se'].includes(b.dataset.anvilleKeyView)||!api.room(u.id,b.dataset.anvilleKeyView,V5Atlas,r))return;m.selected=b.dataset.anvilleKeyView;roomFocus=m.selected}
  else if(b.dataset.starterMapSelect){const room=api.room(u.id,b.dataset.starterMapSelect,V5Atlas,r);if(m.landmarks===false||!b.closest('[data-starter-map]')||!room||!Number.isFinite(room.x)||!Number.isFinite(room.y)||api.referenceKind(u.id,V5Atlas,r)!=='diagram')return;m.selected=room.id;roomFocus=room.id}
@@ -1244,9 +1245,11 @@ document.addEventListener('click',e=>{
  const changedEmbeddedSection=u===embeddedMapPrefs()&&(roomFocus||destinationFocus)&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!==priorRoom;
  // A zoomed viewport may hide the newly inspected section. Return to full overview on section changes only.
  if(changedEmbeddedSection&&u.id==='unova:anville-town')m.anvilleViewport=api.anvilleViewport(null,'reset');
+ if(roomFocus&&priorRoom!==roomFocus&&roomFocus.startsWith('starter-')&&m.starterViewport)m.starterViewport=api.starterViewport(null,'reset');
  save();rerender();
  if(!roomFocus&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id===priorRoom)for(const selector of reopen){const details=document.querySelector(selector);if(details)details.open=true;}
  if(viewportFocus){const buttons=Array.from(document.querySelectorAll('[data-anville-viewport]:not(:disabled)'));(buttons.find(x=>x.dataset.anvilleViewport===viewportFocus)||buttons[0])?.focus({preventScroll:true})}
+ if(starterViewportFocus){const buttons=Array.from(document.querySelectorAll('[data-starter-viewport]:not(:disabled)'));(buttons.find(x=>x.dataset.starterViewport===starterViewportFocus)||buttons[0])?.focus({preventScroll:true})}
  if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
  if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
  if(roomFocus){const buttons=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).filter(el=>el.dataset.builtinRoom===roomFocus);const button=relicChamberFocus?buttons.find(el=>el.closest('[aria-label="Choose chamber"]'))||buttons[0]:buttons[0];button?.focus({preventScroll:true})}

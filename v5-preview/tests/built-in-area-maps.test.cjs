@@ -567,3 +567,25 @@ test('Route library map exits inspect all resolved neighbors without changing pr
  for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
  a.equal(n,726);a.equal(focused,n);
 });
+
+test('Directional sketch viewport controls cover every positioned starter diagram and never create section geometry',()=>{
+ const fs=require('node:fs'),path=require('node:path'),rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ let count=0,markers=0;
+ for(const r of rows){
+  const h=M.render(r.id,{},Atlas,r);
+  if(!h.includes('data-starter-map aria-label')){a.doesNotMatch(h,/data-starter-viewport=/);continue;}
+  count++;markers+=(h.match(/data-starter-landmark=/g)||[]).length;
+  const zoom=M.starterViewport(null,'in'),z=M.render(r.id,{starterViewport:zoom},Atlas,r);
+  a.match(h,/viewBox="0 0 300 245"/);a.match(z,/150% · directional sketch only/);
+  a.equal((z.match(/data-starter-viewport=/g)||[]).length,7);
+  a.deepEqual([...h.matchAll(/data-starter-landmark="([^"]+)"/g)].map(x=>x[1]),[...z.matchAll(/data-starter-landmark="([^"]+)"/g)].map(x=>x[1]));
+  const pan=M.starterViewport(zoom,'right');a.ok(pan.x>zoom.x);
+  a.deepEqual(M.starterViewport(pan,'reset'),{zoom:1,x:150,y:122.5});
+  a.equal((M.render(r.id,{starterViewport:zoom,landmarks:false},Atlas,r).match(/data-starter-landmark=/g)||[]).length,0);
+ }
+ a.equal(count,242);a.equal(markers,545);
+ for(const zoom of [1,1.5,2,3])for(const action of ['in','out','left','right','up','down','reset']){
+  const v=M.starterViewport({zoom,x:-1000,y:1000},action);
+  a.ok(v.x>=150/v.zoom&&v.x<=300-150/v.zoom);a.ok(v.y>=122.5/v.zoom&&v.y<=245-122.5/v.zoom);
+ }
+});
