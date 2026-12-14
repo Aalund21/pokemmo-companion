@@ -11,3 +11,17 @@ test('Anville built-in trials use existing reachable paths and preserve separate
  assert.equal((html.match(/data-anville-trial-segment=/g)||[]).length,3);assert.match(html,/Current section/);assert.match(html,/not all walkable tiles/);
 });
 test('stair evidence does not create tile steps or reverse edges',()=>{const x=M.anvilleStairTrial(route);assert.equal(x.positions.length,6);assert.equal(x.positions[0].seconds,47.5);assert.equal(x.positions.at(-1).seconds,60.5);assert.ok(x.positions.every((p,i)=>!i||p.projection>x.positions[i-1].projection));assert.equal(x.tileCount,null);assert.equal(x.routable,false);assert.equal(x.collisionVerified,false);assert.equal(M.anvilleStairTrial({id:'other'}),null);});
+
+test('all trial presets highlight exactly the active segment, including doorway-only instructions',()=>{
+ for(const p of M.anvilleBetaPresets(route)){
+  let state=M.anvilleExteriorPreviewAction(id,route,{},'preset',p.id);
+  const q=M.anvilleExteriorPreview(id,route,state,true,true),directions=M.anvillePreviewDirections(q);
+  for(let i=0;i<=directions.length;i++){
+   const html=M.anvilleRecordedPreviewPanel(route,state);
+   assert.equal((html.match(/Current section/g)||[]).length,i<directions.length?1:0,p.id+' instruction '+i);
+   assert.doesNotMatch(html,/NaN|undefined/);
+   assert.equal((html.match(/data-anville-trial-segment=/g)||[]).length,q.segments.length);
+   if(i<directions.length)state=M.anvilleExteriorPreviewAction(id,route,state,'progress','next');
+  }
+ }
+});
