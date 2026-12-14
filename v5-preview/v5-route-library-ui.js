@@ -1198,7 +1198,7 @@ window.v5OpenEmbeddedAreaMap=function(id,catalogDiagram=false,kind='diagram'){
 window.v5EmbeddedAreaMapPanel=function(){
  const u=embeddedMapPrefs(),r=u&&embeddedMapRoute(u.id,u.referenceKind);
  if(!r)return '';
- return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button>'+(u.previousArea?'<button type="button" data-map-embedded-back>Previous area</button>':'')+'<button type="button" data-map-embedded-atlas>Open requested map</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+(window.v5LocalAreaArtwork?.(r.id)||'')+builtInMapPanel(r,u,true)+'</section>';
+ return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button>'+(u.previousArea?'<button type="button" data-map-embedded-back>Previous area</button>':'')+'<button type="button" data-map-embedded-atlas>Open requested map</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+(window.v5PrivatePackArea?.(r.id)||'')+(window.v5PrivatePackHasArea?.(r.id)?'':window.v5LocalAreaArtwork?.(r.id)||'')+builtInMapPanel(r,u,true)+'</section>';
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-map-embedded-return],[data-map-embedded-atlas],[data-map-embedded-back],[data-map-exit-target],[data-local-artwork-select]');if(!b)return;
