@@ -1156,6 +1156,7 @@ document.addEventListener('click',e=>{
  if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
  if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
  if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
+ if(u===embeddedMapPrefs()&&(roomFocus||destinationFocus)&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!==priorRoom){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]');map?.scrollIntoView?.({block:'start'});}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
 let areaIndexConnectionCache;

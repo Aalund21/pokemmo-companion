@@ -198,6 +198,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await pilot.locator('[data-builtin-view="anville-exterior"]').getAttribute('viewBox'),'0 0 339 344');
    await pilot.locator('button[data-builtin-room="interior-se"]').click();
    assert.equal(await pilot.locator('[data-anville-interior="interior-se"]').count(),1);
+   const roomDrawing=pilot.locator('[data-anville-room-drawing="interior-se"]');
+   assert.equal(await roomDrawing.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [aria-label="Inspect Anville Town"]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    await pilot.locator('button[data-builtin-room="town"]').click();
    await pilot.locator('[data-anville-destinations] summary').click();
    await pilot.locator('[data-anville-destination-id="rare-candy"]').click();
