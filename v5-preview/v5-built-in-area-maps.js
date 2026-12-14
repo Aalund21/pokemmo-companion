@@ -301,7 +301,7 @@ function anvilleLandmarkArt(id,x,y){
  if(id==='den-area')return wrap('Meloetta raid den area — illustrative den icon, exact entrance unknown','<ellipse cy="4" rx="10" ry="4" fill="#524156" opacity=".7"/><path d="M-10 4L-8 -4 -4 -8 4 -8 8 -4 10 4 5 6 -5 6Z" fill="#574a67" stroke="#302c43" stroke-width="1"/><path d="M-7 3L-5 -3 -2 -6 2 -6 5 -3 7 3Z" fill="#b49bbb"/><path d="M-4 4V-1L-2 -3H2L4 -1V4Z" fill="#4c315c"/><path d="M-2 3V0H2V3Z" fill="#d47cb9"/><path d="M0 -11V-7M-2 -9H2" stroke="#f7c7ed" stroke-width="1.4"/>');
  if(id==='hidden-ultra-ball')return wrap('Hidden Ultra Ball area — search marker, not a visible ground item','<circle r="5.2" fill="#f0e6bb" stroke="#30383b" stroke-width="1"/><path d="M-5 0A5 5 0 0 1 5 0Z" fill="#41454b"/><path d="M-3 -3H3" stroke="#f5d45d" stroke-width="1.5"/><path d="M-5 0H5" stroke="#30383b"/><circle r="1.3" fill="#fff" stroke="#30383b"/>');
  if(id==='station-service')return wrap('Station attendant area — exact standing tile unknown',anvilleNpcArt(0,0,'#506b9c',1.4));
- if(id==='bridge-figures')return wrap('Three bridge figures observed — grouping only',anvilleNpcArt(-6,1,'#667e9d',1.1)+anvilleNpcArt(0,-1,'#937348',1.1)+anvilleNpcArt(6,1,'#5d8971',1.1));
+ if(id==='bridge-figures')return wrap('Three bridge figures observed — grouping only',anvilleBridgeNpcArt());
  return wrap('NPCs inside house — inspect interior for recorded approximate positions','<rect x="-6" y="-6" width="12" height="11" rx="2" fill="#e7d9ae" stroke="#4c4b43"/>'+anvilleNpcArt(0,0,id==='rare-candy-gift'?'#90744c':'#496e92',1.05));
 }
 // Appearance-only original vector detail, registered to the existing source-local silhouettes.
@@ -342,8 +342,28 @@ function anvilleStructureArt(svg){
  }
  return svg;
 }
+// Movie 8, 28–44s and 95s: cobblestone, metal handrails, blue sign, three distinct bridge figures.
+// Original appearance art only. Night/winter colors are not treated as permanent material colors.
+function anvilleFootageArt(svg){
+ const stone='<pattern id="av-bridge" width="23" height="18" patternUnits="userSpaceOnUse"><rect width="23" height="18" fill="#77828a"/><g fill="#b5bbba" stroke="#69757b" stroke-width=".65"><path d="M0 0H7L10 3 8 7 3 8 0 5Z"/><path d="M8 0H18L20 4 16 8 11 6 10 3Z"/><path d="M19 0H23V6L20 4Z"/><path d="M0 6L4 9 3 14 0 15Z"/><path d="M4 9L9 7 14 9 13 14 8 17 3 14Z"/><path d="M15 9L20 6 23 8V15L19 17 14 14Z"/><path d="M0 16L3 15 8 18H0Z"/><path d="M9 18L13 15 18 18Z"/><path d="M20 18L23 16V18Z"/></g><path d="M2 1H6 M12 1H17 M5 10L9 8 M16 10L20 8" stroke="#d3d7d3" stroke-width=".6" fill="none"/></pattern>';
+ svg=svg.replace(/<pattern id="av-bridge"[^>]*>[\s\S]*?<\/pattern>/,stone);
+ for(const [name,pts,x1,x2,y] of [['north','26,188 149,188',26,149,188],['south','54,213 147,213',54,147,213]]){
+  const rails='<g data-anville-footage-rail="'+name+'" pointer-events="none"><path d="M'+x1+' '+y+'H'+x2+'" stroke="#46535f" stroke-width="3.2"/><path d="M'+x1+' '+(y-1)+'H'+x2+'" stroke="#a6b0b9" stroke-width="1.2"/>'+Array.from({length:Math.floor((x2-x1)/14)+1},(_,i)=>'<rect x="'+(x1+i*14-1)+'" y="'+(y-3)+'" width="2.6" height="5" rx=".35" fill="#687582" stroke="#495560" stroke-width=".5"/>').join('')+'</g>';
+  const re=new RegExp('(<g data-anville-map-detail="bridge-rail-'+name+'"[^>]*>[\\s\\S]*?<\\/g>)');svg=svg.replace(re,'$1'+rails);
+ }
+ const stairs='<g data-anville-footage-stair-rails pointer-events="none"><path d="M26 218L25 255 M54 218V255" stroke="#45545f" stroke-width="3"/><path d="M26 218L25 255 M54 218V255" stroke="#9caab4" stroke-width="1.1"/>'+[220,237,253].map(y=>'<rect x="24" y="'+(y-1)+'" width="3" height="3" fill="#697884"/><rect x="52.5" y="'+(y-1)+'" width="3" height="3" fill="#697884"/>').join('')+'</g>';
+ svg=svg.replace('<g data-anville-platform-sign>', '<g data-anville-platform-sign>');
+ svg=svg.replace(/(<g data-anville-stair-art[^>]*>[\s\S]*?<\/g>)/,'$1'+stairs);
+ svg=svg.replace(/<g data-anville-platform-sign>[\s\S]*?<\/g>/,'<g data-anville-platform-sign data-anville-footage-prop="blue-station-sign"><title>Blue station information sign (observed in Movie 8)</title><path d="M55 254H74L76 256 74 258H55L53 256Z" fill="#789bbf" stroke="#405771" stroke-width=".7"/><path d="M55 258H74V262H55Z" fill="#476a94" stroke="#354b62" stroke-width=".6"/><path d="M57 259H62 M65 259H72 M58 261H69" stroke="#b8c4cc" stroke-width=".6"/><path d="M57 262v4 M72 262v4" stroke="#72818d" stroke-width="1.4"/></g>');
+ svg=svg.replace(/<g data-anville-platform-bin>[\s\S]*?<\/g>/,'<g data-anville-platform-bin data-anville-footage-prop="dark-round-bin"><title>Dark round wastebasket (observed in Movie 8)</title><path d="M54.8 268Q58 266 61.2 268L60.5 272Q58 274 55.5 272Z" fill="#46515b" stroke="#29343c" stroke-width=".6"/><ellipse cx="58" cy="268" rx="3.2" ry="2" fill="#78828b" stroke="#39454f" stroke-width=".6"/><ellipse cx="58" cy="268" rx="2.1" ry="1.15" fill="#252d36"/></g>');
+ return svg;
+}
+function anvilleBridgeNpcArt(){
+ const fig=(x,coat,head,extra)=>'<g data-anville-bridge-figure="'+head+'" transform="translate('+x+' 0)" pointer-events="none">'+anvilleNpcArt(0,0,coat,1.25)+extra+'</g>';
+ return fig(-7,'#5b8a4e','green-bow','<path d="M-3 -7L-1 -8 0 -7 2 -8 3 -6 0 -5Z" fill="#9acb63" stroke="#395c3d" stroke-width=".45"/>')+fig(0,'#544c49','brown-hat','<path d="M-4 -4.5H4L3 -6H1.8L1.4 -8H-1.4L-2 -6H-3Z" fill="#68504e" stroke="#382f36" stroke-width=".5"/>')+fig(7,'#4d8152','green-cap','<path d="M-4 -4.5H4V-5.4H2.8V-7H-2.8V-5.4H-4Z" fill="#648b4f" stroke="#364b38" stroke-width=".5"/>');
+}
 function anvilleVisualExterior(id,landmarks){
- let svg=anvilleStructureArt(anvilleEnvironmentArt(anvilleTownSvg(id,landmarks))).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
+ let svg=anvilleFootageArt(anvilleStructureArt(anvilleEnvironmentArt(anvilleTownSvg(id,landmarks)))).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
  if(!landmarks)return svg;
  // Retain the existing marker IDs and source-local anchors; change only their visual presentation.
  return svg.replace(/<g data-anville-section-label="([^"]+)"><title>([^<]*)<\/title><circle cx="(\d+)" cy="(\d+)" r="7"[^>]*\/><text[^>]*>(\d+)<\/text><\/g>/g,(_,key,title,x,y,num)=>'<g data-anville-section-label="'+key+'"><title>'+title+'</title>'+anvilleLandmarkArt(key,+x,+y)+'<g transform="translate('+(+x+8)+' '+(+y-7)+')"><circle r="4.3" fill="#f0d08a" stroke="#34414a" stroke-width=".8"/><text y="1.9" text-anchor="middle" font-size="5.6" font-weight="bold" fill="#26343d">'+num+'</text></g></g>');
