@@ -184,6 +184,10 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await exterior.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [data-anville-viewport-controls]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    assert.ok((await exterior.boundingBox()).width<=width,'Map remains within mobile viewport width');
    assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
+   assert.equal(await pilot.locator('[data-anville-key-view]').count(),6);
+   await pilot.getByRole('button',{name:'Inspect Ultra Ball area',exact:true}).click();
+   assert.equal(await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]').getAttribute('aria-pressed'),'true');
+   await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]').click();
    await pilot.locator('button[data-builtin-layer="landmarks"]').click();
    assert.equal(await pilot.locator('[data-anville-overview-key]').count(),0);
    await pilot.locator('button[data-builtin-layer="landmarks"]').click();
@@ -194,6 +198,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await pilot.locator('[data-builtin-view="anville-exterior"]').getAttribute('viewBox'),'0 0 339 344');
    await pilot.locator('button[data-builtin-room="interior-se"]').click();
    assert.equal(await pilot.locator('[data-anville-interior="interior-se"]').count(),1);
+   const roomDrawing=pilot.locator('[data-anville-room-drawing="interior-se"]');
+   assert.equal(await roomDrawing.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [aria-label="Inspect Anville Town"]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    await pilot.locator('button[data-builtin-room="town"]').click();
    await pilot.locator('[data-anville-destinations] summary').click();
    await pilot.locator('[data-anville-destination-id="rare-candy"]').click();
