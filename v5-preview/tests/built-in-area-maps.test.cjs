@@ -460,3 +460,27 @@ test('Catalog direct inspection covers every canonical diagram without promoting
  env.setTab('Route library');a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true),false);
  a.deepEqual(first.ui.routeLibraryV5,{id:'unova:striaton-city'});a.deepEqual(first.ui.atlasV5,{zoom:125});a.deepEqual(first.routeChecksV5,{});a.equal(saves,renders);a.equal(focus,scroll);
 });
+
+
+test('Every directional sketch has readable source-backed selectable landmarks without adding geometry',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ let sketches=0,markers=0;
+ for(const r of rows){
+  const h=M.render(r.id,{},Atlas,r);if(!h.includes('data-starter-map'))continue;sketches++;
+  const groups=[...h.matchAll(/<g data-starter-landmark="([^"]+)" data-starter-map-select="([^"]+)"[^>]*>(.*?)<\/g>/g)];
+  a.ok(groups.length>0,r.id);const bounds=[];
+  for(const [,id,select,body] of groups){
+   a.equal(id,select);const point=M.room(r.id,id,Atlas,r);a.ok(Number.isFinite(point.x)&&Number.isFinite(point.y),r.id);
+   const lines=[...body.matchAll(/<tspan x="([^"]+)" y="([^"]+)">([^<]*)<\/tspan>/g)];
+   a.ok(lines.length>0&&lines.length<=3,r.id);a.ok(lines.every(l=>Number(l[1])===point.x),r.id);
+   const rect=body.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);a.ok(rect,r.id);
+   const [x,y,w,height]=rect.slice(1).map(Number);a.ok(x>=0&&y>=0&&x+w<=300&&y+height<=245,r.id);
+   a.ok(lines.every(l=>Number(l[2])>=y&&Number(l[2])<=y+height),r.id);bounds.push({x,y,w,height});
+   a.match(body,/<title>/);markers++;
+  }
+  for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const p=bounds[i],q=bounds[j];a.ok(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y,r.id);}
+  a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/data-starter-map-select/);
+ }
+ a.equal(sketches,242);a.equal(markers,545);
+});

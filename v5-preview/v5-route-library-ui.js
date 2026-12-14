@@ -1151,7 +1151,7 @@ document.addEventListener('click',e=>{
  save();window.v5ReturnMapSearch?.(id);
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action],[data-anville-key-view]');if(!b)return;
+ const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action],[data-anville-key-view],[data-starter-map-select]');if(!b)return;
  const u=mapActionContext(b),api=V5BuiltInAreaMaps,r=u&&rs.find(x=>x.id===u.id);if(!r||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,destinationFocus=false;
  const relicChamberFocus=u.id==='unova:relic-castle'&&!!b.closest('[aria-label="Choose chamber"]');
@@ -1161,6 +1161,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.anvilleViewport){const action=b.dataset.anvilleViewport;if(u.id!=='unova:anville-town'||!['in','out','reset','left','right','up','down'].includes(action)||priorRoom?.startsWith('interior-'))return;m.anvilleViewport=api.anvilleViewport(m.anvilleViewport,action);viewportFocus=action}
  else if(b.dataset.anvilleDestinationAction){if(u.id!=='unova:anville-town')return;const next=api.anvilleDestinationAction(u.id,r,m,b.dataset.anvilleDestinationAction,b.dataset.anvilleDestinationId);if(!next)return;m.selected=next.selected;m.destination=next.destination;destinationFocus=true}
  else if(b.dataset.anvilleKeyView){if(u.id!=='unova:anville-town'||!b.closest('[data-map-embedded-area]')||!b.closest('[data-anville-overview-key]')||priorRoom?.startsWith('interior-')||!['north-grass','station','rail-yard','interior-n','interior-sw','interior-se'].includes(b.dataset.anvilleKeyView)||!api.room(u.id,b.dataset.anvilleKeyView,V5Atlas,r))return;m.selected=b.dataset.anvilleKeyView;roomFocus=m.selected}
+ else if(b.dataset.starterMapSelect){const room=api.room(u.id,b.dataset.starterMapSelect,V5Atlas,r);if(m.landmarks===false||!b.closest('[data-starter-map]')||!room||!Number.isFinite(room.x)||!Number.isFinite(room.y)||api.referenceKind(u.id,V5Atlas,r)!=='diagram')return;m.selected=room.id;roomFocus=room.id}
  else if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;roomFocus=m.selected}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:anville-town'?['landmarks','terrainOverlay']:u.id==='unova:relic-castle'?['perspective','landmarks']:['unova:dragonspiral-tower','unova:celestial-tower'].includes(u.id)?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=['perspective','terrainOverlay'].includes(layer)?m[layer]!==true:m[layer]===false}
  const changedEmbeddedSection=u===embeddedMapPrefs()&&(roomFocus||destinationFocus)&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!==priorRoom;
