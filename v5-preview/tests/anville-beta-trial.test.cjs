@@ -25,3 +25,19 @@ test('all trial presets highlight exactly the active segment, including doorway-
   }
  }
 });
+
+test('Anville original scalable art preserves proportions and labels NPC and raid areas without claiming exact tiles',()=>{
+ const expected=['hidden-ultra-ball','den-area','station-service','bridge-figures','north-house-npcs','southwest-trades','rare-candy-gift'];
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.match(h,/max-width:848px/);
+   assert.deepEqual([...h.matchAll(/data-anville-visual-feature="([^"]+)"/g)].map(v=>v[1]),landmarks?expected:[]);
+   assert.equal((h.match(/data-position-certainty="area-only"/g)||[]).length,landmarks?7:0);
+   if(landmarks){assert.match(h,/Meloetta raid den area — illustrative den icon, exact entrance unknown/);assert.match(h,/Three bridge figures observed — grouping only/);assert.match(h,/Hidden Ultra Ball area — search marker, not a visible ground item/);}
+   if(selected.startsWith('interior-'))assert.equal((h.match(/data-anville-room-npc data-position-certainty="observed-approximate"/g)||[]).length,landmarks?(selected==='interior-se'?1:2):0);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
