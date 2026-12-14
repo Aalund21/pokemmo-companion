@@ -228,8 +228,11 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await builtOnly.check();
    await content.getByRole('button',{name:'Open diagram: Anville Town, Unova',exact:true}).click();
    assert.equal(await pilot.count(),1);
-   await pilot.getByRole('button',{name:'Return to map search',exact:true}).click();
+   await page.evaluate(()=>window.v5ReturnMapSearch('unova:anville-town'));
+   assert.equal(await pilot.count(),0,'Explicit return bypasses a stale embedded map');
    assert.equal(await builtOnly.isChecked(),true);
+   assert.equal(await content.locator('#ab-search').inputValue(),'Anville Town');
+   assert.equal(await content.getByRole('button',{name:'Open diagram: Anville Town, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    await builtOnly.uncheck();
    await content.getByRole('button',{name:'Plan a route',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Walking & Fly');

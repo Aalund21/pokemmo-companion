@@ -653,6 +653,8 @@ window.v5OpenCompactArea=function(id,{fromMapSearch=false,returnFromAtlas=false}
 };
 window.v5ReturnMapSearch=function(id,action='search-map'){
  if(!byId.has(id))return false;
+ // An explicit search return must not reopen a previously inspected embedded map.
+ if(V().ui.mapEmbeddedAreaV5){delete V().ui.mapEmbeddedAreaV5;save();}
  go('Adventure','Map');
  const root=document.querySelector('[data-map-area-search]'),button=[...(root?.querySelectorAll('[data-ab-action]')||[])].find(b=>b.dataset.abAction===action&&b.dataset.abValue===id);
  (button||root?.querySelector('#ab-search'))?.focus({preventScroll:true});return true;
