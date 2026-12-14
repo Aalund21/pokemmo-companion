@@ -9,7 +9,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
   browser=await chromium.launch();
   for(const width of [320,390,1280]){
    const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
-   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+   // Permit browser-local image object URLs while continuing to block all external network requests.
+   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('blob:')?route.continue():route.abort());
    const page=await ctx.newPage(), errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin);
@@ -158,6 +159,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open diagram: '+name+', '+region,exact:true});await result.click();
     assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
+    await direct.getByText('No exact linked local artwork. Open requested map to use private map tools.',{exact:true}).waitFor();assert.equal(await direct.locator('[data-local-area-artwork]').count(),0);
     const markers=direct.locator('[data-starter-map-select]');assert.ok(await markers.count()>0);
     const last=markers.last(),markerId=await last.getAttribute('data-starter-map-select');
     await last.locator('rect').click();const control=direct.locator('button[data-builtin-room="'+markerId+'"]');
@@ -450,6 +452,47 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Offline log review');
    assert.equal(await content.locator('#v5-log-file').isVisible(),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   // Synthetic local images only; no private artwork or external asset requests.
+   await page.evaluate(async()=>{
+    const canvas=document.createElement('canvas');canvas.width=96;canvas.height=64;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#86a58d';ctx.fillRect(0,0,96,64);
+    ctx.fillStyle='#36536a';ctx.fillRect(20,15,30,24);
+    const bytes=Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0)).buffer;
+    const name=state.current;
+    const rows=[
+     ['synthetic-art-a',name,'unova:route-8','Unova','1F'],
+     ['synthetic-art-b',name,'johto:route-30','Johto','1F'],
+     ['synthetic-art-c',name,'johto:route-30','Johto','2F'],
+     ['synthetic-art-foreign',name+'-foreign','kanto:pallet-town','Kanto','1F']
+    ].map(([id,owner,routeId,region,floor])=>({id,owner,region,title:'Synthetic map',floor,width:96,height:64,visualReference:{routeId},imageBytesV1:bytes,imageMimeV1:'image/png',markers:[]}));
+    await new Promise((resolve,reject)=>{
+     const q=indexedDB.open('mmo-atlas-v5-preview',1);
+     q.onupgradeneeded=()=>{const store=q.result.createObjectStore('maps',{keyPath:'id'});store.createIndex('owner','owner')};
+     q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('maps','readwrite');
+      tx.oncomplete=()=>{db.close();resolve()};tx.onabort=()=>{db.close();reject(tx.error||Error('Synthetic atlas write aborted'))};
+      for(const row of rows)tx.objectStore('maps').put(row);
+     };
+    });
+   });
+   await page.reload();await page.waitForFunction(()=>v5ReadState.status==='ready');
+   await open('Adventure','Map');
+   assert.equal(await page.evaluate(()=>window.v5OpenEmbeddedAreaMap('unova:route-8',true)),true);
+   const artwork=content.locator('[data-local-area-artwork]'),image=artwork.locator('img');
+   await image.waitFor();
+   await image.evaluate(async el=>{await el.decode()});
+   assert.deepEqual(await image.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[96,64]);
+   assert.match(await image.getAttribute('src'),/^blob:/);
+   assert.ok(await artwork.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [data-builtin-view]'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+   assert.equal(await page.evaluate(()=>window.v5OpenEmbeddedAreaMap('johto:route-30',true)),true);
+   await content.getByText('2 exact linked local images. Choose the correct floor or section.',{exact:true}).waitFor();
+   assert.equal(await artwork.count(),0);
+   const floor2=content.locator('[data-local-artwork-select="synthetic-art-c"]');await floor2.click();
+   await image.evaluate(async el=>{await el.decode()});assert.equal(await floor2.getAttribute('aria-pressed'),'true');assert.equal(await floor2.evaluate(el=>document.activeElement===el),true);
+   assert.match(await artwork.innerText(),/Private map image · 2F/);
+   await content.locator('[data-local-artwork-select="synthetic-art-b"]').click();assert.match(await artwork.innerText(),/Private map image · 1F/);
+   assert.equal(await page.evaluate(()=>window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true)),true);
+   await content.getByText('No exact linked local artwork. Open requested map to use private map tools.',{exact:true}).waitFor();
+   assert.equal(await artwork.count(),0);
    assert.deepEqual(errors,[]);
    console.log(width+' px task navigation and Pokédex → Hunting → Journal passed');
    await ctx.close();
