@@ -234,6 +234,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-search').inputValue(),'Anville Town');
    assert.equal(await content.getByRole('button',{name:'Open diagram: Anville Town, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    await builtOnly.uncheck();
+   for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f']]){
+    await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
+    const result=content.getByRole('button',{name:'Open map: '+name+', '+region,exact:true});await result.click();
+    assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
+    await direct.locator('button[data-builtin-room="'+room+'"]').click();assert.equal(await direct.locator('button[data-builtin-room="'+room+'"]').getAttribute('aria-pressed'),'true');
+    await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);
+   }
    await content.getByRole('button',{name:'Plan a route',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Walking & Fly');
    await page.reload();
