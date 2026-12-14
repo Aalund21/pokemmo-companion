@@ -213,11 +213,11 @@ function mapCoverageText(routes,built,region=''){
  const diagrams=rows.filter(r=>built.has(r.id)).length,sections=rows.filter(r=>builtInKind(r.id)==='section').length,refs=rows.filter(r=>r.map?.status==='external-reference-only'&&typeof r.map.url==='string'&&r.map.url.trim()).length;
  return (region||'All regions')+' catalog: '+diagrams+' of '+rows.length+' areas have built-in diagrams · '+sections+' section-only references · '+refs+' external source references.';
 }
-function areaSearchRow(r,extra='',diagramOnly=false){
- const built=builtInAreas().has(r.id),direct=built&&diagramOnly;
+function areaSearchRow(r,extra='',diagramOnly=false,embedded=false){
+ const built=builtInAreas().has(r.id),direct=built&&diagramOnly,section=embedded&&builtInKind(r.id)==='section';
  const main=row(r.name,r.region+(r.referenceOnly?' · Encounter reference':built?' · Built-in diagram':builtInKind(r.id)==='section'?' · Section reference (no diagram)':''),'open',r.id,extra);
  if(r.referenceOnly)return main;
- return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc((direct?'Open diagram: ':'Open map: ')+r.name+', '+r.region)+'">'+(direct?'Diagram':'Map')+'</button></div>';
+ return '<div class="ab-search-entry">'+main+'<button type="button" class="ab-search-map" data-ab-action="search-map" data-ab-value="'+esc(r.id)+'" aria-label="'+esc((section?'Open sections: ':direct?'Open diagram: ':'Open map: ')+r.name+', '+r.region)+'">'+(section?'Sections':direct?'Diagram':'Map')+'</button></div>';
 }
 function searchResults(u,embedded=false){
  const out=[],onlyBuilt=embedded&&u.mapBuiltOnly===true,eligible=r=>!onlyBuilt||builtInAreas().has(r.id);
@@ -225,13 +225,13 @@ function searchResults(u,embedded=false){
  let recent=[];
  if(!u.term&&Array.isArray(u.recent)&&u.recent.length){
   recent=u.recent.map(id=>byId.get(id)).filter(r=>r&&(!u.region||r.region===u.region)&&eligible(r));
-  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r,'',onlyBuilt)).join(''));
+  if(recent.length)out.push('<h3>Recent areas</h3>'+recent.map(r=>areaSearchRow(r,'',onlyBuilt,embedded)).join(''));
  }
  if(embedded&&!u.term&&!u.region&&!onlyBuilt)return coverage+(out.join('')||'')+'<p>Type an area name or choose a region to see matching maps.</p>';
  const rows=areaSearch(index,u.term,u.region).filter(x=>eligible(x.area)),remaining=rows.filter(x=>!recent.includes(x.area)),show=remaining.slice(0,embedded?Math.max(0,searchLimit(u,true)-recent.length):searchLimit(u,false));
  for(const [rank,label] of [[0,'Exact matches'],[1,'Matches'],[2,'Also matches']]){
   const list=show.filter(x=>x.rank===rank);
-  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'',onlyBuilt)).join(''));
+  if(list.length)out.push('<h3>'+(!u.term?'Areas':label)+'</h3>'+list.map(x=>areaSearchRow(x.area,rank===0?'ab-exact':'',onlyBuilt,embedded)).join(''));
  }
  return coverage+'<small role="status">'+(embedded&&show.length<remaining.length?'Showing '+(show.length+recent.length)+' of ':'')+rows.length+' area'+(rows.length===1?'':'s')+'</small>'+
   (out.join('')||(onlyBuilt?'<p>No built-in diagrams match. Clear the diagram filter to see other area references.</p>':'<p>No areas match. Try a shorter name or another region.</p>'))+
@@ -629,7 +629,10 @@ document.addEventListener('click',e=>{
   const id=k==='search-map'?v:u.id,area=byId.get(id);
   if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
   if(mapSearch)rememberArea(u,id);
-  if(mapSearch&&k==='search-map'&&window.v5OpenEmbeddedAreaMap?.(id,u.mapBuiltOnly===true))return;
+  if(mapSearch&&k==='search-map'){
+   const section=builtInKind(id)==='section';
+   if(window.v5OpenEmbeddedAreaMap?.(id,section||u.mapBuiltOnly===true,section?'section':'diagram'))return;
+  }
   const direct=mapSearch&&k==='search-map'&&u.mapBuiltOnly===true&&builtInAreas().has(id);
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact',...(direct?{directDiagram:true}:{})},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});

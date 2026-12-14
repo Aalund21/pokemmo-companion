@@ -516,11 +516,16 @@ async function checkGenderAlignment(icons){
    assert.match(await east.innerText(),/Map overview/);
    assert.equal(await mapPanel.locator('[data-dex-encounter-row]').filter({hasText:'B2F West'}).count(),1);
    await overview.click();
-   await page.getByText('Area map · Iron Island',{exact:true}).waitFor();
+   await page.getByText('Area sections · Iron Island',{exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'sinnoh:iron-island');
    assert.match(await page.locator('#content').innerText(),/Section reference only: no directional landmark positions established/);
    assert.equal(await page.locator('[data-starter-map]').count(),0);
    assert.equal(await page.locator('[data-builtin-room="starter-ship"]').count(),1);
+   await page.locator('summary').filter({hasText:/Area exits and connections/}).click();
+   await page.locator('[data-map-exit-target="sinnoh:canalave-city"]').click();
+   assert.equal(await page.evaluate(()=>sub),'Route library');
+   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'sinnoh:canalave-city');
+   assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.focusMode),'map');
    assert.deepEqual(errors,[]);
    console.log('Tracker dex '+engine+' passed at '+width+' px');
    await context.close();

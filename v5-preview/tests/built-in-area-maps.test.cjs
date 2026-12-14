@@ -505,3 +505,65 @@ test('Map reference scope filters derive floor choices from exact records across
  a.equal(S('review',{classification:'Requirement unknown',progress:'Marked complete'}),true);
  a.equal(S('pending',{classification:'Optional',progress:'Identity needs review'}),false);
 });
+
+test('All section-only locations open explicitly without becoming diagrams or tile maps',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start),openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
+ const character={ui:{},routeChecksV5:{}},window={scrollTo(){}},document={querySelector:()=>({focus(){}})};let writes=0;
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext};')(()=>character,()=>({}),rows,M,Atlas,window,document,()=>writes++,()=>{},String,r=>M.render(r.id,{},Atlas,r));
+ let sections=0;
+ for(const r of rows){
+  const k=M.referenceKind(r.id,Atlas,r),prior=writes;
+  if(k==='section'){
+   a.equal(window.v5OpenEmbeddedAreaMap(r.id,true,'section'),true,r.id);a.equal(character.ui.mapEmbeddedAreaV5.referenceKind,'section');const html=window.v5EmbeddedAreaMapPanel();
+   a.match(html,/Original section reference/);a.match(html,/data-map-embedded-atlas/);a.doesNotMatch(html,/data-starter-map|<svg/);
+   a.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:r.id}})}),character.ui.mapEmbeddedAreaV5);sections++;
+  }else{a.equal(window.v5OpenEmbeddedAreaMap(r.id,true,'section'),false,r.id);a.equal(writes,prior);}
+ }
+ a.equal(sections,107);a.deepEqual(character.routeChecksV5,{});
+});
+test('Reviewed source panel metadata is visible from map inspection without publishing images',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+ const render=new Function('esc','details',slice('function panelEvidence(v)','function landmarkQueue')+slice('function visualEvidence(r)','function evidenceAuditPanel')+slice('function mapSourceEvidencePanel','function builtInMapPanel')+'return mapSourceEvidencePanel;')(String,(title,body)=>title+body);
+ let reviewed=0,panels=0;
+ for(const r of rows){const html=render(r),v=r.visualMapEvidence;if(!v&&!r.layoutReferences?.length){a.equal(html,'');continue;}
+  a.match(html,/Source panel observations/);a.doesNotMatch(html,/<img|data:image|<iframe/);
+  if(v?.panelDetails?.length){reviewed++;panels+=v.panelDetails.length;for(const p of v.panelDetails){a.ok(html.includes(p.label),r.id);a.ok(html.includes(p.observation),r.id);}a.match(html,/not game tiles/);}
+ }
+ a.equal(reviewed,50);a.equal(panels,154);
+});
+
+test('Map exit references preserve every source-listed direction and access requirement without inventing links',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js'),A=require('../v5-route-tools.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+ const render=new Function('rs','A','esc','details',slice('let areaIndexConnectionCache;','function areaIndexRow')+slice('function mapExitReferencePanel','function mapSourceEvidencePanel')+'return mapExitReferencePanel;')(rows,A,String,(title,body)=>title+body);
+ let total=0,linked=0,missing=0,areas=0;
+ for(const r of rows){
+  const edges=A.connections(rows).edges.filter(e=>e.from===r.id),h=render(r);
+  a.equal((h.match(/data-map-exit-row/g)||[]).length,edges.length,r.id);
+  a.equal((h.match(/data-map-exit-target=/g)||[]).length,edges.filter(e=>e.to).length,r.id);
+  a.match(h,/No exact exit tiles, reverse passage, or current traversability inferred/);
+  for(const e of edges){a.ok(h.includes(e.direction),r.id);a.ok(h.includes(e.status),r.id);if(e.requires===null)a.match(h,/Requirements unknown/);else if(e.requires.length)a.ok(h.includes(e.requires.join(', ')),r.id);}
+  if(edges.length)areas++;total+=edges.length;linked+=edges.filter(e=>e.to).length;missing+=edges.filter(e=>!e.to).length;
+ }
+ a.deepEqual([areas,total,linked,missing],[349,764,726,38]);
+});
+
+test('Route library map exits inspect all resolved neighbors without changing progress or accepting unrelated targets',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js'),A=require('../v5-route-tools.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+ const start=source.indexOf("document.addEventListener('click',e=>{",source.indexOf('window.v5EmbeddedAreaMapPanel=function'));
+ const end=source.indexOf("document.addEventListener('click',e=>{",start+1);
+ let handler,opened,focused=0;const u={id:'',focusMode:'map'},document={addEventListener:(type,fn)=>{handler=fn},querySelector:()=>({focus(){focused++}})};
+ new Function('rs','A','document','mapActionContext','openArea','sub',slice('let areaIndexConnectionCache;','function areaIndexRow')+source.slice(start,end))(rows,A,document,()=>u,(id,opts)=>{opened=[id,opts]},'Route library');
+ const click=(target,attr='data-map-exit-target')=>{opened=null;handler({target:{closest:()=>({dataset:{mapExitTarget:target},hasAttribute:x=>x===attr})}});return opened};
+ const graph=A.connections(rows);let n=0;
+ for(const e of graph.edges){u.id=e.from;if(e.to){a.deepEqual(click(e.to),[e.to,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
+ for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
+ a.equal(n,726);a.equal(focused,n);
+});
