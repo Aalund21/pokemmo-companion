@@ -36,7 +36,9 @@
     {
       "name": "Safari Zone",
       "direction": "north entrance",
-      "requires": null
+      "requires": [
+        "Safari admission fee payable (per visit)"
+      ]
     },
     {
       "name": "Fuchsia Gym",
@@ -725,7 +727,8 @@
     "Safari Zone Secret House provides Surf according to source; separate area. Gym uses invisible walls. Warden exchange and Move Deleter location recorded; game-specific service rules unverified.",
     "Gym revisit shortcut: after earning the Soul Badge, the invisible walls open. This does not replace the first-visit approach.",
     "South walking approach reaches the Route 19 beach; onward sea travel requires usable Surf. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_19.",
-    "The eastern gate joins Route 15's ordinary lower road without a field-move gate. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_15."
+    "The eastern gate joins Route 15's ordinary lower road without a field-move gate. Source: https://pokemmo.fandom.com/wiki/Kanto_Route_15.",
+    "Entering the Safari Zone requires a fee for each visit. Historical PokeMMO references list 500 Pokéyen and 30 Safari Balls; current amounts unverified. Route planning assumes the fee can be paid, not that admission or an active session is already confirmed. Do not infer lasting clearance from a previous visit. Sources: https://pokemmo.fandom.com/wiki/Fuchsia_City ; https://forums.pokemmo.com/index.php?%2Ftopic%2F51624-hunt-guide-safari-zone-guide%2F=&comment=1126147"
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
