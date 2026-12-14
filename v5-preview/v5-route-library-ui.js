@@ -1041,6 +1041,13 @@ document.addEventListener('click',e=>{
  V().drafts.pathGraphV5={...old,manual,includeManual:old.includeManual!==false,from:'',to:node,unlocked:[],zones:[],wikiDestination:{id:d.id,floor:d.floor,kind:'workspace'}};
  save();go('Adventure','Map connections');
 });
+// The Anville pilot has its own character-local view state, not the Route Library focus.
+const embeddedMapPrefs=()=>V().ui.mapEmbeddedAreaV5;
+function mapActionContext(b){
+ const root=b.closest('[data-map-embedded-area]');
+ if(root){const u=embeddedMapPrefs();return sub==='Map'&&u?.id==='unova:anville-town'&&root.dataset.mapEmbeddedArea===u.id?u:null;}
+ return sub==='Route library'&&prefs().focusMode==='map'?prefs():null;
+}
 // Source-listed reference layers: calculate only the active category; never create guessed pins.
 const mapReferenceModes=[['none','Map only'],['trainers','Trainers'],['items','Collectibles'],['both','Both'],['alpha','Historical Alpha']];
 function mapReferenceLayers(r,m){
@@ -1070,8 +1077,8 @@ function mapReferenceLayers(r,m){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-map-reference-layer],[data-map-reference-key],[data-map-reference-floor]');
- if(!b||sub!=='Route library'||prefs().focusMode!=='map')return;
- const u=prefs(),r=rs.find(x=>x.id===u.id);if(!r)return;
+ if(!b)return;
+ const u=mapActionContext(b),r=u&&rs.find(x=>x.id===u.id);if(!r)return;
  if(b.hasAttribute('data-map-reference-layer')){
   const mode=b.dataset.mapReferenceLayer;if(!mapReferenceModes.some(([id])=>id===mode))return;
   builtInMapPrefs(u,r.id).referenceLayer=mode;save();rerender();
@@ -1096,8 +1103,8 @@ function anvillePreviewDraft(u){return anvillePreviewDrafts.get(u)||{}}
 function updateAnvilleRecordedPreview(e,kind){
  const selector=kind==='change'?'[data-anville-recorded-endpoint]':'[data-anville-preview-action]',b=e.target.closest?.(selector);
  if(!b||!b.closest?.('[data-anville-recorded-preview]'))return;
- const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);
- if(sub!=='Route library'||u.id!=='unova:anville-town'||u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
+ const u=mapActionContext(b),api=V5BuiltInAreaMaps,r=u&&rs.find(x=>x.id===u.id);
+ if(!r||u.id!=='unova:anville-town'||!api.available(u.id,V5Atlas,r))return;
  const prior=anvillePreviewDraft(u),next=kind==='change'?api.anvilleRecordedEndpointAction(r,prior,b.dataset.anvilleRecordedEndpoint,b.value):api.anvilleExteriorPreviewAction(u.id,r,prior,b.dataset.anvillePreviewAction,b.dataset.anvillePreviewValue);
  if(!next)return;
  const selectors=['details[data-anville-town-overview]','details[data-anville-reference-tasks]','details[data-anville-room-review]','details[data-anville-destinations]'];
@@ -1111,13 +1118,29 @@ function updateAnvilleRecordedPreview(e,kind){
 }
 document.addEventListener('change',e=>updateAnvilleRecordedPreview(e,'change'));
 document.addEventListener('click',e=>updateAnvilleRecordedPreview(e,'click'));
-function builtInMapPanel(r){
- const u=prefs(),m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
+function builtInMapPanel(r,u=prefs()){
+ const m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
  return card('Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,destination:m.destination},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
 }
+window.v5OpenEmbeddedAreaMap=function(id){
+ if(sub!=='Map'||id!=='unova:anville-town')return false;
+ const r=rs.find(x=>x.id===id);if(!r||!V5BuiltInAreaMaps.available(id,V5Atlas,r))return false;
+ V().ui.mapEmbeddedAreaV5={id,focusMode:'map'};save();rerender();
+ document.querySelector('[data-map-embedded-heading]')?.focus({preventScroll:true});window.scrollTo(0,0);return true;
+};
+window.v5EmbeddedAreaMapPanel=function(){
+ const u=embeddedMapPrefs(),r=u?.id==='unova:anville-town'&&rs.find(x=>x.id===u.id);
+ if(!r||!V5BuiltInAreaMaps.available(r.id,V5Atlas,r))return '';
+ return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+builtInMapPanel(r,u)+'</section>';
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-map-embedded-return]');if(!b)return;
+ const u=mapActionContext(b);if(!u||sub!=='Map')return;
+ const id=u.id;delete V().ui.mapEmbeddedAreaV5;save();window.v5ReturnMapSearch?.(id);
+});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-builtin-room],[data-builtin-layer],[data-anville-viewport],[data-anville-destination-action]');if(!b)return;
- const u=prefs(),api=V5BuiltInAreaMaps,r=rs.find(x=>x.id===u.id);if(u.focusMode!=='map'||!api.available(u.id,V5Atlas,r))return;
+ const u=mapActionContext(b),api=V5BuiltInAreaMaps,r=u&&rs.find(x=>x.id===u.id);if(!r||!api.available(u.id,V5Atlas,r))return;
  const m=builtInMapPrefs(u,u.id);let roomFocus=null,viewportFocus=null,destinationFocus=false;
  const reviewSelectors=['details[data-anville-town-overview]','details[data-anville-reference-tasks]','details[data-anville-room-review]','details[data-anville-destinations]','details[data-anville-recorded-preview]'];
  const reopen=u.id==='unova:anville-town'&&!b.dataset.builtinRoom?reviewSelectors.filter(selector=>document.querySelector(selector)?.open):[];
