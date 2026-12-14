@@ -68,3 +68,18 @@ test('Anville structure illustration preserves source-local anchors and visually
   }
  }
 });
+test('Anville Movie 8 appearance pass distinguishes bridge and station objects from geometry',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.match(h,/id="av-bridge" width="23"/);
+   assert.equal((h.match(/data-anville-footage-rail=/g)||[]).length,2);
+   assert.equal((h.match(/data-anville-footage-stair-rails/g)||[]).length,1);
+   assert.match(h,/data-anville-footage-prop="blue-station-sign"/);
+   assert.match(h,/data-anville-footage-prop="dark-round-bin"/);
+   assert.deepEqual([...h.matchAll(/data-anville-bridge-figure="([^"]+)"/g)].map(x=>x[1]),landmarks?['green-bow','brown-hat','green-cap']:[]);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
