@@ -273,3 +273,25 @@ test('Full recorded staircase ascent is a separate lane and does not certify rev
  assert.match(h,/data-anville-stair-ascent/);assert.match(h,/data-anville-stair-descent/);
  assert.match(h,/do not establish reversed tile edges/);
 });
+test('Staircase direction symbols are area-only and recording samples remain separate',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;
+ globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  for(const selected of ['town','south-edge','rail-yard','station','north-grass','interior-n','interior-sw','interior-se'])for(const terrainOverlay of [true,false])for(const zoom of [1,1.5,2,3]){
+   const h=M.render(id,{selected,terrainOverlay,viewport:{zoom},overviewFirst:true},null,route);
+   const expected=terrainOverlay&&['station','rail-yard'].includes(selected);
+   assert.equal(h.includes('data-anville-stair-lane-overlay'),expected);
+   assert.equal(h.includes('data-anville-stair-lane-legend'),expected);
+   assert.equal(h.includes('data-anville-stair-direction="descent"'),expected);
+   assert.equal(h.includes('data-anville-stair-direction="ascent"'),expected);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+  const d=M.anvilleStairEvidenceDiagram(route);
+  assert.equal((d.match(/data-anville-stair-descent-sample=/g)||[]).length,6);
+  assert.equal((d.match(/data-anville-stair-ascent-sample=/g)||[]).length,7);
+  assert.match(d,/chronological order, evenly spaced for readability only/);
+  assert.match(d,/Neither lane establishes exact game tiles/);
+  assert.equal(M.anvilleStairEvidenceDiagram({id:'other'}),'');
+  assert.equal(M.anvilleStairLaneOverlay({id:'other'},'station'),'');
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
