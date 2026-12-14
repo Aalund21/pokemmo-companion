@@ -304,8 +304,29 @@ function anvilleLandmarkArt(id,x,y){
  if(id==='bridge-figures')return wrap('Three bridge figures observed — grouping only',anvilleNpcArt(-6,1,'#667e9d',1.1)+anvilleNpcArt(0,-1,'#937348',1.1)+anvilleNpcArt(6,1,'#5d8971',1.1));
  return wrap('NPCs inside house — inspect interior for recorded approximate positions','<rect x="-6" y="-6" width="12" height="11" rx="2" fill="#e7d9ae" stroke="#4c4b43"/>'+anvilleNpcArt(0,0,id==='rare-candy-gift'?'#90744c':'#496e92',1.05));
 }
+// Appearance-only original vector detail, registered to the existing source-local silhouettes.
+// None of these textures or rail-bay shadows is a tile, collision or movement observation.
+function anvilleEnvironmentArt(svg){
+ const patterns={
+  'av-roof':[24,18,'#777d7d','<path d="M0 1H24 M0 9H24 M0 17H24 M6 1V9 M18 9V17" stroke="#62696b" stroke-width=".7"/><path d="M0 2H24 M0 10H24" stroke="#969b99" stroke-width=".55"/><path d="M4 5H12V7H4Z M16 13H22V15H16Z" fill="#555c60" opacity=".35"/>'],
+  'av-house-roof':[9,5,'#53587f','<path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" stroke="#383e65" stroke-width=".65"/><path d="M0 .9H9 M1 1V3.5" stroke="#777ca0" stroke-width=".45"/>'],
+  'av-grass':[16,12,'#9bc989','<path d="M1 5h2v1H1 M10 2h2v1h-2 M7 9h2v1H7" fill="#b3d99c" opacity=".65"/><path d="M4 10l1 -2 1 2 M13 6l1 -2 1 2" fill="none" stroke="#75ab72" stroke-width=".55"/><path d="M0 11H16" stroke="#98c687" stroke-width=".4"/>'],
+  'av-paving':[11,8,'#d6cfb6','<path d="M0 0H11 M0 4H11 M5.5 0V4 M0 4V8 M11 4V8" stroke="#a49d88" stroke-width=".7"/><path d="M.6 .8H5 M6 .8H10.4 M.5 4.8H10.5" stroke="#eee6ce" stroke-width=".55"/>'],
+  'av-bank':[12,9,'#8c674b','<path d="M0 1H12 M0 5H12 M3 1L5 5 M9 5L8 9" stroke="#674a3c" stroke-width=".8"/><path d="M1 2L4 2 6 4 M7 6L11 6" fill="none" stroke="#b58b5c" stroke-width=".8"/><path d="M1 8H6" stroke="#765139" stroke-width=".7"/>'],
+  'av-forest':[18,20,'#366b46','<ellipse cx="8" cy="16" rx="8" ry="4" fill="#254d3e" opacity=".6"/><path d="M2 13V6L5 2H12L16 6V13L13 17H5Z" fill="#347649" stroke="#295b40" stroke-width=".7"/><path d="M3 11V6L6 3H11L14 6V10L11 13H6Z" fill="#4b9757"/><path d="M5 5L7 3H10L12 5 10 8H6Z" fill="#72b76a"/><path d="M4 13H12L14 11" stroke="#295e46" stroke-width=".9" fill="none"/>'],
+  'av-bridge':[9,9,'#b5baba','<path d="M0 0H9 M0 4.5H9 M4.5 0V4.5" fill="none" stroke="#858c8d" stroke-width=".65"/><path d="M0 1H9 M0 5.4H9" stroke="#dfe1d7" stroke-width=".6"/>']
+ };
+ for(const [id,[w,h,base,detail]] of Object.entries(patterns)){
+  const replacement='<pattern id="'+id+'" width="'+w+'" height="'+h+'" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="'+h+'" fill="'+base+'"/>'+detail+'</pattern>';
+  svg=svg.replace(new RegExp('<pattern id="'+id+'"[^>]*>[\\s\\S]*?<\\/pattern>'),replacement);
+ }
+ // Five dark shed bays sit behind the already illustrated rail approaches; no new rail paths.
+ const bays=[[18,59,-33],[54,44,-18],[98,36,0],[143,44,18],[181,62,33]];
+ const bayArt='<g data-anville-shed-art pointer-events="none">'+bays.map(([x,y,a],i)=>'<g data-anville-shed-bay="'+i+'" transform="translate('+x+' '+y+') rotate('+a+')"><path d="M-15 6V-3Q-15 -17 0 -17Q15 -17 15 -3V6Z" fill="#575c61" stroke="#454b50" stroke-width="1"/><path d="M-12 6V-2Q-12 -14 0 -14Q12 -14 12 -2V6Z" fill="#252b32"/><path d="M-14 4V-3Q-14 -16 0 -16Q14 -16 14 -3V4" fill="none" stroke="#989c97" stroke-width="1.1"/><path d="M-4 -20H4V-17H-4Z" fill="#343a3e"/></g>').join('')+'</g>';
+ return svg.replace('<g data-anville-rail-trace>',bayArt+'<g data-anville-rail-trace>');
+}
 function anvilleVisualExterior(id,landmarks){
- let svg=anvilleTownSvg(id,landmarks).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
+ let svg=anvilleEnvironmentArt(anvilleTownSvg(id,landmarks)).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
  if(!landmarks)return svg;
  // Retain the existing marker IDs and source-local anchors; change only their visual presentation.
  return svg.replace(/<g data-anville-section-label="([^"]+)"><title>([^<]*)<\/title><circle cx="(\d+)" cy="(\d+)" r="7"[^>]*\/><text[^>]*>(\d+)<\/text><\/g>/g,(_,key,title,x,y,num)=>'<g data-anville-section-label="'+key+'"><title>'+title+'</title>'+anvilleLandmarkArt(key,+x,+y)+'<g transform="translate('+(+x+8)+' '+(+y-7)+')"><circle r="4.3" fill="#f0d08a" stroke="#34414a" stroke-width=".8"/><text y="1.9" text-anchor="middle" font-size="5.6" font-weight="bold" fill="#26343d">'+num+'</text></g></g>');
