@@ -211,7 +211,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await exterior.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-map-embedded-area] [data-anville-viewport-controls]'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
    assert.ok((await exterior.boundingBox()).width<=width,'Map remains within mobile viewport width');
    assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
-   assert.equal(await pilot.locator('[data-anville-key-view]').count(),6);
+   assert.equal(await pilot.locator('[data-anville-key-view]').count(),7);
    // Anville trial presets on the clean Map tab, including doorway-only steps and manual reset.
    const trial=pilot.locator('[data-anville-beta-trial]'),preset=key=>trial.locator('[data-anville-preview-action="preset"][data-anville-preview-value="'+key+'"]'),control=key=>trial.locator('[data-anville-preview-action="progress"][data-anville-preview-value="'+key+'"]');
    assert.equal(await trial.isVisible(),true);
@@ -246,6 +246,17 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     assert.equal(await locator.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!hit&&el.contains(hit)}),true,'Map control is physically reachable after scrolling');
     await locator.click();
    };
+   // A section preview is not a player position or a certified walking path.
+   await mapTap(pilot.locator('[data-anville-destinations] summary'));
+   await mapTap(pilot.locator('[data-anville-destination-id="raid-approach"]'));
+   assert.equal(await pilot.locator('[data-anville-section-focus="next-section"][data-anville-focus-view="north-grass"]').count(),1);
+   await mapTap(pilot.locator('[data-anville-destination-action="next"]'));
+   assert.equal(await pilot.locator('[data-anville-section-focus="selected-destination"][data-anville-focus-view="north-grass"]').count(),1);
+   assert.match(await pilot.locator('[data-anville-active-destination]').innerText(),/In-game arrival, interaction and collection are not confirmed/);
+   await mapTap(pilot.locator('[data-anville-destination-action="clear"]'));
+   assert.equal(await pilot.locator('[data-anville-section-focus]').count(),0);
+   await mapTap(pilot.getByRole('button',{name:'Inspect Raid den area',exact:true}));
+   assert.equal(await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]').getAttribute('aria-pressed'),'true');
    await mapTap(pilot.getByRole('button',{name:'Inspect Ultra Ball area',exact:true}));
    assert.equal(await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]').getAttribute('aria-pressed'),'true');
    await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]'));
