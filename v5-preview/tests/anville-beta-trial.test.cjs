@@ -48,7 +48,7 @@ test('Anville environment illustration retains five rail approaches and native p
    assert.equal((h.match(/data-anville-shed-bay=/g)||[]).length,5);
    assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
    assert.match(h,/id="av-roof"[^>]*><rect[^>]*fill="#777d7d"/);
-   assert.match(h,/id="av-house-roof"[^>]*><rect[^>]*fill="#53587f"/);
+   assert.match(h,/id="av-house-roof"[^>]*><rect[^>]*fill="#4b5091"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    assert.doesNotMatch(h,/NaN|undefined/);
   }
