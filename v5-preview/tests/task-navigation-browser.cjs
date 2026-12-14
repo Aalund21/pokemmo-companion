@@ -241,7 +241,12 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):direct).locator('button[data-builtin-room="'+room+'"]');
     await roomButton.click();assert.equal(await roomButton.getAttribute('aria-pressed'),'true');
     if(id==='unova:dragonspiral-tower')assert.ok(await direct.locator('[data-builtin-view="'+room+'"]').isVisible());
-    if(id==='unova:relic-castle')assert.match(await direct.innerText(),/not full floors or a walkable grid/);
+    if(id==='unova:relic-castle'){
+     assert.match(await direct.innerText(),/not full floors or a walkable grid/);
+     assert.equal(await roomButton.evaluate(e=>document.activeElement===e),true);
+     const chamber=direct.getByRole('group',{name:'Choose chamber'}).locator('button[data-builtin-room="'+room+'"]');
+     await chamber.click();assert.equal(await chamber.evaluate(e=>document.activeElement===e),true);
+    }
     if(id==='hoenn:mt-pyre'||id==='hoenn:mirage-tower'){
      await direct.getByRole('button',{name:'Collectibles',exact:true}).click();
      await direct.getByRole('button',{name:'Show 2F only',exact:true}).click();
