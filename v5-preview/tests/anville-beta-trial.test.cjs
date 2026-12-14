@@ -389,3 +389,14 @@ test('Anville ground review reports the independent frontage disagreement withou
   for(const view of ['station','north-grass','rail-yard'])assert.equal(M.anvilleMainGridReview(route,view,{offset:.25,movement:true}).frontage,null);
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
 });
+test('Anville evergreen and house-shadow artwork is present without obscuring the landscape or changing map dimensions',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.equal((h.match(/data-anville-evergreen-art/g)||[]).length,4);
+  assert.match(h,/data-anville-forest-style="evergreen"/);
+  assert.match(h,/data-anville-house-shadows pointer-events="none" data-position-certainty="appearance-only"/);
+  assert.doesNotMatch(h,/<text[^>]*>(?:Turntable|Raised bank)<\/text>/);
+  assert.match(h,/viewBox="0 0 339 344"/);
+  assert.equal((h.match(/data-anville-visual-feature=/g)||[]).length,landmarks?7:0);
+ }
+});
