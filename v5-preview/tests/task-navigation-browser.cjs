@@ -261,9 +261,15 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.match(await gridStatus.innerText(),/North 46\/56 compatible directed movements, 0 contradictions/);
    assert.match(await gridStatus.innerText(),/South 25\/25 compatible directed movements, 0 contradictory positions/);
    assert.ok(await gridHost.locator('[data-anville-main-movement="unresolved"]').count()>0);
+   assert.equal(await gridHost.locator('[data-anville-recorded-edge="north"]').count(),56);
+   assert.equal(await gridHost.locator('[data-anville-recorded-edge="south"]').count(),25);
+   assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="compatible"]').count(),71);
+   assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="unresolved"]').count(),10);
+   assert.equal(await gridHost.locator('[data-anville-recorded-edge][data-edge-status="contradiction"]').count(),0);
    assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),.25);
    await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]'));
    assert.equal(await pilot.locator('[data-anville-main-grid-action="low-conflict"]').count(),0);
+   assert.equal(await pilot.locator('[data-anville-recorded-edges]').count(),0);
    await mapTap(pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]'));
    assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'0.25','Section switching retains the saved trial phase');
    assert.equal(await gridHost.getAttribute('data-anville-main-grid-movement'),'true');
@@ -272,6 +278,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),-3.75);
    if(await gridHost.getAttribute('data-anville-main-grid-movement')==='true')await mapTap(gridAction('movement'));
    assert.equal(await gridHost.locator('[data-anville-main-movement-layer]').count(),0);
+   assert.equal(await pilot.locator('[data-anville-recorded-edges]').count(),0);
    await mapTap(terrain);
    // A section preview is not a player position or a certified walking path.
    await mapTap(pilot.locator('[data-anville-destinations] summary'));

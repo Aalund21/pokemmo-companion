@@ -316,3 +316,37 @@ test('All horizontal grid phases preserve unknowns and expose an optional low-co
   }
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
 });
+
+test('Recorded direction arrows preserve both independent components, unresolved edges and view separation',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;
+ const S=require('../v5-anville-reference-survey.js');globalThis.V5AnvilleReferenceSurvey=S;
+ try{
+  for(const offset of [-3.75,.25]){
+   for(const view of ['town','south-edge','rail-yard','station','north-grass'])for(const movement of [false,true]){
+    const q=M.anvilleMainGridReview(route,view,{offset,movement});
+    const show=movement&&['town','south-edge'].includes(view);
+    assert.equal(q.markup.includes('data-anville-recorded-edges'),show);
+    assert.equal(q.routable,false);assert.equal(q.reviewed,false);
+    if(!show)continue;
+    const edges=[...q.markup.matchAll(/data-anville-recorded-edge="([^"]+)" data-edge-status="([^"]+)" data-edge-from="([^"]+)" data-edge-to="([^"]+)"/g)].map(m=>({component:m[1],status:m[2],from:m[3],to:m[4]}));
+    assert.equal(edges.length,81);
+    assert.equal(edges.filter(e=>e.component==='north').length,56);
+    assert.equal(edges.filter(e=>e.component==='south').length,25);
+    assert.equal(new Set(edges.map(e=>e.component+':'+e.from+'>'+e.to)).size,81);
+    const source=S.alignmentReview(route,offset);
+    for(const e of source.north.edgeReview){
+     const from=(e.from.col+source.north.best.dx)+','+(e.from.row+source.north.best.dy);
+     const to=(e.to.col+source.north.best.dx)+','+(e.to.row+source.north.best.dy);
+     assert.ok(edges.some(a=>a.component==='north'&&a.from===from&&a.to===to&&a.status===e.status));
+    }
+    for(const e of source.south.edges)assert.ok(edges.some(a=>a.component==='south'&&a.from===e.from.col+','+e.from.row&&a.to===e.to.col+','+e.to.row));
+    if(offset===.25){
+     assert.equal(edges.filter(e=>e.status==='compatible').length,71);
+     assert.equal(edges.filter(e=>e.status==='unresolved').length,10);
+     assert.equal(edges.filter(e=>e.status==='contradiction').length,0);
+    }
+    assert.doesNotMatch(q.markup,/NaN|undefined/);
+   }
+  }
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
