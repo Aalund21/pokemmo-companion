@@ -48,7 +48,7 @@ test('Anville environment illustration retains five rail approaches and native p
    assert.equal((h.match(/data-anville-shed-bay=/g)||[]).length,5);
    assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
    assert.match(h,/id="av-roof"[^>]*><rect[^>]*fill="#777d7d"/);
-   assert.match(h,/id="av-house-roof"[^>]*><rect[^>]*fill="#4b5091"/);
+   assert.match(h,/id="av-house-roof"[^>]*data-anville-roof-panels[^>]*><rect[^>]*fill="#555d96"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    assert.doesNotMatch(h,/NaN|undefined/);
   }
@@ -90,7 +90,7 @@ test('Movie 7 house artwork retains existing house footprints and recorded furni
    assert.equal((h.match(/data-anville-footage-house=/g)||[]).length,3);
    assert.equal((h.match(/data-anville-house-awning/g)||[]).length,3);
    assert.equal((h.match(/data-anville-house-window=/g)||[]).length,6);
-   assert.match(h,/id="av-house-roof" width="8" height="13"/);
+   assert.match(h,/id="av-house-roof"[^>]*width="8" height="13"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    if(selected.startsWith('interior-')){
     assert.match(h,/#86d3df/);
@@ -137,7 +137,7 @@ test('Anville source-informed terrain keeps surface geometry and decorates origi
    assert.equal((h.match(/data-anville-footage-fence=/g)||[]).length,7);
    assert.equal((h.match(/data-anville-flower-patch=/g)||[]).length,5);
    assert.equal((h.match(/data-anville-footage-hedge=/g)||[]).length,3);
-   assert.match(h,/id="av-forest" width="14" height="14"/);
+   assert.match(h,/id="av-forest"[^>]*data-anville-forest-style="evergreen"[^>]*width="25" height="30"/);
    assert.match(h,/data-anville-surface="yard-apron"[^>]*fill="url\(#av-yard-sand\)"/);
    assert.match(h,/data-anville-surface="north-paving"[^>]*fill="url\(#av-yard-sand\)"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
