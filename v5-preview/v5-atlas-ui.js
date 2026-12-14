@@ -27,6 +27,7 @@ async function db(mode,fn){const d=await open();try{return await new Promise((re
 async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}if(which==='video'&&videoURL){URL.revokeObjectURL(videoURL);videoURL=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
+function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
 // Exact source-linked local artwork; no external fetch or automatic map assignment.
 window.v5LocalAreaArtwork=function(id){
  const name=state.current,u=V().ui.mapEmbeddedAreaV5;
@@ -48,7 +49,6 @@ window.v5SelectLocalAreaArtwork=function(id,mapId){
  if(!d||!V5WikiNavigation.atlasMatches(maps,d).some(m=>m.id===mapId&&m.owner===name&&m.blob instanceof Blob))return false;
  u.localArtworkId=mapId;return true;
 };
-function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
 let crossResult=null,focusedMarker=null,playResult=null,localAlternatives=null;
 const playPrefs=()=>V().ui.atlasPlayV5??={mode:'items',region:'',avoid:true};
 const markerFilters=()=>V().ui.atlasSearchV5??={query:'',kind:'',region:'',activeOnly:false};

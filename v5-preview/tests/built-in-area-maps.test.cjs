@@ -634,7 +634,7 @@ test('Center selected landmark keeps every positioned marker in the zoomed viewp
 test('Embedded map artwork accepts only exact, current-profile local images and does not choose between floors',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-atlas-ui.js'),nav=require('../v5-wiki-navigation.js');
  const routes=[{id:'unova:route-8',region:'Unova',name:'Route 8'},{id:'johto:route-8',region:'Johto',name:'Route 8'}],name='owner-a',state={current:name},window={},u={ui:{mapEmbeddedAreaV5:{id:routes[0].id}}};
- const start=source.indexOf('window.v5LocalAreaArtwork=function'),end=source.indexOf('function dims(file)',start);
+ const start=source.indexOf('window.v5LocalAreaArtwork=function'),end=source.indexOf('let crossResult=',start);
  class LocalBlob{};let requests=0,urls=0;
  const factory=new Function('window','state','globalThis','V5WikiNavigation','V5Routes','sub','V','owner','maps','Blob','queueMicrotask','load','esc','mapImageSource',source.slice(start,end));
  const good={id:'map-a',owner:name,region:'Unova',title:'Route 8 image',floor:'1F',visualReference:{routeId:routes[0].id},blob:new LocalBlob()};
