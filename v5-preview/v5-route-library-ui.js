@@ -1150,13 +1150,16 @@ document.addEventListener('click',e=>{
  else if(b.dataset.anvilleKeyView){if(u.id!=='unova:anville-town'||!b.closest('[data-map-embedded-area]')||!b.closest('[data-anville-overview-key]')||priorRoom?.startsWith('interior-')||!['north-grass','station','rail-yard','interior-n','interior-sw','interior-se'].includes(b.dataset.anvilleKeyView)||!api.room(u.id,b.dataset.anvilleKeyView,V5Atlas,r))return;m.selected=b.dataset.anvilleKeyView;roomFocus=m.selected}
  else if(b.dataset.builtinRoom){if(!api.room(u.id,b.dataset.builtinRoom,V5Atlas,r))return;m.selected=b.dataset.builtinRoom;roomFocus=m.selected}
  else {const layer=b.dataset.builtinLayer,allowed=u.id==='unova:anville-town'?['landmarks','terrainOverlay']:u.id==='unova:relic-castle'?['perspective','landmarks']:['unova:dragonspiral-tower','unova:celestial-tower'].includes(u.id)?['landmarks']:['symbols','landmarks'];if(!allowed.includes(layer))return;m[layer]=['perspective','terrainOverlay'].includes(layer)?m[layer]!==true:m[layer]===false}
+ const changedEmbeddedSection=u===embeddedMapPrefs()&&(roomFocus||destinationFocus)&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!==priorRoom;
+ // A zoomed viewport may hide the newly inspected section. Return to full overview on section changes only.
+ if(changedEmbeddedSection)m.anvilleViewport=api.anvilleViewport(null,'reset');
  save();rerender();
  if(!roomFocus&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id===priorRoom)for(const selector of reopen){const details=document.querySelector(selector);if(details)details.open=true;}
  if(viewportFocus){const buttons=Array.from(document.querySelectorAll('[data-anville-viewport]:not(:disabled)'));(buttons.find(x=>x.dataset.anvilleViewport===viewportFocus)||buttons[0])?.focus({preventScroll:true})}
  if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
  if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
  if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
- if(u===embeddedMapPrefs()&&(roomFocus||destinationFocus)&&api.activeRoom(u.id,m.selected,V5Atlas,r)?.id!==priorRoom){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]');map?.scrollIntoView?.({block:'start'});}
+ if(changedEmbeddedSection){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]');map?.scrollIntoView?.({block:'start'});}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
 let areaIndexConnectionCache;
