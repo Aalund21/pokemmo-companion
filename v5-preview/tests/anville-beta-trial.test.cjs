@@ -411,3 +411,20 @@ test('Anville house material detail preserves three original houses and their in
   assert.match(h,/viewBox="0 0 339 344"/);
  }
 });
+test('Anville shed, cliffs, den and miniature characters retain appearance-only placement and section controls',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.match(h,/data-anville-shed-material="masonry"/);
+  assert.match(h,/id="av-shed-wall"/);
+  assert.equal((h.match(/data-anville-shed-window=/g)||[]).length,4);
+  assert.equal((h.match(/data-anville-roof-vent=/g)||[]).length,5);
+  assert.match(h,/data-anville-cliff-material="stratified-earth"/);
+  assert.match(h,/data-anville-cliff-fringe/);
+  assert.equal(h.includes('data-anville-den-material="earth-and-turf"'),landmarks);
+  assert.equal(h.includes('data-anville-den-stair-art'),landmarks);
+  if(landmarks)assert.match(h,/data-anville-npc-detail/);
+  assert.match(h,/viewBox="0 0 339 344"/);
+  for(const name of ['north','southwest','southeast'])assert.match(h,new RegExp('data-anville-map-detail="'+name+'-house-door"'));
+  assert.doesNotMatch(h,/NaN|undefined/);
+ }
+});
