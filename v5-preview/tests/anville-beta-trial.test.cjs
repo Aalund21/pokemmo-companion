@@ -35,7 +35,7 @@ test('Anville original scalable art preserves proportions and labels NPC and rai
    assert.match(h,/max-width:848px/);
    assert.deepEqual([...h.matchAll(/data-anville-visual-feature="([^"]+)"/g)].map(v=>v[1]),landmarks?expected:[]);
    assert.equal((h.match(/data-position-certainty="area-only"/g)||[]).length,landmarks?7:0);
-   if(landmarks){assert.match(h,/Meloetta raid den area — illustrative den icon, exact entrance unknown/);assert.match(h,/Three bridge figures observed — grouping only/);assert.match(h,/Hidden Ultra Ball area — search marker, not a visible ground item/);}
+   if(landmarks){assert.match(h,/Meloetta raid den area — raised earthen platform observed; upper surface partly occluded, exact entrance unknown/);assert.match(h,/Three bridge figures observed — grouping only/);assert.match(h,/Hidden Ultra Ball area — search marker, not a visible ground item/);}
    if(selected.startsWith('interior-'))assert.equal((h.match(/data-anville-room-npc data-position-certainty="observed-approximate"/g)||[]).length,landmarks?(selected==='interior-se'?1:2):0);
    assert.doesNotMatch(h,/NaN|undefined/);
   }
@@ -97,6 +97,20 @@ test('Movie 7 house artwork retains existing house footprints and recorded furni
     assert.match(h,/#68504b/);
     assert.match(h,/#ab424b/);
    }
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
+test('Dec 5 daylight footage shows a raised raid platform, stairs and railway shed windows without asserting exact coordinates',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-den-footage-art/g)||[]).length,landmarks?1:0);
+   assert.equal((h.match(/data-anville-den-stair-art/g)||[]).length,landmarks?1:0);
+   assert.equal((h.match(/data-anville-shed-window=/g)||[]).length,4);
+   assert.equal((h.match(/data-anville-roof-vent=/g)||[]).length,5);
+   assert.doesNotMatch(h,/illustrative den icon/);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    assert.doesNotMatch(h,/NaN|undefined/);
   }
  }
