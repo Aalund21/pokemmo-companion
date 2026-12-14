@@ -21,7 +21,7 @@
     {
       "name": "Fuchsia City",
       "direction": "entrance",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -126,7 +126,8 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Four sectors: entrance, east, north and west. Source table lists seasonal encounters; local official import stays primary. Verify exact gate/step limits and safari mechanics."
+    "Four sectors: entrance, east, north and west. Source table lists seasonal encounters; local official import stays primary. Verify exact gate/step limits and safari mechanics.",
+    "Return to Fuchsia does not require a second admission fee; interior return path and session-ending mechanics remain unreviewed. Sources: https://pokemmo.fandom.com/wiki/Fuchsia_City ; https://forums.pokemmo.com/index.php?%2Ftopic%2F51624-hunt-guide-safari-zone-guide%2F=&comment=1126147"
   ],
   "coverage": {
     "items": "12 listed pickups and gift",

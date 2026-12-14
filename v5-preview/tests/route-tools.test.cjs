@@ -1043,8 +1043,8 @@ test('Kanto eastern coastal alternative requires independent Route 12 clearance,
 test('Kanto final league approach requires all eight recorded badges, late rival, Surf and Strength',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x;
  const gyms=['pewter-city','cerulean-city','vermilion-city','celadon-city','fuchsia-city','saffron-city','cinnabar-island','viridian-city'].map((x,i)=>{const r=rows.find(z=>z.id===id(x));return [r,r.trainers.find(t=>t.gymActivityId==='gym:Kanto:'+i)];});
- const keys=gyms.map(([r,t])=>JSON.stringify([r.id,'trainers',t.id])),late=JSON.stringify([id('route-22'),'trainers','npc:kanto:route-22:gary-late']),early=JSON.stringify([id('route-22'),'trainers','npc:kanto:route-22:gary-early']),marked=Object.fromEntries([...keys,late].map(k=>[k,true])),access=A.recordedTravelRequirements(rows,marked),full=[...access,'Surf','Strength'];
- a.deepEqual(access,['Brock defeated','Route 22 late rival defeated','Kanto eight badges']);for(const k of keys){const wrong={...marked,[k]:false};a.ok(!A.recordedTravelRequirements(rows,wrong).includes('Kanto eight badges'));}a.ok(!A.recordedTravelRequirements(rows,{...marked,[late]:false,[early]:true}).includes('Route 22 late rival defeated'));
+ const keys=gyms.map(([r,t])=>JSON.stringify([r.id,'trainers',t.id])),late=JSON.stringify([id('route-22'),'trainers','npc:kanto:route-22:gary-late']),early=JSON.stringify([id('route-22'),'trainers','npc:kanto:route-22:gary-early']),marked=Object.fromEntries([...keys,late].map(k=>[k,true])),access=A.recordedTravelRequirements(rows,marked),full=[...access.filter(x=>x!=='Kanto first seven badges'),'Surf','Strength'];
+ a.deepEqual(access,['Brock defeated','Route 22 late rival defeated','Kanto first seven badges','Kanto eight badges']);for(const k of keys){const wrong={...marked,[k]:false};a.ok(!A.recordedTravelRequirements(rows,wrong).includes('Kanto eight badges'));}a.ok(!A.recordedTravelRequirements(rows,{...marked,[late]:false,[early]:true}).includes('Route 22 late rival defeated'));
  for(const [r,t] of gyms){a.ok(!A.recordedTravelRequirements(rows.map(x=>x===r?{...r,trainers:[...r.trainers,t]}:x),marked).includes('Kanto eight badges'));a.ok(!A.recordedTravelRequirements(rows.map(x=>x===r?{...r,trainers:r.trainers.map(z=>z===t?{...z,gymActivityId:'wrong'}:z)}:x),marked).includes('Kanto eight badges'));}
  const p=(f,t,h,rr=rows)=>A.referencePath(rr,id(f),id(t),{available:h,avoidUnreviewedThrough:true});const q=p('viridian-city','indigo-plateau',full);a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),['route-22','route-23','victory-road','route-23','indigo-plateau'].map(id));a.deepEqual(new Set(q.required),new Set(full));a.equal(q.unknownRequirements,false);
  for(const gate of full)a.equal(p('viridian-city','indigo-plateau',full.filter(x=>x!==gate)).status,'No sourced chain');a.equal(p('viridian-city','route-23',['Brock defeated']).status,'Source-listed chain');a.equal(p('route-23','indigo-plateau',full).startSectorUnresolved,true);a.equal(p('victory-road','indigo-plateau',full).startSectorUnresolved,true);a.equal(p('route-23','route-23',full).status,'Source-listed chain');a.equal(p('indigo-plateau','viridian-city',full).status,'No sourced chain');
@@ -1057,7 +1057,7 @@ test('Kanto ordinary building entrances are distinct from interior story gates',
  for(const [x,y] of pairs){for(const [f,t] of [[x,y],[y,x]]){const q=A.referencePath(rows,id(f),id(t),{available:[],avoidUnreviewedThrough:true});a.equal(q.status,'Source-listed chain');a.deepEqual(q.steps.map(e=>e.to),[id(t)]);a.deepEqual(q.required,[]);a.equal(q.unknownRequirements,false);const r=rows.find(z=>z.id===id(f));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+f+'.json'),'utf8'))));} }
  const mansion=rows.find(r=>r.id===id('pokemon-mansion'));a.equal(mansion.items.find(x=>x.id==='secret-key-14').floor,'B1F');a.deepEqual(Array.from(rows.find(r=>r.id===id('cinnabar-island')).connections.find(c=>c.name==='Cinnabar Gym').requires),['Secret Key acquired']);
  a.deepEqual(Array.from(rows.find(r=>r.id===id('saffron-city')).connections.find(c=>c.name==='Silph Co.').requires),['Mr. Fuji rescued']);
- a.equal(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires,null);
+ a.deepEqual(Array.from(rows.find(r=>r.id===id('fuchsia-city')).connections.find(c=>c.name==='Safari Zone').requires),['Safari admission fee payable (per visit)']);
 });
 
 
@@ -1085,4 +1085,33 @@ test('Silph Co. guard uses recorded Fuji rescue independently of Tea, gym victor
  const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
  a.equal(p('saffron-city','silph-co',[]).status,'No sourced chain');a.equal(p('saffron-city','silph-co',['Saffron guards given Tea']).status,'No sourced chain');a.deepEqual(p('saffron-city','silph-co',g()).steps.map(x=>x.to),[id('silph-co')]);a.equal(p('silph-co','saffron-city',[]).status,'Source-listed chain');
  const city=rows.find(r=>r.id===id('saffron-city'));a.equal(JSON.stringify(city),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-saffron-city.json'),'utf8'))));a.deepEqual(Array.from(city.connections.find(x=>x.name==='Saffron Gym').requires),['Silph Co. Giovanni defeated']);a.equal(city.map.coordinates,null);
+});
+
+test('Kanto Safari admission is a per-visit planning condition, not permanent story progress',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x,gate='Safari admission fee payable (per visit)';
+ const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
+ a.equal(p('fuchsia-city','safari-zone',[]).status,'No sourced chain');a.equal(p('fuchsia-city','safari-zone',['Surf','Strength']).status,'No sourced chain');
+ const enter=p('fuchsia-city','safari-zone',[gate]);a.equal(enter.status,'Source-listed chain');a.deepEqual(enter.steps.map(e=>e.to),[id('safari-zone')]);a.deepEqual(enter.required,[gate]);
+ const exit=p('safari-zone','fuchsia-city',[]);a.equal(exit.status,'Source-listed chain');a.deepEqual(exit.required,[]);
+ const checks=Object.fromEntries(['gold-teeth-10','hm-surf-12'].map(x=>[JSON.stringify([id('safari-zone'),'items',x]),true]));a.ok(!A.recordedTravelRequirements(rows,checks).includes(gate));a.ok(A.travelRequirements(rows).includes(gate));
+ for(const x of ['fuchsia-city','safari-zone']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
+});
+
+test('Viridian Gym entry needs exactly the other seven canonical gym completions',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),gate='Kanto first seven badges';
+ const cities=['pewter-city','cerulean-city','vermilion-city','celadon-city','fuchsia-city','saffron-city','cinnabar-island','viridian-city'],gyms=cities.map((x,i)=>{const r=rows.find(z=>z.id==='kanto:'+x);return [r,r.trainers.find(t=>t.gymActivityId==='gym:Kanto:'+i)];}),keys=gyms.map(([r,t])=>JSON.stringify([r.id,'trainers',t.id])),checks=Object.fromEntries(keys.slice(0,7).map(k=>[k,true]));
+ const g=(rs=rows,m=checks)=>A.recordedTravelRequirements(rs,m);a.ok(g().includes(gate));a.ok(!g().includes('Kanto eight badges'));a.ok(g(rows,{...checks,[keys[7]]:true}).includes('Kanto eight badges'));a.ok(!g(rows,{[keys[7]]:true}).includes(gate));
+ for(let i=0;i<7;i++){a.ok(!g(rows,{...checks,[keys[i]]:false}).includes(gate));const [r,t]=gyms[i];a.ok(!g(rows.map(z=>z===r?{...r,trainers:[...r.trainers,t]}:z)).includes(gate));}
+ const [city]=gyms[7],e=A.connections(rows).edges.find(x=>x.from===city.id&&x.name==='Viridian Gym');a.deepEqual(e.requires,[gate]);a.equal(e.to,null);a.equal(A.referencePath(rows,'kanto:route-1',city.id,{available:[],avoidUnreviewedThrough:true}).status,'Source-listed chain');a.equal(JSON.stringify(city),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-viridian-city.json'),'utf8'))));a.equal(city.map.coordinates,null);
+});
+
+test('Kanto S.S. Anne boarding separates Bill ticket history from current ship access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x,ticket='S.S. Ticket acquired',dock='S.S. Anne boarding available';
+ const key=JSON.stringify([id('route-25'),'items','ss-ticket']),checks={[key]:true},g=(rr=rows,m=checks)=>A.recordedTravelRequirements(rr,m),bill=rows.find(r=>r.id===id('route-25'));
+ a.deepEqual(g(),[ticket]);a.deepEqual(g(rows,{}),[]);a.deepEqual(g(rows,{[key]:'true'}),[]);a.ok(!g([...rows,bill]).includes(ticket));a.ok(!g(rows.map(r=>r===bill?{...r,items:[...r.items,bill.items.find(t=>t.id==='ss-ticket')]}:r)).includes(ticket));
+ const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
+ a.equal(p('vermilion-city','s-s-anne',[]).status,'No sourced chain');a.equal(p('vermilion-city','s-s-anne',[ticket]).status,'No sourced chain');a.equal(p('vermilion-city','s-s-anne',[dock]).status,'No sourced chain');
+ const enter=p('vermilion-city','s-s-anne',[...g(),dock]);a.equal(enter.status,'Source-listed chain');a.deepEqual(enter.required,[ticket,dock]);a.deepEqual(enter.steps.map(e=>e.to),[id('s-s-anne')]);a.equal(p('s-s-anne','vermilion-city',[]).status,'Source-listed chain');
+ a.ok(!g(rows,{...checks,[JSON.stringify([id('s-s-anne'),'items','hm-cut-12'])]:true}).includes(dock));a.ok(A.travelRequirements(rows).includes(dock));
+ for(const x of ['vermilion-city','s-s-anne']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
 });

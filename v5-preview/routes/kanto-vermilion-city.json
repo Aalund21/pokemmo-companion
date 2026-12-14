@@ -31,7 +31,10 @@
     {
       "name": "S.S. Anne",
       "direction": "harbor",
-      "requires": null
+      "requires": [
+        "S.S. Ticket acquired",
+        "S.S. Anne boarding available"
+      ]
     }
   ],
   "items": [
@@ -670,7 +673,8 @@
     }
   ],
   "navigationNotes": [
-    "S.S. Anne boarding requires ticket from Bill. Gym switch puzzle and port NPC need distinct markers. Spearow-for-Farfetch'd trade reported; city item/trainer tables inaccessible."
+    "S.S. Anne boarding requires ticket from Bill. Gym switch puzzle and port NPC need distinct markers. Spearow-for-Farfetch'd trade reported; city item/trainer tables inaccessible.",
+    "Boarding requires the ticket from Bill on Route 25 and independently available boarding. Ticket history alone must not imply the ship is still docked; player reports describe departure after obtaining Cut. Do not infer current boarding state solely from the absence of a recorded Cut reward. PokeMMO community reports: https://www.reddit.com/r/pokemmo/comments/1foguns ; https://www.reddit.com/r/pokemmo/comments/16hwdfu"
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",

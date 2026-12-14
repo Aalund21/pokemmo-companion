@@ -51,13 +51,17 @@ function recordedTravelRequirements(routes,checks={}){
  const gates=[['johto:blackthorn-city','Johto','npc:johto:blackthorn-city:gym-leader-clair','Gym Leader Clair','Clair defeated'],['kanto:pewter-city','Kanto','npc:kanto:pewter-city:gym-leader-brock','Gym Leader Brock','Brock defeated'],['kanto:route-22','Kanto','npc:kanto:route-22:gary-late','Rival Gary (required)','Route 22 late rival defeated']];
  const result=gates.flatMap(([route,region,id,name,requirement])=>complete(route,region,id,name)?[requirement]:[]);
  const gyms=[['pewter-city','brock','Brock'],['cerulean-city','misty','Misty'],['vermilion-city','lt-surge','Lt. Surge'],['celadon-city','erika','Erika'],['fuchsia-city','koga','Koga'],['saffron-city','sabrina','Sabrina'],['cinnabar-island','blaine','Blaine'],['viridian-city','giovanni','Giovanni']];
- if(gyms.every(([city,slug,name],i)=>complete('kanto:'+city,'Kanto','npc:kanto:'+city+':gym-leader-'+slug,'Gym Leader '+name,'gym:Kanto:'+i)))result.push('Kanto eight badges');
+ const badgeChecks=gyms.map(([city,slug,name],i)=>complete('kanto:'+city,'Kanto','npc:kanto:'+city+':gym-leader-'+slug,'Gym Leader '+name,'gym:Kanto:'+i));
+ if(badgeChecks.slice(0,7).every(Boolean))result.push('Kanto first seven badges');
+ if(badgeChecks.every(Boolean))result.push('Kanto eight badges');
  const mansions=routes.filter(r=>r.id==='kanto:pokemon-mansion'&&r.region==='Kanto');
  if(mansions.length===1){const keys=mansions[0].items.filter(x=>x.id==='secret-key-14');if(keys.length===1&&keys[0].name==='Secret Key'&&keys[0].floor==='B1F'&&keys[0].kind==='item'&&!keys[0].identityUnknown&&checks?.[JSON.stringify(['kanto:pokemon-mansion','items','secret-key-14'])]===true)result.push('Secret Key acquired');}
  const silph=routes.filter(r=>r.id==='kanto:silph-co'&&r.region==='Kanto');
  if(silph.length===1&&silph[0].trainers.filter(t=>t.id==='npc:kanto:silph-co:11f-boss-giovanni'&&t.floor==='11F').length===1&&complete('kanto:silph-co','Kanto','npc:kanto:silph-co:11f-boss-giovanni','Boss Giovanni'))result.push('Silph Co. Giovanni defeated');
  const lavender=routes.filter(r=>r.id==='kanto:lavender-town'&&r.region==='Kanto');
  if(lavender.length===1){const flute=lavender[0].items.filter(x=>x.id==='poke-flute');if(flute.length===1&&flute[0].name==='Poké Flute'&&flute[0].kind==='reward'&&flute[0].location==='Mr. Fuji after completing Pokémon Tower'&&!flute[0].identityUnknown&&checks?.[JSON.stringify(['kanto:lavender-town','items','poke-flute'])]===true)result.push('Mr. Fuji rescued');}
+ const route25=routes.filter(r=>r.id==='kanto:route-25'&&r.region==='Kanto');
+ if(route25.length===1){const tickets=route25[0].items.filter(x=>x.id==='ss-ticket');if(tickets.length===1&&tickets[0].name==='S.S. Ticket'&&tickets[0].kind==='reward'&&tickets[0].location==='Help Bill restore his normal form in Sea Cottage'&&!tickets[0].identityUnknown&&checks?.[JSON.stringify(['kanto:route-25','items','ss-ticket'])]===true)result.push('S.S. Ticket acquired');}
  return result;
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
