@@ -535,3 +535,20 @@ test('Reviewed source panel metadata is visible from map inspection without publ
  }
  a.equal(reviewed,50);a.equal(panels,154);
 });
+
+test('Map exit references preserve every source-listed direction and access requirement without inventing links',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js'),A=require('../v5-route-tools.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+ const render=new Function('rs','A','esc','details',slice('let areaIndexConnectionCache;','function areaIndexRow')+slice('function mapExitReferencePanel','function mapSourceEvidencePanel')+'return mapExitReferencePanel;')(rows,A,String,(title,body)=>title+body);
+ let total=0,linked=0,missing=0,areas=0;
+ for(const r of rows){
+  const edges=A.connections(rows).edges.filter(e=>e.from===r.id),h=render(r);
+  a.equal((h.match(/data-map-exit-row/g)||[]).length,edges.length,r.id);
+  a.equal((h.match(/data-map-exit-target=/g)||[]).length,edges.filter(e=>e.to).length,r.id);
+  a.match(h,/No exact exit tiles, reverse passage, or current traversability inferred/);
+  for(const e of edges){a.ok(h.includes(e.direction),r.id);a.ok(h.includes(e.status),r.id);if(e.requires===null)a.match(h,/Requirements unknown/);else if(e.requires.length)a.ok(h.includes(e.requires.join(', ')),r.id);}
+  if(edges.length)areas++;total+=edges.length;linked+=edges.filter(e=>e.to).length;missing+=edges.filter(e=>!e.to).length;
+ }
+ a.deepEqual([areas,total,linked,missing],[349,764,726,38]);
+});

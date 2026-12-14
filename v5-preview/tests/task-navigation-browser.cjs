@@ -285,6 +285,14 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     assert.match(await direct.innerText(),/Visual map evidence/);assert.match(await direct.innerText(),/original artwork not published/);
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await result.evaluate(e=>document.activeElement===e),true);
    }
+   await content.locator('#ab-region').selectOption('Unova');await content.locator('#ab-search').fill('Route 8');
+   const routeEight=content.getByRole('button',{name:'Open map: Route 8, Unova',exact:true});await routeEight.click();
+   const routeRoot=content.locator('[data-map-embedded-area="unova:route-8"]');
+   await routeRoot.locator('summary').filter({hasText:/Area exits and connections/}).click();
+   const exit=routeRoot.locator('[data-map-exit-target]').first(),destination=await exit.getAttribute('data-map-exit-target');await exit.click();
+   const nextRoot=content.locator('[data-map-embedded-area="'+destination+'"]');assert.equal(await nextRoot.count(),1);assert.equal(await page.evaluate(()=>sub),'Map');
+   await nextRoot.getByRole('button',{name:'Previous area',exact:true}).click();assert.equal(await routeRoot.count(),1);
+   await routeRoot.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),'Route 8');assert.equal(await routeEight.evaluate(e=>document.activeElement===e),true);
    await content.getByRole('button',{name:'Plan a route',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Walking & Fly');
    await page.reload();
