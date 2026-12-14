@@ -512,10 +512,16 @@ function anvilleTrainFootageArt(svg){
 }
 // Source overview and Dec 5 daylight recording: original terrain illustration.
 // This changes surface appearance only, not the geometry or verified route graph.
+// Original evergreen illustrations, using the same source-local forest
+// envelopes. The crown, trunk and shadow are decorative, not collision.
+function anvilleEvergreenPattern(){
+ const tree=(x,y,bright)=>'<g transform="translate('+x+' '+y+')" data-anville-evergreen-art><ellipse cx="1" cy="6.1" rx="4.5" ry="1.7" fill="#315b42" opacity=".42"/><path d="M-.8 3.8H.8V6.7L0 7.1-.8 6.7Z" fill="#645b48"/><path d="M0-8.1Q3-7.6 4.2-4.2L5.5.5Q6.1 3.2 3.2 5.1Q0 6.4-3.2 4.9Q-5.8 3.4-5.5.5L-4.1-4.1Q-2.7-7.2 0-8.1Z" fill="#196c51" stroke="#245a43" stroke-width=".46"/><path d="M0-7.7Q2.7-6.8 3.5-3.5L4.5.3Q4.7 2.8 1.5 4.2L-2.5 3.3Q-4.6 2.1-4.2-.6L-3.1-4.6Z" fill="'+(bright?'#2b9770':'#258863')+'"/><path d="M-.4-7L1.5-5.4-.8-4.4-2.8-3.1-1.9-5.4ZM-2.4-2.4L.7-3.8 2.4-2.1-.6-.6-3.5.5ZM-2.8 1.2L.1.2 2.5 1.3 .2 3.1-2.5 2.6Z" fill="'+(bright?'#47ac7a':'#3ca16e')+'" opacity=".9"/><path d="M3.1-3.1L4.5.7 3.4 3.4 1.4 4.2" fill="none" stroke="#196c51" stroke-width=".85"/></g>';
+ return '<pattern id="av-forest" data-anville-forest-style="evergreen" width="25" height="30" patternUnits="userSpaceOnUse"><rect width="25" height="30" fill="#86b37a"/>'+tree(6.25,8.2,true)+tree(18.75,8.2,false)+tree(6.25,23.2,false)+tree(18.75,23.2,true)+'</pattern>';
+}
 function anvilleTerrainFootageArt(svg){
  const patterns={
   'av-grass':'<pattern id="av-grass" width="27" height="21" patternUnits="userSpaceOnUse"><rect width="27" height="21" fill="#a8d19a"/><path d="M0 4L7 2 15 6 27 3V7L17 9 7 6 0 8ZM0 15L10 12 19 17 27 14V19L17 21 9 17 0 19Z" fill="#b8d8a7" opacity=".5"/><path d="M4 11l1 -2 1 2 M19 3l1 -2 1 2 M24 17l1 -2 1 2" stroke="#8eb980" stroke-width=".55" fill="none"/></pattern>',
-  'av-forest':'<pattern id="av-forest" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#689d65"/><ellipse cx="7" cy="12" rx="6.8" ry="2" fill="#315b40"/><path d="M1 7L2 3 5 1H10L13 4V10L10 13H4L1 10Z" fill="#276946" stroke="#346844" stroke-width=".6"/><path d="M2 6L3 3 6 1.5 10 2 12 5 11 9 8 11 4 9Z" fill="#398953"/><path d="M4 4L6 2.5 9 3 10 5 8 7 5 6Z" fill="#66ad61"/><path d="M2 10L5 12H10L12 10" stroke="#24543a" stroke-width="1" fill="none"/></pattern>',
+  'av-forest':anvilleEvergreenPattern(),
   'av-bank':'<pattern id="av-bank" width="18" height="24" patternUnits="userSpaceOnUse"><rect width="18" height="24" fill="#825b42"/><path d="M0 0L5 4 4 10 8 15 5 24H0ZM10 0L14 5 12 13 17 18 14 24H9L11 16 7 9Z" fill="#93694a"/><path d="M5 0L8 5 7 12 10 17 7 24 M15 0L18 6 M18 10L15 14 18 19" stroke="#624531" stroke-width="1.1" fill="none"/><path d="M1 1L3 5 M11 5L10 10 M1 16L4 19 M13 20L15 23" stroke="#b08962" stroke-width=".8" fill="none"/></pattern>',
   'av-yard-sand':'<pattern id="av-yard-sand" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#dcd1a2"/><path d="M1 3h2 M11 7h3 M5 13h2 M16 2h1" stroke="#b9b48e" stroke-width=".65" opacity=".7"/><path d="M5 5h2 M13 12h2" stroke="#ede3bd" stroke-width=".8"/></pattern>'
  };
@@ -534,10 +540,16 @@ function anvilleTerrainFootageArt(svg){
  });
  const flowers='<g data-anville-flower-patches pointer-events="none">'+[[194,124],[226,137],[274,159],[270,263],[9,198]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-anville-flower-patch="'+i+'"><path d="M-5 1l1 -3 1 3 M0 4l1 -4 1 4 M4 0l1 -3 1 3" stroke="#669a5e" stroke-width=".8" fill="none"/><g fill="#e9e7ca"><circle cx="-4" cy="-2" r="1.1"/><circle cx="1" cy="0" r="1.1"/><circle cx="5" cy="-3" r=".9"/></g><g fill="#d9aa79"><circle cx="-4" cy="-2" r=".45"/><circle cx="1" cy="0" r=".45"/></g></g>').join('')+'</g>';
  const hedges='<g data-anville-footage-hedges pointer-events="none">'+[[193,180],[155,236],[267,236]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-anville-footage-hedge="'+i+'"><ellipse cy="6" rx="4.8" ry="2.5" fill="#45663b" opacity=".5"/><path d="M-4 4V-5Q0 -9 4 -5V4L2 7H-2Z" fill="#648e36" stroke="#41612c" stroke-width=".8"/><path d="M-3 2V-5L0 -6 2 -4V2Z" fill="#92b74b"/><path d="M-2 5H2" stroke="#53752c" stroke-width=".8"/></g>').join('')+'</g>';
- return svg.replace('<g data-anville-art-house="north-house-footprint"',flowers+hedges+'<g data-anville-art-house="north-house-footprint"');
+ // Daylight footage shows the houses casting short shadows toward the
+ // lower right. Render them beneath existing house art, not as terrain.
+ const houseShadows='<g data-anville-house-shadows pointer-events="none" data-position-certainty="appearance-only">'+[[199,145,34,44],[160,205,37,41],[229,205,36,41]].map(([x,y,w,h])=>'<path d="M'+(x+3)+' '+(y+h-2)+'L'+(x+w)+' '+(y+h-2)+'L'+(x+w+8)+' '+(y+h+4)+'L'+(x+w+5)+' '+(y+h+9)+'L'+(x+9)+' '+(y+h+5)+'Z" fill="#526b52" opacity=".24"/>').join('')+'</g>';
+ return svg.replace('<g data-anville-art-house="north-house-footprint"',houseShadows+flowers+hedges+'<g data-anville-art-house="north-house-footprint"');
 }
 function anvilleVisualExterior(id,landmarks){
  let svg=anvilleTerrainFootageArt(anvilleTrainFootageArt(anvilleDaylightRailArt(anvilleHouseFootageArt(anvilleFootageArt(anvilleStructureArt(anvilleEnvironmentArt(anvilleTownSvg(id,landmarks)))))))).replace('max-width:480px','max-width:848px').replace('viewBox="0 0 339 344"','preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"');
+ // The turntable and bank are recognisable scenery. Keep their section
+ // names in accessible titles/controls rather than across the artwork.
+ svg=svg.replace(/<text[^>]*>(?:Turntable|Raised bank)<\/text>/g,'');
  if(!landmarks)return svg;
  // Preserve numbered marker identities. The den moves from the old sandy-path marker
  // onto the adjacent raised grassy shelf (Dec 5 93–101s, approximate overview registration).
