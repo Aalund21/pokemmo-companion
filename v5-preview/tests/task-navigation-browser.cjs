@@ -212,6 +212,34 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.ok((await exterior.boundingBox()).width<=width,'Map remains within mobile viewport width');
    assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
    assert.equal(await pilot.locator('[data-anville-key-view]').count(),6);
+   // Anville trial presets on the clean Map tab, including doorway-only steps and manual reset.
+   const trial=pilot.locator('[data-anville-beta-trial]'),preset=key=>trial.locator('[data-anville-preview-action="preset"][data-anville-preview-value="'+key+'"]'),control=key=>trial.locator('[data-anville-preview-action="progress"][data-anville-preview-value="'+key+'"]');
+   assert.equal(await trial.isVisible(),true);
+   assert.equal(await trial.locator('[data-anville-preview-action="preset"]').count(),4);
+   for(const [key,sections] of [['south-houses',3],['depot-room',1],['north-exit',2],['north-entry',2]]){
+    await preset(key).click();
+    assert.equal(await preset(key).getAttribute('aria-pressed'),'true');
+    assert.equal(await preset(key).evaluate(e=>e===document.activeElement),true);
+    assert.equal(await trial.locator('[data-anville-trial-segment]').count(),sections);
+    assert.equal(await control('back').isDisabled(),true);
+    assert.equal(await control('reset').isDisabled(),true);
+    assert.equal(await trial.getByText(/Current section/).count(),1);
+    const progress=trial.locator('[data-anville-trial-progress]');
+    assert.match(await progress.innerText(),/1 of /);
+    let checked=0;
+    while(!(await control('next').isDisabled())&&checked<20){await control('next').click();checked++;}
+    assert.ok(checked>0&&checked<20);
+    assert.match(await progress.innerText(),/Trial instructions checked/);
+    assert.equal(await trial.getByText(/Current section/).count(),0);
+    assert.equal(await control('next').isDisabled(),true);
+    await control('reset').click();
+    assert.match(await progress.innerText(),/1 of /);
+    assert.equal(await control('next').isDisabled(),false);
+    for(const svg of await trial.locator('[data-anville-trial-segment] svg').all())assert.ok((await svg.boundingBox()).width<=width);
+   }
+   await pilot.locator('[data-anville-preview-action="clear"]').click();
+   assert.equal(await trial.locator('[data-anville-trial-progress]').count(),0);
+   assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),priorChecks);
    await pilot.getByRole('button',{name:'Inspect Ultra Ball area',exact:true}).click();
    assert.equal(await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="north-grass"]').getAttribute('aria-pressed'),'true');
    await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]').click();
