@@ -263,3 +263,13 @@ test('Anville destination preview highlights only the next recorded section or s
   }
  }
 });
+test('Full recorded staircase ascent is a separate lane and does not certify reverse tile edges',()=>{
+ const q=M.anvilleStairTrial(route);
+ assert.deepEqual(q.ascentPositions.map(p=>p.seconds),[83,85,88,91,94,97,99]);
+ assert.equal(q.sectionAscentObserved,true);assert.equal(q.sectionDescentObserved,true);
+ assert.ok(q.descentLane!==q.ascentLane);assert.equal(q.reverseTileEdges,0);
+ assert.equal(q.tileCount,null);assert.equal(q.collisionVerified,false);assert.equal(q.routable,false);
+ const h=M.anvilleRecordedPreviewPanel(route,{});
+ assert.match(h,/data-anville-stair-ascent/);assert.match(h,/data-anville-stair-descent/);
+ assert.match(h,/do not establish reversed tile edges/);
+});
