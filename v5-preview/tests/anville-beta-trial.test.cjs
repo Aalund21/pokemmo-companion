@@ -295,3 +295,24 @@ test('Staircase direction symbols are area-only and recording samples remain sep
   assert.equal(M.anvilleStairLaneOverlay({id:'other'},'station'),'');
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
 });
+test('All horizontal grid phases preserve unknowns and expose an optional low-conflict trial without changing the default',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;
+ const S=require('../v5-anville-reference-survey.js');globalThis.V5AnvilleReferenceSurvey=S;
+ try{
+  const audit=S.alignmentPhaseAudit(route);
+  assert.equal(audit.candidates.length,46);
+  assert.deepEqual(audit.best.map(p=>p.offset),[-.5,-.25,0,.25,.5,.75,1]);
+  assert.equal(audit.trial,.25);assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(audit.joined,false);
+  assert.ok(audit.best.every(p=>p.safe&&p.northCompatible===46&&p.northTotal===56&&p.northContradictions===0&&p.northUnresolved===10&&p.southCompatible===25&&p.southTotal===25&&p.southUnresolved===0));
+  const original=audit.candidates.find(p=>p.offset===-3.75);
+  assert.equal(original.northContradictions,4);assert.equal(original.southCompatible,21);
+  assert.equal(S.alignmentPreferences({}).offset,-3.75);assert.equal(S.alignmentPhaseAudit({id:'other'}),null);
+  for(const selected of ['town','south-edge','rail-yard','station','north-grass','interior-n','interior-sw','interior-se']){
+   const q=M.anvilleMainGridReview(route,selected,{offset:.25}),h=M.render(id,{selected,terrainOverlay:true,overviewFirst:true},null,route);
+   const ground=['town','south-edge'].includes(selected);
+   assert.equal(h.includes('data-anville-main-grid-action="low-conflict"'),ground);
+   assert.equal(h.includes('data-anville-phase-audit'),ground);
+   if(ground){assert.equal(q.phaseAudit.trial,.25);assert.match(h,/46 offsets compared · 7 tied low-conflict offsets/);assert.match(h,/North 49\/56 compatible directed movements, 4 contradictions/);assert.match(h,/South 21\/25 compatible directed movements/);}
+  }
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
