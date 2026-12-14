@@ -379,10 +379,10 @@ test('Embedded Anville map key matches the seven existing approximate section ma
  for(const opts of [{overviewFirst:true,landmarks:false},{overviewFirst:true,selected:'interior-se'},{}])a.doesNotMatch(M.render(id,opts,null,route),/data-anville-overview-key/);
 });
 
-test('Anville key exposes only known area views without guessing the den approach',()=>{
+test('Anville key links the observed den approach without asserting an exact entrance',()=>{
  const route=require('../routes/unova-anville-town.json'),h=M.render(route.id,{overviewFirst:true},null,route);
- a.deepEqual([...h.matchAll(/data-anville-key-view="([^"]+)"/g)].map(m=>m[1]),['north-grass','station','rail-yard','interior-n','interior-sw','interior-se']);
- a.match(h,/Raid den area <small>Approach unverified/);a.doesNotMatch(h,/data-anville-key-view="den-area"/);
+ a.deepEqual([...h.matchAll(/data-anville-key-view="([^"]+)"/g)].map(m=>m[1]),['north-grass','north-grass','station','rail-yard','interior-n','interior-sw','interior-se']);
+ a.match(h,/data-anville-key-view="north-grass" aria-label="Inspect Raid den area"/);a.doesNotMatch(h,/data-anville-key-view="den-area"/);
 });
 
 test('Embedded Anville puts each interior drawing before section controls, preserving legacy order',()=>{
