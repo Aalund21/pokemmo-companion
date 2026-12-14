@@ -413,7 +413,7 @@ test('Explicit map-search returns clear only the current character stale embedde
 
 test('Direct map pilot expands only to established diagrams and isolates characters and fallback navigation',()=>{
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),aAssert=a;
- const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower'].map(id=>require('../routes/'+id+'.json'));
+ const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower','hoenn-mt-pyre'].map(id=>require('../routes/'+id+'.json'));
  const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start);
  const openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
  aAssert.ok(start>=0&&end>start&&openStart>=0&&openEnd>openStart);
