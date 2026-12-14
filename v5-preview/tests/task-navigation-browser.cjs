@@ -165,6 +165,12 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     assert.ok(await last.locator('tspan').count()>0);
     await direct.locator('button[data-builtin-layer="landmarks"]').click();assert.equal(await markers.count(),0);
     await direct.locator('button[data-builtin-layer="landmarks"]').click();assert.equal(await control.getAttribute('aria-pressed'),'true');
+    const svg=direct.locator('[data-starter-map]'),full=await svg.getAttribute('viewBox');
+    await direct.locator('[data-starter-viewport="in"]').click();assert.notEqual(await svg.getAttribute('viewBox'),full);
+    assert.equal(await direct.locator('[data-starter-viewport="in"]').evaluate(e=>document.activeElement===e),true);
+    const zoomed=await svg.getAttribute('viewBox');await direct.locator('[data-starter-viewport="right"]').click();assert.notEqual(await svg.getAttribute('viewBox'),zoomed);
+    await direct.locator('[data-starter-viewport="reset"]').click();assert.equal(await svg.getAttribute('viewBox'),full);
+
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);assert.equal(await builtOnly.isChecked(),true);
    }
    await content.locator('#ab-region').selectOption('Unova');await content.locator('#ab-search').fill('Striaton City');
