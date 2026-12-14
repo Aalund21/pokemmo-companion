@@ -246,6 +246,33 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     assert.equal(await locator.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!hit&&el.contains(hit)}),true,'Map control is physically reachable after scrolling');
     await locator.click();
    };
+   // Exercise the optional alignment on the hosted map rather than only its generated HTML.
+   const terrain=pilot.locator('button[data-builtin-layer="terrainOverlay"]');
+   if(await terrain.getAttribute('aria-pressed')!=='true')await mapTap(terrain);
+   const gridHost=pilot.locator('[data-anville-main-grid-host="town"]');
+   const gridAction=action=>gridHost.locator('[data-anville-main-grid-action="'+action+'"]');
+   const gridStatus=gridHost.locator('[data-anville-main-grid-status]');
+   await mapTap(gridAction('reset'));
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'-3.75');
+   assert.match(await gridStatus.innerText(),/North 49\/56 compatible directed movements, 4 contradictions/);
+   await mapTap(gridAction('low-conflict'));
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'0.25');
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-movement'),'true');
+   assert.match(await gridStatus.innerText(),/North 46\/56 compatible directed movements, 0 contradictions/);
+   assert.match(await gridStatus.innerText(),/South 25\/25 compatible directed movements, 0 contradictory positions/);
+   assert.ok(await gridHost.locator('[data-anville-main-movement="unresolved"]').count()>0);
+   assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),.25);
+   await mapTap(pilot.locator('button[data-builtin-room="north-grass"]'));
+   assert.equal(await pilot.locator('[data-anville-main-grid-action="low-conflict"]').count(),0);
+   await mapTap(pilot.locator('button[data-builtin-room="town"]'));
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'0.25','Section switching retains the saved trial phase');
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-movement'),'true');
+   await mapTap(gridAction('reset'));
+   assert.equal(await gridHost.getAttribute('data-anville-main-grid-offset'),'-3.75');
+   assert.equal(await page.evaluate(()=>V().ui.anvilleAlignmentV5.offset),-3.75);
+   if(await gridHost.getAttribute('data-anville-main-grid-movement')==='true')await mapTap(gridAction('movement'));
+   assert.equal(await gridHost.locator('[data-anville-main-movement-layer]').count(),0);
+   await mapTap(terrain);
    // A section preview is not a player position or a certified walking path.
    await mapTap(pilot.locator('[data-anville-destinations] summary'));
    await mapTap(pilot.locator('[data-anville-destination-id="raid-approach"]'));
