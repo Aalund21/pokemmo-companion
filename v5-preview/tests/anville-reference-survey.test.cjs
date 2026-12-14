@@ -323,7 +323,7 @@ test('Anville recorded movement retains all 98 source-local positions and safe d
 });
 test('Anville recorded movement dropdowns reject unknown points and keep manual checks separate',()=>{
  const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id};
- const empty=M.anvilleRecordedPreviewPanel(r,{});assert.match(empty,/^<details data-anville-recorded-preview>/);assert.equal((empty.match(/<option value=/g)||[]).length,198);
+ const empty=M.anvilleRecordedPreviewPanel(r,{});assert.match(empty,/^<details data-anville-recorded-preview open>/);assert.match(empty,/data-anville-beta-trial/);assert.equal((empty.match(/<option value=/g)||[]).length,198);
  let state=M.anvilleRecordedEndpointAction(r,{},'start','north-interior:0,0');
  state=M.anvilleRecordedEndpointAction(r,state,'end','north-house-exterior-followup:0,0');
  let h=M.anvilleRecordedPreviewPanel(r,state);assert.match(h,/Exit northern house/);assert.match(h,/2 recorded movement steps/);

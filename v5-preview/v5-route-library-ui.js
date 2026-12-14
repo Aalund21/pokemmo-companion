@@ -1167,7 +1167,19 @@ function updateAnvilleRecordedPreview(e,kind){
  for(const s of reopen){const details=document.querySelector(s);if(details)details.open=true}
  const panel=document.querySelector('[data-anville-recorded-preview]');if(!panel)return;panel.open=true;
  const target=kind==='change'?Array.from(panel.querySelectorAll('[data-anville-recorded-endpoint]')).find(x=>x.dataset.anvilleRecordedEndpoint===b.dataset.anvilleRecordedEndpoint):Array.from(panel.querySelectorAll('[data-anville-preview-action]')).find(x=>x.dataset.anvillePreviewAction===b.dataset.anvillePreviewAction&&x.dataset.anvillePreviewValue===b.dataset.anvillePreviewValue);
- (target||panel.querySelector('summary'))?.focus({preventScroll:true});
+ const summary=panel.querySelector(':scope > summary');
+ const focusTarget=target&&!target.disabled?target:panel.querySelector('[data-anville-trial-progress] button:not(:disabled)')||summary;
+ focusTarget?.focus({preventScroll:true});
+ // Keep the next instruction reachable above the fixed bottom navigation after a full rerender.
+ const progressAction=b.dataset.anvillePreviewAction==='preset'||b.dataset.anvillePreviewAction==='progress';
+ if(progressAction){
+  const controls=panel.querySelector('[data-anville-trial-progress]'),nextButton=controls?.querySelector('[data-anville-preview-value="next"]:not(:disabled)')||focusTarget;
+  if(nextButton){
+   const rect=nextButton.getBoundingClientRect(),nav=document.getElementById('nav'),navTop=nav?.getBoundingClientRect().top??window.innerHeight;
+   const top=16,bottom=Math.min(window.innerHeight,navTop)-16;
+   if(rect.top<top||rect.bottom>bottom)nextButton.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  }
+ }
 }
 document.addEventListener('change',e=>updateAnvilleRecordedPreview(e,'change'));
 document.addEventListener('click',e=>updateAnvilleRecordedPreview(e,'click'));

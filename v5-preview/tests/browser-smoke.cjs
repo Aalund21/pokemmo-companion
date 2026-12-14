@@ -240,8 +240,8 @@ async function anvilleHistoricalReferenceWorkflow(page){
  const town=page.locator('[data-builtin-view="anville-exterior"]');
  await town.waitFor({state:'visible'});
  const recorded=page.locator('[data-anville-recorded-preview]');
- assert.equal(await recorded.evaluate(el=>el.open),false);
- await recorded.locator('summary').click();
+ assert.equal(await recorded.evaluate(el=>el.open),true,'First-map trial is visible without an extra click');
+ assert.equal(await recorded.locator('[data-anville-beta-trial]').isVisible(),true);
  await recorded.locator('[data-anville-recorded-endpoint="start"]').selectOption('north-interior:0,0');
  await recorded.locator('[data-anville-recorded-endpoint="end"]').selectOption('north-house-exterior-followup:0,0');
  assert.match(await recorded.innerText(),/Exit northern house/);
@@ -250,7 +250,7 @@ async function anvilleHistoricalReferenceWorkflow(page){
  await recorded.locator('[data-anville-preview-action="clear"]').click();
  assert.equal(await recorded.locator('[data-anville-recorded-endpoint="start"]').inputValue(),'');
  assert.equal(await recorded.evaluate(el=>el.open),true);
- await recorded.locator('summary').click();
+ await recorded.locator(':scope > summary').click();
  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),before);
  const zoom=page.locator('[data-anville-viewport="in"]');
  await zoom.click();
