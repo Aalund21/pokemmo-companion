@@ -688,6 +688,7 @@ function anvilleExteriorPreviewAction(areaId,route,state,action,value){
  if(areaId!==anvilleId||route?.id!==anvilleId)return null;
  const q=anvilleExteriorPreview(areaId,route,state,true,true),next={start:q.start?.key||null,end:q.end?.key||null,mode:state?.mode==='end'?'end':'start'};
  if(action==='clear')return {start:null,end:null,mode:'start'};
+ if(action==='preset'){const p=anvilleBetaPresets(route).find(x=>x.id===value);return p?{start:p.start,end:p.end,mode:'start'}:null}
  if(action==='progress'){
   const p=anvillePreviewProgress(q,state);if(!p.signature||!p.directions.length||!['next','back','reset'].includes(value))return null;
   const index=value==='reset'?0:Math.max(0,Math.min(p.directions.length,p.index+(value==='next'?1:-1)));
@@ -699,13 +700,56 @@ function anvilleExteriorPreviewAction(areaId,route,state,action,value){
  return {...next,[next.mode]:value,mode:next.mode==='start'?'end':'start'};
 }
 
+// Named, recorded-only trial routes for a first in-game beta check.
+// The candidate graph is the single authority; no new edges are manufactured.
+function anvilleBetaPresets(route){
+ if(route?.id!==anvilleId)return [];
+ const specs=[
+  {id:'south-houses',label:'Southwest house to southeast house',start:'southwest-interior-mat:0,0',end:'southeast-interior-mat:0,0'},
+  {id:'depot-room',label:'Southeast house entrance to inner floor',start:'southeast-interior-mat:0,0',end:'southeast-interior-mat:2,-2'},
+  {id:'north-exit',label:'Northern house doorway to outside',start:'north-interior:0,2',end:'north-house-exterior-followup:0,0'},
+  {id:'north-entry',label:'Outside to northern house doorway',start:'north-house-exterior-followup:0,0',end:'north-interior:0,2'}
+ ];
+ return specs.flatMap(s=>{const q=anvilleExteriorPreview(anvilleId,route,s,true,true);return q.status==='Recorded candidate path'&&q.segments.length&&q.start.key===s.start&&q.end.key===s.end?[{...s,movementCount:q.movementCount,doors:q.crossings.length,routable:false}]:[]});
+}
+// Stair evidence is a local screen-projection sequence, not game tiles.
+// Movie 8 observations at six stopped candidate positions; no reverse inferred.
+function anvilleStairTrial(route){
+ if(route?.id!==anvilleId)return null;
+ return {source:'My Movie 8.mov',positions:[{seconds:47.5,projection:-.005,label:'Upper landing'},{seconds:49.5,projection:.176,label:'Slope stop 1'},{seconds:52.5,projection:.405,label:'Slope stop 2'},{seconds:55.5,projection:.633,label:'Slope stop 3'},{seconds:58.5,projection:.857,label:'Slope stop 4'},{seconds:60.5,projection:1.048,label:'Lower landing'}],partialAscent:[91,94,97,99],tileCount:null,collisionVerified:false,routable:false};
+}
+// A local-coordinate diagram per segment, preserving all separate planes.
+// No map pixels are implied by these coordinates. Only recorded segments
+// are drawn; checked/current/remaining colors use the existing progress model.
+function anvilleTrialDiagrams(q,state,names){
+ if(!q?.segments?.length)return '';
+ const h=anvillePreviewHighlights(q,state),active=h.walks.find(w=>w.status==='current')?.segmentIndex??h.doors.find(d=>d.status==='current')?.segmentIndex;
+ return '<div data-anville-trial-diagrams>'+q.segments.map((seg,i)=>{
+  const points=q.points.filter(p=>p.plane===seg.plane),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  if(!points.length||!seg.steps.length)return '';
+  const minX=Math.min(...xs)-.8,minY=Math.min(...ys)-.8,w=Math.max(...xs)-minX+.8,ht=Math.max(...ys)-minY+.8;
+  const unique=[...new Map(points.map(p=>[p.x+','+p.y,p])).values()];
+  const dot=(p,color)=>'<circle cx="'+p.col+'" cy="'+p.row+'" r=".24" fill="'+color+'" stroke="#182631" stroke-width=".06"/>';
+  const traces=h.walks.filter(t=>t.segmentIndex===i).map(t=>'<line x1="'+t.from.col+'" y1="'+t.from.row+'" x2="'+t.to.col+'" y2="'+t.to.row+'" stroke="'+({checked:'#a4adb7',current:'#f8d36b',remaining:'#63b4fb'})[t.status]+'" stroke-width=".15" stroke-linecap="round" '+(t.status==='remaining'?'stroke-dasharray=".18 .12"':'')+'/>').join('');
+  const ends=dot(seg.steps[0],'#6be6a1')+dot(seg.steps.at(-1),'#ee8a82');
+  return '<section data-anville-trial-segment="'+i+'"><h4>'+escape(names[seg.plane]||seg.plane)+(active===i?' · Current section':'')+'</h4><svg role="img" aria-label="Recorded local movement diagram, separate plane" viewBox="'+[minX,minY,w,ht].join(' ')+'" style="display:block;width:100%;max-height:240px;background:#20303b;border-radius:8px">'+unique.map(p=>dot({col:p.x,row:p.y},'#668091')).join('')+traces+ends+'</svg></section>';
+ }).join('')+'<small>Green = segment start · Red = segment end · Gold = current walk · Blue = remaining · Grey = checked. Dots are candidate standing positions, not all walkable tiles.</small></div>';
+}
+function anvilleBetaTrialPanel(route,q,state,names){
+ const presets=anvilleBetaPresets(route),stair=anvilleStairTrial(route);
+ if(!stair)return '';
+ const choices=presets.map(p=>'<button type="button" data-anville-preview-action="preset" data-anville-preview-value="'+escape(p.id)+'" aria-pressed="'+(q.start?.key===p.start&&q.end?.key===p.end)+'">'+escape(p.label)+' · '+p.movementCount+' walks / '+p.doors+' doors</button>').join('');
+ const steps=stair.positions.map(p=>'<li>'+escape(p.label)+' · '+p.seconds+'s</li>').join('');
+ return '<section data-anville-beta-trial><h3>Try a recorded route</h3><p>Built-in beta trial — no import needed. Pick a known local approach and compare each instruction against the game. Stop if the game differs. The two exterior coordinate components are not joined.</p><div class="flex">'+choices+'</div>'+anvilleTrialDiagrams(q,state,names)+'<details data-anville-stair-trial><summary>Station staircase: recorded descent</summary><ol>'+steps+'</ol><p>Six visible stationary candidates, five observed intervals. Exact game tile count and landing coordinates unresolved. The partial ascent does not establish a full reverse route.</p></details></section>';
+}
+
 function anvilleRecordedPreviewPanel(route,state={}){
  const q=anvilleExteriorPreview(anvilleId,route,state,true,true);
  const groups=new Map(),names={'town-ground':'Northern exterior','north-interior':'Northern house','south-houses-exterior':'Southern exterior','southwest-interior-mat':'Southwestern house','southeast-interior-mat':'Southeastern house'};
  for(const p of q.points||[]){if(!groups.has(p.plane))groups.set(p.plane,[]);groups.get(p.plane).push(p)}
  const options=key=>'<option value="">Choose recorded position</option>'+[...groups].map(([plane,pts])=>'<optgroup label="'+escape(names[plane]||plane)+'">'+pts.map(p=>'<option value="'+escape(p.key)+'"'+(key===p.key?' selected':'')+'>'+escape(p.reference+' · '+p.col+', '+p.row)+'</option>').join('')+'</optgroup>').join('');
  const progress=anvillePreviewProgress(q,state);
- return '<details data-anville-recorded-preview'+(q.start||q.end?' open':'')+'><summary>Recorded movement preview (experimental)</summary><p>Optional evidence review only. Local coordinates are not game coordinates; no current access, collision, player position or live route is certified.</p><label>Start <select data-anville-recorded-endpoint="start">'+options(q.start?.key)+'</select></label><label>Destination <select data-anville-recorded-endpoint="end">'+options(q.end?.key)+'</select></label><div class="flex"><button type="button" data-anville-preview-action="swap">Swap</button><button type="button" data-anville-preview-action="clear">Clear</button></div><section data-anville-preview-result><p>'+escape(q.status)+'</p>'+(q.segments.length?'<p>'+q.movementCount+' recorded movement steps · '+q.crossings.length+' separately observed doorway crossings</p>':'')+(q.diagnosis?'<p>'+escape(q.diagnosis.kind==='unjoined-components'?'No recorded connection between these local components.':'A directed movement is missing; reverse travel is not assumed.')+'</p>':'')+(progress.directions.length?'<ol>'+progress.directions.map((d,i)=>'<li data-anville-preview-direction="'+i+'"'+(i===progress.index?' aria-current="step"':'')+'>'+escape(d.kind==='door'?d.label:d.direction+' '+d.count)+' · '+escape(names[d.plane]||d.plane)+(i<progress.index?' · manually checked':'')+'</li>').join('')+'</ol><div class="flex"><button type="button" data-anville-preview-action="progress" data-anville-preview-value="back">Back</button><button type="button" data-anville-preview-action="progress" data-anville-preview-value="next">Check instruction</button><button type="button" data-anville-preview-action="progress" data-anville-preview-value="reset">Reset checks</button></div><p>Manual preview checks do not change gameplay progress.</p>':'')+'</section></details>';
+ return '<details data-anville-recorded-preview open><summary>Recorded movement preview (experimental)</summary>'+anvilleBetaTrialPanel(route,q,state,names)+'<p>Optional evidence review only. Local coordinates are not game coordinates; no current access, collision, player position or live route is certified.</p><label>Start <select data-anville-recorded-endpoint="start">'+options(q.start?.key)+'</select></label><label>Destination <select data-anville-recorded-endpoint="end">'+options(q.end?.key)+'</select></label><div class="flex"><button type="button" data-anville-preview-action="swap">Swap</button><button type="button" data-anville-preview-action="clear">Clear</button></div><section data-anville-preview-result><p>'+escape(q.status)+'</p>'+(q.segments.length?'<p>'+q.movementCount+' recorded movement steps · '+q.crossings.length+' separately observed doorway crossings</p>':'')+(q.diagnosis?'<p>'+escape(q.diagnosis.kind==='unjoined-components'?'No recorded connection between these local components.':'A directed movement is missing; reverse travel is not assumed.')+'</p>':'')+(progress.directions.length?'<ol>'+progress.directions.map((d,i)=>'<li data-anville-preview-direction="'+i+'"'+(i===progress.index?' aria-current="step"':'')+'>'+escape(d.kind==='door'?d.label:d.direction+' '+d.count)+' · '+escape(names[d.plane]||d.plane)+(i<progress.index?' · manually checked':'')+'</li>').join('')+'</ol><div class="flex"><button type="button" data-anville-preview-action="progress" data-anville-preview-value="back">Back</button><button type="button" data-anville-preview-action="progress" data-anville-preview-value="next">Check instruction</button><button type="button" data-anville-preview-action="progress" data-anville-preview-value="reset">Reset checks</button></div><p>Manual preview checks do not change gameplay progress.</p>':'')+'</section></details>';
 }
 function anvilleRecordedEndpointAction(route,state,key,value){
  if(route?.id!==anvilleId||!['start','end'].includes(key))return null;
@@ -1261,5 +1305,5 @@ function relicPatchOverview(frame,patches,atlas){
  const svg=atlas.recordedGeometrySvg({...frame,marks:[]}).replace('</svg>',outline+'</svg>');
  return '<div data-relic-patch-overview><h4>Shared source-frame context</h4><p>Separate ground patches are shown at their recorded positions before rectification. Their scale and connectivity remain unknown.</p>'+svg+'<ol>'+patches.map(p=>'<li>'+escape(p.note)+'</li>').join('')+'</ol></div>';
 }
-return {anvilleRecordedPreviewPanel,anvilleRecordedEndpointAction,anvillePreviewGraph,anvilleMissingReverseWalks,anvilleExteriorPreview,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleExteriorPreviewAction,starterViewport,starterViewportCenter,anvilleViewport,anvilleDestinationPreviews,anvilleDestinationAction,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,available,referenceKind,room,render,activeRoom,sectionOverview};
+return {anvilleBetaPresets,anvilleStairTrial,anvilleTrialDiagrams,anvilleRecordedPreviewPanel,anvilleRecordedEndpointAction,anvillePreviewGraph,anvilleMissingReverseWalks,anvilleExteriorPreview,anvillePreviewDirections,anvillePreviewProgress,anvillePreviewHighlights,anvilleExteriorPreviewAction,starterViewport,starterViewportCenter,anvilleViewport,anvilleDestinationPreviews,anvilleDestinationAction,anvilleSurvey,anvilleSurveyPath,anvilleSurveyNetwork,anvilleNetworkPath,anvilleReferences,anvilleMapTasks,anvilleVideoEvidence,anvilleObservedTransitions,anvilleSectionGraph,anvilleSectionSequence,anvilleSectionLinks,available,referenceKind,room,render,activeRoom,sectionOverview};
 });

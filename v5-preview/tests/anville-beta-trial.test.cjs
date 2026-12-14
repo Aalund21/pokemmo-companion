@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../v5-built-in-area-maps.js');
+const id='unova:anville-town',route={id};
+test('Anville built-in trials use existing reachable paths and preserve separate planes',()=>{
+ const rows=M.anvilleBetaPresets(route);assert.equal(rows.length,4);
+ for(const p of rows){const state=M.anvilleExteriorPreviewAction(id,route,{},'preset',p.id),q=M.anvilleExteriorPreview(id,route,state,true,true);assert.equal(q.status,'Recorded candidate path');assert.equal(q.movementCount,p.movementCount);assert.equal(q.routable,false);assert.equal(q.segments.length,p.doors+1);}
+ assert.equal(M.anvilleExteriorPreviewAction(id,route,{},'preset','invented'),null);
+ assert.deepEqual(M.anvilleBetaPresets({id:'other'}),[]);
+ const panel=M.anvilleRecordedPreviewPanel(route,{});
+ assert.match(panel,/data-anville-beta-trial/);assert.match(panel,/data-anville-recorded-preview open/);assert.match(panel,/Southwest house to southeast house/);assert.match(panel,/no import needed/);
+ const state=M.anvilleExteriorPreviewAction(id,route,{},'preset','south-houses'),html=M.anvilleRecordedPreviewPanel(route,state);
+ assert.equal((html.match(/data-anville-trial-segment=/g)||[]).length,3);assert.match(html,/Current section/);assert.match(html,/not all walkable tiles/);
+});
+test('stair evidence does not create tile steps or reverse edges',()=>{const x=M.anvilleStairTrial(route);assert.equal(x.positions.length,6);assert.equal(x.positions[0].seconds,47.5);assert.equal(x.positions.at(-1).seconds,60.5);assert.ok(x.positions.every((p,i)=>!i||p.projection>x.positions[i-1].projection));assert.equal(x.tileCount,null);assert.equal(x.routable,false);assert.equal(x.collisionVerified,false);assert.equal(M.anvilleStairTrial({id:'other'}),null);});
