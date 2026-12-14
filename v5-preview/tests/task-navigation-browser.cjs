@@ -131,8 +131,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await builtOnly.check();
    assert.equal(await areaRows.count(),1);
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Route library','Diagram filter opens the built-in diagram without an atlas detour');
-   assert.match(await content.innerText(),/Area map · Striaton City/);
+   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
+   assert.equal(await content.locator('[data-map-embedded-area="unova:striaton-city"] svg').count(),1);
    await content.getByRole('button',{name:'Open requested map',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('button',{name:'Return to area search',exact:true}).click();
@@ -141,7 +141,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-region').inputValue(),'Unova');
    assert.equal(await builtOnly.isChecked(),true,'Returning from the requested atlas retains the filter');
    await content.getByRole('button',{name:'Open diagram: Striaton City, Unova',exact:true}).click();
-   assert.equal(await page.evaluate(()=>sub),'Route library','Diagram filter opens the built-in diagram without an atlas detour');
+   assert.equal(await page.evaluate(()=>sub),'Map','Diagram filter opens the built-in diagram directly in Map');
    await content.getByRole('button',{name:'Return to map search',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map');
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination),null);
@@ -154,6 +154,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await builtOnly.isChecked(),true,'Reload retains the map filter');
    assert.equal(await content.locator('#ab-search').inputValue(),'Striaton City');
    assert.equal(await areaRows.count(),1);
+   for(const [region,name,id] of [['Kanto','Pallet Town','kanto:pallet-town'],['Johto','Cherrygrove City','johto:cherrygrove-city'],['Hoenn','Oldale Town','hoenn:oldale-town'],['Sinnoh','Sandgem Town','sinnoh:sandgem-town'],['Unova','Nacrene City','unova:nacrene-city']]){
+    await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
+    const result=content.getByRole('button',{name:'Open diagram: '+name+', '+region,exact:true});await result.click();
+    assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
+    await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);assert.equal(await builtOnly.isChecked(),true);
+   }
+   await content.locator('#ab-region').selectOption('Unova');await content.locator('#ab-search').fill('Striaton City');
    await builtOnly.uncheck();
    await content.getByRole('button',{name:'Open map: Striaton City, Unova',exact:true}).click();
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
@@ -234,11 +241,19 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#ab-search').inputValue(),'Anville Town');
    assert.equal(await content.getByRole('button',{name:'Open diagram: Anville Town, Unova',exact:true}).evaluate(e=>document.activeElement===e),true);
    await builtOnly.uncheck();
-   for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f'],['Mt. Pyre','Hoenn','hoenn:mt-pyre','pyre-2f']]){
+   for(const [name,region,id,room] of [['Route 8','Unova','unova:route-8','r8-pond'],['Celestial Tower','Unova','unova:celestial-tower','ct-2f'],['Mirage Tower','Hoenn','hoenn:mirage-tower','mirage-2f'],['Mt. Pyre','Hoenn','hoenn:mt-pyre','pyre-2f'],['Relic Castle','Unova','unova:relic-castle','rc-b1-platform'],['Dragonspiral Tower','Unova','unova:dragonspiral-tower','3f-lower-central-strip']]){
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open map: '+name+', '+region,exact:true});await result.click();
     assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.count(),1);assert.ok(await direct.locator('svg').count()>0);
-    await direct.locator('button[data-builtin-room="'+room+'"]').click();assert.equal(await direct.locator('button[data-builtin-room="'+room+'"]').getAttribute('aria-pressed'),'true');
+    const roomButton=(id==='unova:relic-castle'?direct.getByRole('group',{name:'Choose floor'}):id==='unova:dragonspiral-tower'?direct.getByRole('group',{name:'Choose observed platform'}):direct).locator('button[data-builtin-room="'+room+'"]');
+    await roomButton.click();assert.equal(await roomButton.getAttribute('aria-pressed'),'true');
+    if(id==='unova:dragonspiral-tower')assert.ok(await direct.locator('[data-builtin-view="'+room+'"]').isVisible());
+    if(id==='unova:relic-castle'){
+     assert.match(await direct.innerText(),/not full floors or a walkable grid/);
+     assert.equal(await roomButton.evaluate(e=>document.activeElement===e),true);
+     const chamber=direct.getByRole('group',{name:'Choose chamber'}).locator('button[data-builtin-room="'+room+'"]');
+     await chamber.click();assert.equal(await chamber.evaluate(e=>document.activeElement===e),true);
+    }
     if(id==='hoenn:mt-pyre'||id==='hoenn:mirage-tower'){
      await direct.getByRole('button',{name:'Collectibles',exact:true}).click();
      await direct.getByRole('button',{name:'Show 2F only',exact:true}).click();
