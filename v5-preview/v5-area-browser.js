@@ -629,6 +629,7 @@ document.addEventListener('click',e=>{
   const id=k==='search-map'?v:u.id,area=byId.get(id);
   if(!area||area.referenceOnly||k==='search-map'&&!mapSearch&&u.view!=='search')return;
   if(mapSearch)rememberArea(u,id);
+  if(mapSearch&&k==='search-map'&&window.v5OpenEmbeddedAreaMap?.(id))return;
   const direct=mapSearch&&k==='search-map'&&u.mapBuiltOnly===true&&builtInAreas().has(id);
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:{id,returnMode:mapSearch?'map-search':k==='search-map'?'compact-search':'compact',...(direct?{directDiagram:true}:{})},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});
