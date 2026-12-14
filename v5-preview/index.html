@@ -427,6 +427,10 @@ button.dex-evolution-stage{color:var(--accent);text-decoration:underline}
 .dex-result-rich .dex-progress-flag:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dex-result-rich .dex-progress-flag[aria-disabled="true"]{cursor:default}
 .v5-ev-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:4px;margin:8px 0}.v5-ev-stat-group{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:6px;border-top:1px solid var(--border);padding:6px 0}.v5-ev-berry{min-width:0;overflow-wrap:anywhere;font-size:12px}.v5-ev-berry span,.v5-ev-berry small{display:block}.v5-ev-spots{min-width:0}.v5-ev-spot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px 0;font-size:12px;overflow-wrap:anywhere}.v5-ev-spot small{display:block;font-size:11px}.v5-ev-spot button{padding:6px;min-height:44px}.v5-ev-quick-head{font-size:12px;font-weight:bold;padding:4px}.v5-ev-spots summary{font-size:12px}.v5-ev-spots details .v5-ev-spot{border-top:1px solid var(--border)}
+
+/* Leave room for fixed navigation when the first-map pilot scrolls controls into view. */
+html:has([data-map-embedded-area="unova:anville-town"]){scroll-padding-block:16px 100px}
+[data-map-embedded-area="unova:anville-town"] :is(button,select,summary){scroll-margin-block:12px;touch-action:manipulation}
 </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div id="v5OverviewCalendar" hidden></div><section id="v5-startup-warning" class="card" role="alert" hidden><h2>Companion did not load completely</h2><p>One or more app scripts could not load. Some screens may be missing. Avoid changing progress until the app loads completely. Retry when your connection or hosting limit allows; this reload does not clear local data.</p><button type="button" id="v5-startup-retry">Retry loading</button></section><script>
 (function(){
  const notice=document.getElementById('v5-startup-warning'),retry=document.getElementById('v5-startup-retry');
