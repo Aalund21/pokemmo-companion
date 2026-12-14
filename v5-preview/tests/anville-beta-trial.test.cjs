@@ -400,3 +400,14 @@ test('Anville evergreen and house-shadow artwork is present without obscuring th
   assert.equal((h.match(/data-anville-visual-feature=/g)||[]).length,landmarks?7:0);
  }
 });
+test('Anville house material detail preserves three original houses and their interactive doors',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.equal((h.match(/data-anville-door-trim/g)||[]).length,3);
+  assert.equal((h.match(/data-anville-roof-trim/g)||[]).length,3);
+  assert.match(h,/id="av-house-siding"/);
+  assert.match(h,/data-anville-roof-panels/);
+  for(const name of ['north','southwest','southeast'])assert.match(h,new RegExp('data-anville-map-detail="'+name+'-house-door"'));
+  assert.match(h,/viewBox="0 0 339 344"/);
+ }
+});
