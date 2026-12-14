@@ -352,16 +352,17 @@ test('Embedded Anville map actions stay scoped to the current character and map 
  const action=(dataset,rootId=route.id,keyScope=true)=>{const b={dataset,closest:selector=>selector==='[data-map-embedded-area]'?(rootId?{dataset:{mapEmbeddedArea:rootId}}:null):selector==='[data-anville-overview-key]'?(keyScope?b:null):b};click({target:b})};
  const view=c=>c.ui.mapEmbeddedAreaV5.builtInMapByAreaV5?.[route.id];
  action({anvilleViewport:'in'});aAssert.equal(view(first).anvilleViewport.zoom,1.5);aAssert.equal(scrolls,0);
- action({builtinRoom:'interior-se'});aAssert.equal(view(first).selected,'interior-se');aAssert.equal(scrolls,1);
+ action({builtinRoom:'interior-se'});aAssert.equal(view(first).selected,'interior-se');aAssert.equal(scrolls,1);aAssert.deepEqual(view(first).anvilleViewport,{zoom:1,x:169.5,y:172});
  const count=updates;action({anvilleViewport:'in'});aAssert.equal(updates,count);
  action({builtinRoom:'town'});action({anvilleDestinationAction:'choose',anvilleDestinationId:'rare-candy'});aAssert.equal(view(first).destination,'rare-candy');
  action({anvilleDestinationAction:'inspect'});aAssert.equal(view(first).selected,'interior-se');aAssert.equal(scrolls,3);
  action({anvilleDestinationAction:'clear'});aAssert.equal(view(first).destination,null);
  action({builtinLayer:'landmarks'});aAssert.equal(view(first).landmarks,false);
  current=second;action({anvilleViewport:'in'});aAssert.equal(view(second).anvilleViewport.zoom,1.5);aAssert.equal(view(second).selected,undefined);aAssert.equal(view(first).selected,'interior-se');
- action({anvilleKeyView:'north-grass'});aAssert.equal(view(second).selected,'north-grass');
+ action({anvilleKeyView:'north-grass'});aAssert.equal(view(second).selected,'north-grass');aAssert.deepEqual(view(second).anvilleViewport,{zoom:1,x:169.5,y:172});
+ action({anvilleViewport:'in'});action({anvilleViewport:'right'});const zoomed=JSON.stringify(view(second).anvilleViewport);action({builtinLayer:'landmarks'});action({anvilleKeyView:'north-grass'});aAssert.equal(JSON.stringify(view(second).anvilleViewport),zoomed);
  const keyCount=updates;action({anvilleKeyView:'interior-se'},route.id,false);action({anvilleKeyView:'town'});action({anvilleKeyView:'interior-se'},null);aAssert.equal(updates,keyCount);
- action({anvilleKeyView:'interior-se'});aAssert.equal(view(second).selected,'interior-se');action({anvilleKeyView:'station'});aAssert.equal(view(second).selected,'interior-se');
+ action({anvilleKeyView:'interior-se'});aAssert.equal(view(second).selected,'interior-se');aAssert.deepEqual(view(second).anvilleViewport,{zoom:1,x:169.5,y:172});action({anvilleKeyView:'station'});aAssert.equal(view(second).selected,'interior-se');
  const before=JSON.stringify(second),n=updates;action({builtinRoom:'interior-sw'},'unova:route-4');action({builtinRoom:'interior-sw'},null);env.setTab('Route library');action({builtinRoom:'interior-sw'});aAssert.equal(JSON.stringify(second),before);aAssert.equal(updates,n);
  aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.equal(second.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.deepEqual(second.routeChecksV5,{});aAssert.equal(updates,saves);
 

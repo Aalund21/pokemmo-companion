@@ -194,8 +194,16 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await pilot.locator('[data-anville-overview-key] [data-anville-key]').count(),7);
    await pilot.locator('[data-anville-viewport="in"]').click();
    assert.notEqual(await pilot.locator('[data-builtin-view="anville-exterior"]').getAttribute('viewBox'),'0 0 339 344');
+   await pilot.locator('[data-anville-viewport="right"]').click();
+   const zoomedView=await exterior.getAttribute('viewBox');
+   await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]').click();
+   assert.equal(await exterior.getAttribute('viewBox'),zoomedView,'Same section preserves zoom and pan');
+   await pilot.getByRole('button',{name:'Inspect Ultra Ball area',exact:true}).click();
+   assert.equal(await exterior.getAttribute('viewBox'),'0 0 339 344','New section resets the viewport');
+   await pilot.getByRole('group',{name:'Inspect Anville Town'}).locator('[data-builtin-room="town"]').click();
+   await pilot.locator('[data-anville-viewport="in"]').click();
    await pilot.locator('[data-anville-viewport="reset"]').click();
-   assert.equal(await pilot.locator('[data-builtin-view="anville-exterior"]').getAttribute('viewBox'),'0 0 339 344');
+   assert.equal(await exterior.getAttribute('viewBox'),'0 0 339 344');
    await pilot.locator('button[data-builtin-room="interior-se"]').click();
    assert.equal(await pilot.locator('[data-anville-interior="interior-se"]').count(),1);
    const roomDrawing=pilot.locator('[data-anville-room-drawing="interior-se"]');
