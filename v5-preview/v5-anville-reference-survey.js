@@ -378,10 +378,28 @@ function alignmentGroundReview(route,offset=-3.75,options={}){
  const ground=wikiCandidate({grid,groundContactTrial:options.canopyEnvelope!==true});
  return {grid,corridor,ground,north:northOffsetReview(ground,alignmentEvidence.north),south:southernCompatibility(ground,{southernNetwork:alignmentEvidence.south,items:route.items||[]}),reviewed:false,routable:false};
 }
+// Compare the relative front-base midpoints independently of terrain-mask
+// fit. The 339x344 reference is perspective art, not a registered tile
+// map; these are approximate frontage anchors, not observed standing tiles.
+function frontageAlignment(grid,north){
+ if(!grid||!north?.candidates?.length)return null;
+ const front=id=>{
+  const f=wikiFeatures.find(v=>v.id===id),bottom=Math.max(...f.points.map(p=>p[1]));
+  const edge=f.points.filter(p=>p[1]===bottom);
+  return {x:edge.reduce((s,p)=>s+p[0],0)/edge.length,y:bottom};
+ };
+ const south=front('southwest-house-base'),target=front('north-house-base'),delta={x:target.x-south.x,y:target.y-south.y};
+ const candidates=north.candidates.map(c=>{
+  const errorX=c.dx*grid.pitchX-delta.x,errorY=c.dy*grid.pitchY-delta.y;
+  return {dx:c.dx,dy:c.dy,errorX,errorY,residual:Math.hypot(errorX,errorY),compatibleEdges:c.compatibleEdges,contradictions:c.contradictions};
+ }).sort((a,b)=>a.residual-b.residual||a.dy-b.dy||a.dx-b.dx);
+ const best=candidates[0],terrainFit=candidates.find(c=>c.dx===north.best.dx&&c.dy===north.best.dy);
+ return {south,target,delta,best,terrainFit,candidates,disagree:best.dx!==terrainFit.dx||best.dy!==terrainFit.dy,reviewed:false,routable:false,joined:false};
+}
 function alignmentReview(route,offset=-3.75,options={}){
  const q=alignmentGroundReview(route,offset,options);if(!q)return null;
  const {ground,...rest}=q;
- return {...rest,planes:[ground,...railwayCandidates(alignmentEvidence.layout,q.grid),...raisedCandidates(alignmentEvidence.layout,q.grid)].filter(Boolean)};
+ return {...rest,frontage:frontageAlignment(q.grid,q.north),planes:[ground,...railwayCandidates(alignmentEvidence.layout,q.grid),...raisedCandidates(alignmentEvidence.layout,q.grid)].filter(Boolean)};
 }
 // Bounded horizontal phase comparison only. Requiring no recorded conflicts
 // takes precedence over maximizing compatibility; unknown cells stay unknown.
