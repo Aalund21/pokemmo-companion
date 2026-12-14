@@ -241,3 +241,25 @@ test('Northern clearing has independently observed approach and return section c
  assert.match(h,/Dormant den interaction observed/);
  assert.match(h,/data-anville-active-destination="raid-approach"/);
 });
+test('Anville destination preview highlights only the next recorded section or selected destination area',()=>{
+ for(const view of ['town','rail-yard','station','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const d of M.anvilleDestinationPreviews(id,route,view)){
+   for(const landmarks of [true,false]){
+    const q=M.anvilleDestinationFocus(route,view,d.id);
+    const h=M.render(id,{selected:view,destination:d.id,landmarks,overviewFirst:true},null,route);
+    assert.equal(q.view,d.nextView||d.destinationView);
+    assert.equal(q.kind,d.nextView?'next-section':'selected-destination');
+    assert.equal(q.routable,false);assert.equal(q.tileVerified,false);assert.equal(q.previewOnly,true);
+    assert.ok(h.includes('data-anville-focus-view="'+q.view+'"'));
+    assert.equal((h.match(/data-anville-section-focus=/g)||[]).length,1);
+    assert.match(h,/approximate area, not a walking path/);
+    assert.equal(h.includes('data-anville-next-exit="true"'),view.startsWith('interior-')&&!!d.nextView);
+    assert.doesNotMatch(h,/NaN|undefined/);
+   }
+  }
+  for(const destination of [undefined,'invalid']){
+   assert.equal(M.anvilleDestinationFocus(route,view,destination),null);
+   assert.doesNotMatch(M.render(id,{selected:view,destination,overviewFirst:true},null,route),/data-anville-section-focus=/);
+  }
+ }
+});
