@@ -1043,7 +1043,7 @@ document.addEventListener('click',e=>{
 });
 // Direct map diagrams have their own character-local view state, not the Route Library focus.
 const embeddedMapPrefs=()=>V().ui.mapEmbeddedAreaV5;
-const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower']);
+const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower','hoenn:mt-pyre']);
 function embeddedMapRoute(id){
  if(!embeddedMapIds.has(id))return null;
  const r=rs.find(x=>x.id===id&&!x.referenceOnly);return r&&V5BuiltInAreaMaps.referenceKind(id,V5Atlas,r)==='diagram'?r:null;
@@ -1061,7 +1061,7 @@ function mapReferenceLayers(r,m){
  if(mode==='none')return card('Map reference layers',controls);
  const withFloor=mode==='trainers'||mode==='items'||mode==='both';
  const room=withFloor?V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r):null;
- const floor=typeof room?.floor==='string'&&room.floor.trim()?room.floor:'';
+ const floor=typeof room?.floor==='string'&&room.floor.trim()?room.floor:((r.id==='hoenn:mt-pyre'||r.id==='hoenn:mirage-tower')&&/^[1-6]F$/.test(room?.name||'')?room.name:'');
  const normFloor=x=>typeof x==='string'?x.trim().toLowerCase():'';
  const filterOn=!!floor&&m.floorOnly===true;
  const floorControl=floor?'<button type="button" data-map-reference-floor aria-pressed="'+filterOn+'">'+(filterOn?'Show all floors':'Show '+esc(floor)+' only')+'</button>':'';
