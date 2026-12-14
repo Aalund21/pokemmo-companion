@@ -157,3 +157,40 @@ test('Dec 5 recorded NPC arrangement uses bridge span and platform edge, without
   }
  }
 });
+test('Anville illustrated map uses the measured trial grid with separate candidate surfaces',()=>{
+ const previous=globalThis.V5AnvilleReferenceSurvey;
+ globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  const views={'town':['wiki-town-ground-hypothesis'],'south-edge':['wiki-town-ground-hypothesis'],'rail-yard':['bridge-upper-appearance'],'station':['station-lower-appearance','station-stairs-appearance'],'north-grass':['north-clearing-appearance','north-paving-appearance']};
+  for(const [selected,planes] of Object.entries(views)){
+   for(const offset of [-7.5,-3.75,0,3.75]){
+    for(const grid of [true,false]){
+     const q=M.anvilleMainGridReview(route,selected,{offset,grid});
+     assert.equal(q.reviewed,false);assert.equal(q.routable,false);
+     assert.equal(q.prefs.offset,offset);assert.deepEqual(q.planes,planes);
+     assert.ok(q.pitch[0]>7.5&&q.pitch[0]<7.6&&q.pitch[1]>6&&q.pitch[1]<6.1);
+     assert.equal(q.markup.includes('data-anville-main-full-grid'),grid);
+     assert.doesNotMatch(q.markup,/NaN|undefined/);
+     assert.equal((q.markup.match(/data-anville-terrain-overlay/g)||[]).length,planes.length);
+    }
+   }
+   const a=M.anvilleMainGridReview(route,selected,{offset:-3.75,grid:true}),b=M.anvilleMainGridReview(route,selected,{offset:-3.5,grid:true});
+   assert.ok(a.markup!==b.markup);
+   for(const zoom of [1,1.5,2,3]){
+    const h=M.render(id,{selected,terrainOverlay:true,viewport:{zoom},overviewFirst:true},null,route);
+    assert.match(h,/data-anville-main-grid-host=/);assert.match(h,/data-anville-main-grid-layer/);
+    assert.match(h,/data-anville-main-grid-action="left"/);
+    assert.match(h,/data-anville-main-grid-action="right"/);
+    assert.match(h,/data-anville-main-grid-action="reset"/);
+    assert.match(h,/data-anville-main-grid-action="toggle"/);
+    assert.match(h,/unverified origin/);
+   }
+   assert.doesNotMatch(M.render(id,{selected,terrainOverlay:false},null,route),/data-anville-main-grid-host/);
+  }
+  for(const selected of ['interior-n','interior-sw','interior-se']){
+   const h=M.render(id,{selected,terrainOverlay:true},null,route);
+   assert.doesNotMatch(h,/data-anville-main-grid-host/);
+   assert.doesNotMatch(h,/data-anville-main-full-grid/);
+  }
+ }finally{if(previous===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=previous;}
+});
