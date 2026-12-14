@@ -9,7 +9,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
   browser=await chromium.launch();
   for(const width of [320,390,1280]){
    const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
-   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+   // Permit browser-local image object URLs while continuing to block all external network requests.
+   await ctx.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('blob:')?route.continue():route.abort());
    const page=await ctx.newPage(), errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin);
