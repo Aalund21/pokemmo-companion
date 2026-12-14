@@ -552,3 +552,18 @@ test('Map exit references preserve every source-listed direction and access requ
  }
  a.deepEqual([areas,total,linked,missing],[349,764,726,38]);
 });
+
+test('Route library map exits inspect all resolved neighbors without changing progress or accepting unrelated targets',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js'),A=require('../v5-route-tools.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+ const start=source.indexOf("document.addEventListener('click',e=>{",source.indexOf('window.v5EmbeddedAreaMapPanel=function'));
+ const end=source.indexOf("document.addEventListener('click',e=>{",start+1);
+ let handler,opened,focused=0;const u={id:'',focusMode:'map'},document={addEventListener:(type,fn)=>{handler=fn},querySelector:()=>({focus(){focused++}})};
+ new Function('rs','A','document','mapActionContext','openArea','sub',slice('let areaIndexConnectionCache;','function areaIndexRow')+source.slice(start,end))(rows,A,document,()=>u,(id,opts)=>{opened=[id,opts]},'Route library');
+ const click=(target,attr='data-map-exit-target')=>{opened=null;handler({target:{closest:()=>({dataset:{mapExitTarget:target},hasAttribute:x=>x===attr})}});return opened};
+ const graph=A.connections(rows);let n=0;
+ for(const e of graph.edges){u.id=e.from;if(e.to){a.deepEqual(click(e.to),[e.to,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
+ for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
+ a.equal(n,726);a.equal(focused,n);
+});

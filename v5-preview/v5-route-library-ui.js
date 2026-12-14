@@ -1202,7 +1202,14 @@ window.v5EmbeddedAreaMapPanel=function(){
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-map-embedded-return],[data-map-embedded-atlas],[data-map-embedded-back],[data-map-exit-target]');if(!b)return;
- const u=mapActionContext(b);if(!u||sub!=='Map')return;
+ const u=mapActionContext(b);if(!u)return;
+ if(sub==='Route library'){
+  if(!b.hasAttribute('data-map-exit-target'))return;
+  const target=b.dataset.mapExitTarget;
+  if(!target||target===u.id||!outgoingAreaConnections(u.id).some(e=>e.to===target)||!rs.some(r=>r.id===target&&!r.referenceOnly))return;
+  openArea(target,{focusMode:'map'});document.querySelector('[data-library-focus="map"]')?.focus({preventScroll:true});return;
+ }
+ if(sub!=='Map')return;
  const id=u.id,origin=u.searchOrigin||id;
  if(b.hasAttribute('data-map-exit-target')||b.hasAttribute('data-map-embedded-back')){
   const back=b.hasAttribute('data-map-embedded-back'),target=back?u.previousArea:b.dataset.mapExitTarget;
