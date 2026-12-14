@@ -410,3 +410,24 @@ test('Explicit map-search returns clear only the current character stale embedde
  aAssert.ok(second.ui.mapEmbeddedAreaV5);aAssert.equal(window.v5ReturnMapSearch('unova:anville-town','open'),true);aAssert.equal(saves,1);aAssert.deepEqual(focus[1],['query',{preventScroll:true}]);
  current=second;aAssert.equal(window.v5ReturnMapSearch('unova:anville-town'),true);aAssert.equal(second.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,2);
 });
+
+test('Direct map pilot expands only to established diagrams and isolates characters and fallback navigation',()=>{
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-library-ui.js'),'utf8'),aAssert=a;
+ const rows=['unova-anville-town','unova-route-8','unova-celestial-tower','hoenn-mirage-tower'].map(id=>require('../routes/'+id+'.json'));
+ const start=source.indexOf('const embeddedMapPrefs='),end=source.indexOf('// Source-listed reference layers:',start);
+ const openStart=source.indexOf('window.v5OpenEmbeddedAreaMap='),openEnd=source.indexOf("document.addEventListener('click'",openStart);
+ aAssert.ok(start>=0&&end>start&&openStart>=0&&openEnd>openStart);
+ const first={ui:{routeLibraryV5:{id:'unova:striaton-city'}},routeChecksV5:{}},second={ui:{}};
+ let current=first,saves=0,renders=0,focus=0,scroll=0;const window={scrollTo:()=>scroll++},document={querySelector:()=>({focus:()=>focus++})};
+ const env=new Function('V','prefs','rs','V5BuiltInAreaMaps','V5Atlas','window','document','save','rerender','esc','builtInMapPanel',"let sub='Map';"+source.slice(start,end)+source.slice(openStart,openEnd)+'return {mapActionContext,setTab:x=>sub=x};')(()=>current,()=>current.ui.routeLibraryV5,rows,M,null,window,document,()=>saves++,()=>renders++,String,r=>M.render(r.id,{},null,r));
+ for(const r of rows.filter(r=>!r.referenceOnly)){
+  aAssert.equal(window.v5OpenEmbeddedAreaMap(r.id),true);aAssert.equal(current.ui.mapEmbeddedAreaV5.id,r.id);
+  aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('data-map-embedded-area="'+r.id+'"'));aAssert.ok(window.v5EmbeddedAreaMapPanel().includes('<svg'));
+  aAssert.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:r.id}})}),current.ui.mapEmbeddedAreaV5);
+  aAssert.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:'unova:striaton-city'}})}),null);
+ }
+ const prior=JSON.stringify(first);aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:striaton-city'),false);aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:route-2'),false);aAssert.equal(JSON.stringify(first),prior);
+ current=second;aAssert.equal(window.v5EmbeddedAreaMapPanel(),'');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:route-8'),true);aAssert.equal(JSON.stringify(first),prior);
+ env.setTab('Route library');aAssert.equal(window.v5OpenEmbeddedAreaMap('unova:anville-town'),false);aAssert.equal(env.mapActionContext({closest:()=>({dataset:{mapEmbeddedArea:'unova:route-8'}})}),null);
+ aAssert.equal(first.ui.routeLibraryV5.id,'unova:striaton-city');aAssert.deepEqual(first.routeChecksV5,{});aAssert.equal(saves,renders);aAssert.equal(focus,scroll);
+});
