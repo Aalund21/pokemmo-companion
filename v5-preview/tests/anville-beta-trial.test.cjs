@@ -48,7 +48,7 @@ test('Anville environment illustration retains five rail approaches and native p
    assert.equal((h.match(/data-anville-shed-bay=/g)||[]).length,5);
    assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
    assert.match(h,/id="av-roof"[^>]*><rect[^>]*fill="#777d7d"/);
-   assert.match(h,/id="av-house-roof"[^>]*><rect[^>]*fill="#4b5091"/);
+   assert.match(h,/id="av-house-roof"[^>]*data-anville-roof-panels[^>]*><rect[^>]*fill="#555d96"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    assert.doesNotMatch(h,/NaN|undefined/);
   }
@@ -90,7 +90,7 @@ test('Movie 7 house artwork retains existing house footprints and recorded furni
    assert.equal((h.match(/data-anville-footage-house=/g)||[]).length,3);
    assert.equal((h.match(/data-anville-house-awning/g)||[]).length,3);
    assert.equal((h.match(/data-anville-house-window=/g)||[]).length,6);
-   assert.match(h,/id="av-house-roof" width="8" height="13"/);
+   assert.match(h,/id="av-house-roof"[^>]*width="8" height="13"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
    if(selected.startsWith('interior-')){
     assert.match(h,/#86d3df/);
@@ -137,7 +137,7 @@ test('Anville source-informed terrain keeps surface geometry and decorates origi
    assert.equal((h.match(/data-anville-footage-fence=/g)||[]).length,7);
    assert.equal((h.match(/data-anville-flower-patch=/g)||[]).length,5);
    assert.equal((h.match(/data-anville-footage-hedge=/g)||[]).length,3);
-   assert.match(h,/id="av-forest" width="14" height="14"/);
+   assert.match(h,/id="av-forest"[^>]*data-anville-forest-style="evergreen"[^>]*width="25" height="30"/);
    assert.match(h,/data-anville-surface="yard-apron"[^>]*fill="url\(#av-yard-sand\)"/);
    assert.match(h,/data-anville-surface="north-paving"[^>]*fill="url\(#av-yard-sand\)"/);
    assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
@@ -378,4 +378,64 @@ test('Low-conflict ground overlay isolates four unresolved positions in two boun
    }else assert.equal(q.boundaries,null);
   }
  }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
+
+test('Anville ground review reports the independent frontage disagreement without promoting navigation',()=>{
+ const prior=globalThis.V5AnvilleReferenceSurvey;globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  const q=M.anvilleMainGridReview(route,'town',{offset:.25,movement:true});
+  assert.equal(q.frontage.disagree,true);assert.equal(q.frontage.best.dy,-10);assert.equal(q.frontage.terrainFit.dy,-9);
+  assert.equal(q.routable,false);assert.equal(q.reviewed,false);
+  for(const view of ['station','north-grass','rail-yard'])assert.equal(M.anvilleMainGridReview(route,view,{offset:.25,movement:true}).frontage,null);
+ }finally{if(prior===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=prior;}
+});
+test('Anville evergreen and house-shadow artwork is present without obscuring the landscape or changing map dimensions',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.equal((h.match(/data-anville-evergreen-art/g)||[]).length,4);
+  assert.match(h,/data-anville-forest-style="evergreen"/);
+  assert.match(h,/data-anville-house-shadows pointer-events="none" data-position-certainty="appearance-only"/);
+  assert.doesNotMatch(h,/<text[^>]*>(?:Turntable|Raised bank)<\/text>/);
+  assert.match(h,/viewBox="0 0 339 344"/);
+  assert.equal((h.match(/data-anville-visual-feature=/g)||[]).length,landmarks?7:0);
+ }
+});
+test('Anville house material detail preserves three original houses and their interactive doors',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.equal((h.match(/data-anville-door-trim/g)||[]).length,3);
+  assert.equal((h.match(/data-anville-roof-trim/g)||[]).length,3);
+  assert.match(h,/id="av-house-siding"/);
+  assert.match(h,/data-anville-roof-panels/);
+  for(const name of ['north','southwest','southeast'])assert.match(h,new RegExp('data-anville-map-detail="'+name+'-house-door"'));
+  assert.match(h,/viewBox="0 0 339 344"/);
+ }
+});
+test('Anville shed, cliffs, den and miniature characters retain appearance-only placement and section controls',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:true},null,route);
+  assert.match(h,/data-anville-shed-material="masonry"/);
+  assert.match(h,/id="av-shed-wall"/);
+  assert.equal((h.match(/data-anville-shed-window=/g)||[]).length,4);
+  assert.equal((h.match(/data-anville-roof-vent=/g)||[]).length,5);
+  assert.match(h,/data-anville-cliff-material="stratified-earth"/);
+  assert.match(h,/data-anville-cliff-fringe/);
+  assert.equal(h.includes('data-anville-den-material="earth-and-turf"'),landmarks);
+  assert.equal(h.includes('data-anville-den-stair-art'),landmarks);
+  if(landmarks)assert.match(h,/data-anville-npc-detail/);
+  assert.match(h,/viewBox="0 0 339 344"/);
+  for(const name of ['north','southwest','southeast'])assert.match(h,new RegExp('data-anville-map-detail="'+name+'-house-door"'));
+  assert.doesNotMatch(h,/NaN|undefined/);
+ }
+});
+test('Anville detailed rail materials and interiors preserve existing section geometry',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:false},null,route);
+  assert.equal((h.match(/data-anville-detailed-track/g)||[]).length,6);
+  assert.equal((h.match(/<g data-anville-rail-trace>/g)||[]).length,5);
+  assert.match(h,/data-anville-ground-material="short-grass"/);
+  assert.match(h,/data-anville-fence-material="wood"/);
+  if(selected.startsWith('interior'))assert.match(h,/data-anville-furniture-detail/);
+  assert.doesNotMatch(h,/NaN|undefined/);
+ }
 });

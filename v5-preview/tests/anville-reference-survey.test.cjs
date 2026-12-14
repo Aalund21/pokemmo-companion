@@ -414,3 +414,14 @@ test('Measured ground-contact trial refines eastern boundary without altering hi
  assert.equal(S.wikiCandidate().groundContactTrial,false);
  for(const v of [previous,q])assert.ok(v.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
 });
+
+test('Independent approximate house frontage displacement disagrees with terrain-mask fit',()=>{
+ const route={id:'unova:anville-town'},q=S.alignmentReview(route,.25),a=q.frontage;
+ assert.deepEqual(a.delta,{x:37,y:-59});assert.equal(a.candidates.length,25);
+ assert.deepEqual([a.best.dx,a.best.dy,a.best.compatibleEdges],[5,-10,40]);
+ assert.deepEqual([a.terrainFit.dx,a.terrainFit.dy,a.terrainFit.compatibleEdges],[5,-9,51]);
+ assert.ok(a.best.residual<a.terrainFit.residual);assert.equal(a.disagree,true);
+ assert.ok(!a.reviewed&&!a.routable&&!a.joined);
+ assert.equal(S.alignmentReview(route,-.25).frontage.best.dy,-10);
+ assert.equal(q.north.edgeCounts.unresolved,5);
+});
