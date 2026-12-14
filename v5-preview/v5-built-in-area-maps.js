@@ -244,6 +244,27 @@ function anvilleStairEvidenceDiagram(route){
  const ascent=q.ascentPositions.map((p,i)=>'<g data-anville-stair-ascent-sample="'+p.seconds+'"><rect x="91.5" y="'+(96-i*77/6-2.5).toFixed(2)+'" width="5" height="5" rx="1" fill="#7de7ab" stroke="#20313d" stroke-width=".6"/><title>'+escape(p.label)+' · '+p.seconds+'s; chronological only</title></g>').join('');
  return '<figure data-anville-stair-evidence-diagram style="margin:8px 0"><svg role="img" aria-label="Staircase recording comparison, not a tile map" viewBox="0 0 142 117" style="display:block;width:100%;max-width:330px;margin:auto;background:#26343e;border-radius:6px"><path d="M47 19V96M94 19V96" stroke="#8ca3aa" stroke-width="1" stroke-dasharray="2 2" fill="none"/><g fill="#f2f5f5" font-size="5.6" text-anchor="middle"><text x="70" y="9">Upper bridge</text><text x="70" y="109">Lower platform</text><text x="26" y="15" fill="#f9d16a">Descent ↓</text><text x="115" y="15" fill="#7de7ab">Ascent ↑</text></g>'+descent+ascent+'</svg><figcaption>Left: measured projected descent stops. Right: ascent frames in chronological order, evenly spaced for readability only. Neither lane establishes exact game tiles.</figcaption></figure>';
 }
+// Recorded directions projected onto the provisional ground grid only.
+// Opposite recorded directions are drawn on different sides of the same link.
+function anvilleRecordedEdgeArt(review){
+ const n=review.north,s=review.south,g=review.grid;
+ if(!n?.best||!s||!g)return '';
+ const south=new Map(s.vertices.map(p=>[p.col+','+p.row,p.status]));
+ const status=(a,b)=>[a,b].includes('outside')?'outside':[a,b].includes('contradiction')?'contradiction':a==='compatible'&&b==='compatible'?'compatible':'unresolved';
+ const edges=[...n.edgeReview.map(e=>({component:'north',status:e.status,from:{col:e.from.col+n.best.dx,row:e.from.row+n.best.dy},to:{col:e.to.col+n.best.dx,row:e.to.row+n.best.dy}})),...s.edges.map(e=>({component:'south',status:status(south.get(e.from.col+','+e.from.row),south.get(e.to.col+','+e.to.row)),from:e.from,to:e.to}))];
+ const colors={compatible:'#207b4b',contradiction:'#bc302e',unresolved:'#a67513',outside:'#666d73'};
+ const art=edges.map(e=>{
+  const dx=e.to.col-e.from.col,dy=e.to.row-e.from.row;
+  if(Math.abs(dx)+Math.abs(dy)!==1)return '';
+  const x=g.originX+e.from.col*g.pitchX,y=g.originY+e.from.row*g.pitchY,ux=dx*g.pitchX,uy=dy*g.pitchY;
+  const laneX=-dy*.85,laneY=dx*.85,ax=x+ux*.22+laneX,ay=y+uy*.22+laneY,bx=x+ux*.76+laneX,by=y+uy*.76+laneY;
+  const color=colors[e.status]||colors.unresolved;
+  const line='M'+ax.toFixed(2)+' '+ay.toFixed(2)+'L'+bx.toFixed(2)+' '+by.toFixed(2);
+  const tip='M'+(bx-dx*1.6-dy*1.1).toFixed(2)+' '+(by-dy*1.6+dx*1.1).toFixed(2)+'L'+bx.toFixed(2)+' '+by.toFixed(2)+'L'+(bx-dx*1.6+dy*1.1).toFixed(2)+' '+(by-dy*1.6-dx*1.1).toFixed(2);
+  return '<g data-anville-recorded-edge="'+e.component+'" data-edge-status="'+e.status+'" data-edge-from="'+e.from.col+','+e.from.row+'" data-edge-to="'+e.to.col+','+e.to.row+'"><title>Recorded '+e.component+' direction; '+e.status+' trial projection, not certified routing</title><path d="'+line+'" stroke="'+color+'" stroke-width="1.15"'+(e.status==='compatible'?'':' stroke-dasharray="1.2 .7"')+'/><path d="'+tip+'" stroke="'+color+'" stroke-width=".95"/></g>';
+ }).join('');
+ return '<g data-anville-recorded-edges pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">'+art+'</g>';
+}
 function anvilleMainGridReview(route,view,value){
  const s=globalThis.V5AnvilleReferenceSurvey;if(!s)return null;
  const prefs=s.alignmentPreferences(value),q=s.alignmentReview(route,prefs.offset);if(!q)return null;
@@ -259,14 +280,14 @@ function anvilleMainGridReview(route,view,value){
  const movement=ground&&prefs.movement?s.alignmentMovementPoints(q).filter(p=>Number.isFinite(p.col)&&Number.isFinite(p.row)):[];
  const marks=movement.map(p=>'<circle data-anville-main-movement="'+escape(p.status)+'" cx="'+(g.originX+p.col*g.pitchX)+'" cy="'+(g.originY+p.row*g.pitchY)+'" r="1.65" fill="'+(colors[p.status]||colors.outside)+'" stroke="#182631" stroke-width=".55"><title>'+escape(p.component+' trial '+p.col+', '+p.row+' · '+p.status)+'</title></circle>').join('');
  const corridor=ground&&prefs.movement&&q.corridor?'<polyline data-anville-main-conditional-corridor points="'+q.corridor.points.map(p=>p.x+','+p.y).join(' ')+'" fill="none" stroke="#ffe19a" stroke-width="1.4" stroke-dasharray="3 2"><title>Nine conditional east steps; no verified tile registration or reverse edge</title></polyline>':'';
- const evidence=ground&&prefs.movement?'<g data-anville-main-movement-layer pointer-events="none">'+corridor+marks+'</g>':'';
+ const evidence=ground&&prefs.movement?'<g data-anville-main-movement-layer pointer-events="none">'+corridor+anvilleRecordedEdgeArt(q)+marks+'</g>':'';
  return {markup:planes.map(p=>s.renderMapOverlay(p)).join('')+grid+evidence+anvilleStairLaneOverlay(route,view),prefs,pitch:[g.pitchX,g.pitchY],planes:planes.map(p=>p.map.plane),movementAvailable:ground,movementCount:movement.length,phaseAudit:ground?s.alignmentPhaseAudit?.(route)||null:null,reviewed:false,routable:false};
 }
 function anvilleGridProfile(){return typeof V==='function'?V()?.ui:null;}
 function anvilleMainGridStatus(review){const p=review.phaseAudit?.candidates.find(v=>v.offset===review.prefs.offset);return 'Trial grid: '+review.pitch.map(x=>x.toFixed(2)).join(' × ')+' source px · offset '+review.prefs.offset.toFixed(2)+' · unverified origin'+(p?' · North '+p.northCompatible+'/'+p.northTotal+' compatible directed movements, '+p.northContradictions+' contradictions · South '+p.southCompatible+'/'+p.southTotal+' compatible directed movements, '+p.southContradictions+' contradictory positions':'');}
 function anvilleMainGridControls(review){
  const btn=(action,label)=>'<button type="button" data-anville-main-grid-action="'+action+'">'+label+'</button>';
- return '<div class="flex" role="group" aria-label="Adjust source-local map grid">'+btn('left','Grid left')+btn('right','Grid right')+btn('reset','Reset grid')+btn('toggle',review.prefs.grid?'Hide grid lines':'Show grid lines')+(review.phaseAudit?.trial!=null?btn('low-conflict','Try low-conflict offset'):'')+(review.movementAvailable?btn('movement',review.prefs.movement?'Hide recorded comparisons':'Show recorded comparisons'):'')+'</div>'+(review.movementAvailable?'<small data-anville-main-movement-legend'+(review.prefs.movement?'':' hidden')+'>Recorded comparisons: green compatible, red contradiction, yellow unresolved, grey outside. Dashed line: conditional southern corridor, not verified routing.</small>':'')+(review.phaseAudit?.best.length?'<small data-anville-phase-audit>'+review.phaseAudit.candidates.length+' offsets compared · '+review.phaseAudit.best.length+' tied low-conflict offsets ('+review.phaseAudit.best.map(p=>p.offset.toFixed(2)).join(', ')+') · suggested trial '+review.phaseAudit.trial.toFixed(2)+' source px. Compatibility only; no exact alignment or collision certified.</small>':'')+'<small role="status" data-anville-main-grid-status>'+anvilleMainGridStatus(review)+'</small>';
+ return '<div class="flex" role="group" aria-label="Adjust source-local map grid">'+btn('left','Grid left')+btn('right','Grid right')+btn('reset','Reset grid')+btn('toggle',review.prefs.grid?'Hide grid lines':'Show grid lines')+(review.phaseAudit?.trial!=null?btn('low-conflict','Try low-conflict offset'):'')+(review.movementAvailable?btn('movement',review.prefs.movement?'Hide recorded comparisons':'Show recorded comparisons'):'')+'</div>'+(review.movementAvailable?'<small data-anville-main-movement-legend'+(review.prefs.movement?'':' hidden')+'>Recorded comparisons: arrows show observed directions projected onto the trial grid; green compatible, red contradiction, yellow unresolved, grey outside. Dashed long line: conditional southern corridor. Neither the arrows nor the corridor certify tile routing.</small>':'')+(review.phaseAudit?.best.length?'<small data-anville-phase-audit>'+review.phaseAudit.candidates.length+' offsets compared · '+review.phaseAudit.best.length+' tied low-conflict offsets ('+review.phaseAudit.best.map(p=>p.offset.toFixed(2)).join(', ')+') · suggested trial '+review.phaseAudit.trial.toFixed(2)+' source px. Compatibility only; no exact alignment or collision certified.</small>':'')+'<small role="status" data-anville-main-grid-status>'+anvilleMainGridStatus(review)+'</small>';
 }
 function anvilleTerrainLayer(route,view,drawing){
  const s=globalThis.V5AnvilleReferenceSurvey;if(!s)return '';
