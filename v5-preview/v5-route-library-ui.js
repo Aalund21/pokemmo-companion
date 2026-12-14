@@ -1043,7 +1043,7 @@ document.addEventListener('click',e=>{
 });
 // Direct map diagrams have their own character-local view state, not the Route Library focus.
 const embeddedMapPrefs=()=>V().ui.mapEmbeddedAreaV5;
-const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower','hoenn:mt-pyre']);
+const embeddedMapIds=new Set(['unova:anville-town','unova:route-8','unova:celestial-tower','hoenn:mirage-tower','hoenn:mt-pyre','unova:relic-castle','unova:dragonspiral-tower']);
 function embeddedMapRoute(id){
  if(!embeddedMapIds.has(id))return null;
  const r=rs.find(x=>x.id===id&&!x.referenceOnly);return r&&V5BuiltInAreaMaps.referenceKind(id,V5Atlas,r)==='diagram'?r:null;
@@ -1166,7 +1166,7 @@ document.addEventListener('click',e=>{
  if(destinationFocus){const heading=document.querySelector('[data-anville-active-destination] h4')||document.querySelector('[data-anville-destinations] summary');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
  if(!roomFocus&&b.dataset.builtinLayer){Array.from(document.querySelectorAll('button[data-builtin-layer]')).find(el=>el.dataset.builtinLayer===b.dataset.builtinLayer)?.focus({preventScroll:true})}
  if(roomFocus){const button=Array.from(document.querySelectorAll('button[data-builtin-room][aria-pressed="true"]')).find(el=>el.dataset.builtinRoom===roomFocus);button?.focus({preventScroll:true})}
- if(changedEmbeddedSection){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]')||document.querySelector('[data-map-embedded-area] svg');map?.scrollIntoView?.({block:'start'});}
+ if(changedEmbeddedSection){const map=document.querySelector('[data-map-embedded-area] [data-anville-room-drawing], [data-map-embedded-area] [data-builtin-view="anville-exterior"]')||document.querySelector('[data-map-embedded-area] [data-builtin-view]')||document.querySelector('[data-map-embedded-area] svg');map?.scrollIntoView?.({block:'start'});}
 });
 // Source-listed neighbors are reference shortcuts, not proof of traversability.
 let areaIndexConnectionCache;
