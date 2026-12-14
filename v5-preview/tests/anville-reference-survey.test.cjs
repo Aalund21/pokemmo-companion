@@ -242,10 +242,10 @@ test('Recovered Anville references and section graph remain historical and unver
  const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id},wrong={id:'unova:route-8'},refs=M.anvilleReferences(id,r),t=M.anvilleMapTasks(id,r),g=M.anvilleSectionGraph(id,r);
  assert.equal(refs.length,3);assert.ok(refs.every(x=>!x.routable&&!x.positionVerified&&x.tile===null));
  assert.equal(t.walkthrough.length,4);assert.equal(t.verification.length,11);assert.equal(t.verification.filter(x=>x.observations.length).length,9);assert.ok(t.verification.every(x=>!x.verified));
- assert.equal(g.nodes.length,8);assert.equal(g.edges.length,14);assert.ok(g.edges.every(x=>!x.routable&&!x.tileVerified&&x.fromTile===null&&x.toTile===null));
+ assert.equal(g.nodes.length,9);assert.equal(g.edges.length,16);assert.ok(g.edges.every(x=>!x.routable&&!x.tileVerified&&x.fromTile===null&&x.toTile===null));
  assert.deepEqual(M.anvilleSectionSequence(id,r,'gear','se').sections.map(x=>x.id),['gear','station','bridge','town','south','se']);
  assert.deepEqual(M.anvilleSectionSequence(id,r,'se','gear').sections.map(x=>x.id),['se','south','town','bridge','station','gear']);
- assert.equal(M.anvilleSectionLinks(id,r,'north-grass').length,0);
+ assert.deepEqual(M.anvilleSectionLinks(id,r,'north-grass').map(x=>x.view),['town']);
  for(const [k,v] of [['interior-n','town'],['interior-sw','south-edge'],['interior-se','south-edge']])assert.equal(M.anvilleSectionLinks(id,r,k)[0].view,v);
  assert.equal(M.anvilleSectionGraph(id,wrong),null);assert.equal(M.anvilleMapTasks(id,wrong).verification.length,0);
  const h=M.render(id,{selected:'town'},null,r);
@@ -294,15 +294,16 @@ test('Anville destinations remain on one map page and use only recorded section 
  const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id};
  for(const view of ['town','rail-yard','station','north-grass','south-edge','interior-n','interior-sw','interior-se']){
  const rows=M.anvilleDestinationPreviews(id,r,view),h=M.render(id,{selected:view},null,r);
- assert.equal(rows.length,5);assert.ok(rows.every(x=>x.previewOnly&&!x.routable&&!x.tileVerified));
- assert.match(h,/<details data-anville-destinations>/);assert.equal((h.match(/data-anville-destination-action="choose"/g)||[]).length,5);
+ assert.equal(rows.length,7);assert.ok(rows.every(x=>x.previewOnly&&!x.routable&&!x.tileVerified));
+ assert.match(h,/<details data-anville-destinations>/);assert.equal((h.match(/data-anville-destination-action="choose"/g)||[]).length,7);
  for(const d of rows){const v=M.anvilleDestinationAction(id,r,{selected:view},'choose',d.id);assert.deepEqual(v,{selected:view,destination:d.id});
  const next=M.anvilleDestinationAction(id,r,v,'next');assert.deepEqual(next,d.nextView?{selected:d.nextView,destination:d.id}:null);
  const active=M.render(id,{selected:view,destination:d.id},null,r);assert.match(active,/<details data-anville-destinations open>/);assert.ok(active.includes('data-anville-active-destination="'+d.id+'"'));
  assert.deepEqual(M.anvilleDestinationAction(id,r,v,'clear'),{selected:view,destination:null});
  }
  }
- assert.ok(M.anvilleDestinationPreviews(id,r,'north-grass').every(x=>!x.steps.length&&!x.nextView));
+ assert.ok(M.anvilleDestinationPreviews(id,r,'north-grass').every(x=>x.steps.length>0&&!x.routable&&!x.tileVerified));
+ assert.equal(M.anvilleDestinationPreviews(id,r,'north-grass').find(x=>x.id==='raid-approach').transitionCount,0);
  assert.equal(M.anvilleDestinationAction(id,r,{selected:'town'},'choose','invalid'),null);
 });
 
@@ -358,7 +359,7 @@ test('All measured phase offsets account for directed movements without certifyi
 test('Anville section sequences explicitly remain unverified for every endpoint pair',()=>{
  const M=require('../v5-built-in-area-maps.js'),id='unova:anville-town',r={id},g=M.anvilleSectionGraph(id,r);
  const verify=q=>{assert.equal(q.previewOnly,true);assert.equal(q.routable,false);assert.equal(q.tileVerified,false);};
- assert.equal(g.nodes.length,8);
+ assert.equal(g.nodes.length,9);
  for(const a of g.nodes)for(const b of g.nodes){
   const q=M.anvilleSectionSequence(id,r,a.id,b.id);verify(q);
   assert.equal(q.sections[0].id,a.id);assert.equal(q.sections.at(-1).id,b.id);
