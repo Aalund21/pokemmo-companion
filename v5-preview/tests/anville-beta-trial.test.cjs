@@ -41,3 +41,16 @@ test('Anville original scalable art preserves proportions and labels NPC and rai
   }
  }
 });
+test('Anville environment illustration retains five rail approaches and native proportions',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-shed-bay=/g)||[]).length,5);
+   assert.equal((h.match(/data-anville-rail-trace/g)||[]).length,5);
+   assert.match(h,/id="av-roof"[^>]*><rect[^>]*fill="#777d7d"/);
+   assert.match(h,/id="av-house-roof"[^>]*><rect[^>]*fill="#53587f"/);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
