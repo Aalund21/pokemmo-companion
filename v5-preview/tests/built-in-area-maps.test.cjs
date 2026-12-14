@@ -477,7 +477,7 @@ test('Every directional sketch has readable source-backed selectable landmarks w
    const rect=body.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);a.ok(rect,r.id);
    const [x,y,w,height]=rect.slice(1).map(Number);a.ok(x>=0&&y>=0&&x+w<=300&&y+height<=245,r.id);
    a.ok(lines.every(l=>Number(l[2])>=y&&Number(l[2])<=y+height),r.id);bounds.push({x,y,w,height});
-   a.match(body,/<title>/);markers++;
+   a.match(body,/<title>/);a.match(body,/<text pointer-events="none"/);markers++;
   }
   for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const p=bounds[i],q=bounds[j];a.ok(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y,r.id);}
   a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/data-starter-map-select/);

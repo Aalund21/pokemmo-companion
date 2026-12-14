@@ -1118,13 +1118,15 @@ document.addEventListener('click',e=>{
  const u=mapActionContext(b),r=u&&rs.find(x=>x.id===u.id);if(!r)return;
  if(b.hasAttribute('data-map-reference-layer')){
   const mode=b.dataset.mapReferenceLayer;if(!mapReferenceModes.some(([id])=>id===mode))return;
-  builtInMapPrefs(u,r.id).referenceLayer=mode;save();rerender();
+  const m=builtInMapPrefs(u,r.id);m.referenceLayer=mode;
+  if(m.listedFloor&&m.listedFloor!=='all'&&!mapReferenceFloorOptions(r,mode).some(([id])=>id===m.listedFloor)){m.listedFloor='all';m.floorOnly=false;}
+  save();rerender();
   document.querySelector('[data-map-reference-layer="'+mode+'"]')?.focus({preventScroll:true});return;
  }
  if(b.hasAttribute('data-map-reference-floor')){
   const m=builtInMapPrefs(u,r.id),room=V5BuiltInAreaMaps.activeRoom(r.id,m.selected,V5Atlas,r);
   if(!['trainers','items','both'].includes(m.referenceLayer)||!mapReferenceFloor(r,room))return;
-  m.floorOnly=m.listedFloor&&m.listedFloor!=='all'?true:!m.floorOnly;m.listedFloor='all';save();rerender();document.querySelector('[data-map-reference-floor]')?.focus({preventScroll:true});return;
+  const manual=mapReferenceFloorOptions(r,m.referenceLayer).some(([id])=>id===m.listedFloor);m.floorOnly=manual?true:!m.floorOnly;m.listedFloor='all';save();rerender();document.querySelector('[data-map-reference-floor]')?.focus({preventScroll:true});return;
  }
  const x=A.checkpoint(rs,b.dataset.mapReferenceKey);if(x?.route.id===r.id)window.v5OpenAreaCheckpoint(x.key);
 });
