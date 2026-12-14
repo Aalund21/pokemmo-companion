@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const inventory=require('../../docs/reference/unova-map-image-source-inventory.json');
 const routeSource=fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8');
-const rows=JSON.parse(routeSource.match(/const V5Routes\\s*=\\s*(\\[[\\s\\S]*\\])\\s*;/)[1]);
+const rows=JSON.parse(routeSource.match(/const V5Routes\s*=\s*(\[[\s\S]*\])\s*;/)[1]);
 test('Unova image reference inventory covers every catalog area, not necessarily every floor',()=>{const ids=new Set(rows.filter(r=>r.region==='Unova').map(r=>r.id));assert.equal(ids.size,60);assert.deepEqual(new Set(inventory.entries.map(e=>e.areaId)),ids);assert.equal(new Set(inventory.entries.map(e=>e.file)).size,inventory.entries.length);});
 test('reference-only image entries cannot authorize publication or navigation',()=>{for(const e of inventory.entries){assert.ok(e.section&&e.file.endsWith('.png'));assert.ok(Number.isInteger(e.width)&&e.width>0&&Number.isInteger(e.height)&&e.height>0);assert.equal(e.sourcePage,'https://archives.bulbagarden.net/wiki/File:'+encodeURIComponent(e.file.replaceAll(' ','_')));assert.equal(e.assetSha256,null);assert.equal(e.distributionApproved,false);assert.equal(e.collisionReviewed,false);assert.equal(e.routingEnabled,false);}});
