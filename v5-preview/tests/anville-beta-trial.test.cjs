@@ -218,3 +218,26 @@ test('Anville recorded movement comparisons share the illustrated trial grid wit
   }
  }finally{if(previous===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=previous;}
 });
+test('Northern clearing has independently observed approach and return section connections',()=>{
+ const g=M.anvilleSectionGraph(id,route);
+ assert.equal(g.nodes.length,9);assert.equal(g.edges.length,16);
+ for(const a of g.nodes)for(const b of g.nodes){
+  const q=M.anvilleSectionSequence(id,route,a.id,b.id);
+  assert.equal(q.sections[0]?.id,a.id);assert.equal(q.sections.at(-1)?.id,b.id);
+  assert.equal(q.routable,false);assert.equal(q.tileVerified,false);
+  assert.ok(q.transitions.every(e=>e.fromTile===null&&e.toTile===null&&e.routable===false));
+ }
+ assert.deepEqual(M.anvilleSectionSequence(id,route,'gear','north-grass').sections.map(n=>n.id),['gear','station','bridge','town','north-grass']);
+ const arrival=g.edges.find(e=>e.id==='town-north-grass'),departure=g.edges.find(e=>e.id==='north-grass-town');
+ assert.deepEqual([arrival.start,arrival.end,departure.start,departure.end],[69,77,101,109]);
+ for(const n of g.nodes.filter(n=>n.view)){
+  const previews=M.anvilleDestinationPreviews(id,route,n.view);
+  for(const key of ['raid-approach','ultra-ball-search']){
+   const q=previews.find(d=>d.id===key);
+   assert.equal(q.destinationView,'north-grass');assert.ok(q.transitionCount!==null);assert.equal(q.routable,false);
+  }
+ }
+ const h=M.render(id,{selected:'town',destination:'raid-approach',overviewFirst:true},null,route);
+ assert.match(h,/Dormant den interaction observed/);
+ assert.match(h,/data-anville-active-destination="raid-approach"/);
+});
