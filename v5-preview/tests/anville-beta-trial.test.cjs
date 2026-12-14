@@ -303,7 +303,7 @@ test('All horizontal grid phases preserve unknowns and expose an optional low-co
   assert.equal(audit.candidates.length,46);
   assert.deepEqual(audit.best.map(p=>p.offset),[-.5,-.25,0,.25,.5,.75,1]);
   assert.equal(audit.trial,.25);assert.equal(audit.reviewed,false);assert.equal(audit.routable,false);assert.equal(audit.joined,false);
-  assert.ok(audit.best.every(p=>p.safe&&p.northCompatible===46&&p.northTotal===56&&p.northContradictions===0&&p.northUnresolved===10&&p.southCompatible===25&&p.southTotal===25&&p.southUnresolved===0));
+  assert.ok(audit.best.every(p=>p.safe&&p.northCompatible===51&&p.northTotal===56&&p.northContradictions===0&&p.northUnresolved===5&&p.southCompatible===25&&p.southTotal===25&&p.southUnresolved===0));
   const original=audit.candidates.find(p=>p.offset===-3.75);
   assert.equal(original.northContradictions,4);assert.equal(original.southCompatible,21);
   assert.equal(S.alignmentPreferences({}).offset,-3.75);assert.equal(S.alignmentPhaseAudit({id:'other'}),null);
@@ -341,8 +341,8 @@ test('Recorded direction arrows preserve both independent components, unresolved
     }
     for(const e of source.south.edges)assert.ok(edges.some(a=>a.component==='south'&&a.from===e.from.col+','+e.from.row&&a.to===e.to.col+','+e.to.row));
     if(offset===.25){
-     assert.equal(edges.filter(e=>e.status==='compatible').length,71);
-     assert.equal(edges.filter(e=>e.status==='unresolved').length,10);
+     assert.equal(edges.filter(e=>e.status==='compatible').length,76);
+     assert.equal(edges.filter(e=>e.status==='unresolved').length,5);
      assert.equal(edges.filter(e=>e.status==='contradiction').length,0);
     }
     assert.doesNotMatch(q.markup,/NaN|undefined/);
@@ -362,18 +362,18 @@ test('Anville December 5 raid shelf and two lawn figures refine appearance witho
   assert.doesNotMatch(h,/NaN|undefined/);
  }
 });
-test('Low-conflict ground overlay isolates seven unresolved positions in three boundary groups without certifying new edges',()=>{
+test('Low-conflict ground overlay isolates four unresolved positions in two boundary groups without certifying new edges',()=>{
  const prior=globalThis.V5AnvilleReferenceSurvey;globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
  try{
   for(const view of ['town','south-edge','rail-yard','station','north-grass'])for(const movement of [true,false]){
    const q=M.anvilleMainGridReview(route,view,{offset:.25,movement});
    const ground=['town','south-edge'].includes(view),show=ground&&movement;
    assert.equal(q.markup.includes('data-anville-boundary-cells'),show);
-   assert.equal((q.markup.match(/data-anville-boundary-cell=/g)||[]).length,show?7:0);
+   assert.equal((q.markup.match(/data-anville-boundary-cell=/g)||[]).length,show?4:0);
    assert.equal(q.reviewed,false);assert.equal(q.routable,false);
    if(ground){
-    assert.equal(q.boundaries.unresolved,10);
-    assert.deepEqual(q.boundaries.groups.map(g=>[g.source,g.affectedEdges]),[['east-dense-trees',5],['continuous-town-lawn + sw-house-envelope',4],['continuous-town-lawn + north-house-envelope',1]]);
+    assert.equal(q.boundaries.unresolved,5);
+    assert.deepEqual(q.boundaries.groups.map(g=>[g.source,g.affectedEdges]),[['continuous-town-lawn + sw-house-envelope',4],['continuous-town-lawn + north-house-envelope',1]]);
     if(movement)assert.equal((q.markup.match(/data-anville-recorded-edge=/g)||[]).length,81);
    }else assert.equal(q.boundaries,null);
   }
