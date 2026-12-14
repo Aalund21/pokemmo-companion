@@ -395,3 +395,18 @@ test('Embedded Anville puts each interior drawing before section controls, prese
   a.match(compact,/Exit to exterior/);a.match(compact,/Exact trigger and collision unknown/);
  }
 });
+
+test('Explicit map-search returns clear only the current character stale embedded map',()=>{
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-area-browser.js'),'utf8'),aAssert=a;
+ const start=source.indexOf('window.v5ReturnMapSearch=function('),end=source.indexOf('window.v5MapAreaSearch=',start);aAssert.ok(start>=0&&end>start);
+ const first={ui:{mapEmbeddedAreaV5:{id:'unova:anville-town'},atlasV5:{areaDestination:{id:'johto:route-30'}},routeLibraryV5:{id:'johto:route-30'}},routeChecksV5:{}},second={ui:{mapEmbeddedAreaV5:{id:'unova:anville-town'}}};
+ let current=first,saves=0;const calls=[],focus=[],window={};
+ const result={dataset:{abAction:'search-map',abValue:'johto:route-30'},focus:opts=>focus.push(['result',opts])},fallback={focus:opts=>focus.push(['query',opts])};
+ const root={querySelectorAll:()=>[result],querySelector:()=>fallback};
+ new Function('window','byId','V','save','go','document',source.slice(start,end))(window,new Set(['johto:route-30','unova:anville-town']),()=>current,()=>saves++,(...args)=>{aAssert.equal(current.ui.mapEmbeddedAreaV5,undefined);calls.push(args)}, {querySelector:()=>root});
+ aAssert.equal(window.v5ReturnMapSearch('invalid'),false);aAssert.ok(first.ui.mapEmbeddedAreaV5);aAssert.equal(saves,0);aAssert.equal(calls.length,0);
+ aAssert.equal(window.v5ReturnMapSearch('johto:route-30'),true);aAssert.equal(first.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,1);aAssert.deepEqual(calls,[['Adventure','Map']]);aAssert.deepEqual(focus,[['result',{preventScroll:true}]]);
+ aAssert.deepEqual(first.ui.atlasV5,{areaDestination:{id:'johto:route-30'}});aAssert.deepEqual(first.ui.routeLibraryV5,{id:'johto:route-30'});aAssert.deepEqual(first.routeChecksV5,{});
+ aAssert.ok(second.ui.mapEmbeddedAreaV5);aAssert.equal(window.v5ReturnMapSearch('unova:anville-town','open'),true);aAssert.equal(saves,1);aAssert.deepEqual(focus[1],['query',{preventScroll:true}]);
+ current=second;aAssert.equal(window.v5ReturnMapSearch('unova:anville-town'),true);aAssert.equal(second.ui.mapEmbeddedAreaV5,undefined);aAssert.equal(saves,2);
+});
