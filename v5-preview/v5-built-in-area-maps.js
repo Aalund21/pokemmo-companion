@@ -240,13 +240,18 @@ function anvilleMainGridReview(route,view,value){
  for(let x=phase(g.originX,g.pitchX);x<=339;x+=g.pitchX)lines+='<path d="M'+x.toFixed(4)+' 0V344"/>';
  for(let y=phase(g.originY,g.pitchY);y<=344;y+=g.pitchY)lines+='<path d="M0 '+y.toFixed(4)+'H339"/>';
  const grid=prefs.grid?'<g data-anville-main-full-grid stroke="#273b4a" stroke-width=".38" opacity=".68" fill="none" pointer-events="none">'+lines+'</g>':'';
- return {markup:planes.map(p=>s.renderMapOverlay(p)).join('')+grid,prefs,pitch:[g.pitchX,g.pitchY],planes:planes.map(p=>p.map.plane),reviewed:false,routable:false};
+ const ground=planes.some(p=>p.map.plane==='wiki-town-ground-hypothesis'),colors={compatible:'#48df80',contradiction:'#ff635b',unresolved:'#ffd34d',outside:'#b2b2b2'};
+ const movement=ground&&prefs.movement?s.alignmentMovementPoints(q).filter(p=>Number.isFinite(p.col)&&Number.isFinite(p.row)):[];
+ const marks=movement.map(p=>'<circle data-anville-main-movement="'+escape(p.status)+'" cx="'+(g.originX+p.col*g.pitchX)+'" cy="'+(g.originY+p.row*g.pitchY)+'" r="1.65" fill="'+(colors[p.status]||colors.outside)+'" stroke="#182631" stroke-width=".55"><title>'+escape(p.component+' trial '+p.col+', '+p.row+' · '+p.status)+'</title></circle>').join('');
+ const corridor=ground&&prefs.movement&&q.corridor?'<polyline data-anville-main-conditional-corridor points="'+q.corridor.points.map(p=>p.x+','+p.y).join(' ')+'" fill="none" stroke="#ffe19a" stroke-width="1.4" stroke-dasharray="3 2"><title>Nine conditional east steps; no verified tile registration or reverse edge</title></polyline>':'';
+ const evidence=ground&&prefs.movement?'<g data-anville-main-movement-layer pointer-events="none">'+corridor+marks+'</g>':'';
+ return {markup:planes.map(p=>s.renderMapOverlay(p)).join('')+grid+evidence,prefs,pitch:[g.pitchX,g.pitchY],planes:planes.map(p=>p.map.plane),movementAvailable:ground,movementCount:movement.length,reviewed:false,routable:false};
 }
 function anvilleGridProfile(){return typeof V==='function'?V()?.ui:null;}
 function anvilleMainGridStatus(review){return 'Trial grid: '+review.pitch.map(x=>x.toFixed(2)).join(' × ')+' source px · offset '+review.prefs.offset.toFixed(2)+' · unverified origin';}
 function anvilleMainGridControls(review){
  const btn=(action,label)=>'<button type="button" data-anville-main-grid-action="'+action+'">'+label+'</button>';
- return '<div class="flex" role="group" aria-label="Adjust source-local map grid">'+btn('left','Grid left')+btn('right','Grid right')+btn('reset','Reset grid')+btn('toggle',review.prefs.grid?'Hide grid lines':'Show grid lines')+'</div><small role="status" data-anville-main-grid-status>'+anvilleMainGridStatus(review)+'</small>';
+ return '<div class="flex" role="group" aria-label="Adjust source-local map grid">'+btn('left','Grid left')+btn('right','Grid right')+btn('reset','Reset grid')+btn('toggle',review.prefs.grid?'Hide grid lines':'Show grid lines')+(review.movementAvailable?btn('movement',review.prefs.movement?'Hide recorded comparisons':'Show recorded comparisons'):'')+'</div>'+(review.movementAvailable?'<small data-anville-main-movement-legend'+(review.prefs.movement?'':' hidden')+'>Recorded comparisons: green compatible, red contradiction, yellow unresolved, grey outside. Dashed line: conditional southern corridor, not verified routing.</small>':'')+'<small role="status" data-anville-main-grid-status>'+anvilleMainGridStatus(review)+'</small>';
 }
 function anvilleTerrainLayer(route,view,drawing){
  const s=globalThis.V5AnvilleReferenceSurvey;if(!s)return '';
@@ -259,14 +264,15 @@ function anvilleBindMainGrid(){
   const button=e.target.closest?.('[data-anville-main-grid-action]'),host=button?.closest('[data-anville-main-grid-host]');if(!host)return;
   const s=globalThis.V5AnvilleReferenceSurvey,ui=anvilleGridProfile(),token=host.dataset.anvilleMainGridProfile;
   if(!s||(token&&s.alignmentProfileToken(ui)!==token))return;
-  const action=button.dataset.anvilleMainGridAction,old=s.alignmentPreferences({...ui?.anvilleAlignmentV5,offset:Number(host.dataset.anvilleMainGridOffset),grid:host.dataset.anvilleMainGridLines==='true'});
-  const next=action==='toggle'?{...old,grid:!old.grid}:{...old,offset:s.alignmentOffsetAction(old.offset,action)};
+  const action=button.dataset.anvilleMainGridAction,old=s.alignmentPreferences({...ui?.anvilleAlignmentV5,offset:Number(host.dataset.anvilleMainGridOffset),grid:host.dataset.anvilleMainGridLines==='true',movement:host.dataset.anvilleMainGridMovement==='true'});
+  const next=action==='toggle'?{...old,grid:!old.grid}:action==='movement'?{...old,movement:!old.movement}:{...old,offset:s.alignmentOffsetAction(old.offset,action)};
   if(next.offset===null)return;
   const review=anvilleMainGridReview({id:anvilleId},host.dataset.anvilleMainGridHost,next),layer=host.querySelector('[data-anville-main-grid-layer]');
   if(!review||!layer)return;
-  layer.innerHTML=review.markup;host.dataset.anvilleMainGridOffset=String(review.prefs.offset);host.dataset.anvilleMainGridLines=String(review.prefs.grid);
+  layer.innerHTML=review.markup;host.dataset.anvilleMainGridOffset=String(review.prefs.offset);host.dataset.anvilleMainGridLines=String(review.prefs.grid);host.dataset.anvilleMainGridMovement=String(review.prefs.movement);
   host.querySelector('[data-anville-main-grid-status]').textContent=anvilleMainGridStatus(review);
   host.querySelector('[data-anville-main-grid-action="toggle"]').textContent=review.prefs.grid?'Hide grid lines':'Show grid lines';
+  const movementBtn=host.querySelector('[data-anville-main-grid-action="movement"]'),legend=host.querySelector('[data-anville-main-movement-legend]');if(movementBtn)movementBtn.textContent=review.prefs.movement?'Hide recorded comparisons':'Show recorded comparisons';if(legend)legend.hidden=!review.prefs.movement;
   if(token)s.persistAlignmentPreferences(ui,token,review.prefs,typeof save==='function'?save:null);
  });
 }
@@ -496,7 +502,7 @@ function anvillePlayerRender(route,selected,landmarks,terrainOverlay,viewport,de
  const active=views.find(x=>x.id===selected)||views[0],drawing=anvilleDrawings[active.id];
  const controls='<div class="flex" role="group" aria-label="Inspect Anville Town">'+views.map(v=>'<button type="button" data-builtin-room="'+v.id+'" aria-pressed="'+(active===v)+'">'+escape(v.name)+'</button>').join('')+'</div><button type="button" data-builtin-layer="landmarks" aria-pressed="'+landmarks+'">Landmarks '+(landmarks?'on':'off')+'</button>';
  const overlay=terrainOverlay?anvilleTerrainLayer(route,active.id,drawing):'',terrainControls='<button type="button" data-builtin-layer="terrainOverlay" aria-pressed="'+!!terrainOverlay+'">Terrain review '+(terrainOverlay?'on':'off')+'</button>'+(terrainOverlay?anvilleTerrainLegend():'');
- if(!drawing){const review=terrainOverlay?anvilleMainGridReview(route,active.id,anvilleGridProfile()?.anvilleAlignmentV5):null,raw=anvilleZoomedExterior(active.id,landmarks,viewport,review?'<g data-anville-main-grid-layer>'+review.markup+'</g>':overlay),map=review?'<div data-anville-main-grid-host="'+active.id+'" data-anville-main-grid-offset="'+review.prefs.offset+'" data-anville-main-grid-lines="'+review.prefs.grid+'" data-anville-main-grid-profile="'+globalThis.V5AnvilleReferenceSurvey.alignmentProfileToken(anvilleGridProfile())+'">'+raw+anvilleMainGridControls(review)+'</div>':raw,zoom=anvilleViewportControls(viewport),notice='<p>Original Anville Town scalable illustrated map. Select a section or house. NPC and raid symbols mark observed areas, not exact standing tiles. Exact collision and entry tiles unverified; no tile routing.</p>';return (overviewFirst?map+zoom+(landmarks?anvilleOverviewKey():'')+notice+controls+terrainControls:notice+controls+terrainControls+zoom+map)+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p>'+anvilleCompactDestinationPanel(route,active.id,destination)+anvilleReferenceTasksPanel(route,active.id);}
+ if(!drawing){const review=terrainOverlay?anvilleMainGridReview(route,active.id,anvilleGridProfile()?.anvilleAlignmentV5):null,raw=anvilleZoomedExterior(active.id,landmarks,viewport,review?'<g data-anville-main-grid-layer>'+review.markup+'</g>':overlay),map=review?'<div data-anville-main-grid-host="'+active.id+'" data-anville-main-grid-offset="'+review.prefs.offset+'" data-anville-main-grid-lines="'+review.prefs.grid+'" data-anville-main-grid-movement="'+review.prefs.movement+'" data-anville-main-grid-profile="'+globalThis.V5AnvilleReferenceSurvey.alignmentProfileToken(anvilleGridProfile())+'">'+raw+anvilleMainGridControls(review)+'</div>':raw,zoom=anvilleViewportControls(viewport),notice='<p>Original Anville Town scalable illustrated map. Select a section or house. NPC and raid symbols mark observed areas, not exact standing tiles. Exact collision and entry tiles unverified; no tile routing.</p>';return (overviewFirst?map+zoom+(landmarks?anvilleOverviewKey():'')+notice+controls+terrainControls:notice+controls+terrainControls+zoom+map)+'<h3>'+escape(active.name)+'</h3><p>'+escape(active.note)+'</p>'+anvilleCompactDestinationPanel(route,active.id,destination)+anvilleReferenceTasksPanel(route,active.id);}
  const art=mapInteriorArtwork(drawing,'av-room-'+active.id,true);
  const palette={floor:'#d5bc91',surface:'#9ab29a',furniture:'#8b7966',door:'#d9cdb3',wall:'#c4c4b8'};
  const shapes=drawing.features.map(f=>'<g data-anville-room-outline="'+escape(f.id)+'" data-map-appearance="'+f.appearance+'"><title>'+escape(f.label)+'</title><polygon points="'+f.points.map(p=>p.join(',')).join(' ')+'" fill="'+(art.fill(f)||palette[f.kind])+'" stroke="#5d5347" stroke-width=".55"/>'+art.furniture(f)+'</g>').join('');

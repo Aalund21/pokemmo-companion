@@ -194,3 +194,27 @@ test('Anville illustrated map uses the measured trial grid with separate candida
   }
  }finally{if(previous===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=previous;}
 });
+test('Anville recorded movement comparisons share the illustrated trial grid without joining elevations',()=>{
+ const previous=globalThis.V5AnvilleReferenceSurvey;
+ globalThis.V5AnvilleReferenceSurvey=require('../v5-anville-reference-survey.js');
+ try{
+  for(const selected of ['town','south-edge','rail-yard','station','north-grass']){
+   const ground=['town','south-edge'].includes(selected);
+   for(const offset of [-7.5,-3.75,0,3.75])for(const grid of [true,false])for(const movement of [true,false]){
+    const q=M.anvilleMainGridReview(route,selected,{offset,grid,movement});
+    assert.equal(q.movementAvailable,ground);
+    assert.equal(q.reviewed,false);assert.equal(q.routable,false);
+    assert.equal(q.markup.includes('data-anville-main-movement-layer'),ground&&movement);
+    assert.equal(q.markup.includes('data-anville-main-conditional-corridor'),ground&&movement);
+    assert.equal(q.markup.includes('data-anville-main-full-grid'),grid);
+    assert.equal((q.markup.match(/data-anville-main-movement="/g)||[]).length,q.movementCount);
+    if(ground&&movement)assert.ok(q.movementCount>0);
+    else assert.equal(q.movementCount,0);
+    assert.doesNotMatch(q.markup,/NaN|undefined/);
+   }
+   const h=M.render(id,{selected,terrainOverlay:true,overviewFirst:true},null,route);
+   assert.equal(h.includes('data-anville-main-grid-action="movement"'),ground);
+   if(ground)assert.match(h,/data-anville-main-movement-legend hidden/);
+  }
+ }finally{if(previous===undefined)delete globalThis.V5AnvilleReferenceSurvey;else globalThis.V5AnvilleReferenceSurvey=previous;}
+});
