@@ -21,7 +21,7 @@
     {
       "name": "Vermilion City",
       "direction": "harbor",
-      "requires": null
+      "requires": []
     }
   ],
   "items": [
@@ -647,7 +647,8 @@
     }
   ],
   "navigationNotes": [
-    "Separate passenger cabins, kitchen and captain office. Actual ship departure/reentry and trainer repeatability unverified. Source ordinary rematch flags unknown; no timers inferred."
+    "Separate passenger cabins, kitchen and captain office. Actual ship departure/reentry and trainer repeatability unverified. Source ordinary rematch flags unknown; no timers inferred.",
+    "Returning to Vermilion from aboard the ship does not require a second ticket. Leaving does not establish that the ship can be boarded again. PokeMMO community reports: https://www.reddit.com/r/pokemmo/comments/1foguns ; https://www.reddit.com/r/pokemmo/comments/16hwdfu"
   ],
   "coverage": {
     "items": "12 item/gift rows",

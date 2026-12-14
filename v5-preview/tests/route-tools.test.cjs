@@ -1104,3 +1104,14 @@ test('Viridian Gym entry needs exactly the other seven canonical gym completions
  for(let i=0;i<7;i++){a.ok(!g(rows,{...checks,[keys[i]]:false}).includes(gate));const [r,t]=gyms[i];a.ok(!g(rows.map(z=>z===r?{...r,trainers:[...r.trainers,t]}:z)).includes(gate));}
  const [city]=gyms[7],e=A.connections(rows).edges.find(x=>x.from===city.id&&x.name==='Viridian Gym');a.deepEqual(e.requires,[gate]);a.equal(e.to,null);a.equal(A.referencePath(rows,'kanto:route-1',city.id,{available:[],avoidUnreviewedThrough:true}).status,'Source-listed chain');a.equal(JSON.stringify(city),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-viridian-city.json'),'utf8'))));a.equal(city.map.coordinates,null);
 });
+
+test('Kanto S.S. Anne boarding separates Bill ticket history from current ship access',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),rows=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;'),id=x=>'kanto:'+x,ticket='S.S. Ticket acquired',dock='S.S. Anne boarding available';
+ const key=JSON.stringify([id('route-25'),'items','ss-ticket']),checks={[key]:true},g=(rr=rows,m=checks)=>A.recordedTravelRequirements(rr,m),bill=rows.find(r=>r.id===id('route-25'));
+ a.deepEqual(g(),[ticket]);a.deepEqual(g(rows,{}),[]);a.deepEqual(g(rows,{[key]:'true'}),[]);a.ok(!g([...rows,bill]).includes(ticket));a.ok(!g(rows.map(r=>r===bill?{...r,items:[...r.items,bill.items.find(t=>t.id==='ss-ticket')]}:r)).includes(ticket));
+ const p=(f,t,available)=>A.referencePath(rows,id(f),id(t),{available,avoidUnreviewedThrough:true});
+ a.equal(p('vermilion-city','s-s-anne',[]).status,'No sourced chain');a.equal(p('vermilion-city','s-s-anne',[ticket]).status,'No sourced chain');a.equal(p('vermilion-city','s-s-anne',[dock]).status,'No sourced chain');
+ const enter=p('vermilion-city','s-s-anne',[...g(),dock]);a.equal(enter.status,'Source-listed chain');a.deepEqual(enter.required,[ticket,dock]);a.deepEqual(enter.steps.map(e=>e.to),[id('s-s-anne')]);a.equal(p('s-s-anne','vermilion-city',[]).status,'Source-listed chain');
+ a.ok(!g(rows,{...checks,[JSON.stringify([id('s-s-anne'),'items','hm-cut-12'])]:true}).includes(dock));a.ok(A.travelRequirements(rows).includes(dock));
+ for(const x of ['vermilion-city','s-s-anne']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
+});

@@ -60,6 +60,8 @@ function recordedTravelRequirements(routes,checks={}){
  if(silph.length===1&&silph[0].trainers.filter(t=>t.id==='npc:kanto:silph-co:11f-boss-giovanni'&&t.floor==='11F').length===1&&complete('kanto:silph-co','Kanto','npc:kanto:silph-co:11f-boss-giovanni','Boss Giovanni'))result.push('Silph Co. Giovanni defeated');
  const lavender=routes.filter(r=>r.id==='kanto:lavender-town'&&r.region==='Kanto');
  if(lavender.length===1){const flute=lavender[0].items.filter(x=>x.id==='poke-flute');if(flute.length===1&&flute[0].name==='Poké Flute'&&flute[0].kind==='reward'&&flute[0].location==='Mr. Fuji after completing Pokémon Tower'&&!flute[0].identityUnknown&&checks?.[JSON.stringify(['kanto:lavender-town','items','poke-flute'])]===true)result.push('Mr. Fuji rescued');}
+ const route25=routes.filter(r=>r.id==='kanto:route-25'&&r.region==='Kanto');
+ if(route25.length===1){const tickets=route25[0].items.filter(x=>x.id==='ss-ticket');if(tickets.length===1&&tickets[0].name==='S.S. Ticket'&&tickets[0].kind==='reward'&&tickets[0].location==='Help Bill restore his normal form in Sea Cottage'&&!tickets[0].identityUnknown&&checks?.[JSON.stringify(['kanto:route-25','items','ss-ticket'])]===true)result.push('S.S. Ticket acquired');}
  return result;
 }
 function referencePath(routes,from,to,{available=null,avoidUnreviewedThrough=false}={}){
