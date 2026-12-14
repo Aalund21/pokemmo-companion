@@ -158,6 +158,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
     await content.locator('#ab-region').selectOption(region);await content.locator('#ab-search').fill(name);
     const result=content.getByRole('button',{name:'Open diagram: '+name+', '+region,exact:true});await result.click();
     assert.equal(await page.evaluate(()=>sub),'Map');const direct=content.locator('[data-map-embedded-area="'+id+'"]');assert.equal(await direct.locator('[data-starter-map]').count(),1);
+    const markers=direct.locator('[data-starter-map-select]');assert.ok(await markers.count()>0);
+    const last=markers.last(),markerId=await last.getAttribute('data-starter-map-select');
+    await last.locator('rect').click();const control=direct.locator('button[data-builtin-room="'+markerId+'"]');
+    assert.equal(await control.getAttribute('aria-pressed'),'true');assert.equal(await control.evaluate(e=>document.activeElement===e),true);
+    assert.ok(await last.locator('tspan').count()>0);
+    await direct.locator('button[data-builtin-layer="landmarks"]').click();assert.equal(await markers.count(),0);
+    await direct.locator('button[data-builtin-layer="landmarks"]').click();assert.equal(await control.getAttribute('aria-pressed'),'true');
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);assert.equal(await builtOnly.isChecked(),true);
    }
    await content.locator('#ab-region').selectOption('Unova');await content.locator('#ab-search').fill('Striaton City');
@@ -262,6 +269,9 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
       assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());
       await direct.locator('button[data-builtin-room="pyre-1f"]').click();
       assert.ok(await direct.getByText('Cleanse Tag',{exact:true}).isVisible());
+      await direct.locator('[data-map-reference-listed-floor]').selectOption('floor:2f');assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());assert.equal(await direct.getByText('Cleanse Tag',{exact:true}).count(),0);
+      await direct.locator('[data-map-reference-scope]').selectOption('complete');assert.equal(await direct.getByText('Spell Tag',{exact:true}).count(),0);
+      await direct.locator('[data-map-reference-scope]').selectOption('all');assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());
      }
     }
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);

@@ -460,3 +460,48 @@ test('Catalog direct inspection covers every canonical diagram without promoting
  env.setTab('Route library');a.equal(window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true),false);
  a.deepEqual(first.ui.routeLibraryV5,{id:'unova:striaton-city'});a.deepEqual(first.ui.atlasV5,{zoom:125});a.deepEqual(first.routeChecksV5,{});a.equal(saves,renders);a.equal(focus,scroll);
 });
+
+
+test('Every directional sketch has readable source-backed selectable landmarks without adding geometry',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ let sketches=0,markers=0;
+ for(const r of rows){
+  const h=M.render(r.id,{},Atlas,r);if(!h.includes('data-starter-map'))continue;sketches++;
+  const groups=[...h.matchAll(/<g data-starter-landmark="([^"]+)" data-starter-map-select="([^"]+)"[^>]*>(.*?)<\/g>/g)];
+  a.ok(groups.length>0,r.id);const bounds=[];
+  for(const [,id,select,body] of groups){
+   a.equal(id,select);const point=M.room(r.id,id,Atlas,r);a.ok(Number.isFinite(point.x)&&Number.isFinite(point.y),r.id);
+   const lines=[...body.matchAll(/<tspan x="([^"]+)" y="([^"]+)">([^<]*)<\/tspan>/g)];
+   a.ok(lines.length>0&&lines.length<=3,r.id);a.ok(lines.every(l=>Number(l[1])===point.x),r.id);
+   const rect=body.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);a.ok(rect,r.id);
+   const [x,y,w,height]=rect.slice(1).map(Number);a.ok(x>=0&&y>=0&&x+w<=300&&y+height<=245,r.id);
+   a.ok(lines.every(l=>Number(l[2])>=y&&Number(l[2])<=y+height),r.id);bounds.push({x,y,w,height});
+   a.match(body,/<title>/);a.match(body,/<text pointer-events="none"/);markers++;
+  }
+  for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const p=bounds[i],q=bounds[j];a.ok(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y,r.id);}
+  a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/data-starter-map-select/);
+ }
+ a.equal(sketches,242);a.equal(markers,545);
+});
+
+test('Map reference scope filters derive floor choices from exact records across the catalog',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
+ const api=new Function(source.slice(start,end)+'return {mapReferenceFloorOptions,mapReferenceRows,mapReferenceScopeMatches};')();
+ let areas=0,floorAreas=0,multi=0,records=0;
+ for(const r of rows){
+  const all=[...api.mapReferenceRows(r,'trainers'),...api.mapReferenceRows(r,'items')],options=api.mapReferenceFloorOptions(r,'both'),expected=new Set(all.map(x=>typeof x.floor==='string'&&x.floor.trim()?'floor:'+x.floor.trim().toLowerCase():'unknown'));
+  a.deepEqual(new Set(options.map(x=>x[0])),expected,r.id);a.equal(options.length,expected.size,r.id);
+  a.ok(options.every(x=>typeof x[1]==='string'&&x[1].length),r.id);a.deepEqual(api.mapReferenceFloorOptions(r,'alpha'),[],r.id);
+  if(all.length)areas++;const known=options.filter(x=>x[0]!=='unknown');if(known.length)floorAreas++;if(known.length>1)multi++;records+=all.length;
+ }
+ a.equal(areas,309);a.equal(floorAreas,104);a.equal(multi,83);a.equal(records,3751);
+ const S=api.mapReferenceScopeMatches;
+ a.equal(S('required',{classification:'Story required',progress:'Not marked complete'}),true);
+ a.equal(S('complete',{classification:'Optional',progress:'Previously collected'}),true);
+ a.equal(S('complete',{classification:'Optional',progress:'Alternative excluded'}),false);
+ a.equal(S('review',{classification:'Requirement unknown',progress:'Marked complete'}),true);
+ a.equal(S('pending',{classification:'Optional',progress:'Identity needs review'}),false);
+});
