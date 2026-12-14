@@ -30,6 +30,7 @@ function reviewTools(){
 }
 
 function mapLanding(){
+ const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
  return section('Map','Find an area, look up an encounter, or plan your next trip.')
   +placeTools()+card('Plan your next trip','<p>Compare walking and Fly options from an area you choose. The planner keeps unknown connections separate from reviewed options.</p><div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
   +routeTools()+reviewTools();
