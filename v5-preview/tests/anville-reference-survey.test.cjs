@@ -402,3 +402,15 @@ test('Historical reference panel validates source bounds and rejects unordered c
  assert.equal(S.compare(null,null).reviewed,false);
  assert.doesNotMatch(S.render(null,null),/<img|<iframe/);
 });
+
+test('Measured ground-contact trial refines eastern boundary without altering historical canopy or certifying collision',()=>{
+ const route={id:'unova:anville-town'},previous=S.alignmentReview(route,.25,{canopyEnvelope:true}),q=S.alignmentReview(route,.25);
+ assert.equal(previous.planes[0].groundContactTrial,false);assert.equal(q.planes[0].groundContactTrial,true);
+ assert.deepEqual(previous.north.edgeCounts,{compatible:46,contradiction:0,unresolved:10,outside:0});
+ assert.deepEqual(q.north.edgeCounts,{compatible:51,contradiction:0,unresolved:5,outside:0});
+ assert.deepEqual(q.north.groups.map(g=>[g.source,g.positions.length,g.affectedEdges]),[['continuous-town-lawn + sw-house-envelope',3,4],['continuous-town-lawn + north-house-envelope',1,1]]);
+ assert.deepEqual(q.south,previous.south);
+ assert.deepEqual(q.grid,previous.grid);
+ assert.equal(S.wikiCandidate().groundContactTrial,false);
+ for(const v of [previous,q])assert.ok(v.planes.every(p=>!p.routable&&p.map.counts.reviewed===0));
+});
