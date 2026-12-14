@@ -54,3 +54,17 @@ test('Anville environment illustration retains five rail approaches and native p
   }
  }
 });
+test('Anville structure illustration preserves source-local anchors and visually separates elevations',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-house-depth-art=/g)||[]).length,3);
+   assert.equal((h.match(/data-anville-viaduct-art/g)||[]).length,1);
+   assert.equal((h.match(/data-anville-platform-depth-art/g)||[]).length,1);
+   assert.equal((h.match(/data-anville-shed-bay=/g)||[]).length,5);
+   assert.match(h,/data-anville-surface="station-lower-platform"[^>]*fill="url\(#av-station-stone\)"/);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
