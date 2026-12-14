@@ -484,3 +484,24 @@ test('Every directional sketch has readable source-backed selectable landmarks w
  }
  a.equal(sketches,242);a.equal(markers,545);
 });
+
+test('Map reference scope filters derive floor choices from exact records across the catalog',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8'),source=read('v5-route-library-ui.js');
+ const rows=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const start=source.indexOf('const mapReferenceModes='),end=source.indexOf("document.addEventListener('click'",start);
+ const api=new Function(source.slice(start,end)+'return {mapReferenceFloorOptions,mapReferenceRows,mapReferenceScopeMatches};')();
+ let areas=0,floorAreas=0,multi=0,records=0;
+ for(const r of rows){
+  const all=[...api.mapReferenceRows(r,'trainers'),...api.mapReferenceRows(r,'items')],options=api.mapReferenceFloorOptions(r,'both'),expected=new Set(all.map(x=>typeof x.floor==='string'&&x.floor.trim()?'floor:'+x.floor.trim().toLowerCase():'unknown'));
+  a.deepEqual(new Set(options.map(x=>x[0])),expected,r.id);a.equal(options.length,expected.size,r.id);
+  a.ok(options.every(x=>typeof x[1]==='string'&&x[1].length),r.id);a.deepEqual(api.mapReferenceFloorOptions(r,'alpha'),[],r.id);
+  if(all.length)areas++;const known=options.filter(x=>x[0]!=='unknown');if(known.length)floorAreas++;if(known.length>1)multi++;records+=all.length;
+ }
+ a.equal(areas,309);a.equal(floorAreas,104);a.equal(multi,83);a.equal(records,3751);
+ const S=api.mapReferenceScopeMatches;
+ a.equal(S('required',{classification:'Story required',progress:'Not marked complete'}),true);
+ a.equal(S('complete',{classification:'Optional',progress:'Previously collected'}),true);
+ a.equal(S('complete',{classification:'Optional',progress:'Alternative excluded'}),false);
+ a.equal(S('review',{classification:'Requirement unknown',progress:'Marked complete'}),true);
+ a.equal(S('pending',{classification:'Optional',progress:'Identity needs review'}),false);
+});

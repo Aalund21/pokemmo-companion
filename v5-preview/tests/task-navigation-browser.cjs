@@ -269,6 +269,9 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
       assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());
       await direct.locator('button[data-builtin-room="pyre-1f"]').click();
       assert.ok(await direct.getByText('Cleanse Tag',{exact:true}).isVisible());
+      await direct.locator('[data-map-reference-listed-floor]').selectOption('floor:2f');assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());assert.equal(await direct.getByText('Cleanse Tag',{exact:true}).count(),0);
+      await direct.locator('[data-map-reference-scope]').selectOption('complete');assert.equal(await direct.getByText('Spell Tag',{exact:true}).count(),0);
+      await direct.locator('[data-map-reference-scope]').selectOption('all');assert.ok(await direct.getByText('Spell Tag',{exact:true}).isVisible());
      }
     }
     await direct.getByRole('button',{name:'Return to map search',exact:true}).click();assert.equal(await content.locator('#ab-search').inputValue(),name);assert.equal(await result.evaluate(e=>document.activeElement===e),true);
