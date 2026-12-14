@@ -328,3 +328,12 @@ test('every bundled area has a classified reference without claiming missing geo
  for(const id of ['sinnoh:pal-park','sinnoh:battle-frontier','sinnoh:distortion-world','kanto:tanoby-ruins']){const route=routes.find(r=>r.id===id);a.equal(M.referenceKind(id,Atlas,route),'section');a.doesNotMatch(M.render(id,{},Atlas,route),/data-starter-map|data-builtin-layer="landmarks"/);}
  a.equal(M.referenceKind('sinnoh:unknown-fixture',Atlas,null),null);
 });
+
+test('Anville embedded overview puts actual map before controls while legacy layout is unchanged',()=>{
+ const route=require('../routes/unova-anville-town.json'),id=route.id;
+ const normal=M.render(id,{},null,route),compact=M.render(id,{overviewFirst:true},null,route);
+ const map='data-builtin-view="anville-exterior"',controls='aria-label="Inspect Anville Town"',zoom='data-anville-viewport-controls';
+ a.ok(normal.indexOf(controls)<normal.indexOf(map));a.ok(compact.indexOf(map)>=0&&compact.indexOf(map)<compact.indexOf(zoom)&&compact.indexOf(zoom)<compact.indexOf(controls));
+ a.match(compact,/viewBox="0 0 339 344"/);a.match(compact,/Exact collision and entry tiles unverified/);
+ a.match(M.render(id,{overviewFirst:true,selected:'interior-se'},null,route),/data-anville-interior="interior-se"/);
+});

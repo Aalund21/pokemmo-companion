@@ -1118,9 +1118,9 @@ function updateAnvilleRecordedPreview(e,kind){
 }
 document.addEventListener('change',e=>updateAnvilleRecordedPreview(e,'change'));
 document.addEventListener('click',e=>updateAnvilleRecordedPreview(e,'click'));
-function builtInMapPanel(r,u=prefs()){
+function builtInMapPanel(r,u=prefs(),overviewFirst=false){
  const m=builtInMapPrefs(u,r.id),api=V5BuiltInAreaMaps;
- return card('Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,destination:m.destination},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
+ return card(overviewFirst?'Area map':'Area map · '+esc(r.name),(api.available(r.id,V5Atlas,r)?api.render(r.id,{selected:m.selected,symbols:m.symbols!==false,landmarks:m.landmarks!==false,perspective:m.perspective===true,terrainOverlay:m.terrainOverlay===true,viewport:m.anvilleViewport,destination:m.destination,overviewFirst},V5Atlas,r):'<p>No built-in area map available yet. This area has source references but no reviewed built-in geometry.</p>'+L(r.source.url,'Original area reference')+btn('go','Open local map atlas','Adventure|Map atlas'))+(r.id==='unova:anville-town'?api.anvilleRecordedPreviewPanel(r,anvillePreviewDraft(u))+V5AnvilleReferenceSurvey.historicalReference(r):''))+mapReferenceLayers(r,m)+mapPassageEvidence(r);
 }
 window.v5OpenEmbeddedAreaMap=function(id){
  if(sub!=='Map'||id!=='unova:anville-town')return false;
@@ -1131,7 +1131,7 @@ window.v5OpenEmbeddedAreaMap=function(id){
 window.v5EmbeddedAreaMapPanel=function(){
  const u=embeddedMapPrefs(),r=u?.id==='unova:anville-town'&&rs.find(x=>x.id===u.id);
  if(!r||!V5BuiltInAreaMaps.available(r.id,V5Atlas,r))return '';
- return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+builtInMapPanel(r,u)+'</section>';
+ return '<section data-map-embedded-area="'+esc(r.id)+'"><div class="flex"><button type="button" data-map-embedded-return>Return to map search</button></div><h2 tabindex="-1" data-map-embedded-heading>'+esc(r.name)+'</h2>'+builtInMapPanel(r,u,true)+'</section>';
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-map-embedded-return]');if(!b)return;
