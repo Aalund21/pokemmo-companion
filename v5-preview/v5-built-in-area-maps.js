@@ -302,7 +302,9 @@ function anvilleDestinationPreviews(areaId,route,selected){
   {id:'weekend-trades',target:'sw',label:'Weekend item exchanges',note:'Trading dialogue observed; current requirements unverified.'},
   {id:'train-operations',target:'north',label:'Northern house',note:'Train operations and turntable dialogue.'},
   {id:'turntable',target:'bridge',label:'Turntable bridge',note:'Recorded upper-level approach.'},
-  {id:'return-train',target:'station',label:'Return train to Nimbasa',note:'Train return observed from lower station.'}
+  {id:'return-train',target:'station',label:'Return train to Nimbasa',note:'Train return observed from lower station.'},
+  {id:'raid-approach',target:'north-grass',label:'Meloetta raid den approach',note:'Dormant den interaction observed at 93–97s; exact entrance, activation and access unverified.'},
+  {id:'ultra-ball-search',target:'north-grass',label:'Hidden Ultra Ball search area',note:'Northern clearing visited; exact item tile and pickup not observed.'}
  ];
  return destinations.map(d=>{
   const target=graph.nodes.find(n=>n.id===d.target);
@@ -332,7 +334,7 @@ function anvilleDestinationAction(areaId,route,selection,action,destinationId){
 }
 function anvilleActiveDestinationPanel(rows,destination){
  const d=rows.find(v=>v.id===destination);if(!d)return '';
- return '<section data-anville-active-destination="'+escape(d.id)+'"><h4>Selected destination: '+escape(d.label)+'</h4><p>'+escape(d.status)+'</p>'+(d.transitionCount===0?'<p>Destination map selected. In-game arrival, interaction and collection are not confirmed.</p>':d.steps.length>1?'<p>'+escape(d.steps.map(s=>s.label).join(' → '))+'</p><p>'+d.transitionCount+' remaining section '+(d.transitionCount===1?'change':'changes')+' in this preview.</p>':'<p>No recorded approach from this selected map. Inspect the destination directly or select a recorded section.</p>')+'<div class="flex">'+(d.nextView?'<button type="button" data-anville-destination-action="next">Inspect next section</button>':'')+(d.transitionCount!==0?'<button type="button" data-anville-destination-action="inspect">Inspect destination map</button>':'')+'<button type="button" data-anville-destination-action="clear">Clear destination</button></div><small>Map inspection only; not live player movement.</small></section>';
+ return '<section data-anville-active-destination="'+escape(d.id)+'"><h4>Selected destination: '+escape(d.label)+'</h4><p>'+escape(d.status)+'</p><p>'+escape(d.note)+'</p>'+(d.transitionCount===0?'<p>Destination map selected. In-game arrival, interaction and collection are not confirmed.</p>':d.steps.length>1?'<p>'+escape(d.steps.map(s=>s.label).join(' → '))+'</p><p>'+d.transitionCount+' remaining section '+(d.transitionCount===1?'change':'changes')+' in this preview.</p>':'<p>No recorded approach from this selected map. Inspect the destination directly or select a recorded section.</p>')+'<div class="flex">'+(d.nextView?'<button type="button" data-anville-destination-action="next">Inspect next section</button>':'')+(d.transitionCount!==0?'<button type="button" data-anville-destination-action="inspect">Inspect destination map</button>':'')+'<button type="button" data-anville-destination-action="clear">Clear destination</button></div><small>Map inspection only; not live player movement.</small></section>';
 }
 // Original vector sprite-style symbols for observed landmark areas. These are not extracted game sprites,
 // additional terrain, or exact NPC/den positions. Keep the existing evidence coordinates unchanged.
@@ -493,7 +495,7 @@ function anvilleCompactDestinationPanel(route,selected,destination){
  return '<details data-anville-destinations'+(rows.some(d=>d.id===destination)?' open':'')+'><summary>Find a destination</summary><p>Inspect a recorded section approach, not live movement or exact tile directions.</p><div class="flex">'+rows.map(d=>'<button type="button" data-anville-destination-action="choose" data-anville-destination-id="'+escape(d.id)+'" aria-pressed="'+(d.id===destination)+'">'+escape(d.label)+'</button>').join('')+'</div>'+anvilleActiveDestinationPanel(rows,destination)+'</details>';
 }
 function anvilleOverviewKey(){
- const labels=[['hidden-ultra-ball','Ultra Ball area','north-grass'],['den-area','Raid den area',null],['station-service','Train service','station'],['bridge-figures','Bridge NPCs','rail-yard'],['north-house-npcs','Train workers','interior-n'],['southwest-trades','Weekend trades','interior-sw'],['rare-candy-gift','Rare Candy gift','interior-se']];
+ const labels=[['hidden-ultra-ball','Ultra Ball area','north-grass'],['den-area','Raid den area','north-grass'],['station-service','Train service','station'],['bridge-figures','Bridge NPCs','rail-yard'],['north-house-npcs','Train workers','interior-n'],['southwest-trades','Weekend trades','interior-sw'],['rare-candy-gift','Rare Candy gift','interior-se']];
  const number=i=>'<span aria-hidden="true" style="flex:none;display:inline-grid;place-items:center;width:1.5em;height:1.5em;background:#f0d08a;color:#26343d;border:1px solid #34414a;border-radius:50%;font-weight:bold">'+(i+1)+'</span>';
  return '<section data-anville-overview-key aria-label="Numbered map landmarks"><p style="margin:4px 0"><b>Map key</b> · Approximate areas, not exact interaction tiles. Select a landmark to inspect its area.</p><ol style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding-left:0;list-style:none;margin:6px 0">'+labels.map(([id,label,view],i)=>'<li data-anville-key="'+id+'" style="min-width:0">'+(view?'<button type="button" data-anville-key-view="'+view+'" aria-label="Inspect '+escape(label)+'" style="display:flex;align-items:center;gap:6px;width:100%;min-height:40px;text-align:left;white-space:normal;padding:4px 6px">'+number(i)+'<span>'+escape(label)+'</span></button>':'<span style="display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 6px">'+number(i)+'<span>'+escape(label)+' <small>Approach unverified</small></span></span>')+'</li>').join('')+'</ol></section>';
 }
@@ -684,7 +686,8 @@ const anvilleSectionNodes=[
  {id:'south',label:'South paths',observed:'Southern exterior',view:'south-edge',x:80,y:294},
  {id:'sw',label:'SW house',observed:'Southwestern house',view:'interior-sw',x:40,y:368},
  {id:'se',label:'SE house',observed:'Southeastern house',view:'interior-se',x:120,y:368},
- {id:'north',label:'North house',observed:'Northern house',view:'interior-n',x:200,y:294}
+ {id:'north',label:'North house',observed:'Northern house',view:'interior-n',x:200,y:294},
+ {id:'north-grass',label:'Northern clearing / raid approach',observed:'Northern grass',view:'north-grass',x:200,y:154}
 ];
 function anvilleSectionGraph(areaId,route){
  if(areaId!==anvilleId||route?.id!==anvilleId)return null;
@@ -704,7 +707,10 @@ function anvilleSectionGraph(areaId,route){
  // not the missing common tile origin. No tile edges are created.
  edges.push(
   {id:'town-south',kind:'walk',from:'town',to:'south',source:'My Movie 7.mov',start:15.5,end:42.875,fromTile:null,toTile:null,tileVerified:false,routable:false},
-  {id:'south-town',kind:'walk',from:'south',to:'town',source:'My Movie 8.mov',start:18,end:22,fromTile:null,toTile:null,tileVerified:false,routable:false}
+  {id:'south-town',kind:'walk',from:'south',to:'town',source:'My Movie 8.mov',start:18,end:22,fromTile:null,toTile:null,tileVerified:false,routable:false},
+  // Dec 5 10:01:45 recording: town frontage at 65–69s, northern path at 73s, platform interaction 93–97s, return via northern path at 105s and town at 109s.
+  {id:'town-north-grass',kind:'walk',from:'town',to:'north-grass',source:'Owner Dec 5 10:01:45 gameplay recording',start:69,end:77,fromTile:null,toTile:null,tileVerified:false,routable:false},
+  {id:'north-grass-town',kind:'walk',from:'north-grass',to:'town',source:'Owner Dec 5 10:01:45 gameplay recording',start:101,end:109,fromTile:null,toTile:null,tileVerified:false,routable:false}
  );
  return {nodes,edges,tileVerified:false,routable:false,notice:'Historical section connections only. Access and exact movement tiles are not certified.'};
 }
