@@ -300,7 +300,7 @@ function anvilleLandmarkArt(id,x,y){
  const wrap=(name,body)=>'<g data-anville-visual-feature="'+id+'" data-position-certainty="area-only" transform="translate('+x+' '+y+')" pointer-events="none"><title>'+escape(name)+'</title>'+body+'</g>';
  if(id==='den-area')return wrap('Meloetta raid den area — raised earthen platform observed; upper surface partly occluded, exact entrance unknown','<g data-anville-den-footage-art data-source-time="91–99s"><ellipse cy="4" rx="12" ry="6" fill="#4c4137" opacity=".35"/><path d="M-12 -4L-11 4 -7 8 6 8 11 4 12 -4Z" fill="#875d42" stroke="#5c4236" stroke-width=".8"/><path d="M-11 0L-7 5 -4 4 -1 6 3 4 7 5 11 0" fill="none" stroke="#b68a60" stroke-width=".8"/><path d="M-12 -4L-8 -8 -3 -10 5 -10 10 -7 12 -3 9 1 5 3 -5 3 -10 1Z" fill="#d8c6a0" stroke="#907e61" stroke-width=".9"/><path d="M-8 -6L-3 -8 5 -8 9 -5 7 -2 -6 -2Z" fill="#e4d5b4" opacity=".7"/><path d="M-4 1H4L5 10H-5Z" fill="#735137" stroke="#4d3528" stroke-width=".65"/><path data-anville-den-stair-art d="M-4 2H4 M-4 4.5H4 M-4.5 7H4.5 M-5 9.5H5" stroke="#b49158" stroke-width="1.55"/><path d="M-5 1V10 M5 1V10" stroke="#65452d" stroke-width=".7"/></g>');
  if(id==='hidden-ultra-ball')return wrap('Hidden Ultra Ball area — search marker, not a visible ground item','<circle r="5.2" fill="#f0e6bb" stroke="#30383b" stroke-width="1"/><path d="M-5 0A5 5 0 0 1 5 0Z" fill="#41454b"/><path d="M-3 -3H3" stroke="#f5d45d" stroke-width="1.5"/><path d="M-5 0H5" stroke="#30383b"/><circle r="1.3" fill="#fff" stroke="#30383b"/>');
- if(id==='station-service')return wrap('Station attendant area — exact standing tile unknown',anvilleNpcArt(0,0,'#506b9c',1.4));
+ if(id==='station-service')return wrap('Station attendant area — exact standing tile unknown','<g data-anville-station-figure data-position-certainty="observed-approximate" transform="translate(25 -2)">'+anvilleNpcArt(0,0,'#57864b',1.25)+'<path d="M-4 -4.5H4V-5.4H2.8V-7H-2.8V-5.4H-4Z" fill="#648b4f" stroke="#364b38" stroke-width=".5"/></g>');
  if(id==='bridge-figures')return wrap('Three bridge figures observed — grouping only',anvilleBridgeNpcArt());
  return wrap('NPCs inside house — inspect interior for recorded approximate positions','<rect x="-6" y="-6" width="12" height="11" rx="2" fill="#e7d9ae" stroke="#4c4b43"/>'+anvilleNpcArt(0,0,id==='rare-candy-gift'?'#90744c':'#496e92',1.05));
 }
@@ -358,9 +358,11 @@ function anvilleFootageArt(svg){
  svg=svg.replace(/<g data-anville-platform-bin>[\s\S]*?<\/g>/,'<g data-anville-platform-bin data-anville-footage-prop="dark-round-bin"><title>Dark round wastebasket (observed in Movie 8)</title><path d="M54.8 268Q58 266 61.2 268L60.5 272Q58 274 55.5 272Z" fill="#46515b" stroke="#29343c" stroke-width=".6"/><ellipse cx="58" cy="268" rx="3.2" ry="2" fill="#78828b" stroke="#39454f" stroke-width=".6"/><ellipse cx="58" cy="268" rx="2.1" ry="1.15" fill="#252d36"/></g>');
  return svg;
 }
+// Dec 5 30s: approximate bridge-local x fractions 0.29, 0.66, 0.96 of the existing 26–149 span.
+// Dec 5 12s: green-uniform attendant beside eastern safety edge. Not exact collision or standing tiles.
 function anvilleBridgeNpcArt(){
- const fig=(x,coat,head,extra)=>'<g data-anville-bridge-figure="'+head+'" transform="translate('+x+' 0)" pointer-events="none">'+anvilleNpcArt(0,0,coat,1.25)+extra+'</g>';
- return fig(-7,'#5b8a4e','green-bow','<path d="M-3 -7L-1 -8 0 -7 2 -8 3 -6 0 -5Z" fill="#9acb63" stroke="#395c3d" stroke-width=".45"/>')+fig(0,'#544c49','brown-hat','<path d="M-4 -4.5H4L3 -6H1.8L1.4 -8H-1.4L-2 -6H-3Z" fill="#68504e" stroke="#382f36" stroke-width=".5"/>')+fig(7,'#4d8152','green-cap','<path d="M-4 -4.5H4V-5.4H2.8V-7H-2.8V-5.4H-4Z" fill="#648b4f" stroke="#364b38" stroke-width=".5"/>');
+ const fig=(x,coat,head,extra)=>'<g data-anville-bridge-figure="'+head+'" data-position-certainty="observed-approximate" transform="translate('+x+' -6)" pointer-events="none">'+anvilleNpcArt(0,0,coat,1.25)+extra+'</g>';
+ return fig(-31,'#5b8a4e','green-bow','<path d="M-3 -7L-1 -8 0 -7 2 -8 3 -6 0 -5Z" fill="#9acb63" stroke="#395c3d" stroke-width=".45"/>')+fig(15,'#544c49','brown-hat','<path d="M-4 -4.5H4L3 -6H1.8L1.4 -8H-1.4L-2 -6H-3Z" fill="#68504e" stroke="#382f36" stroke-width=".5"/>')+fig(52,'#4d8152','green-cap','<path d="M-4 -4.5H4V-5.4H2.8V-7H-2.8V-5.4H-4Z" fill="#648b4f" stroke="#364b38" stroke-width=".5"/>');
 }
 // Owner Movie 7 at 2, 15, 22, 30, 40, 48, 68 and 76s: pitched blue roofs,
 // blue door awnings, amber window panes, hedges and darker side walls.
