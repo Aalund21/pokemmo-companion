@@ -115,3 +115,17 @@ test('Dec 5 daylight footage shows a raised raid platform, stairs and railway sh
   }
  }
 });
+test('Dec 5 railway footage preserves turntable, both trains and platform furniture across map views',()=>{
+ for(const selected of ['town','station','rail-yard','north-grass','south-edge','interior-n','interior-sw','interior-se']){
+  for(const landmarks of [true,false]){
+   const h=M.render(id,{selected,landmarks,overviewFirst:true},null,route);
+   assert.equal((h.match(/data-anville-footage-turntable/g)||[]).length,1);
+   assert.deepEqual([...h.matchAll(/data-anville-footage-train="([^"]+)"/g)].map(x=>x[1]),['display','station']);
+   assert.equal((h.match(/data-anville-train-roof-vent/g)||[]).length,3);
+   assert.equal((h.match(/data-anville-train-green-band/g)||[]).length,1);
+   assert.equal((h.match(/data-anville-footage-benches/g)||[]).length,1);
+   assert.match(h,/preserveAspectRatio="xMidYMid meet" viewBox="0 0 339 344"/);
+   assert.doesNotMatch(h,/NaN|undefined/);
+  }
+ }
+});
