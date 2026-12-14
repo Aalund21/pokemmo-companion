@@ -428,3 +428,14 @@ test('Anville shed, cliffs, den and miniature characters retain appearance-only 
   assert.doesNotMatch(h,/NaN|undefined/);
  }
 });
+test('Anville detailed rail materials and interiors preserve existing section geometry',()=>{
+ for(const selected of ['town','south-edge','north-grass','rail-yard','station','interior-n','interior-sw','interior-se'])for(const landmarks of [true,false]){
+  const h=M.render(route.id,{selected,landmarks,overviewFirst:false},null,route);
+  assert.equal((h.match(/data-anville-detailed-track/g)||[]).length,6);
+  assert.equal((h.match(/<g data-anville-rail-trace>/g)||[]).length,5);
+  assert.match(h,/data-anville-ground-material="short-grass"/);
+  assert.match(h,/data-anville-fence-material="wood"/);
+  if(selected.startsWith('interior'))assert.match(h,/data-anville-furniture-detail/);
+  assert.doesNotMatch(h,/NaN|undefined/);
+ }
+});
