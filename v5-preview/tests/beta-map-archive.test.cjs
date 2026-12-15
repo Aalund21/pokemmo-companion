@@ -102,3 +102,14 @@ test('same-name building entrances and one-way interior transitions preserve the
  assert.deepEqual(drop.destination,{name:'Relic Castle',zone:162,arrival:[10.5/32,11.5/32]});
  const unknown=views.find(v=>v.zone===162).markers[0];assert.equal(unknown.destination,undefined);assert.equal(unknown.connectionLabel,'Zone 999 · section 999');
 });
+
+test('same-section warps retain distinct landing coordinates and multi-tile footprint metadata',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Cave',zone:160}],matrices:{},interiorArtwork:{zones:{160:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{'160:0':{zone:160,target_zone:160,target_warp:1,anchor:[0,0,8,10],width:3,height:1,reciprocal:true},'160:1':{zone:160,target_zone:160,target_warp:0,anchor:[0,0,20,15],width:1,height:1,reciprocal:true}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const markers=c.areas[0].views[0].markers,entry=markers.find(m=>m.key==='160:0');
+ assert.equal(entry.connectionLabel,'Warp within section 160');assert.deepEqual(entry.footprint,[3,1]);
+ assert.deepEqual(entry.destination,{name:'Cave',zone:160,arrival:[20.5/32,15.5/32]});
+ assert.equal(markers.find(m=>m.key==='160:1').footprint,undefined);
+});
