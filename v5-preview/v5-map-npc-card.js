@@ -37,9 +37,14 @@ function mount(parent,readJson){
  }
  function paint(name,m,ref){
   body.replaceChildren();const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
-  title.textContent=t?.name||(m.type==='actor'?'NPC · identity unverified':m.label);note(body,name+' · '+(m.conditional?'Conditional native actor':'Original map record'));
+  const candidate=m.type==='actor'?ref?.roleLinks?.[m.key]:null,role=candidate&&candidate.script===m.script?candidate:null;
+  title.textContent=t?.name||role?.name||(m.type==='actor'?'NPC · identity unverified':m.label);note(body,name+' · '+(m.conditional?'Conditional native actor':'Original map record'));
   if(t){note(body,'Native trainer script and unique area/class/name match. Current PokeMMO placement and roster still require verification.');trainer(body,t,ref)}
-  else{note(body,'No exact reviewed interaction is linked to this sprite yet.');fact(body,'Native record',m.key);fact(body,'Script',m.script)}
+  else if(role){note(body,role.evidence);note(body,'Source-linked reference; current PokeMMO placement and behavior still require verification.');
+   if(role.kind==='gift'){const g=ref.gifts.find(g=>g.id===role.id);if(g)gift(body,g,ref)}
+   if(role.kind==='trade'){const tr=ref.trades.find(t=>t.id===role.id);if(tr)trade(body,tr)}
+   if(role.kind==='shop'){const shops=ref.shops.filter(s=>s.floor===role.floor&&(!role.shopName||s.name===role.shopName));if(!role.shopName)note(body,'Floor inventory references — which counter sells each category is not established.');for(const s of shops)shop(body,s)}
+  }else{note(body,'No exact reviewed interaction is linked to this sprite yet.');fact(body,'Native record',m.key);fact(body,'Script',m.script)}
   if(ref)others(body,ref,t?.id,()=>paint(name,m,ref));
  }
  async function open(name,m){
