@@ -87,3 +87,18 @@ test('native exits resolve exact destination sections; adjacent chunks are separ
  assert.deepEqual(adj.destination,{name:'Route 8',zone:114,matrix:'0'});assert.equal(adj.x,.97);assert.equal(adj.y,.5);
  assert.equal(v.origin,undefined);
 });
+
+test('same-name building entrances and one-way interior transitions preserve the exact arrival warp',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Relic Castle',zone:160,regional:[[0,4,4]]},{name:'Relic Castle',zone:161},{name:'Relic Castle',zone:162}],matrices:{0:[{x:4,y:4,location:'Relic Castle'}]},stitchedImages:{'0_4_4':'maps/a.png'},interiorArtwork:{zones:{161:{'0_0':{path:'maps/z.webp'}},162:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{'160:0':{zone:160,target_zone:161,target_warp:0,anchor:[4,4,8,10],reciprocal:true},'161:0':{zone:161,target_zone:160,target_warp:0,anchor:[0,0,2,4],reciprocal:true},'161:1':{zone:161,target_zone:162,target_warp:0,anchor:[0,0,20,15],reciprocal:false},'162:0':{zone:162,target_zone:999,target_warp:0,anchor:[0,0,10,11],reciprocal:false}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const views=c.areas[0].views,entry=views.find(v=>v.zone===160).markers[0];
+ assert.equal(entry.connectionLabel,'Enter · section 161');
+ assert.deepEqual(entry.destination,{name:'Relic Castle',zone:161,arrival:[2.5/32,4.5/32]});
+ const inside=views.find(v=>v.zone===161).markers;
+ assert.equal(inside.find(m=>m.key==='161:0').connectionLabel,'Outside · section 160');
+ const drop=inside.find(m=>m.key==='161:1');assert.equal(drop.connectionLabel,'Section 162');assert.equal(drop.oneWay,true);
+ assert.deepEqual(drop.destination,{name:'Relic Castle',zone:162,arrival:[10.5/32,11.5/32]});
+ const unknown=views.find(v=>v.zone===162).markers[0];assert.equal(unknown.destination,undefined);assert.equal(unknown.connectionLabel,'Zone 999 · section 999');
+});
