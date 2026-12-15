@@ -54,7 +54,7 @@ let regionalReferenceRequest=null;
 window.addEventListener('message',async e=>{
  const x=e.data,frame=current,id=sequence;
  if(!(frame instanceof HTMLIFrameElement)||frame.title!=='Private regional map preview'||e.source!==frame.contentWindow||e.origin!=='null'||!x||x.type!=='pokemmo:regional-npc-request-v1')return;
- if(!Number.isSafeInteger(x.request)||x.request<1||!Object.hasOwn(privateRegions,x.region)||typeof x.area!=='string'||!x.area.trim()||x.area.length>100||/[\x00-\x1f\x7f]/.test(x.area))return;
+ if(!Number.isSafeInteger(x.request)||x.request<1||typeof x.region!=='string'||!Object.hasOwn(privateRegions,x.region)||typeof x.area!=='string'||!x.area.trim()||x.area.length>100||Array.from(x.area).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return;
  regionalReferenceRequest?.abort();const ctrl=new AbortController();regionalReferenceRequest=ctrl;
  const key=JSON.stringify([x.region,x.area]);let reference=null;
  try{
