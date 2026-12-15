@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 185px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
-</style></head><body><main><header><h1>Unova regional map</h1><a href="./">Back to companion</a></header><p>The private beta map opens automatically when hosted map storage is ready. A local checkpoint is an optional offline fallback. Experimental routes are not promoted to the companion's default planner.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button></div><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
+</style></head><body><main><header><h1>Unova regional map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const MAX_BYTES=100*1024*1024;
@@ -30,6 +30,57 @@ function frameBoot(){
   if(pos!==end)throw Error('Unexpected ZIP directory data');
   return {files,async read(name){const e=files.get(name);if(!e)throw Error('Missing ZIP entry: '+name);const src=bytes.subarray(e.begin,e.begin+e.compressed);let out;if(e.method===0)out=src.slice().buffer;else out=await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();if(out.byteLength!==e.plain)throw Error('ZIP length mismatch: '+name);return out}};
  }
+
+ function playerView(data,version){
+  const research=document.querySelector('main');if(!research)return;
+  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(parent)parent.append(x);return x};
+  const style=el('style','',document.head);style.textContent='#playerMap{padding:12px;max-width:1100px;margin:auto}#playerMap input,#playerMap select{width:100%;min-width:0}#playerMap .pm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#playerMap .pm-row button{min-height:40px}#pmViewport{overflow:auto;max-height:65dvh;border:1px solid #526279;border-radius:8px;background:#0b1220}#pmCanvas{display:block;min-width:0;max-width:none;image-rendering:pixelated}#pmNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:210px;overflow:auto}#pmNames button{text-align:left;overflow-wrap:anywhere}#pmNames button[aria-pressed=true]{background:#2563eb}#pmInfo{font-size:13px;color:#a8b4c7}#pmResearch{padding:8px} [hidden]{display:none!important}';
+  const p=el('main','');p.id='playerMap';research.before(p);research.hidden=true;
+  const title=el('h1','Unova',p),head=el('p','Choose a city, route or cave.',p);head.className='muted';
+  const toggle=el('button','Research tools',p);toggle.id='pmResearch';toggle.onclick=()=>{research.hidden=false;p.hidden=true;back.hidden=false;window.scrollTo(0,0)};
+  const back=el('button','← Return to Unova maps');back.hidden=true;research.before(back);back.onclick=()=>{research.hidden=true;p.hidden=false;back.hidden=true;window.scrollTo(0,0)};
+  const search=el('input','',p);search.id='pmSearch';search.type='search';search.placeholder='Search areas';search.setAttribute('aria-label','Search Unova areas');search.style.margin='12px 0 6px';
+  const list=el('div','',p);list.id='pmNames';list.setAttribute('aria-label','Named Unova areas');
+  const section=el('section','',p);section.hidden=true;section.id='pmArea';
+  const heading=el('h2','',section);heading.style.marginTop='12px';
+  const selector=el('select','',section);selector.setAttribute('aria-label','Map section');selector.id='pmSection';
+  const tools=el('div','',section);tools.className='pm-row';
+  const minus=el('button','−',tools),reset=el('button','100%',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');plus.setAttribute('aria-label','Zoom in');reset.setAttribute('aria-label','Reset zoom');
+  const viewport=el('div','',section);viewport.id='pmViewport';const canvas=el('canvas','',viewport);canvas.id='pmCanvas';canvas.setAttribute('aria-label','Selected native terrain map');
+  const info=el('p','',section);info.id='pmInfo';info.setAttribute('aria-live','polite');
+  const groups=new Map();for(const z of data.zoneDirectory||[]){if(!z.name)continue;if(!groups.has(z.name))groups.set(z.name,[]);groups.get(z.name).push(z)}
+  const names=[...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const validImage=x=>typeof x==='string'&&x.startsWith('blob:');
+  function zoneViews(z){
+   const views=[],add=(label,cells,kind)=>{if(cells.length)views.push({label,cells,kind,zone:z.zone})};
+   if(z.anville){const image=data.pokemmoOverlay?.areas?.anville?.image;if(validImage(image))add('Town map',[{x:0,y:0,image,size:2}],'native')}
+   const regional=new Map();
+   for(const [m,x,y] of z.regional||[]){const row=data.matrices?.[m]?.find(r=>r.x===x&&r.y===y);const image=data.stitchedImages?.[m+'_'+x+'_'+y]||data.propImages?.[row?.propImage]||data.assignedImages?.[row?.nativeImage];if(validImage(image)){if(!regional.has(m))regional.set(m,[]);regional.get(m).push({x,y,image,size:1})}}
+   for(const [m,cells] of regional)add('Outdoor map'+(regional.size>1?' · layout '+m:''),cells,'native');
+   if(!z.anville&&!regional.size){
+    const cells=new Map();
+    for(const [key,record] of Object.entries(data.interiorArtwork?.zones?.[z.zone]||{})){const [x,y]=key.split('_').map(Number);if(validImage(record.path))cells.set(key,{x,y,image:record.path,size:1})}
+    for(const [key,record] of Object.entries(data.extraNativeMaps?.zones?.[z.zone]?.cells||{})){const [x,y]=key.split('_').map(Number);if(validImage(record.path)&&!cells.has(key))cells.set(key,{x,y,image:record.path,size:1})}
+    for(const [key,record] of Object.entries(data.overlayChunkRecovery?.review?.zones?.[z.zone]?.cells||{})){const [x,y]=record.chunk||key.split('_').map(Number);if(validImage(record.image)&&record.width===32)cells.set(key,{x,y,image:record.image,size:1})}
+    add('Section '+z.zone,[...cells.values()],'native');
+   }
+   const rail=data.railTerrainReview?.zones?.[z.zone];if(!views.length&&validImage(rail?.image))add('Terrain preview',[{x:0,y:0,image:rail.image,size:2}],'diagnostic');
+   return views;
+  }
+  let area='',views=[],zoom=1,seq=0;
+  function refreshNames(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const n of names.filter(n=>n.toLowerCase().includes(q))){const b=el('button',n,list);b.setAttribute('aria-pressed',String(n===area));b.onclick=()=>choose(n)}if(!list.childNodes.length)el('p','No matching areas.',list)}
+  function choose(name){area=name;heading.textContent=name;section.hidden=false;views=groups.get(name).flatMap(zoneViews);views.sort((a,b)=>Number(b.label.startsWith('Outdoor')||b.label==='Town map')-Number(a.label.startsWith('Outdoor')||a.label==='Town map')||Number(b.kind==='diagnostic')-Number(a.kind==='diagnostic')||a.zone-b.zone);selector.replaceChildren();views.forEach((v,i)=>{const o=el('option',v.label+(views.filter(x=>x.label===v.label).length>1?' · zone '+v.zone:''),selector);o.value=String(i)});selector.hidden=views.length<=1;zoom=1;refreshNames();draw();heading.scrollIntoView({block:'nearest'})}
+  function applyZoom(){const base=Math.min(Math.max(1,viewport.clientWidth),canvas.width);canvas.style.width=Math.round(base*zoom)+'px';canvas.style.height='auto';reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=1;plus.disabled=zoom>=4}
+  async function draw(){const token=++seq,v=views[Number(selector.value)||0];if(!v){viewport.hidden=true;tools.hidden=true;info.textContent='No reviewed terrain image is available for this area. Research tools retain its native records.';return}viewport.hidden=false;tools.hidden=false;
+   const minX=Math.min(...v.cells.map(c=>c.x)),minY=Math.min(...v.cells.map(c=>c.y)),w=Math.max(...v.cells.map(c=>c.x+c.size))-minX,h=Math.max(...v.cells.map(c=>c.y+c.size))-minY;
+   if(w<1||h<1||w>32||h>32){info.textContent='Map extent requires research review.';viewport.hidden=true;return}
+   const px=Math.min(512,Math.floor(4096/Math.max(w,h)));canvas.width=w*px;canvas.height=h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);applyZoom();viewport.scrollLeft=viewport.scrollTop=0;
+   info.textContent='Loading terrain…';let failed=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{const im=new Image();im.onload=()=>{if(token===seq)ctx.drawImage(im,(c.x-minX)*px,(c.y-minY)*px,c.size*px,c.size*px);resolve()};im.onerror=()=>{failed++;resolve()};im.src=c.image})));if(token!==seq)return;
+   info.textContent=(v.kind==='diagnostic'?'Incomplete terrain preview; some materials and objects are missing.':'Original-ROM terrain preview; NPCs, items, collision and PokeMMO-specific additions are not fully verified.')+(failed?' '+failed+' images unavailable.':'');
+  }
+  selector.onchange=()=>{zoom=1;draw()};search.oninput=refreshNames;minus.onclick=()=>{zoom=Math.max(1,zoom-.5);applyZoom()};plus.onclick=()=>{zoom=Math.min(4,zoom+.5);applyZoom()};reset.onclick=()=>{zoom=1;applyZoom()};addEventListener('resize',()=>{if(!p.hidden&&!section.hidden&&!viewport.hidden)applyZoom()});
+  refreshNames();
+ }
  async function load(buffer,version){
   const zip=zipIndex(buffer),html=new TextDecoder('utf-8',{fatal:true}).decode(await zip.read('unova_overview.html'));
   const parsed=new DOMParser().parseFromString(html,'text/html'),scripts=[...parsed.querySelectorAll('script')];if(scripts.length!==1||scripts[0].hasAttribute('src'))throw Error('Unexpected checkpoint viewer structure');
@@ -43,7 +94,7 @@ function frameBoot(){
   function remap(x){if(typeof x==='string')return urls.get(x)??x;if(x&&typeof x==='object')for(const k of Object.keys(x))x[k]=remap(x[k]);return x}remap(data);
   scripts[0].remove();document.title=parsed.title;for(const node of parsed.head.querySelectorAll('style,meta[name="viewport"]'))document.head.append(document.importNode(node,true));document.body.replaceChildren(...[...parsed.body.childNodes].map(n=>document.importNode(n,true)));
   const script=document.createElement('script');script.textContent=code.slice(0,start)+JSON.stringify(data).replace(/</g,'\\u003c')+code.slice(end);document.body.append(script);
-  if(!document.getElementById('winterAccessPanel')||!document.getElementById('w9Canvas'))throw Error('Checkpoint UI did not initialize');report('ready',version+' opened locally · '+paths.length+' referenced map images');
+  if(!document.getElementById('winterAccessPanel')||!document.getElementById('w9Canvas'))throw Error('Checkpoint UI did not initialize');if(version==='v122')playerView(data,version);report('ready',version+' map ready · '+paths.length+' referenced images');
  }
  addEventListener('error',e=>report('error','Map viewer error: '+e.message));
  addEventListener('message',function receive(e){if(e.source!==parent||e.data?.type!=='unova-checkpoint-load'||!(e.data.buffer instanceof ArrayBuffer))return;removeEventListener('message',receive);load(e.data.buffer,e.data.version).catch(err=>report('error',String(err.message||err))) });
@@ -54,7 +105,7 @@ function beginLoad(message){
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
-function failed(id,message){if(id!==sequence)return;status.textContent=message;input.disabled=false;hosted.disabled=false;clear.disabled=false;}
+function failed(id,message){if(id!==sequence)return;status.textContent=message;input.disabled=false;hosted.disabled=false;clear.disabled=false;document.getElementById('mapOptions').open=true;}
 async function openBuffer(buffer,id){
  if(id!==sequence)return;
  if(!crypto.subtle||typeof DecompressionStream!=='function')throw Error('This browser cannot open verified ZIPs. Use a current Safari or Chromium browser over HTTPS.');
