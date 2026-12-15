@@ -37,7 +37,8 @@ function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=1500
    const signed=signGet(cfg,key,new Date(now()));
    const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(60000)});
    if(!response.ok){report('storage-http-'+response.status);await response.body?.cancel().catch(()=>{});return null}
-   if(Number(response.headers.get('content-length'))!==pin.bytes||!response.body){report('unexpected-object-length');await response.body?.cancel().catch(()=>{});return null}
+   const length=response.headers.get('content-length');
+   if((length!==null&&(!/^\d+$/.test(length)||Number(length)!==pin.bytes))||!response.body){report('unexpected-object-length');await response.body?.cancel().catch(()=>{});return null}
    const reader=response.body.getReader(),data=Buffer.alloc(pin.bytes);let offset=0;
    try{
     for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>data.length){report('object-too-large');return null}data.set(value,offset);offset+=value.length}
@@ -46,7 +47,7 @@ function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=1500
     report('object-verified');return data;
    }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
   })().catch(()=>{report('storage-fetch-failed');return null});
-  const result=await pending;if(!result){pending=null;nextRetry=now()+retryMs}return result;
+  const request=pending,result=await request;if(!result&&pending===request){pending=null;nextRetry=now()+retryMs}return result;
  };
 }
 module.exports={config,signGet,createBucketReader};
