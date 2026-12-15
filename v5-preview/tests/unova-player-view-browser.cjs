@@ -59,7 +59,7 @@ const boot=html.slice(start,end);
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
-    if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',headers:{'content-length':String(Buffer.byteLength(body))},body})}
+    if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',body})}
     if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="red"/></svg>'});
     return route.fulfill({status:404,body:'not found'});
    });
