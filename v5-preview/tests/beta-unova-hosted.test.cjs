@@ -72,3 +72,16 @@ test('catalog loader accepts missing Content-Length but bounds actual decoded by
  await assert.rejects(read(new Response('<html>proxy error</html>',{headers:{'content-type':'text/html'}})),/response type/);
  await assert.rejects(read(new Response('{broken',{headers})),SyntaxError);
 });
+
+test('NPC references endpoint is private, read-only, and exact-area scoped',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth},endpoint='/api/unova-map/v122/npc-references';
+ assert.equal((await fetch(url+endpoint+'?area=Shopping%20Mall')).status,401);
+ assert.equal((await fetch(url+endpoint+'?area=Shopping%20Mall',{headers,method:'POST'})).status,405);
+ assert.equal((await fetch(url+endpoint,{headers})).status,400);
+ assert.equal((await fetch(url+endpoint+'?area='+encodeURIComponent('../beta-server.cjs'),{headers})).status,404);
+ const response=await fetch(url+endpoint+'?area=Shopping%20Mall',{headers});
+ assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
+ const ref=await response.json();assert.equal(ref.area,'Shopping Mall Nine');
+ assert.equal(ref.trainers.find(t=>t.id===ref.scriptLinks['3097']).name,'Waiter Bert');assert.equal(ref.shops.length,5);
+ const open=await start(t,{});assert.equal((await fetch(open+endpoint+'?area=Shopping%20Mall')).status,404);
+});

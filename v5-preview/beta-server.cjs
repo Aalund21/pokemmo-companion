@@ -5,6 +5,8 @@ const root=__dirname;
 const DiscordFeed=require('./beta-discord-feed.cjs');
 const MapStorage=require('./beta-map-storage.cjs');
 const MapArchive=require('./beta-map-archive.cjs'),MapCatalog=require('./beta-map-catalog.cjs');
+const NpcReferences=require('./beta-npc-references.cjs');
+let npcIndexPromise;function readNpcReferences(){return npcIndexPromise??=fs.readFile(path.join(root,'v5-route-data.js'),'utf8').then(NpcReferences.createReferenceIndex).catch(e=>{npcIndexPromise=null;throw e})}
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 // Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
 const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html","/unova-local-review.html"]);
@@ -102,6 +104,14 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const q=requests?.(1);if(q&&!q.allowed)return limited(q);
  if(!readMethod)return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
  if(p==='/api/discord-world-feed'&&expected){if(req.method==='HEAD')return send(200,'',{'Content-Type':'application/json; charset=utf-8'});const disabledCode=discordConfigError?'configuration-invalid':'server-disabled';const body=JSON.stringify(discordFeed?await discordFeed():{enabled:false,code:disabledCode,reports:[],status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{supported:kind!=='pheno',configured:false,last:0,stale:true,code:disabledCode}]))});const allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);return send(200,body,{'Content-Type':'application/json; charset=utf-8'})}
+ if(p==='/api/unova-map/v122/npc-references'){
+  if(!expected)return send(404,'Not found');
+  const area=new URL(req.url,'http://localhost').searchParams.get('area');if(!area||area.length>100)return send(400,'Invalid area');
+  const ref=(await readNpcReferences())(area);if(!ref)return send(404,'No reviewed NPC references for this area');
+  const data=Buffer.from(JSON.stringify(ref));if(data.length>1024*1024)return send(503,'NPC reference exceeds limit');
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  return send(200,data,{'Content-Type':'application/json; charset=utf-8','Content-Length':data.length,'Cache-Control':'private, no-store','Vary':'Authorization'});
+ }
  const imageMatch=/^\/api\/unova-map\/v122\/image\/(0|[1-9][0-9]{0,3})$/.exec(p);
  if(p==='/api/unova-map/v122/catalog'||imageMatch){
   if(!expected)return send(404,'Not found');
