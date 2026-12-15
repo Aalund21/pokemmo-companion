@@ -55,10 +55,13 @@ const boot=html.slice(start,end);
    assert.deepEqual(errors,[]);
    // Hosted player uses catalog plus selected images, never the archive at startup.
    const requests=[];
-   const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
+   const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
+    if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
+    if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
+
     if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',body})}
     if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="red"/></svg>'});
     return route.fulfill({status:404,body:'not found'});
@@ -123,6 +126,17 @@ const boot=html.slice(start,end);
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(requests.filter(x=>x.includes('/image/2')).length,1);
    assert.equal(await hosted.getByText('Map landmarks (2)',{exact:true}).count(),1);
+   assert.equal(requests.filter(x=>x.endsWith('/npc-references')).length,0);
+   await hosted.getByLabel('Fit map').click();
+   await areaCanvas.click({position:await areaCanvas.evaluate(c=>({x:(26.5/64)*c.clientWidth,y:(38.5/64)*c.clientHeight-7}))});
+   const npc=page.getByRole('dialog',{name:'NPC card'});
+   await npc.getByRole('heading',{name:'Fixture Trainer',exact:true}).waitFor();
+   await npc.getByLabel('NPC battle stage').selectOption('1');
+   assert.match(await npc.innerText(),/Herdier/);assert.match(await npc.innerText(),/30–50/);assert.match(await npc.innerText(),/Crunch/);
+   await npc.getByLabel('Close NPC card').click();
+   assert.equal(await npc.isVisible(),false);assert.equal(await hosted.locator('#hostedMapCanvas').isVisible(),true);
+   assert.equal(requests.filter(x=>x.endsWith('/npc-references')).length,1);
+
    await hosted.getByText('Map layers',{exact:true}).click();
    await hosted.getByLabel('Conditional NPCs / events').check();
    await hosted.getByText('Map landmarks (3)',{exact:true}).waitFor();
