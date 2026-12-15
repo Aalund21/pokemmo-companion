@@ -149,7 +149,9 @@ function renderHostedCatalog(catalog,id){
  const search=el('input','',p);search.type='search';search.placeholder='Search cities, routes and caves';search.setAttribute('aria-label','Search Unova areas');search.style.cssText='width:100%;margin:12px 0 6px;padding:10px';
  const list=el('div','',p);list.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:200px;overflow:auto';list.id='hostedAreaNames';
  const section=el('section','',p);section.hidden=true;
- const heading=el('h2','',section),select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
+ const heading=el('h2','',section);
+ const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
+ const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
  const minus=el('button','−',tools),reset=el('button','100%',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Reset zoom');plus.setAttribute('aria-label','Zoom in');
  const layers=el('div','',section);layers.className='file';layers.style.margin='8px 0';
@@ -164,7 +166,7 @@ function renderHostedCatalog(catalog,id){
 
  let area=null,zoom=1,drawId=0;
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a){area=a;heading.textContent=a.name;section.hidden=false;select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=1;names();draw();heading.scrollIntoView({block:'nearest'})}
+ function choose(a){area=a;heading.textContent=a.name;section.hidden=false;oldMap.hidden=a.name!=='Anville Town';select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=1;names();draw();heading.scrollIntoView({block:'nearest'})}
  function scale(){canvas.style.width=Math.round(Math.min(Math.max(1,viewport.clientWidth),canvas.width)*zoom)+'px';canvas.style.height='auto';reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=1;plus.disabled=zoom>=4}
  async function draw(){
   const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;records.replaceChildren();
