@@ -4,11 +4,16 @@
 const crypto=require('node:crypto');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const hmac=(key,value)=>crypto.createHmac('sha256',key).update(value).digest();
-function config(env=process.env){
+// Log only bounded diagnostic codes, never credential values or signed URLs.
+function config(env=process.env,report=()=>{}){
  const {BETA_MAP_BUCKET_ENDPOINT:endpoint,BETA_MAP_BUCKET_NAME:bucket,BETA_MAP_BUCKET_REGION:region,BETA_MAP_BUCKET_READ_KEY:accessKey,BETA_MAP_BUCKET_READ_SECRET:secretKey}=env;
- if(![endpoint,bucket,region,accessKey,secretKey].some(Boolean))return null;
- if(endpoint!=='https://t3.storageapi.dev'||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket||'')||region!=='auto'||!accessKey||!secretKey||/[\r\n]/.test(accessKey+secretKey))return null;
- return {endpoint,bucket,region,accessKey,secretKey};
+ if(![endpoint,bucket,region,accessKey,secretKey].some(Boolean)){report('not-configured');return null}
+ if(!/^https:\/\/t3\.storageapi\.dev\/?$/.test(endpoint||'')){report('invalid-endpoint');return null}
+ if(!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket||'')){report('invalid-bucket-name');return null}
+ if(region!=='auto'){report('invalid-region');return null}
+ if(!accessKey||!secretKey){report('missing-read-credentials');return null}
+ if(/[\r\n]/.test(accessKey+secretKey)||accessKey.includes('${{')||secretKey.includes('${{')){report('invalid-read-credentials');return null}
+ report('configured');return {endpoint:'https://t3.storageapi.dev',bucket,region,accessKey,secretKey};
 }
 function signGet(cfg,key,date=new Date()){
  if(!/^unova_overview_v[0-9]+\.zip$/.test(key))throw Error('Map key not allowlisted');
@@ -23,7 +28,7 @@ function signGet(cfg,key,date=new Date()){
  const signature=hmac(k,sts).toString('hex');
  return {url:'https://'+host+uri,headers:{'x-amz-content-sha256':empty,'x-amz-date':stamp,Authorization:'AWS4-HMAC-SHA256 Credential='+cfg.accessKey+'/'+scope+', SignedHeaders='+signed+', Signature='+signature}};
 }
-function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=15000}={}){
+function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=15000,report=()=>{}}={}){
  let pending=null,nextRetry=0;
  return async()=>{
   if(!cfg)return null;
@@ -31,14 +36,16 @@ function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=1500
   if(!pending)pending=(async()=>{
    const signed=signGet(cfg,key,new Date(now()));
    const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(60000)});
-   if(!response.ok||Number(response.headers.get('content-length'))!==pin.bytes||!response.body){await response.body?.cancel().catch(()=>{});return null}
+   if(!response.ok){report('storage-http-'+response.status);await response.body?.cancel().catch(()=>{});return null}
+   if(Number(response.headers.get('content-length'))!==pin.bytes||!response.body){report('unexpected-object-length');await response.body?.cancel().catch(()=>{});return null}
    const reader=response.body.getReader(),data=Buffer.alloc(pin.bytes);let offset=0;
    try{
-    for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>data.length)return null;data.set(value,offset);offset+=value.length}
-    if(offset!==pin.bytes||sha(data)!==pin.sha)return null;
-    return data;
+    for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>data.length){report('object-too-large');return null}data.set(value,offset);offset+=value.length}
+    if(offset!==pin.bytes){report('incomplete-object');return null}
+    if(sha(data)!==pin.sha){report('object-digest-mismatch');return null}
+    report('object-verified');return data;
    }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
-  })().catch(()=>null);
+  })().catch(()=>{report('storage-fetch-failed');return null});
   const result=await pending;if(!result){pending=null;nextRetry=now()+retryMs}return result;
  };
 }
