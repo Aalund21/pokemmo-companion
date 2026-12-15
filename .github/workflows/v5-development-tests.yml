@@ -143,6 +143,7 @@ jobs:
           node tests/tracker-dex-browser.cjs
           node tests/catch-rate-cards-browser.cjs
           node tests/task-navigation-browser.cjs
+          node tests/unova-player-view-browser.cjs
 
       - name: Verify inline breeding flow on mobile and desktop
         if: (matrix.shard == 'all' || matrix.shard == '3')
