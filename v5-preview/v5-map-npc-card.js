@@ -1,6 +1,27 @@
 /* NPC cards: hosted references only; no client access or progress mutation. */
 (function(root){
 'use strict';
+// Per-view bounded cache: static references, including known absent areas.
+// Aborted, malformed and transient responses never enter the cache.
+function createReferenceLoader(fetchReference,readJson,limit=32){
+ const cache=new Map();
+ return async function load(name,signal){
+  signal?.throwIfAborted();
+  if(cache.has(name)){const ref=cache.get(name);cache.delete(name);cache.set(name,ref);return ref}
+  const response=await fetchReference(name,signal);
+  signal?.throwIfAborted();
+  let ref=null;
+  if(response.status!==404){
+   if(!response.ok)throw Error('NPC references unavailable');
+   ref=await readJson(response);
+   if(!ref||!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');
+  }
+  signal?.throwIfAborted();
+  cache.delete(name);cache.set(name,ref);
+  if(cache.size>limit)cache.delete(cache.keys().next().value);
+  return ref;
+ };
+}
 function mount(parent,readJson){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
  const dialog=el('dialog','',parent);dialog.id='hostedNpcCard';dialog.setAttribute('aria-label','NPC card');dialog.style.cssText='width:min(460px,calc(100% - 24px));max-height:78dvh;border:1px solid #486473;border-radius:14px;padding:12px;background:#101f2a;color:#edf5f8;overflow:auto;overscroll-behavior:contain';
@@ -8,10 +29,11 @@ function mount(parent,readJson){
  const portrait=el('img','',head);portrait.alt='';portrait.style.cssText='width:44px;height:44px;object-fit:contain;image-rendering:pixelated';
  const title=el('h2','NPC',head);title.style.cssText='font-size:19px;flex:1;margin:0';
  const close=el('button','×',head);close.setAttribute('aria-label','Close NPC card');close.onclick=()=>dialog.close();
- const body=el('div','',dialog);let seq=0;
- dialog.addEventListener('close',()=>seq++);
+ const body=el('div','',dialog);let seq=0,controller=null;
+ // A queued close event from a previous opening must not cancel a reopened card.
+ dialog.addEventListener('close',()=>{if(!dialog.open){seq++;controller?.abort();controller=null}});
  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
- const cache=new Map();
+ const loadReference=createReferenceLoader((name,signal)=>fetch('/api/unova-map/v122/npc-references?area='+encodeURIComponent(name),{credentials:'same-origin',redirect:'error',signal}),readJson);
  function val(v){if(v==null)return 'Unknown';if(Array.isArray(v))return v.map(val).join(' · ');if(typeof v==='object')return Object.entries(v).map(([k,x])=>k+': '+val(x)).join(' · ');return String(v)}
  function note(p,t){if(t){const n=el('p',val(t),p);n.className='muted';return n}}
  function fact(p,k,v){if(v==null||v===''||Array.isArray(v)&&!v.length)return;const n=el('p','',p);el('strong',k+': ',n);n.append(val(v))}
@@ -48,14 +70,17 @@ function mount(parent,readJson){
   if(ref)others(body,ref,t?.id,()=>paint(name,m,ref));
  }
  async function open(name,m){
+  controller?.abort();const request=new AbortController();controller=request;
   const current=++seq;title.textContent=m.type==='actor'?'NPC':m.label;body.replaceChildren();note(body,'Loading interaction reference…');
   portrait.hidden=!Number.isInteger(m.sprite)||m.sprite<0||m.sprite>=3000;if(!portrait.hidden)portrait.src='/api/unova-map/v122/image/'+m.sprite;else portrait.removeAttribute('src');
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
-  try{let ref=cache.get(name);if(!ref){const response=await fetch('/api/unova-map/v122/npc-references?area='+encodeURIComponent(name),{credentials:'same-origin',redirect:'error'});if(response.status===404)ref=null;else{if(!response.ok)throw Error('NPC references unavailable');ref=await readJson(response);if(!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');cache.set(name,ref)}}
+  try{const ref=await loadReference(name,request.signal);
    if(current===seq&&dialog.open)paint(name,m,ref);
-  }catch(e){if(current===seq&&dialog.open){paint(name,m,null);note(body,'Reference data unavailable. Close and tap again to retry.')}}
+  }catch(e){if(!request.signal.aborted&&current===seq&&dialog.open){paint(name,m,null);note(body,'Reference data unavailable. Close and tap again to retry.')}}
+  finally{if(controller===request)controller=null}
  }
  return {open,close:()=>{if(dialog.open)dialog.close()}};
 }
-root.V5MapNpcCard={mount};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader};
+else root.V5MapNpcCard={mount};
 })(globalThis);
