@@ -1,6 +1,36 @@
 'use strict';
 // Read only the bundled factual reference data. The original ROM is never read by the hosted service.
 const links=require('./beta-npc-native-links.cjs');
+ // Local ROM evidence: native actor key + exact script. Gift/trade item arguments were decoded from
+ // script banks 700, 836 and 842, checked against item bank 54 and dialogue banks 382/457/460.
+ // Shop counter positions/roles from bank 700 and map 535, corroborated by the original-game
+ // left/right floor layout: https://bulbapedia.bulbagarden.net/wiki/Shopping_Mall_Nine
+ // The MMO's third-floor inventory categories differ; do not assign either category to a side.
+ const roleRegistry={
+  'Shopping Mall':{
+   '350:actor:7':{script:9,kind:'gift',id:'thunderstone',name:'Thunderstone worker',evidence:'Native dialogue and item-gift script match the reviewed worker reward.'},
+   '350:actor:12':{script:11,kind:'shop',floor:'1F',name:'Trainers’ Zone',shopName:"Trainers' Zone",evidence:'Native bottom-floor shop counter; same floor has one MMO shop reference.'},
+   '350:actor:13':{script:12,kind:'shop',floor:'2F',name:'TM Corner',shopName:'TM Corner',evidence:'Native right-hand middle-floor TM counter; reviewed MMO TM category matches this role.'},
+   '350:actor:14':{script:13,kind:'shop',floor:'2F',name:'Trainers’ Zone',shopName:"Trainers' Zone",evidence:'Native left-hand middle-floor ball counter; reviewed MMO ball category matches this role.'},
+   '350:actor:15':{script:14,kind:'shop',floor:'3F',name:'Top-floor left shop counter',evidence:'Native shop script; MMO floor categories known, left/right inventory assignment unverified.'},
+   '350:actor:16':{script:15,kind:'shop',floor:'3F',name:'Top-floor right shop counter',evidence:'Native shop script; MMO floor categories known, left/right inventory assignment unverified.'}
+  },
+  'Anville Town':{
+   '418:actor:12':{script:18,kind:'trade',id:'revive',name:'Weekend trader · Revive',evidence:'Native exchange script requests two Escape Ropes for one Revive; reviewed MMO reference matches.'},
+   '418:actor:14':{script:19,kind:'trade',id:'pp-up',name:'Weekend trader · PP Up',evidence:'Native exchange script requests one Star Piece for one PP Up; reviewed MMO reference matches.'},
+   '418:actor:13':{script:20,kind:'trade',id:'full-restore',name:'Weekend trader · Full Restore',evidence:'Native exchange script requests twenty Poké Balls for one Full Restore; reviewed MMO reference matches.'},
+   '421:actor:0':{script:1,kind:'gift',id:'rare-candy',name:'Depot Agent',evidence:'Native house script identifies the Depot Agent and lost-and-found reward; reviewed first-gift reference is not independently MMO-verified.'}
+  }
+ };
+ function rolesFor(name,route){
+  const out={};for(const [key,role] of Object.entries(Object.hasOwn(roleRegistry,name)?roleRegistry[name]:{})){
+   if(role.kind==='gift'&&!(route.items||[]).some(i=>i.id===role.id&&i.kind==='gift'))continue;
+   if(role.kind==='trade'&&!(route.exchangeReferences||[]).some(t=>t.id===role.id))continue;
+   if(role.kind==='shop'&&!(route.shopReferences||[]).some(s=>s.floor===role.floor&&(!role.shopName||s.name===role.shopName)))continue;
+   out[key]=role;
+  }return out
+ }
+
 function createReferenceIndex(source){
  const start=source.indexOf('const V5Routes=['),end=source.lastIndexOf('];');
  if(start<0||end<start)throw Error('Invalid route references');
@@ -15,7 +45,7 @@ function createReferenceIndex(source){
   const matches={};
   for(const [script,id] of Object.entries(link?.trainers||{})){const rows=trainers.filter(t=>t.id===id);if(rows.length===1)matches[script]=id}
   const ids=new Set((route.npcs||[]).flatMap(n=>n.itemIds||[]));
-  return {area:route.name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,npcs:route.npcs||[],gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
+  return {area:route.name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:rolesFor(name,route),npcs:route.npcs||[],gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
  };
 }
 module.exports={createReferenceIndex};
