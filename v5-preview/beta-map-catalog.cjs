@@ -2,6 +2,7 @@
 // Build a compact player catalog only from the verified archive, not from browser input.
 const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
+const {buildRegionAccess}=require('./beta-region-access.cjs');
 async function buildCatalog(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -59,7 +60,7 @@ async function buildCatalog(index){
    cells.push({...c,name:location});if(!groups.has(location))groups.set(location,[]);groups.get(location).push(c);
   }
   const labels=[...groups].map(([name,g])=>({name,x:g.reduce((s,c)=>s+c.x+.5,0)/g.length,y:g.reduce((s,c)=>s+c.y+.5,0)/g.length}));
-  return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels};
+  return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
  });
  return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
 }
