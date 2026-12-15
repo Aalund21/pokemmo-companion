@@ -81,7 +81,23 @@ const boot=html.slice(start,end);
    assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).isVisible(),true);
    assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).locator('title').textContent(),'Access from Route 1 · native entrance · destination position and traversal unverified');
    assert.match(await world.locator('svg').textContent(),/↳ Anville Town/);
-   await world.getByRole('button',{name:'Route 1',exact:true}).click();
+   // Map names must occupy empty space, not cover the native artwork or one another.
+   const measureLabels=()=>map.evaluate(svg=>{
+    const labels=[...svg.querySelectorAll('[data-regional-label]')].filter(g=>g.getAttribute('visibility')==='visible');
+    const shown=labels.filter(g=>g.querySelector('[data-map-label-box]').getAttribute('visibility')==='visible');
+    const bounds=shown.map(g=>{const r=g.querySelector('[data-map-label-box]');return ['x','y','width','height'].map(k=>Number(r.getAttribute(k)))});
+    const terrain=[...svg.querySelectorAll('image')].map(r=>['x','y','width','height'].map(k=>Number(r.getAttribute(k))));
+    const intersects=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
+    const route=labels.find(g=>g.getAttribute('aria-label')==='Route 1'),text=route.querySelector('text');
+    const m=svg.getScreenCTM();
+    return {shown:shown.length,terrainOverlap:bounds.some(b=>terrain.some(t=>intersects(b,t))),labelOverlap:bounds.some((b,i)=>bounds.slice(i+1).some(t=>intersects(b,t))),anchor:[route.querySelector('circle').getAttribute('cx'),route.querySelector('circle').getAttribute('cy')],font:Number(text.getAttribute('font-size'))*Math.hypot(m.a,m.b)};
+   });
+   const fitLabels=await measureLabels();assert.equal(fitLabels.shown,2);assert.equal(fitLabels.terrainOverlap,false);assert.equal(fitLabels.labelOverlap,false);assert.deepEqual(fitLabels.anchor,['9','10.5']);assert.ok(fitLabels.font>=8&&fitLabels.font<=15.01);
+   await world.getByLabel('Zoom map in').click();
+   const zoomLabels=await measureLabels();assert.equal(zoomLabels.terrainOverlap,false);assert.equal(zoomLabels.labelOverlap,false);assert.deepEqual(zoomLabels.anchor,fitLabels.anchor);assert.ok(zoomLabels.font>fitLabels.font&&zoomLabels.font<=15.01);
+   await world.getByLabel('Fit overview').click();
+
+   await world.getByRole('button',{name:'Route 1',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.deepEqual([...new Set(requests.filter(x=>x.includes('/image/')))].sort(),['/api/unova-map/v122/image/0','/api/unova-map/v122/image/1']);
    assert.equal(await hosted.locator('canvas').evaluate(c=>c.width),1024);
@@ -118,7 +134,7 @@ const boot=html.slice(start,end);
    await hosted.getByLabel('Fit map').click();
    await hosted.getByLabel('Zoom out',{exact:true}).click();
    assert.equal(await world.isVisible(),true,'Zooming out at fit returns to the region');
-   await world.getByRole('button',{name:'Route 1',exact:true}).click();
+   await world.getByRole('button',{name:'Route 1',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
 
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();
