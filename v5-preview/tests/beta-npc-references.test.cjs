@@ -19,3 +19,13 @@ test('stale trainer link IDs are excluded and unknown region never falls back to
  const raw='const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+ ';';
  const read=createReferenceIndex(raw);assert.deepEqual(read('Route 1').scriptLinks,{});assert.equal(read('Anville Town'),null);
 });
+
+test('regional lookups are scoped, use current bundled references, and do not borrow Unova links',()=>{
+ const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [region,area,name] of [['Kanto','Route 3','Lass Janice'],['Hoenn','Route 102','Youngster Calvin'],['Johto','Route 30','Youngster Joey'],['Sinnoh','Route 202','Youngster Tristan']]){
+  const ref=read(area,region);assert.equal(ref.region,region);assert.equal(ref.area,area);assert.equal(ref.trainers.filter(t=>t.name===name).length,1);assert.deepEqual(ref.scriptLinks,{});assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
+ const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
+ assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
+});
