@@ -32,3 +32,23 @@ test('unauthenticated and nonallowlisted requests never fetch bucket objects',as
  assert.equal(calls,0);
  const r=await fetch(url+'/api/unova-checkpoint/v122',{headers:{Authorization:auth}});assert.equal(r.status,503);assert.equal(calls,1);assert.doesNotMatch(await r.text(),/fixture-key|fixture-secret|storageapi/);
 });
+
+test('diagnostics identify configuration, permission, size and integrity failures without secrets',async()=>{
+ const status=[];
+ assert.equal(config({...env,BETA_MAP_BUCKET_READ_KEY:''},x=>status.push(x)),null);
+ assert.equal(config({...env,BETA_MAP_BUCKET_READ_KEY:'${{bucket.READ_ONLY_ACCESS_KEY_ID}}'},x=>status.push(x)),null);
+ assert.ok(config({...env,BETA_MAP_BUCKET_ENDPOINT:'https://t3.storageapi.dev/'},x=>status.push(x)));
+ assert.deepEqual(status,['missing-read-credentials','invalid-read-credentials','configured']);
+ const responses=[new Response('denied',{status:403}),new Response('x',{headers:{'content-length':'1'}}),new Response(Buffer.alloc(pin.bytes,2),{headers:{'content-length':String(pin.bytes)}}),new Response(data,{headers:{'content-length':String(pin.bytes)}})];
+ let n=0,clock=+date;const read=createBucketReader(cfg,{key,pin,now:()=>clock,retryMs:1,report:x=>status.push(x),fetcher:async()=>responses[n++]});
+ for(let i=0;i<3;i++){assert.equal(await read(),null);clock+=2}
+ assert.deepEqual(await read(),data);
+ assert.deepEqual(status.slice(3),['storage-http-403','unexpected-object-length','object-digest-mismatch','object-verified']);
+ assert.doesNotMatch(status.join(' '),/fixture-key|fixture-secret/);
+});
+test('startup verification is opt-in and cannot fetch when authentication is absent',async()=>{
+ let calls=0;const mapFetch=async()=>{calls++;return new Response('denied',{status:403})};
+ const open=createServer({mapBucketConfig:cfg,mapFetch,verifyMapOnStart:true});assert.equal(calls,0);open.close();
+ const passive=createServer({password:'synthetic-test-password-123',mapBucketConfig:cfg,mapFetch});assert.equal(calls,0);passive.close();
+ const active=createServer({password:'synthetic-test-password-123',mapBucketConfig:cfg,mapFetch,verifyMapOnStart:true});assert.equal(calls,1);active.close();
+});
