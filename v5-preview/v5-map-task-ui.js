@@ -11,7 +11,7 @@ const researchRoutes=[
 ];
 const researchLink=()=>btn('go','Map review','Settings|'+researchTab,'quiet');
 function hostedMap(){
- return card('Regional maps','<div data-hosted-regional-maps><a class="primary" style="display:block;text-align:center;padding:12px;border-radius:9px;background:var(--accent,#17655a);color:white;text-decoration:none;font-weight:700" href="./unova-local-review.html" data-hosted-unova-map>Open Unova map</a><p class="muted">HD terrain and route preview · private beta. In-game verification is in progress.</p><p class="muted">Kanto · Johto · Hoenn · Sinnoh — HD maps in development.</p></div>');
+ return card('World map','<div data-hosted-regional-maps><a class="primary" style="display:block;text-align:center;padding:12px;border-radius:9px;background:var(--accent,#17655a);color:white;text-decoration:none;font-weight:700" href="./unova-local-review.html" data-hosted-unova-map>Open world map</a><p class="muted">Pan and zoom through regions, then select an area. Unova terrain available; gameplay verification in progress.</p><p class="muted">Kanto · Johto · Hoenn · Sinnoh — HD maps in development.</p></div>');
 }
 function mapLanding(){
  const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
