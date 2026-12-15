@@ -44,3 +44,11 @@ test('Anville retains native sprites, interactions, exits and footage references
  assert.equal(v.markers.find(m=>m.key==='418:actor:1').conditional,true);
  assert.equal(v.markers.find(m=>m.key==='418:0').type,'warp');assert.equal(v.markers.find(m=>m.key==='418:interactable:0').type,'interactable');
 });
+
+test('preserves established terrain while retaining optional previous boundary artwork',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route 6',zone:305,regional:[[0,2,3]]}],matrices:{0:[{x:2,y:3}]},stitchedImages:{'0_2_3':'maps/a.png'},candidateRegionalStitch:{images:{'0_2_3':'maps/z.webp'}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ assert.deepEqual(c.areas[0].views[0].cells,[{x:0,y:0,id:0,size:1,previewId:1}]);
+});
