@@ -32,3 +32,15 @@ test('catalog groups area names and prioritizes rail terrain over incompatible g
  const castelia=c.areas.find(x=>x.name==='Castelia City');assert.equal(castelia.views.length,1);assert.equal(castelia.views[0].kind,'diagnostic');assert.equal(c.areas.find(x=>x.name==='Missing Cave').views.length,0);
  assert.doesNotMatch(JSON.stringify(c),/maps\/|private\.csv/);
 });
+
+test('Anville retains native sprites, interactions, exits and footage references without flattening 64-tile coordinates',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{zone:418,name:'Anville Town',anville:true},{zone:419,name:'Anville Town'}],matrices:{},pokemmoOverlay:{areas:{anville:{image:'maps/a.png'}}},nativeEntities:{zones:{418:['418:actor:0','418:interactable:0','418:actor:1']},records:{'418:actor:0':{id:0,kind:'actor',sprite:155,anchor:[0,1,26,6],frame:'155:0'},'418:interactable:0':{kind:'interactable',script:6,anchor:[0,1,20,15]},'418:actor:1':{id:1,kind:'actor',sprite:12,conditional:true,anchor:[1,0,4,27]}},frames:{'155:0':{image:'maps/z.webp',width:18,height:29}}},nativeWarps:{records:{'418:0':{zone:418,target_zone:419,anchor:[1,1,8,5]}}},overlayChunkRecovery:{review:{zones:{418:{cells:{'0_0':{chunk:[0,0],width:64,markers:[{id:'den',kind:'footage-registration',tile:[44,16],label:'Raid den staircase bottom'}]}}}}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const v=c.areas[0].views[0];assert.equal(v.w,2);assert.equal(v.h,2);assert.equal(v.markers.length,5);
+ const actor=v.markers.find(m=>m.key==='418:actor:0');assert.deepEqual([actor.x,actor.y,actor.sprite,actor.sw,actor.sh],[26.5/32,38.5/32,1,18,29]);
+ const den=v.markers.find(m=>m.key==='den');assert.deepEqual([den.x,den.y],[44.5/32,16.5/32]);assert.equal(den.type,'footage-registration');
+ assert.equal(v.markers.find(m=>m.key==='418:actor:1').conditional,true);
+ assert.equal(v.markers.find(m=>m.key==='418:0').type,'warp');assert.equal(v.markers.find(m=>m.key==='418:interactable:0').type,'interactable');
+});
