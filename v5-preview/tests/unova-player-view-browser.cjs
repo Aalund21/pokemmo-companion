@@ -55,11 +55,16 @@ const boot=html.slice(start,end);
    assert.deepEqual(errors,[]);
    // Hosted player uses catalog plus selected images, never the archive at startup.
    const requests=[];
+   // Synthetic private pack, pinned only in the test response; production hash is unchanged.
+   const pack=Buffer.from('<!doctype html><html><head><meta charset="utf-8"></head><body><button id="kanto">Kanto</button><button id="hoenn">Hoenn</button><button id="johto">Johto</button><button id="sinnoh">Sinnoh</button><p id="selected"></p><script>for(const b of document.querySelectorAll("button"))b.onclick=()=>document.getElementById("selected").textContent=b.textContent;<'+ '/script></body></html>');
+   const packHash=require('node:crypto').createHash('sha256').update(pack).digest('hex');
+   const packHtml=html.replace(/bytes:8389065,sha256:'[a-f0-9]{64}'/,"bytes:"+pack.length+",sha256:'"+packHash+"'");
+   assert.notEqual(packHtml,html);
    const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}}];
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
-    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
+    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:u.searchParams.has('regionPackFixture')?packHtml:html});
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
 
@@ -197,6 +202,31 @@ const boot=html.slice(start,end);
    assert.equal(await world.isVisible(),false,'Exit navigation stays in the area viewer');
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+   // A regional click opens local-file options without any upload or speculative fetch.
+   await page.goto(base+'/unova-local-review.html?regionPackFixture=1');
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   await page.locator('[data-world-region="Kanto"]').press('Enter');
+   await page.getByText(/Choose the verified four_region_navigation_preview/).waitFor();
+   assert.equal(await page.locator('#mapOptions').evaluate(d=>d.open),true);
+   const regionInput=page.getByLabel('Verified four-region map preview');
+   const bad=Buffer.from(pack);bad[bad.length-2]^=1;
+   await regionInput.setInputFiles({name:'preview.html',mimeType:'text/html',buffer:bad});
+   await page.getByText(/Private preview integrity check failed/).waitFor();
+   assert.equal(await page.locator('iframe').count(),0);
+   await regionInput.setInputFiles({name:'preview.html',mimeType:'text/html',buffer:pack});
+   const privateFrame=page.frameLocator('iframe[title="Private regional map preview"]');
+   await privateFrame.locator('#selected').getByText('Kanto',{exact:true}).waitFor();
+   assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts');
+   await page.getByRole('button',{name:'↑ World map',exact:true}).click();
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   await page.locator('[data-world-region="Sinnoh"]').press('Enter');
+   await privateFrame.locator('#selected').getByText('Sinnoh',{exact:true}).waitFor();
+   await page.locator('#mapOptions summary').click();
+   await page.getByRole('button',{name:'Forget private preview'}).click();
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   await page.locator('[data-world-region="Johto"]').press('Enter');
+   await page.getByText(/Choose the verified four_region_navigation_preview/).waitFor();
+   assert.equal(await page.locator('iframe').count(),0);
    assert.deepEqual(errors,[]);
    await page.close();
   }
