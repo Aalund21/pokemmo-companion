@@ -37,7 +37,7 @@ async function buildCatalog(index){
   for(const key of d.nativeEntities?.zones?.[zone]||[]){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p)continue;
    add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
   }
-  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;}}
+  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
   for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
    for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
     const [cx,cy]=c.chunk||key.split('_').map(Number);
@@ -64,7 +64,7 @@ async function buildCatalog(index){
    const matches=viewsByZone.get(m.to)||[],hasArrival=t=>!!m.arrivalKey&&t.v.markers.some(p=>p.key===m.arrivalKey&&p.type==='warp');
    const preferred=matches.find(t=>t.v.matrix===v.matrix&&hasArrival(t))||matches.find(hasArrival)||matches.find(t=>t.v.matrix===v.matrix&&t.v!==v)||matches.find(t=>t.v!==v)||matches[0];
    if(preferred){const arrival=preferred.v.markers.find(p=>p.key===m.arrivalKey&&p.type==='warp');m.destination={name:preferred.a.name,zone:m.to,...(preferred.v.matrix!=null?{matrix:preferred.v.matrix}:{}),...(arrival?{arrival:[arrival.x,arrival.y]}:{})};
-    if(preferred.a===a){const outside=q=>q.label==='Outdoor map'||q.label==='Town map';m.connectionLabel=outside(v)&&!outside(preferred.v)?'Enter · section '+m.to:!outside(v)&&outside(preferred.v)?'Outside · section '+m.to:'Section '+m.to;}
+    if(preferred.a===a){const outside=q=>q.label==='Outdoor map'||q.label==='Town map';m.connectionLabel=preferred.v===v?'Warp within section '+m.to:outside(v)&&!outside(preferred.v)?'Enter · section '+m.to:!outside(v)&&outside(preferred.v)?'Outside · section '+m.to:'Section '+m.to;}
     else m.connectionLabel=preferred.a.name;
    }else m.connectionLabel=m.targetName+' · section '+m.to;
    delete m.to;delete m.arrivalKey;delete m.targetName;
