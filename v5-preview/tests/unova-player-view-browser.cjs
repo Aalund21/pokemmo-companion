@@ -59,7 +59,7 @@ const boot=html.slice(start,end);
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
-    if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',headers:{'content-length':String(Buffer.byteLength(body))},body})}
+    if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',body})}
     if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="red"/></svg>'});
     return route.fulfill({status:404,body:'not found'});
    });
@@ -86,6 +86,38 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.locator('canvas').evaluate(c=>[c.width,c.getBoundingClientRect().width].join(',')),'1024,1024');
    await hosted.getByLabel('Fit map').click();
    assert.ok(await hosted.locator('canvas').evaluate(c=>c.getBoundingClientRect().width<=c.width));
+   const areaViewport=hosted.getByLabel('Area map: drag to pan, pinch to zoom',{exact:true}),areaCanvas=hosted.locator('#hostedMapCanvas');
+   const initialWidth=await areaCanvas.evaluate(c=>c.getBoundingClientRect().width);
+   const rect=await areaViewport.boundingBox(),cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
+   const event=(name,pointerId,x,y)=>areaViewport.dispatchEvent(name,{pointerId,pointerType:'touch',clientX:x,clientY:y,button:0,bubbles:true});
+   await event('pointerdown',1,cx-40,cy);
+   await event('pointerdown',2,cx+40,cy);
+   await event('pointermove',2,cx+100,cy);
+   await event('pointerup',1,cx-40,cy);
+   await event('pointerup',2,cx+100,cy);
+   assert.ok(await areaCanvas.evaluate(c=>c.getBoundingClientRect().width)>initialWidth,'Pinch preserves source canvas and increases displayed scale');
+   assert.equal(await areaCanvas.evaluate(c=>c.width),1024);
+   await hosted.getByLabel('Original image size').click();
+   await hosted.getByLabel('Zoom in',{exact:true}).click();
+   await areaViewport.evaluate(v=>{v.scrollLeft=0;v.scrollTop=0});
+   await event('pointerdown',3,cx+45,cy);
+   await event('pointermove',3,cx-45,cy);
+   await event('pointerup',3,cx-45,cy);
+   assert.ok(await areaViewport.evaluate(v=>v.scrollLeft)>30,'Dragging pans within the original-resolution terrain');
+   const camera=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]);
+   await hosted.getByText('Map layers',{exact:true}).click();
+   await hosted.getByLabel('NPCs',{exact:true}).uncheck();
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]),camera,'Layer changes preserve map camera');
+   await hosted.getByLabel('NPCs',{exact:true}).check();
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   await hosted.getByText('Map layers',{exact:true}).click();
+   await hosted.getByLabel('Fit map').click();
+   await hosted.getByLabel('Zoom out',{exact:true}).click();
+   assert.equal(await world.isVisible(),true,'Zooming out at fit returns to the region');
+   await world.getByRole('button',{name:'Route 1',exact:true}).click();
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();
    await hosted.getByRole('button',{name:'Anville Town',exact:true}).click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();

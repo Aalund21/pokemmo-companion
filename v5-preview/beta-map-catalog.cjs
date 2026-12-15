@@ -10,6 +10,9 @@ async function buildCatalog(index){
  if(start<8||end<start)throw Error('Unsupported viewer data');
  const d=JSON.parse(html.slice(start,end));if(!Array.isArray(d.zoneDirectory)||!d.matrices)throw Error('Missing area data');
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
+ const winterByChunk=new Map((d.seasonReview?.records||[]).filter(r=>r.key&&idFor(r.winter)!==null).map(r=>[r.key,idFor(r.winter)]));
+ function seasonCell(c,matrix){if(!c)return c;const winterId=winterByChunk.get(matrix+'_'+c.x+'_'+c.y);if(Number.isInteger(winterId))c.winterId=winterId;return c}
+
  function cell(x,y,source,size=1){const id=idFor(source);return id!==null&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<256&&y<256?{x,y,id,size}:null}
  // Restore the original native entity layer; coordinates are in 32-tile chunk units.
  const warpByZone=new Map();
@@ -47,7 +50,7 @@ async function buildCatalog(index){
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
   if(z.anville)add(a,'Town map','native',z.zone,[cell(0,0,d.pokemmoOverlay?.areas?.anville?.image,2)]);
-  const regional=new Map();for(const [m,x,y] of z.regional||[]){const row=d.matrices[m]?.find(r=>r.x===x&&r.y===y),key=m+'_'+x+'_'+y,base=d.stitchedImages?.[key]||d.propImages?.[row?.propImage]||d.assignedImages?.[row?.nativeImage],candidate=d.candidateRegionalStitch?.images?.[key],c=cell(x,y,base);if(c&&idFor(candidate)!==null&&candidate!==base)c.previewId=idFor(candidate);if(c){if(!regional.has(m))regional.set(m,[]);regional.get(m).push(c)}}
+  const regional=new Map();for(const [m,x,y] of z.regional||[]){const row=d.matrices[m]?.find(r=>r.x===x&&r.y===y),key=m+'_'+x+'_'+y,base=d.stitchedImages?.[key]||d.propImages?.[row?.propImage]||d.assignedImages?.[row?.nativeImage],candidate=d.candidateRegionalStitch?.images?.[key],c=seasonCell(cell(x,y,base),m);if(c&&idFor(candidate)!==null&&candidate!==base)c.previewId=idFor(candidate);if(c){if(!regional.has(m))regional.set(m,[]);regional.get(m).push(c)}}
   for(const [m,cells] of regional)add(a,'Outdoor map','native',z.zone,cells);
   if(!z.anville&&!regional.size){const cells=new Map();for(const [key,record] of Object.entries(d.interiorArtwork?.zones?.[z.zone]||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c)cells.set(key,c)}for(const [key,record] of Object.entries(d.extraNativeMaps?.zones?.[z.zone]?.cells||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c&&!cells.has(key))cells.set(key,c)}for(const [key,record] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[z.zone]?.cells||{})){const [x,y]=record.chunk||key.split('_').map(Number),c=cell(x,y,record.image);if(c&&record.width===32)cells.set(key,c)}add(a,'Section '+z.zone,'native',z.zone,[...cells.values()]);}
  }
@@ -57,7 +60,7 @@ async function buildCatalog(index){
   const cells=[],groups=new Map();
   for(const row of rows){const {x,y,location}=row;if(!Number.isInteger(x)||!Number.isInteger(y)||typeof location!=='string')continue;
    const c=cell(x,y,d.stitchedImages?.[matrix+'_'+x+'_'+y]||d.propImages?.[row.propImage]||d.assignedImages?.[row.nativeImage]);if(!c)continue;
-   cells.push({...c,name:location});if(!groups.has(location))groups.set(location,[]);groups.get(location).push(c);
+   cells.push({...seasonCell(c,matrix),name:location});if(!groups.has(location))groups.set(location,[]);groups.get(location).push(c);
   }
   const labels=[...groups].map(([name,g])=>({name,x:g.reduce((s,c)=>s+c.x+.5,0)/g.length,y:g.reduce((s,c)=>s+c.y+.5,0)/g.length}));
   return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
