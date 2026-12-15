@@ -7,14 +7,14 @@ const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353
 const MAX_BYTES=100*1024*1024;
 const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
 let current=null,sequence=0,controller=null;const hosted=document.getElementById('hosted');
-const REGION_PACK=Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'});
+const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'})]);
 const privateRegions=Object.freeze({Kanto:'kanto',Hoenn:'hoenn',Johto:'johto',Sinnoh:'sinnoh'});
 const regionInput=document.getElementById('regionPack'),forgetPack=document.getElementById('forgetRegionPack');
 let regionPack=null,requestedRegion='Johto',packRevision=0;
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
  requestedRegion=name;
- if(!regionPack){document.getElementById('mapOptions').open=true;status.textContent='Choose the verified four_region_navigation_preview.html file once to open '+name+'. It stays on this device in this tab.';regionInput.focus();return}
+ if(!regionPack){document.getElementById('mapOptions').open=true;status.textContent='Choose the verified four-region HTML preview (original or boundary v2) once to open '+name+'. It stays on this device in this tab.';regionInput.focus();return}
  beginLoad('Opening private '+name+' preview…');
  const back=document.createElement('button');back.type='button';back.textContent='↑ World map';back.onclick=openHosted;
  const frame=document.createElement('iframe');frame.title='Private regional map preview';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
@@ -29,10 +29,10 @@ function showPrivateRegion(name){
 regionInput.addEventListener('change',async()=>{
  const file=regionInput.files?.[0];if(!file)return;const revision=++packRevision,id=sequence;
  try{
-  if(file.size!==REGION_PACK.bytes||!crypto.subtle)throw Error('Choose the verified four-region preview HTML, using a current browser over HTTPS.');
+  if(!REGION_PACKS.some(p=>p.bytes===file.size)||!crypto.subtle)throw Error('Choose the verified four-region preview HTML, using a current browser over HTTPS.');
   const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(revision!==packRevision||id!==sequence)return;
-  if(hash!==REGION_PACK.sha256)throw Error('Private preview integrity check failed. No file was opened.');
+  if(!REGION_PACKS.some(p=>p.bytes===file.size&&p.sha256===hash))throw Error('Private preview integrity check failed. No file was opened.');
   const html=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   if(!html.includes('<head>')||!html.endsWith('</html>\n')&&!html.endsWith('</html>'))throw Error('Unexpected preview format.');
   regionPack=html;forgetPack.disabled=false;showPrivateRegion(requestedRegion);
