@@ -74,3 +74,16 @@ test('winter source images are retained at regional and area scales without chan
  assert.deepEqual(c.regional[0].cells,[{x:6,y:5,id:0,size:1,winterId:1,name:'Route 8'}]);
  assert.deepEqual(c.areas[0].views[0].cells,[{x:0,y:0,id:0,size:1,winterId:1}]);
 });
+
+test('native exits resolve exact destination sections; adjacent chunks are separately identified',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Icirrus City',zone:113,regional:[[0,4,4]]},{name:'Route 8',zone:114,regional:[[0,5,4]]},{name:'Route 8',zone:115},{name:'Missing',zone:116}],matrices:{0:[{x:4,y:4,location:'Icirrus City'},{x:5,y:4,location:'Route 8'}]},stitchedImages:{'0_4_4':'maps/a.png','0_5_4':'maps/z.webp'},interiorArtwork:{zones:{115:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{a:{zone:113,target_zone:115,anchor:[4,4,3,5]},b:{zone:113,target_zone:116,anchor:[4,4,7,9]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const v=c.areas.find(a=>a.name==='Icirrus City').views[0];
+ assert.deepEqual(v.markers.find(m=>m.key==='a').destination,{name:'Route 8',zone:115});
+ assert.equal(v.markers.find(m=>m.key==='b').destination,undefined);
+ const adj=v.markers.find(m=>m.type==='adjacent');
+ assert.deepEqual(adj.destination,{name:'Route 8',zone:114,matrix:'0'});assert.equal(adj.x,.97);assert.equal(adj.y,.5);
+ assert.equal(v.origin,undefined);
+});
