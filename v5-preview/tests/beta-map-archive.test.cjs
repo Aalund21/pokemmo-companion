@@ -65,3 +65,12 @@ test('regional overview preserves native matrix coordinates and season variants 
  assert.equal(c.regional[1].cells[0].id,1);
  assert.equal(c.regional.flatMap(m=>m.labels).some(l=>l.name==='Anville Town'),false);
 });
+
+test('winter source images are retained at regional and area scales without changing native coordinates',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route 8',zone:345,regional:[[0,6,5]]}],matrices:{0:[{x:6,y:5,location:'Route 8'}]},stitchedImages:{'0_6_5':'maps/a.png'},seasonReview:{records:[{key:'0_6_5',winter:'maps/z.webp'},{key:'0_7_5',winter:'missing.webp'}]}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ assert.deepEqual(c.regional[0].cells,[{x:6,y:5,id:0,size:1,winterId:1,name:'Route 8'}]);
+ assert.deepEqual(c.areas[0].views[0].cells,[{x:0,y:0,id:0,size:1,winterId:1}]);
+});
