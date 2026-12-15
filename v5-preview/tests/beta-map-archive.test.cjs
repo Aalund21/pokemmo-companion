@@ -52,3 +52,16 @@ test('preserves established terrain while retaining optional previous boundary a
  const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
  assert.deepEqual(c.areas[0].views[0].cells,[{x:0,y:0,id:0,size:1,previewId:1}]);
 });
+
+test('regional overview preserves native matrix coordinates and season variants without inventing positions',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route 8',zone:345,regional:[[0,6,5],[0,7,5]]},{name:'Route 8',zone:307,regional:[[175,6,5]]},{name:'Anville Town',zone:418}],matrices:{0:[{x:6,y:5,location:'Route 8'},{x:7,y:5,location:'Route 8'}],175:[{x:6,y:5,location:'Route 8'}]},stitchedImages:{'0_6_5':'maps/a.png','0_7_5':'maps/z.webp','175_6_5':'maps/z.webp'}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ assert.equal(c.regional.length,2);
+ assert.deepEqual(c.regional[0].labels,[{name:'Route 8',x:7,y:5.5}]);
+ assert.deepEqual(c.regional[0].cells,[{x:6,y:5,id:0,size:1,name:'Route 8'},{x:7,y:5,id:1,size:1,name:'Route 8'}]);
+ assert.equal(c.regional[1].season,'Winter variant');
+ assert.equal(c.regional[1].cells[0].id,1);
+ assert.equal(c.regional.flatMap(m=>m.labels).some(l=>l.name==='Anville Town'),false);
+});

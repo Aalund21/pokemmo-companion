@@ -109,7 +109,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   const index=await readIndex();if(!index)return send(503,'Hosted Unova checkpoint is not provisioned.');
   const image=catalog?null:await index.image(id),data=catalog?await readCatalog():image?.data;
   if(!data)return send(404,'Not found');
-  const etag='"sha256-'+UNOVA_PIN.sha+'-catalog2-'+(catalog?'catalog':id)+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':catalog?'application/json; charset=utf-8':image.mime};
+  const etag='"sha256-'+UNOVA_PIN.sha+'-catalog3-'+(catalog?'catalog':id)+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':catalog?'application/json; charset=utf-8':image.mime};
   if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   res.writeHead(200,{...headers,...extra,'Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
