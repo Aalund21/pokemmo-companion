@@ -174,22 +174,24 @@ function createWorldStage(catalog,parent,chooseArea){
  }
  function openRegion(){mode='region';up.disabled=false;svg.replaceChildren();targets=[];const base=matrix?.cells||[],winterBy=new Map((winter?.cells||[]).map(c=>[c.x+','+c.y,c]));const useWinter=season()==='Winter'&&winterBy.size>0;
   const cells=base.map(c=>useWinter?(winterBy.get(c.x+','+c.y)||c):c);
-  const labels=matrix?.labels||[];bounds=[0,0,29,27];node('rect',{x:0,y:0,width:29,height:27,fill:'#162e3d'},svg);
+  const labels=[...(matrix?.labels||[]),...(matrix?.access||[]).map(a=>({...a,isAccess:true}))];bounds=[0,0,29,27];node('rect',{x:0,y:0,width:29,height:27,fill:'#162e3d'},svg);
   const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:'/api/unova-map/v122/image/'+c.id,preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true')}
   // Anchor names to their native region chunks; move label boxes only to reduce collisions.
   const used=[],labelNames=new Set();
-  for(const l of labels){if(!byName.has(l.name))continue;labelNames.add(l.name);const t={name:l.name,x:l.x-.5,y:l.y-.5,w:1,h:1};targets.push(t);const g=buttonGroup(t,l.name,svg),w=Math.max(1.1,l.name.length*.29+.32),h=.7;
+  for(const l of labels){if(!byName.has(l.name))continue;labelNames.add(l.name);const t={name:l.name,x:l.x-.5,y:l.y-.5,w:1,h:1};targets.push(t);const g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name:l.name,w=Math.max(1.1,label.length*.29+.32),h=.7;
+   if(l.isAccess)node('title',{},g,'Access from '+l.source+' · '+l.kind+' · destination position and traversal unverified');
    let lx=l.x-w/2,ly=l.y-h/2;const options=[[0,0],[0,-.85],[0,.85],[-1.25,-.5],[1.25,-.5],[-1.25,.5],[1.25,.5],[0,-1.65],[0,1.65],[-2.4,0],[2.4,0]];
+   for(let ring=2;ring<=6;ring++)for(let step=0;step<16;step++){const angle=step*Math.PI/8;options.push([Math.cos(angle)*ring*.8,Math.sin(angle)*ring*.65])}
    for(const [dx,dy] of options){const x=Math.max(.15,Math.min(28.85-w,l.x-w/2+dx)),y=Math.max(.2,Math.min(26.2,l.y-h/2+dy));lx=x;ly=y;if(!used.some(b=>x<b.x+b.w+.12&&x+w+.12>b.x&&y<b.y+b.h+.12&&y+h+.12>b.y))break}
    used.push({x:lx,y:ly,w,h});node('line',{x1:l.x,y1:l.y,x2:lx+w/2,y2:ly+h/2,stroke:'#d1e7e7','stroke-width':.04},g);node('circle',{cx:l.x,cy:l.y,r:.09,fill:'#e0fbff'},g);
-   node('rect',{x:lx,y:ly,width:w,height:h,rx:.13,fill:'#10242de8',stroke:'#86b1bc','stroke-width':.035},g);textLabel(g,l.name,lx+w/2,ly+.48,.47);t.x=lx;t.y=ly;t.w=w;t.h=h;
+   node('rect',{x:lx,y:ly,width:w,height:h,rx:.13,fill:l.isAccess?'#594b29ed':'#10242de8',stroke:l.isAccess?'#e7c97c':'#86b1bc','stroke-width':.035},g);textLabel(g,label,lx+w/2,ly+.48,.47);t.x=lx;t.y=ly;t.w=w;t.h=h;
   }
   // No fabricated locations: remaining named areas live in a clearly separate map inset.
   const missing=catalog.areas.filter(a=>!labelNames.has(a.name));if(missing.length){const cols=4,step=2.45,side=7.1,rows=Math.ceil(missing.length/cols);
    bounds=[0,0,29,29+rows*1.05];node('rect',{x:.7,y:27.2,width:27.6,height:1.2+rows*1.05,rx:.25,fill:'#243d4b',stroke:'#6c8992','stroke-width':.05},svg);textLabel(svg,'Areas awaiting regional placement',14.5,28,.55);
    missing.forEach((a,i)=>{const x=1+(i%cols)*6.85,y=28.5+Math.floor(i/cols)*1.05,t={name:a.name,x,y,w:6.5,h:.92};targets.push(t);const g=buttonGroup(t,a.name,svg);node('rect',{x,y,width:6.5,height:.92,rx:.13,fill:'#324f5b'},g);textLabel(g,a.name,x+3.25,y+.63,Math.min(.47,11/a.name.length))});
   }
-  caption.textContent='Unova · native regional terrain; unmapped gaps preserved'+(useWinter?' · estimated winter variant':'')+'. Tap a label or zoom into it.';reset()
+  caption.textContent='Unova · native regional terrain; unmapped gaps preserved'+(useWinter?' · estimated winter variant':'')+'. ↳ denotes an entrance reference, not the destination’s exact location.';reset()
  }
  function zoomBy(factor,at){const old=view.slice(),w=Math.max(bounds[2]/12,Math.min(bounds[2]*1.4,old[2]/factor)),h=w*old[3]/old[2],r=at||[old[0]+old[2]/2,old[1]+old[3]/2];view=[r[0]-(r[0]-old[0])*w/old[2],r[1]-(r[1]-old[1])*h/old[3],w,h];apply();
   if(factor>1&&view[2]<bounds[2]*(mode==='world'?.32:.15)){const hit=targets.find(t=>r[0]>=t.x&&r[0]<=t.x+t.w&&r[1]>=t.y&&r[1]<=t.y+t.h);if(hit){lastClick=Date.now();selectTarget(hit)}}
