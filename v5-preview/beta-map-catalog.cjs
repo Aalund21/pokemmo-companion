@@ -46,7 +46,7 @@ async function buildCatalog(index){
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
  }
- function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
+ function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
@@ -57,16 +57,26 @@ async function buildCatalog(index){
  }
  // Link exact native destination zones only if their rendered view exists.
  const viewsByZone=new Map();for(const a of areas.values())for(const v of a.views){if(!viewsByZone.has(v.zone))viewsByZone.set(v.zone,[]);viewsByZone.get(v.zone).push({a,v})}
+ // A destination must be uniquely addressable by the player's name/zone/matrix selector.
+ // Prefer explicit arrival evidence, then matching matrix; never select an arbitrary floor.
+ function addressable(t){return t.a.views.filter(v=>v.zone===t.v.zone&&(t.v.matrix==null||v.matrix===t.v.matrix)).length===1}
+ function resolveWarp(matches,source,m){
+  const arrivals=matches.filter(t=>m.arrivalKey&&t.v.markers.some(p=>p.key===m.arrivalKey&&p.type==='warp'));
+  const candidates=arrivals.length?arrivals:matches;
+  const same=candidates.filter(t=>t.v.matrix===source.matrix);
+  const preferred=same.length?same:candidates;
+  return preferred.length===1&&addressable(preferred[0])?preferred[0]:null;
+ }
  const regionalViews=new Map();
  for(const a of areas.values())for(const v of a.views){if(v.matrix==null)continue;for(const c of v.cells){const key=v.matrix+','+(v.origin[0]+c.x)+','+(v.origin[1]+c.y);if(!regionalViews.has(key))regionalViews.set(key,[]);regionalViews.get(key).push({a,v})}}
  for(const a of areas.values())for(const v of a.views){
   for(const m of v.markers){if(m.type!=='warp'||!Number.isInteger(m.to))continue;
-   const matches=viewsByZone.get(m.to)||[],hasArrival=t=>!!m.arrivalKey&&t.v.markers.some(p=>p.key===m.arrivalKey&&p.type==='warp');
-   const preferred=matches.find(t=>t.v.matrix===v.matrix&&hasArrival(t))||matches.find(hasArrival)||matches.find(t=>t.v.matrix===v.matrix&&t.v!==v)||matches.find(t=>t.v!==v)||matches[0];
+   const matches=viewsByZone.get(m.to)||[];
+   const preferred=resolveWarp(matches,v,m);
    if(preferred){const arrival=preferred.v.markers.find(p=>p.key===m.arrivalKey&&p.type==='warp');m.destination={name:preferred.a.name,zone:m.to,...(preferred.v.matrix!=null?{matrix:preferred.v.matrix}:{}),...(arrival?{arrival:[arrival.x,arrival.y]}:{})};
     if(preferred.a===a){const outside=q=>q.label==='Outdoor map'||q.label==='Town map';m.connectionLabel=preferred.v===v?'Warp within section '+m.to:outside(v)&&!outside(preferred.v)?'Enter · section '+m.to:!outside(v)&&outside(preferred.v)?'Outside · section '+m.to:'Section '+m.to;}
     else m.connectionLabel=preferred.a.name;
-   }else m.connectionLabel=m.targetName+' · section '+m.to;
+   }else m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');
    delete m.to;delete m.arrivalKey;delete m.targetName;
   }
   if(v.matrix==null)continue;
@@ -75,7 +85,7 @@ async function buildCatalog(index){
   for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
    const next=regionalViews.get(v.matrix+','+(v.origin[0]+c.x+dx)+','+(v.origin[1]+c.y+dy))||[];
    if(next.some(t=>t.v===v))continue;
-   for(const t of next){if(t.a===a)continue;const key=t.a.name+'|'+t.v.zone+'|'+dx+','+dy;if(seen.has(key))continue;seen.add(key);
+   for(const t of next){if(t.a===a||!addressable(t))continue;const key=t.a.name+'|'+t.v.zone+'|'+dx+','+dy;if(seen.has(key))continue;seen.add(key);
     const x=c.x+.5+dx*.47,y=c.y+.5+dy*.47;
     v.markers.push({key:'adj:'+c.x+','+c.y+':'+key,type:'adjacent',x,y,label:'Adjacent map: '+t.a.name,conditional:false,destination:{name:t.a.name,zone:t.v.zone,matrix:t.v.matrix}});
    }
