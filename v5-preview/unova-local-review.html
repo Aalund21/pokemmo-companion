@@ -7,7 +7,7 @@ const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353
 const MAX_BYTES=100*1024*1024;
 const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
 let current=null,sequence=0,controller=null;const hosted=document.getElementById('hosted');
-const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'}),Object.freeze({bytes:9999121,sha256:'dbca7c682d020dbbaea9ea9e79a56a1afadd663979d767a3c8a7023207549af8'}),Object.freeze({bytes:10193398,sha256:'c69d81e3113a5623129a7692d1d42c5bad733fe49cbb58cc82e412d0ffb2075f'}),Object.freeze({bytes:10422837,sha256:'abd44a10007ab8c935817d33400b6304599351e3298d38e906e39d82822ade4b'}),Object.freeze({bytes:10460551,sha256:'fea6eb183e67b2a9a28d0e94300920ce577be24c9ec6cc51c4b31fc4ad6df01f'}),Object.freeze({bytes:10508260,sha256:'00fbe4ae3133fef24f9ec3a87d8e027a93a43c91a6a401e3feae962c567040f5'}),Object.freeze({bytes:10826646,sha256:'ba39ac637287de33bff57591d9a3d4e601c00a74f234753d5cd0648242caaf2d'})]);
+const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'}),Object.freeze({bytes:9999121,sha256:'dbca7c682d020dbbaea9ea9e79a56a1afadd663979d767a3c8a7023207549af8'}),Object.freeze({bytes:10193398,sha256:'c69d81e3113a5623129a7692d1d42c5bad733fe49cbb58cc82e412d0ffb2075f'}),Object.freeze({bytes:10422837,sha256:'abd44a10007ab8c935817d33400b6304599351e3298d38e906e39d82822ade4b'}),Object.freeze({bytes:10460551,sha256:'fea6eb183e67b2a9a28d0e94300920ce577be24c9ec6cc51c4b31fc4ad6df01f'}),Object.freeze({bytes:10508260,sha256:'00fbe4ae3133fef24f9ec3a87d8e027a93a43c91a6a401e3feae962c567040f5'}),Object.freeze({bytes:10826646,sha256:'ba39ac637287de33bff57591d9a3d4e601c00a74f234753d5cd0648242caaf2d'}),Object.freeze({bytes:10832089,sha256:'75752a58df0b417c8b8cc8922b6defb3faf8dcba4c9a373761b44ed0a57895d8'})]);
 const privateRegions=Object.freeze({Kanto:'kanto',Hoenn:'hoenn',Johto:'johto',Sinnoh:'sinnoh'});
 const regionInput=document.getElementById('regionPack'),forgetPack=document.getElementById('forgetRegionPack');
 let regionPack=null,requestedRegion='Johto',packRevision=0,packSaved=false;
@@ -35,7 +35,7 @@ async function packTransaction(mode,fn){const db=await openPackDB();try{return a
 })}finally{db.close()}}
 let pendingPack=Promise.resolve();
 function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
-function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer review v11) once to open '+name+'. It stays on this device.';regionInput.focus()}
+function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer review v11/v12) once to open '+name+'. It stays on this device.';regionInput.focus()}
 async function restorePrivateRegion(name){
  const revision=++packRevision,id=sequence;
  status.textContent='Checking saved private preview…';
@@ -47,6 +47,27 @@ async function restorePrivateRegion(name){
  }catch(e){if(revision===packRevision&&id===sequence)promptRegionPack(name,'Saved preview unavailable or invalid.')}
 }
 
+// Only the active verified sandbox may request an exact region/area reference.
+// Native IDs, names, sprites and ROM bytes never leave the sandbox.
+const regionalReferenceCache=new Map();
+let regionalReferenceRequest=null;
+window.addEventListener('message',async e=>{
+ const x=e.data,frame=current,id=sequence;
+ if(!(frame instanceof HTMLIFrameElement)||frame.title!=='Private regional map preview'||e.source!==frame.contentWindow||e.origin!=='null'||!x||x.type!=='pokemmo:regional-npc-request-v1')return;
+ if(!Number.isSafeInteger(x.request)||x.request<1||typeof x.region!=='string'||!Object.hasOwn(privateRegions,x.region)||typeof x.area!=='string'||!x.area.trim()||x.area.length>100||Array.from(x.area).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return;
+ regionalReferenceRequest?.abort();const ctrl=new AbortController();regionalReferenceRequest=ctrl;
+ const key=JSON.stringify([x.region,x.area]);let reference=null;
+ try{
+  if(regionalReferenceCache.has(key))reference=regionalReferenceCache.get(key);
+  else{
+   const query=new URLSearchParams({region:x.region,area:x.area});
+   const res=await fetch('/api/map-npc-references?'+query,{credentials:'same-origin',redirect:'error',signal:ctrl.signal});
+   if(res.ok){const data=await readHostedCatalog(res);if(data.region!==x.region||data.area!==x.area||!Array.isArray(data.trainers))throw Error('Reference scope mismatch');reference={region:data.region,area:data.area,source:data.source,trainers:data.trainers};if(regionalReferenceCache.size>=32)regionalReferenceCache.delete(regionalReferenceCache.keys().next().value);regionalReferenceCache.set(key,reference)}
+  }
+ }catch(e){if(ctrl.signal.aborted)return}
+ if(current!==frame||sequence!==id||regionalReferenceRequest!==ctrl||ctrl.signal.aborted)return;
+ frame.contentWindow.postMessage({type:'pokemmo:regional-npc-response-v1',request:x.request,reference},'*');
+});
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
  requestedRegion=name;
@@ -80,7 +101,7 @@ forgetPack.onclick=async()=>{
  finally{forgetPack.disabled=false}
 };
 
-function closeMap(){packRevision++;regionPack=null;packSaved=false;regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function closeMap(){regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
@@ -175,6 +196,7 @@ function frameBoot(){
 }
 window.addEventListener('message',e=>{if(!current||e.source!==current.contentWindow||e.data?.type!=='unova-checkpoint-status')return;const {state,message}=e.data;if(typeof message!=='string')return;if(state==='loading'||state==='ready'||state==='error')status.textContent=message;if(state==='ready'||state==='error'){input.disabled=false;hosted.disabled=false;}});
 function beginLoad(message){
+ regionalReferenceRequest?.abort();regionalReferenceRequest=null;
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
