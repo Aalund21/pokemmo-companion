@@ -1,0 +1,10 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{buildRegionAccess}=require('../beta-region-access.cjs');
+test('anchor direct and bounded multi-hop entries only at actual source exit; never assert geography',()=>{
+ const data={matrices:{0:[{x:5,y:6,location:'Route 4'}]},zoneDirectory:[{zone:1,name:'Route 4'},{zone:2,name:'Gate'},{zone:3,name:'City'},{zone:4,name:'Interior'},{zone:5,name:'Far cave'},{zone:6,name:'Unknown'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[5,6,16,0],reciprocal:true},b:{zone:2,target_zone:3,reciprocal:true},c:{zone:3,target_zone:4,reciprocal:true},d:{zone:4,target_zone:5,reciprocal:true},e:{zone:1,target_zone:6,matrix:0,anchor:[99,99,0,0],reciprocal:true},f:{zone:3,target_zone:2,reciprocal:true}}}};
+ const out=buildRegionAccess(data);assert.deepEqual(out.map(x=>x.name),['City','Gate','Interior']);assert.deepEqual(out[0].trail,['a','b']);for(const a of out){assert.equal(a.x,5+16.5/32);assert.equal(a.y,6+.5/32);assert.equal(a.source,'Route 4')}
+});
+test('prefer reciprocal records; do not extend one-way entries or include mapped destinations',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'},{x:2,y:1,location:'Mapped'}]},zoneDirectory:[{zone:1,name:'Route'},{zone:2,name:'Cave'},{zone:3,name:'Inside'},{zone:4,name:'Mapped'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,1,1],reciprocal:false},b:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true},c:{zone:2,target_zone:3,reciprocal:true},d:{zone:1,target_zone:4,matrix:0,anchor:[1,1,3,3],reciprocal:true}}}};
+ assert.deepEqual(buildRegionAccess(data).map(x=>[x.name,x.trail]),[['Cave',['b']],['Inside',['b','c']]]);delete data.nativeWarps.records.b;assert.deepEqual(buildRegionAccess(data).map(x=>x.name),['Cave']);
+});

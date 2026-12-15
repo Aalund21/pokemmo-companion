@@ -55,7 +55,7 @@ const boot=html.slice(start,end);
    assert.deepEqual(errors,[]);
    // Hosted player uses catalog plus selected images, never the archive at startup.
    const requests=[];
-   const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
+   const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
@@ -75,7 +75,9 @@ const boot=html.slice(start,end);
    await world.getByLabel('Fit overview').click();assert.equal(await map.getAttribute('viewBox'),before);
    await world.getByRole('button',{name:'Unova',exact:true}).click();
    assert.equal(await world.getByRole('button',{name:'Route 1',exact:true}).isVisible(),true);
-   assert.match(await world.innerText(),/Areas awaiting regional placement/);
+   assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).isVisible(),true);
+   assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).locator('title').textContent(),'Access from Route 1 · native entrance · destination position and traversal unverified');
+   assert.match(await world.locator('svg').textContent(),/↳ Anville Town/);
    await world.getByRole('button',{name:'Route 1',exact:true}).click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.deepEqual([...new Set(requests.filter(x=>x.includes('/image/')))].sort(),['/api/unova-map/v122/image/0','/api/unova-map/v122/image/1']);
