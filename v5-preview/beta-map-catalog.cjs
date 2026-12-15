@@ -51,7 +51,17 @@ async function buildCatalog(index){
   if(!z.anville&&!regional.size){const cells=new Map();for(const [key,record] of Object.entries(d.interiorArtwork?.zones?.[z.zone]||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c)cells.set(key,c)}for(const [key,record] of Object.entries(d.extraNativeMaps?.zones?.[z.zone]?.cells||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c&&!cells.has(key))cells.set(key,c)}for(const [key,record] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[z.zone]?.cells||{})){const [x,y]=record.chunk||key.split('_').map(Number),c=cell(x,y,record.image);if(c&&record.width===32)cells.set(key,c)}add(a,'Section '+z.zone,'native',z.zone,[...cells.values()]);}
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
- return {version:'v122',areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
+ // World navigation uses original regional chunk coordinates, not fabricated area positions.
+ const regional=Object.entries(d.matrices).map(([matrix,rows])=>{
+  const cells=[],groups=new Map();
+  for(const row of rows){const {x,y,location}=row;if(!Number.isInteger(x)||!Number.isInteger(y)||typeof location!=='string')continue;
+   const c=cell(x,y,d.stitchedImages?.[matrix+'_'+x+'_'+y]||d.propImages?.[row.propImage]||d.assignedImages?.[row.nativeImage]);if(!c)continue;
+   cells.push({...c,name:location});if(!groups.has(location))groups.set(location,[]);groups.get(location).push(c);
+  }
+  const labels=[...groups].map(([name,g])=>({name,x:g.reduce((s,c)=>s+c.x+.5,0)/g.length,y:g.reduce((s,c)=>s+c.y+.5,0)/g.length}));
+  return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels};
+ });
+ return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
 module.exports={buildCatalog,createCatalogReader};
