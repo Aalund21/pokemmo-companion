@@ -41,3 +41,14 @@ test('Docker explicitly ships the standalone viewer, not the private archive',as
  assert.match(docker,/COPY[^\n]* unova-local-review\.html \.\//);
  assert.doesNotMatch(docker,/COPY[^\n]*(?:unova_overview|\.zip)/);
 });
+
+test('indexed player endpoints remain private, read-only, exact-path and fail closed without archive',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth};
+ for(const route of ['/api/unova-map/v122/catalog','/api/unova-map/v122/image/0']){
+  assert.equal((await fetch(url+route)).status,401);
+  assert.equal((await fetch(url+route,{headers})).status,503);
+  assert.equal((await fetch(url+route,{headers,method:'POST'})).status,405);
+ }
+ for(const route of ['/api/unova-map/v122/image/01','/api/unova-map/v122/image/-1','/api/unova-map/v122/image/private.csv','/api/unova-map/v123/catalog'])assert.equal((await fetch(url+route,{headers})).status,404);
+ const open=await start(t,{});assert.equal((await fetch(open+'/api/unova-map/v122/catalog')).status,404);
+});

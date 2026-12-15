@@ -53,6 +53,42 @@ const boot=html.slice(start,end);
    assert.equal(await ui.isVisible(),true);
    assert.equal(await page.getByText('Research inspector fixture').isVisible(),false);
    assert.deepEqual(errors,[]);
+   // Hosted player uses catalog plus selected images, never the archive at startup.
+   const requests=[];
+   const base='http://127.0.0.1:9876',fixture={version:'v122',areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
+   await page.route(base+'/**',route=>{
+    const u=new URL(route.request().url());requests.push(u.pathname);
+    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:html});
+    if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',headers:{'content-length':String(Buffer.byteLength(body))},body})}
+    if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="red"/></svg>'});
+    return route.fulfill({status:404,body:'not found'});
+   });
+   await page.goto(base+'/unova-local-review.html');
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   assert.equal(requests.filter(x=>x.includes('/image/')).length,0);
+   const hosted=page.locator('#hostedPlayerMap');await hosted.getByRole('button',{name:'Route 1',exact:true}).click();
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.deepEqual(requests.filter(x=>x.includes('/image/')).sort(),['/api/unova-map/v122/image/0','/api/unova-map/v122/image/1']);
+   assert.equal(await hosted.locator('canvas').evaluate(c=>c.width),1024);
+   await hosted.getByLabel('Original image size').click();
+   assert.equal(await hosted.locator('canvas').evaluate(c=>[c.width,c.getBoundingClientRect().width].join(',')),'1024,1024');
+   await hosted.getByLabel('Fit map').click();
+   assert.ok(await hosted.locator('canvas').evaluate(c=>c.getBoundingClientRect().width<=c.width));
+   await hosted.getByRole('button',{name:'Choose another area',exact:true}).click();
+   await hosted.getByRole('button',{name:'Anville Town',exact:true}).click();
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.equal(requests.filter(x=>x.includes('/image/2')).length,1);
+   assert.equal(await hosted.getByText('Map landmarks (2)',{exact:true}).count(),1);
+   await hosted.getByLabel('Conditional NPCs / events').check();
+   await hosted.getByText('Map landmarks (3)',{exact:true}).waitFor();
+   await hosted.getByLabel('NPCs',{exact:true}).uncheck();
+   await hosted.getByText('Map landmarks (2)',{exact:true}).waitFor();
+   await hosted.getByLabel('MMO references').uncheck();
+   await hosted.getByText('Map landmarks (1)',{exact:true}).waitFor();
+
+   assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
+   assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+   assert.deepEqual(errors,[]);
    await page.close();
   }
  }finally{await browser.close()}

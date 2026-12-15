@@ -592,6 +592,10 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>window.v5OpenEmbeddedAreaMap('kanto:pallet-town',true)),true);
    await content.getByText('No exact linked local artwork. Open requested map to use private map tools.',{exact:true}).waitFor();
    assert.equal(await artwork.count(),0);
+   await page.goto(origin+'/?mapReference=unova%3Aanville-town');
+   await content.locator('[data-map-embedded-area="unova:anville-town"]').waitFor();
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Map');
+   assert.ok(await content.locator('[data-map-embedded-area="unova:anville-town"] svg').count()>0);
    assert.deepEqual(errors,[]);
    console.log(width+' px task navigation and Pokédex → Hunting → Journal passed');
    await ctx.close();
