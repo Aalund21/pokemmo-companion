@@ -21,3 +21,14 @@ test('rejects malformed directories, duplicate names, unsupported methods and un
  const truncated=zip(entries).subarray(0,-1);assert.throws(()=>indexArchive(truncated));
 });
 test('verified buffer index reused; missing source remains retryable',async()=>{let b=null;const read=createArchiveReader(async()=>b);assert.equal(await read(),null);b=zip(entries);const a=await read();assert.equal(await read(),a);b=zip(entries);assert.notEqual(await read(),a)});
+
+test('catalog groups area names and prioritizes rail terrain over incompatible grid fragments',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route 1',zone:1,regional:[[0,2,3],[0,3,3]]},{name:'Route 1',zone:2},{name:'Castelia City',zone:28},{name:'Missing Cave',zone:5}],matrices:{0:[{x:2,y:3},{x:3,y:3}]},stitchedImages:{'0_2_3':'maps/a.png','0_3_3':'maps/z.webp'},interiorArtwork:{zones:{2:{'0_0':{path:'maps/a.png'}},28:{'0_0':{path:'maps/a.png'}}}},railTerrainReview:{zones:{28:{image:'maps/z.webp'}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const index=indexArchive(zip([['unova_overview.html',html],...entries.slice(1)]));
+ const c=await buildCatalog(index);assert.equal(c.areas.length,3);
+ const route=c.areas.find(x=>x.name==='Route 1');assert.equal(route.views.length,2);assert.deepEqual(route.views[0].cells,[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]);
+ const castelia=c.areas.find(x=>x.name==='Castelia City');assert.equal(castelia.views.length,1);assert.equal(castelia.views[0].kind,'diagnostic');assert.equal(c.areas.find(x=>x.name==='Missing Cave').views.length,0);
+ assert.doesNotMatch(JSON.stringify(c),/maps\/|private\.csv/);
+});
