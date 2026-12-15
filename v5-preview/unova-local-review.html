@@ -173,7 +173,7 @@ function createWorldStage(catalog,parent,chooseArea){
   }caption.textContent='World navigation layout · region positions are schematic, not geographic.';reset()
  }
  function openRegion(){mode='region';up.disabled=false;svg.replaceChildren();targets=[];terrainTargets=[];pointers.clear();gesture=null;const base=matrix?.cells||[],winterBy=new Map((winter?.cells||[]).map(c=>[c.x+','+c.y,c]));const useWinter=season()==='Winter'&&winterBy.size>0;
-  const cells=base.map(c=>useWinter?(winterBy.get(c.x+','+c.y)||c):c);
+  const cells=base.map(c=>{if(!useWinter)return c;const alt=winterBy.get(c.x+','+c.y)||c;return Number.isInteger(c.winterId)?{...alt,id:c.winterId}:alt});
   const labels=[...(matrix?.labels||[]),...(matrix?.access||[]).map(a=>({...a,isAccess:true}))];bounds=[0,0,29,27];node('rect',{x:0,y:0,width:29,height:27,fill:'#162e3d'},svg);
   const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:'/api/unova-map/v122/image/'+c.id,preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true');if(byName.has(c.name)){terrainTargets.push({name:c.name,x:c.x,y:c.y,w:1,h:1});im.dataset.areaName=c.name;im.style.cursor='pointer'}}
   terrain.addEventListener('click',e=>{if(moved||Date.now()-lastClick<180)return;const name=e.target?.dataset?.areaName;if(byName.has(name)){e.stopPropagation();selectTarget({name})}});
@@ -207,7 +207,7 @@ function createWorldStage(catalog,parent,chooseArea){
  });
  const end=e=>{pointers.delete(e.pointerId);if(moved)lastClick=Date.now();if(pointers.size===1){const a=[...pointers.values()][0];gesture={point:coords(a.x,a.y)}}else gesture=null};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))end(e)});
- openWorld();return {element:wrap,openWorld,openRegion,refresh:apply};
+ openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season};
 }
 function renderHostedCatalog(catalog,id){
  if(id!==sequence)return;
@@ -290,7 +290,7 @@ function renderHostedCatalog(catalog,id){
   const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;info.textContent='Loading selected terrain…';
   let failures=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{
    if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999||![c.x,c.y,c.size].every(Number.isInteger)||c.x<0||c.y<0||c.size<1||c.x+c.size>v.w||c.y+c.size>v.h){failures++;resolve();return}
-   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+(seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
+   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};const winter=stage.season()==='Winter'&&Number.isSafeInteger(c.winterId)&&c.winterId>=0&&c.winterId<3000;img.src='/api/unova-map/v122/image/'+(winter?c.winterId:seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
   })));
   if(id!==sequence||token!==drawId)return;
   const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&(!m.conditional||conditional.checked)&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:m.type==='warp'?warps.checked:landmarks.checked));
@@ -305,7 +305,7 @@ function renderHostedCatalog(catalog,id){
   }
   summary.textContent='Map landmarks ('+markerRows.length+')';
   for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);info.textContent=m.label+' · '+(m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':'Native record, PokeMMO placement unverified.')}};
-  info.textContent=(v.kind==='diagnostic'?'Low-resolution diagnostic terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(failures?' '+failures+' images unavailable.':'');
+  info.textContent=(v.kind==='diagnostic'?'Low-resolution diagnostic terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(stage.season()==='Winter'&&v.cells.some(c=>Number.isInteger(c.winterId))?' Estimated winter terrain preview; seasonal traversal unverified.':'')+(failures?' '+failures+' images unavailable.':'');
  }
  search.oninput=names;select.onchange=()=>{zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
