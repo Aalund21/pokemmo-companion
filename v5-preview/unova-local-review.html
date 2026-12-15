@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; frame-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 185px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
+</style></head><body><main><header><h1>Unova regional map · local review</h1><a href="./">Back to companion</a></header><p>Choose the saved v109 checkpoint ZIP. The full viewer opens locally; no ROM, map artwork, or files are uploaded. Experimental routes are not promoted to the companion's default planner.</p><div class="file"><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button></div><p id="status" class="muted" role="status" aria-live="polite">Waiting for the verified v109 archive.</p><div id="host"></div></main><script>
+'use strict';
+const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831}});
+const MAX_BYTES=100*1024*1024;
+const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
+let current=null,sequence=0;
+function closeMap(){sequence++;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for the verified v109 archive.'}
+clear.addEventListener('click',closeMap);
+function frameBoot(){
+ 'use strict';
+ const report=(state,message)=>parent.postMessage({type:'unova-checkpoint-status',state,message},'*');
+ function zipIndex(buffer){
+  const view=new DataView(buffer),bytes=new Uint8Array(buffer),u16=o=>view.getUint16(o,true),u32=o=>view.getUint32(o,true);let end=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break}
+  if(end<0||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))throw Error('Invalid or split ZIP');
+  const count=u16(end+10),start=u32(end+16),size=u32(end+12);if(count>5000||start+size!==end)throw Error('Unsupported ZIP directory');
+  const files=new Map(),decoder=new TextDecoder('utf-8',{fatal:true});let pos=start,total=0;
+  for(let i=0;i<count;i++){
+   if(pos+46>end||u32(pos)!==0x02014b50)throw Error('Invalid central directory record');
+   const flags=u16(pos+8),method=u16(pos+10),compressed=u32(pos+20),plain=u32(pos+24),nl=u16(pos+28),xl=u16(pos+30),cl=u16(pos+32),offset=u32(pos+42),next=pos+46+nl+xl+cl;
+   if(next>end||offset+30>start||flags&1||![0,8].includes(method))throw Error('Unsupported ZIP entry');
+   const name=decoder.decode(bytes.subarray(pos+46,pos+46+nl));if(!name||name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||files.has(name))throw Error('Invalid or duplicate ZIP path');
+   if(u32(offset)!==0x04034b50||u16(offset+8)!==method)throw Error('Invalid local ZIP header');
+   const begin=offset+30+u16(offset+26)+u16(offset+28);if(begin+compressed>start||plain>40*1024*1024)throw Error('ZIP entry outside limits');
+   total+=plain;if(total>180*1024*1024)throw Error('Archive expands beyond limit');files.set(name,{method,begin,compressed,plain});pos=next;
+  }
+  if(pos!==end)throw Error('Unexpected ZIP directory data');
+  return {files,async read(name){const e=files.get(name);if(!e)throw Error('Missing ZIP entry: '+name);const src=bytes.subarray(e.begin,e.begin+e.compressed);let out;if(e.method===0)out=src.slice().buffer;else out=await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();if(out.byteLength!==e.plain)throw Error('ZIP length mismatch: '+name);return out}};
+ }
+ async function load(buffer,version){
+  const zip=zipIndex(buffer),html=new TextDecoder('utf-8',{fatal:true}).decode(await zip.read('unova_overview.html'));
+  const parsed=new DOMParser().parseFromString(html,'text/html'),scripts=[...parsed.querySelectorAll('script')];if(scripts.length!==1||scripts[0].hasAttribute('src'))throw Error('Unexpected checkpoint viewer structure');
+  const code=scripts[0].textContent,start=code.indexOf('const D=')+8,end=code.indexOf(';const $=id=>document.getElementById(id);',start);if(start<8||end<start)throw Error('Unsupported checkpoint viewer data');
+  const data=JSON.parse(code.slice(start,end)),refs=new Set();const mime=n=>n.endsWith('.webp')?'image/webp':n.endsWith('.png')?'image/png':/\.jpe?g$/i.test(n)?'image/jpeg':null;
+  function visit(x){if(typeof x==='string'&&zip.files.has(x)&&mime(x))refs.add(x);else if(x&&typeof x==='object')for(const v of Object.values(x))visit(v)}visit(data);
+  if(!refs.size||!data.matrices||!data.candidateNavigation||!data.winterAccessReview)throw Error('Unexpected checkpoint data');
+  const paths=[...refs],urls=new Map();let completed=0;
+  // Keep only image Blob URLs in the isolated document. Small batches limit peak decode memory.
+  for(let i=0;i<paths.length;i+=12){await Promise.all(paths.slice(i,i+12).map(async path=>{const payload=await zip.read(path);urls.set(path,URL.createObjectURL(new Blob([payload],{type:mime(path)})));completed++}));if(i%120===0)report('loading','Preparing local map images: '+completed+'/'+paths.length)}
+  function remap(x){if(typeof x==='string')return urls.get(x)??x;if(x&&typeof x==='object')for(const k of Object.keys(x))x[k]=remap(x[k]);return x}remap(data);
+  scripts[0].remove();document.title=parsed.title;for(const node of parsed.head.querySelectorAll('style,meta[name="viewport"]'))document.head.append(document.importNode(node,true));document.body.replaceChildren(...[...parsed.body.childNodes].map(n=>document.importNode(n,true)));
+  const script=document.createElement('script');script.textContent=code.slice(0,start)+JSON.stringify(data).replace(/</g,'\\u003c')+code.slice(end);document.body.append(script);
+  if(!document.getElementById('winterAccessPanel')||!document.getElementById('w9Canvas'))throw Error('Checkpoint UI did not initialize');report('ready',version+' opened locally · '+paths.length+' referenced map images');
+ }
+ addEventListener('error',e=>report('error','Map viewer error: '+e.message));
+ addEventListener('message',function receive(e){if(e.source!==parent||e.data?.type!=='unova-checkpoint-load'||!(e.data.buffer instanceof ArrayBuffer))return;removeEventListener('message',receive);load(e.data.buffer,e.data.version).catch(err=>report('error',String(err.message||err))) });
+ report('waiting','Map frame ready');
+}
+window.addEventListener('message',e=>{if(!current||e.source!==current.contentWindow||e.data?.type!=='unova-checkpoint-status')return;const {state,message}=e.data;if(typeof message!=='string')return;if(state==='loading'||state==='ready'||state==='error')status.textContent=message;if(state==='ready'||state==='error')input.disabled=false;});
+input.addEventListener('change',async()=>{
+ const file=input.files?.[0];if(!file)return;const id=++sequence;input.disabled=true;clear.disabled=false;if(current){current.remove();current=null}status.textContent='Checking archive integrity…';
+ try{
+  if(!crypto.subtle||typeof DecompressionStream!=='function')throw Error('This browser cannot open verified ZIPs. Use a current Safari or Chromium browser over HTTPS.');
+  if(file.size>MAX_BYTES||!Object.values(CHECKPOINTS).some(c=>c.bytes===file.size))throw Error('This is not a supported checkpoint archive. Choose the original v109 ZIP.');
+  const buffer=await file.arrayBuffer();if(id!==sequence)return;const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');if(id!==sequence)return;
+  const checkpoint=CHECKPOINTS[hash];if(!checkpoint||checkpoint.bytes!==buffer.byteLength)throw Error('Archive integrity check failed. No map code was opened.');
+  status.textContent='Verified '+checkpoint.version+'; preparing the isolated viewer…';const frame=document.createElement('iframe');frame.title='Local Unova map viewer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');current=frame;
+  const listener=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='unova-checkpoint-status'||e.data.state!=='waiting')return;window.removeEventListener('message',listener);if(current!==frame||id!==sequence)return;frame.contentWindow.postMessage({type:'unova-checkpoint-load',version:checkpoint.version,buffer},'*',[buffer])};window.addEventListener('message',listener);
+  const policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"></head><body><script>('+frameBoot.toString()+')()<'+ '/script></body></html>';host.replaceChildren(frame);
+ }catch(err){if(id===sequence){status.textContent=String(err.message||err);input.disabled=false}}
+});
+</script></body></html>
