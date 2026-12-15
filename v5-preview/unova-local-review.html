@@ -157,7 +157,7 @@ function renderHostedCatalog(catalog,id){
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layers=el('div','',section);layers.className='file';layers.style.margin='8px 0';
  function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=draw;return c}
- const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false);
+ const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
  const viewport=el('div','',section);viewport.style.cssText='overflow:auto;max-height:65dvh;border:1px solid #486473;border-radius:8px;background:#0b1220';
  const canvas=el('canvas','',viewport);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
@@ -173,12 +173,13 @@ function renderHostedCatalog(catalog,id){
  async function draw(){
   const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;records.replaceChildren();
   if(!v){info.textContent='No reviewed terrain available.';return}
+  seams.parentElement.hidden=!v.cells?.some(c=>Number.isInteger(c.previewId));
   if(!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32||!Array.isArray(v.cells)||v.cells.length>1024){info.textContent='Invalid map extent';return}
   // Preserve native 16-pixel tile artwork. Diagnostic previews use their actual 512px source.
   const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();viewport.scrollLeft=viewport.scrollTop=0;info.textContent='Loading selected terrain…';
   let failures=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{
    if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999||![c.x,c.y,c.size].every(Number.isInteger)||c.x<0||c.y<0||c.size<1||c.x+c.size>v.w||c.y+c.size>v.h){failures++;resolve();return}
-   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+c.id;
+   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+(seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
   })));
   if(id!==sequence||token!==drawId)return;
   const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&(!m.conditional||conditional.checked)&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:m.type==='warp'?warps.checked:landmarks.checked));
