@@ -158,42 +158,78 @@ function createWorldStage(catalog,parent,chooseArea){
  const regions=[{name:'Kanto',x:15,y:7},{name:'Johto',x:3,y:7},{name:'Hoenn',x:8,y:18},{name:'Sinnoh',x:19,y:1},{name:'Unova',x:31,y:11}];
  const matrix=catalog.regional?.find(m=>m.matrix==='0'),winter=catalog.regional?.find(m=>m.matrix==='175');
  const byName=new Map(catalog.areas.map(a=>[a.name,a]));
- let mode='world',bounds=[0,0,44,30],view=bounds.slice(),targets=[],terrainTargets=[],pointers=new Map(),gesture=null,moved=false,lastClick=0;
+ let mode='world',bounds=[0,0,44,30],view=bounds.slice(),targets=[],terrainTargets=[],pointers=new Map(),gesture=null,moved=false,lastClick=0,regionalLabels=[],occupied=new Set(),layoutKey='';
  const season=()=>{const now=Date.now(),start=Date.UTC(2026,7,1),end=Date.UTC(2026,7,29);return now>=start&&now<end?['Summer','Autumn','Winter','Spring'][Math.floor((now-start)/604800000)]:['Spring','Summer','Autumn','Winter'][new Date(now).getUTCMonth()%4]};
  // Season follows the companion's existing estimated game clock. Real local weather is not available.
  weather.textContent=season()+' (estimate) · Weather unknown';
- function apply(){svg.setAttribute('viewBox',view.join(' '));minus.disabled=view[2]>=bounds[2]*1.3;plus.disabled=view[2]<=bounds[2]/12}
+ function apply(){svg.setAttribute('viewBox',view.join(' '));minus.disabled=view[2]>=bounds[2]*1.3;plus.disabled=view[2]<=bounds[2]/12;if(mode==='region')layoutLabels()}
  function reset(){view=bounds.slice();apply()}
  function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){caption.textContent=t.region+' map assets are not yet integrated.';return}const a=byName.get(t.name);if(a)chooseArea(a)}
  function buttonGroup(t,label,p){const g=node('g',{role:'button',tabindex:0,'aria-label':label},p);g.style.cursor='pointer';g.addEventListener('click',e=>{if(moved||Date.now()-lastClick<180)return;e.stopPropagation();selectTarget(t)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(t)}});return g}
  function textLabel(g,label,x,y,size,anchor='middle'){return node('text',{x,y,'text-anchor':anchor,'font-size':size,'font-weight':650,fill:'#fff',stroke:'#10212d','stroke-width':size*.14,'paint-order':'stroke','stroke-linejoin':'round','pointer-events':'none'},g,label)}
- function openWorld(){mode='world';up.disabled=true;svg.replaceChildren();targets=[];terrainTargets=[];pointers.clear();gesture=null;bounds=[0,0,44,30];node('rect',{x:0,y:0,width:44,height:30,fill:'#17394e'},svg);
+ function openWorld(){mode='world';up.disabled=true;svg.replaceChildren();targets=[];terrainTargets=[];regionalLabels=[];layoutKey='';pointers.clear();gesture=null;bounds=[0,0,44,30];node('rect',{x:0,y:0,width:44,height:30,fill:'#17394e'},svg);
   for(const t of regions){const r={...t,region:t.name,w:10,h:8};targets.push(r);const g=buttonGroup(r,t.name,svg);node('rect',{x:t.x,y:t.y,width:10,height:8,rx:.7,fill:t.name==='Unova'?'#315d47':'#294e60',stroke:'#92b5b9','stroke-width':.09},g);
    if(t.name==='Unova'&&matrix?.cells?.length){for(const c of matrix.cells)node('rect',{x:t.x+.5+(c.x-2)*.30,y:t.y+.25+(c.y-3)*.28,width:.3,height:.28,fill:'#7ba97b'},g)}
-   textLabel(g,t.name,t.x+5,t.y+4.4,.95);textLabel(g,t.name==='Unova'?'Open regional map':'HD terrain pending',t.x+5,t.y+5.6,.53);
+   if(t.name==='Unova'){textLabel(g,t.name,t.x+5,t.y+8.85,.82);node('title',{},g,'Open regional map')}else{textLabel(g,t.name,t.x+5,t.y+4.4,.85);node('title',{},g,'HD terrain pending')}
   }caption.textContent='World navigation layout · region positions are schematic, not geographic.';reset()
  }
- function openRegion(){mode='region';up.disabled=false;svg.replaceChildren();targets=[];terrainTargets=[];pointers.clear();gesture=null;const base=matrix?.cells||[],winterBy=new Map((winter?.cells||[]).map(c=>[c.x+','+c.y,c]));const useWinter=season()==='Winter'&&winterBy.size>0;
+ function openRegion(){mode='region';up.disabled=false;svg.replaceChildren();targets=[];terrainTargets=[];regionalLabels=[];occupied=new Set();layoutKey='';pointers.clear();gesture=null;const base=matrix?.cells||[],winterBy=new Map((winter?.cells||[]).map(c=>[c.x+','+c.y,c]));const useWinter=season()==='Winter'&&winterBy.size>0;
   const cells=base.map(c=>{if(!useWinter)return c;const alt=winterBy.get(c.x+','+c.y)||c;return Number.isInteger(c.winterId)?{...alt,id:c.winterId}:alt});
   const labels=[...(matrix?.labels||[]),...(matrix?.access||[]).map(a=>({...a,isAccess:true}))];bounds=[0,0,29,27];node('rect',{x:0,y:0,width:29,height:27,fill:'#162e3d'},svg);
-  const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:'/api/unova-map/v122/image/'+c.id,preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true');if(byName.has(c.name)){terrainTargets.push({name:c.name,x:c.x,y:c.y,w:1,h:1});im.dataset.areaName=c.name;im.style.cursor='pointer'}}
+  const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;occupied.add(c.x+','+c.y);const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:'/api/unova-map/v122/image/'+c.id,preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true');if(byName.has(c.name)){terrainTargets.push({name:c.name,x:c.x,y:c.y,w:1,h:1});im.dataset.areaName=c.name;im.style.cursor='pointer'}}
   terrain.addEventListener('click',e=>{if(moved||Date.now()-lastClick<180)return;const name=e.target?.dataset?.areaName;if(byName.has(name)){e.stopPropagation();selectTarget({name})}});
-  // Anchor names to their native region chunks; move label boxes only to reduce collisions.
-  const used=[],labelNames=new Set();
-  for(const l of labels){if(!byName.has(l.name))continue;labelNames.add(l.name);const t={name:l.name,x:l.x-.5,y:l.y-.5,w:1,h:1};targets.push(t);const g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name:l.name,w=Math.max(1.1,label.length*.29+.32),h=.7;
-   if(l.isAccess)node('title',{},g,'Access from '+l.source+' · '+l.kind+' · destination position and traversal unverified');
-   let lx=l.x-w/2,ly=l.y-h/2;const options=[[0,0],[0,-.85],[0,.85],[-1.25,-.5],[1.25,-.5],[-1.25,.5],[1.25,.5],[0,-1.65],[0,1.65],[-2.4,0],[2.4,0]];
-   for(let ring=2;ring<=6;ring++)for(let step=0;step<16;step++){const angle=step*Math.PI/8;options.push([Math.cos(angle)*ring*.8,Math.sin(angle)*ring*.65])}
-   for(const [dx,dy] of options){const x=Math.max(.15,Math.min(28.85-w,l.x-w/2+dx)),y=Math.max(.2,Math.min(26.2,l.y-h/2+dy));lx=x;ly=y;if(!used.some(b=>x<b.x+b.w+.12&&x+w+.12>b.x&&y<b.y+b.h+.12&&y+h+.12>b.y))break}
-   used.push({x:lx,y:ly,w,h});node('line',{x1:l.x,y1:l.y,x2:lx+w/2,y2:ly+h/2,stroke:'#d1e7e7','stroke-width':.04},g);node('circle',{cx:l.x,cy:l.y,r:.09,fill:'#e0fbff'},g);
-   node('rect',{x:lx,y:ly,width:w,height:h,rx:.13,fill:l.isAccess?'#594b29ed':'#10242de8',stroke:l.isAccess?'#e7c97c':'#86b1bc','stroke-width':.035},g);textLabel(g,label,lx+w/2,ly+.48,.47);t.x=lx;t.y=ly;t.w=w;t.h=h;
+  // Keep native anchors stable; place readable labels only in uncovered map space.
+  const labelNames=new Set();
+  for(const l of labels){if(!byName.has(l.name)||!Number.isFinite(l.x)||!Number.isFinite(l.y))continue;labelNames.add(l.name);
+   const t={name:l.name,x:l.x-.1,y:l.y-.1,w:.2,h:.2},g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name:l.name;targets.push(t);g.setAttribute('data-regional-label',l.isAccess?'access':'native');
+   node('title',{},g,l.isAccess?'Access from '+l.source+' · '+l.kind+' · destination position and traversal unverified':l.name);
+   const line=node('line',{x1:l.x,y1:l.y,x2:l.x,y2:l.y,stroke:'#d1e7e7','stroke-width':.035,'pointer-events':'none'},g);
+   const dot=node('circle',{cx:l.x,cy:l.y,r:.09,fill:l.isAccess?'#e7c97c':'#e0fbff',stroke:'#10212d','stroke-width':.025},g);
+   const box=node('rect',{rx:.09,fill:l.isAccess?'#463b25e8':'#10242de8',stroke:l.isAccess?'#e7c97c':'#86b1bc','stroke-width':.025,'data-map-label-box':''},g);
+   const text=textLabel(g,label,l.x,l.y,.4);regionalLabels.push({l,t,g,line,dot,box,text,label,priority:l.isAccess?2:/^Route\s/i.test(l.name)?1:0});
   }
+  regionalLabels.sort((a,b)=>a.priority-b.priority||a.l.name.localeCompare(b.l.name)||a.l.x-b.l.x||a.l.y-b.l.y);
   // No fabricated locations: remaining named areas live in a clearly separate map inset.
   const missing=catalog.areas.filter(a=>!labelNames.has(a.name));if(missing.length){const cols=4,step=2.45,side=7.1,rows=Math.ceil(missing.length/cols);
    bounds=[0,0,29,29+rows*1.05];node('rect',{x:.7,y:27.2,width:27.6,height:1.2+rows*1.05,rx:.25,fill:'#243d4b',stroke:'#6c8992','stroke-width':.05},svg);textLabel(svg,'Areas awaiting regional placement',14.5,28,.55);
    missing.forEach((a,i)=>{const x=1+(i%cols)*6.85,y=28.5+Math.floor(i/cols)*1.05,t={name:a.name,x,y,w:6.5,h:.92};targets.push(t);const g=buttonGroup(t,a.name,svg);node('rect',{x,y,width:6.5,height:.92,rx:.13,fill:'#324f5b'},g);textLabel(g,a.name,x+3.25,y+.63,Math.min(.47,11/a.name.length))});
   }
-  caption.textContent='Unova · native regional terrain; unmapped gaps preserved'+(useWinter?' · estimated winter variant':'')+'. ↳ denotes an entrance reference, not the destination’s exact location.';reset()
+  caption.textContent='Unova · zoom for more names; dots mark native anchors; unmapped gaps preserved'+(useWinter?' · estimated winter variant':'')+'. ↳ denotes an entrance reference, not the destination’s exact location.';reset()
+ }
+ function layoutLabels(){
+  const rect=svg.getBoundingClientRect(),scale=Math.min(rect.width/view[2],rect.height/view[3]);if(!Number.isFinite(scale)||scale<=0)return;
+  const key=[...view.map(n=>n.toFixed(3)),rect.width,rect.height].join(',');if(key===layoutKey)return;layoutKey=key;
+  const zoom=bounds[2]/view[2],font=Math.min(15,Math.max(8,9+2.8*Math.log2(Math.max(1,zoom))))/scale,pad=font*.23,h=font*1.48,gap=font*.17,r=Math.max(.035,Math.min(.13,2.2/scale)),used=[];
+  const left=Math.max(.08,view[0]+gap),right=Math.min(28.92,view[0]+view[2]-gap),top=Math.max(.08,view[1]+gap),bottom=Math.min(26.92,view[1]+view[3]-gap);
+  const overlaps=(a,b)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
+  function hitsTerrain(b){for(let y=Math.floor(b.y);y<Math.ceil(b.y+b.h);y++)for(let x=Math.floor(b.x);x<Math.ceil(b.x+b.w);x++)if(occupied.has(x+','+y))return true;return false}
+  const visible=regionalLabels.filter(({l})=>l.x>=left&&l.x<=right&&l.y>=top&&l.y<=bottom);
+  const limit=Math.max(6,Math.min(80,Math.floor(rect.width*rect.height/8500)));
+  for(const item of regionalLabels){
+   const {l,t,g,line,dot,box,text,label}=item;const onScreen=l.x>=left&&l.x<=right&&l.y>=top&&l.y<=bottom;
+   g.setAttribute('visibility',onScreen?'visible':'hidden');g.setAttribute('tabindex',onScreen?'0':'-1');dot.setAttribute('r',r);
+   box.setAttribute('visibility','hidden');text.setAttribute('visibility','hidden');line.setAttribute('visibility','hidden');
+   t.x=l.x-r;t.y=l.y-r;t.w=t.h=2*r;
+   if(!onScreen||used.length>=limit)continue;
+   text.setAttribute('font-size',font);text.setAttribute('stroke-width',font*.12);
+   const w=Math.max(font*2,label.length*font*.67+2*pad);
+   if(w>right-left||h>bottom-top)continue;
+   let placed=null;
+   // Prefer nearby gaps above/below/alongside the anchor. Never cover occupied terrain or another visible label.
+   for(const d of [.12,.5,1,1.6,2.4,3.3]){
+    for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]]){
+     const x=l.x-w/2+dx*(w/2+d),y=l.y-h/2+dy*(h/2+d),b={x,y,w,h};
+     if(x<left||y<top||x+w>right||y+h>bottom||hitsTerrain(b)||used.some(u=>overlaps(b,u)))continue;
+     if(visible.some(({l:q})=>q.x>=x-gap&&q.x<=x+w+gap&&q.y>=y-gap&&q.y<=y+h+gap))continue;
+     placed=b;break;
+    }if(placed)break;
+   }
+   if(!placed)continue;const {x,y}=placed;used.push(placed);
+   for(const [k,v] of Object.entries({x,y,width:w,height:h,visibility:'visible'}))box.setAttribute(k,v);
+   for(const [k,v] of Object.entries({x:x+w/2,y:y+h*.73,visibility:'visible'}))text.setAttribute(k,v);
+   line.setAttribute('x2',Math.max(x,Math.min(x+w,l.x)));line.setAttribute('y2',Math.max(y,Math.min(y+h,l.y)));line.setAttribute('visibility','visible');
+   t.x=x;t.y=y;t.w=w;t.h=h;
+  }
  }
  function zoomBy(factor,at){const old=view.slice(),w=Math.max(bounds[2]/12,Math.min(bounds[2]*1.4,old[2]/factor)),h=w*old[3]/old[2],r=at||[old[0]+old[2]/2,old[1]+old[3]/2];view=[r[0]-(r[0]-old[0])*w/old[2],r[1]-(r[1]-old[1])*h/old[3],w,h];apply();
   if(factor>1&&view[2]<bounds[2]*(mode==='world'?.32:.15)){const within=t=>r[0]>=t.x&&r[0]<=t.x+t.w&&r[1]>=t.y&&r[1]<=t.y+t.h;const hit=targets.find(within)||terrainTargets.find(within);if(hit){lastClick=Date.now();selectTarget(hit)}}
@@ -208,6 +244,7 @@ function createWorldStage(catalog,parent,chooseArea){
  });
  const end=e=>{pointers.delete(e.pointerId);if(moved)lastClick=Date.now();if(pointers.size===1){const a=[...pointers.values()][0];gesture={point:coords(a.x,a.y)}}else gesture=null};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))end(e)});
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(mode==='region')layoutLabels()});observer.observe(svg)}
  openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season};
 }
 function renderHostedCatalog(catalog,id){
