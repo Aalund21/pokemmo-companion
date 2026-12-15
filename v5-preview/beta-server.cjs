@@ -5,7 +5,7 @@ const root=__dirname;
 const DiscordFeed=require('./beta-discord-feed.cjs');
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 // Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
-const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html"]);
+const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html","/unova-local-review.html"]);
 const farmModules=new Set(["/farm-patch-preview-adapter.mjs","/farm-planning-preview.mjs","/farm-schedule-adapter.mjs","/farm-candidate-optimizer.mjs","/farm-economics-reference.mjs","/farm-portfolio-reference.mjs"]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.png':'image/png'};
 const digest=x=>crypto.createHash('sha256').update(x).digest();
@@ -52,15 +52,36 @@ function matchesETag(header,tag){
  if(header.trim()==='*')return true;
  return header.split(',').some(v=>v.trim().replace(/^W\//,'')===tag);
 }
-function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{}}={}){
+// Hosted checkpoint is a fixed, separately provisioned private artifact, never a Git asset.
+const UNOVA_PIN=Object.freeze({bytes:65971279,sha:'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7'});
+function createUnovaReader(filePath,pin=UNOVA_PIN){
+ let pending=null;
+ return async()=>{
+  if(!filePath||!path.isAbsolute(filePath))return null;
+  if(!pending)pending=(async()=>{
+   const file=await fs.open(filePath,'r');
+   try{
+    const stat=await file.stat();
+    if(!stat.isFile()||stat.size!==pin.bytes)return null;
+    const data=Buffer.alloc(pin.bytes);let offset=0;
+    while(offset<data.length){const {bytesRead}=await file.read(data,offset,data.length-offset,offset);if(!bytesRead)return null;offset+=bytesRead}
+    if((await file.stat()).size!==pin.bytes||digest(data).toString('hex')!==pin.sha)return null;
+    return data;
+   }finally{await file.close()}
+  })().catch(()=>null);
+  const result=await pending;if(!result)pending=null;return result;
+ };
+}
+function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath=''}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
  const discordFeed=expected&&discordConfig?DiscordFeed.createReader(discordConfig,{fetcher:discordFetch,now,onStatus:discordStatus}):null;
+ const readUnova=createUnovaReader(unovaArchivePath);
  const readAsset=createAssetReader({maxBytes:assetCacheBytes}),validators=new WeakMap();
  const validator=(data,encoding)=>{let tag=validators.get(data);if(!tag){tag='"'+(encoding||'identity')+'-'+digest(data).toString('hex')+'"';validators.set(data,tag)}return tag};
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
- const appPage=['/','/index.html','/api/discord-world-feed'].includes(String(req.url||'').split('?')[0]);
+ const appPage=['/','/index.html','/api/discord-world-feed','/unova-local-review.html'].includes(String(req.url||'').split('?')[0]);
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"connect-src "+(discordFeed||expected&&appPage?"'self'":"'none'")+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
  const send=(code,body='',extra={})=>{res.writeHead(code,{...headers,'Content-Type':'text/plain; charset=utf-8',...extra});res.end(req.method==='HEAD'?undefined:body)};
  const limited=q=>send(429,'Beta request budget reached. Try again later.',{'Retry-After':String(q.retryAfter)});
@@ -75,6 +96,14 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const q=requests?.(1);if(q&&!q.allowed)return limited(q);
  if(!readMethod)return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
  if(p==='/api/discord-world-feed'&&expected){if(req.method==='HEAD')return send(200,'',{'Content-Type':'application/json; charset=utf-8'});const disabledCode=discordConfigError?'configuration-invalid':'server-disabled';const body=JSON.stringify(discordFeed?await discordFeed():{enabled:false,code:disabledCode,reports:[],status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{supported:kind!=='pheno',configured:false,last:0,stale:true,code:disabledCode}]))});const allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);return send(200,body,{'Content-Type':'application/json; charset=utf-8'})}
+ if(p==='/api/unova-checkpoint/v122'){
+  if(!expected)return send(404,'Not found');
+  const data=await readUnova();if(!data)return send(503,'Hosted Unova checkpoint is not provisioned.');
+  const etag='"sha256-'+UNOVA_PIN.sha+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':'application/zip'};
+  if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  res.writeHead(200,{...headers,...extra,'Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
+ }
  // Only literal allowlisted paths: no decoding, normalization or traversal.
  const filename=p==='/'?'/index.html':p;
  if(!asset.test(filename)&&!toolPages.has(filename)&&!farmModules.has(filename))return send(404,'Not found');
@@ -91,5 +120,5 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}
  });
 }
-if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');let discordConfig=null,discordConfigError=false;try{discordConfig=DiscordFeed.config()}catch(e){discordConfigError=true;console.warn('Discord feed configuration invalid; beta remains available with feed disabled.');if(e?.code==='DISCORD_CONFIGURATION_INVALID'&&Array.isArray(e.safeProblems))for(const problem of e.safeProblems)console.warn('Discord setup: '+problem)}if(discordConfig){console.info('Discord feed configuration accepted: '+discordConfig.pairs.map(p=>p.kind).join(', '));for(const warning of discordConfig.warnings||[])console.warn('Discord setup: '+warning)}createServer({password,discordConfig,discordConfigError,discordStatus:s=>console.info('Discord feed status: '+JSON.stringify(s)),username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,revalidateAssets:process.env.BETA_IMMUTABLE_ASSETS==='1'&&process.env.BETA_BROWSER_REVALIDATION!=='0',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
-module.exports={createServer,acceptsGzip,encodingPreferences,createAssetReader,matchesETag,quota,hostingLimits};
+if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');let discordConfig=null,discordConfigError=false;try{discordConfig=DiscordFeed.config()}catch(e){discordConfigError=true;console.warn('Discord feed configuration invalid; beta remains available with feed disabled.');if(e?.code==='DISCORD_CONFIGURATION_INVALID'&&Array.isArray(e.safeProblems))for(const problem of e.safeProblems)console.warn('Discord setup: '+problem)}if(discordConfig){console.info('Discord feed configuration accepted: '+discordConfig.pairs.map(p=>p.kind).join(', '));for(const warning of discordConfig.warnings||[])console.warn('Discord setup: '+warning)}createServer({password,unovaArchivePath:process.env.BETA_UNOVA_ARCHIVE||'',discordConfig,discordConfigError,discordStatus:s=>console.info('Discord feed status: '+JSON.stringify(s)),username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,revalidateAssets:process.env.BETA_IMMUTABLE_ASSETS==='1'&&process.env.BETA_BROWSER_REVALIDATION!=='0',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
+module.exports={createServer,createUnovaReader,acceptsGzip,encodingPreferences,createAssetReader,matchesETag,quota,hostingLimits};
