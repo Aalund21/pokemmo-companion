@@ -311,13 +311,25 @@ function renderHostedCatalog(catalog,id){
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  const requested=new URLSearchParams(location.search).get('area');if(requested){const a=catalog.areas.find(x=>x.name===requested);if(a)choose(a)}
 }
+// Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
+async function readHostedCatalog(response){
+ const limit=1024*1024;
+ if(!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type')||''))throw Error('Unexpected map catalog response type');
+ if(!response.body)throw Error('Missing map catalog response');
+ const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+ let length=0,parts=[];
+ try{
+  for(;;){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>limit)throw Error('Map catalog exceeds size limit');parts.push(decoder.decode(value,{stream:true}))}
+  if(!length)throw Error('Empty map catalog');parts.push(decoder.decode());
+  return JSON.parse(parts.join(''));
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+}
 async function openHosted(){
  const id=beginLoad('Opening Unova…'),request=new AbortController();controller=request;
  try{
   const response=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal:request.signal});
   if(!response.ok)throw Error('Hosted map unavailable ('+response.status+'). Try opening the map again.');
-  const length=Number(response.headers.get('content-length'));if(!length||length>1024*1024)throw Error('Invalid map catalog size');
-  const catalog=await response.json();if(id!==sequence)return;controller=null;renderHostedCatalog(catalog,id);
+  const catalog=await readHostedCatalog(response);if(id!==sequence)return;controller=null;renderHostedCatalog(catalog,id);
  }catch(err){if(id===sequence){controller=null;failed(id,String(err.message||err))}}
 }
 hosted.addEventListener('click',openHosted);
