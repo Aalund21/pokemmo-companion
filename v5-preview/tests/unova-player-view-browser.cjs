@@ -88,14 +88,20 @@ const boot=html.slice(start,end);
    const hash11=require('node:crypto').createHash('sha256').update(pack11).digest('hex');
    const trainerPackHtml=envPackHtml.replace(/bytes:10826646,sha256:'[a-f0-9]{64}'/,"bytes:"+pack11.length+",sha256:'"+hash11+"'");
    assert.notEqual(trainerPackHtml,envPackHtml);
+   // The fixture deliberately sends only public region/area metadata from an opaque iframe.
+   const pack12=Buffer.from(pack.toString().replace('Kanto</button>','Kanto references v12</button>').replace('</body>', '<button id="requestRef">Request reference</button><p id="refResult"></p><script>document.getElementById("requestRef").onclick=()=>parent.postMessage({type:"pokemmo:regional-npc-request-v1",request:1,region:"Kanto",area:"Route 3"},"*");addEventListener("message",e=>{if(e.source===parent&&e.data.type==="pokemmo:regional-npc-response-v1"&&e.data.request===1)document.getElementById("refResult").textContent=e.data.reference?.trainers?.[0]?.name||"No reference"});<'+'/script></body>'));
+   const hash12=require('node:crypto').createHash('sha256').update(pack12).digest('hex');
+   const bridgePackHtml=trainerPackHtml.replace(/bytes:10831178,sha256:'[a-f0-9]{64}'/,"bytes:"+pack12.length+",sha256:'"+hash12+"'");
+   assert.notEqual(bridgePackHtml,trainerPackHtml);
    const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}}];
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
-    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:u.searchParams.has('regionPackFixture')?trainerPackHtml:html});
+    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:u.searchParams.has('regionPackFixture')?bridgePackHtml:html});
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
 
+    if(u.pathname==='/api/map-npc-references'){assert.deepEqual([...u.searchParams],[['region','Kanto'],['area','Route 3']]);return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Kanto',area:'Route 3',trainers:[{id:'fixture-lass',name:'Lass Janice',team:[{species:null,level:9}]}]})})}
     if(u.pathname==='/api/unova-map/v122/catalog'){const body=JSON.stringify(fixture);return route.fulfill({contentType:'application/json',body})}
     if(/^\/api\/unova-map\/v122\/image\/[0-2]$/.test(u.pathname))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="red"/></svg>'});
     return route.fulfill({status:404,body:'not found'});
@@ -329,6 +335,23 @@ const boot=html.slice(start,end);
    await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
    await page.locator('[data-world-region="Kanto"]').press('Enter');
    await privateFrame.locator('#selected').getByText('Kanto trainers v11',{exact:true}).waitFor();
+   await page.locator('#mapOptions summary').click();
+   await regionInput.setInputFiles({name:'references-v12.html',mimeType:'text/html',buffer:pack12});
+   await privateFrame.locator('#selected').getByText('Kanto references v12',{exact:true}).waitFor();
+   // Top-level messages are not accepted as opaque child requests.
+   await page.evaluate(()=>window.postMessage({type:'pokemmo:regional-npc-request-v1',request:1,region:'Kanto',area:'Route 3'},'*'));
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   await privateFrame.locator('#refResult').getByText('Lass Janice',{exact:true}).waitFor();
+   assert.equal(requests.filter(p=>p==='/api/map-npc-references').length,1);
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   assert.equal(requests.filter(p=>p==='/api/map-npc-references').length,1);
+   await page.reload();
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   await page.locator('[data-world-region="Kanto"]').press('Enter');
+   await privateFrame.locator('#selected').getByText('Kanto references v12',{exact:true}).waitFor();
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   await privateFrame.locator('#refResult').getByText('Lass Janice',{exact:true}).waitFor();
+   assert.equal(requests.filter(p=>p==='/api/map-npc-references').length,2);
    assert.deepEqual(errors,[]);
    await page.close();
   }
