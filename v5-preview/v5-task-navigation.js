@@ -40,7 +40,7 @@ function add(module,route){if(!moduleTabs[module].includes(route))moduleTabs[mod
 for(const [route,[dest]] of Object.entries(moves))if(moduleTabs.Adventure.includes(route))add(dest,route);
 if(typeof V5HuntingTaskUI!=='undefined')renderers.Hunting=V5HuntingTaskUI.panel;
 for(const route of ['Map','Hunting'])if(typeof renderers[route]==='function')add('Adventure',route);
-for(const route of ['Map','Hunting','Profile setup','Character profile'])v5ReadPanels.add(route);
+for(const route of ['Map','Map research','Hunting','Profile setup','Character profile'])v5ReadPanels.add(route);
 if(moduleTabs.Settings.includes('Character profile')){
  const tabs=moduleTabs.Settings;
  tabs.splice(tabs.indexOf('Character profile'),1);
