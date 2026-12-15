@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await pick('Adventure|Map');
    assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
    assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
-   const hostedMap=content.getByRole('link',{name:'Open Unova map',exact:true});
+   const hostedMap=content.getByRole('link',{name:'Open world map',exact:true});
    assert.equal(await hostedMap.getAttribute('href'),'./unova-local-review.html');
    assert.equal(await hostedMap.isVisible(),true);
    assert.equal(await content.getByRole('button',{name:'Open full map atlas',exact:true}).count(),0);
