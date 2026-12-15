@@ -24,6 +24,12 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await pick('Adventure|Map');
    assert.equal(await content.getByRole('button',{name:'Plan a route',exact:true}).count(),1);
    assert.equal(await content.getByText('Map review',{exact:true}).count(),1);
+   const hostedMap=content.getByRole('link',{name:'Open Unova map',exact:true});
+   assert.equal(await hostedMap.getAttribute('href'),'./unova-local-review.html');
+   assert.equal(await hostedMap.isVisible(),true);
+   assert.equal(await content.getByRole('button',{name:'Open full map atlas',exact:true}).count(),0);
+   assert.equal(await nav.locator('[data-value="Adventure|Town terrain evidence"]').count(),0);
+   assert.equal(await content.getByRole('button',{name:'Map review',exact:true}).getAttribute('data-value'),'Settings|Map research');
    assert.equal(await content.locator('[data-map-area-search]').count(),1);
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
@@ -190,6 +196,9 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    await content.getByRole('heading',{name:'Requested area · Striaton City',exact:true}).waitFor();
    await pick('Adventure|Map');
+   await content.getByRole('button',{name:'Map review',exact:true}).click();
+   assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Map research');
+   assert.equal(await content.getByRole('heading',{name:'Legacy map tools',exact:true}).count(),1);
    await content.getByRole('button',{name:'Open full map atlas',exact:true}).click();
    assert.equal(await page.evaluate(()=>sub),'Map atlas');
    assert.equal(await page.evaluate(()=>V().ui.atlasV5.areaDestination),null);

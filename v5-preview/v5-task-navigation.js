@@ -3,6 +3,7 @@
 'use strict';
 const legacy=sectionNavigation;
 const dexTools=[['Linked reference','Linked details'],['Official Dex','Imported reference'],['Advanced Dex','Advanced search'],['Encounters','Encounter records']];
+const legacyMapRoutes=new Set(window.v5LegacyMapResearchRoutes||[]);
 const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive'],['Raid reference','Raid guides']]];
 const groups={
  Adventure:[
@@ -39,7 +40,7 @@ function add(module,route){if(!moduleTabs[module].includes(route))moduleTabs[mod
 for(const [route,[dest]] of Object.entries(moves))if(moduleTabs.Adventure.includes(route))add(dest,route);
 if(typeof V5HuntingTaskUI!=='undefined')renderers.Hunting=V5HuntingTaskUI.panel;
 for(const route of ['Map','Hunting'])if(typeof renderers[route]==='function')add('Adventure',route);
-for(const route of ['Map','Hunting','Profile setup','Character profile'])v5ReadPanels.add(route);
+for(const route of ['Map','Map research','Hunting','Profile setup','Character profile'])v5ReadPanels.add(route);
 if(moduleTabs.Settings.includes('Character profile')){
  const tabs=moduleTabs.Settings;
  tabs.splice(tabs.indexOf('Character profile'),1);
@@ -59,13 +60,13 @@ function grouped(m,active){
  const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
  const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
  const dex=current?.[0]==='Pokédex';
- const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon'))||[];
+ const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon')&&(m!=='Adventure'||!legacyMapRoutes.has(id)||id===active))||[];
  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
  const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
  const settingsDex=m==='Settings'?dexTools.filter(([id])=>pages.includes(id)):[];
  settingsDex.forEach(([id])=>handled.add(id));
  const toolShelf=settingsDex.length?'<details class="task-disclosure" data-settings-dex-tools '+(settingsDex.some(([id])=>id===active)?'open':'')+'><summary>Pokédex tools</summary><div class="vsub-extra" aria-label="Pokédex tools">'+settingsDex.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div></details>':'';
- const other=pages.filter(r=>!handled.has(r));
+ const other=pages.filter(r=>!handled.has(r)&&(m!=='Adventure'||!legacyMapRoutes.has(r)||r===active));
  const rest=other.length?'<details class="task-disclosure" '+(other.includes(active)?'open':'')+'><summary>'+esc({Workshop:'Workshop reference',World:'World reference',Settings:'Advanced settings'}[m]||'Additional Adventure views')+'</summary><div class="vsub-extra">'+other.map(r=>navButton(m,r,r,active)).join('')+'</div></details>':'';
  const moved=m==='Adventure'&&moves[active];
  const migrated=moved?'<div class="vsub-extra">'+navButton(moved[0],moved[1],moved[0]+' → '+moved[1],null)+navButton(m,active,active,active)+'</div>':'';
