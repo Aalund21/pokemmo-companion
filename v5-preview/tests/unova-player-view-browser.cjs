@@ -138,7 +138,7 @@ const boot=html.slice(start,end);
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
 
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();
-   await hosted.getByRole('button',{name:'Anville Town',exact:true}).click();
+   await world.getByRole('button',{name:'Anville Town',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(requests.filter(x=>x.includes('/image/2')).length,1);
    assert.equal(await hosted.getByText('Map landmarks (2)',{exact:true}).count(),1);
