@@ -15,6 +15,7 @@ async function buildCatalog(index){
 
  function cell(x,y,source,size=1){const id=idFor(source);return id!==null&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<256&&y<256?{x,y,id,size}:null}
  // Restore the original native entity layer; coordinates are in 32-tile chunk units.
+ const zoneNames=new Map(d.zoneDirectory.filter(z=>Number.isInteger(z.zone)&&typeof z.name==='string'&&z.name.trim()).map(z=>[z.zone,z.name]));
  const warpByZone=new Map();
  for(const [key,w] of Object.entries(d.nativeWarps?.records||{})){if(!warpByZone.has(w.zone))warpByZone.set(w.zone,[]);warpByZone.get(w.zone).push([key,w])}
  function overlays(zone,cells,minX,minY,kind){
@@ -36,7 +37,7 @@ async function buildCatalog(index){
   for(const key of d.nativeEntities?.zones?.[zone]||[]){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p)continue;
    add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
   }
-  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(p)add(key,'warp',...p,'Native transition to '+(d.zoneDirectory.find(z=>z.zone===w.target_zone)?.name||'zone '+w.target_zone),w,null)}
+  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){result.at(-1).to=w.target_zone;}}
   for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
    for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
     const [cx,cy]=c.chunk||key.split('_').map(Number);
@@ -45,14 +46,37 @@ async function buildCatalog(index){
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
  }
- function add(a,label,kind,zone,cells){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind)})}
+ function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
   if(z.anville)add(a,'Town map','native',z.zone,[cell(0,0,d.pokemmoOverlay?.areas?.anville?.image,2)]);
   const regional=new Map();for(const [m,x,y] of z.regional||[]){const row=d.matrices[m]?.find(r=>r.x===x&&r.y===y),key=m+'_'+x+'_'+y,base=d.stitchedImages?.[key]||d.propImages?.[row?.propImage]||d.assignedImages?.[row?.nativeImage],candidate=d.candidateRegionalStitch?.images?.[key],c=seasonCell(cell(x,y,base),m);if(c&&idFor(candidate)!==null&&candidate!==base)c.previewId=idFor(candidate);if(c){if(!regional.has(m))regional.set(m,[]);regional.get(m).push(c)}}
-  for(const [m,cells] of regional)add(a,'Outdoor map','native',z.zone,cells);
+  for(const [m,cells] of regional)add(a,'Outdoor map','native',z.zone,cells,m);
   if(!z.anville&&!regional.size){const cells=new Map();for(const [key,record] of Object.entries(d.interiorArtwork?.zones?.[z.zone]||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c)cells.set(key,c)}for(const [key,record] of Object.entries(d.extraNativeMaps?.zones?.[z.zone]?.cells||{})){const [x,y]=key.split('_').map(Number),c=cell(x,y,record.path);if(c&&!cells.has(key))cells.set(key,c)}for(const [key,record] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[z.zone]?.cells||{})){const [x,y]=record.chunk||key.split('_').map(Number),c=cell(x,y,record.image);if(c&&record.width===32)cells.set(key,c)}add(a,'Section '+z.zone,'native',z.zone,[...cells.values()]);}
+ }
+ // Link exact native destination zones only if their rendered view exists.
+ const viewsByZone=new Map();for(const a of areas.values())for(const v of a.views){if(!viewsByZone.has(v.zone))viewsByZone.set(v.zone,[]);viewsByZone.get(v.zone).push({a,v})}
+ const regionalViews=new Map();
+ for(const a of areas.values())for(const v of a.views){if(v.matrix==null)continue;for(const c of v.cells){const key=v.matrix+','+(v.origin[0]+c.x)+','+(v.origin[1]+c.y);if(!regionalViews.has(key))regionalViews.set(key,[]);regionalViews.get(key).push({a,v})}}
+ for(const a of areas.values())for(const v of a.views){
+  for(const m of v.markers){if(m.type!=='warp'||!Number.isInteger(m.to))continue;
+   const matches=viewsByZone.get(m.to)||[],preferred=matches.find(t=>t.v.matrix===v.matrix&&t.v!==v)||matches.find(t=>t.v!==v);
+   if(preferred)m.destination={name:preferred.a.name,zone:m.to,...(preferred.v.matrix!=null?{matrix:preferred.v.matrix}:{})};
+   delete m.to;
+  }
+  if(v.matrix==null)continue;
+  const seen=new Set();
+  // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
+  for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const next=regionalViews.get(v.matrix+','+(v.origin[0]+c.x+dx)+','+(v.origin[1]+c.y+dy))||[];
+   if(next.some(t=>t.v===v))continue;
+   for(const t of next){if(t.a===a)continue;const key=t.a.name+'|'+t.v.zone+'|'+dx+','+dy;if(seen.has(key))continue;seen.add(key);
+    const x=c.x+.5+dx*.47,y=c.y+.5+dy*.47;
+    v.markers.push({key:'adj:'+c.x+','+c.y+':'+key,type:'adjacent',x,y,label:'Adjacent map: '+t.a.name,conditional:false,destination:{name:t.a.name,zone:t.v.zone,matrix:t.v.matrix}});
+   }
+  }
+  delete v.origin;
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
  // World navigation uses original regional chunk coordinates, not fabricated area positions.
