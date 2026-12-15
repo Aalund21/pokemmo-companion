@@ -199,13 +199,13 @@ function createWorldStage(catalog,parent,chooseArea){
  }
  function coords(x,y){const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse())}
  svg.addEventListener('wheel',e=>{e.preventDefault();const p=coords(e.clientX,e.clientY);zoomBy(e.deltaY<0?1.22:.82,[p.x,p.y])},{passive:false});
- svg.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;const a=[...pointers.values()];gesture=a.length===1?{point:coords(a[0].x,a[0].y)}:{distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
+ svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(pointers.size>=2)return;try{e.target.setPointerCapture(e.pointerId)}catch{}if(!pointers.size)moved=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pointers.values()];gesture=a.length===1?{point:coords(a[0].x,a[0].y)}:{distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
  svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);if(Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<2)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=true;const a=[...pointers.values()];
   if(a.length===2&&gesture?.distance){const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),p=coords((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);zoomBy(dist/gesture.distance,[p.x,p.y]);gesture={distance:dist}}
   else if(a.length===1){const old=coords(prev.x,prev.y),now=coords(e.clientX,e.clientY);view[0]+=old.x-now.x;view[1]+=old.y-now.y;apply()}
  });
  const end=e=>{pointers.delete(e.pointerId);if(moved)lastClick=Date.now();if(pointers.size===1){const a=[...pointers.values()][0];gesture={point:coords(a.x,a.y)}}else gesture=null};
- svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('pointerleave',e=>{if(pointers.has(e.pointerId))end(e)});
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))end(e)});
  openWorld();return {element:wrap,openWorld,openRegion,refresh:apply};
 }
 function renderHostedCatalog(catalog,id){
@@ -221,33 +221,72 @@ function renderHostedCatalog(catalog,id){
  const stage=createWorldStage(catalog,p,choose);
  const section=el('section','',p);section.hidden=true;
  const heading=el('h2','',section);
- const returnToSearch=el('button','↑ Region map',section);returnToSearch.onclick=()=>{drawId++;section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;stage.openRegion()};
+ const returnToSearch=el('button','↑ Region map',section);returnToSearch.onclick=backToRegion;
+ function backToRegion(){drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;stage.openRegion()}
  const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
  const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layerMenu=el('details','',section);el('summary','Map layers',layerMenu);const layers=el('div','',layerMenu);layers.className='file';layers.style.margin='8px 0';
- function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=draw;return c}
+ function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=()=>draw(true);return c}
  const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
- const viewport=el('div','',section);viewport.style.cssText='overflow:auto;max-height:calc(100dvh - 184px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220';
+ const viewport=el('div','',section);viewport.id='hostedAreaViewport';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
  const canvas=el('canvas','',viewport);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),records=el('div','',details);
- let shownMarkers=[],selected=null;
- canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const m=shownMarkers.map(a=>({a,d:Math.hypot(a.cx-x,a.cy-y)})).sort((a,b)=>a.d-b.d)[0];if(m&&m.d<=Math.max(12,canvas.width/r.width*16)){selected=m.a;details.open=true;records.replaceChildren();el('p',m.a.label,records);el('p',m.a.type==='footage-registration'||m.a.type==='hypothesis'?'Placement reference only; not confirmed in PokeMMO.':m.a.conditional?'Conditional native event; actual presence unverified.':'Original ROM record; actual PokeMMO role and placement unverified.',records)}});
+ let shownMarkers=[],selected=null,suppressClickUntil=0;
+ const areaPointers=new Map();let pinch=null,areaMoved=false;
+ canvas.addEventListener('click',e=>{if(areaPointers.size||Date.now()<suppressClickUntil)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const m=shownMarkers.map(a=>({a,d:Math.hypot(a.cx-x,a.cy-y)})).sort((a,b)=>a.d-b.d)[0];if(m&&m.d<=Math.max(12,canvas.width/r.width*16)){selected=m.a;details.open=true;records.replaceChildren();el('p',m.a.label,records);el('p',m.a.type==='footage-registration'||m.a.type==='hypothesis'?'Placement reference only; not confirmed in PokeMMO.':m.a.conditional?'Conditional native event; actual presence unverified.':'Original ROM record; actual PokeMMO role and placement unverified.',records)}});
 
  let area=null,zoom=1,drawId=0;
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
  function choose(a){area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=0;names();draw();heading.scrollIntoView({block:'nearest'})}
- function fitScale(){return Math.min(1,Math.max(1,viewport.clientWidth-2)/Math.max(1,canvas.width))}
- function scale(){const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';native.setAttribute('aria-pressed',String(zoom===1));minus.disabled=factor<=fitScale();plus.disabled=factor>=2}
- async function draw(){
+ function fitScale(){return Math.min(1,Math.max(1,viewport.clientWidth-2)/Math.max(1,canvas.width),Math.max(1,viewport.clientHeight-2)/Math.max(1,canvas.height))}
+ function scale(){const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';native.setAttribute('aria-pressed',String(zoom===1));minus.title=factor<=fitScale()*1.01?'Zoom out to region':'Zoom out';plus.disabled=factor>=2}
+ function center(){const r=viewport.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
+ function anchorAt(x,y){const r=canvas.getBoundingClientRect();return {x:(x-r.left)/Math.max(1,r.width),y:(y-r.top)/Math.max(1,r.height)}}
+ function changeZoom(factor,x,y,anchor=anchorAt(x,y),drill=false){
+  if(section.hidden||viewport.hidden)return;
+  const fit=fitScale();if(drill&&factor<fit*.78){suppressClickUntil=Date.now()+300;backToRegion();return}
+  zoom=Math.max(fit,Math.min(2,factor));scale();
+  const r=canvas.getBoundingClientRect();viewport.scrollLeft+=r.left+anchor.x*r.width-x;viewport.scrollTop+=r.top+anchor.y*r.height-y;
+ }
+ function stepZoom(mult){const c=center(),factor=zoom||fitScale();if(mult<1&&factor<=fitScale()*1.01){backToRegion();return}changeZoom(factor*mult,c.x,c.y)}
+ function startPinch(){
+  const a=[...areaPointers.values()];if(a.length!==2){pinch=null;return}
+  const x=(a[0].x+a[1].x)/2,y=(a[0].y+a[1].y)/2;
+  pinch={distance:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),factor:zoom||fitScale(),anchor:anchorAt(x,y)};
+ }
+ viewport.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!areaPointers.size)areaMoved=false;
+  if(areaPointers.size>=2)return;
+  areaPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});
+  try{e.target.setPointerCapture(e.pointerId)}catch{}
+  if(areaPointers.size===2){areaMoved=true;startPinch()}
+  viewport.style.cursor='grabbing';
+ });
+ viewport.addEventListener('pointermove',e=>{
+  const prev=areaPointers.get(e.pointerId);if(!prev||section.hidden)return;
+  const next={...prev,x:e.clientX,y:e.clientY};
+  if(!areaMoved&&Math.hypot(next.x-next.startX,next.y-next.startY)<5)return;
+  areaMoved=true;areaPointers.set(e.pointerId,next);
+  if(areaPointers.size===2&&pinch){const a=[...areaPointers.values()],distance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);changeZoom(pinch.factor*distance/pinch.distance,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,pinch.anchor,true)}
+  else{viewport.scrollLeft-=next.x-prev.x;viewport.scrollTop-=next.y-prev.y}
+ });
+ const finishAreaPointer=e=>{if(!areaPointers.has(e.pointerId))return;areaPointers.delete(e.pointerId);pinch=null;if(areaMoved)suppressClickUntil=Date.now()+300;if(!areaPointers.size)viewport.style.cursor='grab'};
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,finishAreaPointer);
+ viewport.addEventListener('wheel',e=>{e.preventDefault();const factor=zoom||fitScale();if(e.deltaY>0&&factor<=fitScale()*1.01){backToRegion();return}changeZoom(factor*(e.deltaY<0?1.22:.82),e.clientX,e.clientY)},{passive:false});
+ viewport.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();stepZoom(1.5)}else if(e.key==='-'){e.preventDefault();stepZoom(1/1.5)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();viewport.scrollLeft+=(e.key==='ArrowRight'?80:e.key==='ArrowLeft'?-80:0);viewport.scrollTop+=(e.key==='ArrowDown'?80:e.key==='ArrowUp'?-80:0)}});
+
+ async function draw(preserveCamera=false){
+  const savedCamera=preserveCamera?[viewport.scrollLeft,viewport.scrollTop]:[0,0];
   const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;records.replaceChildren();
   if(!v){info.textContent='No reviewed terrain available.';return}
   seams.parentElement.hidden=!v.cells?.some(c=>Number.isInteger(c.previewId));
   if(!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32||!Array.isArray(v.cells)||v.cells.length>1024){info.textContent='Invalid map extent';return}
   // Preserve native 16-pixel tile artwork. Diagnostic previews use their actual 512px source.
-  const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();viewport.scrollLeft=viewport.scrollTop=0;info.textContent='Loading selected terrain…';
+  const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;info.textContent='Loading selected terrain…';
   let failures=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{
    if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999||![c.x,c.y,c.size].every(Number.isInteger)||c.x<0||c.y<0||c.size<1||c.x+c.size>v.w||c.y+c.size>v.h){failures++;resolve();return}
    const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+(seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
@@ -267,7 +306,7 @@ function renderHostedCatalog(catalog,id){
   for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);info.textContent=m.label+' · '+(m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':'Native record, PokeMMO placement unverified.')}};
   info.textContent=(v.kind==='diagnostic'?'Low-resolution diagnostic terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(failures?' '+failures+' images unavailable.':'');
  }
- search.oninput=names;select.onchange=()=>{zoom=0;draw()};minus.onclick=()=>{zoom=Math.max(fitScale(),(zoom||fitScale())/1.5);scale()};plus.onclick=()=>{zoom=Math.min(2,(zoom||fitScale())*1.5);scale()};reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
+ search.oninput=names;select.onchange=()=>{zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  const requested=new URLSearchParams(location.search).get('area');if(requested){const a=catalog.areas.find(x=>x.name===requested);if(a)choose(a)}
 }
