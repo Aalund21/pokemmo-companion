@@ -7,7 +7,12 @@ test('native trainer link registry uses exact area and existing unique named ref
  assert.equal(count,233);assert.equal(Object.keys(links).length,38);
  const mall=read('Shopping Mall');assert.deepEqual(Object.entries(mall.scriptLinks).map(([script,id])=>[script,mall.trainers.find(t=>t.id===id).name]),[['3097','Waiter Bert'],['3098','Waitress Flo'],['3107','Lady Isabel'],['3108','Rich Boy Manuel']]);
  assert.equal(mall.shops.length,5);assert.ok(mall.gifts.some(g=>g.name==='Thunderstone'));
+ assert.equal(Object.keys(mall.roleLinks).length,6);assert.deepEqual([mall.roleLinks['350:actor:7'].script,mall.roleLinks['350:actor:7'].id],[9,'thunderstone']);
+ assert.equal(mall.roleLinks['350:actor:13'].shopName,'TM Corner');assert.equal(mall.roleLinks['350:actor:14'].floor,'2F');
+ assert.equal(mall.roleLinks['350:actor:15'].shopName,undefined);assert.equal(mall.roleLinks['350:actor:16'].shopName,undefined);
  const anville=read('Anville Town');assert.equal(anville.trades.length,3);assert.ok(anville.gifts.some(g=>g.name==='Rare Candy'));assert.deepEqual(anville.scriptLinks,{});
+ assert.equal(Object.keys(anville.roleLinks).length,4);
+ assert.deepEqual(Object.entries(anville.roleLinks).map(([key,r])=>[key,r.script,r.id]),[['418:actor:12',18,'revive'],['418:actor:14',19,'pp-up'],['418:actor:13',20,'full-restore'],['421:actor:0',1,'rare-candy']]);
  assert.equal(read('__proto__'),null);assert.equal(read('../beta-server.cjs'),null);
 });
 test('stale trainer link IDs are excluded and unknown region never falls back to a namesake',()=>{
