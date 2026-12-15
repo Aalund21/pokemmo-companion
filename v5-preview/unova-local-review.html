@@ -131,7 +131,8 @@ async function openHostedFull(){
   const response=await fetch('/api/unova-checkpoint/v122',{credentials:'same-origin',redirect:'error',signal:request.signal});
   if(response.status===503||response.status===404)throw Error('Hosted map storage is not ready. The offline fallback is optional.');
   if(!response.ok)throw Error('Hosted map unavailable ('+response.status+'). Try Open hosted map again.');
-  if(Number(response.headers.get('Content-Length'))!==65971279||!response.body)throw Error('Unexpected hosted archive size.');
+  // Decoded length and SHA-256 are checked below; a proxy may omit Content-Length.
+  if(!response.body)throw Error('Missing hosted archive response.');
   const reader=response.body.getReader(),data=new Uint8Array(65971279);let offset=0;
   try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>data.length)throw Error('Hosted archive exceeds expected size.');data.set(value,offset);offset+=value.length;status.textContent='Downloading private map: '+Math.floor(offset/data.length*100)+'%';}}
   finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
