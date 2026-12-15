@@ -150,10 +150,11 @@ function renderHostedCatalog(catalog,id){
  const list=el('div','',p);list.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:200px;overflow:auto';list.id='hostedAreaNames';
  const section=el('section','',p);section.hidden=true;
  const heading=el('h2','',section);
+ const returnToSearch=el('button','Choose another area',section);returnToSearch.onclick=()=>{section.hidden=true;list.hidden=false;search.hidden=false;search.focus()};
  const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
  const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
- const minus=el('button','−',tools),reset=el('button','100%',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Reset zoom');plus.setAttribute('aria-label','Zoom in');
+ const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layers=el('div','',section);layers.className='file';layers.style.margin='8px 0';
  function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=draw;return c}
  const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false);
@@ -166,13 +167,15 @@ function renderHostedCatalog(catalog,id){
 
  let area=null,zoom=1,drawId=0;
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a){area=a;heading.textContent=a.name;section.hidden=false;oldMap.hidden=a.name!=='Anville Town';select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=1;names();draw();heading.scrollIntoView({block:'nearest'})}
- function scale(){canvas.style.width=Math.round(Math.min(Math.max(1,viewport.clientWidth),canvas.width)*zoom)+'px';canvas.style.height='auto';reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=1;plus.disabled=zoom>=4}
+ function choose(a){area=a;heading.textContent=a.name;section.hidden=false;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=0;names();draw();heading.scrollIntoView({block:'nearest'})}
+ function fitScale(){return Math.min(1,Math.max(1,viewport.clientWidth-2)/Math.max(1,canvas.width))}
+ function scale(){const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';native.setAttribute('aria-pressed',String(zoom===1));minus.disabled=factor<=fitScale();plus.disabled=factor>=2}
  async function draw(){
   const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;records.replaceChildren();
   if(!v){info.textContent='No reviewed terrain available.';return}
   if(!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32||!Array.isArray(v.cells)||v.cells.length>1024){info.textContent='Invalid map extent';return}
-  const px=Math.min(512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();viewport.scrollLeft=viewport.scrollTop=0;info.textContent='Loading selected terrain…';
+  // Preserve native 16-pixel tile artwork. Diagnostic previews use their actual 512px source.
+  const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();viewport.scrollLeft=viewport.scrollTop=0;info.textContent='Loading selected terrain…';
   let failures=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{
    if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999||![c.x,c.y,c.size].every(Number.isInteger)||c.x<0||c.y<0||c.size<1||c.x+c.size>v.w||c.y+c.size>v.h){failures++;resolve();return}
    const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+c.id;
@@ -190,9 +193,9 @@ function renderHostedCatalog(catalog,id){
   }
   summary.textContent='Map landmarks ('+markerRows.length+')';
   for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);info.textContent=m.label+' · '+(m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':'Native record, PokeMMO placement unverified.')}};
-  info.textContent=(v.kind==='diagnostic'?'Incomplete terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+markerRows.length+' visible records.'+(failures?' '+failures+' images unavailable.':'');
+  info.textContent=(v.kind==='diagnostic'?'Low-resolution diagnostic terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(failures?' '+failures+' images unavailable.':'');
  }
- search.oninput=names;select.onchange=()=>{zoom=1;draw()};minus.onclick=()=>{zoom=Math.max(1,zoom-.5);scale()};plus.onclick=()=>{zoom=Math.min(4,zoom+.5);scale()};reset.onclick=()=>{zoom=1;scale()};names();
+ search.oninput=names;select.onchange=()=>{zoom=0;draw()};minus.onclick=()=>{zoom=Math.max(fitScale(),(zoom||fitScale())/1.5);scale()};plus.onclick=()=>{zoom=Math.min(2,(zoom||fitScale())*1.5);scale()};reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
 }
 async function openHosted(){
