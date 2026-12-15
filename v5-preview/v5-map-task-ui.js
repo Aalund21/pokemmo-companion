@@ -1,43 +1,36 @@
-/* Player-facing entry point; original tools remain independent and keep their state. */
+/* Player-facing map hub. Legacy research tools retain their saved routes and state. */
 (function(){
 'use strict';
-
-const mapTab='Map', walkingTab='Walking & Fly';
-const adventure=(label,target,cls='quiet')=>btn('go',label,'Adventure|'+target,cls);
+const mapTab='Map',walkingTab='Walking & Fly',researchTab='Map research';
 const available=target=>moduleTabs.Adventure.includes(target)&&typeof renderers[target]==='function';
-const shortcut=(label,target,cls)=>available(target)?adventure(label,target,cls):'';
-
-function routeTools(){
- const links=[
-  shortcut('Check area connections','Map connections'),
-  shortcut('Travel between regions','Regional travel'),
-  shortcut('Plan several stops','Multi-stop trips'),
-  shortcut('Plan for a deadline','Timed trips')
- ].join('');
- return links?details('More ways to plan a trip','<p>Check entrances and exits, cross regions, combine stops, or plan around an expiry.</p><div class="flex">'+links+'</div>','v5-map-task-route-tools'):'';
+const shortcut=(label,target,cls='quiet')=>available(target)?btn('go',label,'Adventure|'+target,cls):'';
+const researchRoutes=[
+ ['Map atlas','Legacy map atlas'],['Locations','Location records'],['Location atlas','Location index'],
+ ['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop trips'],
+ ['Timed trips','Timed trips'],['Interior layouts','Interior layouts'],['Town terrain evidence','Town terrain evidence']
+];
+const researchLink=()=>btn('go','Map review','Settings|'+researchTab,'quiet');
+function hostedMap(){
+ return card('Regional maps','<div data-hosted-regional-maps><a class="primary" style="display:block;text-align:center;padding:12px;border-radius:9px;background:var(--accent,#17655a);color:white;text-decoration:none;font-weight:700" href="./unova-local-review.html" data-hosted-unova-map>Open Unova map</a><p class="muted">HD terrain and route preview · private beta. In-game verification is in progress.</p><p class="muted">Kanto · Johto · Hoenn · Sinnoh — HD maps in development.</p></div>');
 }
-
-function placeTools(){
- const locations=available('Location atlas')?renderers['Location atlas']:null;
- return card('Find a place',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Route library')+'</div>')+'<div class="flex">'+(available('Map atlas')?'<button type="button" data-map-task-atlas>Open full map atlas</button>':'')+'</div>')
-   +(locations?details('Search encounters by location',locations(),'v5-map-task-locations'):'');
-}
-
-function reviewTools(){
- const links=shortcut('Town terrain evidence','Town terrain evidence')
-  +(moduleTabs.Settings.includes('Video review')&&typeof renderers['Video review']==='function'?btn('go','Review a recording','Settings|Video review','quiet'):'');
- return links?details('Map review','<p>Inspect terrain, floors, or recordings when a map is incomplete. Unreviewed sections are not confirmed routes.</p><div class="flex">'+links+'</div>','v5-map-task-review'):'';
-}
-
 function mapLanding(){
  const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
- return section('Map','Find an area, look up an encounter, or plan your next trip.')
-  +placeTools()+card('Plan your next trip','<p>Compare walking and Fly options from an area you choose. The planner keeps unknown connections separate from reviewed options.</p><div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
-  +routeTools()+reviewTools();
+ return section('Map','Open a regional map, find an area, or plan a route.')+hostedMap()
+  +card('Find an area',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Route library')+'</div>'))
+  +card('Plan your next trip','<div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
+  +'<div class="flex">'+researchLink()+'</div>';
 }
-
+function researchLanding(){
+ const links=researchRoutes.map(([route,label])=>shortcut(label,route)).join('');
+ const video=moduleTabs.Settings.includes('Video review')&&typeof renderers['Video review']==='function'?btn('go','Review a recording','Settings|Video review','quiet'):'';
+ return section('Map research','Archived references, planning utilities and evidence review. These are not the new HD regional maps.')
+  +card('Legacy map tools','<div class="flex">'+(available('Map atlas')?'<button type="button" data-map-task-atlas>Open full map atlas</button>':'')+links+video+'</div>')
+  +card('Return to gameplay',btn('go','Return to Map','Adventure|Map','primary'));
+}
 if(!moduleTabs.Adventure.includes(mapTab))moduleTabs.Adventure.push(mapTab);
+if(!moduleTabs.Settings.includes(researchTab))moduleTabs.Settings.push(researchTab);
 renderers[mapTab]=mapLanding;
-document.addEventListener('click',e=>{if(sub===mapTab&&e.target.closest('[data-map-task-atlas]'))window.v5OpenFullAtlas?.()});
-
+renderers[researchTab]=researchLanding;
+window.v5LegacyMapResearchRoutes=Object.freeze(researchRoutes.map(([route])=>route));
+document.addEventListener('click',e=>{if([mapTab,researchTab].includes(sub)&&e.target.closest('[data-map-task-atlas]'))window.v5OpenFullAtlas?.()});
 })();
