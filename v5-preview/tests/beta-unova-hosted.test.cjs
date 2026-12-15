@@ -85,3 +85,18 @@ test('NPC references endpoint is private, read-only, and exact-area scoped',asyn
  assert.equal(ref.trainers.find(t=>t.id===ref.scriptLinks['3097']).name,'Waiter Bert');assert.equal(ref.shops.length,5);
  const open=await start(t,{});assert.equal((await fetch(open+endpoint+'?area=Shopping%20Mall')).status,404);
 });
+
+test('regional map NPC endpoint enforces authentication, methods and exact region scope',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth},endpoint='/api/map-npc-references';
+ assert.equal((await fetch(url+endpoint+'?region=Kanto&area=Route%203')).status,401);
+ assert.equal((await fetch(url+endpoint+'?region=Kanto&area=Route%203',{headers,method:'POST'})).status,405);
+ assert.equal((await fetch(url+endpoint+'?area=Route%203',{headers})).status,400);
+ assert.equal((await fetch(url+endpoint+'?region=__proto__&area=Route%203',{headers})).status,400);
+ assert.equal((await fetch(url+endpoint+'?region=Kanto&area=Route%20202',{headers})).status,404);
+ for(const [region,area,name] of [['Kanto','Route 3','Lass Janice'],['Hoenn','Route 102','Youngster Calvin'],['Johto','Route 30','Youngster Joey'],['Sinnoh','Route 202','Youngster Tristan']]){
+  const response=await fetch(url+endpoint+'?'+new URLSearchParams({region,area}),{headers});
+  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
+  const ref=await response.json();assert.equal(ref.region,region);assert.equal(ref.area,area);assert.ok(ref.trainers.some(t=>t.name===name));assert.deepEqual(ref.scriptLinks,{});
+ }
+ const open=await start(t,{});assert.equal((await fetch(open+endpoint+'?region=Kanto&area=Route%203')).status,404);
+});
