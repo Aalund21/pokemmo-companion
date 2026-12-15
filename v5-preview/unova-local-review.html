@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><button id="forgetRegionPack" type="button" disabled>Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script>
+</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const MAX_BYTES=100*1024*1024;
@@ -10,11 +10,47 @@ let current=null,sequence=0,controller=null;const hosted=document.getElementById
 const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'})]);
 const privateRegions=Object.freeze({Kanto:'kanto',Hoenn:'hoenn',Johto:'johto',Sinnoh:'sinnoh'});
 const regionInput=document.getElementById('regionPack'),forgetPack=document.getElementById('forgetRegionPack');
-let regionPack=null,requestedRegion='Johto',packRevision=0;
+let regionPack=null,requestedRegion='Johto',packRevision=0,packSaved=false;
+const rememberPack=document.getElementById('rememberRegionPack');
+const DB='pokemmo-private-region-preview',STORE='packs',KEY='active';
+async function verifyRegionPack(file){
+ if(!(file instanceof Blob)||!REGION_PACKS.some(p=>p.bytes===file.size)||!crypto.subtle)throw Error('Choose the verified four-region preview HTML, using a current browser over HTTPS.');
+ const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(!REGION_PACKS.some(p=>p.bytes===file.size&&p.sha256===hash))throw Error('Private preview integrity check failed. No file was opened.');
+ const html=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ if(!html.includes('<head>')||!html.endsWith('</html>\n')&&!html.endsWith('</html>'))throw Error('Unexpected preview format.');
+ return html;
+}
+function openPackDB(){return new Promise((resolve,reject)=>{
+ let abandoned=false;const req=indexedDB.open(DB,1);
+ req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};
+ req.onerror=()=>reject(req.error||Error('Private storage unavailable'));
+ req.onblocked=()=>{abandoned=true;reject(Error('Private storage blocked by another tab'))};
+ req.onsuccess=()=>{if(abandoned){req.result.close();return}resolve(req.result)};
+})}
+async function packTransaction(mode,fn){const db=await openPackDB();try{return await new Promise((resolve,reject)=>{
+ const tx=db.transaction(STORE,mode);let result;
+ tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Private storage transaction failed'));
+ try{const req=fn(tx.objectStore(STORE));req.onsuccess=()=>{result=req.result};req.onerror=()=>reject(req.error)}catch(e){tx.abort();reject(e)}
+})}finally{db.close()}}
+let pendingPack=Promise.resolve();
+function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
+function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original or boundary v2) once to open '+name+'. It stays on this device.';regionInput.focus()}
+async function restorePrivateRegion(name){
+ const revision=++packRevision,id=sequence;
+ status.textContent='Checking saved private preview…';
+ try{
+  const html=await queuePack(async()=>{const file=await packTransaction('readonly',s=>s.get(KEY));return file===undefined?null:verifyRegionPack(file)});
+  if(revision!==packRevision||id!==sequence)return;
+  if(html===null){promptRegionPack(name);return}
+  regionPack=html;packSaved=true;showPrivateRegion(name);
+ }catch(e){if(revision===packRevision&&id===sequence)promptRegionPack(name,'Saved preview unavailable or invalid.')}
+}
+
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
  requestedRegion=name;
- if(!regionPack){document.getElementById('mapOptions').open=true;status.textContent='Choose the verified four-region HTML preview (original or boundary v2) once to open '+name+'. It stays on this device in this tab.';regionInput.focus();return}
+ if(!regionPack){restorePrivateRegion(name);return}
  beginLoad('Opening private '+name+' preview…');
  const back=document.createElement('button');back.type='button';back.textContent='↑ World map';back.onclick=openHosted;
  const frame=document.createElement('iframe');frame.title='Private regional map preview';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
@@ -23,25 +59,28 @@ function showPrivateRegion(name){
  const boot='<script>document.getElementById('+JSON.stringify(privateRegions[name])+').click();<'+'/script>';
  const html=regionPack.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+policy+'">').replace('</body>',boot+'</body>');
  current=frame;frame.srcdoc=html;host.replaceChildren(back,frame);
- status.textContent='Private '+name+' preview · native ROM terrain, not verified PokeMMO artwork. No upload.';
+ status.textContent='Private '+name+' preview · native ROM terrain, not verified PokeMMO artwork. No upload. '+(packSaved?'Remembered on this browser.':'Available in this tab only.');
  input.disabled=false;hosted.disabled=false;document.getElementById('mapOptions').open=false;
 }
 regionInput.addEventListener('change',async()=>{
  const file=regionInput.files?.[0];if(!file)return;const revision=++packRevision,id=sequence;
  try{
-  if(!REGION_PACKS.some(p=>p.bytes===file.size)||!crypto.subtle)throw Error('Choose the verified four-region preview HTML, using a current browser over HTTPS.');
-  const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const html=await verifyRegionPack(file);if(revision!==packRevision||id!==sequence)return;
+  let saved=false;
+  try{await queuePack(()=>packTransaction('readwrite',s=>rememberPack.checked?s.put(file,KEY):s.delete(KEY)));saved=rememberPack.checked}catch(e){/* Verified file still works in memory if storage is unavailable. */}
   if(revision!==packRevision||id!==sequence)return;
-  if(!REGION_PACKS.some(p=>p.bytes===file.size&&p.sha256===hash))throw Error('Private preview integrity check failed. No file was opened.');
-  const html=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-  if(!html.includes('<head>')||!html.endsWith('</html>\n')&&!html.endsWith('</html>'))throw Error('Unexpected preview format.');
-  regionPack=html;forgetPack.disabled=false;showPrivateRegion(requestedRegion);
+  regionPack=html;packSaved=saved;showPrivateRegion(requestedRegion);
  }catch(err){if(revision===packRevision&&id===sequence)status.textContent=String(err.message||err)}
  finally{if(revision===packRevision)regionInput.value=''}
 });
-forgetPack.onclick=()=>{packRevision++;regionPack=null;regionInput.value='';forgetPack.disabled=true;openHosted()};
+forgetPack.onclick=async()=>{
+ const revision=++packRevision,id=sequence;regionPack=null;packSaved=false;regionInput.value='';forgetPack.disabled=true;
+ try{await queuePack(()=>packTransaction('readwrite',s=>s.delete(KEY)));if(revision===packRevision&&id===sequence)openHosted()}
+ catch(e){if(revision===packRevision&&id===sequence)status.textContent='Could not erase saved preview. Clear this site’s browser data to remove it.'}
+ finally{forgetPack.disabled=false}
+};
 
-function closeMap(){packRevision++;regionPack=null;regionInput.value='';forgetPack.disabled=true;sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function closeMap(){packRevision++;regionPack=null;packSaved=false;regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
