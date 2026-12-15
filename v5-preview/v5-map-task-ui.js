@@ -32,5 +32,14 @@ if(!moduleTabs.Settings.includes(researchTab))moduleTabs.Settings.push(researchT
 renderers[mapTab]=mapLanding;
 renderers[researchTab]=researchLanding;
 window.v5LegacyMapResearchRoutes=Object.freeze(researchRoutes.map(([route])=>route));
+ // A fixed deep link restores the prior footage-based Anville illustration.
+ // No arbitrary route or executable content can be supplied in the URL.
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(new URLSearchParams(location.search).get('mapReference')!=='unova:anville-town')return;
+  if(typeof window.v5OpenEmbeddedAreaMap!=='function')return;
+  go('Adventure','Map');
+  window.v5OpenEmbeddedAreaMap('unova:anville-town',true);
+ },{once:true});
+
 document.addEventListener('click',e=>{if([mapTab,researchTab].includes(sub)&&e.target.closest('[data-map-task-atlas]'))window.v5OpenFullAtlas?.()});
 })();
