@@ -74,3 +74,42 @@ test('winter source images are retained at regional and area scales without chan
  assert.deepEqual(c.regional[0].cells,[{x:6,y:5,id:0,size:1,winterId:1,name:'Route 8'}]);
  assert.deepEqual(c.areas[0].views[0].cells,[{x:0,y:0,id:0,size:1,winterId:1}]);
 });
+
+test('native exits resolve exact destination sections; adjacent chunks are separately identified',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Icirrus City',zone:113,regional:[[0,4,4]]},{name:'Route 8',zone:114,regional:[[0,5,4]]},{name:'Route 8',zone:115},{name:'Missing',zone:116}],matrices:{0:[{x:4,y:4,location:'Icirrus City'},{x:5,y:4,location:'Route 8'}]},stitchedImages:{'0_4_4':'maps/a.png','0_5_4':'maps/z.webp'},interiorArtwork:{zones:{115:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{a:{zone:113,target_zone:115,anchor:[4,4,3,5]},b:{zone:113,target_zone:116,anchor:[4,4,7,9]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const v=c.areas.find(a=>a.name==='Icirrus City').views[0];
+ assert.deepEqual(v.markers.find(m=>m.key==='a').destination,{name:'Route 8',zone:115});
+ assert.equal(v.markers.find(m=>m.key==='b').destination,undefined);
+ const adj=v.markers.find(m=>m.type==='adjacent');
+ assert.deepEqual(adj.destination,{name:'Route 8',zone:114,matrix:'0'});assert.equal(adj.x,.97);assert.equal(adj.y,.5);
+ assert.equal(v.origin,undefined);
+});
+
+test('same-name building entrances and one-way interior transitions preserve the exact arrival warp',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Relic Castle',zone:160,regional:[[0,4,4]]},{name:'Relic Castle',zone:161},{name:'Relic Castle',zone:162}],matrices:{0:[{x:4,y:4,location:'Relic Castle'}]},stitchedImages:{'0_4_4':'maps/a.png'},interiorArtwork:{zones:{161:{'0_0':{path:'maps/z.webp'}},162:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{'160:0':{zone:160,target_zone:161,target_warp:0,anchor:[4,4,8,10],reciprocal:true},'161:0':{zone:161,target_zone:160,target_warp:0,anchor:[0,0,2,4],reciprocal:true},'161:1':{zone:161,target_zone:162,target_warp:0,anchor:[0,0,20,15],reciprocal:false},'162:0':{zone:162,target_zone:999,target_warp:0,anchor:[0,0,10,11],reciprocal:false}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const views=c.areas[0].views,entry=views.find(v=>v.zone===160).markers[0];
+ assert.equal(entry.connectionLabel,'Enter · section 161');
+ assert.deepEqual(entry.destination,{name:'Relic Castle',zone:161,arrival:[2.5/32,4.5/32]});
+ const inside=views.find(v=>v.zone===161).markers;
+ assert.equal(inside.find(m=>m.key==='161:0').connectionLabel,'Outside · section 160');
+ const drop=inside.find(m=>m.key==='161:1');assert.equal(drop.connectionLabel,'Section 162');assert.equal(drop.oneWay,true);
+ assert.deepEqual(drop.destination,{name:'Relic Castle',zone:162,arrival:[10.5/32,11.5/32]});
+ const unknown=views.find(v=>v.zone===162).markers[0];assert.equal(unknown.destination,undefined);assert.equal(unknown.connectionLabel,'Zone 999 · section 999');
+});
+
+test('same-section warps retain distinct landing coordinates and multi-tile footprint metadata',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Cave',zone:160}],matrices:{},interiorArtwork:{zones:{160:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{'160:0':{zone:160,target_zone:160,target_warp:1,anchor:[0,0,8,10],width:3,height:1,reciprocal:true},'160:1':{zone:160,target_zone:160,target_warp:0,anchor:[0,0,20,15],width:1,height:1,reciprocal:true}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const markers=c.areas[0].views[0].markers,entry=markers.find(m=>m.key==='160:0');
+ assert.equal(entry.connectionLabel,'Warp within section 160');assert.deepEqual(entry.footprint,[3,1]);
+ assert.deepEqual(entry.destination,{name:'Cave',zone:160,arrival:[20.5/32,15.5/32]});
+ assert.equal(markers.find(m=>m.key==='160:1').footprint,undefined);
+});
