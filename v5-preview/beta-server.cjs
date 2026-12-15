@@ -4,6 +4,7 @@ const http=require('node:http'),fs=require('node:fs/promises'),path=require('nod
 const root=__dirname;
 const DiscordFeed=require('./beta-discord-feed.cjs');
 const MapStorage=require('./beta-map-storage.cjs');
+const MapArchive=require('./beta-map-archive.cjs'),MapCatalog=require('./beta-map-catalog.cjs');
 const asset=/^\/(?:index\.html|v5-[a-z0-9-]+\.js|icon-(?:192|512)\.png)$/;
 // Explicit reviewed beta tools; never allow arbitrary HTML, exports, or nested paths.
 const toolPages=new Set(["/build-alternatives.html","/build-planning.html","/drop-route-planner.html","/ev-optimizer.html","/ev-party.html","/ev-preparation.html","/farm-roles.html","/farm-sustain.html","/item-drop-review.html","/resource-readiness.html","/rock-evidence.html","/unova-local-review.html"]);
@@ -79,6 +80,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const discordFeed=expected&&discordConfig?DiscordFeed.createReader(discordConfig,{fetcher:discordFetch,now,onStatus:discordStatus}):null;
  const readLocalUnova=createUnovaReader(unovaArchivePath),readBucketUnova=MapStorage.createBucketReader(mapBucketConfig,{key:'unova_overview_v122.zip',pin:UNOVA_PIN,fetcher:mapFetch,now,report:mapStatus});
  const readUnova=mapBucketConfig?readBucketUnova:readLocalUnova;
+ const readIndex=MapArchive.createArchiveReader(readUnova),readCatalog=MapCatalog.createCatalogReader(readIndex);
  // Opt-in one-time startup verification shares the same bounded, verified-only cache as requests.
  if(expected&&mapBucketConfig&&verifyMapOnStart)void readUnova();
  const readAsset=createAssetReader({maxBytes:assetCacheBytes}),validators=new WeakMap();
@@ -100,6 +102,18 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const q=requests?.(1);if(q&&!q.allowed)return limited(q);
  if(!readMethod)return send(405,'Method not allowed',{'Allow':'GET, HEAD'});
  if(p==='/api/discord-world-feed'&&expected){if(req.method==='HEAD')return send(200,'',{'Content-Type':'application/json; charset=utf-8'});const disabledCode=discordConfigError?'configuration-invalid':'server-disabled';const body=JSON.stringify(discordFeed?await discordFeed():{enabled:false,code:disabledCode,reports:[],status:Object.fromEntries(['alpha','swarm','pheno','rotation'].map(kind=>[kind,{supported:kind!=='pheno',configured:false,last:0,stale:true,code:disabledCode}]))});const allowance=egress?.(Buffer.byteLength(body));if(allowance&&!allowance.allowed)return limited(allowance);return send(200,body,{'Content-Type':'application/json; charset=utf-8'})}
+ const imageMatch=/^\/api\/unova-map\/v122\/image\/(0|[1-9][0-9]{0,3})$/.exec(p);
+ if(p==='/api/unova-map/v122/catalog'||imageMatch){
+  if(!expected)return send(404,'Not found');
+  const catalog=p==='/api/unova-map/v122/catalog',id=imageMatch?Number(imageMatch[1]):null;
+  const index=await readIndex();if(!index)return send(503,'Hosted Unova checkpoint is not provisioned.');
+  const image=catalog?null:await index.image(id),data=catalog?await readCatalog():image?.data;
+  if(!data)return send(404,'Not found');
+  const etag='"sha256-'+UNOVA_PIN.sha+'-catalog1-'+(catalog?'catalog':id)+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':catalog?'application/json; charset=utf-8':image.mime};
+  if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  res.writeHead(200,{...headers,...extra,'Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
+ }
  if(p==='/api/unova-checkpoint/v122'){
   if(!expected)return send(404,'Not found');
   const data=await readUnova();if(!data)return send(503,'Hosted Unova checkpoint is not provisioned.');
