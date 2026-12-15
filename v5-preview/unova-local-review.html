@@ -152,15 +152,22 @@ function renderHostedCatalog(catalog,id){
  const heading=el('h2','',section),select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
  const minus=el('button','−',tools),reset=el('button','100%',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Reset zoom');plus.setAttribute('aria-label','Zoom in');
+ const layers=el('div','',section);layers.className='file';layers.style.margin='8px 0';
+ function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=draw;return c}
+ const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false);
  const viewport=el('div','',section);viewport.style.cssText='overflow:auto;max-height:65dvh;border:1px solid #486473;border-radius:8px;background:#0b1220';
  const canvas=el('canvas','',viewport);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
+ const details=el('details','',section),summary=el('summary','Map landmarks',details),records=el('div','',details);
+ let shownMarkers=[],selected=null;
+ canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const m=shownMarkers.map(a=>({a,d:Math.hypot(a.cx-x,a.cy-y)})).sort((a,b)=>a.d-b.d)[0];if(m&&m.d<=Math.max(12,canvas.width/r.width*16)){selected=m.a;details.open=true;records.replaceChildren();el('p',m.a.label,records);el('p',m.a.type==='footage-registration'||m.a.type==='hypothesis'?'Placement reference only; not confirmed in PokeMMO.':m.a.conditional?'Conditional native event; actual presence unverified.':'Original ROM record; actual PokeMMO role and placement unverified.',records)}});
+
  let area=null,zoom=1,drawId=0;
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
  function choose(a){area=a;heading.textContent=a.name;section.hidden=false;select.replaceChildren();a.views.forEach((v,i)=>{const o=el('option',v.label+(a.views.filter(x=>x.label===v.label).length>1?' · section '+v.zone:''),select);o.value=String(i)});select.hidden=a.views.length<=1;zoom=1;names();draw();heading.scrollIntoView({block:'nearest'})}
  function scale(){canvas.style.width=Math.round(Math.min(Math.max(1,viewport.clientWidth),canvas.width)*zoom)+'px';canvas.style.height='auto';reset.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=1;plus.disabled=zoom>=4}
  async function draw(){
-  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;
+  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;records.replaceChildren();
   if(!v){info.textContent='No reviewed terrain available.';return}
   if(!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32||!Array.isArray(v.cells)||v.cells.length>1024){info.textContent='Invalid map extent';return}
   const px=Math.min(512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();viewport.scrollLeft=viewport.scrollTop=0;info.textContent='Loading selected terrain…';
@@ -169,7 +176,19 @@ function renderHostedCatalog(catalog,id){
    const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};img.src='/api/unova-map/v122/image/'+c.id;
   })));
   if(id!==sequence||token!==drawId)return;
-  info.textContent=(v.kind==='diagnostic'?'Incomplete terrain preview; materials and objects are missing.':'Original-ROM terrain preview; PokeMMO-specific objects and routes are not fully verified.')+(failures?' '+failures+' images unavailable.':'');
+  const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&(!m.conditional||conditional.checked)&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:m.type==='warp'?warps.checked:landmarks.checked));
+  const sprites=new Map();
+  await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>resolve();im.src='/api/unova-map/v122/image/'+s})));
+  if(id!==sequence||token!==drawId)return;
+  for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32;ctx.save();ctx.globalAlpha=m.conditional?.65:1;
+   const sprite=sprites.get(m.sprite);
+   if(m.type==='actor'&&sprite&&m.sw>0&&m.sh>0){const w=m.sw*tile/16,h=m.sh*tile/16;ctx.drawImage(sprite,x-w/2,y+tile/2-h,w,h)}
+   else{ctx.fillStyle=m.type==='actor'?'#f4ce64':m.type==='interactable'?'#d19af6':m.type==='warp'?'#64d9ec':m.type==='footage-registration'?'#f9a65a':'#a6b1bd';ctx.strokeStyle='#17202a';ctx.lineWidth=Math.max(1,tile*.13);ctx.beginPath();ctx.arc(x,y,Math.max(2,tile*.36),0,Math.PI*2);ctx.fill();ctx.stroke()}
+   ctx.restore();shownMarkers.push({...m,cx:x,cy:y});
+  }
+  summary.textContent='Map landmarks ('+markerRows.length+')';
+  for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);info.textContent=m.label+' · '+(m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':'Native record, PokeMMO placement unverified.')}};
+  info.textContent=(v.kind==='diagnostic'?'Incomplete terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+markerRows.length+' visible records.'+(failures?' '+failures+' images unavailable.':'');
  }
  search.oninput=names;select.onchange=()=>{zoom=1;draw()};minus.onclick=()=>{zoom=Math.max(1,zoom-.5);scale()};plus.onclick=()=>{zoom=Math.min(4,zoom+.5);scale()};reset.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
