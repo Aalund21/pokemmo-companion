@@ -80,7 +80,7 @@ const boot=html.slice(start,end);
    assert.equal(await map.locator('[data-region-land]').count(),5);
    assert.equal(await map.locator('[data-world-region] rect').count(),0,'World regions are landmasses, not rectangular buttons');
    const worldGeometry=await map.evaluate(svg=>{
-    const pts=name=>[...svg.querySelector('[data-world-region="'+name+'"] polygon').points].map(p=>p.x+','+p.y);
+    const pts=name=>[...svg.querySelector('[data-world-region="'+name+'"] polygon').points].map(p=>Number(p.x.toFixed(4))+','+Number(p.y.toFixed(4)));
     const johto=pts('Johto'),kanto=pts('Kanto');
     const labels=[...svg.querySelectorAll('[data-world-label]')],boxes=labels.map(t=>t.getBBox());
     const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
