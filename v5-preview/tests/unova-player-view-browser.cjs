@@ -74,9 +74,26 @@ const boot=html.slice(start,end);
    for(const name of ['Kanto','Johto','Hoenn','Sinnoh'])assert.equal(await world.getByRole('button',{name,exact:true}).count(),1);
    assert.equal(await hosted.getByRole('searchbox').isVisible(),false);
    const map=world.locator('svg'),before=await map.getAttribute('viewBox');
+   assert.equal(await map.getAttribute('data-map-mode'),'world');
+   assert.deepEqual((await map.locator('[data-world-label]').allTextContents()).sort(),['Hoenn','Johto','Kanto','Sinnoh','Unova']);
+   assert.equal(await map.locator('[data-region-land]').count(),5);
+   assert.equal(await map.locator('[data-world-region] rect').count(),0,'World regions are landmasses, not rectangular buttons');
+   const worldGeometry=await map.evaluate(svg=>{
+    const pts=name=>[...svg.querySelector('[data-world-region="'+name+'"] polygon').points].map(p=>p.x+','+p.y);
+    const johto=pts('Johto'),kanto=pts('Kanto');
+    const labels=[...svg.querySelectorAll('[data-world-label]')],boxes=labels.map(t=>t.getBBox());
+    const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+    return {shared:johto.filter(p=>kanto.includes(p)).sort(),overlap:boxes.some((b,i)=>boxes.slice(i+1).some(t=>overlap(b,t))),font:Number(labels[0].getAttribute('font-size'))*Math.hypot(svg.getScreenCTM().a,svg.getScreenCTM().b)};
+   });
+   assert.deepEqual(worldGeometry.shared,['25,13.5','25,18.9']);assert.equal(worldGeometry.overlap,false);assert.ok(worldGeometry.font>=9&&worldGeometry.font<=18.01);
+   await map.evaluate(svg=>{const p=svg.createSVGPoint();p.x=15;p.y=6;const c=p.matrixTransform(svg.getScreenCTM());for(let i=0;i<8;i++)svg.dispatchEvent(new WheelEvent('wheel',{clientX:c.x,clientY:c.y,deltaY:-100,bubbles:true,cancelable:true}))});
+   assert.equal(await map.getAttribute('data-map-mode'),'world','Zoom into ocean must not open a region');
+   await world.getByLabel('Fit overview').click();assert.equal(await map.getAttribute('viewBox'),before);
+
    await world.getByLabel('Zoom map in').click();assert.notEqual(await map.getAttribute('viewBox'),before);
    await world.getByLabel('Fit overview').click();assert.equal(await map.getAttribute('viewBox'),before);
-   await world.getByRole('button',{name:'Unova',exact:true}).click();
+   await world.getByRole('button',{name:'Unova',exact:true}).locator('[data-region-land]').click();
+   assert.equal(await map.getAttribute('data-map-mode'),'region');
    assert.equal(await world.getByRole('button',{name:'Route 1',exact:true}).isVisible(),true);
    assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).isVisible(),true);
    assert.equal(await world.getByRole('button',{name:'Anville Town',exact:true}).locator('title').textContent(),'Access from Route 1 · native entrance · destination position and traversal unverified');
