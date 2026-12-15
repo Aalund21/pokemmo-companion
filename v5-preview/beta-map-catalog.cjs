@@ -10,7 +10,38 @@ async function buildCatalog(index){
  const d=JSON.parse(html.slice(start,end));if(!Array.isArray(d.zoneDirectory)||!d.matrices)throw Error('Missing area data');
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
  function cell(x,y,source,size=1){const id=idFor(source);return id!==null&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<256&&y<256?{x,y,id,size}:null}
- function add(a,label,kind,zone,cells){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify(cells.map(c=>[c.x,c.y,c.id,c.size]));if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y}))})}
+ // Restore the original native entity layer; coordinates are in 32-tile chunk units.
+ const warpByZone=new Map();
+ for(const [key,w] of Object.entries(d.nativeWarps?.records||{})){if(!warpByZone.has(w.zone))warpByZone.set(w.zone,[]);warpByZone.get(w.zone).push([key,w])}
+ function overlays(zone,cells,minX,minY,kind){
+  const result=[],seen=new Set(),rail=d.railTerrainReview?.zones?.[zone];
+  function add(key,type,x,y,label,record,frame,conditional=false){
+   if(seen.has(key)||!Number.isFinite(x)||!Number.isFinite(y))return;
+   if(!cells.some(c=>x>=c.x&&y>=c.y&&x<c.x+c.size&&y<c.y+c.size))return;
+   seen.add(key);const sprite=idFor(frame?.image);
+   result.push({key,type,x:x-minX,y:y-minY,label,conditional,...(sprite!==null&&frame.width>0&&frame.height>0?{sprite,sw:frame.width,sh:frame.height}:{}),...(record?.script!=null?{script:record.script}:{})});
+  }
+  if(kind==='diagnostic'){
+   if(!rail)return result;
+   for(const r of rail.records||[]){if(!r.clearCandidate||!Array.isArray(r.world))continue;
+    const n=d.nativeEntities?.records?.[r.id],type=n?.kind==='actor'?'actor':n?'interactable':'warp';
+    add(r.id,type,(256+(r.world[0]-rail.center[0])*rail.scale)/256,(256+(r.world[2]-rail.center[1])*rail.scale)/256,'Rail position candidate · '+r.id,n,null,!!n?.conditional);
+   }return result;
+  }
+  const point=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isInteger)?[(a[0]*32+a[2]+.5)/32,(a[1]*32+a[3]+.5)/32]:null;
+  for(const key of d.nativeEntities?.zones?.[zone]||[]){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p)continue;
+   add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
+  }
+  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(p)add(key,'warp',...p,'Native transition to '+(d.zoneDirectory.find(z=>z.zone===w.target_zone)?.name||'zone '+w.target_zone),w,null)}
+  for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
+   for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
+    const [cx,cy]=c.chunk||key.split('_').map(Number);
+    add(m.id,m.kind,cx+(m.tile[0]+.5)/32,cy+(m.tile[1]+.5)/32,m.label,null,null);
+   }
+  }
+  return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
+ }
+ function add(a,label,kind,zone,cells){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind)})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
