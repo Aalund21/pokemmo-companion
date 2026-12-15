@@ -34,8 +34,10 @@ async function workflow(page,origin){
  assert.equal(await nav.getByText(/More tools/).count(),0);
  assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
  await primary.getByRole('button',{name:'Map',exact:true}).click();
- await nav.getByText('Map tools',{exact:true}).click();
- await nav.getByRole('button',{name:'Connections',exact:true}).click();
+ assert.equal(await nav.locator('[data-value="Adventure|Map connections"]').count(),0);
+ await page.locator('#content').getByRole('button',{name:'Map review',exact:true}).click();
+ assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|Map research');
+ await page.locator('#content').getByRole('button',{name:'Connections',exact:true}).click();
  assert.equal(await page.evaluate(()=>sub),'Map connections');
  assert.equal(await nav.getByRole('button',{name:'Connections',exact:true}).getAttribute('aria-current'),'page');
  assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
