@@ -142,3 +142,19 @@ test('reviewed Unova Ghost, Electric and Dragon families preserve their own leve
   a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
  }
 });
+
+test('mid and late Unova evolution lines keep distinct move levels and import authority',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[554,18,[48,"Superpower","FIGHTING","Physical",120,100,5]],[555,25,[56,"Superpower","FIGHTING","Physical",120,100,5]],[559,26,[52,"Head Smash","ROCK","Physical",150,80,5]],[560,28,[54,"Focus Punch","FIGHTING","Physical",150,100,20]],[619,19,[60,"High Jump Kick","FIGHTING","Physical",130,90,10]],[620,24,[66,"High Jump Kick","FIGHTING","Physical",130,90,10]],[624,18,[65,"Guillotine","NORMAL","Physical",null,30,5]],[625,24,[71,"Guillotine","NORMAL","Physical",null,30,5]],[627,20,[72,"Brave Bird","FLYING","Physical",120,100,15]],[628,25,[80,"Brave Bird","FLYING","Physical",120,100,15]],[629,19,[72,"Brave Bird","FLYING","Physical",120,100,15]],[630,29,[80,"Brave Bird","FLYING","Physical",120,100,15]],[633,19,[60,"Outrage","DRAGON","Physical",90,100,10]],[634,22,[66,"Outrage","DRAGON","Physical",90,100,10]],[635,26,[76,"Hyper Beam","NORMAL","Special",150,90,5]]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const m=ref.rows.find(m=>m.name===move&&m.level===level);
+  a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+ const scraggy=A.reviewedLearnset(559).rows;
+ a.ok(scraggy.some(m=>m.name==='Feint Attack'&&m.level===9&&m.accuracy===null));
+ a.ok(scraggy.some(m=>m.name==='High Jump Kick'&&m.level===44&&m.accuracy===90));
+});
