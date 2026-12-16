@@ -87,6 +87,18 @@ const areaInteractions={
   {id:'interaction:unova:route-18:larvesta-egg-giver',name:'Ranger (Larvesta Egg)',location:'House on Route 18',kind:'Pokémon gift',role:'Talk to the Ranger inside for the Larvesta Egg.',itemIds:['larvesta-egg'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_18'},
   {id:'interaction:unova:route-18:rood',name:'Rood',location:'Southwestern part of Route 18',kind:'Post-story gift',role:'Find Rood after the story for TM Double Team.',itemIds:['double-team'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
  ],
+ 'unova:pinwheel-forest':[
+  {id:'interaction:unova:pinwheel-forest:rock-smash-giver',name:'Rock Smash giver',location:'Pinwheel Forest approach from Nacrene City',kind:'Gift',role:'Speak to the girl in red for Rock Smash.',itemIds:['smash'],source:'https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945'},
+  {id:'interaction:unova:pinwheel-forest:nurse-healer',name:'Nurse Shery (healing)',location:'Near the forest entrance',kind:'Party healing',role:'Return to Nurse Shery for healing after defeating her in battle.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'},
+  {id:'interaction:unova:pinwheel-forest:lenora-moon-stone',name:'Lenora (Moon Stone)',location:'Pinwheel Forest story event',kind:'Story gift',role:'Return the Dragon Skull after the Team Plasma encounter to receive a Moon Stone.',itemIds:['moon'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'}
+ ],
+ 'unova:relic-castle':[
+  {id:'interaction:unova:relic-castle:fossil-backpacker',name:'Backpacker (fossil choice)',location:'Relic Castle first floor, before the stairs',kind:'Choice gift',role:'Choose one fossil: Cover Fossil or Plume Fossil. You do not receive both.',itemIds:['cover-fossil-1','plume-fossil-2'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
+  {id:'interaction:unova:relic-castle:ryoku',name:'Ryoku (Nasty Plot)',location:'Lower Relic Castle, near the chamber south of Volcarona',kind:'Post-story gift',role:'Speak to Ryoku during the post-story sage search for TM Nasty Plot.',itemIds:['tm-nasty-plot-12'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
+ ],
+ 'unova:route-8':[
+  {id:'interaction:unova:route-8:bianca-full-restore',name:'Bianca (Full Restore)',location:'Route 8 story encounter before Tubeline Bridge',kind:'Battle reward',role:'Win the Route 8 story battle against Bianca to receive the Full Restore gift.',itemIds:['restore'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
+ ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
