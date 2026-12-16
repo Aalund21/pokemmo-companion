@@ -350,7 +350,7 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.getByRole('heading',{name:'Anville Town',exact:true}).isVisible(),true);
    assert.equal(await hosted.getByLabel('Map section').inputValue(),'0');
    assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
-   assert.match(await hosted.locator('#hostedPlayerMap details').last().locator('[aria-live="polite"]').innerText(),/Destination map unavailable or ambiguous/);
+   assert.match(await hosted.locator('details').filter({has:page.locator('summary').filter({hasText:/^Map landmarks/})}).locator(':scope > [aria-live="polite"]').innerText(),/Destination map unavailable or ambiguous/);
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
    // All four regions open from the authenticated hosted fixture without file selection.
