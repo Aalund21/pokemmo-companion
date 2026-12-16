@@ -52,3 +52,17 @@ test('startup verification is opt-in and cannot fetch when authentication is abs
  const passive=createServer({password:'synthetic-test-password-123',mapBucketConfig:cfg,mapFetch});assert.equal(calls,0);passive.close();
  const active=createServer({password:'synthetic-test-password-123',mapBucketConfig:cfg,mapFetch,verifyMapOnStart:true});assert.equal(calls,1);active.close();
 });
+
+test('storage verifies bounded streamed bytes even without Content-Length',async()=>{
+ let calls=0,clock=+date;const codes=[];
+ const streamed=bytes=>new Response(new ReadableStream({start(c){c.enqueue(bytes.subarray(0,5));c.enqueue(bytes.subarray(5));c.close()}}));
+ const cases=[streamed(data.subarray(0,-1)),streamed(Buffer.concat([data,Buffer.from('x')])),streamed(Buffer.alloc(pin.bytes,2)),streamed(data)];
+ const read=createBucketReader(cfg,{key,pin,now:()=>clock,retryMs:1,report:x=>codes.push(x),fetcher:async()=>cases[calls++]});
+ for(let i=0;i<3;i++){assert.equal(await read(),null);clock+=2}
+ assert.deepEqual(await read(),data);assert.equal(calls,4);
+ assert.deepEqual(codes,['incomplete-object','object-too-large','object-digest-mismatch','object-verified']);
+});
+test('invalid explicit length is not treated as an absent header',async()=>{
+ const codes=[];const read=createBucketReader(cfg,{key,pin,report:x=>codes.push(x),fetcher:async()=>new Response(data,{headers:{'content-length':'invalid'}})});
+ assert.equal(await read(),null);assert.deepEqual(codes,['unexpected-object-length']);
+});
