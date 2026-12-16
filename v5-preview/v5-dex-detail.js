@@ -2372,8 +2372,93 @@ const V5DexDetail=(function dex(){
   [56,"Future Sight","PSYCHIC","Special",120,100,10],
   [64,"Magic Room","PSYCHIC","Status",null,null,10]
  ];
+ // The December 16 client fix names Hail as the actual move; Snowscape was a translated display error.
+ const hailChangelog='https://forums.pokemmo.com/index.php?/topic/202235-changelog-december-16th-2026/';
+ const vanilliteSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/vanillite','https://mmobreeder.com/pokemon/vanillite',hailChangelog]);
+ const vanillite=[
+  [1,"Harden","NORMAL","Status",null,null,30],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [1,"Icicle Spear","ICE","Physical",25,100,30],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Harden","NORMAL","Status",null,null,30],
+  [4,"Taunt","DARK","Status",null,100,20],
+  [7,"Astonish","GHOST","Physical",30,100,15],
+  [8,"Mist","ICE","Status",null,null,30],
+  [12,"Icy Wind","ICE","Special",55,95,15],
+  [16,"Avalanche","ICE","Physical",60,100,10],
+  [20,"Hail","ICE","Status",null,null,10],
+  [20,"Self-Destruct","NORMAL","Physical",200,100,5],
+  [24,"Icicle Spear","ICE","Physical",25,100,30],
+  [24,"Icicle Crash","ICE","Physical",85,90,10],
+  [26,"Mirror Shot","STEEL","Special",65,85,10],
+  [28,"Uproar","NORMAL","Special",90,100,10],
+  [32,"Acid Armor","POISON","Status",null,null,20],
+  [35,"Ice Beam","ICE","Special",90,100,10],
+  [36,"Mirror Coat","PSYCHIC","Special",null,100,20],
+  [44,"Blizzard","ICE","Special",110,70,5],
+  [46,"Explosion","NORMAL","Physical",250,100,5],
+  [48,"Sheer Cold","ICE","Special",null,30,5]
+ ];
+ const vanillishSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/vanillish','https://mmobreeder.com/pokemon/vanillish',hailChangelog]);
+ const vanillish=[
+  [1,"Mist","ICE","Status",null,null,30],
+  [1,"Harden","NORMAL","Status",null,null,30],
+  [1,"Uproar","NORMAL","Special",90,100,10],
+  [1,"Taunt","DARK","Status",null,100,20],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [1,"Icicle Spear","ICE","Physical",25,100,30],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Harden","NORMAL","Status",null,null,30],
+  [4,"Taunt","DARK","Status",null,100,20],
+  [7,"Astonish","GHOST","Physical",30,100,15],
+  [8,"Mist","ICE","Status",null,null,30],
+  [12,"Icy Wind","ICE","Special",55,95,15],
+  [16,"Avalanche","ICE","Physical",60,100,10],
+  [20,"Hail","ICE","Status",null,null,10],
+  [20,"Self-Destruct","NORMAL","Physical",200,100,5],
+  [24,"Icicle Spear","ICE","Physical",25,100,30],
+  [24,"Icicle Crash","ICE","Physical",85,90,10],
+  [26,"Mirror Shot","STEEL","Special",65,85,10],
+  [28,"Uproar","NORMAL","Special",90,100,10],
+  [32,"Acid Armor","POISON","Status",null,null,20],
+  [35,"Ice Beam","ICE","Special",90,100,10],
+  [38,"Mirror Coat","PSYCHIC","Special",null,100,20],
+  [46,"Explosion","NORMAL","Physical",250,100,5],
+  [50,"Blizzard","ICE","Special",110,70,5],
+  [56,"Sheer Cold","ICE","Special",null,30,5]
+ ];
+ const vanilluxeSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/vanilluxe','https://mmobreeder.com/pokemon/vanilluxe',hailChangelog]);
+ const vanilluxe=[
+  [1,"Mist","ICE","Status",null,null,30],
+  [1,"Harden","NORMAL","Status",null,null,30],
+  [1,"Uproar","NORMAL","Special",90,100,10],
+  [1,"Taunt","DARK","Status",null,100,20],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [1,"Weather Ball","NORMAL","Special",50,100,10],
+  [1,"Sheer Cold","ICE","Special",null,30,5],
+  [1,"Icicle Spear","ICE","Physical",25,100,30],
+  [1,"Icicle Crash","ICE","Physical",85,90,10],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Harden","NORMAL","Status",null,null,30],
+  [4,"Taunt","DARK","Status",null,100,20],
+  [7,"Astonish","GHOST","Physical",30,100,15],
+  [8,"Mist","ICE","Status",null,null,30],
+  [12,"Icy Wind","ICE","Special",55,95,15],
+  [16,"Avalanche","ICE","Physical",60,100,10],
+  [20,"Hail","ICE","Status",null,null,10],
+  [20,"Self-Destruct","NORMAL","Physical",200,100,5],
+  [24,"Icicle Spear","ICE","Physical",25,100,30],
+  [26,"Mirror Shot","STEEL","Special",65,85,10],
+  [28,"Uproar","NORMAL","Special",90,100,10],
+  [32,"Acid Armor","POISON","Status",null,null,20],
+  [35,"Ice Beam","ICE","Special",90,100,10],
+  [38,"Mirror Coat","PSYCHIC","Special",null,100,20],
+  [46,"Explosion","NORMAL","Physical",250,100,5],
+  [52,"Blizzard","ICE","Special",110,70,5],
+  [60,"Sheer Cold","ICE","Special",null,30,5]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:id===540?[sewaddleSources,sewaddle]:id===541?[swadloonSources,swadloon]:id===542?[leavannySources,leavanny]:id===543?[venipedeSources,venipede]:id===544?[whirlipedeSources,whirlipede]:id===545?[scolipedeSources,scolipede]:id===546?[cottoneeSources,cottonee]:id===547?[whimsicottSources,whimsicott]:id===548?[petililSources,petilil]:id===549?[lilligantSources,lilligant]:id===590?[foongusSources,foongus]:id===591?[amoongussSources,amoonguss]:id===597?[ferroseedSources,ferroseed]:id===598?[ferrothornSources,ferrothorn]:id===572?[minccinoSources,minccino]:id===573?[cinccinoSources,cinccino]:id===519?[pidoveSources,pidove]:id===520?[tranquillSources,tranquill]:id===521?[unfezantSources,unfezant]:id===527?[woobatSources,woobat]:id===528?[swoobatSources,swoobat]:id===535?[tympoleSources,tympole]:id===536?[palpitoadSources,palpitoad]:id===537?[seismitoadSources,seismitoad]:id===532?[timburrSources,timburr]:id===533?[gurdurrSources,gurdurr]:id===534?[conkeldurrSources,conkeldurr]:id===557?[dwebbleSources,dwebble]:id===558?[crustleSources,crustle]:id===580?[ducklettSources,ducklett]:id===581?[swannaSources,swanna]:id===577?[solosisSources,solosis]:id===578?[duosionSources,duosion]:id===579?[reuniclusSources,reuniclus]:id===574?[gothitaSources,gothita]:id===575?[gothoritaSources,gothorita]:id===576?[gothitelleSources,gothitelle]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:id===540?[sewaddleSources,sewaddle]:id===541?[swadloonSources,swadloon]:id===542?[leavannySources,leavanny]:id===543?[venipedeSources,venipede]:id===544?[whirlipedeSources,whirlipede]:id===545?[scolipedeSources,scolipede]:id===546?[cottoneeSources,cottonee]:id===547?[whimsicottSources,whimsicott]:id===548?[petililSources,petilil]:id===549?[lilligantSources,lilligant]:id===590?[foongusSources,foongus]:id===591?[amoongussSources,amoonguss]:id===597?[ferroseedSources,ferroseed]:id===598?[ferrothornSources,ferrothorn]:id===572?[minccinoSources,minccino]:id===573?[cinccinoSources,cinccino]:id===519?[pidoveSources,pidove]:id===520?[tranquillSources,tranquill]:id===521?[unfezantSources,unfezant]:id===527?[woobatSources,woobat]:id===528?[swoobatSources,swoobat]:id===535?[tympoleSources,tympole]:id===536?[palpitoadSources,palpitoad]:id===537?[seismitoadSources,seismitoad]:id===532?[timburrSources,timburr]:id===533?[gurdurrSources,gurdurr]:id===534?[conkeldurrSources,conkeldurr]:id===557?[dwebbleSources,dwebble]:id===558?[crustleSources,crustle]:id===580?[ducklettSources,ducklett]:id===581?[swannaSources,swanna]:id===577?[solosisSources,solosis]:id===578?[duosionSources,duosion]:id===579?[reuniclusSources,reuniclus]:id===574?[gothitaSources,gothita]:id===575?[gothoritaSources,gothorita]:id===576?[gothitelleSources,gothitelle]:id===582?[vanilliteSources,vanillite]:id===583?[vanillishSources,vanillish]:id===584?[vanilluxeSources,vanilluxe]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>

@@ -184,3 +184,18 @@ test('Unova early-area birds, bats, builders and psychic families preserve level
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('Vanillite family lists Hail, not the translated Snowscape display error',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count] of [[582,22],[583,25],[584,27]]){
+ const r=A.selectLearnset(id,undefined,new Map());
+ a.equal(r.rows.length,count);
+ a.equal(r.rows.filter(x=>x.name==='Snowscape').length,0);
+ const hail=r.rows.filter(x=>x.name==='Hail'&&x.level===20);
+ a.equal(hail.length,1);
+ const {type,category,power,accuracy,pp}=hail[0];
+ a.deepEqual([type,category,power,accuracy,pp],['ICE','Status',null,null,10]);
+ a.ok(r.sourceURLs.some(s=>s.includes('202235-changelog-december-16th-2026')));
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
