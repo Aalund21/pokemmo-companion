@@ -499,6 +499,34 @@ const boot=html.slice(start,end);
    await privateFrame.getByRole('button',{name:'Request reference'}).click();
    await privateFrame.locator('#refResult').getByText('Fixture gift / Fixture shop / Fixture trade / Fixture NPC',{exact:true}).waitFor();
    assert.equal(requests.filter(p=>p==='/api/map-npc-references').length,10);
+   // An older decoded response must not replace the cache after a newer request wins.
+   await page.reload();
+   await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   await page.locator('[data-world-region="Kanto"]').press('Enter');
+   await privateFrame.locator('#selected').getByText('Kanto item identities v21',{exact:true}).waitFor();
+   await page.evaluate(()=>{
+    const original=readHostedCatalog;
+    let first=true;
+    window.staleReferenceWaiting=false;
+    readHostedCatalog=async response=>{
+     const data=await original(response);
+     if(first&&data.region==='Kanto'&&data.area==='Route 3'){
+      first=false;data.gifts[0].name='Stale gift';
+      await new Promise(resolve=>{window.releaseStaleReference=resolve;window.staleReferenceWaiting=true});
+     }
+     return data;
+    };
+   });
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   await page.waitForFunction(()=>window.staleReferenceWaiting===true);
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   await privateFrame.locator('#refResult').getByText('Fixture gift / Fixture shop / Fixture trade / Fixture NPC',{exact:true}).waitFor();
+   await page.evaluate(async()=>{window.releaseStaleReference();await new Promise(resolve=>setTimeout(resolve,0))});
+   // Clear the fixture's previous display to require a fresh message from the cache.
+   await privateFrame.locator('#refResult').evaluate(e=>e.textContent='');
+   await privateFrame.getByRole('button',{name:'Request reference'}).click();
+   await privateFrame.locator('#refResult').getByText('Fixture gift / Fixture shop / Fixture trade / Fixture NPC',{exact:true}).waitFor();
+   assert.equal(requests.filter(p=>p==='/api/map-npc-references').length,12);
    assert.deepEqual(errors,[]);
    await page.close();
   }
