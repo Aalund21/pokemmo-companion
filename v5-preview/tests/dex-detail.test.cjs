@@ -90,3 +90,16 @@ test('reviewed Pikachu and Squirtle family list real level-up facts independentl
   a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
  }
 });
+
+test('all three Unova starter families retain species-specific level-up data',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,move,level,power,accuracy,pp] of [[495,16,'Leaf Storm',40,130,90,5],[496,19,'Leaf Storm',48,130,90,5],[497,19,'Leaf Storm',56,130,90,5],[498,21,'Flare Blitz',43,120,100,15],[499,25,'Flare Blitz',50,120,100,15],[500,26,'Flare Blitz',50,120,100,15]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const entry=ref.rows.find(m=>m.name===move);
+  a.deepEqual([entry.level,entry.power,entry.accuracy,entry.pp],[level,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+});
