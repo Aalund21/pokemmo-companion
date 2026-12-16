@@ -62,6 +62,10 @@ async function buildCatalog(index){
  function addressable(t){return t.a.views.filter(v=>v.zone===t.v.zone&&(t.v.matrix==null||v.matrix===t.v.matrix)).length===1}
  function resolveWarp(matches,source,m){
   const arrivals=matches.filter(t=>m.arrivalKey&&t.v.markers.some(p=>p.key===m.arrivalKey&&p.type==='warp'));
+  // A matching regional variant cannot be replaced by another season merely because
+  // the latter contains the target warp marker. Keep the conflicted destination unresolved.
+  const sameVariant=source.matrix!=null&&matches.some(t=>t.v.matrix===source.matrix);
+  if(sameVariant&&arrivals.length&&!arrivals.some(t=>t.v.matrix===source.matrix))return null;
   const candidates=arrivals.length?arrivals:matches;
   const same=candidates.filter(t=>t.v.matrix===source.matrix);
   const preferred=same.length?same:candidates;
