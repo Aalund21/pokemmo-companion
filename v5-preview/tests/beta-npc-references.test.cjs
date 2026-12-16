@@ -40,7 +40,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
  const nacrene=read('Nacrene City'),mistralton=read('Mistralton City'),icirrus=read('Icirrus City');
  const dye=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:dye');
- assert.equal(dye.role,'Give Cottonee to receive Petilil.');
+ assert.equal(dye.role,'PokeMMO walkthroughs disagree on whether Dye asks for Cottonee or Petilil. Check which Pokémon she requests and what she offers before trading.');
  assert.ok(nacrene.npcs.some(n=>n.itemIds.includes('soda')));
  assert.ok(mistralton.npcs.some(n=>n.itemIds.includes('sharp-beak')));
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
