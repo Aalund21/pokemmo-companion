@@ -31,3 +31,8 @@ test('conditional native access is retained across chains and unrestricted evide
  assert.equal(access['Conditional root'].conditional,true);
  assert.equal(access['Conditional root'].reciprocal,false);
 });
+
+test('regional access rejects ambiguous directory cell ownership and preserves exact section identities',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'},{x:2,y:1,location:'Clear route'}]},zoneDirectory:[{zone:1,name:'Route',regional:[[0,1,1]]},{zone:2,name:'Overlap',regional:[[0,1,1]]},{zone:3,name:'Wrong cave'},{zone:4,name:'Clear route',regional:[[0,2,1],[0,2,1]]},{zone:5,name:'Gate'},{zone:6,name:'Room'}],nativeWarps:{records:{a:{zone:1,target_zone:3,matrix:0,anchor:[1,1,2,2],reciprocal:true},b:{zone:4,target_zone:5,matrix:0,anchor:[2,1,2,2],reciprocal:true},c:{zone:5,target_zone:6,reciprocal:true}}}};
+ assert.deepEqual(buildRegionAccess(data).map(a=>[a.name,a.zone,a.sourceZone,a.trail]),[['Gate',5,4,['b']],['Room',6,4,['b','c']]]);
+});
