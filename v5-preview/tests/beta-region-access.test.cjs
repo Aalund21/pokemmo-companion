@@ -8,3 +8,16 @@ test('prefer reciprocal records; do not extend one-way entries or include mapped
  const data={matrices:{0:[{x:1,y:1,location:'Route'},{x:2,y:1,location:'Mapped'}]},zoneDirectory:[{zone:1,name:'Route'},{zone:2,name:'Cave'},{zone:3,name:'Inside'},{zone:4,name:'Mapped'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,1,1],reciprocal:false},b:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true},c:{zone:2,target_zone:3,reciprocal:true},d:{zone:1,target_zone:4,matrix:0,anchor:[1,1,3,3],reciprocal:true}}}};
  assert.deepEqual(buildRegionAccess(data).map(x=>[x.name,x.trail]),[['Cave',['b']],['Inside',['b','c']]]);delete data.nativeWarps.records.b;assert.deepEqual(buildRegionAccess(data).map(x=>x.name),['Cave']);
 });
+
+test('region entrance chains do not cross explicitly different matrices',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'}]},zoneDirectory:[{zone:1,name:'Route'},{zone:2,name:'Gate'},{zone:3,name:'Wrong variant'},{zone:4,name:'Interior'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true},b:{zone:2,target_zone:3,matrix:175,reciprocal:true},c:{zone:2,target_zone:4,reciprocal:true}}}};
+ assert.deepEqual(buildRegionAccess(data).map(x=>[x.name,x.trail]),[['Gate',['a']],['Interior',['a','c']]]);
+});
+test('region entrance roots require matching source zone or explicit regional coordinates',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'}]},zoneDirectory:[{zone:1,name:'Interior'},{zone:2,name:'Wrong cave'},{zone:3,name:'Route alias',regional:[[0,1,1]]},{zone:4,name:'Right cave'},{zone:5,name:'Route',regional:[[0,2,1]]},{zone:6,name:'Wrong coordinate'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,1,1],reciprocal:true},b:{zone:3,target_zone:4,matrix:0,anchor:[1,1,2,2],reciprocal:true},c:{zone:5,target_zone:6,matrix:0,anchor:[1,1,3,3],reciprocal:true}}}};
+ assert.deepEqual(buildRegionAccess(data).map(x=>[x.name,x.trail]),[['Right cave',['b']]]);
+});
+test('conflicting outdoor cell identities never create an entrance pin',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'},{x:1,y:1,location:'Other route'}]},zoneDirectory:[{zone:1,name:'Route',regional:[[0,1,1]]},{zone:2,name:'Cave'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true}}}};
+ assert.deepEqual(buildRegionAccess(data),[]);
+});
