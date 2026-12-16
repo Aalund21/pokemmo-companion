@@ -46,6 +46,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ assert.ok(read('Route 13','Unova').npcs.some(n=>n.role.includes('disagree on the TM reward')));
+ assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Seasonal Pokémon trade'&&n.role.includes('Cinccino')));
+ assert.ok(read('Lacunosa Town').npcs.some(n=>n.role.includes('not independently confirmed')));
+ assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Move tutor'&&n.role.includes('eight Unova badges')));
+ assert.ok(read('Striaton City').npcs.some(n=>n.kind==='Rematch rules'&&n.role.includes('separate trainers')));
  assert.ok(read('Route 13','Unova').npcs.some(n=>n.role.includes('one-time')));
  assert.ok(read('Route 4','Unova').npcs.some(n=>n.role.includes('TM Dig')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Treasure hint'&&n.role.includes('south end')));
