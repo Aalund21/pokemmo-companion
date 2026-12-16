@@ -62,7 +62,7 @@ window.addEventListener('message',async e=>{
   else{
    const query=new URLSearchParams({region:x.region,area:x.area});
    const res=await fetch('/api/map-npc-references?'+query,{credentials:'same-origin',redirect:'error',signal:ctrl.signal});
-   if(res.ok){const data=await readHostedCatalog(res);if(data.region!==x.region||data.area!==x.area||!Array.isArray(data.trainers))throw Error('Reference scope mismatch');reference={region:data.region,area:data.area,source:data.source,trainers:data.trainers};for(const field of ['npcs','gifts','shops','trades','randomRewards'])reference[field]=Array.isArray(data[field])?data[field]:[];if(regionalReferenceCache.size>=32)regionalReferenceCache.delete(regionalReferenceCache.keys().next().value);regionalReferenceCache.set(key,reference)}
+   if(res.ok){const data=await readHostedCatalog(res);if(current!==frame||sequence!==id||regionalReferenceRequest!==ctrl||ctrl.signal.aborted)return;if(data.region!==x.region||data.area!==x.area||!Array.isArray(data.trainers))throw Error('Reference scope mismatch');reference={region:data.region,area:data.area,source:data.source,trainers:data.trainers};for(const field of ['npcs','gifts','shops','trades','randomRewards'])reference[field]=Array.isArray(data[field])?data[field]:[];if(regionalReferenceCache.size>=32)regionalReferenceCache.delete(regionalReferenceCache.keys().next().value);regionalReferenceCache.set(key,reference)}
   }
  }catch(e){if(ctrl.signal.aborted)return}
  if(current!==frame||sequence!==id||regionalReferenceRequest!==ctrl||ctrl.signal.aborted)return;
