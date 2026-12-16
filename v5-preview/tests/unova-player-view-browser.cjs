@@ -162,6 +162,18 @@ const boot=html.slice(start,end);
     return {shared:johto.filter(p=>kanto.includes(p)).sort(),overlap:boxes.some((b,i)=>boxes.slice(i+1).some(t=>overlap(b,t))),font:Number(labels[0].getAttribute('font-size'))*Math.hypot(svg.getScreenCTM().a,svg.getScreenCTM().b)};
    });
    assert.deepEqual(worldGeometry.shared,['25,13.5','25,18.9']);assert.equal(worldGeometry.overlap,false);assert.ok(worldGeometry.font>=9&&worldGeometry.font<=18.01);
+   // Reject wheel anchors outside the visible viewBox (including letterboxing) and zero deltas.
+   await map.evaluate(svg=>{
+    const [x,y,w,h]=svg.getAttribute('viewBox').split(' ').map(Number);
+    const screen=(a,b)=>{const p=svg.createSVGPoint();p.x=a;p.y=b;return p.matrixTransform(svg.getScreenCTM())};
+    for(const [a,b,delta] of [[x-1,y+h/2,-100],[x+w+1,y+h/2,-100],[x+w/2,y-1,-100],[x+w/2,y+h+1,-100],[x+w/2,y+h/2,0]]){
+     const c=screen(a,b);svg.dispatchEvent(new WheelEvent('wheel',{clientX:c.x,clientY:c.y,deltaY:delta,bubbles:true,cancelable:true}));
+    }
+    const outside=screen(x-1,y+h/2),inside=screen(x+w/2,y+h/2);
+    for(const [type,c] of [['pointerdown',outside],['pointermove',inside],['pointerup',inside]])svg.dispatchEvent(new PointerEvent(type,{pointerId:91,pointerType:'touch',clientX:c.x,clientY:c.y,bubbles:true}));
+   });
+   assert.equal(await map.getAttribute('viewBox'),before,'Outside gestures and zero wheel deltas must not change the world camera');
+
    await map.evaluate(svg=>{const p=svg.createSVGPoint();p.x=15;p.y=6;const c=p.matrixTransform(svg.getScreenCTM());for(let i=0;i<8;i++)svg.dispatchEvent(new WheelEvent('wheel',{clientX:c.x,clientY:c.y,deltaY:-100,bubbles:true,cancelable:true}))});
    assert.equal(await map.getAttribute('data-map-mode'),'world','Zoom into ocean must not open a region');
    await world.getByLabel('Fit overview').click();assert.equal(await map.getAttribute('viewBox'),before);
