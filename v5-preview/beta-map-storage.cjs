@@ -16,7 +16,7 @@ function config(env=process.env,report=()=>{}){
  report('configured');return {endpoint:'https://t3.storageapi.dev',bucket,region,accessKey,secretKey};
 }
 function signGet(cfg,key,date=new Date()){
- if(!/^unova_overview_v[0-9]+\.zip$/.test(key))throw Error('Map key not allowlisted');
+ if(!/^unova_overview_v[0-9]+\.zip$/.test(key)&&!['four_region_v69.html','four_region_v30.html'].includes(key)&&key!=='maps/v1/active.json'&&!/^maps\/v1\/objects\/([a-f0-9]{2})\/\1[a-f0-9]{62}$/.test(key))throw Error('Map key not allowlisted');
  const host=cfg.bucket+'.'+new URL(cfg.endpoint).hostname,uri='/'+key;
  const stamp=date.toISOString().replace(/[:-]|\.\d{3}/g,''),day=stamp.slice(0,8),empty=sha('');
  const headers='host:'+host+'\nx-amz-content-sha256:'+empty+'\nx-amz-date:'+stamp+'\n';
@@ -27,6 +27,17 @@ function signGet(cfg,key,date=new Date()){
  const k=hmac(hmac(hmac(hmac('AWS4'+cfg.secretKey,day),cfg.region),'s3'),'aws4_request');
  const signature=hmac(k,sts).toString('hex');
  return {url:'https://'+host+uri,headers:{'x-amz-content-sha256':empty,'x-amz-date':stamp,Authorization:'AWS4-HMAC-SHA256 Credential='+cfg.accessKey+'/'+scope+', SignedHeaders='+signed+', Signature='+signature}};
+}
+async function readActivePointer(cfg,{fetcher=fetch,now=Date.now}={}){
+ if(!cfg)return null;
+ const signed=signGet(cfg,'maps/v1/active.json',new Date(now()));
+ const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(10000)});
+ const length=response.headers.get('content-length');
+ if(!response.ok||!response.body||(length!==null&&(!/^\d+$/.test(length)||Number(length)<1||Number(length)>512))){await response.body?.cancel().catch(()=>{});return null}
+ const reader=response.body.getReader(),data=Buffer.alloc(512);let offset=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>512)return null;data.set(value,offset);offset+=value.length}
+ return offset>0&&(length===null||Number(length)===offset)?data.subarray(0,offset):null;
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
 function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=15000,report=()=>{}}={}){
  let pending=null,nextRetry=0;
@@ -50,4 +61,4 @@ function createBucketReader(cfg,{key,pin,fetcher=fetch,now=Date.now,retryMs=1500
   const request=pending,result=await request;if(!result&&pending===request){pending=null;nextRetry=now()+retryMs}return result;
  };
 }
-module.exports={config,signGet,createBucketReader};
+module.exports={config,signGet,createBucketReader,readActivePointer};
