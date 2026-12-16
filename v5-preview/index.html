@@ -236,6 +236,14 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-heading{overflow:hidden;align-self:stretch}
 .dex-result-rich .dex-match-line{line-height:1.2;min-height:13px}
 .dex-result-rich .dex-match-labels{overflow:hidden;max-height:13px}
+.dex-result-rich .dex-match-labels{overflow-x:auto;overflow-y:hidden;max-height:19px;height:19px;scrollbar-width:none;touch-action:pan-x}
+.dex-result-rich .dex-match-labels::-webkit-scrollbar{display:none}
+.dex-result-rich .dex-match-labels>.dex-match-units:first-child{opacity:1!important;width:max-content;min-height:19px}
+.dex-result-rich .dex-match-labels>:not(:first-child){display:none!important}
+.dex-result-rich .dex-match-labels .tag{font-size:.72rem;line-height:1.2;padding:1px 4px;border-radius:999px}
+.dex-result-rich .dex-match-labels .dex-match-unit>strong{font-size:.65rem}
+.dex-result-rich .dex-match-line{align-items:center}
+
 .dex-result-rich .dex-match-labels .dex-match-units,.dex-result-rich .dex-match-unit{flex-wrap:nowrap}
 .dex-result-rich .dex-match-labels .dex-match-unit{flex:none}
 .dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
