@@ -36,15 +36,30 @@ async function packTransaction(mode,fn){const db=await openPackDB();try{return a
 let pendingPack=Promise.resolve();
 function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
 function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer/interaction review v11/v12/v13 or walk trace v14/v15 or named sections v16/v17 or facing review v18/v19 or interior names v20 or item review v21 or transition routing v23 or Surf candidate v24 or elevator reference v25 or interior clearance v26 or aligned interior art v27 or textured props v28 or unified camera v29 or Johto camera v30 or combined navigation and artwork v67 or recovered-section navigator v68 or interior tile trace v69) once to open '+name+'. It stays on this device.';regionInput.focus()}
+async function readHostedRegionPack(response){
+ if(!response.ok||!/^application\/octet-stream(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body)return null;
+ const bytes=19622499,reader=response.body.getReader(),data=new Uint8Array(bytes);let offset=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>bytes)throw Error('Regional preview exceeds expected size');data.set(value,offset);offset+=value.length}
+ if(offset!==bytes)throw Error('Regional preview incomplete');
+ return verifyRegionPack(new Blob([data],{type:'text/html'}));
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+}
 async function restorePrivateRegion(name){
  const revision=++packRevision,id=sequence;
  status.textContent='Checking saved private preview…';
  try{
   const html=await queuePack(async()=>{const file=await packTransaction('readonly',s=>s.get(KEY));return file===undefined?null:verifyRegionPack(file)});
   if(revision!==packRevision||id!==sequence)return;
-  if(html===null){promptRegionPack(name);return}
-  regionPack=html;packSaved=true;showPrivateRegion(name);
- }catch(e){if(revision===packRevision&&id===sequence)promptRegionPack(name,'Saved preview unavailable or invalid.')}
+  if(html!==null){regionPack=html;packSaved=true;showPrivateRegion(name);return}
+ }catch(e){if(revision!==packRevision||id!==sequence)return}
+ status.textContent='Opening hosted regional preview…';
+ try{
+  const response=await fetch('/api/private-region-pack/v69',{credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(60000)});
+  const html=await readHostedRegionPack(response);
+  if(revision!==packRevision||id!==sequence)return;
+  if(html!==null){regionPack=html;packSaved=false;showPrivateRegion(name);return}
+ }catch(e){if(revision!==packRevision||id!==sequence)return}
+ promptRegionPack(name,'Hosted preview unavailable; offline fallback.');
 }
 
 // Only the active verified sandbox may request an exact region/area reference.
