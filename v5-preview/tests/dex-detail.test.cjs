@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(152,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(252,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -287,5 +287,16 @@ test('Kanto final base references cover all IDs and preserve Ditto Transform',()
 }
 a.equal(Array.from({length:151},(_,i)=>A.reviewedLearnset(i+1)).filter(Boolean).length,151);
 a.deepEqual(A.reviewedLearnset(132).rows.map(m=>[m.level,m.name]),[[1,'Transform']]);
+
+});
+
+test('Early Johto base references preserve reviewed levels and source precedence',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[152,19,[56,"Leaf Storm","GRASS","Special",130,90,5]],[153,21,[56,"Leaf Storm","GRASS","Special",130,90,5]],[154,23,[60,"Giga Drain","GRASS","Special",75,100,10]],[155,17,[64,"Eruption","FIRE","Special",150,100,5]],[156,18,[75,"Eruption","FIRE","Special",150,100,5]],[157,21,[82,"Eruption","FIRE","Special",150,100,5]],[158,22,[56,"Outrage","DRAGON","Physical",90,100,10]],[159,23,[56,"Outrage","DRAGON","Physical",90,100,10]],[160,27,[65,"Superpower","FIGHTING","Physical",120,100,5]],[161,18,[47,"Hyper Voice","NORMAL","Special",90,100,10]],[162,20,[56,"Hyper Voice","NORMAL","Special",90,100,10]],[163,20,[43,"Synchronoise","PSYCHIC","Special",120,100,10]],[164,23,[53,"Dream Eater","PSYCHIC","Special",100,100,15]],[165,16,[40,"Double-Edge","NORMAL","Physical",120,100,15]],[166,18,[47,"Double-Edge","NORMAL","Physical",120,100,15]],[167,20,[44,"Megahorn","BUG","Physical",120,85,10]],[168,24,[50,"Cross Poison","POISON","Physical",70,100,20]],[169,30,[53,"Brave Bird","FLYING","Physical",120,100,15]],[170,16,[44,"Hydro Pump","WATER","Special",110,80,5]],[171,24,[54,"Hydro Pump","WATER","Special",110,80,5]],[172,18,[40,"Thunder","ELECTRIC","Special",110,70,10]],[173,18,[47,"Double-Edge","NORMAL","Physical",120,100,15]],[174,18,[40,"Wish","NORMAL","Status",null,null,10]],[175,20,[52,"Wish","NORMAL","Status",null,null,10]],[176,24,[52,"Wish","NORMAL","Status",null,null,10]],[177,16,[50,"Me First","NORMAL","Status",null,null,20]],[178,22,[57,"Me First","NORMAL","Status",null,null,20]],[179,17,[45,"Thunder","ELECTRIC","Special",110,70,10]],[180,19,[47,"Charge Beam","ELECTRIC","Special",50,90,10]],[181,25,[65,"Dragon Pulse","DRAGON","Special",85,100,10]],[182,21,[69,"Leaf Storm","GRASS","Special",130,90,5]],[183,22,[36,"Superpower","FIGHTING","Physical",120,100,5]],[184,23,[50,"Superpower","FIGHTING","Physical",120,100,5]],[185,29,[57,"Wood Hammer","GRASS","Physical",120,100,15]],[186,19,[48,"Hyper Voice","NORMAL","Special",90,100,10]],[187,21,[40,"Worry Seed","GRASS","Status",null,100,10]],[188,22,[48,"Worry Seed","GRASS","Status",null,100,10]],[189,22,[55,"Memento","DARK","Status",null,100,10]],[190,18,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[191,18,[39,"Seed Bomb","GRASS","Physical",80,100,15]],[192,19,[43,"Leaf Storm","GRASS","Special",130,90,5]],[193,25,[57,"Bug Buzz","BUG","Special",90,100,10]],[194,15,[40,"Earthquake","GROUND","Physical",100,100,10]],[195,18,[52,"Earthquake","GROUND","Physical",100,100,10]],[196,25,[55,"Last Resort","NORMAL","Physical",140,100,5]],[197,28,[55,"Last Resort","NORMAL","Physical",140,100,5]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.ok(r.sourceURLs.length>=2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
 
 });
