@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(387,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(443,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -334,5 +334,16 @@ test('All Hoenn base species have distinct reviewed level-up references',()=>{
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 a.equal(Array.from({length:135},(_,i)=>A.reviewedLearnset(252+i)).filter(Boolean).length,135);
+
+});
+
+test('Early Sinnoh references preserve reviewed levels and source precedence',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[387,17,[45,"Leaf Storm","GRASS","Special",130,90,5]],[388,19,[52,"Leaf Storm","GRASS","Special",130,90,5]],[389,24,[57,"Leaf Storm","GRASS","Special",130,90,5]],[390,16,[47,"Flamethrower","FIRE","Special",90,100,15]],[391,21,[56,"Flare Blitz","FIRE","Physical",120,100,15]],[392,26,[58,"Calm Mind","PSYCHIC","Status",null,null,20]],[393,21,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[394,25,[50,"Hydro Pump","WATER","Special",110,80,5]],[395,24,[59,"Hydro Pump","WATER","Special",110,80,5]],[396,19,[47,"Giga Impact","NORMAL","Physical",150,90,5]],[397,20,[48,"Final Gambit","FIGHTING","Special",null,100,5]],[398,23,[57,"Final Gambit","FIGHTING","Special",null,100,5]],[399,20,[49,"Curse","GHOST","Status",null,null,10]],[400,24,[58,"Curse","GHOST","Status",null,null,10]],[401,8,[16,"Bug Bite","BUG","Physical",60,100,20]],[402,21,[50,"Perish Song","NORMAL","Status",null,null,5]],[403,18,[48,"Wild Charge","ELECTRIC","Physical",90,100,15]],[404,20,[68,"Wild Charge","ELECTRIC","Physical",90,100,15]],[405,20,[80,"Wild Charge","ELECTRIC","Physical",90,100,15]],[406,17,[52,"Petal Dance","GRASS","Special",120,100,10]],[407,28,[55,"Leaf Storm","GRASS","Special",130,90,5]],[408,22,[46,"Head Smash","ROCK","Physical",150,80,5]],[409,26,[58,"Head Smash","ROCK","Physical",150,80,5]],[410,16,[47,"Double-Edge","NORMAL","Physical",120,100,15]],[411,20,[58,"Heavy Slam","STEEL","Physical",null,100,10]],[412,6,[20,"String Shot","BUG","Status",null,95,40]],[413,23,[50,"Bug Buzz","BUG","Special",90,100,10]],[414,21,[50,"Bug Buzz","BUG","Special",90,100,10]],[415,7,[29,"Bug Buzz","BUG","Special",90,100,10]],[416,28,[52,"Recover","NORMAL","Status",null,null,5]],[417,20,[49,"Thunder","ELECTRIC","Special",110,70,10]],[418,21,[45,"Hydro Pump","WATER","Special",110,80,5]],[419,26,[57,"Hydro Pump","WATER","Special",110,80,5]],[420,18,[47,"Petal Dance","GRASS","Special",120,100,10]],[421,21,[62,"Petal Dance","GRASS","Special",120,100,10]],[422,15,[45,"Memento","DARK","Status",null,100,10]],[423,20,[54,"Recover","NORMAL","Status",null,null,5]],[424,21,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[425,23,[44,"Explosion","NORMAL","Physical",250,100,5]],[426,25,[54,"Explosion","NORMAL","Physical",250,100,5]],[427,27,[52,"Dynamic Punch","FIGHTING","Physical",100,50,5]],[428,35,[56,"High Jump Kick","FIGHTING","Physical",130,90,10]],[429,14,[43,"Shadow Ball","GHOST","Special",80,100,15]],[430,19,[65,"Quash","DARK","Status",null,100,15]],[431,20,[48,"Hone Claws","DARK","Status",null,null,15]],[432,24,[60,"Hone Claws","DARK","Status",null,null,15]],[433,22,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[434,21,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[435,26,[48,"Explosion","NORMAL","Physical",250,100,5]],[436,19,[45,"Heal Block","PSYCHIC","Status",null,100,15]],[437,29,[56,"Rain Dance","WATER","Status",null,null,5]],[438,19,[47,"Head Smash","ROCK","Physical",150,80,5]],[439,34,[52,"Teeter Dance","NORMAL","Status",null,100,20]],[440,14,[43,"Double-Edge","NORMAL","Physical",120,100,15]],[441,25,[57,"Hyper Voice","NORMAL","Special",90,100,10]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.ok(r.sourceURLs.length>=2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
 
 });
