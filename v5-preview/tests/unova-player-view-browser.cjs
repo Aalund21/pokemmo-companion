@@ -276,6 +276,12 @@ const boot=html.slice(start,end);
    await hosted.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(await world.isVisible(),false,'Exit navigation stays in the area viewer');
+   const previous=hosted.getByRole('button',{name:'Previous map: Route 1',exact:true});await previous.click();
+   await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.equal(await hosted.getByLabel('Map section').inputValue(),winterShown?'1':'0');assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
+   await exit.waitFor({state:'visible'});await exit.click();await hosted.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();await world.getByRole('button',{name:'Anville Town',exact:true}).locator('[data-map-label-box]').click();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false,'New regional selection clears connection history');
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
    // A regional click opens local-file options without any upload or speculative fetch.
