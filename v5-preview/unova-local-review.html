@@ -309,8 +309,8 @@ function createWorldStage(catalog,parent,chooseArea){
   // Keep native anchors stable; place readable labels only in uncovered map space.
   const labelNames=new Set();
   for(const l of labels){if(!byName.has(l.name)||!Number.isFinite(l.x)||!Number.isFinite(l.y))continue;labelNames.add(l.name);
-   const t={name:l.name,x:l.x-.1,y:l.y-.1,w:.2,h:.2},g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name:l.name;targets.push(t);g.setAttribute('data-regional-label',l.isAccess?'access':'native');
-   node('title',{},g,l.isAccess?'Access from '+l.source+' · '+l.kind+' · destination position and traversal unverified':l.name);
+   const t={name:l.name,x:l.x-.1,y:l.y-.1,w:.2,h:.2},g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name+(l.conditional?' *':''):l.name;targets.push(t);g.setAttribute('data-regional-label',l.isAccess?'access':'native');
+   node('title',{},g,l.isAccess?'Access from '+l.source+' · '+l.kind+(l.conditional?' · conditional native transition':'')+' · destination position and traversal unverified':l.name);
    const line=node('line',{x1:l.x,y1:l.y,x2:l.x,y2:l.y,stroke:'#d1e7e7','stroke-width':.035,'pointer-events':'none'},g);
    const dot=node('circle',{cx:l.x,cy:l.y,r:.09,fill:l.isAccess?'#e7c97c':'#e0fbff',stroke:'#10212d','stroke-width':.025},g);
    const box=node('rect',{rx:.09,fill:l.isAccess?'#463b25e8':'#10242de8',stroke:l.isAccess?'#e7c97c':'#86b1bc','stroke-width':.025,'data-map-label-box':''},g);

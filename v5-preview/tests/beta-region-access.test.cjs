@@ -21,3 +21,13 @@ test('conflicting outdoor cell identities never create an entrance pin',()=>{
  const data={matrices:{0:[{x:1,y:1,location:'Route'},{x:1,y:1,location:'Other route'}]},zoneDirectory:[{zone:1,name:'Route',regional:[[0,1,1]]},{zone:2,name:'Cave'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true}}}};
  assert.deepEqual(buildRegionAccess(data),[]);
 });
+
+test('conditional native access is retained across chains and unrestricted evidence is preferred',()=>{
+ const data={matrices:{0:[{x:1,y:1,location:'Route'}]},zoneDirectory:[{zone:1,name:'Route'},{zone:2,name:'Gate'},{zone:3,name:'Cave'},{zone:4,name:'Room'},{zone:5,name:'Conditional root'}],nativeWarps:{records:{a:{zone:1,target_zone:2,matrix:0,anchor:[1,1,1,1],reciprocal:true,conditional:true},b:{zone:1,target_zone:2,matrix:0,anchor:[1,1,2,2],reciprocal:true},c:{zone:2,target_zone:3,reciprocal:true,conditional:true},d:{zone:3,target_zone:4,reciprocal:true},e:{zone:1,target_zone:5,matrix:0,anchor:[1,1,3,3],reciprocal:false,conditional:true}}}};
+ const access=Object.fromEntries(buildRegionAccess(data).map(a=>[a.name,a]));
+ assert.deepEqual(access.Gate.trail,['b']);assert.equal(access.Gate.conditional,undefined);
+ assert.deepEqual(access.Cave.trail,['b','c']);assert.equal(access.Cave.conditional,true);
+ assert.deepEqual(access.Room.trail,['b','c','d']);assert.equal(access.Room.conditional,true);
+ assert.equal(access['Conditional root'].conditional,true);
+ assert.equal(access['Conditional root'].reciprocal,false);
+});
