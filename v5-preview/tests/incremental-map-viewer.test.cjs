@@ -17,3 +17,11 @@ test('unprovisioned, stale and over-limit responses are not rendered',async()=>{
  const queue=[json({},503),json({},409),new Response('proxy error',{headers:{'content-type':'text/html'}})],c=createClient(async()=>queue.shift());
  await assert.rejects(c.release(),e=>e.status===503);await assert.rejects(c.section('BPRE','1',release),e=>e.status===409);await assert.rejects(c.release(),/Unexpected/);await assert.rejects(readJson(json({data:'123456'}),4),/too large/);
 });
+
+test('overview tiles require exact component, region, version and requested image set',async()=>{
+ const id='b'.repeat(64),other='c'.repeat(64),image='data:image/webp;base64,AAAA',valid={schema:1,release,region:'BPRE',component:0,payload:{component:0,images:{[id]:image}}};
+ let calls=0;const queue=[json(valid),json({...valid,release:other}),json({...valid,region:'IPKE'}),json({...valid,component:1}),json({...valid,payload:{component:1,images:{[id]:image}}}),json({...valid,payload:{component:0,images:{[other]:image}}}),json({...valid,payload:{component:0,images:{[id]:image,[other]:image}}}),json({...valid,payload:{component:0,images:{[id]:'https://example.test/image'}}})],c=createClient(async()=>{calls++;return queue.shift()});
+ assert.deepEqual(await c.tiles('BPRE',0,[id],release),{[id]:image});
+ for(let i=0;i<7;i++)await assert.rejects(c.tiles('BPRE',0,[id],release),/identity mismatch/);
+ await assert.rejects(c.tiles('BPRE',0,[id,id],release),/Invalid/);await assert.rejects(c.tiles('BPRE',0,['../bad'],release),/Invalid/);await assert.rejects(c.tiles('BPRE',-1,[id],release),/Invalid/);assert.equal(calls,8);
+});
