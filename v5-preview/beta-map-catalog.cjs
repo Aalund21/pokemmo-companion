@@ -72,7 +72,7 @@ async function buildCatalog(index){
   return preferred.length===1&&addressable(preferred[0])?preferred[0]:null;
  }
  const regionalViews=new Map();
- for(const a of areas.values())for(const v of a.views){if(v.matrix==null)continue;for(const c of v.cells){const key=v.matrix+','+(v.origin[0]+c.x)+','+(v.origin[1]+c.y);if(!regionalViews.has(key))regionalViews.set(key,[]);regionalViews.get(key).push({a,v})}}
+ for(const a of areas.values())for(const v of a.views){if(v.matrix==null)continue;for(const c of v.cells){const key=v.matrix+','+(v.origin[0]+c.x)+','+(v.origin[1]+c.y);if(!regionalViews.has(key))regionalViews.set(key,[]);if(!regionalViews.get(key).some(t=>t.v===v))regionalViews.get(key).push({a,v})}}
  for(const a of areas.values())for(const v of a.views){
   for(const m of v.markers){if(m.type!=='warp'||!Number.isInteger(m.to))continue;
    const matches=viewsByZone.get(m.to)||[];
@@ -87,8 +87,10 @@ async function buildCatalog(index){
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
   for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const current=regionalViews.get(v.matrix+','+(v.origin[0]+c.x)+','+(v.origin[1]+c.y))||[];
    const next=regionalViews.get(v.matrix+','+(v.origin[0]+c.x+dx)+','+(v.origin[1]+c.y+dy))||[];
-   if(next.some(t=>t.v===v))continue;
+   // Conflicting cell ownership is not evidence of a unique spatial neighbor.
+   if(current.length!==1||next.length!==1||next[0].v===v)continue;
    for(const t of next){if(t.a===a||!addressable(t))continue;const key=t.a.name+'|'+t.v.zone+'|'+dx+','+dy;if(seen.has(key))continue;seen.add(key);
     const x=c.x+.5+dx*.47,y=c.y+.5+dy*.47;
     v.markers.push({key:'adj:'+c.x+','+c.y+':'+key,type:'adjacent',x,y,label:'Adjacent map: '+t.a.name,conditional:false,destination:{name:t.a.name,zone:t.v.zone,matrix:t.v.matrix}});
@@ -104,7 +106,10 @@ async function buildCatalog(index){
    const c=cell(x,y,d.stitchedImages?.[matrix+'_'+x+'_'+y]||d.propImages?.[row.propImage]||d.assignedImages?.[row.nativeImage]);if(!c)continue;
    cells.push({...seasonCell(c,matrix),name:location});if(!groups.has(location))groups.set(location,[]);groups.get(location).push(c);
   }
-  const labels=[...groups].map(([name,g])=>({name,x:g.reduce((s,c)=>s+c.x+.5,0)/g.length,y:g.reduce((s,c)=>s+c.y+.5,0)/g.length}));
+  const labels=[...groups].map(([name,g])=>{let x=g.reduce((s,c)=>s+c.x+.5,0)/g.length,y=g.reduce((s,c)=>s+c.y+.5,0)/g.length;
+   // A disconnected area can have its centroid in empty terrain or another area.
+   if(!g.some(c=>x>=c.x&&x<c.x+c.size&&y>=c.y&&y<c.y+c.size)){const nearest=[...g].sort((a,b)=>((a.x+.5-x)**2+(a.y+.5-y)**2)-((b.x+.5-x)**2+(b.y+.5-y)**2)||a.y-b.y||a.x-b.x)[0];x=nearest.x+.5;y=nearest.y+.5}
+   return {name,x,y};});
   return {matrix,season:matrix==='175'?'Winter variant':'Standard',cells,labels,access:buildRegionAccess(d,matrix)};
  });
  return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
