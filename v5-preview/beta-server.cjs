@@ -58,6 +58,7 @@ function matchesETag(header,tag){
 }
 // Hosted checkpoint is a fixed, separately provisioned private artifact, never a Git asset.
 const UNOVA_PIN=Object.freeze({bytes:65971279,sha:'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7'});
+const REGION_PIN=Object.freeze({bytes:19622499,sha:'6bf0cf7dad4d2379f6f9ebd661c55a587b6f6c8d1221d41bbea29c58a8447d40'});
 function createUnovaReader(filePath,pin=UNOVA_PIN){
  let pending=null;
  return async()=>{
@@ -76,12 +77,13 @@ function createUnovaReader(filePath,pin=UNOVA_PIN){
   const result=await pending;if(!result)pending=null;return result;
  };
 }
-function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath='',mapBucketConfig=null,mapFetch=fetch,mapStatus=()=>{},verifyMapOnStart=false}={}){
+function createServer({password='',username='beta',precompressed=false,assetCacheBytes=0,revalidateAssets=false,limits=null,now=Date.now,discordConfig=null,discordConfigError=false,discordFetch=fetch,discordStatus=()=>{},unovaArchivePath='',regionPackPath='',mapBucketConfig=null,mapFetch=fetch,mapStatus=()=>{},verifyMapOnStart=false}={}){
  if(password&&(typeof password!=='string'||password.length<20||password.length>256||/[\r\n]/.test(password)||typeof username!=='string'||!username||username.includes(':')))throw Error('Beta password must be 20–256 characters; valid username required');
  const expected=password?digest('Basic '+Buffer.from(username+':'+password).toString('base64')):null;
  const discordFeed=expected&&discordConfig?DiscordFeed.createReader(discordConfig,{fetcher:discordFetch,now,onStatus:discordStatus}):null;
  const readLocalUnova=createUnovaReader(unovaArchivePath),readBucketUnova=MapStorage.createBucketReader(mapBucketConfig,{key:'unova_overview_v122.zip',pin:UNOVA_PIN,fetcher:mapFetch,now,report:mapStatus});
  const readUnova=mapBucketConfig?readBucketUnova:readLocalUnova;
+ const readRegions=mapBucketConfig?MapStorage.createBucketReader(mapBucketConfig,{key:'four_region_v69.html',pin:REGION_PIN,fetcher:mapFetch,now,report:code=>mapStatus('regions-'+code)}):createUnovaReader(regionPackPath,REGION_PIN);
  const readIndex=MapArchive.createArchiveReader(readUnova),readCatalog=MapCatalog.createCatalogReader(readIndex);
  // Opt-in one-time startup verification shares the same bounded, verified-only cache as requests.
  if(expected&&mapBucketConfig&&verifyMapOnStart)void readUnova();
@@ -125,6 +127,14 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   res.writeHead(200,{...headers,...extra,'Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
  }
+ if(p==='/api/private-region-pack/v69'){
+  if(!expected)return send(404,'Not found');
+  const data=await readRegions();if(!data)return send(503,'Hosted regional preview is not provisioned.');
+  const etag='"sha256-'+REGION_PIN.sha+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="four_region_v69.html"'};
+  if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  return send(200,data,{...extra,'Content-Length':data.length});
+ }
  if(p==='/api/unova-checkpoint/v122'){
   if(!expected)return send(404,'Not found');
   const data=await readUnova();if(!data)return send(503,'Hosted Unova checkpoint is not provisioned.');
@@ -149,5 +159,5 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  }catch{if(!res.headersSent)send(500,'Server error');else res.destroy()}
  });
 }
-if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');let discordConfig=null,discordConfigError=false;try{discordConfig=DiscordFeed.config()}catch(e){discordConfigError=true;console.warn('Discord feed configuration invalid; beta remains available with feed disabled.');if(e?.code==='DISCORD_CONFIGURATION_INVALID'&&Array.isArray(e.safeProblems))for(const problem of e.safeProblems)console.warn('Discord setup: '+problem)}if(discordConfig){console.info('Discord feed configuration accepted: '+discordConfig.pairs.map(p=>p.kind).join(', '));for(const warning of discordConfig.warnings||[])console.warn('Discord setup: '+warning)}createServer({password,unovaArchivePath:process.env.BETA_UNOVA_ARCHIVE||'',mapBucketConfig:MapStorage.config(process.env,code=>console.info('Private map configuration: '+code)),mapStatus:code=>console.info('Private map storage: '+code),verifyMapOnStart:process.env.BETA_MAP_VERIFY_ON_START==='1',discordConfig,discordConfigError,discordStatus:s=>console.info('Discord feed status: '+JSON.stringify(s)),username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,revalidateAssets:process.env.BETA_IMMUTABLE_ASSETS==='1'&&process.env.BETA_BROWSER_REVALIDATION!=='0',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
+if(require.main===module){const port=Number(process.env.PORT||8765),host=process.env.HOST||'127.0.0.1',password=process.env.BETA_PASSWORD||'';if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');if(host!=='127.0.0.1'&&host!=='::1'&&!password)throw Error('Set BETA_PASSWORD before binding a non-loopback address');let discordConfig=null,discordConfigError=false;try{discordConfig=DiscordFeed.config()}catch(e){discordConfigError=true;console.warn('Discord feed configuration invalid; beta remains available with feed disabled.');if(e?.code==='DISCORD_CONFIGURATION_INVALID'&&Array.isArray(e.safeProblems))for(const problem of e.safeProblems)console.warn('Discord setup: '+problem)}if(discordConfig){console.info('Discord feed configuration accepted: '+discordConfig.pairs.map(p=>p.kind).join(', '));for(const warning of discordConfig.warnings||[])console.warn('Discord setup: '+warning)}createServer({password,unovaArchivePath:process.env.BETA_UNOVA_ARCHIVE||'',regionPackPath:process.env.BETA_REGION_PACK||'',mapBucketConfig:MapStorage.config(process.env,code=>console.info('Private map configuration: '+code)),mapStatus:code=>console.info('Private map storage: '+code),verifyMapOnStart:process.env.BETA_MAP_VERIFY_ON_START==='1',discordConfig,discordConfigError,discordStatus:s=>console.info('Discord feed status: '+JSON.stringify(s)),username:process.env.BETA_USERNAME||'beta',precompressed:process.env.BETA_PRECOMPRESSED==='1',assetCacheBytes:process.env.BETA_IMMUTABLE_ASSETS==='1'?12*1048576:0,revalidateAssets:process.env.BETA_IMMUTABLE_ASSETS==='1'&&process.env.BETA_BROWSER_REVALIDATION!=='0',limits:host==='127.0.0.1'||host==='::1'?null:hostingLimits()}).listen(port,host,()=>console.log('Local-first beta listening on '+host+':'+port))}
 module.exports={createServer,createUnovaReader,acceptsGzip,encodingPreferences,createAssetReader,matchesETag,quota,hostingLimits};
