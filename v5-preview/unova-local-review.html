@@ -271,7 +271,10 @@ function createWorldStage(catalog,parent,chooseArea){
  weather.textContent=season()+' (estimate) · Weather unknown';
  function apply(){svg.setAttribute('viewBox',view.join(' '));minus.disabled=view[2]>=bounds[2]*1.3;plus.disabled=view[2]<=bounds[2]/12;if(mode==='region')layoutLabels();else scaleWorldLabels()}
  function reset(){view=bounds.slice();apply()}
- function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){showPrivateRegion(t.region);return}const a=byName.get(t.name);if(a)chooseArea(a,null,t.matrix)}
+ function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){showPrivateRegion(t.region);return}const a=byName.get(t.name);if(!a)return;
+  if(Number.isInteger(t.zone)){const candidates=a.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===t.zone),same=candidates.filter(({v})=>v.matrix===t.matrix),shared=candidates.filter(({v})=>v.matrix==null),matches=same.length?same:shared;
+   if(matches.length!==1){caption.textContent='Exact entrance section unavailable or ambiguous: '+t.name+'. No destination selected.';return}chooseArea(a,null,null,matches[0].i);return}
+  chooseArea(a,null,t.matrix)}
  function buttonGroup(t,label,p){const g=node('g',{role:'button',tabindex:0,'aria-label':label},p);g.style.cursor='pointer';g.addEventListener('click',e=>{if(moved||Date.now()-lastClick<180)return;e.stopPropagation();selectTarget(t)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(t)}});return g}
  function textLabel(g,label,x,y,size,anchor='middle'){return node('text',{x,y,'text-anchor':anchor,'font-size':size,'font-weight':650,fill:'#fff',stroke:'#10212d','stroke-width':size*.14,'paint-order':'stroke','stroke-linejoin':'round','pointer-events':'none'},g,label)}
  function scaleWorldLabels(){
@@ -312,7 +315,7 @@ function createWorldStage(catalog,parent,chooseArea){
   // Keep native anchors stable; place readable labels only in uncovered map space.
   const labelNames=new Set();
   for(const l of labels){if(!byName.has(l.name)||!Number.isFinite(l.x)||!Number.isFinite(l.y))continue;labelNames.add(l.name);
-   const t={name:l.name,matrix:activeMatrix,x:l.x-.1,y:l.y-.1,w:.2,h:.2},g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name+(l.conditional?' *':''):l.name;targets.push(t);g.setAttribute('data-regional-label',l.isAccess?'access':'native');
+   const t={name:l.name,matrix:activeMatrix,...(l.isAccess&&Number.isInteger(l.zone)?{zone:l.zone}:{}),x:l.x-.1,y:l.y-.1,w:.2,h:.2},g=buttonGroup(t,l.name,svg),label=l.isAccess?'↳ '+l.name+(l.conditional?' *':''):l.name;targets.push(t);g.setAttribute('data-regional-label',l.isAccess?'access':'native');
    node('title',{},g,l.isAccess?'Access from '+l.source+' · '+l.kind+(l.conditional?' · conditional native transition':'')+' · destination position and traversal unverified':l.name);
    const line=node('line',{x1:l.x,y1:l.y,x2:l.x,y2:l.y,stroke:'#d1e7e7','stroke-width':.035,'pointer-events':'none'},g);
    const dot=node('circle',{cx:l.x,cy:l.y,r:.09,fill:l.isAccess?'#e7c97c':'#e0fbff',stroke:'#10212d','stroke-width':.025},g);
