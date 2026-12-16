@@ -46,6 +46,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
+ assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
+ assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
+ assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('exp')&&n.location.includes('55F')));
+ assert.ok(read('Icirrus City').npcs.some(n=>n.itemIds.includes('gym-frost-breath')));
  assert.deepEqual(nacrene.npcs.filter(n=>n.kind==='Choice gift')[0].itemIds,['seed','water','charcoal']);
  for(const [area,ids] of [['Skyarrow Bridge',['quick-claw']],['Cold Storage',['helmet','hone']],['Route 14',['bulk-up']]]){
   const ref=read(area);assert.deepEqual(ref.npcs.flatMap(n=>n.itemIds),ids);assert.deepEqual(ref.roleLinks,{});
@@ -74,7 +79,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('brick')));
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('rage')&&n.role.includes('winter')));
  const nimbasa=read('Nimbasa City');
- assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['bike','recorder','sun','macho','strength','soothe','echo']);
+ assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['volt','bike','recorder','sun','macho','strength','soothe','echo']);
  assert.deepEqual(nimbasa.roleLinks,{});
  const village=read('Village Bridge');
  assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
@@ -89,5 +94,5 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(undella.npcs.some(n=>n.itemIds.includes('dive')));
  for(const ref of [r6,r10,undella])assert.deepEqual(ref.roleLinks,{});
  const raw='const V5Routes='+JSON.stringify([{region:'Unova',name:'Mistralton City',id:'unova:mistralton-city',items:[]}])+';';
- assert.deepEqual(createReferenceIndex(raw)('Mistralton City').npcs,[]);
+ assert.ok(!createReferenceIndex(raw)('Mistralton City').npcs.some(n=>n.itemIds.includes('sharp-beak')));
 });
