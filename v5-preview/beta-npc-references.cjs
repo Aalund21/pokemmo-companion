@@ -35,6 +35,9 @@ const links=require('./beta-npc-native-links.cjs');
 const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
 const areaInteractions={
  'unova:nacrene-city':[
+  {id:'interaction:unova:nacrene-city:cheren-chesto',name:'Cheren (Chesto Berry)',location:'First arrival in Nacrene City, by the Pokémon Center',kind:'Story gift',role:'Follow Cheren on your first arrival for the Chesto Berry gift.',itemIds:['chesto'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
+  {id:'interaction:unova:nacrene-city:starter-item-choice',name:'Starter-item giver',location:'Westernmost house in Nacrene City',kind:'Choice gift',role:'Choose one answer: Snivy for Miracle Seed, Oshawott for Mystic Water, or Tepig for Charcoal.',itemIds:['seed','water','charcoal'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
+  {id:'interaction:unova:nacrene-city:bianca-dowsing',name:'Bianca (Dowsing MCHN)',location:'Nacrene City after the Basic Badge',kind:'Story gift',role:'Meet Bianca after defeating Lenora to receive the Dowsing MCHN for finding hidden items.',itemIds:['dowsing'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:dye',name:'Dye',location:'Southeastern house, Nacrene City',kind:'Pokémon trade',role:'Give Cottonee to receive Petilil.',itemIds:[],source:nacreneSource},
   {id:'interaction:unova:nacrene-city:cafe-waitress',name:'Café Warehouse waitress',location:'Café Warehouse, Nacrene City',kind:'Gift',role:'Soda Pop; Wednesday is listed, but reset timing is not verified.',itemIds:['soda'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'}
  ],
@@ -81,6 +84,7 @@ const areaInteractions={
   {id:'interaction:unova:driftveil-city:bianca-fly',name:'Bianca (Fly)',location:'Driftveil City story encounter',kind:'Battle reward',role:'Defeat Bianca in the story battle to receive HM Fly.',itemIds:['fly'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'}
  ],
  'unova:chargestone-cave':[
+  {id:'interaction:unova:chargestone-cave:bronius',name:'Bronius (Rock Polish)',location:'Lowest level of Chargestone Cave',kind:'Post-story battle reward',role:'Find Bronius after the main story, then defeat the Team Plasma grunts to receive TM Rock Polish.',itemIds:['rock-polish'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'},
   {id:'interaction:unova:chargestone-cave:juniper',name:'Professor Juniper (Lucky Egg)',location:'Chargestone Cave entrance floor',kind:'Story gift',role:'Meet Professor Juniper near the entrance during the story for a small Lucky Egg.',itemIds:['lucky-egg'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
   {id:'interaction:unova:chargestone-cave:nugget-brothers',name:'Nugget Brothers',location:'Chargestone Cave B1F',kind:'Gift',role:'Speak to the twins for the Nugget gifts.',itemIds:['nugget'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
@@ -106,6 +110,16 @@ const areaInteractions={
  'unova:village-bridge':[
   {id:'interaction:unova:village-bridge:baker-chris',name:'Baker Chris',location:'Village Bridge restaurant',kind:'Minigame reward',role:'Defeat Baker Chris, then serve the customers their requested orders for a Lum Berry.',itemIds:['lum-berry'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1506905'},
   {id:'interaction:unova:village-bridge:fish-request',name:'Fisherman (Dive Balls)',location:'Village Bridge',kind:'Show a Pokémon',role:'Ask which fish Pokémon he wants, then catch that species and show it to him for Dive Balls.',itemIds:['dive-ball'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1506905'}
+ ],
+ 'unova:skyarrow-bridge':[
+  {id:'interaction:unova:skyarrow-bridge:quick-claw-hiker',name:'Hiker (Quick Claw)',location:'Pinwheel Forest-side gate before Skyarrow Bridge',kind:'Gift',role:'Talk to the Hiker inside the gate for a Quick Claw.',itemIds:['quick-claw'],source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'}
+ ],
+ 'unova:cold-storage':[
+  {id:'interaction:unova:cold-storage:helmet-worker',name:'Worker (Rocky Helmet)',location:'Cold Storage, between the buildings',kind:'Gift',role:'Speak to the worker wearing an orange helmet for a Rocky Helmet.',itemIds:['helmet'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726'},
+  {id:'interaction:unova:cold-storage:zinzolin',name:'Zinzolin (Hone Claws)',location:'Cargo area in Cold Storage',kind:'Post-story gift',role:'Find Zinzolin in Cold Storage during the post-story sage search to receive TM Hone Claws.',itemIds:['hone'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'}
+ ],
+ 'unova:route-14':[
+  {id:'interaction:unova:route-14:giallo',name:'Giallo (Bulk Up)',location:'Route 14 waterfalls',kind:'Post-story gift',role:'Bring Surf and Waterfall to reach Giallo during the post-story sage search for TM Bulk Up.',itemIds:['bulk-up'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'}
  ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
