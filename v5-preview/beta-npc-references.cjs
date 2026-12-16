@@ -48,6 +48,16 @@ const areaInteractions={
   {id:'interaction:unova:opelucid-city:destiny-knot-giver',name:'Destiny Knot giver',location:'Building between the Gym and Battle House',kind:'Gift',role:'Talk to the woman to receive a Destiny Knot.',itemIds:['knot'],source:'https://pokemmo.fandom.com/wiki/Opelucid_City'},
   {id:'interaction:unova:opelucid-city:juniper',name:'Professor Juniper',location:'Outside Opelucid Gym after winning the Legend Badge',kind:'Story gift',role:'After your story Gym win, exit the Gym to receive the Master Ball.',itemIds:['master'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726'}
  ],
+ 'unova:route-6':[
+  {id:'interaction:unova:route-6:shiny-stone-giver',name:'Child in the healing house',location:'House north of the Season Research Lab',kind:'Gift',role:'Talk to the child to receive a Shiny Stone.',itemIds:['shiny'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'},
+  {id:'interaction:unova:route-6:house-healer',name:'Healer in the Route 6 house',location:'Same house as the Shiny Stone giver',kind:'Party healing',role:'Talk to the other person in the house to heal your party before Chargestone Cave.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1940726'}
+ ],
+ 'unova:route-10':[
+  {id:'interaction:unova:route-10:veteran-dusk-stone',name:'Veteran (Dusk Stone)',location:'Along the Route 10 path beyond the bridge south of the dark grass',kind:'Gift',role:'Speak to the Veteran to receive a Dusk Stone.',itemIds:['dusk-stone'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_10'}
+ ],
+ 'unova:undella-town':[
+  {id:'interaction:unova:undella-town:dive-giver',name:'Dive giver',location:'Outside Cynthia’s villa',kind:'Gift',role:'Talk to the girl in front of the house to receive HM Dive.',itemIds:['dive'],source:'https://www.pikammo.fr/Pokemmo/en/items/hm-dive'}
+ ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
