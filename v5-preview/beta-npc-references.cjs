@@ -76,6 +76,17 @@ const areaInteractions={
   {id:'interaction:unova:driftveil-city:repeat-ball-giver',name:'Pokémon Center Repeat Ball giver',location:'Upper floor of the Driftveil Pokémon Center',kind:'Gift',role:'Speak to the girl upstairs for the Repeat Ball gift.',itemIds:['repeat'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'},
   {id:'interaction:unova:driftveil-city:bianca-fly',name:'Bianca (Fly)',location:'Driftveil City story encounter',kind:'Battle reward',role:'Defeat Bianca in the story battle to receive HM Fly.',itemIds:['fly'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'}
  ],
+ 'unova:chargestone-cave':[
+  {id:'interaction:unova:chargestone-cave:juniper',name:'Professor Juniper (Lucky Egg)',location:'Chargestone Cave entrance floor',kind:'Story gift',role:'Meet Professor Juniper near the entrance during the story for a small Lucky Egg.',itemIds:['lucky-egg'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
+  {id:'interaction:unova:chargestone-cave:nugget-brothers',name:'Nugget Brothers',location:'Chargestone Cave B1F',kind:'Gift',role:'Speak to the twins for the Nugget gifts.',itemIds:['nugget'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
+ ],
+ 'unova:tubeline-bridge':[
+  {id:'interaction:unova:tubeline-bridge:flame-charge-giver',name:'Running Battle Girl',location:'Tubeline Bridge',kind:'Gift',role:'Talk to the running Battle Girl for TM Flame Charge.',itemIds:['flame'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
+ ],
+ 'unova:route-18':[
+  {id:'interaction:unova:route-18:larvesta-egg-giver',name:'Ranger (Larvesta Egg)',location:'House on Route 18',kind:'Pokémon gift',role:'Talk to the Ranger inside for the Larvesta Egg.',itemIds:['larvesta-egg'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_18'},
+  {id:'interaction:unova:route-18:rood',name:'Rood',location:'Southwestern part of Route 18',kind:'Post-story gift',role:'Find Rood after the story for TM Double Team.',itemIds:['double-team'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
+ ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
