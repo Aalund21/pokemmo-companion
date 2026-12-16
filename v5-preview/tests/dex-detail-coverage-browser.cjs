@@ -96,7 +96,7 @@ const host=createServer();
   a.equal(await blitzleGrid.locator('[data-dex-move-card]').count(),13);
   a.match(await blitzleGrid.locator('[data-dex-move-card]').filter({hasText:'Thrash'}).innerText(),/Lv 40.*Power\s*120.*Accuracy\s*100.*PP\s*10/s);
   await close(p);
-  p=await open(132,'Ditto');
+  p=await open(152,'Chikorita');
   await p.locator('[data-dex-detail-jump="moves"]').click();
   await p.getByRole('link',{name:'Check the species reference'}).waitFor();
   await close(p);

@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(132,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(152,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -275,4 +275,17 @@ test('Kanto midgame learnsets preserve levels and resolve the specific Hail disp
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
  if(id===86||id===87){a.equal(r.rows.some(x=>x.name==='Snowscape'),false);a.ok(r.rows.some(x=>x.name==='Hail'&&x.level===(id===86?53:65)&&x.pp===10));}
 }
+});
+
+test('Kanto final base references cover all IDs and preserve Ditto Transform',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[26,30,[40,"Thunder","ELECTRIC","Special",110,70,10]],[29,19,[55,"Earth Power","GROUND","Special",90,100,10]],[32,18,[55,"Earth Power","GROUND","Special",90,100,10]],[83,32,[55,"Brave Bird","FLYING","Physical",120,100,15]],[122,41,[52,"Teeter Dance","NORMAL","Status",null,100,20]],[123,22,[45,"Night Slash","DARK","Physical",70,100,15]],[124,27,[52,"Perish Song","NORMAL","Status",null,null,5]],[125,19,[64,"Giga Impact","NORMAL","Physical",150,90,5]],[126,22,[64,"Hyper Beam","NORMAL","Special",150,90,5]],[127,26,[50,"Close Combat","FIGHTING","Physical",120,100,5]],[128,21,[60,"Giga Impact","NORMAL","Physical",150,90,5]],[129,3,[25,"Flail","NORMAL","Physical",null,100,15]],[130,34,[51,"Hyper Beam","NORMAL","Special",150,90,5]],[131,19,[65,"Sheer Cold","ICE","Special",null,30,5]],[132,1,[1,"Transform","NORMAL","Status",null,null,10]],[133,22,[55,"Last Resort","NORMAL","Physical",140,100,5]],[134,33,[55,"Last Resort","NORMAL","Physical",140,100,5]],[135,29,[55,"Last Resort","NORMAL","Physical",140,100,5]],[136,34,[55,"Last Resort","NORMAL","Physical",140,100,5]],[137,27,[55,"Zap Cannon","ELECTRIC","Special",120,50,5]],[138,21,[50,"Surf","WATER","Special",90,100,15]],[139,31,[60,"Shell Smash","NORMAL","Status",null,null,15]],[140,22,[60,"Stone Edge","ROCK","Physical",100,80,5]],[141,31,[72,"Night Slash","DARK","Physical",70,100,15]],[142,27,[60,"Giga Impact","NORMAL","Physical",150,90,5]],[143,41,[65,"Superpower","FIGHTING","Physical",120,100,5]],[144,23,[72,"Sky Attack","FLYING","Physical",140,90,5]],[145,20,[72,"Sky Attack","FLYING","Physical",140,90,5]],[146,23,[70,"Sky Attack","FLYING","Physical",140,90,5]],[147,18,[50,"Extreme Speed","NORMAL","Physical",80,100,5]],[148,21,[60,"Hyper Beam","NORMAL","Special",150,90,5]],[149,29,[81,"Hurricane","FLYING","Special",110,70,10]],[150,27,[99,"Calm Mind","PSYCHIC","Status",null,null,20]],[151,20,[90,"Aura Sphere","FIGHTING","Special",80,null,20]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.ok(r.sourceURLs.length>=2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+a.equal(Array.from({length:151},(_,i)=>A.reviewedLearnset(i+1)).filter(Boolean).length,151);
+a.deepEqual(A.reviewedLearnset(132).rows.map(m=>[m.level,m.name]),[[1,'Transform']]);
+
 });
