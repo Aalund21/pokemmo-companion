@@ -20,19 +20,29 @@ function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576}={}){
  return async function handle(path,search){
   if(path!==prefix+'/release'&&!path.startsWith(prefix+'/'))return null;
   const match=/^\/api\/incremental-map\/v1\/regions\/(IPKE|CPUE|BPEE|BPRE)(?:\/sections\/([A-Za-z0-9_-]{1,128}))?$/.exec(path);
-  if(path!==prefix+'/release'&&!match)return failure(404,'Unknown map path');
+  const tileMatch=/^\/api\/incremental-map\/v1\/regions\/(IPKE|CPUE|BPEE|BPRE)\/overview\/(0|[1-9][0-9]{0,2})\/tiles$/.exec(path);
+  if(path!==prefix+'/release'&&!match&&!tileMatch)return failure(404,'Unknown map path');
   const params=new URLSearchParams(search);
   if(path===prefix+'/release'){
    if([...params].length)return failure(400,'Invalid map query');
    if(!reader)return failure(503,'Incremental maps not provisioned');
    const data=Buffer.from(JSON.stringify({schema:1,release,regions:['IPKE','CPUE','BPEE','BPRE']}));return {status:200,data,etag:'"sha256-'+hash(data)+'"'};
   }
-  if([...params].length!==1||!params.has('release')||!/^[a-f0-9]{64}$/.test(params.get('release')))return failure(400,'Release required');
+  if([...params].length!==(tileMatch?2:1)||params.getAll('release').length!==1||!/^[a-f0-9]{64}$/.test(params.get('release')))return failure(400,'Release required');
+  const ids=tileMatch?params.get('ids')?.split(','):null;
+  if(tileMatch&&(!ids||ids.length<1||ids.length>12||new Set(ids).size!==ids.length||ids.some(id=>!/^[a-f0-9]{64}$/.test(id))))return failure(400,'Invalid overview tile IDs');
   if(!reader)return failure(503,'Incremental maps not provisioned');
   if(params.get('release')!==release)return failure(409,'Map release changed');
   if(active>=maxConcurrent)return failure(429,'Map reader busy');
   active++;
   try{
+   if(tileMatch){
+    const [,region,componentText]=tileMatch,component=Number(componentText),directory=await reader.directory(region),cells=directory.overview?.components?.[component]?.cells;
+    if(!Array.isArray(cells)||ids.some(id=>!cells.some(c=>c.image===id)))return failure(404,'Unknown overview tile');
+    const payload=await reader.overviewTiles(region,component,ids),data=Buffer.from(JSON.stringify({schema:1,release,region,component,payload}));
+    if(data.length>maxBytes)return failure(503,'Map response exceeds limit');
+    return {status:200,data,etag:'"sha256-'+hash(data)+'"'};
+   }
    const [,region,id]=match, directory=await reader.directory(region);
    if(id&&!Object.hasOwn(directory.names,id))return failure(404,'Unknown map section');
    const payload=id?await reader.section(region,id):directory;
