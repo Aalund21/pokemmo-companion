@@ -369,12 +369,12 @@ function createWorldStage(catalog,parent,chooseArea){
   if(factor>1&&view[2]<bounds[2]*(mode==='world'?.32:.15)){const within=t=>t.points?insidePolygon(t.points,r[0],r[1]):r[0]>=t.x&&r[0]<=t.x+t.w&&r[1]>=t.y&&r[1]<=t.y+t.h;const hit=targets.find(within)||terrainTargets.find(within);if(hit){lastClick=Date.now();selectTarget(hit)}}
   else if(factor<1&&mode==='region'&&old[2]>=bounds[2]&&view[2]>bounds[2]*1.2){openWorld()}
  }
- function coords(x,y){const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse())}
- svg.addEventListener('wheel',e=>{e.preventDefault();const p=coords(e.clientX,e.clientY);zoomBy(e.deltaY<0?1.22:.82,[p.x,p.y])},{passive:false});
- svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(pointers.size>=2)return;try{e.target.setPointerCapture(e.pointerId)}catch{}if(!pointers.size)moved=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pointers.values()];gesture=a.length===1?{point:coords(a[0].x,a[0].y)}:{distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
+ function coords(x,y,bounded=false){try{const matrix=svg.getScreenCTM();if(!matrix||!Number.isFinite(x)||!Number.isFinite(y))return null;const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(matrix.inverse());if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return null;if(bounded&&(q.x<view[0]||q.y<view[1]||q.x>view[0]+view[2]||q.y>view[1]+view[3]))return null;return q}catch{return null}}
+ svg.addEventListener('wheel',e=>{e.preventDefault();const p=coords(e.clientX,e.clientY,true);if(p&&e.deltaY!==0)zoomBy(e.deltaY<0?1.22:.82,[p.x,p.y])},{passive:false});
+ svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(pointers.size>=2||!coords(e.clientX,e.clientY,true))return;try{e.target.setPointerCapture(e.pointerId)}catch{}if(!pointers.size)moved=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pointers.values()];gesture=a.length===1?{point:coords(a[0].x,a[0].y)}:{distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
  svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);if(Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<2)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=true;const a=[...pointers.values()];
-  if(a.length===2&&gesture?.distance){const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),p=coords((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);zoomBy(dist/gesture.distance,[p.x,p.y]);gesture={distance:dist}}
-  else if(a.length===1){const old=coords(prev.x,prev.y),now=coords(e.clientX,e.clientY);view[0]+=old.x-now.x;view[1]+=old.y-now.y;apply()}
+  if(a.length===2&&gesture?.distance){const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),p=coords((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,true);if(p&&dist>0){zoomBy(dist/gesture.distance,[p.x,p.y]);if(pointers.size===2)gesture={distance:dist}}}
+  else if(a.length===1){const old=coords(prev.x,prev.y),now=coords(e.clientX,e.clientY);if(!old||!now)return;view[0]+=old.x-now.x;view[1]+=old.y-now.y;apply()}
  });
  const end=e=>{pointers.delete(e.pointerId);if(moved)lastClick=Date.now();if(pointers.size===1){const a=[...pointers.values()][0];gesture={point:coords(a.x,a.y)}}else gesture=null};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))end(e)});
