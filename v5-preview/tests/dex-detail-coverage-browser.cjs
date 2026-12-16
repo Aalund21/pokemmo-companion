@@ -98,7 +98,7 @@ const host=createServer();
   await close(p);
   p=await open(443,'Gible');
   await p.locator('[data-dex-detail-jump="moves"]').click();
-  await p.getByRole('link',{name:'Check the species reference'}).waitFor();
+  a.equal(await p.locator('[data-dex-move-group="level"] [data-dex-move-card]').count(),18);
   await close(p);
   await page.evaluate(async()=>{
    const s={id:9001,name:'Breloom',obtainable:true,stats:{hp:80},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};

@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(443,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(650,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -345,5 +345,18 @@ test('Early Sinnoh references preserve reviewed levels and source precedence',()
  const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
+
+});
+
+test('All 649 base IDs have reviewed level-up references and unknown IDs still fall back',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[442,21,[60,"Dream Eater","PSYCHIC","Special",100,100,15]],[443,18,[60,"Dragon Rush","DRAGON","Physical",100,75,10]],[444,22,[60,"Dragon Rush","DRAGON","Physical",100,75,10]],[445,25,[62,"Sandstorm","ROCK","Status",null,null,10]],[446,32,[57,"Giga Impact","NORMAL","Physical",150,90,5]],[447,29,[56,"Reversal","FIGHTING","Physical",null,100,15]],[448,42,[54,"Close Combat","FIGHTING","Physical",120,100,5]],[449,18,[52,"Slack Off","NORMAL","Status",null,null,5]],[450,23,[62,"Slack Off","NORMAL","Status",null,null,5]],[451,20,[48,"Crunch","DARK","Physical",80,100,15]],[452,25,[54,"Crunch","DARK","Physical",80,100,15]],[453,23,[47,"Close Combat","FIGHTING","Physical",120,100,5]],[454,23,[48,"Sludge Bomb","POISON","Special",90,100,10]],[455,21,[50,"Power Whip","GRASS","Physical",120,85,10]],[456,20,[54,"Soak","WATER","Status",null,100,20]],[457,24,[66,"Soak","WATER","Status",null,100,20]],[458,20,[48,"Hydro Pump","WATER","Special",110,80,5]],[459,17,[53,"Leaf Storm","GRASS","Special",130,90,5]],[460,21,[56,"Sheer Cold","ICE","Special",null,30,5]],[461,30,[66,"Dark Pulse","DARK","Special",80,100,15]],[462,29,[64,"Zap Cannon","ELECTRIC","Special",120,50,5]],[463,28,[61,"Gyro Ball","STEEL","Physical",null,100,5]],[464,31,[75,"Rock Wrecker","ROCK","Physical",150,90,5]],[465,29,[56,"Block","NORMAL","Status",null,null,5]],[466,22,[64,"Giga Impact","NORMAL","Physical",150,90,5]],[467,23,[64,"Hyper Beam","NORMAL","Special",150,90,5]],[468,24,[34,"Extrasensory","PSYCHIC","Special",80,100,20]],[469,29,[57,"Bug Buzz","BUG","Special",90,100,10]],[470,26,[55,"Last Resort","NORMAL","Physical",140,100,5]],[471,26,[55,"Last Resort","NORMAL","Physical",140,100,5]],[472,32,[55,"Guillotine","NORMAL","Physical",null,30,5]],[473,33,[65,"Thrash","NORMAL","Physical",120,100,10]],[474,32,[60,"Hyper Beam","NORMAL","Special",150,90,5]],[475,35,[58,"Close Combat","FIGHTING","Physical",120,100,5]],[476,26,[43,"Lock-On","NORMAL","Status",null,null,5]],[477,31,[54,"Destiny Bond","GHOST","Status",null,null,5]],[478,32,[61,"Destiny Bond","GHOST","Status",null,null,5]],[479,28,[55,"Uproar","NORMAL","Special",90,100,10]],[480,22,[77,"Memento","DARK","Status",null,100,10]],[481,23,[77,"Healing Wish","PSYCHIC","Status",null,null,10]],[482,20,[77,"Explosion","NORMAL","Physical",250,100,5]],[483,18,[88,"Roar of Time","DRAGON","Special",150,90,5]],[484,18,[88,"Hydro Pump","WATER","Special",110,80,5]],[485,27,[72,"Magma Storm","FIRE","Special",100,75,5]],[486,31,[78,"Crush Grip","NORMAL","Physical",null,100,5]],[487,21,[84,"Destiny Bond","GHOST","Status",null,null,5]],[488,21,[72,"Lunar Dance","PSYCHIC","Status",null,null,10]],[489,15,[69,"Rain Dance","WATER","Status",null,null,5]],[490,18,[76,"Heart Swap","PSYCHIC","Status",null,null,10]],[491,26,[93,"Dark Pulse","DARK","Special",80,100,15]],[492,20,[100,"Seed Flare","GRASS","Special",120,85,5]],[493,20,[100,"Judgment","NORMAL","Special",100,100,10]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.ok(r.sourceURLs.length>=2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+a.equal(Array.from({length:649},(_,i)=>A.reviewedLearnset(i+1)).filter(Boolean).length,649);
+a.deepEqual(A.selectLearnset(650,undefined,new Map()),{kind:'unavailable',sourceURLs:[],rows:[]});
 
 });
