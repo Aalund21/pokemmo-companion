@@ -68,6 +68,7 @@ const areaInteractions={
   {id:'interaction:unova:undella-town:dive-giver',name:'Dive giver',location:'Outside Cynthia’s villa',kind:'Gift',role:'Talk to the girl in front of the house to receive HM Dive.',itemIds:['dive'],source:'https://www.pikammo.fr/Pokemmo/en/items/hm-dive'}
  ],
  'unova:nimbasa-city':[
+  {id:'interaction:unova:nimbasa-city:bp-exchange',name:'Battle Point exchange clerk',location:'Gear Station, inside the Battle Subway platform rooms',kind:'Battle Point shop',role:'Spend BP on exchange items such as White Herb. Check the clerk for available items and prices.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/161505-how-to-farm-pp-max/'},
   {id:'interaction:unova:nimbasa-city:anville-train',name:'Anville train service',location:'Brown line in Gear Station',kind:'Train travel',role:'Take the brown-line train from Gear Station to Anville Town; this trip does not require a Battle Subway match.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Anville_Town'},
   {id:'interaction:unova:nimbasa-city:elesa-volt-switch',name:'Elesa (Volt Switch)',location:'Nimbasa City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Elesa to receive TM Volt Switch.',itemIds:['volt'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'},
   {id:'interaction:unova:nimbasa-city:day-care-man-bike',name:'Day-Care Man (Bicycle)',location:'Nimbasa City entrance',kind:'Story gift',role:'Defeat Team Plasma at the entrance to receive the Bicycle from the Day-Care Man.',itemIds:['bike'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
@@ -79,6 +80,7 @@ const areaInteractions={
   {id:'interaction:unova:nimbasa-city:echoed-voice-giver',name:'Musical Theater employee',location:'Musical Theater, east of the desk',kind:'Gift',role:'Talk to the employee northeast of the desk to receive TM Echoed Voice.',itemIds:['echo'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:castelia-city':[
+  {id:'interaction:unova:castelia-city:dancer-reward',name:'Fountain dancer (Amulet Coin)',location:'Castelia’s central fountain plaza',kind:'Battle reward',role:'Finish the three Castelia dancer battles, then speak to the dancer by the fountain for the Amulet Coin reward.',itemIds:['amulet'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'},
   {id:'interaction:unova:castelia-city:port-captain',name:'Port Captain',location:'Castelia City port',kind:'Interregional travel',role:'Speak to the Captain to change regions. For the first region switch, earn four badges in your starting region.',itemIds:[],source:'https://support.pokemmo.com/knowledgebase/article/traveling-system'},
   {id:'interaction:unova:castelia-city:president-geoff',name:'Janitor / President Geoff (Exp. Share)',location:'Battle Company, 55F',kind:'Battle reward',role:'Defeat Geoff in the northeast area of 55F for the Exp. Share.',itemIds:['exp'],source:'https://pokemmo.shoutwiki.com/wiki/Exp._Share'},
   {id:'interaction:unova:castelia-city:cafe-sonata-manager',name:'Café Sonata manager',location:'Café Sonata on Narrow Street',kind:'Gift',role:'Speak to the bartender for a Lemonade gift listed in the walkthrough.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
@@ -89,6 +91,7 @@ const areaInteractions={
   {id:'interaction:unova:route-7:house-healer',name:'Healer in the Route 7 house',location:'Inside the house on Route 7',kind:'Party healing',role:'Speak to the woman inside to heal your Pokémon on the way to Twist Mountain.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Unova_Route_7'}
  ],
  'unova:driftveil-city':[
+  {id:'interaction:unova:driftveil-city:milk-seller',name:'Moomoo Milk vendor',location:'Driftveil Market',kind:'Shop',role:'Buy Moomoo Milk at the market. Check the counter for current prices.',itemIds:[],source:'https://simplybred.blogspot.com/2017/11/pokemmo-guide-unova-locations-items-and.html'},
   {id:'interaction:unova:driftveil-city:repeat-ball-giver',name:'Pokémon Center Repeat Ball giver',location:'Upper floor of the Driftveil Pokémon Center',kind:'Gift',role:'Speak to the girl upstairs for the Repeat Ball gift.',itemIds:['repeat'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'},
   {id:'interaction:unova:driftveil-city:bianca-fly',name:'Bianca (Fly)',location:'Driftveil City story encounter',kind:'Battle reward',role:'Defeat Bianca in the story battle to receive HM Fly.',itemIds:['fly'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'}
  ],
@@ -134,6 +137,8 @@ const areaInteractions={
   {id:'interaction:unova:dreamyard:gorm',name:'Gorm (Swords Dance)',location:'Dreamyard, south of the eastern stairs',kind:'Post-story gift',role:'Find Gorm in the post-story sage search to receive TM Swords Dance.',itemIds:['gorm-swords'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
  ],
  'unova:route-3':[
+  {id:'interaction:unova:route-3:nursery-healer',name:'Nursery healer',location:'Inside the school building along Route 3',kind:'Party healing',role:'Speak to the Nursery Aide inside the school to heal your Pokémon.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Unova_Route_3'},
+  {id:'interaction:unova:route-3:heal-ball-giver',name:'Child (Heal Ball gift)',location:'Route 3, after the Wellspring Cave story encounter',kind:'Story gift',role:'Talk to the child after defeating the Team Plasma grunts in Wellspring Cave for the Heal Ball gift.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Unova_Route_3'},
   {id:'interaction:unova:route-3:breeder',name:'Day-Care breeder',location:'At the Route 3 Day Care',kind:'Pokémon breeding',role:'The Unova breeder returns after you rescue the Day-Care Man from Team Plasma in Nimbasa. In PokeMMO, breeding exchanges both parents for the egg.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/142087-my-breeding-guide-revised-nov-2022/'},
   {id:'interaction:unova:route-3:brace-shop',name:'Breeding item seller',location:'Inside the Route 3 Day Care',kind:'Shop',role:'Buy stat-specific Power items to guarantee which parent passes the corresponding IV. Check current prices in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Breeding'}
  ],
@@ -154,7 +159,14 @@ const areaInteractions={
   {id:'interaction:unova:marvelous-bridge:shadow-triad',name:'Shadow Triad (three Orbs)',location:'Marvelous Bridge during its first crossing encounter',kind:'Story gift',role:'The Shadow Triad encounter is listed as giving Adamant, Lustrous, and Griseous Orbs.',itemIds:['adamant-orb','lustrous-orb','griseous-orb'],source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'},
   {id:'interaction:unova:marvelous-bridge:patrat-shuffle',name:'Patrat shuffle host',location:'Marvelous Bridge',kind:'Minigame reward',role:'Pick the Patrat hiding the mushroom to win a Big Mushroom. The Village Bridge dialogue prerequisite is not verified in PokeMMO.',itemIds:['big-mushroom'],source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'}
  ],
+ 'unova:route-4':[
+  {id:'interaction:unova:route-4:dig-giver',name:'Rest house NPC (Dig)',location:'Route 4 healing house',kind:'Gift',role:'Talk to the NPC inside the healing house for TM Dig.',itemIds:[],source:'https://seviichamp.blogspot.com/2017/11/pokemmo-farm-guide-unova-locations-items-and_5.html'}
+ ],
+ 'unova:route-13':[
+  {id:'interaction:unova:route-13:treasure-hunter',name:'Treasure hunter',location:'Route 13, along the side path near the fisherman',kind:'Random gift',role:'Talk to the man in black for a random item. The PokeMMO guide reports a one-time reward, not the original game’s daily gift.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/page/2/'}
+ ],
  'unova:mistralton-city':[
+  {id:'interaction:unova:mistralton-city:aerial-ace-youngster',name:'Youngster (Aerial Ace hint)',location:'House north of Mistralton Pokémon Center',kind:'Treasure hint',role:'After beating Skyla, agree to find the Youngster’s treasure, then look at the south end of the runway for TM Aerial Ace.',itemIds:[],source:'https://www.pikammo.fr/Pokemmo/en/items/tm-aerial-ace'},
   {id:'interaction:unova:mistralton-city:hidden-power-check',name:'Hidden Power checker',location:'Inside the Mistralton Pokémon Center, near the nurse',kind:'Pokémon appraisal',role:'Show your Pokémon to the NPC listed as checking the type of its Hidden Power.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
   {id:'interaction:unova:mistralton-city:skyla-acrobatics',name:'Skyla (Acrobatics)',location:'Mistralton City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Skyla to receive TM Acrobatics.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
   {id:'interaction:unova:mistralton-city:weather-tm-shop',name:'Weather TM clerk',location:'Pokémon Center Poké Mart counter',kind:'Shop',role:'This counter is listed as selling weather TMs, including Sunny Day and Rain Dance. Check current prices in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
