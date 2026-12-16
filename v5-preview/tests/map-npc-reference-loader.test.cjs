@@ -42,3 +42,11 @@ test('NPC reference loader keeps area identities separate and honors already abo
  const ctrl=new AbortController();ctrl.abort();
  await assert.rejects(load('Route 1',ctrl.signal),{name:'AbortError'});
 });
+
+test('NPC loader rejects incorrect region and map identity without caching; exact echoed aliases remain valid',async()=>{
+ const responses=[{...empty(),region:'Kanto',area:'Route 1',requestedArea:'Shopping Mall'},{...empty(),region:'Unova',area:'Route 1',requestedArea:'Route 1'},{...empty(),area:'Route 10'},{...empty(),region:'Unova',area:'Shopping Mall Nine',requestedArea:'Shopping Mall'}];
+ let calls=0;const load=createReferenceLoader(async()=>ok(responses[calls++]),read);
+ for(let i=0;i<3;i++)await assert.rejects(load('Shopping Mall'),/Mismatched/);
+ assert.equal((await load('Shopping Mall')).area,'Shopping Mall Nine');
+ assert.equal((await load('Shopping Mall')).requestedArea,'Shopping Mall');assert.equal(calls,4);
+});

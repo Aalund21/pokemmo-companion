@@ -46,7 +46,7 @@ function createReferenceIndex(source){
   const matches={};
   for(const [script,id] of Object.entries(link?.trainers||{})){const rows=trainers.filter(t=>t.id===id);if(rows.length===1)matches[script]=id}
   const ids=new Set((route.npcs||[]).flatMap(n=>n.itemIds||[]));
-  return {region:route.region,area:route.name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route):{},npcs:route.npcs||[],gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
+  return {region:route.region,area:route.name,requestedArea:name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route):{},npcs:route.npcs||[],gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
  };
 }
 module.exports={createReferenceIndex};
