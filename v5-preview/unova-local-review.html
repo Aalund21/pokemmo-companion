@@ -120,7 +120,7 @@ async function openSelectiveRegion(name){
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
-  if(found)void selectiveView.open(found[0]);
+  if(found&&!selectiveView.hasOverview)void selectiveView.open(found[0]);
  }catch(e){if(live()||next!==null&&sequence===next){selectiveAttempt=null;showPrivateRegion(name)}}
 }
 function showPrivateRegion(name){
