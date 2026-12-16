@@ -1555,8 +1555,357 @@ const V5DexDetail=(function dex(){
   [68,"Outrage","DRAGON","Physical",90,100,10],
   [76,"Hyper Beam","NORMAL","Special",150,90,5]
  ];
+ const sewaddleSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/sewaddle','https://mmobreeder.com/pokemon/sewaddle']);
+ const sewaddle=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"String Shot","BUG","Status",null,95,40],
+  [8,"Bug Bite","BUG","Physical",60,100,20],
+  [15,"Razor Leaf","GRASS","Physical",55,95,25],
+  [22,"Struggle Bug","BUG","Special",50,100,20],
+  [29,"Endure","NORMAL","Status",null,null,10],
+  [36,"Bug Buzz","BUG","Special",90,100,10],
+  [43,"Flail","NORMAL","Physical",null,100,15]
+ ];
+ const swadloonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/swadloon','https://mmobreeder.com/pokemon/swadloon']);
+ const swadloon=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Razor Leaf","GRASS","Physical",55,95,25],
+  [1,"String Shot","BUG","Status",null,95,40],
+  [1,"Grass Whistle","GRASS","Status",null,55,15],
+  [1,"Bug Bite","BUG","Physical",60,100,20],
+  [20,"Protect","NORMAL","Status",null,null,10],
+  [22,"Struggle Bug","BUG","Special",50,100,20],
+  [29,"Endure","NORMAL","Status",null,null,10],
+  [36,"Bug Buzz","BUG","Special",90,100,10],
+  [43,"Flail","NORMAL","Physical",null,100,15]
+ ];
+ const leavannySources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/leavanny','https://mmobreeder.com/pokemon/leavanny']);
+ const leavanny=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Razor Leaf","GRASS","Physical",55,95,25],
+  [1,"String Shot","BUG","Status",null,95,40],
+  [1,"False Swipe","NORMAL","Physical",40,100,40],
+  [1,"Bug Bite","BUG","Physical",60,100,20],
+  [8,"Bug Bite","BUG","Physical",60,100,20],
+  [15,"Razor Leaf","GRASS","Physical",55,95,25],
+  [22,"Struggle Bug","BUG","Special",50,100,20],
+  [29,"Slash","NORMAL","Physical",70,100,20],
+  [32,"Helping Hand","NORMAL","Status",null,null,20],
+  [36,"Leaf Blade","GRASS","Physical",90,100,15],
+  [39,"X-Scissor","BUG","Physical",80,100,15],
+  [43,"Entrainment","NORMAL","Status",null,100,15],
+  [46,"Swords Dance","NORMAL","Status",null,null,20],
+  [50,"Leaf Storm","GRASS","Special",130,90,5]
+ ];
+ const venipedeSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/venipede','https://mmobreeder.com/pokemon/venipede']);
+ const venipede=[
+  [1,"Poison Sting","POISON","Physical",15,100,35],
+  [1,"Defense Curl","NORMAL","Status",null,null,40],
+  [1,"Rollout","ROCK","Physical",30,90,20],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [4,"Rollout","ROCK","Physical",30,90,20],
+  [5,"Poison Sting","POISON","Physical",15,100,35],
+  [8,"Protect","NORMAL","Status",null,null,10],
+  [12,"Pursuit","DARK","Physical",40,100,20],
+  [12,"Poison Tail","POISON","Physical",50,100,25],
+  [16,"Screech","NORMAL","Status",null,85,40],
+  [20,"Bug Bite","BUG","Physical",60,100,20],
+  [20,"Pin Missile","BUG","Physical",25,95,20],
+  [24,"Venoshock","POISON","Special",65,100,10],
+  [24,"Take Down","NORMAL","Physical",90,85,20],
+  [28,"Poison Jab","POISON","Physical",80,100,20],
+  [32,"Agility","PSYCHIC","Status",null,null,30],
+  [33,"Steamroller","BUG","Physical",65,100,20],
+  [36,"Toxic","POISON","Status",null,90,10],
+  [40,"Rock Climb","NORMAL","Physical",90,85,20],
+  [44,"Double-Edge","NORMAL","Physical",120,100,15]
+ ];
+ const whirlipedeSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/whirlipede','https://mmobreeder.com/pokemon/whirlipede']);
+ const whirlipede=[
+  [1,"Poison Sting","POISON","Physical",15,100,35],
+  [1,"Screech","NORMAL","Status",null,85,40],
+  [1,"Defense Curl","NORMAL","Status",null,null,40],
+  [1,"Protect","NORMAL","Status",null,null,10],
+  [1,"Rollout","ROCK","Physical",30,90,20],
+  [1,"Iron Defense","STEEL","Status",null,null,15],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [5,"Poison Sting","POISON","Physical",15,100,35],
+  [8,"Protect","NORMAL","Status",null,null,10],
+  [12,"Pursuit","DARK","Physical",40,100,20],
+  [12,"Poison Tail","POISON","Physical",50,100,25],
+  [16,"Screech","NORMAL","Status",null,85,40],
+  [20,"Bug Bite","BUG","Physical",60,100,20],
+  [20,"Pin Missile","BUG","Physical",25,95,20],
+  [22,"Iron Defense","STEEL","Status",null,null,15],
+  [24,"Take Down","NORMAL","Physical",90,85,20],
+  [26,"Venoshock","POISON","Special",65,100,10],
+  [28,"Poison Jab","POISON","Physical",80,100,20],
+  [36,"Toxic","POISON","Status",null,90,10],
+  [37,"Steamroller","BUG","Physical",65,100,20],
+  [38,"Agility","PSYCHIC","Status",null,null,30],
+  [46,"Rock Climb","NORMAL","Physical",90,85,20],
+  [52,"Double-Edge","NORMAL","Physical",120,100,15]
+ ];
+ const scolipedeSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/scolipede','https://mmobreeder.com/pokemon/scolipede']);
+ const scolipede=[
+  [1,"Poison Sting","POISON","Physical",15,100,35],
+  [1,"Screech","NORMAL","Status",null,85,40],
+  [1,"Defense Curl","NORMAL","Status",null,null,40],
+  [1,"Protect","NORMAL","Status",null,null,10],
+  [1,"Rollout","ROCK","Physical",30,90,20],
+  [1,"Megahorn","BUG","Physical",120,85,10],
+  [1,"Baton Pass","NORMAL","Status",null,null,40],
+  [1,"Iron Defense","STEEL","Status",null,null,15],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [5,"Poison Sting","POISON","Physical",15,100,35],
+  [8,"Protect","NORMAL","Status",null,null,10],
+  [12,"Pursuit","DARK","Physical",40,100,20],
+  [12,"Poison Tail","POISON","Physical",50,100,25],
+  [16,"Screech","NORMAL","Status",null,85,40],
+  [20,"Bug Bite","BUG","Physical",60,100,20],
+  [20,"Pin Missile","BUG","Physical",25,95,20],
+  [24,"Take Down","NORMAL","Physical",90,85,20],
+  [26,"Venoshock","POISON","Special",65,100,10],
+  [28,"Poison Jab","POISON","Physical",80,100,20],
+  [30,"Baton Pass","NORMAL","Status",null,null,40],
+  [36,"Toxic","POISON","Status",null,90,10],
+  [39,"Steamroller","BUG","Physical",65,100,20],
+  [40,"Iron Tail","STEEL","Physical",100,75,15],
+  [42,"Agility","PSYCHIC","Status",null,null,30],
+  [44,"X-Scissor","BUG","Physical",80,100,15],
+  [50,"Rock Climb","NORMAL","Physical",90,85,20],
+  [52,"Double-Edge","NORMAL","Physical",120,100,15],
+  [56,"Megahorn","BUG","Physical",120,85,10]
+ ];
+ const cottoneeSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/cottonee','https://mmobreeder.com/pokemon/cottonee']);
+ const cottonee=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Helping Hand","NORMAL","Status",null,null,20],
+  [6,"Stun Spore","GRASS","Status",null,75,30],
+  [12,"Mega Drain","GRASS","Special",40,100,15],
+  [15,"Razor Leaf","GRASS","Physical",55,95,25],
+  [18,"Growth","NORMAL","Status",null,null,20],
+  [21,"Poison Powder","POISON","Status",null,75,35],
+  [24,"Giga Drain","GRASS","Special",75,100,10],
+  [27,"Charm","NORMAL","Status",null,100,20],
+  [30,"Leech Seed","GRASS","Status",null,90,10],
+  [31,"Helping Hand","NORMAL","Status",null,null,20],
+  [33,"Cotton Spore","GRASS","Status",null,100,40],
+  [36,"Energy Ball","GRASS","Special",90,100,10],
+  [39,"Sunny Day","FIRE","Status",null,null,5],
+  [42,"Endeavor","NORMAL","Physical",null,100,5],
+  [45,"Cotton Guard","GRASS","Status",null,null,10],
+  [48,"Solar Beam","GRASS","Special",120,100,10]
+ ];
+ const whimsicottSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/whimsicott','https://mmobreeder.com/pokemon/whimsicott']);
+ const whimsicott=[
+  [1,"Gust","FLYING","Special",40,100,35],
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Mega Drain","GRASS","Special",40,100,15],
+  [1,"Leech Seed","GRASS","Status",null,90,10],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Razor Leaf","GRASS","Physical",55,95,25],
+  [1,"Solar Beam","GRASS","Special",120,100,10],
+  [1,"Poison Powder","POISON","Status",null,75,35],
+  [1,"Stun Spore","GRASS","Status",null,75,30],
+  [1,"Cotton Spore","GRASS","Status",null,100,40],
+  [1,"Giga Drain","GRASS","Special",75,100,10],
+  [1,"Charm","NORMAL","Status",null,100,20],
+  [1,"Sunny Day","FIRE","Status",null,null,5],
+  [1,"Memento","DARK","Status",null,100,10],
+  [1,"Helping Hand","NORMAL","Status",null,null,20],
+  [1,"Endeavor","NORMAL","Physical",null,100,5],
+  [1,"Tailwind","FLYING","Status",null,null,15],
+  [1,"Energy Ball","GRASS","Special",90,100,10],
+  [1,"Cotton Guard","GRASS","Status",null,null,10],
+  [1,"Hurricane","FLYING","Special",110,70,10],
+  [10,"Gust","FLYING","Special",40,100,35],
+  [28,"Tailwind","FLYING","Status",null,null,15],
+  [46,"Hurricane","FLYING","Special",110,70,10]
+ ];
+ const petililSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/petilil','https://mmobreeder.com/pokemon/petilil']);
+ const petilil=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [3,"Helping Hand","NORMAL","Status",null,null,20],
+  [4,"Growth","NORMAL","Status",null,null,20],
+  [6,"Stun Spore","GRASS","Status",null,75,30],
+  [9,"Mega Drain","GRASS","Special",40,100,15],
+  [12,"Aromatherapy","GRASS","Status",null,null,5],
+  [12,"Charm","NORMAL","Status",null,100,20],
+  [15,"Magical Leaf","GRASS","Special",60,null,20],
+  [15,"Poison Powder","POISON","Status",null,75,35],
+  [18,"Sleep Powder","GRASS","Status",null,75,15],
+  [21,"Giga Drain","GRASS","Special",75,100,10],
+  [24,"Leech Seed","GRASS","Status",null,90,10],
+  [27,"After You","NORMAL","Status",null,null,15],
+  [30,"Energy Ball","GRASS","Special",90,100,10],
+  [33,"Synthesis","GRASS","Status",null,null,5],
+  [36,"Sunny Day","FIRE","Status",null,null,5],
+  [37,"Recover","NORMAL","Status",null,null,5],
+  [39,"Entrainment","NORMAL","Status",null,100,15],
+  [42,"Leaf Storm","GRASS","Special",130,90,5]
+ ];
+ const lilligantSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/lilligant','https://mmobreeder.com/pokemon/lilligant']);
+ const lilligant=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Leech Seed","GRASS","Status",null,90,10],
+  [1,"Stun Spore","GRASS","Status",null,75,30],
+  [1,"Sleep Powder","GRASS","Status",null,75,15],
+  [1,"Giga Drain","GRASS","Special",75,100,10],
+  [1,"Synthesis","GRASS","Status",null,null,5],
+  [1,"Mega Drain","GRASS","Special",40,100,15],
+  [1,"Sunny Day","FIRE","Status",null,null,5],
+  [1,"Helping Hand","NORMAL","Status",null,null,20],
+  [1,"Teeter Dance","NORMAL","Status",null,100,20],
+  [1,"Aromatherapy","GRASS","Status",null,null,5],
+  [1,"Magical Leaf","GRASS","Special",60,null,20],
+  [1,"Energy Ball","GRASS","Special",90,100,10],
+  [1,"Leaf Storm","GRASS","Special",130,90,5],
+  [1,"Quiver Dance","BUG","Status",null,null,20],
+  [1,"Entrainment","NORMAL","Status",null,100,15],
+  [1,"After You","NORMAL","Status",null,null,15],
+  [1,"Charm","NORMAL","Status",null,100,20],
+  [5,"Magical Leaf","GRASS","Special",60,null,20],
+  [10,"Teeter Dance","NORMAL","Status",null,100,20],
+  [28,"Quiver Dance","BUG","Status",null,null,20],
+  [46,"Petal Dance","GRASS","Special",120,100,10]
+ ];
+ const foongusSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/foongus','https://mmobreeder.com/pokemon/foongus']);
+ const foongus=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Stun Spore","GRASS","Status",null,75,30],
+  [4,"Growth","NORMAL","Status",null,null,20],
+  [8,"Stun Spore","GRASS","Status",null,75,30],
+  [8,"Astonish","GHOST","Physical",30,100,15],
+  [10,"Rollout","ROCK","Physical",30,90,20],
+  [12,"Mega Drain","GRASS","Special",40,100,15],
+  [12,"Bide","NORMAL","Physical",null,null,10],
+  [14,"Magical Leaf","GRASS","Special",60,null,20],
+  [16,"Synthesis","GRASS","Status",null,null,5],
+  [20,"Feint Attack","DARK","Physical",60,null,20],
+  [20,"Clear Smog","POISON","Special",50,null,15],
+  [22,"Toxic Spikes","POISON","Status",null,null,20],
+  [24,"Sweet Scent","NORMAL","Status",null,100,20],
+  [28,"Giga Drain","GRASS","Special",75,100,10],
+  [32,"Ingrain","GRASS","Status",null,null,20],
+  [36,"Toxic","POISON","Status",null,90,10],
+  [40,"Rage Powder","BUG","Status",null,null,20],
+  [44,"Solar Beam","GRASS","Special",120,100,10],
+  [48,"Spore","GRASS","Status",null,100,15],
+  [62,"Leaf Storm","GRASS","Special",130,90,5]
+ ];
+ const amoongussSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/amoonguss','https://mmobreeder.com/pokemon/amoonguss']);
+ const amoonguss=[
+  [1,"Absorb","GRASS","Special",20,100,25],
+  [1,"Growth","NORMAL","Status",null,null,20],
+  [1,"Stun Spore","GRASS","Status",null,75,30],
+  [1,"Bide","NORMAL","Physical",null,null,10],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [6,"Growth","NORMAL","Status",null,null,20],
+  [8,"Astonish","GHOST","Physical",30,100,15],
+  [10,"Rollout","ROCK","Physical",30,90,20],
+  [12,"Mega Drain","GRASS","Special",40,100,15],
+  [12,"Bide","NORMAL","Physical",null,null,10],
+  [14,"Magical Leaf","GRASS","Special",60,null,20],
+  [16,"Synthesis","GRASS","Status",null,null,5],
+  [20,"Feint Attack","DARK","Physical",60,null,20],
+  [20,"Clear Smog","POISON","Special",50,null,15],
+  [22,"Toxic Spikes","POISON","Status",null,null,20],
+  [24,"Sweet Scent","NORMAL","Status",null,100,20],
+  [28,"Giga Drain","GRASS","Special",75,100,10],
+  [32,"Ingrain","GRASS","Status",null,null,20],
+  [36,"Toxic","POISON","Status",null,90,10],
+  [42,"Rage Powder","BUG","Status",null,null,20],
+  [48,"Solar Beam","GRASS","Special",120,100,10],
+  [54,"Spore","GRASS","Status",null,100,15],
+  [62,"Leaf Storm","GRASS","Special",130,90,5]
+ ];
+ const ferroseedSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/ferroseed','https://mmobreeder.com/pokemon/ferroseed']);
+ const ferroseed=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Harden","NORMAL","Status",null,null,30],
+  [5,"Metal Claw","STEEL","Physical",50,95,35],
+  [6,"Rollout","ROCK","Physical",30,90,20],
+  [10,"Pin Missile","BUG","Physical",25,95,20],
+  [15,"Ingrain","GRASS","Status",null,null,20],
+  [20,"Flash Cannon","STEEL","Special",80,100,10],
+  [25,"Iron Head","STEEL","Physical",80,100,15],
+  [30,"Self-Destruct","NORMAL","Physical",200,100,5],
+  [30,"Mirror Shot","STEEL","Special",65,85,10],
+  [35,"Iron Defense","STEEL","Status",null,null,15],
+  [41,"Curse","GHOST","Status",null,null,10],
+  [45,"Gyro Ball","STEEL","Physical",null,100,5],
+  [47,"Payback","DARK","Physical",50,100,10],
+  [50,"Explosion","NORMAL","Physical",250,100,5]
+ ];
+ const ferrothornSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/ferrothorn','https://mmobreeder.com/pokemon/ferrothorn']);
+ const ferrothorn=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Pin Missile","BUG","Physical",25,95,20],
+  [1,"Harden","NORMAL","Status",null,null,30],
+  [1,"Curse","GHOST","Status",null,null,10],
+  [1,"Rollout","ROCK","Physical",30,90,20],
+  [1,"Metal Claw","STEEL","Physical",50,95,35],
+  [1,"Rock Climb","NORMAL","Physical",90,85,20],
+  [1,"Power Whip","GRASS","Physical",120,85,10],
+  [6,"Rollout","ROCK","Physical",30,90,20],
+  [14,"Metal Claw","STEEL","Physical",50,95,35],
+  [15,"Ingrain","GRASS","Status",null,null,20],
+  [18,"Pin Missile","BUG","Physical",25,95,20],
+  [20,"Flash Cannon","STEEL","Special",80,100,10],
+  [25,"Iron Head","STEEL","Physical",80,100,15],
+  [30,"Self-Destruct","NORMAL","Physical",200,100,5],
+  [30,"Mirror Shot","STEEL","Special",65,85,10],
+  [35,"Iron Defense","STEEL","Status",null,null,15],
+  [40,"Power Whip","GRASS","Physical",120,85,10],
+  [43,"Curse","GHOST","Status",null,null,10],
+  [49,"Gyro Ball","STEEL","Physical",null,100,5],
+  [53,"Payback","DARK","Physical",50,100,10],
+  [56,"Explosion","NORMAL","Physical",250,100,5]
+ ];
+ const minccinoSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/minccino','https://mmobreeder.com/pokemon/minccino']);
+ const minccino=[
+  [1,"Pound","NORMAL","Physical",40,100,35],
+  [3,"Growl","NORMAL","Status",null,100,40],
+  [4,"Helping Hand","NORMAL","Status",null,null,20],
+  [8,"Echoed Voice","NORMAL","Special",40,100,15],
+  [12,"Sing","NORMAL","Status",null,55,15],
+  [13,"Double Slap","NORMAL","Physical",15,85,10],
+  [16,"Charm","NORMAL","Status",null,100,20],
+  [20,"Swift","NORMAL","Special",60,null,20],
+  [24,"Encore","NORMAL","Status",null,100,5],
+  [28,"After You","NORMAL","Status",null,null,15],
+  [31,"Wake-Up Slap","FIGHTING","Physical",70,100,10],
+  [32,"Tail Slap","NORMAL","Physical",25,85,10],
+  [36,"Tickle","NORMAL","Status",null,100,20],
+  [39,"Captivate","NORMAL","Status",null,100,20],
+  [40,"Slam","NORMAL","Physical",80,75,20],
+  [44,"Hyper Voice","NORMAL","Special",90,100,10],
+  [48,"Last Resort","NORMAL","Physical",140,100,5]
+ ];
+ const cinccinoSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/cinccino','https://mmobreeder.com/pokemon/cinccino']);
+ const cinccino=[
+  [1,"Pound","NORMAL","Physical",40,100,35],
+  [1,"Slam","NORMAL","Physical",80,75,20],
+  [1,"Sing","NORMAL","Status",null,55,15],
+  [1,"Swift","NORMAL","Special",60,null,20],
+  [1,"Charm","NORMAL","Status",null,100,20],
+  [1,"Encore","NORMAL","Status",null,100,5],
+  [1,"Helping Hand","NORMAL","Status",null,null,20],
+  [1,"Hyper Voice","NORMAL","Special",90,100,10],
+  [1,"Tickle","NORMAL","Status",null,100,20],
+  [1,"Bullet Seed","GRASS","Physical",25,100,30],
+  [1,"Rock Blast","ROCK","Physical",25,90,10],
+  [1,"Last Resort","NORMAL","Physical",140,100,5],
+  [1,"After You","NORMAL","Status",null,null,15],
+  [1,"Echoed Voice","NORMAL","Special",40,100,15]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:id===540?[sewaddleSources,sewaddle]:id===541?[swadloonSources,swadloon]:id===542?[leavannySources,leavanny]:id===543?[venipedeSources,venipede]:id===544?[whirlipedeSources,whirlipede]:id===545?[scolipedeSources,scolipede]:id===546?[cottoneeSources,cottonee]:id===547?[whimsicottSources,whimsicott]:id===548?[petililSources,petilil]:id===549?[lilligantSources,lilligant]:id===590?[foongusSources,foongus]:id===591?[amoongussSources,amoonguss]:id===597?[ferroseedSources,ferroseed]:id===598?[ferrothornSources,ferrothorn]:id===572?[minccinoSources,minccino]:id===573?[cinccinoSources,cinccino]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>

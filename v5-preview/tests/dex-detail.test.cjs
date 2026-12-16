@@ -158,3 +158,16 @@ test('mid and late Unova evolution lines keep distinct move levels and import au
  a.ok(scraggy.some(m=>m.name==='Feint Attack'&&m.level===9&&m.accuracy===null));
  a.ok(scraggy.some(m=>m.name==='High Jump Kick'&&m.level===44&&m.accuracy===90));
 });
+
+test('Unova bug, plant and Minccino families retain their level-up facts',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[540,8,[43,"Flail","NORMAL","Physical",null,100,15]],[541,10,[43,"Flail","NORMAL","Physical",null,100,15]],[542,15,[50,"Leaf Storm","GRASS","Special",130,90,5]],[543,20,[44,"Double-Edge","NORMAL","Physical",120,100,15]],[544,23,[52,"Double-Edge","NORMAL","Physical",120,100,15]],[545,28,[56,"Megahorn","BUG","Physical",120,85,10]],[546,17,[48,"Solar Beam","GRASS","Special",120,100,10]],[547,23,[46,"Hurricane","FLYING","Special",110,70,10]],[548,20,[42,"Leaf Storm","GRASS","Special",130,90,5]],[549,23,[46,"Petal Dance","GRASS","Special",120,100,10]],[590,23,[62,"Leaf Storm","GRASS","Special",130,90,5]],[591,23,[62,"Leaf Storm","GRASS","Special",130,90,5]],[597,15,[50,"Explosion","NORMAL","Physical",250,100,5]],[598,22,[56,"Explosion","NORMAL","Physical",250,100,5]],[572,17,[48,"Last Resort","NORMAL","Physical",140,100,5]],[573,14,[1,"Echoed Voice","NORMAL","Special",40,100,15]]]){
+ const ref=A.selectLearnset(id,undefined,new Map());
+ a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+ a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+ a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+ const m=ref.rows.find(m=>m.name===move&&m.level===level);
+ a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
