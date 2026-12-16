@@ -16,8 +16,7 @@ function createReferenceLoader(fetchReference,readJson,limit=32){
    ref=await readJson(response);
    if(!ref||!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');
    // Current hosted responses echo the exact requested map identity; the canonical area may be an alias.
-   if(ref.requestedArea!==undefined&&ref.requestedArea!==name||ref.region!==undefined&&ref.region!=='Unova')throw Error('Mismatched NPC reference identity');
-   if(ref.requestedArea===undefined&&ref.area!==undefined&&ref.area!==name&&!(name==='Shopping Mall'&&ref.area==='Shopping Mall Nine'))throw Error('Mismatched NPC reference area');
+   if(ref.requestedArea!==name||ref.region!=='Unova'||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
   }
   signal?.throwIfAborted();
   cache.delete(name);cache.set(name,ref);
