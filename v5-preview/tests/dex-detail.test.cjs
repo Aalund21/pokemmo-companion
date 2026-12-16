@@ -199,3 +199,16 @@ test('Vanillite family lists Hail, not the translated Snowscape display error',(
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('remaining Unova single-stage, monkey and trade-evolution references keep their level-up facts',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[511,23,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[512,15,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[513,22,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[514,15,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[515,22,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[516,15,[43,"Focus Blast","FIGHTING","Special",120,70,5]],[517,23,[52,"Wonder Room","PSYCHIC","Status",null,null,10]],[518,17,[21,"Charm","NORMAL","Status",null,100,20]],[538,24,[58,"Dynamic Punch","FIGHTING","Physical",100,50,5]],[539,21,[58,"Dynamic Punch","FIGHTING","Physical",100,50,5]],[531,24,[60,"Last Resort","NORMAL","Physical",140,100,5]],[550,19,[56,"Head Smash","ROCK","Physical",150,80,5]],[556,22,[60,"Cotton Guard","GRASS","Status",null,null,10]],[561,19,[60,"Skill Swap","PSYCHIC","Status",null,null,10]],[568,23,[42,"Explosion","NORMAL","Physical",250,100,5]],[569,28,[48,"Explosion","NORMAL","Physical",250,100,5]],[587,20,[55,"Agility","PSYCHIC","Status",null,null,30]],[588,17,[48,"Double-Edge","NORMAL","Physical",120,100,15]],[589,26,[52,"Metal Burst","STEEL","Physical",null,100,10]],[616,17,[48,"Final Gambit","FIGHTING","Special",null,100,5]],[617,28,[52,"Toxic","POISON","Status",null,90,10]],[594,22,[55,"Hydro Pump","WATER","Special",110,80,5]],[618,26,[55,"Fissure","GROUND","Physical",null,30,5]],[626,15,[55,"Giga Impact","NORMAL","Physical",150,90,5]],[631,21,[60,"Flare Blitz","FIRE","Physical",120,100,15]]]){
+ const ref=A.selectLearnset(id,undefined,new Map());
+ a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+ a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+ a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+ const m=ref.rows.find(m=>m.name===move&&m.level===level);
+ a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
