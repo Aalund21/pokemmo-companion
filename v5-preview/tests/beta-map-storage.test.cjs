@@ -81,4 +81,7 @@ test('four-region pack uses only the exact private object and requires authentic
  const missing=await fetch(base+route,{headers});assert.equal(missing.status,503);
  assert.equal(missing.headers.get('cache-control'),'no-store');
  assert.deepEqual(calls,['https://fixture-bucket.t3.storageapi.dev/four_region_v69.html']);
+ assert.equal((await fetch(base+'/api/private-region-pack/v30')).status,401);
+ assert.equal((await fetch(base+'/api/private-region-pack/v30',{headers})).status,503);
+ assert.deepEqual(calls,['https://fixture-bucket.t3.storageapi.dev/four_region_v69.html','https://fixture-bucket.t3.storageapi.dev/four_region_v30.html']);
 });
