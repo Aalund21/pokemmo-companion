@@ -46,6 +46,13 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ const forest=read('Pinwheel Forest'),castle=read('Relic Castle'),r8=read('Route 8');
+ assert.ok(forest.npcs.some(n=>n.kind==='Party healing'&&n.role.includes('after defeating')));
+ assert.deepEqual(forest.npcs.flatMap(n=>n.itemIds),['smash','moon']);
+ assert.ok(castle.npcs.some(n=>n.kind==='Choice gift'&&n.role.includes('not receive both')));
+ assert.deepEqual(castle.npcs.flatMap(n=>n.itemIds),['cover-fossil-1','plume-fossil-2','tm-nasty-plot-12']);
+ assert.equal(r8.npcs.filter(n=>n.itemIds.includes('restore')).length,1);
+ for(const ref of [forest,castle,r8])assert.deepEqual(ref.roleLinks,{});
  for(const [area,ids] of [['Chargestone Cave',['lucky-egg','nugget']],['Tubeline Bridge',['flame']],['Route 18',['larvesta-egg','double-team']]]){
   const ref=read(area);assert.deepEqual(ref.npcs.flatMap(n=>n.itemIds),ids);
   assert.ok(ids.every(id=>ref.gifts.some(g=>g.id===id)));assert.deepEqual(ref.roleLinks,{});
