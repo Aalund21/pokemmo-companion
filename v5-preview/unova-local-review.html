@@ -428,11 +428,15 @@ function renderHostedCatalog(catalog,id){
  function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const o=el('option',v.label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
  function fitScale(){return Math.min(1,Math.max(1,viewport.clientWidth-2)/Math.max(1,canvas.width),Math.max(1,viewport.clientHeight-2)/Math.max(1,canvas.height))}
  function scale(){const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';native.setAttribute('aria-pressed',String(zoom===1));minus.title=factor<=fitScale()*1.01?'Zoom out to region':'Zoom out';plus.disabled=factor>=2;layoutExits()}
+ function resolveConnection(m){
+  const d=m.destination;if(!d||!['warp','adjacent'].includes(m.type)||typeof d.name!=='string'||!d.name.trim()||!Number.isInteger(d.zone))return null;
+  const matches=[];for(const a of catalog.areas){if(a.name!==d.name)continue;for(const [index,v] of a.views.entries()){if(v.zone===d.zone&&(d.matrix==null||v.matrix===d.matrix))matches.push({area:a,index})}}
+  return matches.length===1?matches[0]:null;
+ }
  function openConnection(m){
-  const d=m.destination;if(!d||!['warp','adjacent'].includes(m.type))return false;
-  const matches=catalog.areas.filter(a=>a.name===d.name&&a.views.filter(v=>v.zone===d.zone&&(d.matrix==null||v.matrix===d.matrix)).length===1);if(matches.length!==1)return false;const a=matches[0];
+  const d=m.destination,target=resolveConnection(m);if(!target)return false;const a=target.area;
   if(area&&area.views[Number(select.value)]){connectionHistory.push({area,index:Number(select.value),zoom,arrival,camera:[viewport.scrollLeft,viewport.scrollTop]});if(connectionHistory.length>32)connectionHistory.shift();updateHistory()}
-  areaPointers.clear();pinch=null;choose(a,d);return true;
+  areaPointers.clear();pinch=null;choose(a,d,null,target.index);return true;
  }
  function inspectLandmark(m){details.open=true;markerDetail.replaceChildren();el('p',m.label,markerDetail);const note=m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':m.type==='warp'||m.type==='adjacent'?'Destination map unavailable or ambiguous; PokeMMO activation unverified.':'Original map / placement reference; PokeMMO activation unverified.';el('p',note,markerDetail);info.textContent=m.label+' · '+note}
  function layoutExits(){
@@ -444,8 +448,8 @@ function renderHostedCatalog(catalog,id){
   const active=exitMarkers.filter(m=>m.cx/canvas.width*w>=left&&m.cx/canvas.width*w<=right&&m.cy/canvas.height*h>=top&&m.cy/canvas.height*h<=bottom);
   for(const m of active){
    const x=m.cx/canvas.width*w,y=m.cy/canvas.height*h,d=m.destination,name=m.connectionLabel||d?.name||m.label;
-   const pin=el('button','↗',exitLayer);pin.type='button';pin.setAttribute('aria-label',d?'Open '+d.name+' section '+d.zone:'Inspect '+name);pin.dataset.connectionPin=m.key;
-   pin.title=!d?'Destination map unavailable':m.type==='adjacent'?'Adjacent map reference; walking passage unverified':(m.oneWay?'Native record is not reciprocal; ':'')+'Original-ROM transition; PokeMMO activation unverified';
+   const target=resolveConnection(m),pin=el('button','↗',exitLayer);pin.type='button';pin.setAttribute('aria-label',target?'Open '+d.name+' section '+d.zone:'Inspect '+name);pin.dataset.connectionPin=m.key;
+   pin.title=!target?'Destination map unavailable or ambiguous; inspect reference':m.type==='adjacent'?'Adjacent map reference; walking passage unverified':(m.oneWay?'Native record is not reciprocal; ':'')+'Original-ROM transition; PokeMMO activation unverified';
    pin.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%);width:24px;height:24px;min-height:0;padding:0;border:1px solid #e2f9ff;border-radius:50%;background:#123744;color:white;font-size:15px;line-height:1;pointer-events:auto;z-index:2';
    pin.onclick=()=>{if(Date.now()<suppressClickUntil)return;if(!openConnection(m))inspectLandmark(m)};
    const label=el('button',(m.type==='adjacent'?'↔ ':'→ ')+name,exitLayer);label.type='button';label.dataset.connectionLabel=m.key;label.title=pin.title;label.style.cssText='position:absolute;white-space:nowrap;max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;min-height:24px;padding:3px 6px;border-radius:5px;border:1px solid #8cc9d1;background:#102a36ee;color:#fff;font-size:'+font+'px;line-height:1.2;pointer-events:auto;visibility:hidden;z-index:3';
