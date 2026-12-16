@@ -102,6 +102,11 @@ test('Unova service cards use scoped area references without inferred actor mark
    assert.ok(ref.gifts.some(g=>g.id===id));
   }assert.deepEqual(ref.roleLinks,{});
  }
+ for(const [area,id,expected] of [['Striaton City','school-full-heal','Awakening'],['Striaton City','cheren-oran','three Oran'],['Striaton City','route3-pearl','Surf'],['Driftveil City','expert','or higher'],['Driftveil City','heart-daily','reset time is unverified'],['Driftveil City','shell','more than 50'],['Twist Mountain','surf','Cheren'],['Route 8','facade','fisherman'],['Nuvema Town','false-swipe','disagree']]){
+  const ref=read(area,'Unova'),matches=ref.npcs.filter(n=>n.itemIds.includes(id));
+  assert.equal(matches.length,1);assert.ok(matches[0].role.includes(expected));
+  assert.ok(ref.gifts.some(g=>g.id===id));assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
