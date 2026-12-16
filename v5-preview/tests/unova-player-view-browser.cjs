@@ -229,6 +229,24 @@ const boot=html.slice(start,end);
    await event('pointerup',2,cx+100,cy);
    assert.ok(await areaCanvas.evaluate(c=>c.getBoundingClientRect().width)>initialWidth,'Pinch preserves source canvas and increases displayed scale');
    assert.equal(await areaCanvas.evaluate(c=>c.width),1024);
+   // A zero-delta wheel event cannot change zoom or camera position.
+   const beforeZero=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]);
+   await areaViewport.dispatchEvent('wheel',{clientX:cx,clientY:cy,deltaY:0,bubbles:true,cancelable:true});
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]),beforeZero);
+   // Section changes cancel a previous gesture, even if the browser delivers a late move.
+   await event('pointerdown',94,cx+45,cy);
+   const selectedSeason=await seasonSection.inputValue();
+   await seasonSection.selectOption(selectedSeason==='0'?'1':'0');
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   await hosted.getByLabel('Original image size').click();
+   const beforeStale=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]);
+   await event('pointermove',94,cx-45,cy);
+   await event('pointerup',94,cx-45,cy);
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]),beforeStale);
+   assert.equal(await areaViewport.evaluate(v=>v.style.cursor),'grab');
+   await seasonSection.selectOption(selectedSeason);
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+
    await hosted.getByLabel('Original image size').click();
    await hosted.getByLabel('Zoom in',{exact:true}).click();
    await areaViewport.evaluate(v=>{v.scrollLeft=0;v.scrollTop=0});
