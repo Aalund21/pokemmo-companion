@@ -113,3 +113,28 @@ test('same-section warps retain distinct landing coordinates and multi-tile foot
  assert.deepEqual(entry.destination,{name:'Cave',zone:160,arrival:[20.5/32,15.5/32]});
  assert.equal(markers.find(m=>m.key==='160:1').footprint,undefined);
 });
+
+
+test('identical terrain in distinct matrices retains both navigation identities',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route A',zone:1,regional:[[0,1,1],[175,1,1]]},{name:'Route B',zone:2,regional:[[0,2,1],[175,2,1]]}],matrices:{0:[{x:1,y:1},{x:2,y:1}],175:[{x:1,y:1},{x:2,y:1}]},stitchedImages:{'0_1_1':'maps/a.png','175_1_1':'maps/a.png','0_2_1':'maps/z.webp','175_2_1':'maps/z.webp'},nativeWarps:{records:{'1:0':{zone:1,target_zone:2,target_warp:0,anchor:[1,1,6,6]},'2:0':{zone:2,target_zone:1,target_warp:0,anchor:[2,1,8,9]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const views=c.areas.find(a=>a.name==='Route A').views;
+ assert.deepEqual(views.map(v=>v.matrix),['0','175']);
+ for(const v of views){
+  assert.deepEqual(v.markers.find(m=>m.type==='warp').destination,{name:'Route B',zone:2,matrix:v.matrix,arrival:[8.5/32,9.5/32]});
+  assert.equal(v.markers.find(m=>m.type==='adjacent').destination.matrix,v.matrix);
+ }
+});
+
+test('ambiguous native warp destinations do not select an arbitrary map or matrix',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Cave',zone:1},{name:'Route B',zone:2,regional:[[0,2,1],[175,2,1]]},{name:'Unique Room',zone:3}],matrices:{0:[{x:2,y:1}],175:[{x:2,y:1}]},stitchedImages:{'0_2_1':'maps/a.png','175_2_1':'maps/z.webp'},interiorArtwork:{zones:{1:{'0_0':{path:'maps/a.png'}},3:{'0_0':{path:'maps/z.webp'}}}},nativeWarps:{records:{'1:0':{zone:1,target_zone:2,target_warp:0,anchor:[0,0,6,6]},'1:1':{zone:1,target_zone:3,anchor:[0,0,7,7]},'2:0':{zone:2,target_zone:1,anchor:[2,1,8,9]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const v=c.areas.find(a=>a.name==='Cave').views[0];
+ const ambiguous=v.markers.find(m=>m.key==='1:0');
+ assert.equal(ambiguous.destination,undefined);assert.match(ambiguous.connectionLabel,/destination ambiguous/);
+ assert.deepEqual(v.markers.find(m=>m.key==='1:1').destination,{name:'Unique Room',zone:3});
+});
