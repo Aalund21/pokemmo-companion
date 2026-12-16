@@ -129,3 +129,16 @@ test('reviewed Unova cave and desert families preserve levels, move data and imp
   a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
  }
 });
+
+test('reviewed Unova Ghost, Electric and Dragon families preserve their own level-up rows',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[562,20,[52,"Destiny Bond","GHOST","Status",null,null,5]],[563,26,[62,"Destiny Bond","GHOST","Status",null,null,5]],[607,25,[56,"Memento","DARK","Status",null,100,10]],[608,25,[64,"Memento","DARK","Status",null,100,10]],[609,23,[48,"Heal Block","PSYCHIC","Status",null,100,15]],[610,20,[48,"Giga Impact","NORMAL","Physical",150,90,5]],[611,23,[56,"Giga Impact","NORMAL","Physical",150,90,5]],[612,24,[60,"Giga Impact","NORMAL","Physical",150,90,5]],[602,4,[1,"Charge Beam","ELECTRIC","Special",50,90,10]],[603,18,[74,"Thrash","NORMAL","Physical",120,100,10]],[604,17,[50,"Super Fang","NORMAL","Physical",null,90,10]]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const m=ref.rows.find(m=>m.name===move&&m.level===level);
+  a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+});
