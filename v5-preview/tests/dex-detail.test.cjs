@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(4,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(7,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -61,4 +61,20 @@ test('reviewed Oshawott family keeps each species level and imported overrides d
  a.deepEqual(rows.filter(x=>x.name==='Slash').map(x=>x.level),[36]);
  a.deepEqual(rows.filter(x=>x.name==='Water Gun').map(x=>x.level),[1,7]);
  a.equal(rows.find(x=>x.name==='Aerial Ace').accuracy,null);
+});
+
+test('Charmander family level-up reference preserves each evolution and source priority',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,flamethrower] of [[4,20,24],[5,22,30],[6,34,30]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.ok(ref.rows.every(m=>m.method==='level'&&m.pp>0&&m.accuracy>0&&m.publicReference));
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  a.equal(ref.rows.find(m=>m.name==='Flamethrower').level,flamethrower);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+ a.deepEqual(A.reviewedLearnset(6).rows.filter(m=>m.name==='Wing Attack').map(m=>m.level),[1,36]);
+ const move=A.reviewedLearnset(4).rows.find(m=>m.name==='Dragon Rage');
+ a.deepEqual([move.power,move.accuracy,move.pp],[null,100,10]);
 });

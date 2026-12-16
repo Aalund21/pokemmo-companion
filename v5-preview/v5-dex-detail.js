@@ -186,8 +186,93 @@ const V5DexDetail=(function dex(){
   [58,"Swords Dance","NORMAL","Status",null,null,20],
   [63,"Hydro Pump","WATER","Special",110,80,5]
  ];
+ const charmanderSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/charmander','https://mmobreeder.com/pokemon/charmander']);
+ const charmander=[
+  [1,"Scratch","NORMAL","Physical",40,100,35],
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Ember","FIRE","Special",40,100,25],
+  [8,"Smokescreen","NORMAL","Status",null,100,20],
+  [12,"Dragon Breath","DRAGON","Special",60,100,20],
+  [13,"Metal Claw","STEEL","Physical",50,95,35],
+  [15,"Leer","NORMAL","Status",null,100,30],
+  [17,"Fire Fang","FIRE","Physical",65,95,15],
+  [18,"Fury Swipes","NORMAL","Physical",18,80,15],
+  [20,"Slash","NORMAL","Physical",70,100,20],
+  [20,"Fire Spin","FIRE","Special",35,85,15],
+  [22,"Rage","NORMAL","Physical",20,100,20],
+  [22,"Dragon Rage","DRAGON","Special",null,100,10],
+  [24,"Flamethrower","FIRE","Special",90,100,15],
+  [28,"Flame Burst","FIRE","Special",70,100,15],
+  [28,"Scary Face","NORMAL","Status",null,100,10],
+  [36,"Inferno","FIRE","Special",100,50,5],
+  [40,"Flare Blitz","FIRE","Physical",120,100,15],
+  [42,"Dragon Rush","DRAGON","Physical",100,75,10]
+ ];
+ const charmeleonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/charmeleon','https://mmobreeder.com/pokemon/charmeleon']);
+ const charmeleon=[
+  [1,"Scratch","NORMAL","Physical",40,100,35],
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Ember","FIRE","Special",40,100,25],
+  [1,"Smokescreen","NORMAL","Status",null,100,20],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Ember","FIRE","Special",40,100,25],
+  [8,"Smokescreen","NORMAL","Status",null,100,20],
+  [12,"Dragon Breath","DRAGON","Special",60,100,20],
+  [13,"Metal Claw","STEEL","Physical",50,95,35],
+  [15,"Leer","NORMAL","Status",null,100,30],
+  [17,"Fire Fang","FIRE","Physical",65,95,15],
+  [20,"Fury Swipes","NORMAL","Physical",18,80,15],
+  [20,"Fire Spin","FIRE","Special",35,85,15],
+  [24,"Rage","NORMAL","Physical",20,100,20],
+  [24,"Slash","NORMAL","Physical",70,100,20],
+  [26,"Dragon Rage","DRAGON","Special",null,100,10],
+  [30,"Flamethrower","FIRE","Special",90,100,15],
+  [32,"Flame Burst","FIRE","Special",70,100,15],
+  [37,"Scary Face","NORMAL","Status",null,100,10],
+  [42,"Dragon Rush","DRAGON","Physical",100,75,10],
+  [48,"Inferno","FIRE","Special",100,50,5],
+  [54,"Flare Blitz","FIRE","Physical",120,100,15]
+ ];
+ const charizardSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/charizard','https://mmobreeder.com/pokemon/charizard']);
+ const charizard=[
+  [1,"Scratch","NORMAL","Physical",40,100,35],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Ember","FIRE","Special",40,100,25],
+  [1,"Smokescreen","NORMAL","Status",null,100,20],
+  [1,"Metal Claw","STEEL","Physical",50,95,35],
+  [1,"Heat Wave","FIRE","Special",95,90,10],
+  [1,"Dragon Claw","DRAGON","Physical",80,100,15],
+  [1,"Flare Blitz","FIRE","Physical",120,100,15],
+  [1,"Air Slash","FLYING","Special",75,95,15],
+  [1,"Shadow Claw","GHOST","Physical",70,100,15],
+  [1,"Wing Attack","FLYING","Physical",60,100,35],
+  [1,"Counter","FIGHTING","Physical",null,100,20],
+  [1,"Crunch","DARK","Physical",80,100,15],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [4,"Ember","FIRE","Special",40,100,25],
+  [8,"Smokescreen","NORMAL","Status",null,100,20],
+  [12,"Dragon Breath","DRAGON","Special",60,100,20],
+  [13,"Metal Claw","STEEL","Physical",50,95,35],
+  [15,"Leer","NORMAL","Status",null,100,30],
+  [17,"Fire Fang","FIRE","Physical",65,95,15],
+  [20,"Rage","NORMAL","Physical",20,100,20],
+  [20,"Fury Swipes","NORMAL","Physical",18,80,15],
+  [20,"Fire Spin","FIRE","Special",35,85,15],
+  [24,"Slash","NORMAL","Physical",70,100,20],
+  [26,"Dragon Rage","DRAGON","Special",null,100,10],
+  [30,"Flamethrower","FIRE","Special",90,100,15],
+  [32,"Flame Burst","FIRE","Special",70,100,15],
+  [36,"Wing Attack","FLYING","Physical",60,100,35],
+  [39,"Scary Face","NORMAL","Status",null,100,10],
+  [42,"Dragon Rush","DRAGON","Physical",100,75,10],
+  [54,"Inferno","FIRE","Special",100,50,5],
+  [54,"Flare Blitz","FIRE","Physical",120,100,15],
+  [71,"Heat Wave","FIRE","Special",95,90,10]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
