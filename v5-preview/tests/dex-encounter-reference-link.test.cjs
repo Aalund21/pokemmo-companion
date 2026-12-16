@@ -15,3 +15,18 @@ test('encounter destinations prefer canonical maps and use only unique same-regi
  a.equal(get('Hoenn','Not a reference'),null);a.equal(get('Johto','Twin'),null);
  a.equal(get('Sinnoh','Ruin Maniac Cave'),null);a.equal(calls,2);
 });
+test('documented encounter aliases open only the expected same-region canonical map overview',()=>{
+ const L=require('../v5-locations.js');
+ const sin={id:'sinnoh:maniac-tunnel',region:'Sinnoh',name:'Maniac Tunnel'};
+ const hoe={id:'hoenn:altering-cave-hoenn',region:'Hoenn',name:'Altering Cave (Hoenn)'};
+ const k={id:'kanto:altering-cave',region:'Kanto',name:'Altering Cave'};
+ const lookup=rs=>D.createEncounterDestinationLookup(rs,()=>[],L.publicEncounterAreaAlias);
+ a.deepEqual(lookup([sin,hoe,k])('Sinnoh','Ruin Maniac Cave'),{kind:'map',area:sin,overview:true});
+ a.deepEqual(lookup([sin,hoe,k])('Hoenn','Altering Cave'),{kind:'map',area:hoe,overview:true});
+ a.deepEqual(lookup([sin,hoe,k])('Kanto','Altering Cave'),{kind:'map',area:k});
+ a.equal(lookup([sin,hoe,k])('Hoenn','Ruin Maniac Cave'),null);
+ a.equal(lookup([k])('Hoenn','Altering Cave'),null);
+ a.equal(lookup([{...sin,id:'sinnoh:wrong'}])('Sinnoh','Ruin Maniac Cave'),null);
+ a.equal(lookup([sin,{...sin,id:'sinnoh:other'}])('Sinnoh','Ruin Maniac Cave'),null);
+ a.equal(lookup([sin,{...sin,name:'Ruin Maniac Cave'},{...sin,id:'sinnoh:other',name:'Ruin Maniac Cave'}])('Sinnoh','Ruin Maniac Cave'),null);
+});

@@ -1189,7 +1189,7 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  result.reviewCount=result.targets.length;
  return result;
 }
-function createEncounterDestinationLookup(routes,loadDirectory){
+function createEncounterDestinationLookup(routes,loadDirectory,lookupAlias){
  const key=(region,name)=>JSON.stringify([norm(region),norm(name)]);
  const byKey=(items,predicate)=>items.reduce((m,r)=>{
   if(!r?.id||!norm(r.region)||!norm(r.name)||!predicate(r))return m;
@@ -1200,6 +1200,12 @@ function createEncounterDestinationLookup(routes,loadDirectory){
   const k=key(region,name);
   // A canonical ambiguity is not permission to route to a different reference.
   if(maps.has(k)){const area=maps.get(k);return area?{kind:'map',area}:null;}
+  const alias=lookupAlias?.(region,name);
+  if(alias){
+   const area=maps.get(key(region,alias.name));
+   // A known alias is usable only when its exact canonical ID and name agree in this region.
+   return area?.id===alias.id?{kind:'map',area,overview:true}:null;
+  }
   if(!refs){
    const directory=loadDirectory?.();
    if(!Array.isArray(directory))return null; // The Area Browser may not have loaded yet.

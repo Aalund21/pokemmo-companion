@@ -334,7 +334,7 @@ function encounterGroup(record,row){
 }
 let encounterDestination;
 function encounterMapLink(region,name,floor){
- encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.());
+ encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.(),(region,area)=>globalThis.V5Locations?.publicEncounterAreaAlias(region,area));
  const destination=encounterDestination(region,name);
  if(destination?.kind==='reference'){
   const r=destination.area;
@@ -342,6 +342,7 @@ function encounterMapLink(region,name,floor){
   return '<a href="'+esc(r.sourceURL)+'" data-dex-area-reference="'+esc(r.id)+'" aria-label="'+esc(name+' encounter reference, '+region)+'">'+esc(name)+' <small>Encounter reference</small></a>';
  }
  const r=destination?.area;
+ floor=floor||destination?.overview;
  return r?'<a href="'+esc(r.source.url)+'" data-dex-area-map="'+esc(r.id)+'" aria-label="'+esc(name+(floor?' area map overview, ':' area map, ')+region)+(floor?'" title="Area overview; floor-specific map not selected':'')+'">'+esc(name)+(floor?' <small>Map overview</small>':'')+'</a>':esc(name);
 }
 document.addEventListener('click',e=>{
