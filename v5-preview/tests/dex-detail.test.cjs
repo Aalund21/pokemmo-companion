@@ -116,3 +116,16 @@ test('reviewed early Unova encounters preserve distinct levels, metadata and imp
   a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
  }
 });
+
+test('reviewed Unova cave and desert families preserve levels, move data and import precedence',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[524,14,[44,"Explosion","NORMAL","Physical",250,100,5]],[525,18,[54,"Explosion","NORMAL","Physical",250,100,5]],[526,19,[54,"Explosion","NORMAL","Physical",250,100,5]],[529,24,[48,"Fissure","GROUND","Physical",null,30,5]],[530,29,[58,"Fissure","GROUND","Physical",null,30,5]],[551,22,[50,"Double-Edge","NORMAL","Physical",120,100,15]],[552,24,[50,"Double-Edge","NORMAL","Physical",120,100,15]],[553,25,[58,"Outrage","DRAGON","Physical",90,100,10]],[595,19,[48,"Bug Buzz","BUG","Special",90,100,10]],[596,23,[65,"Spider Web","BUG","Status",null,null,10]]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const m=ref.rows.find(m=>m.name===move&&m.level===level);
+  a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+});
