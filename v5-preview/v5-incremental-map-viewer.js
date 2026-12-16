@@ -20,6 +20,12 @@
   return {
    async release(signal){const x=await request('/release',signal);if(x?.schema!==1||!validRelease(x.release)||!Array.isArray(x.regions)||!Object.values(codes).every(c=>x.regions.includes(c)))throw Error('Invalid map release');return x.release},
    async directory(region,release,signal){if(!Object.values(codes).includes(region)||!validRelease(release))throw Error('Invalid region or release');const x=await request('/regions/'+region+'?release='+release,signal);if(x?.schema!==1||x.region!==region||x.release!==release||!dict(x.payload?.names)||!dict(x.payload?.groups))throw Error('Map directory identity mismatch');return x.payload},
+   async tiles(region,component,ids,release,signal){
+    if(!Object.values(codes).includes(region)||!Number.isSafeInteger(component)||component<0||component>999||!validRelease(release)||!Array.isArray(ids)||ids.length<1||ids.length>12||new Set(ids).size!==ids.length||!ids.every(validRelease))throw Error('Invalid tile request');
+    const x=await request('/regions/'+region+'/overview/'+component+'/tiles?release='+release+'&ids='+ids.join(','),signal),images=x?.payload?.images;
+    if(x?.schema!==1||x.region!==region||x.release!==release||x.component!==component||x.payload.component!==component||!dict(images)||Object.keys(images).length!==ids.length||!ids.every(id=>own(images,id)&&imageUrl(images[id])))throw Error('Map tile identity mismatch');
+    return images;
+   },
    async section(region,id,release,signal){if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');return p}
   };
  }
@@ -28,33 +34,76 @@
   const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' selective map preview');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
   const button=(label,fn,parent=panel)=>{const b=el('button',label,parent);b.type='button';b.onclick=fn;return b};
-  let generation=0,controller=null,closed=false,selected=null,history=[],zoom=1;
-  const dispose=()=>{closed=true;generation++;controller?.abort()};
+  let generation=0,controller=null,closed=false,selected=null,history=[],zoom=1,overview=null;
+  const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
+  function cancelOverview(){overview?.controller.abort();overview=null}
+  const dispose=()=>{closed=true;generation++;controller?.abort();cancelOverview()};
   const toolbar=el('div','');toolbar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
   button('↑ World map',()=>{dispose();onBack()},toolbar);button('Full map / offline preview',()=>{dispose();onLegacy()},toolbar);
   const back=button('← Previous section',()=>{const id=history.pop();if(id!==undefined)void open(id,false)},toolbar);back.disabled=true;
+  const overviewButton=button('↑ Region overview',()=>renderOverview(Number(componentPicker.value)||0),toolbar);overviewButton.hidden=!overviewData;
   const title=el('h2',regionName+' · selective area preview'),note=el('p','Native ROM reference; PokeMMO movement and placements are not certified. Full regional terrain and route tracing remain in the full map preview.');
   const search=el('input','');search.type='search';search.placeholder='Find an area or floor';search.setAttribute('aria-label','Find area or floor');search.style.maxWidth='100%';
   const picker=el('select','');picker.setAttribute('aria-label','Choose section');picker.style.cssText='max-width:100%;margin:4px 0';
   const openButton=button('Open area',()=>void open(picker.value));const matches=el('p','');matches.setAttribute('aria-live','polite');
   const controls=el('div','');controls.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
+  const componentPicker=el('select','',controls);componentPicker.setAttribute('aria-label','Regional map component');componentPicker.style.maxWidth='100%';componentPicker.hidden=true;
+  if(overviewData)for(const [i,c] of overviewData.components.entries()){const o=el('option',String(c.name||'Component '+(i+1)),componentPicker);o.value=String(i)}
+  componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
   const view=el('div','');view.style.cssText='overflow:auto;max-height:65vh;min-height:220px;background:#162632;border:1px solid #657580;border-radius:8px;';view.tabIndex=0;view.setAttribute('aria-label','Area map viewport');
   const svg=doc.createElementNS(ns,'svg');svg.setAttribute('role','group');svg.setAttribute('aria-label','Area terrain and interaction markers');svg.style.cssText='display:block;image-rendering:pixelated;';view.append(svg);
   const info=el('div','');info.setAttribute('role','status');const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
   const status=el('p','');status.setAttribute('role','status');
   function setStatus(s){status.textContent=s;onStatus(s)}
-  const fit=()=>{const w=Math.max(1,view.clientWidth-2);svg.style.width=Math.round(w*zoom)+'px';svg.style.height='auto'};
+  const fit=()=>{const w=Math.max(1,view.clientWidth-2);const base=overview?Math.min(w,Math.max(1,view.clientHeight-2)*overview.width/overview.height):w;svg.style.width=Math.max(1,Math.round(base*zoom))+'px';svg.style.height='auto';if(overview)void loadVisibleTiles(overview)};
+  view.addEventListener('scroll',()=>{if(overview)void loadVisibleTiles(overview)},{passive:true});
   button('−',()=>{zoom=Math.max(1,zoom/1.5);fit()},controls);button('+',()=>{zoom=Math.min(8,zoom*1.5);fit()},controls);button('Fit',()=>{zoom=1;fit();view.scrollLeft=view.scrollTop=0},controls);
   const names=Object.entries(directory.names).filter(([id,n])=>validId(id)&&typeof n==='string');
   const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
   function filter(){const q=search.value.trim().toLowerCase(),previous=picker.value;picker.replaceChildren();const rows=names.filter(([id,n])=>(n+' '+id).toLowerCase().includes(q)).sort((a,b)=>a[1].localeCompare(b[1],undefined,{numeric:true})||a[0].localeCompare(b[0]));for(const [id,n] of rows){const option=el('option',n+' ['+id+']',picker);option.value=id}if(rows.some(([id])=>id===previous))picker.value=previous;openButton.disabled=!rows.length;matches.textContent=rows.length+' matching sections'}
   search.oninput=filter;search.onkeydown=e=>{if(e.key==='Enter'&&!openButton.disabled)void open(picker.value)};
   const draw=(tag,attrs,parent=svg)=>{const e=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e};
+  async function loadVisibleTiles(state){
+   if(closed||overview!==state||state.running)return;
+   state.running=true;
+   try{
+    while(overview===state&&!state.controller.signal.aborted){
+     const rect=view.getBoundingClientRect(),visible=new Set();
+     for(const tile of state.tiles){if(!tile.id||state.loaded.has(tile.id))continue;const b=tile.node.getBoundingClientRect();if(b.right>=rect.left&&b.left<=rect.right&&b.bottom>=rect.top&&b.top<=rect.bottom)visible.add(tile.id)}
+     const batch=[...visible].slice(0,12);if(!batch.length)break;
+     const images=await client.tiles(region,state.component,batch,release,state.controller.signal);
+     if(overview!==state||closed)return;
+     for(const tile of state.tiles)if(own(images,tile.id)){tile.node.setAttribute('href',images[tile.id]);state.loaded.add(tile.id)}
+    }
+    if(overview===state)setStatus('Regional overview · '+state.loaded.size+' terrain images loaded');
+   }catch(e){if(overview===state&&!closed)setStatus(e.status===409?'Map release changed. Return to world map and reopen.':'Some overview artwork unavailable. Tap Fit or zoom to retry.')}
+   finally{state.running=false}
+  }
+  function renderOverview(component=0){
+   if(!overviewData||closed)return;
+   const comp=overviewData.components[component],cells=comp?.cells;if(!Array.isArray(cells)||!cells.length||cells.length>4096)return;
+   const good=cells.filter(c=>dict(c)&&validId(c.id)&&own(directory.names,c.id)&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&(c.w===undefined||Number.isFinite(c.w)&&c.w>0)&&(c.h===undefined||Number.isFinite(c.h)&&c.h>0)&&(!c.image||validRelease(c.image)));
+   if(good.length!==cells.length){setStatus('Invalid regional layout. Use full map preview.');return}
+   const unit=overviewData.unit,x0=Math.min(...cells.map(c=>c.x)),z0=Math.min(...cells.map(c=>c.z)),width=(Math.max(...cells.map(c=>c.x+(c.w||1)))-x0)*unit,height=(Math.max(...cells.map(c=>c.z+(c.h||1)))-z0)*unit;
+   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||width>100000||height>100000){setStatus('Invalid regional bounds.');return}
+   generation++;controller?.abort();cancelOverview();selected=null;history=[];back.disabled=true;overviewButton.disabled=true;componentPicker.hidden=overviewData.components.length<=1;componentPicker.value=String(component);
+   const state={component,width,height,controller:new AbortController(),loaded:new Set(),tiles:[],running:false};overview=state;
+   view.style.height='min(60vh,600px)';svg.replaceChildren();links.replaceChildren();info.textContent='Tap terrain to open an area. Zoom or scroll to inspect it.';svg.setAttribute('viewBox','0 0 '+width+' '+height);
+   for(const c of cells){
+    const g=draw('g',{role:'button',tabindex:0,'aria-label':'Open '+label(c.id)});
+    g.onclick=()=>void open(c.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();void open(c.id)}};
+    const attrs={x:(c.x-x0)*unit,y:(c.z-z0)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};
+    draw('rect',{...attrs,fill:'#354550',stroke:'#72838c','stroke-width':.25},g);
+    if(c.image){const node=draw('image',{...attrs,preserveAspectRatio:'none','pointer-events':'none'},g);state.tiles.push({id:c.image,node})}
+    const t=draw('title',{},g);t.textContent=label(c.id);
+   }
+   title.textContent=regionName+' · regional overview';note.textContent='Original ROM terrain reference. '+(comp.review?'Component seams under review; geography not verified. ':'')+'Only visible artwork is requested; gameplay movement is not certified.';zoom=1;view.scrollLeft=view.scrollTop=0;fit();
+  }
   function render(id,p){
    const s=p.section,unit=directory.unit===1?1:32,b=s.bounds;
    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error('Invalid area bounds');
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
-   svg.replaceChildren();links.replaceChildren();info.textContent='Tap an object or connection to inspect it.';svg.setAttribute('viewBox','0 0 '+w+' '+h);
+   cancelOverview();overviewButton.disabled=false;componentPicker.hidden=true;view.style.height='';svg.replaceChildren();links.replaceChildren();info.textContent='Tap an object or connection to inspect it.';svg.setAttribute('viewBox','0 0 '+w+' '+h);
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
    const radius=Math.max(.45,Math.min(2,Math.min(w,h)/35));
    const targetExists=m=>validId(String(m.target))&&own(directory.names,String(m.target));
@@ -72,7 +121,7 @@
    try{const p=await client.section(region,id,release,controller.signal);if(closed||serial!==generation)return;render(id,p);if(remember&&selected!==null&&selected!==id)history.push(selected);selected=id;back.disabled=!history.length;setStatus('Loaded '+label(id)+' · release '+release.slice(0,8))}
    catch(e){if(closed||serial!==generation)return;setStatus(e.status===409?'Map release changed. Return to world map and reopen.':'Area unavailable. Choose another area or full map preview.')}
   }
-  host.replaceChildren(panel);filter();setStatus(regionName+' · '+names.length+' cataloged sections; choose an area.');return {dispose,open};
+  host.replaceChildren(panel);filter();if(overviewData?.components.length)renderOverview(0);else setStatus(regionName+' · '+names.length+' cataloged sections; choose an area.');return {dispose,open,hasOverview:!!overviewData?.components.length};
  }
  const api={codes,createClient,mount,readJson};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
