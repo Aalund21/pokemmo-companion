@@ -80,6 +80,12 @@ const host=createServer();
 
   p=await open(25,'Pikachu');
   await p.locator('[data-dex-detail-jump="moves"]').click();
+  const pikachuGrid=p.locator('[data-dex-move-group="level"]');
+  a.equal(await pikachuGrid.locator('[data-dex-move-card]').count(),25);
+  a.match(await pikachuGrid.locator('[data-dex-move-card]').filter({hasText:'Thunderbolt'}).innerText(),/Lv 21.*Power\s*90.*Accuracy\s*100.*PP\s*15/s);
+  await close(p);
+  p=await open(10,'Caterpie');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
   await p.getByRole('link',{name:'Check the species reference'}).waitFor();
   await close(p);
   await page.evaluate(async()=>{

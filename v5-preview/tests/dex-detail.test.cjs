@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(7,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(10,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -77,4 +77,16 @@ test('Charmander family level-up reference preserves each evolution and source p
  a.deepEqual(A.reviewedLearnset(6).rows.filter(m=>m.name==='Wing Attack').map(m=>m.level),[1,36]);
  const move=A.reviewedLearnset(4).rows.find(m=>m.name==='Dragon Rage');
  a.deepEqual([move.power,move.accuracy,move.pp],[null,100,10]);
+});
+
+test('reviewed Pikachu and Squirtle family list real level-up facts independently',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,move,level,power,accuracy,pp] of [[25,25,'Thunderbolt',21,90,100,15],[7,21,'Hydro Pump',33,110,80,5],[8,24,'Hydro Pump',45,110,80,5],[9,26,'Hydro Pump',49,110,80,5]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const entry=ref.rows.find(m=>m.name===move);a.deepEqual([entry.level,entry.power,entry.accuracy,entry.pp],[level,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
 });

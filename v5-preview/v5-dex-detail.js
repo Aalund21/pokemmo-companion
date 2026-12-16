@@ -271,8 +271,116 @@ const V5DexDetail=(function dex(){
   [54,"Flare Blitz","FIRE","Physical",120,100,15],
   [71,"Heat Wave","FIRE","Special",95,90,10]
  ];
+ const pikachuSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/pikachu','https://mmobreeder.com/pokemon/pikachu']);
+ const pikachu=[
+  [1,"Nasty Plot","DARK","Status",null,null,20],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Growl","NORMAL","Status",null,100,40],
+  [1,"Quick Attack","NORMAL","Physical",40,100,30],
+  [1,"Sweet Kiss","NORMAL","Status",null,75,10],
+  [1,"Charm","NORMAL","Status",null,100,20],
+  [1,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [4,"Thunder Wave","ELECTRIC","Status",null,90,20],
+  [5,"Growl","NORMAL","Status",null,100,40],
+  [6,"Quick Attack","NORMAL","Physical",40,100,30],
+  [8,"Double Team","NORMAL","Status",null,null,15],
+  [9,"Double Kick","FIGHTING","Physical",30,100,30],
+  [12,"Electro Ball","ELECTRIC","Special",null,100,10],
+  [16,"Feint","NORMAL","Physical",30,100,10],
+  [16,"Spark","ELECTRIC","Physical",65,100,20],
+  [18,"Light Screen","PSYCHIC","Status",null,null,30],
+  [21,"Thunderbolt","ELECTRIC","Special",90,100,15],
+  [24,"Agility","PSYCHIC","Status",null,null,30],
+  [24,"Slam","NORMAL","Physical",80,75,20],
+  [26,"Swift","NORMAL","Special",60,null,20],
+  [28,"Iron Tail","STEEL","Physical",100,75,15],
+  [30,"Thunder","ELECTRIC","Special",110,70,10],
+  [30,"Charge","ELECTRIC","Status",null,null,20],
+  [32,"Discharge","ELECTRIC","Special",80,100,15],
+  [50,"Wild Charge","ELECTRIC","Physical",90,100,15]
+ ];
+ const squirtleSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/squirtle','https://mmobreeder.com/pokemon/squirtle']);
+ const squirtle=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [3,"Water Gun","WATER","Special",40,100,25],
+  [4,"Tail Whip","NORMAL","Status",null,100,30],
+  [6,"Withdraw","WATER","Status",null,null,40],
+  [9,"Rapid Spin","NORMAL","Physical",50,100,40],
+  [9,"Bubble","WATER","Special",40,100,30],
+  [12,"Bite","DARK","Physical",60,100,25],
+  [15,"Water Pulse","WATER","Special",60,100,20],
+  [15,"Bubble Beam","WATER","Special",65,100,20],
+  [18,"Protect","NORMAL","Status",null,null,10],
+  [20,"Icy Wind","ICE","Special",55,95,15],
+  [21,"Rain Dance","WATER","Status",null,null,5],
+  [24,"Aqua Tail","WATER","Physical",90,90,10],
+  [27,"Shell Smash","NORMAL","Status",null,null,15],
+  [30,"Iron Defense","STEEL","Status",null,null,15],
+  [30,"Aqua Ring","WATER","Status",null,null,20],
+  [33,"Hydro Pump","WATER","Special",110,80,5],
+  [35,"Aqua Jet","WATER","Physical",40,100,20],
+  [36,"Headbutt","NORMAL","Physical",70,100,15],
+  [36,"Skull Bash","NORMAL","Physical",130,100,10]
+ ];
+ const wartortleSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/wartortle','https://mmobreeder.com/pokemon/wartortle']);
+ const wartortle=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Water Gun","WATER","Special",40,100,25],
+  [1,"Withdraw","WATER","Status",null,null,40],
+  [1,"Bubble","WATER","Special",40,100,30],
+  [3,"Water Gun","WATER","Special",40,100,25],
+  [4,"Tail Whip","NORMAL","Status",null,100,30],
+  [9,"Rapid Spin","NORMAL","Physical",50,100,40],
+  [9,"Bubble","WATER","Special",40,100,30],
+  [10,"Withdraw","WATER","Status",null,null,40],
+  [12,"Bite","DARK","Physical",60,100,25],
+  [15,"Water Pulse","WATER","Special",60,100,20],
+  [15,"Bubble Beam","WATER","Special",65,100,20],
+  [20,"Protect","NORMAL","Status",null,null,10],
+  [20,"Icy Wind","ICE","Special",55,95,15],
+  [25,"Rain Dance","WATER","Status",null,null,5],
+  [30,"Aqua Tail","WATER","Physical",90,90,10],
+  [30,"Aqua Ring","WATER","Status",null,null,20],
+  [35,"Shell Smash","NORMAL","Status",null,null,15],
+  [35,"Aqua Jet","WATER","Physical",40,100,20],
+  [40,"Iron Defense","STEEL","Status",null,null,15],
+  [45,"Hydro Pump","WATER","Special",110,80,5],
+  [46,"Headbutt","NORMAL","Physical",70,100,15],
+  [50,"Skull Bash","NORMAL","Physical",130,100,10]
+ ];
+ const blastoiseSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/blastoise','https://mmobreeder.com/pokemon/blastoise']);
+ const blastoise=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Water Gun","WATER","Special",40,100,25],
+  [1,"Withdraw","WATER","Status",null,null,40],
+  [1,"Flash Cannon","STEEL","Special",80,100,10],
+  [1,"Fake Out","NORMAL","Physical",40,100,10],
+  [1,"Aqua Jet","WATER","Physical",40,100,20],
+  [1,"Bubble","WATER","Special",40,100,30],
+  [3,"Water Gun","WATER","Special",40,100,25],
+  [4,"Tail Whip","NORMAL","Status",null,100,30],
+  [9,"Rapid Spin","NORMAL","Physical",50,100,40],
+  [9,"Bubble","WATER","Special",40,100,30],
+  [10,"Withdraw","WATER","Status",null,null,40],
+  [12,"Bite","DARK","Physical",60,100,25],
+  [15,"Water Pulse","WATER","Special",60,100,20],
+  [15,"Bubble Beam","WATER","Special",65,100,20],
+  [20,"Protect","NORMAL","Status",null,null,10],
+  [20,"Icy Wind","ICE","Special",55,95,15],
+  [25,"Rain Dance","WATER","Status",null,null,5],
+  [30,"Aqua Tail","WATER","Physical",90,90,10],
+  [30,"Aqua Ring","WATER","Status",null,null,20],
+  [35,"Shell Smash","NORMAL","Status",null,null,15],
+  [40,"Iron Defense","STEEL","Status",null,null,15],
+  [49,"Hydro Pump","WATER","Special",110,80,5],
+  [54,"Headbutt","NORMAL","Physical",70,100,15],
+  [56,"Skull Bash","NORMAL","Physical",130,100,10]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
