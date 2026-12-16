@@ -42,6 +42,7 @@ const areaInteractions={
   {id:'interaction:unova:nacrene-city:cafe-waitress',name:'Café Warehouse waitress',location:'Café Warehouse, Nacrene City',kind:'Gift',role:'Soda Pop; Wednesday is listed, but reset timing is not verified.',itemIds:['soda'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'}
  ],
  'unova:icirrus-city':[
+  {id:'interaction:unova:icirrus-city:brycen-frost-breath',name:'Brycen (Frost Breath)',location:'Icirrus City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Brycen to receive TM Frost Breath.',itemIds:['gym-frost-breath'],source:'https://seviichamp.blogspot.com/2017/11/pokemmo-guide-unova-locations-items-and_5.html'},
   {id:'interaction:unova:icirrus-city:brick-break-giver',name:'Pokémon Center TM giver',location:'Inside Icirrus Pokémon Center',kind:'Gift',role:'Talk to the older woman to receive TM Brick Break.',itemIds:['brick'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'},
   {id:'interaction:unova:icirrus-city:rage-candy-bar-giver',name:'Former Team Rocket member’s wife',location:'Former Team Rocket member’s house',kind:'Seasonal gift',role:'Talk to her in winter for a RageCandyBar.',itemIds:['rage'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'},
   {id:'interaction:unova:icirrus-city:fan-club-chairman',name:'Pokémon Fan Club chairman',location:'Pokémon Fan Club, northwest of the Pokémon Center',kind:'Show a Pokémon',role:'Show a Pokémon that has gained levels since you met it: 25–49 for Exp. Share, 50–98 for Cleanse Tag, or 99 for King’s Rock.',itemIds:['exp','cleanse','king'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'}
@@ -61,9 +62,11 @@ const areaInteractions={
   {id:'interaction:unova:route-10:veteran-dusk-stone',name:'Veteran (Dusk Stone)',location:'Along the Route 10 path beyond the bridge south of the dark grass',kind:'Gift',role:'Speak to the Veteran to receive a Dusk Stone.',itemIds:['dusk-stone'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_10'}
  ],
  'unova:undella-town':[
+  {id:'interaction:unova:undella-town:relic-item-buyer',name:'Relic item buyer',location:'The Riches’ villa',kind:'Sells to NPC',role:'The man dressed as a Black Belt is listed as a buyer of relic items from the Abyssal Ruins. Check his offer in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Undella_Town'},
   {id:'interaction:unova:undella-town:dive-giver',name:'Dive giver',location:'Outside Cynthia’s villa',kind:'Gift',role:'Talk to the girl in front of the house to receive HM Dive.',itemIds:['dive'],source:'https://www.pikammo.fr/Pokemmo/en/items/hm-dive'}
  ],
  'unova:nimbasa-city':[
+  {id:'interaction:unova:nimbasa-city:elesa-volt-switch',name:'Elesa (Volt Switch)',location:'Nimbasa City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Elesa to receive TM Volt Switch.',itemIds:['volt'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'},
   {id:'interaction:unova:nimbasa-city:day-care-man-bike',name:'Day-Care Man (Bicycle)',location:'Nimbasa City entrance',kind:'Story gift',role:'Defeat Team Plasma at the entrance to receive the Bicycle from the Day-Care Man.',itemIds:['bike'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
   {id:'interaction:unova:nimbasa-city:subway-recorder-giver',name:'Ace Trainer (Vs. Recorder)',location:'Battle Subway entrance',kind:'Gift',role:'Talk to the Ace Trainer exiting the Battle Subway for the Vs. Recorder.',itemIds:['recorder'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
   {id:'interaction:unova:nimbasa-city:sun-stone-giver',name:'Ace Trainer (Sun Stone)',location:'Building north of the Pokémon Center',kind:'Gift',role:'Speak to the Ace Trainer to receive a Sun Stone.',itemIds:['sun'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
@@ -73,6 +76,8 @@ const areaInteractions={
   {id:'interaction:unova:nimbasa-city:echoed-voice-giver',name:'Musical Theater employee',location:'Musical Theater, east of the desk',kind:'Gift',role:'Talk to the employee northeast of the desk to receive TM Echoed Voice.',itemIds:['echo'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:castelia-city':[
+  {id:'interaction:unova:castelia-city:president-geoff',name:'Janitor / President Geoff (Exp. Share)',location:'Battle Company, 55F',kind:'Battle reward',role:'Defeat Geoff in the northeast area of 55F for the Exp. Share.',itemIds:['exp'],source:'https://pokemmo.shoutwiki.com/wiki/Exp._Share'},
+  {id:'interaction:unova:castelia-city:cafe-sonata-manager',name:'Café Sonata manager',location:'Café Sonata on Narrow Street',kind:'Gift',role:'Speak to the bartender for a Lemonade gift listed in the walkthrough.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
   {id:'interaction:unova:castelia-city:attract-giver',name:'Schoolgirl (Attract)',location:'Upstairs in the southeastern building on the street toward Route 4',kind:'Gift',role:'Talk to the schoolgirl to receive TM Attract.',itemIds:['attract'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
  ],
  'unova:route-7':[
@@ -121,7 +126,11 @@ const areaInteractions={
  'unova:route-14':[
   {id:'interaction:unova:route-14:giallo',name:'Giallo (Bulk Up)',location:'Route 14 waterfalls',kind:'Post-story gift',role:'Bring Surf and Waterfall to reach Giallo during the post-story sage search for TM Bulk Up.',itemIds:['bulk-up'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302'}
  ],
+ 'unova:dreamyard':[
+  {id:'interaction:unova:dreamyard:gorm',name:'Gorm (Swords Dance)',location:'Dreamyard, south of the eastern stairs',kind:'Post-story gift',role:'Find Gorm in the post-story sage search to receive TM Swords Dance.',itemIds:['gorm-swords'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
+ ],
  'unova:mistralton-city':[
+  {id:'interaction:unova:mistralton-city:weather-tm-shop',name:'Weather TM clerk',location:'Pokémon Center Poké Mart counter',kind:'Shop',role:'This counter is listed as selling weather TMs, including Sunny Day and Rain Dance. Check current prices in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
 };
