@@ -21,3 +21,14 @@ test('cancelled request cannot clear replacement request or start fallback',asyn
 test('actual private fallback verifies exact bytes before returning HTML',{skip:!process.env.REGION_FALLBACK_FIXTURE},async()=>{
  const bytes=fs.readFileSync(process.env.REGION_FALLBACK_FIXTURE),sha='aaa52909e2f51cb82157bc958b38f3de2d7bac5603b19d3215f8b93b175dda48';const api=make(async url=>url.endsWith('v69')?missing():new Response(bytes,{headers:{'content-type':'application/octet-stream'}}),async b=>{const data=Buffer.from(await b.arrayBuffer());assert.equal(crypto.createHash('sha256').update(data).digest('hex'),sha);return new TextDecoder('utf-8',{fatal:true}).decode(data)});const result=await api.loadHostedRegionPack();assert.equal(result.version,'v30');assert.match(result.html,/id="kanto"/);assert.match(result.html,/id="johto"/);assert.match(result.html,/id="hoenn"/);assert.match(result.html,/id="sinnoh"/)
 });
+
+test('actual fixture same-length corruption cannot open any region',{skip:!process.env.REGION_FALLBACK_FIXTURE},async()=>{
+ const bytes=fs.readFileSync(process.env.REGION_FALLBACK_FIXTURE),expected='aaa52909e2f51cb82157bc958b38f3de2d7bac5603b19d3215f8b93b175dda48';
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),expected);
+ const bad=Buffer.from(bytes);bad[bad.length-2]^=1;let verified=0;
+ const api=make(async url=>url.endsWith('v69')?missing():new Response(bad,{headers:{'content-type':'application/octet-stream'}}),async b=>{
+  verified++;const actual=crypto.createHash('sha256').update(Buffer.from(await b.arrayBuffer())).digest('hex');
+  if(actual!==expected)throw Error('Private preview integrity check failed');return 'unexpected';
+ });
+ assert.equal(await api.loadHostedRegionPack(),null);assert.equal(verified,1);
+});
