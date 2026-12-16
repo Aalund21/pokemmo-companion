@@ -10,5 +10,5 @@ test('five PR 230 story and trade held-item references preserve unique sourced e
  a.equal(JSON.stringify(rows),before);
 });
 test('conflicting trade species and held items are never asserted as verified links',()=>{
- for(const [area,id] of [['unova:driftveil-city','sitrus'],['unova:route-15','max-elixir']]){const r=rows.find(x=>x.id===area),key=JSON.stringify([area,'items',id]),ts=A.npcTradeReferences(rows,area);a.ok(ts.length);a.ok(ts.every(t=>t.itemKey!==key&&t.held===null&&['incomplete','conflict'].includes(t.status)));a.ok(A.unresolvedGiftReferences([r]).some(x=>x.itemId===id));}
+ for(const [area,id,expected] of [['unova:driftveil-city','sitrus','source-listed'],['unova:route-15','max-elixir','conflict']]){const r=rows.find(x=>x.id===area),key=JSON.stringify([area,'items',id]),ts=A.npcTradeReferences(rows,area);a.ok(ts.length);a.ok(ts.every(t=>t.itemKey!==key&&t.held===null&&t.status===expected));a.ok(A.unresolvedGiftReferences([r]).some(x=>x.itemId===id));if(expected==='conflict')a.ok(ts.every(t=>t.output===null));}
 });
