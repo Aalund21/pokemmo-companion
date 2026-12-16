@@ -46,6 +46,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ for(const [area,ids] of [['Chargestone Cave',['lucky-egg','nugget']],['Tubeline Bridge',['flame']],['Route 18',['larvesta-egg','double-team']]]){
+  const ref=read(area);assert.deepEqual(ref.npcs.flatMap(n=>n.itemIds),ids);
+  assert.ok(ids.every(id=>ref.gifts.some(g=>g.id===id)));assert.deepEqual(ref.roleLinks,{});
+ }
  const castelia=read('Castelia City'),r7=read('Route 7'),driftveil=read('Driftveil City');
  assert.ok(castelia.npcs.some(n=>n.itemIds.includes('attract')));
  assert.deepEqual(r7.npcs.map(n=>[n.kind,n.itemIds]),[['Gift',['charge-beam']],['Party healing',[]]]);
