@@ -37,7 +37,7 @@
   let generation=0,controller=null,closed=false,selected=null,history=[],zoom=1,overview=null;
   const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
   function cancelOverview(){overview?.controller.abort();overview=null}
-  const dispose=()=>{closed=true;generation++;controller?.abort();cancelOverview()};
+  const dispose=()=>{closed=true;generation++;controller?.abort();cancelOverview();resizeObserver?.disconnect()};
   const toolbar=el('div','');toolbar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
   button('↑ World map',()=>{dispose();onBack()},toolbar);button('Full map / offline preview',()=>{dispose();onLegacy()},toolbar);
   const back=button('← Previous section',()=>{const id=history.pop();if(id!==undefined)void open(id,false)},toolbar);back.disabled=true;
@@ -57,6 +57,7 @@
   function setStatus(s){status.textContent=s;onStatus(s)}
   const fit=()=>{const w=Math.max(1,view.clientWidth-2);const base=overview?Math.min(w,Math.max(1,view.clientHeight-2)*overview.width/overview.height):w;svg.style.width=Math.max(1,Math.round(base*zoom))+'px';svg.style.height='auto';if(overview)void loadVisibleTiles(overview)};
   view.addEventListener('scroll',()=>{if(overview)void loadVisibleTiles(overview)},{passive:true});
+  const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!closed)fit()}):null;resizeObserver?.observe(view);
   button('−',()=>{zoom=Math.max(1,zoom/1.5);fit()},controls);button('+',()=>{zoom=Math.min(8,zoom*1.5);fit()},controls);button('Fit',()=>{zoom=1;fit();view.scrollLeft=view.scrollTop=0},controls);
   const names=Object.entries(directory.names).filter(([id,n])=>validId(id)&&typeof n==='string');
   const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
@@ -69,7 +70,7 @@
    try{
     while(overview===state&&!state.controller.signal.aborted){
      const rect=view.getBoundingClientRect(),visible=new Set();
-     for(const tile of state.tiles){if(!tile.id||state.loaded.has(tile.id))continue;const b=tile.node.getBoundingClientRect();if(b.right>=rect.left&&b.left<=rect.right&&b.bottom>=rect.top&&b.top<=rect.bottom)visible.add(tile.id)}
+     for(const tile of state.tiles){if(!tile.id||state.loaded.has(tile.id))continue;const b=tile.placeholder.getBoundingClientRect();if(b.right>=rect.left&&b.left<=rect.right&&b.bottom>=rect.top&&b.top<=rect.bottom)visible.add(tile.id)}
      const batch=[...visible].slice(0,12);if(!batch.length)break;
      const images=await client.tiles(region,state.component,batch,release,state.controller.signal);
      if(overview!==state||closed)return;
@@ -93,8 +94,8 @@
     const g=draw('g',{role:'button',tabindex:0,'aria-label':'Open '+label(c.id)});
     g.onclick=()=>void open(c.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();void open(c.id)}};
     const attrs={x:(c.x-x0)*unit,y:(c.z-z0)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};
-    draw('rect',{...attrs,fill:'#354550',stroke:'#72838c','stroke-width':.25},g);
-    if(c.image){const node=draw('image',{...attrs,preserveAspectRatio:'none','pointer-events':'none'},g);state.tiles.push({id:c.image,node})}
+    const placeholder=draw('rect',{...attrs,fill:'#354550',stroke:'#72838c','stroke-width':.25},g);
+    if(c.image){const node=draw('image',{...attrs,preserveAspectRatio:'none','pointer-events':'none'},g);state.tiles.push({id:c.image,node,placeholder})}
     const t=draw('title',{},g);t.textContent=label(c.id);
    }
    title.textContent=regionName+' · regional overview';note.textContent='Original ROM terrain reference. '+(comp.review?'Component seams under review; geography not verified. ':'')+'Only visible artwork is requested; gameplay movement is not certified.';zoom=1;view.scrollLeft=view.scrollTop=0;fit();
