@@ -34,6 +34,9 @@ const links=require('./beta-npc-native-links.cjs');
 // Area-level interactions: deliberately not sprite links or navigation coordinates.
 const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
 const areaInteractions={
+ 'unova:route-15':[
+  {id:'interaction:unova:route-15:trailer-trade',name:'Trailer trader (Ditto request)',location:'Trailer on Route 15',kind:'Pokémon trade reference',role:'A PokeMMO walkthrough lists Klang for Ditto; the area wiki lists Rotom instead. Check the offered Pokémon in game before trading. Neither is confirmed here as a wild encounter.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'}
+ ],
  'unova:nacrene-city':[
   {id:'interaction:unova:nacrene-city:lenora-story-stone',name:'Lenora (story stone)',location:'Nacrene Museum after the Relic Castle story visit',kind:'Story gift',role:'Return to the museum after the Relic Castle story event. Sources disagree on the identity of the story stone; check the in-game dialogue.',itemIds:[],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:fossil-restorer',name:'Museum fossil restorer',location:'Nacrene Museum reception',kind:'Fossil restoration',role:'Bring a Pokémon fossil to the museum scientist to revive it. A Plume Fossil becomes Archen.',itemIds:[],source:'https://www.pikammo.fr/Pokemmo/en/items/plume-fossil'},
@@ -91,6 +94,7 @@ const areaInteractions={
   {id:'interaction:unova:castelia-city:attract-giver',name:'Schoolgirl (Attract)',location:'Upstairs in the southeastern building on the street toward Route 4',kind:'Gift',role:'Talk to the schoolgirl to receive TM Attract.',itemIds:['attract'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
  ],
  'unova:route-7':[
+  {id:'interaction:unova:route-7:emolga-trade',name:'Hiker (Emolga trade)',location:'House on Route 7',kind:'Pokémon trade',role:'Offer Boldore to the Hiker for Emolga. This is an NPC trade, not a wild encounter.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'},
   {id:'interaction:unova:route-7:charge-beam-giver',name:'Charge Beam giver',location:'Dirt path near the Mistralton City approach',kind:'Gift',role:'Talk to the girl on the path to receive TM Charge Beam.',itemIds:['charge-beam'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
   {id:'interaction:unova:route-7:house-healer',name:'Healer in the Route 7 house',location:'Inside the house on Route 7',kind:'Party healing',role:'Speak to the woman inside to heal your Pokémon on the way to Twist Mountain.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Unova_Route_7'}
  ],
@@ -108,7 +112,7 @@ const areaInteractions={
   {id:'interaction:unova:tubeline-bridge:flame-charge-giver',name:'Running Battle Girl',location:'Tubeline Bridge',kind:'Gift',role:'Talk to the running Battle Girl for TM Flame Charge.',itemIds:['flame'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
  ],
  'unova:route-18':[
-  {id:'interaction:unova:route-18:larvesta-egg-giver',name:'Ranger (Larvesta Egg)',location:'House on Route 18',kind:'Pokémon gift',role:'Talk to the Ranger inside for the Larvesta Egg.',itemIds:['larvesta-egg'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_18'},
+  {id:'interaction:unova:route-18:larvesta-egg-giver',name:'Ranger (Larvesta Egg)',location:'House on Route 18',kind:'Pokémon gift',role:'Talk to the Ranger inside for the gift egg, then hatch it to obtain Larvesta. The gift is separate from wild encounters.',itemIds:['larvesta-egg'],source:'https://pokemmo.fandom.com/wiki/Unova_Route_18'},
   {id:'interaction:unova:route-18:rood',name:'Rood',location:'Southwestern part of Route 18',kind:'Post-story gift',role:'Find Rood after the story for TM Double Team.',itemIds:['double-team'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
  ],
  'unova:pinwheel-forest':[
@@ -187,6 +191,7 @@ const areaInteractions={
 };
 // Enrich bundled records by stable ID without adding a second card for the same NPC.
 const areaInteractionDetails=Object.fromEntries([
+  {id:'interaction:unova:driftveil-city:basculin-trader',name:'Basculin trader',location:'House southeast of the Driftveil Pokémon Center',kind:'Pokémon trade',role:'Offer Minccino to the NPC in orange for a red-striped Basculin. This is an NPC trade, not a wild encounter.',itemIds:['sitrus'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'},
   {"id":"interaction:unova:striaton-city:southeast-npc","name":"NPC in southeastern building","location":"NPC in southeastern building","kind":"Gift / reward reference","role":"Talk to the NPC in the southeastern building for a Great Ball.","itemIds":["great-ball"],"source":"https://pokemmo.shoutwiki.com/wiki/Striaton_City","verification":"Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."},
   {"id":"interaction:unova:striaton-city:roughneck","name":"Roughneck","location":"Roughneck in far eastern alley","kind":"Gift / reward reference","role":"Speak to the Roughneck in the narrow eastern alley for a Dusk Ball.","itemIds":["alley-dusk-ball"],"source":"https://pokemmo.shoutwiki.com/wiki/Striaton_City","verification":"Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."},
   {"id":"interaction:unova:striaton-city:schoolboy","name":"Schoolboy","location":"Schoolboy quiz, northeast area","kind":"Gift / reward reference","role":"Answer the quiz correctly for a Full Heal. The walkthrough lists Yes, Antidote, then Awakening.","itemIds":["school-full-heal"],"source":"https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html","verification":"Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."},
