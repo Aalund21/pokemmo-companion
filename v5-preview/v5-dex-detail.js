@@ -523,8 +523,148 @@ const V5DexDetail=(function dex(){
   [50,"Flare Blitz","FIRE","Physical",120,100,15],
   [55,"Roar","NORMAL","Status",null,null,20]
  ];
+ const patratSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/patrat','https://mmobreeder.com/pokemon/patrat']);
+ const patrat=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [3,"Leer","NORMAL","Status",null,100,30],
+  [6,"Bite","DARK","Physical",60,100,25],
+  [8,"Bide","NORMAL","Physical",null,null,10],
+  [11,"Detect","FIGHTING","Status",null,null,5],
+  [13,"Sand Attack","GROUND","Status",null,100,15],
+  [16,"Crunch","DARK","Physical",80,100,15],
+  [18,"Hypnosis","PSYCHIC","Status",null,60,20],
+  [21,"Super Fang","NORMAL","Physical",null,90,10],
+  [23,"After You","NORMAL","Status",null,null,15],
+  [26,"Focus Energy","NORMAL","Status",null,null,30],
+  [28,"Work Up","NORMAL","Status",null,null,30],
+  [31,"Hyper Fang","NORMAL","Physical",80,90,15],
+  [33,"Nasty Plot","DARK","Status",null,null,20],
+  [36,"Mean Look","NORMAL","Status",null,null,5],
+  [38,"Baton Pass","NORMAL","Status",null,null,40],
+  [41,"Slam","NORMAL","Physical",80,75,20]
+ ];
+ const watchogSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/watchog','https://mmobreeder.com/pokemon/watchog']);
+ const watchog=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [1,"Bite","DARK","Physical",60,100,25],
+  [1,"Low Kick","FIGHTING","Physical",null,100,20],
+  [3,"Leer","NORMAL","Status",null,100,30],
+  [6,"Bite","DARK","Physical",60,100,25],
+  [8,"Bide","NORMAL","Physical",null,null,10],
+  [11,"Detect","FIGHTING","Status",null,null,5],
+  [13,"Sand Attack","GROUND","Status",null,100,15],
+  [16,"Crunch","DARK","Physical",80,100,15],
+  [18,"Hypnosis","PSYCHIC","Status",null,60,20],
+  [20,"Confuse Ray","GHOST","Status",null,100,10],
+  [21,"Super Fang","NORMAL","Physical",null,90,10],
+  [25,"After You","NORMAL","Status",null,null,15],
+  [26,"Focus Energy","NORMAL","Status",null,null,30],
+  [28,"Work Up","NORMAL","Status",null,null,30],
+  [32,"Psych Up","NORMAL","Status",null,null,10],
+  [33,"Nasty Plot","DARK","Status",null,null,20],
+  [36,"Hyper Fang","NORMAL","Physical",80,90,15],
+  [40,"Iron Tail","STEEL","Physical",100,75,15],
+  [43,"Mean Look","NORMAL","Status",null,null,5],
+  [46,"Baton Pass","NORMAL","Status",null,null,40],
+  [46,"Take Down","NORMAL","Physical",90,85,20],
+  [50,"Slam","NORMAL","Physical",80,75,20],
+  [50,"Double-Edge","NORMAL","Physical",120,100,15]
+ ];
+ const lillipupSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/lillipup','https://mmobreeder.com/pokemon/lillipup']);
+ const lillipup=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [4,"Work Up","NORMAL","Status",null,null,30],
+  [5,"Odor Sleuth","NORMAL","Status",null,null,40],
+  [8,"Bite","DARK","Physical",60,100,25],
+  [12,"Retaliate","NORMAL","Physical",70,100,5],
+  [24,"Crunch","DARK","Physical",80,100,15],
+  [28,"Take Down","NORMAL","Physical",90,85,20],
+  [32,"Helping Hand","NORMAL","Status",null,null,20],
+  [36,"Reversal","FIGHTING","Physical",null,100,15],
+  [40,"Roar","NORMAL","Status",null,null,20],
+  [44,"Last Resort","NORMAL","Physical",140,100,5],
+  [48,"Giga Impact","NORMAL","Physical",150,90,5]
+ ];
+ const herdierSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/herdier','https://mmobreeder.com/pokemon/herdier']);
+ const herdier=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [1,"Bite","DARK","Physical",60,100,25],
+  [1,"Odor Sleuth","NORMAL","Status",null,null,40],
+  [1,"Work Up","NORMAL","Status",null,null,30],
+  [5,"Odor Sleuth","NORMAL","Status",null,null,40],
+  [8,"Bite","DARK","Physical",60,100,25],
+  [12,"Retaliate","NORMAL","Physical",70,100,5],
+  [20,"Work Up","NORMAL","Status",null,null,30],
+  [30,"Crunch","DARK","Physical",80,100,15],
+  [36,"Take Down","NORMAL","Physical",90,85,20],
+  [42,"Helping Hand","NORMAL","Status",null,null,20],
+  [48,"Reversal","FIGHTING","Physical",null,100,15],
+  [54,"Roar","NORMAL","Status",null,null,20],
+  [60,"Last Resort","NORMAL","Physical",140,100,5],
+  [66,"Giga Impact","NORMAL","Physical",150,90,5]
+ ];
+ const stoutlandSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/stoutland','https://mmobreeder.com/pokemon/stoutland']);
+ const stoutland=[
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [1,"Leer","NORMAL","Status",null,100,30],
+  [1,"Bite","DARK","Physical",60,100,25],
+  [1,"Odor Sleuth","NORMAL","Status",null,null,40],
+  [1,"Thunder Fang","ELECTRIC","Physical",65,95,15],
+  [1,"Ice Fang","ICE","Physical",65,95,15],
+  [1,"Fire Fang","FIRE","Physical",65,95,15],
+  [1,"Work Up","NORMAL","Status",null,null,30],
+  [5,"Odor Sleuth","NORMAL","Status",null,null,40],
+  [8,"Bite","DARK","Physical",60,100,25],
+  [12,"Retaliate","NORMAL","Physical",70,100,5],
+  [20,"Work Up","NORMAL","Status",null,null,30],
+  [30,"Crunch","DARK","Physical",80,100,15],
+  [38,"Take Down","NORMAL","Physical",90,85,20],
+  [46,"Helping Hand","NORMAL","Status",null,null,20],
+  [54,"Reversal","FIGHTING","Physical",null,100,15],
+  [62,"Roar","NORMAL","Status",null,null,20],
+  [70,"Last Resort","NORMAL","Physical",140,100,5],
+  [78,"Giga Impact","NORMAL","Physical",150,90,5]
+ ];
+ const blitzleSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/blitzle','https://mmobreeder.com/pokemon/blitzle']);
+ const blitzle=[
+  [1,"Quick Attack","NORMAL","Physical",40,100,30],
+  [4,"Tail Whip","NORMAL","Status",null,100,30],
+  [8,"Charge","ELECTRIC","Status",null,null,20],
+  [11,"Shock Wave","ELECTRIC","Special",60,null,20],
+  [15,"Thunder Wave","ELECTRIC","Status",null,90,20],
+  [18,"Flame Charge","FIRE","Physical",50,100,20],
+  [22,"Pursuit","DARK","Physical",40,100,20],
+  [22,"Spark","ELECTRIC","Physical",65,100,20],
+  [25,"Stomp","NORMAL","Physical",65,100,20],
+  [29,"Discharge","ELECTRIC","Special",80,100,15],
+  [33,"Agility","PSYCHIC","Status",null,null,30],
+  [35,"Wild Charge","ELECTRIC","Physical",90,100,15],
+  [40,"Thrash","NORMAL","Physical",120,100,10]
+ ];
+ const zebstrikaSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/zebstrika','https://mmobreeder.com/pokemon/zebstrika']);
+ const zebstrika=[
+  [1,"Tail Whip","NORMAL","Status",null,100,30],
+  [1,"Thunder Wave","ELECTRIC","Status",null,90,20],
+  [1,"Quick Attack","NORMAL","Physical",40,100,30],
+  [1,"Charge","ELECTRIC","Status",null,null,20],
+  [4,"Tail Whip","NORMAL","Status",null,100,30],
+  [8,"Charge","ELECTRIC","Status",null,null,20],
+  [11,"Shock Wave","ELECTRIC","Special",60,null,20],
+  [15,"Thunder Wave","ELECTRIC","Status",null,90,20],
+  [18,"Flame Charge","FIRE","Physical",50,100,20],
+  [22,"Pursuit","DARK","Physical",40,100,20],
+  [25,"Spark","ELECTRIC","Physical",65,100,20],
+  [31,"Stomp","NORMAL","Physical",65,100,20],
+  [36,"Discharge","ELECTRIC","Special",80,100,15],
+  [42,"Agility","PSYCHIC","Status",null,null,30],
+  [47,"Wild Charge","ELECTRIC","Physical",90,100,15],
+  [53,"Thrash","NORMAL","Physical",120,100,10]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>

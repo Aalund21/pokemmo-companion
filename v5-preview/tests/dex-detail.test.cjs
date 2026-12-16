@@ -103,3 +103,16 @@ test('all three Unova starter families retain species-specific level-up data',()
   a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
  }
 });
+
+test('reviewed early Unova encounters preserve distinct levels, metadata and import precedence',()=>{
+ const a=require('node:assert/strict'),catalog=new Map();
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[504,17,[41,"Slam","NORMAL","Physical",80,75,20]],[505,25,[50,"Double-Edge","NORMAL","Physical",120,100,15]],[506,13,[48,"Giga Impact","NORMAL","Physical",150,90,5]],[507,16,[66,"Giga Impact","NORMAL","Physical",150,90,5]],[508,19,[78,"Giga Impact","NORMAL","Physical",150,90,5]],[522,13,[40,"Thrash","NORMAL","Physical",120,100,10]],[523,16,[53,"Thrash","NORMAL","Physical",120,100,10]]]){
+  const ref=A.selectLearnset(id,undefined,catalog);
+  a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+  a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+  a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+  const m=ref.rows.find(m=>m.name===move&&m.level===level);
+  a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+  a.deepEqual(A.selectLearnset(id,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
+ }
+});
