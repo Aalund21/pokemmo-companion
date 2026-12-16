@@ -37,13 +37,34 @@ let pendingPack=Promise.resolve();
 function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
 function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer/interaction review v11/v12/v13 or walk trace v14/v15 or named sections v16/v17 or facing review v18/v19 or interior names v20 or item review v21 or transition routing v23 or Surf candidate v24 or elevator reference v25 or interior clearance v26 or aligned interior art v27 or textured props v28 or unified camera v29 or Johto camera v30 or combined navigation and artwork v67 or recovered-section navigator v68 or interior tile trace v69) once to open '+name+'. It stays on this device.';regionInput.focus()}
 async function readHostedRegionPack(response,fallback=false){
- if(!response.ok||!/^application\/octet-stream(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body)return null;
+ if(!response.ok||!/^application\/octet-stream(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body){await response.body?.cancel().catch(()=>{});return null}
  const bytes=19622499,expectedBytes=fallback?15097383:bytes,reader=response.body.getReader(),data=new Uint8Array(expectedBytes);let offset=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>expectedBytes)throw Error('Regional preview exceeds expected size');data.set(value,offset);offset+=value.length}
  if(offset!==expectedBytes)throw Error('Regional preview incomplete');
  return verifyRegionPack(new Blob([data],{type:'text/html'}));
  }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
+// Share in-flight downloads across rapid region selections, but never cache a failure.
+let hostedPackRequest=null;
+function loadHostedRegionPack(){
+ if(hostedPackRequest)return hostedPackRequest.promise;
+ const controller=new AbortController(),request={controller,promise:null};hostedPackRequest=request;
+ request.promise=(async()=>{
+  for(const version of ['v69','v30']){
+   if(controller.signal.aborted)return null;
+   try{
+    const response=await fetch('/api/private-region-pack/'+version,{credentials:'same-origin',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
+    if(response.status===401||response.status===403||response.status===429){await response.body?.cancel().catch(()=>{});return null}
+    const html=await readHostedRegionPack(response,version==='v30');
+    if(controller.signal.aborted)return null;
+    if(html!==null)return {html,version};
+   }catch(e){if(controller.signal.aborted)return null}
+  }
+  return null;
+ })().finally(()=>{if(hostedPackRequest===request)hostedPackRequest=null});
+ return request.promise;
+}
+function cancelHostedRegionPack(){const request=hostedPackRequest;hostedPackRequest=null;request?.controller.abort()}
 async function restorePrivateRegion(name){
  const revision=++packRevision,id=sequence;
  let savedInvalid=false;status.textContent='Checking saved private preview…';
@@ -53,12 +74,9 @@ async function restorePrivateRegion(name){
   if(html!==null){regionPack=html;packSaved=true;showPrivateRegion(name);return}
  }catch(e){if(revision!==packRevision||id!==sequence)return;savedInvalid=true}
  status.textContent='Opening hosted regional preview…';
- for(const version of ['v69','v30'])try{
-  const response=await fetch('/api/private-region-pack/'+version,{credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(60000)});
-  const html=await readHostedRegionPack(response,version==='v30');
-  if(revision!==packRevision||id!==sequence)return;
-  if(html!==null){regionPack=html;packSaved=false;hostedRegionVersion=version;showPrivateRegion(name);return}
- }catch(e){if(revision!==packRevision||id!==sequence)return}
+ const result=await loadHostedRegionPack();
+ if(revision!==packRevision||id!==sequence)return;
+ if(result){regionPack=result.html;packSaved=false;hostedRegionVersion=result.version;showPrivateRegion(name);return}
  promptRegionPack(name,(savedInvalid?'Saved preview unavailable or invalid. ':'')+'Hosted preview unavailable; offline fallback.');
 }
 
@@ -99,7 +117,7 @@ function showPrivateRegion(name){
  input.disabled=false;hosted.disabled=false;document.getElementById('mapOptions').open=false;
 }
 regionInput.addEventListener('change',async()=>{
- const file=regionInput.files?.[0];if(!file)return;const revision=++packRevision,id=sequence;
+ const file=regionInput.files?.[0];if(!file)return;cancelHostedRegionPack();const revision=++packRevision,id=sequence;
  try{
   const html=await verifyRegionPack(file);if(revision!==packRevision||id!==sequence)return;
   let saved=false;
@@ -110,13 +128,13 @@ regionInput.addEventListener('change',async()=>{
  finally{if(revision===packRevision)regionInput.value=''}
 });
 forgetPack.onclick=async()=>{
- const revision=++packRevision,id=sequence;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';forgetPack.disabled=true;
+ cancelHostedRegionPack();const revision=++packRevision,id=sequence;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';forgetPack.disabled=true;
  try{await queuePack(()=>packTransaction('readwrite',s=>s.delete(KEY)));if(revision===packRevision&&id===sequence)openHosted()}
  catch(e){if(revision===packRevision&&id===sequence)status.textContent='Could not erase saved preview. Clear this site’s browser data to remove it.'}
  finally{forgetPack.disabled=false}
 };
 
-function closeMap(){regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function closeMap(){cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
