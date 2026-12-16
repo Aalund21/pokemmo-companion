@@ -212,3 +212,14 @@ test('remaining Unova single-stage, monkey and trade-evolution references keep t
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('Unova fossil, wild and cave families keep corroborated level-ups; Cubchoo and Beartic list Hail',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[509,24,[39,"Snatch","DARK","Status",null,null,10]],[510,26,[47,"Snatch","DARK","Status",null,null,10]],[564,19,[45,"Shell Smash","NORMAL","Status",null,null,15]],[565,22,[51,"Shell Smash","NORMAL","Status",null,null,15]],[566,20,[45,"Endeavor","NORMAL","Physical",null,100,5]],[567,20,[51,"Endeavor","NORMAL","Physical",null,100,5]],[585,17,[42,"Solar Beam","GRASS","Special",120,100,10]],[586,21,[52,"Solar Beam","GRASS","Special",120,100,10]],[592,20,[55,"Wring Out","NORMAL","Special",null,100,5]],[593,24,[61,"Wring Out","NORMAL","Special",null,100,5]],[605,20,[60,"Psychic","PSYCHIC","Special",90,100,10]],[606,25,[68,"Psychic","PSYCHIC","Special",90,100,10]],[613,17,[42,"Sheer Cold","ICE","Special",null,30,5]],[614,29,[51,"Superpower","FIGHTING","Physical",120,100,5]],[615,23,[60,"Explosion","NORMAL","Physical",250,100,5]],[621,18,[55,"Superpower","FIGHTING","Physical",120,100,5]],[622,23,[61,"Focus Punch","FIGHTING","Physical",150,100,20]],[623,22,[69,"Focus Punch","FIGHTING","Physical",150,100,20]],[636,16,[90,"Thrash","NORMAL","Physical",120,100,10]],[637,38,[100,"Fiery Dance","FIRE","Special",80,100,10]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.equal(r.sourceURLs.length,id===613||id===614?3:2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ if(id===613||id===614){a.equal(r.rows.some(x=>x.name==='Snowscape'),false);a.equal(r.rows.some(x=>x.name==='Hail'&&x.level===30&&x.pp===10),true);}
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
