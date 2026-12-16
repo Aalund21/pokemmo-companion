@@ -150,3 +150,15 @@ test('regional warp markers honor explicit source matrices without hiding shared
  for(const v of views)for(const m of v.markers)assert.deepEqual(m.destination,{name:'Room',zone:2});
  assert.equal(c.areas.find(a=>a.name==='Room').views[0].markers[0].key,'2:0');
 });
+
+test('explicit arrival evidence on a different season cannot override an existing matching regional variant',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route A',zone:1,regional:[[0,1,1],[175,1,1]]},{name:'Route B',zone:2,regional:[[0,2,1],[175,2,1]]}],matrices:{0:[{x:1,y:1},{x:2,y:1}],175:[{x:1,y:1},{x:2,y:1}]},stitchedImages:{'0_1_1':'maps/a.png','175_1_1':'maps/a.png','0_2_1':'maps/z.webp','175_2_1':'maps/z.webp'},nativeWarps:{records:{'1:0':{zone:1,target_zone:2,target_warp:0,anchor:[1,1,6,6]},'2:0':{zone:2,target_zone:1,matrix:175,anchor:[2,1,8,9]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const views=c.areas.find(a=>a.name==='Route A').views;
+ const standard=views.find(v=>v.matrix==='0').markers.find(m=>m.type==='warp');
+ assert.equal(standard.destination,undefined);assert.match(standard.connectionLabel,/destination ambiguous/);
+ const winter=views.find(v=>v.matrix==='175').markers.find(m=>m.type==='warp');
+ assert.deepEqual(winter.destination,{name:'Route B',zone:2,matrix:'175',arrival:[8.5/32,9.5/32]});
+});
