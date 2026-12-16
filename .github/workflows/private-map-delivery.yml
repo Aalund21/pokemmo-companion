@@ -1,0 +1,44 @@
+name: Private map delivery checks
+on:
+  push:
+    branches:
+      - chatgpt/v5-hosted-four-region-delivery
+    paths:
+      - 'v5-preview/**'
+      - '.github/workflows/private-map-delivery.yml'
+  pull_request:
+    branches:
+      - 'chatgpt/v5-railway-private-beta-*'
+    paths:
+      - 'v5-preview/beta-incremental-map-*.cjs'
+      - 'v5-preview/beta-map-storage.cjs'
+      - 'v5-preview/beta-server.cjs'
+      - 'v5-preview/v5-incremental-map-viewer.js'
+      - 'v5-preview/unova-local-review.html'
+      - 'v5-preview/Dockerfile'
+      - 'v5-preview/tests/*map*.test.cjs'
+      - '.github/workflows/private-map-delivery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-map-delivery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  map-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: v5-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check map module syntax
+        run: |
+          for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs v5-incremental-map-viewer.js; do node --check "$file" || exit 1; done
+      - name: Run private map synthetic regressions
+        run: |
+          node --test tests/beta-map-storage.test.cjs tests/hosted-regional-loader.test.cjs tests/beta-incremental-map-*.test.cjs tests/incremental-map-viewer.test.cjs

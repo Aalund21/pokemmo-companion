@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script>
+</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const MAX_BYTES=100*1024*1024;
@@ -10,7 +10,7 @@ let current=null,sequence=0,controller=null;const hosted=document.getElementById
 const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'}),Object.freeze({bytes:9999121,sha256:'dbca7c682d020dbbaea9ea9e79a56a1afadd663979d767a3c8a7023207549af8'}),Object.freeze({bytes:10193398,sha256:'c69d81e3113a5623129a7692d1d42c5bad733fe49cbb58cc82e412d0ffb2075f'}),Object.freeze({bytes:10422837,sha256:'abd44a10007ab8c935817d33400b6304599351e3298d38e906e39d82822ade4b'}),Object.freeze({bytes:10460551,sha256:'fea6eb183e67b2a9a28d0e94300920ce577be24c9ec6cc51c4b31fc4ad6df01f'}),Object.freeze({bytes:10508260,sha256:'00fbe4ae3133fef24f9ec3a87d8e027a93a43c91a6a401e3feae962c567040f5'}),Object.freeze({bytes:10826646,sha256:'ba39ac637287de33bff57591d9a3d4e601c00a74f234753d5cd0648242caaf2d'}),Object.freeze({bytes:10832089,sha256:'75752a58df0b417c8b8cc8922b6defb3faf8dcba4c9a373761b44ed0a57895d8'}),Object.freeze({bytes:10836693,sha256:'65bff44e046940f55c53e71305b39f26b4835231abd198b0cd3b326f91823ec3'}),Object.freeze({bytes:11586399,sha256:'13e8ce5cdbd0a0efbf3cca6bd809ee5cbe92ec4eaae7d6db34627ea73ea62ca0'}),Object.freeze({bytes:13760200,sha256:'4bbe75ccbfa024ded2c7e8f2764229ae6ea7abb873aaf309b8537b53b426d680'}),Object.freeze({bytes:13761880,sha256:'4d2885e539be94737aac358158cd510b144306a76fdc1523391aabf528919dcc'}),Object.freeze({bytes:13763994,sha256:'fb20d610e45ba8a146554f6d0f024f6a9c99bb5dc8c3d992ca789fc37b00ea5f'}),Object.freeze({bytes:14425322,sha256:'dc4b752e9722dde99dd1e3656de147a14e99aae4ed4c58f01204ab7b6b80da32'}),Object.freeze({bytes:14584115,sha256:'9b75b536ec2157434f8329ed23cafa6ae6b4a30b7a6750b7cdb1312666d31499'}),Object.freeze({bytes:14584828,sha256:'791ae5b62ef0c34562dd1b8ea31a4ccb8f06d05d9851019d1432d2660c355a6d'}),Object.freeze({bytes:14649750,sha256:'753d2c62c97e413990e6a2cfe6a3d4516b39c88ac4bab27660e6d21d3b912e43'}),Object.freeze({bytes:14653609,sha256:'2575ee5a7fc2c80f5657e4b988060ec40dd3cc8489c212b872bb4411e5de82d4'}),Object.freeze({bytes:14660355,sha256:'f6f4a959c56728d8957942d4bd8111423231690cbcc11305a88d027c460ff3ea'}),Object.freeze({bytes:14668633,sha256:'7957e6c8ad74ad3cb9de0440d85cdbf20fcfa9b431399636b8ab813fcdfacf33'}),Object.freeze({bytes:14687095,sha256:'1b00e38dd4d4a842822fbbd48971a0c806078eea0044907631aa0f141d34e523'}),Object.freeze({bytes:14785700,sha256:'acd89c2d94f64f943013e65ef114cfab771a5737061e6be9c8056e8d17c5c9ed'}),Object.freeze({bytes:14911875,sha256:'d71db27a66e02f2c74bd597a0921f51c1b18d8a6cda394e8f1369b6c898e3ff4'}),Object.freeze({bytes:15068402,sha256:'39e9e1fffcc9eb659a11a32c948849920330227239c5f0f61083a070d267edd3'}),Object.freeze({bytes:15097383,sha256:'aaa52909e2f51cb82157bc958b38f3de2d7bac5603b19d3215f8b93b175dda48'}),Object.freeze({bytes:19614897,sha256:'e5dc3a332934fc01a6bcf3e870e8f963ad4f633811ebb7ed96bacf32247515ad'}),Object.freeze({bytes:19620405,sha256:'23194b2db14acbbe0fbcb82ff31ad244a96e9498b4f414b8ef803d05656f4527'}),Object.freeze({bytes:19622499,sha256:'6bf0cf7dad4d2379f6f9ebd661c55a587b6f6c8d1221d41bbea29c58a8447d40'}),Object.freeze({bytes:19622752,sha256:'1d01c9590887b8875709b095bb08124c8202c33a2cb72156339431c576309f1f'})]);
 const privateRegions=Object.freeze({Kanto:'kanto',Hoenn:'hoenn',Johto:'johto',Sinnoh:'sinnoh'});
 const regionInput=document.getElementById('regionPack'),forgetPack=document.getElementById('forgetRegionPack');
-let regionPack=null,requestedRegion='Johto',packRevision=0,packSaved=false;
+let regionPack=null,requestedRegion='Johto',packRevision=0,packSaved=false,hostedRegionVersion='';
 const rememberPack=document.getElementById('rememberRegionPack');
 const DB='pokemmo-private-region-preview',STORE='packs',KEY='active';
 async function verifyRegionPack(file){
@@ -36,15 +36,48 @@ async function packTransaction(mode,fn){const db=await openPackDB();try{return a
 let pendingPack=Promise.resolve();
 function queuePack(fn){const result=pendingPack.then(fn);pendingPack=result.catch(()=>{});return result}
 function promptRegionPack(name,reason=''){document.getElementById('mapOptions').open=true;status.textContent=(reason?reason+' ':'')+'Choose the verified four-region HTML preview (original, boundary v2, NPC review v4 or sprite review v5/v6/v8/v9 or trainer/interaction review v11/v12/v13 or walk trace v14/v15 or named sections v16/v17 or facing review v18/v19 or interior names v20 or item review v21 or transition routing v23 or Surf candidate v24 or elevator reference v25 or interior clearance v26 or aligned interior art v27 or textured props v28 or unified camera v29 or Johto camera v30 or combined navigation and artwork v67 or recovered-section navigator v68 or interior tile trace v69 or accurate trace coordinates v70) once to open '+name+'. It stays on this device.';regionInput.focus()}
+async function readHostedRegionPack(response,fallback=false){
+ if(!response.ok||!/^application\/octet-stream(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body){await response.body?.cancel().catch(()=>{});return null}
+ const bytes=19622499,expectedBytes=fallback?15097383:bytes,reader=response.body.getReader(),data=new Uint8Array(expectedBytes);let offset=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;if(offset+value.length>expectedBytes)throw Error('Regional preview exceeds expected size');data.set(value,offset);offset+=value.length}
+ if(offset!==expectedBytes)throw Error('Regional preview incomplete');
+ return verifyRegionPack(new Blob([data],{type:'text/html'}));
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+}
+// Share in-flight downloads across rapid region selections, but never cache a failure.
+let hostedPackRequest=null;
+function loadHostedRegionPack(){
+ if(hostedPackRequest)return hostedPackRequest.promise;
+ const controller=new AbortController(),request={controller,promise:null};hostedPackRequest=request;
+ request.promise=(async()=>{
+  for(const version of ['v69','v30']){
+   if(controller.signal.aborted)return null;
+   try{
+    const response=await fetch('/api/private-region-pack/'+version,{credentials:'same-origin',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
+    if(response.status===401||response.status===403||response.status===429){await response.body?.cancel().catch(()=>{});return null}
+    const html=await readHostedRegionPack(response,version==='v30');
+    if(controller.signal.aborted)return null;
+    if(html!==null)return {html,version};
+   }catch(e){if(controller.signal.aborted)return null}
+  }
+  return null;
+ })().finally(()=>{if(hostedPackRequest===request)hostedPackRequest=null});
+ return request.promise;
+}
+function cancelHostedRegionPack(){const request=hostedPackRequest;hostedPackRequest=null;request?.controller.abort()}
 async function restorePrivateRegion(name){
  const revision=++packRevision,id=sequence;
- status.textContent='Checking saved private preview…';
+ let savedInvalid=false;status.textContent='Checking saved private preview…';
  try{
   const html=await queuePack(async()=>{const file=await packTransaction('readonly',s=>s.get(KEY));return file===undefined?null:verifyRegionPack(file)});
   if(revision!==packRevision||id!==sequence)return;
-  if(html===null){promptRegionPack(name);return}
-  regionPack=html;packSaved=true;showPrivateRegion(name);
- }catch(e){if(revision===packRevision&&id===sequence)promptRegionPack(name,'Saved preview unavailable or invalid.')}
+  if(html!==null){regionPack=html;packSaved=true;showPrivateRegion(name);return}
+ }catch(e){if(revision!==packRevision||id!==sequence)return;savedInvalid=true}
+ status.textContent='Opening hosted regional preview…';
+ const result=await loadHostedRegionPack();
+ if(revision!==packRevision||id!==sequence)return;
+ if(result){regionPack=result.html;packSaved=false;hostedRegionVersion=result.version;showPrivateRegion(name);return}
+ promptRegionPack(name,(savedInvalid?'Saved preview unavailable or invalid. ':'')+'Hosted preview unavailable; offline fallback.');
 }
 
 // Only the active verified sandbox may request an exact region/area reference.
@@ -68,9 +101,31 @@ window.addEventListener('message',async e=>{
  if(current!==frame||sequence!==id||regionalReferenceRequest!==ctrl||ctrl.signal.aborted)return;
  frame.contentWindow.postMessage({type:'pokemmo:regional-npc-response-v1',request:x.request,reference},'*');
 });
+// Selective preview is only offered when the authenticated incremental release exists.
+// Missing or unconfigured storage leaves the original regional preview unchanged.
+let selectiveAttempt=null,selectiveView=null;
+function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
+async function openSelectiveRegion(name){
+ if(!Object.hasOwn(privateRegions,name))return;
+ const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name);return}
+ selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
+ const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
+ const client=viewer.createClient(fetch);let next=null;
+ try{
+  const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
+  const release=await client.release(signal);if(!live())return;
+  const directory=await client.directory(viewer.codes[name],release,signal);if(!live())return;
+  selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
+  selectiveView=viewer.mount({host,regionName:name,release,directory,client,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
+  input.disabled=false;hosted.disabled=false;
+  const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
+  const found=Object.entries(directory.names).find(([,label])=>label===starter);
+  if(found&&!selectiveView.hasOverview)void selectiveView.open(found[0]);
+ }catch(e){if(live()||next!==null&&sequence===next){selectiveAttempt=null;showPrivateRegion(name)}}
+}
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
- requestedRegion=name;
+ clearSelective();requestedRegion=name;
  if(!regionPack){restorePrivateRegion(name);return}
  beginLoad('Opening private '+name+' preview…');
  const back=document.createElement('button');back.type='button';back.textContent='↑ World map';back.onclick=openHosted;
@@ -80,28 +135,28 @@ function showPrivateRegion(name){
  const boot='<script>document.getElementById('+JSON.stringify(privateRegions[name])+').click();<'+'/script>';
  const html=regionPack.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+policy+'">').replace('</body>',boot+'</body>');
  current=frame;frame.srcdoc=html;host.replaceChildren(back,frame);
- status.textContent='Private '+name+' preview · native ROM terrain, not verified PokeMMO artwork. No upload. '+(packSaved?'Remembered on this browser.':'Available in this tab only.');
+ status.textContent='Private '+name+' preview · native ROM terrain, not verified PokeMMO artwork. No upload. '+(packSaved?'Remembered on this browser.':hostedRegionVersion==='v30'?'Hosted v30 fallback (older map revision).':hostedRegionVersion==='v69'?'Hosted v69 preview.':'Available in this tab only.');
  input.disabled=false;hosted.disabled=false;document.getElementById('mapOptions').open=false;
 }
 regionInput.addEventListener('change',async()=>{
- const file=regionInput.files?.[0];if(!file)return;const revision=++packRevision,id=sequence;
+ const file=regionInput.files?.[0];if(!file)return;clearSelective();cancelHostedRegionPack();const revision=++packRevision,id=sequence;
  try{
   const html=await verifyRegionPack(file);if(revision!==packRevision||id!==sequence)return;
   let saved=false;
   try{await queuePack(()=>packTransaction('readwrite',s=>rememberPack.checked?s.put(file,KEY):s.delete(KEY)));saved=rememberPack.checked}catch(e){/* Verified file still works in memory if storage is unavailable. */}
   if(revision!==packRevision||id!==sequence)return;
-  regionPack=html;packSaved=saved;showPrivateRegion(requestedRegion);
+  regionPack=html;packSaved=saved;hostedRegionVersion='';showPrivateRegion(requestedRegion);
  }catch(err){if(revision===packRevision&&id===sequence)status.textContent=String(err.message||err)}
  finally{if(revision===packRevision)regionInput.value=''}
 });
 forgetPack.onclick=async()=>{
- const revision=++packRevision,id=sequence;regionPack=null;packSaved=false;regionInput.value='';forgetPack.disabled=true;
+ cancelHostedRegionPack();const revision=++packRevision,id=sequence;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';forgetPack.disabled=true;
  try{await queuePack(()=>packTransaction('readwrite',s=>s.delete(KEY)));if(revision===packRevision&&id===sequence)openHosted()}
  catch(e){if(revision===packRevision&&id===sequence)status.textContent='Could not erase saved preview. Clear this site’s browser data to remove it.'}
  finally{forgetPack.disabled=false}
 };
 
-function closeMap(){regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function closeMap(){clearSelective();cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
@@ -196,7 +251,7 @@ function frameBoot(){
 }
 window.addEventListener('message',e=>{if(!current||e.source!==current.contentWindow||e.data?.type!=='unova-checkpoint-status')return;const {state,message}=e.data;if(typeof message!=='string')return;if(state==='loading'||state==='ready'||state==='error')status.textContent=message;if(state==='ready'||state==='error'){input.disabled=false;hosted.disabled=false;}});
 function beginLoad(message){
- regionalReferenceRequest?.abort();regionalReferenceRequest=null;
+ clearSelective();regionalReferenceRequest?.abort();regionalReferenceRequest=null;
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
@@ -271,7 +326,7 @@ function createWorldStage(catalog,parent,chooseArea){
  weather.textContent=season()+' (estimate) · Weather unknown';
  function apply(){svg.setAttribute('viewBox',view.join(' '));minus.disabled=view[2]>=bounds[2]*1.3;plus.disabled=view[2]<=bounds[2]/12;if(mode==='region')layoutLabels();else scaleWorldLabels()}
  function reset(){view=bounds.slice();apply()}
- function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){showPrivateRegion(t.region);return}const a=byName.get(t.name);if(!a)return;
+ function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){openSelectiveRegion(t.region);return}const a=byName.get(t.name);if(!a)return;
   if(Number.isInteger(t.zone)){const candidates=a.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===t.zone),same=candidates.filter(({v})=>v.matrix===t.matrix),shared=candidates.filter(({v})=>v.matrix==null),matches=same.length?same:shared;
    if(matches.length!==1){caption.textContent='Exact entrance section unavailable or ambiguous: '+t.name+'. No destination selected.';return}chooseArea(a,null,null,matches[0].i);return}
   chooseArea(a,null,t.matrix)}

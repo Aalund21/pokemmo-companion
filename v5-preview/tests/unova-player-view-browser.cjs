@@ -131,9 +131,11 @@ const boot=html.slice(start,end);
    fixture.regional[0].access[0].zone=418;
    fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]});
    fixture.regional.push({...fixture.regional[0],matrix:'175',season:'Winter variant',access:[{...fixture.regional[0].access[0],source:'Route 1 winter gate'}]});
+   let hostedFixture=false;
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
-    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:u.searchParams.has('regionPackFixture')?itemPackHtml:html});
+    if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:hostedFixture?itemPackHtml.replace('const bytes=19622499,','const bytes='+pack.length+','):u.searchParams.has('regionPackFixture')?itemPackHtml:html});
+    if(u.pathname==='/api/private-region-pack/v69'&&hostedFixture)return route.fulfill({contentType:'application/octet-stream',body:pack});
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Unova',requestedArea:'Anville Town',area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
 
@@ -300,7 +302,18 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false,'New regional selection clears connection history');
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
-   // A regional click opens local-file options without any upload or speculative fetch.
+   // All four regions open from the authenticated hosted fixture without file selection.
+   hostedFixture=true;
+   await page.goto(base+'/unova-local-review.html');await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   for(const region of ['Kanto','Johto','Hoenn','Sinnoh']){
+    await page.locator('[data-world-region="'+region+'"]').press('Enter');
+    await page.frameLocator('iframe[title="Private regional map preview"]').locator('#selected').getByText(region,{exact:true}).waitFor();
+    assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts');
+    await page.getByRole('button',{name:'↑ World map',exact:true}).click();await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
+   }
+   assert.equal(requests.filter(x=>x==='/api/private-region-pack/v69').length,1,'Verified package stays in memory across region choices');
+   hostedFixture=false;
+   // Missing hosted storage opens local-file fallback without uploading anything.
    await page.goto(base+'/unova-local-review.html?regionPackFixture=1');
    await page.getByText('Unova ready · 2 named areas',{exact:true}).waitFor();
    await page.locator('[data-world-region="Kanto"]').press('Enter');

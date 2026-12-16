@@ -66,3 +66,22 @@ test('invalid explicit length is not treated as an absent header',async()=>{
  const codes=[];const read=createBucketReader(cfg,{key,pin,report:x=>codes.push(x),fetcher:async()=>new Response(data,{headers:{'content-length':'invalid'}})});
  assert.equal(await read(),null);assert.deepEqual(codes,['unexpected-object-length']);
 });
+
+test('four-region pack uses only the exact private object and requires authentication',async t=>{
+ const password='synthetic-test-password-123',auth='Basic '+Buffer.from('beta:'+password).toString('base64'),calls=[];
+ assert.equal(signGet(cfg,'four_region_v69.html',date).url,'https://fixture-bucket.t3.storageapi.dev/four_region_v69.html');
+ assert.throws(()=>signGet(cfg,'four_region_v70.html',date));
+ const server=createServer({password,mapBucketConfig:cfg,mapFetch:async url=>{calls.push(url);return new Response('missing',{status:404})}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve))});
+ const base='http://127.0.0.1:'+server.address().port,route='/api/private-region-pack/v69',headers={Authorization:auth};
+ assert.equal((await fetch(base+route)).status,401);
+ assert.equal((await fetch(base+route,{headers,method:'POST'})).status,405);
+ assert.equal((await fetch(base+'/api/private-region-pack/v70',{headers})).status,404);
+ assert.equal(calls.length,0);
+ const missing=await fetch(base+route,{headers});assert.equal(missing.status,503);
+ assert.equal(missing.headers.get('cache-control'),'no-store');
+ assert.deepEqual(calls,['https://fixture-bucket.t3.storageapi.dev/four_region_v69.html']);
+ assert.equal((await fetch(base+'/api/private-region-pack/v30')).status,401);
+ assert.equal((await fetch(base+'/api/private-region-pack/v30',{headers})).status,503);
+ assert.deepEqual(calls,['https://fixture-bucket.t3.storageapi.dev/four_region_v69.html','https://fixture-bucket.t3.storageapi.dev/four_region_v30.html']);
+});
