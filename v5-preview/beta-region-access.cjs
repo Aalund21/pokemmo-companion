@@ -17,19 +17,21 @@ function buildRegionAccess(data,matrix='0'){
   if(Array.isArray(regional)&&regional.length){
    if(!regional.some(r=>Array.isArray(r)&&String(r[0])===String(matrix)&&r[1]===cx&&r[2]===cy))continue;
   }else if(!cell.location||source?.name!==cell.location)continue;
-  roots.push({zone:w.target_zone,source:cell.location,x:cx+(tx+.5)/32,y:cy+(ty+.5)/32,trail:[key],reciprocal:w.reciprocal===true,conditional:!!w.conditional});
+  roots.push({zone:w.target_zone,source:cell.location,x:cx+(tx+.5)/32,y:cy+(ty+.5)/32,trail:[key],reciprocal:w.reciprocal===true,conditionalCount:Number(!!w.conditional)});
  }
  // Up to two intermediate warp records; never infer a walking path between them.
  const best=new Map(),candidates=[];
  const queue=roots.sort((a,b)=>Number(b.reciprocal)-Number(a.reciprocal)||a.trail[0].localeCompare(b.trail[0]));
  for(let i=0;i<queue.length;i++){
   const a=queue[i],name=zones.get(a.zone);if(!name||mapped.has(name))continue;
-  const score=(a.conditional?20:0)+(a.reciprocal?0:10)+a.trail.length;
-  const prior=best.get(a.zone);if(prior!==undefined&&prior<=score)continue;best.set(a.zone,score);
+  const score=a.conditionalCount*20+(a.reciprocal?0:10)+a.trail.length;
+  // Preserve shorter alternatives even when a longer path has fewer conditional steps.
+  const state=JSON.stringify([a.zone,a.trail.length,a.reciprocal]);
+  const prior=best.get(state),tie=a.trail.join(',');if(prior&&(prior.score<score||prior.score===score&&prior.tie<=tie))continue;best.set(state,{score,tie});
   candidates.push({...a,name,score});
-  if(a.reciprocal&&a.trail.length<3)for(const w of outgoing.get(a.zone)||[]){if(!a.trail.includes(w.key)&&!mapped.has(zones.get(w.to)))queue.push({...a,zone:w.to,trail:[...a.trail,w.key],conditional:a.conditional||w.conditional})}
+  if(a.reciprocal&&a.trail.length<3)for(const w of outgoing.get(a.zone)||[]){if(!a.trail.includes(w.key)&&!mapped.has(zones.get(w.to)))queue.push({...a,zone:w.to,trail:[...a.trail,w.key],conditionalCount:a.conditionalCount+Number(w.conditional)})}
  }
  const byName=new Map();for(const a of candidates.sort((a,b)=>a.score-b.score||a.trail.join(',').localeCompare(b.trail.join(','))))if(!byName.has(a.name))byName.set(a.name,a);
- return [...byName.values()].map(({name,source,x,y,trail,reciprocal,conditional})=>({name,source,x,y,trail,reciprocal,...(conditional?{conditional:true}:{}),kind:trail.length===1?'native entrance':'native transition chain'})).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+ return [...byName.values()].map(({name,source,x,y,trail,reciprocal,conditionalCount})=>({name,source,x,y,trail,reciprocal,...(conditionalCount?{conditional:true}:{}),kind:trail.length===1?'native entrance':'native transition chain'})).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
 }
 module.exports={buildRegionAccess};
