@@ -31,6 +31,25 @@ const links=require('./beta-npc-native-links.cjs');
   }return out
  }
 
+// Area-level interactions: deliberately not sprite links or navigation coordinates.
+const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
+const areaInteractions={
+ 'unova:nacrene-city':[
+  {id:'interaction:unova:nacrene-city:dye',name:'Dye',location:'Southeastern house, Nacrene City',kind:'Pokémon trade',role:'Give Cottonee to receive Petilil.',itemIds:[],source:nacreneSource},
+  {id:'interaction:unova:nacrene-city:cafe-waitress',name:'Café Warehouse waitress',location:'Café Warehouse, Nacrene City',kind:'Gift',role:'Soda Pop; Wednesday is listed, but reset timing is not verified.',itemIds:['soda'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'}
+ ],
+ 'unova:mistralton-city':[
+  {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
+ ]
+};
+function reviewedAreaInteractions(route){
+ const existing=Array.isArray(route.npcs)?route.npcs:[];
+ const ids=new Set(existing.map(n=>n.id));
+ const items=new Set((route.items||[]).filter(i=>i.kind==='gift').map(i=>i.id));
+ const supplemental=route.region==='Unova'&&Object.hasOwn(areaInteractions,route.id)?areaInteractions[route.id]:[];
+ return [...existing,...supplemental.filter(n=>!ids.has(n.id)&&n.itemIds.every(id=>items.has(id))).map(n=>({...n,verification:'Source-listed area interaction; exact actor placement and current behavior not independently verified.'}))];
+}
+
 function createReferenceIndex(source){
  const start=source.indexOf('const V5Routes=['),end=source.lastIndexOf('];');
  if(start<0||end<start)throw Error('Invalid route references');
@@ -45,8 +64,9 @@ function createReferenceIndex(source){
   const trainers=Array.isArray(route.trainers)?route.trainers:[];
   const matches={};
   for(const [script,id] of Object.entries(link?.trainers||{})){const rows=trainers.filter(t=>t.id===id);if(rows.length===1)matches[script]=id}
-  const ids=new Set((route.npcs||[]).flatMap(n=>n.itemIds||[]));
-  return {region:route.region,area:route.name,requestedArea:name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route):{},npcs:route.npcs||[],gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
+  const npcs=reviewedAreaInteractions(route);
+  const ids=new Set(npcs.flatMap(n=>n.itemIds||[]));
+  return {region:route.region,area:route.name,requestedArea:name,routeId:route.id,source:route.source,trainers,scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route):{},npcs,gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades:route.exchangeReferences||[],randomRewards:route.randomRewardPools||[]};
  };
 }
 module.exports={createReferenceIndex};
