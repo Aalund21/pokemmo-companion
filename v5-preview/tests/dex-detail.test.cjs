@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(84,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(132,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -264,4 +264,15 @@ test('Unova final five use Vice Grip and base Incarnate Tornadus moves',()=>{
  else {a.deepEqual(r.rows.filter(x=>x.name==='Hurricane').map(x=>x.level),[1,65]);a.equal(r.sourceURLs.some(s=>s.includes('tornadus-incarnate')),true);}
 }
 a.equal(Array.from({length:156},(_,i)=>A.reviewedLearnset(i+494)).filter(Boolean).length,156);
+});
+
+test('Kanto midgame learnsets preserve levels and resolve the specific Hail display alias',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[58,23,[52,"Reversal","FIGHTING","Physical",null,100,15]],[59,21,[34,"Extreme Speed","NORMAL","Physical",80,100,5]],[84,19,[43,"Thrash","NORMAL","Physical",120,100,10]],[85,24,[50,"Thrash","NORMAL","Physical",120,100,10]],[86,21,[53,"Hail","ICE","Status",null,null,10]],[87,30,[65,"Hail","ICE","Status",null,null,10]],[88,18,[48,"Memento","DARK","Status",null,100,10]],[89,22,[57,"Memento","DARK","Status",null,100,10]],[90,17,[45,"Hydro Pump","WATER","Special",110,80,5]],[91,26,[50,"Icicle Crash","ICE","Physical",85,90,10]],[92,28,[50,"Perish Song","NORMAL","Status",null,null,5]],[93,34,[61,"Nightmare","GHOST","Status",null,100,15]],[94,37,[61,"Nightmare","GHOST","Status",null,100,15]],[95,28,[62,"Head Smash","ROCK","Physical",150,80,5]],[96,20,[49,"Future Sight","PSYCHIC","Special",120,100,10]],[97,27,[56,"Future Sight","PSYCHIC","Special",120,100,10]],[98,19,[41,"Guillotine","NORMAL","Physical",null,30,5]],[99,26,[56,"Guillotine","NORMAL","Physical",null,30,5]],[100,18,[46,"Gyro Ball","STEEL","Physical",null,100,5]],[101,21,[54,"Gyro Ball","STEEL","Physical",null,100,5]],[102,22,[50,"Bestow","NORMAL","Status",null,null,15]],[103,26,[47,"Leaf Storm","GRASS","Special",130,90,5]],[104,21,[55,"Perish Song","NORMAL","Status",null,null,5]],[105,27,[55,"Perish Song","NORMAL","Status",null,null,5]],[106,35,[44,"High Jump Kick","FIGHTING","Physical",130,90,10]],[107,37,[44,"Focus Punch","FIGHTING","Physical",150,100,20]],[108,26,[60,"Belly Drum","NORMAL","Status",null,null,10]],[109,15,[52,"Destiny Bond","GHOST","Status",null,null,5]],[110,23,[62,"Destiny Bond","GHOST","Status",null,null,5]],[111,25,[55,"Horn Drill","NORMAL","Physical",null,30,5]],[112,34,[67,"Horn Drill","NORMAL","Physical",null,30,5]],[113,28,[52,"Healing Wish","PSYCHIC","Status",null,null,10]],[114,27,[52,"Ingrain","GRASS","Status",null,null,20]],[115,25,[54,"Dynamic Punch","FIGHTING","Physical",100,50,5]],[116,18,[55,"Rain Dance","WATER","Status",null,null,5]],[117,23,[65,"Rain Dance","WATER","Status",null,null,5]],[118,15,[40,"Megahorn","BUG","Physical",120,85,10]],[119,22,[50,"Megahorn","BUG","Physical",120,85,10]],[120,22,[52,"Cosmic Power","PSYCHIC","Status",null,null,20]],[121,21,[20,"Bubble Beam","WATER","Special",65,100,20]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.ok(r.sourceURLs.length>=2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+ if(id===86||id===87){a.equal(r.rows.some(x=>x.name==='Snowscape'),false);a.ok(r.rows.some(x=>x.name==='Hail'&&x.level===(id===86?53:65)&&x.pp===10));}
+}
 });
