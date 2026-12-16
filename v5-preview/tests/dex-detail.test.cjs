@@ -253,3 +253,15 @@ test('Kanto utility learnsets preserve levels, metadata and import precedence',(
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('Unova final five use Vice Grip and base Incarnate Tornadus moves',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count] of [[599,16],[600,19],[601,19],[632,20],[641,26]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+ if(id!==641){const vice=r.rows.filter(x=>x.name==='Vice Grip');a.deepEqual(vice.map(x=>[x.level,x.power,x.accuracy,x.pp]),id===632?[[1,55,100,30],[4,55,100,30]]:[[1,55,100,30]]);a.equal(r.rows.some(x=>x.name==='Vise Grip'),false);}
+ else {a.deepEqual(r.rows.filter(x=>x.name==='Hurricane').map(x=>x.level),[1,65]);a.equal(r.sourceURLs.some(s=>s.includes('tornadus-incarnate')),true);}
+}
+a.equal(Array.from({length:156},(_,i)=>A.reviewedLearnset(i+494)).filter(Boolean).length,156);
+});

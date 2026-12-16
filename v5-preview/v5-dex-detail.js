@@ -5691,8 +5691,125 @@ const V5DexDetail=(function dex(){
   [58,"Lock-On","NORMAL","Status",null,null,5],
   [64,"Zap Cannon","ELECTRIC","Special",120,50,5]
  ];
+ // Dated supported export and staff tournament confirm Vice Grip (move ID 11); Vise Grip is the alternate source label.
+ const viceGripNameSource='https://forums.pokemmo.com/index.php?/topic/49785-throwback-tournament-1st-february/&comment=984706&do=findComment';
+ const klinkSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/klink','https://mmobreeder.com/pokemon/klink',viceGripNameSource]);
+ const klink=[
+  [1,"Vice Grip","NORMAL","Physical",55,100,30],
+  [1,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [4,"Bind","NORMAL","Physical",15,85,20],
+  [8,"Charge","ELECTRIC","Status",null,null,20],
+  [11,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [12,"Charge Beam","ELECTRIC","Special",50,90,10],
+  [16,"Metal Sound","STEEL","Status",null,85,40],
+  [20,"Autotomize","STEEL","Status",null,null,15],
+  [24,"Discharge","ELECTRIC","Special",80,100,15],
+  [28,"Screech","NORMAL","Status",null,85,40],
+  [32,"Gear Grind","STEEL","Physical",50,85,15],
+  [36,"Lock-On","NORMAL","Status",null,null,5],
+  [36,"Mirror Shot","STEEL","Special",65,85,10],
+  [40,"Shift Gear","STEEL","Status",null,null,10],
+  [44,"Zap Cannon","ELECTRIC","Special",120,50,5],
+  [48,"Hyper Beam","NORMAL","Special",150,90,5]
+ ];
+ const klangSources=Object.freeze(['https://synergymmo.com/pokemon/klang/','https://mmobreeder.com/pokemon/klang',viceGripNameSource]);
+ const klang=[
+  [1,"Vice Grip","NORMAL","Physical",55,100,30],
+  [1,"Bind","NORMAL","Physical",15,85,20],
+  [1,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [1,"Charge","ELECTRIC","Status",null,null,20],
+  [1,"Gear Grind","STEEL","Physical",50,85,15],
+  [6,"Charge","ELECTRIC","Status",null,null,20],
+  [11,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [12,"Charge Beam","ELECTRIC","Special",50,90,10],
+  [16,"Metal Sound","STEEL","Status",null,85,40],
+  [20,"Autotomize","STEEL","Status",null,null,15],
+  [21,"Bind","NORMAL","Physical",15,85,20],
+  [24,"Discharge","ELECTRIC","Special",80,100,15],
+  [28,"Screech","NORMAL","Status",null,85,40],
+  [32,"Gear Grind","STEEL","Physical",50,85,15],
+  [36,"Lock-On","NORMAL","Status",null,null,5],
+  [36,"Mirror Shot","STEEL","Special",65,85,10],
+  [42,"Shift Gear","STEEL","Status",null,null,10],
+  [48,"Zap Cannon","ELECTRIC","Special",120,50,5],
+  [54,"Hyper Beam","NORMAL","Special",150,90,5]
+ ];
+ const klinklangSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/klinklang','https://mmobreeder.com/pokemon/klinklang',viceGripNameSource]);
+ const klinklang=[
+  [1,"Vice Grip","NORMAL","Physical",55,100,30],
+  [1,"Bind","NORMAL","Physical",15,85,20],
+  [1,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [1,"Charge","ELECTRIC","Status",null,null,20],
+  [1,"Gear Grind","STEEL","Physical",50,85,15],
+  [6,"Charge","ELECTRIC","Status",null,null,20],
+  [11,"Thunder Shock","ELECTRIC","Special",40,100,30],
+  [12,"Charge Beam","ELECTRIC","Special",50,90,10],
+  [16,"Metal Sound","STEEL","Status",null,85,40],
+  [20,"Autotomize","STEEL","Status",null,null,15],
+  [21,"Bind","NORMAL","Physical",15,85,20],
+  [24,"Discharge","ELECTRIC","Special",80,100,15],
+  [28,"Screech","NORMAL","Status",null,85,40],
+  [32,"Gear Grind","STEEL","Physical",50,85,15],
+  [36,"Lock-On","NORMAL","Status",null,null,5],
+  [36,"Mirror Shot","STEEL","Special",65,85,10],
+  [42,"Shift Gear","STEEL","Status",null,null,10],
+  [48,"Zap Cannon","ELECTRIC","Special",120,50,5],
+  [56,"Hyper Beam","NORMAL","Special",150,90,5]
+ ];
+ const durantSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/durant','https://mmobreeder.com/pokemon/durant',viceGripNameSource]);
+ const durant=[
+  [1,"Vice Grip","NORMAL","Physical",55,100,30],
+  [1,"Guillotine","NORMAL","Physical",null,30,5],
+  [1,"Sand Attack","GROUND","Status",null,100,15],
+  [1,"Bite","DARK","Physical",60,100,25],
+  [1,"Fury Cutter","BUG","Physical",40,95,20],
+  [1,"Metal Sound","STEEL","Status",null,85,40],
+  [4,"Vice Grip","NORMAL","Physical",55,100,30],
+  [8,"Metal Claw","STEEL","Physical",50,95,35],
+  [12,"Beat Up","DARK","Physical",null,100,10],
+  [16,"Bug Bite","BUG","Physical",60,100,20],
+  [20,"Bite","DARK","Physical",60,100,25],
+  [24,"Agility","PSYCHIC","Status",null,null,30],
+  [28,"Dig","GROUND","Physical",80,100,10],
+  [32,"X-Scissor","BUG","Physical",80,100,15],
+  [36,"Crunch","DARK","Physical",80,100,15],
+  [40,"Metal Sound","STEEL","Status",null,85,40],
+  [44,"Iron Head","STEEL","Physical",80,100,15],
+  [48,"Entrainment","NORMAL","Status",null,100,15],
+  [52,"Iron Defense","STEEL","Status",null,null,15],
+  [56,"Guillotine","NORMAL","Physical",null,30,5]
+ ];
+ const tornadusSources=Object.freeze(['https://synergymmo.com/pokemon/tornadus-incarnate/','https://mmobreeder.com/pokemon/tornadus']);
+ const tornadus=[
+  [1,"Gust","FLYING","Special",40,100,35],
+  [1,"Thrash","NORMAL","Physical",120,100,10],
+  [1,"Swagger","NORMAL","Status",null,85,15],
+  [1,"Uproar","NORMAL","Special",90,100,10],
+  [1,"Astonish","GHOST","Physical",30,100,15],
+  [1,"Hammer Arm","FIGHTING","Physical",100,90,10],
+  [1,"Hurricane","FLYING","Special",110,70,10],
+  [1,"Tackle","NORMAL","Physical",40,100,35],
+  [5,"Leer","NORMAL","Status",null,100,30],
+  [10,"Swagger","NORMAL","Status",null,85,15],
+  [11,"Twister","DRAGON","Special",40,100,20],
+  [13,"Revenge","FIGHTING","Physical",60,100,10],
+  [15,"Bite","DARK","Physical",60,100,25],
+  [20,"Air Cutter","FLYING","Special",60,95,25],
+  [22,"Nasty Plot","DARK","Status",null,null,20],
+  [25,"Agility","PSYCHIC","Status",null,null,30],
+  [30,"Tailwind","FLYING","Status",null,null,15],
+  [35,"Air Slash","FLYING","Special",75,95,15],
+  [40,"Crunch","DARK","Physical",80,100,15],
+  [45,"Extrasensory","PSYCHIC","Special",80,100,20],
+  [50,"Uproar","NORMAL","Special",90,100,10],
+  [55,"Hammer Arm","FIGHTING","Physical",100,90,10],
+  [60,"Rain Dance","WATER","Status",null,null,5],
+  [65,"Hurricane","FLYING","Special",110,70,10],
+  [67,"Dark Pulse","DARK","Special",80,100,15],
+  [70,"Thrash","NORMAL","Physical",120,100,10]
+ ];
  function reviewedLearnset(id){
-  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:id===540?[sewaddleSources,sewaddle]:id===541?[swadloonSources,swadloon]:id===542?[leavannySources,leavanny]:id===543?[venipedeSources,venipede]:id===544?[whirlipedeSources,whirlipede]:id===545?[scolipedeSources,scolipede]:id===546?[cottoneeSources,cottonee]:id===547?[whimsicottSources,whimsicott]:id===548?[petililSources,petilil]:id===549?[lilligantSources,lilligant]:id===590?[foongusSources,foongus]:id===591?[amoongussSources,amoonguss]:id===597?[ferroseedSources,ferroseed]:id===598?[ferrothornSources,ferrothorn]:id===572?[minccinoSources,minccino]:id===573?[cinccinoSources,cinccino]:id===519?[pidoveSources,pidove]:id===520?[tranquillSources,tranquill]:id===521?[unfezantSources,unfezant]:id===527?[woobatSources,woobat]:id===528?[swoobatSources,swoobat]:id===535?[tympoleSources,tympole]:id===536?[palpitoadSources,palpitoad]:id===537?[seismitoadSources,seismitoad]:id===532?[timburrSources,timburr]:id===533?[gurdurrSources,gurdurr]:id===534?[conkeldurrSources,conkeldurr]:id===557?[dwebbleSources,dwebble]:id===558?[crustleSources,crustle]:id===580?[ducklettSources,ducklett]:id===581?[swannaSources,swanna]:id===577?[solosisSources,solosis]:id===578?[duosionSources,duosion]:id===579?[reuniclusSources,reuniclus]:id===574?[gothitaSources,gothita]:id===575?[gothoritaSources,gothorita]:id===576?[gothitelleSources,gothitelle]:id===582?[vanilliteSources,vanillite]:id===583?[vanillishSources,vanillish]:id===584?[vanilluxeSources,vanilluxe]:id===511?[pansageSources,pansage]:id===512?[simisageSources,simisage]:id===513?[pansearSources,pansear]:id===514?[simisearSources,simisear]:id===515?[panpourSources,panpour]:id===516?[simipourSources,simipour]:id===517?[munnaSources,munna]:id===518?[musharnaSources,musharna]:id===538?[throhSources,throh]:id===539?[sawkSources,sawk]:id===531?[audinoSources,audino]:id===550?[basculinSources,basculin]:id===556?[maractusSources,maractus]:id===561?[sigilyphSources,sigilyph]:id===568?[trubbishSources,trubbish]:id===569?[garbodorSources,garbodor]:id===587?[emolgaSources,emolga]:id===588?[karrablastSources,karrablast]:id===589?[escavalierSources,escavalier]:id===616?[shelmetSources,shelmet]:id===617?[accelgorSources,accelgor]:id===594?[alomomolaSources,alomomola]:id===618?[stunfiskSources,stunfisk]:id===626?[bouffalantSources,bouffalant]:id===631?[heatmorSources,heatmor]:id===509?[purrloinSources,purrloin]:id===510?[liepardSources,liepard]:id===564?[tirtougaSources,tirtouga]:id===565?[carracostaSources,carracosta]:id===566?[archenSources,archen]:id===567?[archeopsSources,archeops]:id===585?[deerlingSources,deerling]:id===586?[sawsbuckSources,sawsbuck]:id===592?[frillishSources,frillish]:id===593?[jellicentSources,jellicent]:id===605?[elgyemSources,elgyem]:id===606?[beheeyemSources,beheeyem]:id===613?[cubchooSources,cubchoo]:id===614?[bearticSources,beartic]:id===615?[cryogonalSources,cryogonal]:id===621?[druddigonSources,druddigon]:id===622?[golettSources,golett]:id===623?[golurkSources,golurk]:id===636?[larvestaSources,larvesta]:id===637?[volcaronaSources,volcarona]:id===494?[victiniSources,victini]:id===570?[zoruaSources,zorua]:id===571?[zoroarkSources,zoroark]:id===638?[cobalionSources,cobalion]:id===639?[terrakionSources,terrakion]:id===640?[virizionSources,virizion]:id===642?[thundurusSources,thundurus]:id===643?[reshiramSources,reshiram]:id===644?[zekromSources,zekrom]:id===645?[landorusSources,landorus]:id===646?[kyuremSources,kyurem]:id===647?[keldeoSources,keldeo]:id===648?[meloettaSources,meloetta]:id===649?[genesectSources,genesect]:id===10?[caterpieSources,caterpie]:id===11?[metapodSources,metapod]:id===12?[butterfreeSources,butterfree]:id===13?[weedleSources,weedle]:id===14?[kakunaSources,kakuna]:id===15?[beedrillSources,beedrill]:id===16?[pidgeySources,pidgey]:id===17?[pidgeottoSources,pidgeotto]:id===18?[pidgeotSources,pidgeot]:id===19?[rattataSources,rattata]:id===20?[raticateSources,raticate]:id===21?[spearowSources,spearow]:id===22?[fearowSources,fearow]:id===23?[ekansSources,ekans]:id===24?[arbokSources,arbok]:id===30?[nidorinaSources,nidorina]:id===31?[nidoqueenSources,nidoqueen]:id===33?[nidorinoSources,nidorino]:id===34?[nidokingSources,nidoking]:id===41?[zubatSources,zubat]:id===42?[golbatSources,golbat]:id===50?[diglettSources,diglett]:id===51?[dugtrioSources,dugtrio]:id===52?[meowthSources,meowth]:id===53?[persianSources,persian]:id===63?[abraSources,abra]:id===64?[kadabraSources,kadabra]:id===65?[alakazamSources,alakazam]:id===74?[geodudeSources,geodude]:id===75?[gravelerSources,graveler]:id===76?[golemSources,golem]:id===27?[sandshrewSources,sandshrew]:id===28?[sandslashSources,sandslash]:id===35?[clefairySources,clefairy]:id===36?[clefableSources,clefable]:id===37?[vulpixSources,vulpix]:id===38?[ninetalesSources,ninetales]:id===39?[jigglypuffSources,jigglypuff]:id===40?[wigglytuffSources,wigglytuff]:id===43?[oddishSources,oddish]:id===44?[gloomSources,gloom]:id===45?[vileplumeSources,vileplume]:id===46?[parasSources,paras]:id===47?[parasectSources,parasect]:id===48?[venonatSources,venonat]:id===49?[venomothSources,venomoth]:id===54?[psyduckSources,psyduck]:id===55?[golduckSources,golduck]:id===56?[mankeySources,mankey]:id===57?[primeapeSources,primeape]:id===60?[poliwagSources,poliwag]:id===61?[poliwhirlSources,poliwhirl]:id===62?[poliwrathSources,poliwrath]:id===66?[machopSources,machop]:id===67?[machokeSources,machoke]:id===68?[machampSources,machamp]:id===69?[bellsproutSources,bellsprout]:id===70?[weepinbellSources,weepinbell]:id===71?[victreebelSources,victreebel]:id===72?[tentacoolSources,tentacool]:id===73?[tentacruelSources,tentacruel]:id===77?[ponytaSources,ponyta]:id===78?[rapidashSources,rapidash]:id===79?[slowpokeSources,slowpoke]:id===80?[slowbroSources,slowbro]:id===81?[magnemiteSources,magnemite]:id===82?[magnetonSources,magneton]:null;
+  const pair=id===1?[reviewedMoveSources,bulbasaur]:id===2?[ivysaurSources,ivysaur]:id===3?[venusaurSources,venusaur]:id===4?[charmanderSources,charmander]:id===5?[charmeleonSources,charmeleon]:id===6?[charizardSources,charizard]:id===25?[pikachuSources,pikachu]:id===7?[squirtleSources,squirtle]:id===8?[wartortleSources,wartortle]:id===9?[blastoiseSources,blastoise]:id===285?[shroomishSources,shroomish]:id===286?[breloomSources,breloom]:id===495?[snivySources,snivy]:id===496?[servineSources,servine]:id===497?[serperiorSources,serperior]:id===498?[tepigSources,tepig]:id===499?[pigniteSources,pignite]:id===500?[emboarSources,emboar]:id===501?[oshawottSources,oshawott]:id===502?[dewottSources,dewott]:id===503?[samurottSources,samurott]:id===504?[patratSources,patrat]:id===505?[watchogSources,watchog]:id===506?[lillipupSources,lillipup]:id===507?[herdierSources,herdier]:id===508?[stoutlandSources,stoutland]:id===522?[blitzleSources,blitzle]:id===523?[zebstrikaSources,zebstrika]:id===524?[roggenrolaSources,roggenrola]:id===525?[boldoreSources,boldore]:id===526?[gigalithSources,gigalith]:id===529?[drilburSources,drilbur]:id===530?[excadrillSources,excadrill]:id===551?[sandileSources,sandile]:id===552?[krokorokSources,krokorok]:id===553?[krookodileSources,krookodile]:id===595?[joltikSources,joltik]:id===596?[galvantulaSources,galvantula]:id===562?[yamaskSources,yamask]:id===563?[cofagrigusSources,cofagrigus]:id===607?[litwickSources,litwick]:id===608?[lampentSources,lampent]:id===609?[chandelureSources,chandelure]:id===610?[axewSources,axew]:id===611?[fraxureSources,fraxure]:id===612?[haxorusSources,haxorus]:id===602?[tynamoSources,tynamo]:id===603?[eelektrikSources,eelektrik]:id===604?[eelektrossSources,eelektross]:id===554?[darumakaSources,darumaka]:id===555?[darmanitanSources,darmanitan]:id===559?[scraggySources,scraggy]:id===560?[scraftySources,scrafty]:id===619?[mienfooSources,mienfoo]:id===620?[mienshaoSources,mienshao]:id===624?[pawniardSources,pawniard]:id===625?[bisharpSources,bisharp]:id===627?[ruffletSources,rufflet]:id===628?[braviarySources,braviary]:id===629?[vullabySources,vullaby]:id===630?[mandibuzzSources,mandibuzz]:id===633?[deinoSources,deino]:id===634?[zweilousSources,zweilous]:id===635?[hydreigonSources,hydreigon]:id===540?[sewaddleSources,sewaddle]:id===541?[swadloonSources,swadloon]:id===542?[leavannySources,leavanny]:id===543?[venipedeSources,venipede]:id===544?[whirlipedeSources,whirlipede]:id===545?[scolipedeSources,scolipede]:id===546?[cottoneeSources,cottonee]:id===547?[whimsicottSources,whimsicott]:id===548?[petililSources,petilil]:id===549?[lilligantSources,lilligant]:id===590?[foongusSources,foongus]:id===591?[amoongussSources,amoonguss]:id===597?[ferroseedSources,ferroseed]:id===598?[ferrothornSources,ferrothorn]:id===572?[minccinoSources,minccino]:id===573?[cinccinoSources,cinccino]:id===519?[pidoveSources,pidove]:id===520?[tranquillSources,tranquill]:id===521?[unfezantSources,unfezant]:id===527?[woobatSources,woobat]:id===528?[swoobatSources,swoobat]:id===535?[tympoleSources,tympole]:id===536?[palpitoadSources,palpitoad]:id===537?[seismitoadSources,seismitoad]:id===532?[timburrSources,timburr]:id===533?[gurdurrSources,gurdurr]:id===534?[conkeldurrSources,conkeldurr]:id===557?[dwebbleSources,dwebble]:id===558?[crustleSources,crustle]:id===580?[ducklettSources,ducklett]:id===581?[swannaSources,swanna]:id===577?[solosisSources,solosis]:id===578?[duosionSources,duosion]:id===579?[reuniclusSources,reuniclus]:id===574?[gothitaSources,gothita]:id===575?[gothoritaSources,gothorita]:id===576?[gothitelleSources,gothitelle]:id===582?[vanilliteSources,vanillite]:id===583?[vanillishSources,vanillish]:id===584?[vanilluxeSources,vanilluxe]:id===511?[pansageSources,pansage]:id===512?[simisageSources,simisage]:id===513?[pansearSources,pansear]:id===514?[simisearSources,simisear]:id===515?[panpourSources,panpour]:id===516?[simipourSources,simipour]:id===517?[munnaSources,munna]:id===518?[musharnaSources,musharna]:id===538?[throhSources,throh]:id===539?[sawkSources,sawk]:id===531?[audinoSources,audino]:id===550?[basculinSources,basculin]:id===556?[maractusSources,maractus]:id===561?[sigilyphSources,sigilyph]:id===568?[trubbishSources,trubbish]:id===569?[garbodorSources,garbodor]:id===587?[emolgaSources,emolga]:id===588?[karrablastSources,karrablast]:id===589?[escavalierSources,escavalier]:id===616?[shelmetSources,shelmet]:id===617?[accelgorSources,accelgor]:id===594?[alomomolaSources,alomomola]:id===618?[stunfiskSources,stunfisk]:id===626?[bouffalantSources,bouffalant]:id===631?[heatmorSources,heatmor]:id===509?[purrloinSources,purrloin]:id===510?[liepardSources,liepard]:id===564?[tirtougaSources,tirtouga]:id===565?[carracostaSources,carracosta]:id===566?[archenSources,archen]:id===567?[archeopsSources,archeops]:id===585?[deerlingSources,deerling]:id===586?[sawsbuckSources,sawsbuck]:id===592?[frillishSources,frillish]:id===593?[jellicentSources,jellicent]:id===605?[elgyemSources,elgyem]:id===606?[beheeyemSources,beheeyem]:id===613?[cubchooSources,cubchoo]:id===614?[bearticSources,beartic]:id===615?[cryogonalSources,cryogonal]:id===621?[druddigonSources,druddigon]:id===622?[golettSources,golett]:id===623?[golurkSources,golurk]:id===636?[larvestaSources,larvesta]:id===637?[volcaronaSources,volcarona]:id===494?[victiniSources,victini]:id===570?[zoruaSources,zorua]:id===571?[zoroarkSources,zoroark]:id===638?[cobalionSources,cobalion]:id===639?[terrakionSources,terrakion]:id===640?[virizionSources,virizion]:id===642?[thundurusSources,thundurus]:id===643?[reshiramSources,reshiram]:id===644?[zekromSources,zekrom]:id===645?[landorusSources,landorus]:id===646?[kyuremSources,kyurem]:id===647?[keldeoSources,keldeo]:id===648?[meloettaSources,meloetta]:id===649?[genesectSources,genesect]:id===10?[caterpieSources,caterpie]:id===11?[metapodSources,metapod]:id===12?[butterfreeSources,butterfree]:id===13?[weedleSources,weedle]:id===14?[kakunaSources,kakuna]:id===15?[beedrillSources,beedrill]:id===16?[pidgeySources,pidgey]:id===17?[pidgeottoSources,pidgeotto]:id===18?[pidgeotSources,pidgeot]:id===19?[rattataSources,rattata]:id===20?[raticateSources,raticate]:id===21?[spearowSources,spearow]:id===22?[fearowSources,fearow]:id===23?[ekansSources,ekans]:id===24?[arbokSources,arbok]:id===30?[nidorinaSources,nidorina]:id===31?[nidoqueenSources,nidoqueen]:id===33?[nidorinoSources,nidorino]:id===34?[nidokingSources,nidoking]:id===41?[zubatSources,zubat]:id===42?[golbatSources,golbat]:id===50?[diglettSources,diglett]:id===51?[dugtrioSources,dugtrio]:id===52?[meowthSources,meowth]:id===53?[persianSources,persian]:id===63?[abraSources,abra]:id===64?[kadabraSources,kadabra]:id===65?[alakazamSources,alakazam]:id===74?[geodudeSources,geodude]:id===75?[gravelerSources,graveler]:id===76?[golemSources,golem]:id===27?[sandshrewSources,sandshrew]:id===28?[sandslashSources,sandslash]:id===35?[clefairySources,clefairy]:id===36?[clefableSources,clefable]:id===37?[vulpixSources,vulpix]:id===38?[ninetalesSources,ninetales]:id===39?[jigglypuffSources,jigglypuff]:id===40?[wigglytuffSources,wigglytuff]:id===43?[oddishSources,oddish]:id===44?[gloomSources,gloom]:id===45?[vileplumeSources,vileplume]:id===46?[parasSources,paras]:id===47?[parasectSources,parasect]:id===48?[venonatSources,venonat]:id===49?[venomothSources,venomoth]:id===54?[psyduckSources,psyduck]:id===55?[golduckSources,golduck]:id===56?[mankeySources,mankey]:id===57?[primeapeSources,primeape]:id===60?[poliwagSources,poliwag]:id===61?[poliwhirlSources,poliwhirl]:id===62?[poliwrathSources,poliwrath]:id===66?[machopSources,machop]:id===67?[machokeSources,machoke]:id===68?[machampSources,machamp]:id===69?[bellsproutSources,bellsprout]:id===70?[weepinbellSources,weepinbell]:id===71?[victreebelSources,victreebel]:id===72?[tentacoolSources,tentacool]:id===73?[tentacruelSources,tentacruel]:id===77?[ponytaSources,ponyta]:id===78?[rapidashSources,rapidash]:id===79?[slowpokeSources,slowpoke]:id===80?[slowbroSources,slowbro]:id===81?[magnemiteSources,magnemite]:id===82?[magnetonSources,magneton]:id===599?[klinkSources,klink]:id===600?[klangSources,klang]:id===601?[klinklangSources,klinklang]:id===632?[durantSources,durant]:id===641?[tornadusSources,tornadus]:null;
   if(!pair)return null;
   const [sourceURLs,list]=pair;
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
