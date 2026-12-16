@@ -29,3 +29,9 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
 });
+
+test('reference payload echoes requested map name separately from canonical alias and region',()=>{
+ const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const mall=read('Shopping Mall');assert.equal(mall.requestedArea,'Shopping Mall');assert.equal(mall.region,'Unova');
+ const route=read('Route 3','Kanto');assert.equal(route.requestedArea,'Route 3');assert.equal(route.region,'Kanto');
+});
