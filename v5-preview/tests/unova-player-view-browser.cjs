@@ -127,6 +127,8 @@ const boot=html.slice(start,end);
    assert.notEqual(itemPackHtml,interiorPackHtml);
    const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}}];
+   fixture.areas[0].views[0].matrix='0';fixture.areas[0].views.push({...fixture.areas[0].views[0],matrix:'175'});
+   fixture.regional.push({matrix:'175',season:'Winter variant',cells:[],labels:[],access:[]});
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
     if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:u.searchParams.has('regionPackFixture')?itemPackHtml:html});
@@ -189,6 +191,7 @@ const boot=html.slice(start,end);
    await world.getByRole('button',{name:'Route 1',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.deepEqual([...new Set(requests.filter(x=>x.includes('/image/')))].sort(),['/api/unova-map/v122/image/0','/api/unova-map/v122/image/1']);
+   assert.deepEqual(await hosted.getByLabel('Map section').locator('option').allTextContents(),['Outdoor map · section 1 · Standard','Outdoor map · section 1 · Winter variant']);
    assert.equal(await hosted.locator('canvas').evaluate(c=>c.width),1024);
    await hosted.getByLabel('Original image size').click();
    assert.equal(await hosted.locator('canvas').evaluate(c=>[c.width,c.getBoundingClientRect().width].join(',')),'1024,1024');
