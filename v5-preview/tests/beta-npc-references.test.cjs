@@ -46,6 +46,12 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
+ assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
+ assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Pokémon breeding','Shop']);
+ assert.ok(read('Anville Town').npcs.some(n=>n.kind==='Train travel'));
+ assert.equal(Object.keys(read('Anville Town').roleLinks).length,4);
+ assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Pokémon appraisal'));
  assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
