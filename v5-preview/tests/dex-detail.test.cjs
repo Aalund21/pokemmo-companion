@@ -223,3 +223,13 @@ test('Unova fossil, wild and cave families keep corroborated level-ups; Cubchoo 
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('Zorua and Unova legendary base references preserve levels without changing imported slots',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[494,22,[91,"Final Gambit","FIGHTING","Special",null,100,5]],[570,18,[48,"Foul Play","DARK","Physical",95,100,15]],[571,26,[58,"Foul Play","DARK","Physical",95,100,15]],[638,26,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[639,26,[78,"Head Smash","ROCK","Physical",150,80,5]],[640,28,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[642,29,[70,"Thrash","NORMAL","Physical",120,100,10]],[643,17,[88,"Blue Flare","FIRE","Special",130,85,5]],[644,17,[88,"Bolt Strike","ELECTRIC","Physical",130,85,5]],[645,32,[75,"Fissure","GROUND","Physical",null,30,5]],[646,17,[88,"Sheer Cold","ICE","Special",null,30,5]],[647,25,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[648,21,[85,"Perish Song","NORMAL","Status",null,null,5]],[649,27,[91,"Self-Destruct","NORMAL","Physical",200,100,5]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.equal(r.sourceURLs.length,2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
