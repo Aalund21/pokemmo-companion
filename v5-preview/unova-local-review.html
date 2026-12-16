@@ -110,18 +110,18 @@ async function openSelectiveRegion(name){
  const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name);return}
  selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
  const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
- const client=viewer.createClient(fetch);
+ const client=viewer.createClient(fetch);let next=null;
  try{
   const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
   const release=await client.release(signal);if(!live())return;
   const directory=await client.directory(viewer.codes[name],release,signal);if(!live())return;
-  selectiveAttempt=null;const next=beginLoad('Opening selective '+name+' maps…');
+  selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
   selectiveView=viewer.mount({host,regionName:name,release,directory,client,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
   if(found)void selectiveView.open(found[0]);
- }catch(e){if(live()){selectiveAttempt=null;showPrivateRegion(name)}}
+ }catch(e){if(live()||next!==null&&sequence===next){selectiveAttempt=null;showPrivateRegion(name)}}
 }
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
@@ -139,7 +139,7 @@ function showPrivateRegion(name){
  input.disabled=false;hosted.disabled=false;document.getElementById('mapOptions').open=false;
 }
 regionInput.addEventListener('change',async()=>{
- const file=regionInput.files?.[0];if(!file)return;cancelHostedRegionPack();const revision=++packRevision,id=sequence;
+ const file=regionInput.files?.[0];if(!file)return;clearSelective();cancelHostedRegionPack();const revision=++packRevision,id=sequence;
  try{
   const html=await verifyRegionPack(file);if(revision!==packRevision||id!==sequence)return;
   let saved=false;
