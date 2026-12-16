@@ -8,7 +8,7 @@ test('public learnset never overwrites or blends an imported species list',()=>{
  a.equal(fallback.kind,'public');a.equal(fallback.rows.length,20);a.equal(fallback.sourceURLs.length,2);
  a.equal(fallback.rows.find(m=>m.name==='Tackle').power,40);
  a.deepEqual(A.selectLearnset(1,[],catalog),{kind:'imported',sourceURLs:[],rows:[]});
- a.deepEqual(A.selectLearnset(10,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
+ a.deepEqual(A.selectLearnset(27,null,catalog),{kind:'unavailable',sourceURLs:[],rows:[]});
  const imported=A.selectLearnset(1,[{id:33,name:'Tackle',type:'level',level:8},{id:999,name:'Unknown',type:'EGG'}],catalog);
  a.equal(imported.kind,'imported');a.equal(imported.rows.length,2);a.equal(imported.rows[0].power,41);a.equal(imported.rows[0].category,'Physical');a.equal(imported.rows[0].level,8);a.equal(imported.rows[1].power,null);a.equal(imported.rows[1].category,null);
  a.equal(A.moveDetails({id:5},{skill_damage_type:'constructor'}).category,null);
@@ -227,6 +227,16 @@ test('Unova fossil, wild and cave families keep corroborated level-ups; Cubchoo 
 test('Zorua and Unova legendary base references preserve levels without changing imported slots',()=>{
  const a=require('node:assert/strict');
  for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[494,22,[91,"Final Gambit","FIGHTING","Special",null,100,5]],[570,18,[48,"Foul Play","DARK","Physical",95,100,15]],[571,26,[58,"Foul Play","DARK","Physical",95,100,15]],[638,26,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[639,26,[78,"Head Smash","ROCK","Physical",150,80,5]],[640,28,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[642,29,[70,"Thrash","NORMAL","Physical",120,100,10]],[643,17,[88,"Blue Flare","FIRE","Special",130,85,5]],[644,17,[88,"Bolt Strike","ELECTRIC","Physical",130,85,5]],[645,32,[75,"Fissure","GROUND","Physical",null,30,5]],[646,17,[88,"Sheer Cold","ICE","Special",null,30,5]],[647,25,[70,"Close Combat","FIGHTING","Physical",120,100,5]],[648,21,[85,"Perish Song","NORMAL","Status",null,null,5]],[649,27,[91,"Self-Destruct","NORMAL","Physical",200,100,5]]]){
+ const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.equal(r.sourceURLs.length,2);
+ a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
+ const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
+
+test('early Kanto learnsets preserve reviewed levels, metadata and import precedence',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,cat,power,accuracy,pp]] of [[10,3,[9,"Bug Bite","BUG","Physical",60,100,20]],[11,2,[7,"Harden","NORMAL","Status",null,null,30]],[12,22,[40,"Rage Powder","BUG","Status",null,null,20]],[13,3,[9,"Bug Bite","BUG","Physical",60,100,20]],[14,4,[7,"Harden","NORMAL","Status",null,null,30]],[15,25,[41,"Endeavor","NORMAL","Physical",null,100,5]],[16,18,[50,"Brave Bird","FLYING","Physical",120,100,15]],[17,21,[52,"Aerial Ace","FLYING","Physical",60,null,20]],[18,24,[56,"Aerial Ace","FLYING","Physical",60,null,20]],[19,14,[34,"Endeavor","NORMAL","Physical",null,100,5]],[20,21,[44,"Endeavor","NORMAL","Physical",null,100,5]],[21,14,[32,"Drill Peck","FLYING","Physical",80,100,20]],[22,22,[45,"Drill Run","GROUND","Physical",80,95,10]],[23,23,[49,"Gunk Shot","POISON","Physical",120,80,5]],[24,31,[56,"Coil","POISON","Status",null,null,20]],[30,19,[71,"Earth Power","GROUND","Special",90,100,10]],[31,23,[55,"Superpower","FIGHTING","Physical",120,100,5]],[33,18,[71,"Earth Power","GROUND","Special",90,100,10]],[34,23,[55,"Megahorn","BUG","Physical",120,85,10]],[41,23,[40,"Venoshock","POISON","Special",65,100,10]],[42,29,[48,"Venoshock","POISON","Special",65,100,10]],[50,17,[36,"Earth Power","GROUND","Special",90,100,10]],[51,25,[45,"Fissure","GROUND","Physical",null,30,5]],[52,25,[49,"Night Slash","DARK","Physical",70,100,15]],[53,33,[61,"Night Slash","DARK","Physical",70,100,15]],[63,1,[1,"Teleport","PSYCHIC","Status",null,null,20]],[64,27,[50,"Calm Mind","PSYCHIC","Status",null,null,20]],[65,29,[50,"Calm Mind","PSYCHIC","Status",null,null,20]],[74,26,[42,"Stone Edge","ROCK","Physical",100,80,5]],[75,30,[54,"Stone Edge","ROCK","Physical",100,80,5]],[76,34,[60,"Heavy Slam","STEEL","Physical",null,100,10]]]){
  const r=A.selectLearnset(id,undefined,new Map());a.equal(r.rows.length,count);a.equal(r.kind,'public');a.equal(r.sourceURLs.length,2);
  a.equal(new Set(r.rows.map(x=>x.level+'|'+x.name)).size,count);a.deepEqual(r.rows.map(x=>x.level),r.rows.map(x=>x.level).sort((x,y)=>x-y));
  const m=r.rows.find(x=>x.name===move&&x.level===level);a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,cat,power,accuracy,pp]);
