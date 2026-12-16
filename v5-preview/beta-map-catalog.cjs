@@ -18,7 +18,7 @@ async function buildCatalog(index){
  const zoneNames=new Map(d.zoneDirectory.filter(z=>Number.isInteger(z.zone)&&typeof z.name==='string'&&z.name.trim()).map(z=>[z.zone,z.name]));
  const warpByZone=new Map();
  for(const [key,w] of Object.entries(d.nativeWarps?.records||{})){if(!warpByZone.has(w.zone))warpByZone.set(w.zone,[]);warpByZone.get(w.zone).push([key,w])}
- function overlays(zone,cells,minX,minY,kind){
+ function overlays(zone,cells,minX,minY,kind,matrix){
   const result=[],seen=new Set(),rail=d.railTerrainReview?.zones?.[zone];
   function add(key,type,x,y,label,record,frame,conditional=false){
    if(seen.has(key)||!Number.isFinite(x)||!Number.isFinite(y))return;
@@ -37,7 +37,7 @@ async function buildCatalog(index){
   for(const key of d.nativeEntities?.zones?.[zone]||[]){const n=d.nativeEntities.records[key],p=point(n?.anchor);if(!p)continue;
    add(key,n.kind,...p,n.kind==='actor'?'Native NPC '+n.id+' · sprite '+n.sprite:'Native interactable · script '+n.script,n,d.nativeEntities.frames?.[n.frame],!!n.conditional);
   }
-  for(const [key,w] of warpByZone.get(zone)||[]){const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
+  for(const [key,w] of warpByZone.get(zone)||[]){if(matrix!=null&&w.matrix!=null&&String(w.matrix)!==String(matrix))continue;const p=point(w.anchor);if(!p)continue;const before=result.length;add(key,'warp',...p,'Native transition to '+(zoneNames.get(w.target_zone)||'zone '+w.target_zone),w,null,!!w.conditional);if(result.length>before&&Number.isInteger(w.target_zone)){const m=result.at(-1);m.to=w.target_zone;m.targetName=zoneNames.get(w.target_zone)||'Zone '+w.target_zone;if(Number.isInteger(w.target_warp)&&w.target_warp>=0)m.arrivalKey=w.target_zone+':'+w.target_warp;if(w.reciprocal===false)m.oneWay=true;if(Number.isInteger(w.width)&&Number.isInteger(w.height)&&w.width>0&&w.height>0&&w.width<=32&&w.height<=32&&(w.width>1||w.height>1))m.footprint=[w.width,w.height];}}
   for(const [key,c] of Object.entries(d.overlayChunkRecovery?.review?.zones?.[zone]?.cells||{})){
    for(const m of c.markers||[]){if(!['footage-registration','hypothesis'].includes(m.kind)||!Array.isArray(m.tile))continue;
     const [cx,cy]=c.chunk||key.split('_').map(Number);
@@ -46,7 +46,7 @@ async function buildCatalog(index){
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
  }
- function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
+ function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}

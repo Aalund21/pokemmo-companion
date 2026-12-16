@@ -138,3 +138,15 @@ test('ambiguous native warp destinations do not select an arbitrary map or matri
  assert.equal(ambiguous.destination,undefined);assert.match(ambiguous.connectionLabel,/destination ambiguous/);
  assert.deepEqual(v.markers.find(m=>m.key==='1:1').destination,{name:'Unique Room',zone:3});
 });
+
+test('regional warp markers honor explicit source matrices without hiding shared or interior transitions',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route A',zone:1,regional:[[0,1,1],[175,1,1]]},{name:'Room',zone:2}],matrices:{0:[{x:1,y:1,location:'Route A'}],175:[{x:1,y:1,location:'Route A'}]},stitchedImages:{'0_1_1':'maps/a.png','175_1_1':'maps/a.png'},interiorArtwork:{zones:{2:{'0_0':{path:'maps/z.webp'}}}},nativeWarps:{records:{'1:0':{zone:1,target_zone:2,matrix:0,anchor:[1,1,1,2]},'1:1':{zone:1,target_zone:2,matrix:'175',anchor:[1,1,3,4]},'1:2':{zone:1,target_zone:2,anchor:[1,1,5,6]},'2:0':{zone:2,target_zone:1,matrix:42,anchor:[0,0,7,8]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const views=c.areas.find(a=>a.name==='Route A').views;
+ assert.deepEqual(views.find(v=>v.matrix==='0').markers.map(m=>m.key),['1:0','1:2']);
+ assert.deepEqual(views.find(v=>v.matrix==='175').markers.map(m=>m.key),['1:1','1:2']);
+ for(const v of views)for(const m of v.markers)assert.deepEqual(m.destination,{name:'Room',zone:2});
+ assert.equal(c.areas.find(a=>a.name==='Room').views[0].markers[0].key,'2:0');
+});
