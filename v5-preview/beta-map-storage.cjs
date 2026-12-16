@@ -16,7 +16,7 @@ function config(env=process.env,report=()=>{}){
  report('configured');return {endpoint:'https://t3.storageapi.dev',bucket,region,accessKey,secretKey};
 }
 function signGet(cfg,key,date=new Date()){
- if(!/^unova_overview_v[0-9]+\.zip$/.test(key))throw Error('Map key not allowlisted');
+ if(!/^unova_overview_v[0-9]+\.zip$/.test(key)&&key!=='four_region_v69.html')throw Error('Map key not allowlisted');
  const host=cfg.bucket+'.'+new URL(cfg.endpoint).hostname,uri='/'+key;
  const stamp=date.toISOString().replace(/[:-]|\.\d{3}/g,''),day=stamp.slice(0,8),empty=sha('');
  const headers='host:'+host+'\nx-amz-content-sha256:'+empty+'\nx-amz-date:'+stamp+'\n';
