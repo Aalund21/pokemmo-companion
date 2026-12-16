@@ -65,6 +65,17 @@ const areaInteractions={
   {id:'interaction:unova:nimbasa-city:soothe-bell-giver',name:'Soothe Bell giver',location:'Second floor of the same residence as the Strength giver',kind:'Show a Pokémon',role:'Talk to the woman upstairs for a Soothe Bell; a friendship check is listed.',itemIds:['soothe'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
   {id:'interaction:unova:nimbasa-city:echoed-voice-giver',name:'Musical Theater employee',location:'Musical Theater, east of the desk',kind:'Gift',role:'Talk to the employee northeast of the desk to receive TM Echoed Voice.',itemIds:['echo'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
+ 'unova:castelia-city':[
+  {id:'interaction:unova:castelia-city:attract-giver',name:'Schoolgirl (Attract)',location:'Upstairs in the southeastern building on the street toward Route 4',kind:'Gift',role:'Talk to the schoolgirl to receive TM Attract.',itemIds:['attract'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
+ ],
+ 'unova:route-7':[
+  {id:'interaction:unova:route-7:charge-beam-giver',name:'Charge Beam giver',location:'Dirt path near the Mistralton City approach',kind:'Gift',role:'Talk to the girl on the path to receive TM Charge Beam.',itemIds:['charge-beam'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:route-7:house-healer',name:'Healer in the Route 7 house',location:'Inside the house on Route 7',kind:'Party healing',role:'Speak to the woman inside to heal your Pokémon on the way to Twist Mountain.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Unova_Route_7'}
+ ],
+ 'unova:driftveil-city':[
+  {id:'interaction:unova:driftveil-city:repeat-ball-giver',name:'Pokémon Center Repeat Ball giver',location:'Upper floor of the Driftveil Pokémon Center',kind:'Gift',role:'Speak to the girl upstairs for the Repeat Ball gift.',itemIds:['repeat'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'},
+  {id:'interaction:unova:driftveil-city:bianca-fly',name:'Bianca (Fly)',location:'Driftveil City story encounter',kind:'Battle reward',role:'Defeat Bianca in the story battle to receive HM Fly.',itemIds:['fly'],source:'https://pokemmo.fandom.com/wiki/Driftveil_City'}
+ ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
