@@ -162,3 +162,21 @@ test('explicit arrival evidence on a different season cannot override an existin
  const winter=views.find(v=>v.matrix==='175').markers.find(m=>m.type==='warp');
  assert.deepEqual(winter.destination,{name:'Route B',zone:2,matrix:'175',arrival:[8.5/32,9.5/32]});
 });
+
+test('overlapping regional ownership never produces arbitrary adjacent area links',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Route A',zone:1,regional:[[0,1,1]]},{name:'Route B',zone:2,regional:[[0,2,1]]},{name:'Conflicting Area',zone:3,regional:[[0,2,1]]},{name:'Route C',zone:4,regional:[[0,3,1]]},{name:'Route D',zone:5,regional:[[0,4,1]]}],matrices:{0:[{x:1,y:1,location:'Route A'},{x:2,y:1,location:'Route B'},{x:3,y:1,location:'Route C'},{x:4,y:1,location:'Route D'}]},stitchedImages:{'0_1_1':'maps/a.png','0_2_1':'maps/z.webp','0_3_1':'maps/a.png','0_4_1':'maps/z.webp'}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const adjacent=name=>c.areas.find(a=>a.name===name).views[0].markers.filter(m=>m.type==='adjacent').map(m=>m.destination.name);
+ for(const name of ['Route A','Route B','Conflicting Area'])assert.deepEqual(adjacent(name),[]);
+ assert.deepEqual(adjacent('Route C'),['Route D']);assert.deepEqual(adjacent('Route D'),['Route C']);
+});
+test('regional label anchors for disconnected areas remain on their own terrain',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Split Route',zone:1,regional:[[0,1,1],[0,5,1]]},{name:'Other Area',zone:2,regional:[[0,3,1]]}],matrices:{0:[{x:5,y:1,location:'Split Route'},{x:3,y:1,location:'Other Area'},{x:1,y:1,location:'Split Route'}]},stitchedImages:{'0_1_1':'maps/a.png','0_3_1':'maps/z.webp','0_5_1':'maps/a.png'}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ assert.deepEqual(c.regional[0].labels.find(l=>l.name==='Split Route'),{name:'Split Route',x:1.5,y:1.5});
+ assert.deepEqual(c.regional[0].labels.find(l=>l.name==='Other Area'),{name:'Other Area',x:3.5,y:1.5});
+});
