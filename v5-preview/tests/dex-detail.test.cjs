@@ -171,3 +171,16 @@ test('Unova bug, plant and Minccino families retain their level-up facts',()=>{
  a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
 }
 });
+
+test('Unova early-area birds, bats, builders and psychic families preserve level-up data',()=>{
+ const a=require('node:assert/strict');
+ for(const [id,count,[level,move,type,category,power,accuracy,pp]] of [[519,16,[44,"Sky Attack","FLYING","Physical",140,90,5]],[520,18,[56,"Sky Attack","FLYING","Physical",140,90,5]],[521,18,[66,"Sky Attack","FLYING","Physical",140,90,5]],[527,18,[55,"Simple Beam","NORMAL","Status",null,100,15]],[528,20,[55,"Simple Beam","NORMAL","Status",null,100,15]],[535,16,[48,"Hydro Pump","WATER","Special",110,80,5]],[536,18,[60,"Hydro Pump","WATER","Special",110,80,5]],[537,22,[70,"Hydro Pump","WATER","Special",110,80,5]],[532,17,[48,"Focus Punch","FIGHTING","Physical",150,100,20]],[533,21,[60,"Focus Punch","FIGHTING","Physical",150,100,20]],[534,21,[60,"Focus Punch","FIGHTING","Physical",150,100,20]],[557,16,[48,"Rock Wrecker","ROCK","Physical",150,90,5]],[558,20,[56,"Rock Wrecker","ROCK","Physical",150,90,5]],[580,15,[46,"Hurricane","FLYING","Special",110,70,10]],[581,18,[55,"Hurricane","FLYING","Special",110,70,10]],[577,20,[48,"Wonder Room","PSYCHIC","Status",null,null,10]],[578,25,[58,"Wonder Room","PSYCHIC","Status",null,null,10]],[579,27,[64,"Wonder Room","PSYCHIC","Status",null,null,10]],[574,19,[48,"Magic Room","PSYCHIC","Status",null,null,10]],[575,20,[58,"Magic Room","PSYCHIC","Status",null,null,10]],[576,20,[64,"Magic Room","PSYCHIC","Status",null,null,10]]]){
+ const ref=A.selectLearnset(id,undefined,new Map());
+ a.equal(ref.kind,'public');a.equal(ref.rows.length,count);a.equal(ref.sourceURLs.length,2);
+ a.equal(new Set(ref.rows.map(m=>m.level+'|'+m.name)).size,count);
+ a.deepEqual(ref.rows.map(m=>m.level),ref.rows.map(m=>m.level).sort((x,y)=>x-y));
+ const m=ref.rows.find(m=>m.name===move&&m.level===level);
+ a.deepEqual([m.type,m.category,m.power,m.accuracy,m.pp],[type,category,power,accuracy,pp]);
+ a.deepEqual(A.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
+}
+});
