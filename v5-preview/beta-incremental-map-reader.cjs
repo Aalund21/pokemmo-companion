@@ -33,6 +33,15 @@ function createReader(root,read,{cacheBytes=8*1024*1024}={}){
   if(region==='IPKE'&&own(s,'elevatorReference')){const art=await optional('shared/johtoElevatorArt');if(art!==undefined){if(!dict(art)||!Array.isArray(art.sections))throw Error('Invalid elevator art');if(art.sections.includes(Number(id)))result.johtoElevatorArt=art}}
   return result;
  }
- return {directory,section,stats:()=>({requests,bytes,cacheBytes:cached})};
+ async function overviewTiles(region,component,ids){
+  const dir=await directory(region),ov=dir.overview;
+  if(!dict(ov)||ov.schema!==1||![1,32].includes(ov.unit)||!Array.isArray(ov.components)||!Number.isSafeInteger(component)||component<0||component>=ov.components.length)throw new MissingPath('overview');
+  const cells=ov.components[component]?.cells;if(!Array.isArray(cells)||cells.length>4096)throw Error('Invalid overview cells');
+  if(!Array.isArray(ids)||ids.length<1||ids.length>12||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)))throw Error('Invalid overview tile IDs');
+  const allowed=new Set(cells.map(c=>c.image));if(ids.some(id=>!allowed.has(id)))throw new MissingPath('tile');
+  const images=Object.create(null);for(const id of ids)images[id]=await value('shared/images/'+id);
+  return {component,images};
+ }
+ return {directory,section,overviewTiles,stats:()=>({requests,bytes,cacheBytes:cached})};
 }
 module.exports={createReader,objectKey};
