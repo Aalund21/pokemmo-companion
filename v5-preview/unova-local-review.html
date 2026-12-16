@@ -46,12 +46,12 @@ async function readHostedRegionPack(response){
 }
 async function restorePrivateRegion(name){
  const revision=++packRevision,id=sequence;
- status.textContent='Checking saved private preview…';
+ let savedInvalid=false;status.textContent='Checking saved private preview…';
  try{
   const html=await queuePack(async()=>{const file=await packTransaction('readonly',s=>s.get(KEY));return file===undefined?null:verifyRegionPack(file)});
   if(revision!==packRevision||id!==sequence)return;
   if(html!==null){regionPack=html;packSaved=true;showPrivateRegion(name);return}
- }catch(e){if(revision!==packRevision||id!==sequence)return}
+ }catch(e){if(revision!==packRevision||id!==sequence)return;savedInvalid=true}
  status.textContent='Opening hosted regional preview…';
  try{
   const response=await fetch('/api/private-region-pack/v69',{credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(60000)});
@@ -59,7 +59,7 @@ async function restorePrivateRegion(name){
   if(revision!==packRevision||id!==sequence)return;
   if(html!==null){regionPack=html;packSaved=false;showPrivateRegion(name);return}
  }catch(e){if(revision!==packRevision||id!==sequence)return}
- promptRegionPack(name,'Hosted preview unavailable; offline fallback.');
+ promptRegionPack(name,(savedInvalid?'Saved preview unavailable or invalid. ':'')+'Hosted preview unavailable; offline fallback.');
 }
 
 // Only the active verified sandbox may request an exact region/area reference.
