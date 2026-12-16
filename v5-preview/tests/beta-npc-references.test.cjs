@@ -46,6 +46,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ assert.ok(read('Pokémon League').npcs.some(n=>n.kind==='Story travel'&&n.role.includes('return to N')));
+ assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Party healing',[]],['Gift',['ultra-ball-3f']]]);
+ assert.deepEqual(read('Marvelous Bridge').npcs.flatMap(n=>n.itemIds),['adamant-orb','lustrous-orb','griseous-orb','big-mushroom']);
+ assert.ok(read('Dragonspiral Tower').npcs.some(n=>n.itemIds.includes('gateau')));
  assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
  assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Pokémon breeding','Shop']);
@@ -88,7 +92,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['volt','bike','recorder','sun','macho','strength','soothe','echo']);
  assert.deepEqual(nimbasa.roleLinks,{});
  const village=read('Village Bridge');
- assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
+ assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame introduction',[]],['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
  assert.deepEqual(village.roleLinks,{});
  const opelucid=read('Opelucid City');
  assert.deepEqual(opelucid.npcs.filter(n=>n.id.startsWith('interaction:unova:opelucid-city:')).flatMap(n=>n.itemIds),['battery','float','ring','knot','master']);
