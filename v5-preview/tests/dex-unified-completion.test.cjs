@@ -6,8 +6,8 @@ test('unified directory retains national identities and independent imported tra
  a.equal(q.counts.total,649);a.equal(q.counts.ot,1);a.equal(q.counts.seen,1);a.equal(q.counts.unresolved,646);a.equal(row('Bulbasaur').status,'unmarked');a.equal(q.counts.withEvidence+q.counts.noEvidence,649);a.equal(row('Ivysaur').status,'unresolved');
 });
 test('source directory preserves exact method categories and unresolved conflicts',()=>{
- a.equal(dir.size,35);a.equal([...dir.values()].reduce((n,r)=>n+r.length,0),37);
- a.ok(row('Eevee').methods.includes('gift'));a.ok(row('Eevee').methods.includes('encounter'));a.ok(row('Vaporeon').methods.includes('evolution'));a.ok(row('Farfetch’d').methods.includes('trade'));a.ok(row('Omanyte').methods.includes('fossil'));a.equal(row('Wynaut').methods.length,0);
+ a.equal(dir.size,39);a.equal([...dir.values()].reduce((n,r)=>n+r.length,0),41);
+ a.ok(row('Eevee').methods.includes('gift'));a.ok(row('Eevee').methods.includes('encounter'));a.ok(row('Vaporeon').methods.includes('evolution'));a.ok(row('Farfetch’d').methods.includes('trade'));a.ok(row('Omanyte').methods.includes('fossil'));a.equal(row('Wynaut').methods.length,0);a.ok(row('Panpour').methods.includes('gift'));a.ok(row('Emolga').methods.includes('trade'));
 });
 test('completion filters separate unknown identities and explicitly unmarked availability',()=>{
  a.ok(D.completionFilter(row('Eevee'),'pending'));a.ok(!D.completionFilter(row('Bulbasaur'),'pending'));a.ok(D.completionFilter(row('Bulbasaur'),'not-marked'));a.ok(D.completionFilter(row('Ivysaur'),'identity'));a.ok(D.completionFilter(row('Eevee'),'alternatives'));a.ok(D.completionFilter(row('Vaporeon'),'ot'));a.ok(!D.completionFilter(row('Omanyte'),'pending'));
