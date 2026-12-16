@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse
 test('canonical gifts and fossil species resolve uniquely in national names',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s),names=new Function(h.slice(s,e)+';return names;')(),I=D.build(names,[],rs),before=JSON.stringify(rs);
  const gifts=[...I.values()].flatMap(x=>R.npcGiftAcquisition(rs,x.name)),fossils=[...I.values()].map(x=>R.fossilDexAcquisition(rs,x.name,F,E)).filter(Boolean);
- a.equal(gifts.length,16);a.equal(fossils.length,9);a.ok(fossils.every(q=>q.stations.length===4));a.ok(fossils.every(q=>q.stations.every(s=>s.region!=='Johto')));a.equal(JSON.stringify(rs),before);
+ a.equal(gifts.length,19);a.deepEqual(gifts.filter(x=>x.areaId==='unova:dreamyard').map(x=>x.species).sort(),['Panpour','Pansage','Pansear']);a.equal(fossils.length,9);a.ok(fossils.every(q=>q.stations.length===4));a.ok(fossils.every(q=>q.stations.every(s=>s.region!=='Johto')));a.equal(JSON.stringify(rs),before);
  a.ok(h.indexOf('src="v5-fossils.js"')<h.indexOf('src="v5-starter-dex-ui.js"'));a.ok(h.indexOf('src="v5-fossil-revival-evidence.js"')<h.indexOf('src="v5-starter-dex-ui.js"'));
 });
 test('gift, egg, starter and purchase methods stay distinct; conflicted egg is not guessed',()=>{
