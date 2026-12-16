@@ -50,6 +50,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
  assert.deepEqual(icirrus.roleLinks,{});
+ const opelucid=read('Opelucid City');
+ assert.deepEqual(opelucid.npcs.filter(n=>n.id.startsWith('interaction:unova:opelucid-city:')).flatMap(n=>n.itemIds),['battery','float','ring','knot','master']);
+ assert.ok(opelucid.npcs.some(n=>n.name==='Bach'&&n.role.includes('knows Charge')));
+ assert.deepEqual(opelucid.roleLinks,{});
  const raw='const V5Routes='+JSON.stringify([{region:'Unova',name:'Mistralton City',id:'unova:mistralton-city',items:[]}])+';';
  assert.deepEqual(createReferenceIndex(raw)('Mistralton City').npcs,[]);
 });
