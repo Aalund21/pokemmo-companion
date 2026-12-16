@@ -35,6 +35,7 @@ const links=require('./beta-npc-native-links.cjs');
 const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
 const areaInteractions={
  'unova:nacrene-city':[
+  {id:'interaction:unova:nacrene-city:fossil-restorer',name:'Museum fossil restorer',location:'Nacrene Museum reception',kind:'Fossil restoration',role:'Bring a Pokémon fossil to the museum scientist to revive it. A Plume Fossil becomes Archen.',itemIds:[],source:'https://www.pikammo.fr/Pokemmo/en/items/plume-fossil'},
   {id:'interaction:unova:nacrene-city:cheren-chesto',name:'Cheren (Chesto Berry)',location:'First arrival in Nacrene City, by the Pokémon Center',kind:'Story gift',role:'Follow Cheren on your first arrival for the Chesto Berry gift.',itemIds:['chesto'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:starter-item-choice',name:'Starter-item giver',location:'Westernmost house in Nacrene City',kind:'Choice gift',role:'Choose one answer: Snivy for Miracle Seed, Oshawott for Mystic Water, or Tepig for Charcoal.',itemIds:['seed','water','charcoal'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:bianca-dowsing',name:'Bianca (Dowsing MCHN)',location:'Nacrene City after the Basic Badge',kind:'Story gift',role:'Meet Bianca after defeating Lenora to receive the Dowsing MCHN for finding hidden items.',itemIds:['dowsing'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
@@ -66,6 +67,7 @@ const areaInteractions={
   {id:'interaction:unova:undella-town:dive-giver',name:'Dive giver',location:'Outside Cynthia’s villa',kind:'Gift',role:'Talk to the girl in front of the house to receive HM Dive.',itemIds:['dive'],source:'https://www.pikammo.fr/Pokemmo/en/items/hm-dive'}
  ],
  'unova:nimbasa-city':[
+  {id:'interaction:unova:nimbasa-city:anville-train',name:'Anville train service',location:'Brown line in Gear Station',kind:'Train travel',role:'Take the brown-line train from Gear Station to Anville Town; this trip does not require a Battle Subway match.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Anville_Town'},
   {id:'interaction:unova:nimbasa-city:elesa-volt-switch',name:'Elesa (Volt Switch)',location:'Nimbasa City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Elesa to receive TM Volt Switch.',itemIds:['volt'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'},
   {id:'interaction:unova:nimbasa-city:day-care-man-bike',name:'Day-Care Man (Bicycle)',location:'Nimbasa City entrance',kind:'Story gift',role:'Defeat Team Plasma at the entrance to receive the Bicycle from the Day-Care Man.',itemIds:['bike'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
   {id:'interaction:unova:nimbasa-city:subway-recorder-giver',name:'Ace Trainer (Vs. Recorder)',location:'Battle Subway entrance',kind:'Gift',role:'Talk to the Ace Trainer exiting the Battle Subway for the Vs. Recorder.',itemIds:['recorder'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nimbasa-city'},
@@ -76,6 +78,7 @@ const areaInteractions={
   {id:'interaction:unova:nimbasa-city:echoed-voice-giver',name:'Musical Theater employee',location:'Musical Theater, east of the desk',kind:'Gift',role:'Talk to the employee northeast of the desk to receive TM Echoed Voice.',itemIds:['echo'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:castelia-city':[
+  {id:'interaction:unova:castelia-city:port-captain',name:'Port Captain',location:'Castelia City port',kind:'Interregional travel',role:'Speak to the Captain to change regions. For the first region switch, earn four badges in your starting region.',itemIds:[],source:'https://support.pokemmo.com/knowledgebase/article/traveling-system'},
   {id:'interaction:unova:castelia-city:president-geoff',name:'Janitor / President Geoff (Exp. Share)',location:'Battle Company, 55F',kind:'Battle reward',role:'Defeat Geoff in the northeast area of 55F for the Exp. Share.',itemIds:['exp'],source:'https://pokemmo.shoutwiki.com/wiki/Exp._Share'},
   {id:'interaction:unova:castelia-city:cafe-sonata-manager',name:'Café Sonata manager',location:'Café Sonata on Narrow Street',kind:'Gift',role:'Speak to the bartender for a Lemonade gift listed in the walkthrough.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
   {id:'interaction:unova:castelia-city:attract-giver',name:'Schoolgirl (Attract)',location:'Upstairs in the southeastern building on the street toward Route 4',kind:'Gift',role:'Talk to the schoolgirl to receive TM Attract.',itemIds:['attract'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'}
@@ -129,7 +132,16 @@ const areaInteractions={
  'unova:dreamyard':[
   {id:'interaction:unova:dreamyard:gorm',name:'Gorm (Swords Dance)',location:'Dreamyard, south of the eastern stairs',kind:'Post-story gift',role:'Find Gorm in the post-story sage search to receive TM Swords Dance.',itemIds:['gorm-swords'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
  ],
+ 'unova:route-3':[
+  {id:'interaction:unova:route-3:breeder',name:'Day-Care breeder',location:'At the Route 3 Day Care',kind:'Pokémon breeding',role:'The Unova breeder returns after you rescue the Day-Care Man from Team Plasma in Nimbasa. In PokeMMO, breeding exchanges both parents for the egg.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/142087-my-breeding-guide-revised-nov-2022/'},
+  {id:'interaction:unova:route-3:brace-shop',name:'Breeding item seller',location:'Inside the Route 3 Day Care',kind:'Shop',role:'Buy stat-specific Power items to guarantee which parent passes the corresponding IV. Check current prices in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Breeding'}
+ ],
+ 'unova:anville-town':[
+  {id:'interaction:unova:anville-town:gear-station-train',name:'Gear Station train service',location:'Anville Town rail platform',kind:'Train travel',role:'Use the Anville train service to return to Gear Station in Nimbasa City.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Anville_Town'}
+ ],
  'unova:mistralton-city':[
+  {id:'interaction:unova:mistralton-city:hidden-power-check',name:'Hidden Power checker',location:'Inside the Mistralton Pokémon Center, near the nurse',kind:'Pokémon appraisal',role:'Show your Pokémon to the NPC listed as checking the type of its Hidden Power.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
+  {id:'interaction:unova:mistralton-city:skyla-acrobatics',name:'Skyla (Acrobatics)',location:'Mistralton City Gym',kind:'Story battle reward',role:'Win the story Gym battle against Skyla to receive TM Acrobatics.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
   {id:'interaction:unova:mistralton-city:weather-tm-shop',name:'Weather TM clerk',location:'Pokémon Center Poké Mart counter',kind:'Shop',role:'This counter is listed as selling weather TMs, including Sunny Day and Rain Dance. Check current prices in game.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
