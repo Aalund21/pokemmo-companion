@@ -255,9 +255,22 @@ const boot=html.slice(start,end);
    assert.equal(await npc.isVisible(),false);assert.equal(await hosted.locator('#hostedMapCanvas').isVisible(),true);
    assert.equal(requests.filter(x=>x.endsWith('/npc-references')).length,1);
 
+   // Inspect the non-NPC map marker without deleting the other landmark actions.
+   await areaCanvas.click({position:await areaCanvas.evaluate(c=>({x:(44.5/64)*c.clientWidth,y:(16.5/64)*c.clientHeight}))});
+   const landmarkList=hosted.getByText('Map landmarks (2)',{exact:true}).locator('..');
+   assert.equal(await landmarkList.evaluate(d=>d.open),true);
+   const selectedReference=landmarkList.locator('[aria-live="polite"]');
+   assert.match(await selectedReference.innerText(),/Raid den staircase bottom/);
+   assert.match(await selectedReference.innerText(),/MMO placement reference, not confirmed/);
+   assert.equal(await landmarkList.getByRole('button').count(),2);
+   await landmarkList.getByRole('button',{name:'Raid den staircase bottom',exact:true}).click();
+   assert.equal(await landmarkList.getByRole('button',{name:'Native NPC',exact:true}).count(),1);
+   assert.match(await selectedReference.innerText(),/Raid den staircase bottom/);
+
    await hosted.getByText('Map layers',{exact:true}).click();
    await hosted.getByLabel('Conditional NPCs / events').check();
    await hosted.getByText('Map landmarks (3)',{exact:true}).waitFor();
+   assert.equal(await hosted.getByText('Map landmarks (3)',{exact:true}).locator('..').locator('[aria-live="polite"]').textContent(),'','Redraw clears stale selected reference');
    await hosted.getByLabel('NPCs',{exact:true}).uncheck();
    await hosted.getByText('Map landmarks (2)',{exact:true}).waitFor();
    await hosted.getByLabel('MMO references').uncheck();
