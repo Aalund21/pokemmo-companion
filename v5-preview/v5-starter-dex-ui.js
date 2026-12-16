@@ -228,16 +228,8 @@ function speciesMatchups(types,source,compact=false){
    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
    return '<span class="dex-match-unit"'+(visualOnly?'':' data-dex-damage-multiplier="'+mult+'"')+'><strong>'+unit+'</strong>'+speciesTypeChips(row.types,abbreviate)+'</span>';
   }).join('');
-  const base=content(compact),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
-  // Wide screens show text chips; dense rows keep one visible color marker per type.
-  const swatches=mults.map(mult=>{
-   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
-   return '<span class="dex-match-dot-group" data-dex-dot-mult="'+mult+'">'+row.types.map(type=>{
-    const key=type.toLowerCase(),color=speciesTypeColors[key];
-    return '<i data-dex-type="'+esc(key)+'" title="'+esc(type+' · '+mult+'×')+'" style="--dex-type-color:'+color+'"></i>';
-   }).join('')+'</span>';
-  }).join('');
-  const text=compact&&base?'<span class="dex-match-labels">'+units+'<span class="dex-match-units dex-match-expanded" aria-hidden="true">'+content(false,true)+'</span><span class="dex-match-units dex-match-readable" aria-hidden="true">'+content('readable',true)+'</span><span class="dex-match-units dex-match-tiny" aria-hidden="true">'+content('tiny',true)+'</span><span class="dex-match-swatches" aria-hidden="true">'+swatches+'</span></span>':units;
+  const base=content(false),fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
+  const text=compact&&base?'<span class="dex-match-labels" tabindex="0" aria-label="'+esc(label+' types; scroll horizontally for more')+'">'+units+'</span>':units;
   const fullText=mults.map(mult=>{const row=groups.find(g=>g.mult===mult);return row?.types.length?mult+'×: '+row.types.join(', '):'';}).filter(Boolean).join('; ');
   return '<span class="dex-match-line"'+(compact?' title="'+esc(label+': '+(fullText||'None listed'))+'"':'')+'><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
@@ -897,31 +889,5 @@ document.addEventListener('scroll',e=>{
  if(e.target.id==='starter-dex-popup'&&openSpecies)openSpecies.scroll=e.target.scrollTop;
 },true);
 new MutationObserver(syncPopup).observe(document.getElementById('content'),{childList:true});
-const matchResults=document.getElementById('content');
-if(typeof ResizeObserver==='function'){
- const selector='.dex-match-labels',watched=new Set();
- const fit=new ResizeObserver(entries=>{
-  const rows=new Set(entries.map(e=>e.target.closest(selector)).filter(Boolean));
-  const modes=[...rows].map(row=>{
-   const [compact,full,readable,tiny]=row.children,box=row.getBoundingClientRect();
-   // scrollWidth/clientWidth round to integers and can accept a visibly clipped final type.
-   const fits=el=>{
-    const lastChip=el.lastElementChild?.lastElementChild;
-    return box.width>0&&!!lastChip&&el.getBoundingClientRect().height<=box.height+.5&&
-     lastChip.getBoundingClientRect().right<=box.right+.05;
-   };
-   return [row,fits(full)?'full':fits(readable)?'readable':fits(compact)?'compact':fits(tiny)?'tiny':'swatches'];
-  });
-  for(const [row,mode] of modes)if(mode!==row.dataset.dexTypeLabelMode)row.dataset.dexTypeLabelMode=mode;
- });
- const observe=()=>{
-  for(const row of watched)if(!matchResults.contains(row)){for(const n of [row,...row.children])fit.unobserve(n);watched.delete(row);}
-  for(const row of matchResults.querySelectorAll(selector))if(!watched.has(row)){watched.add(row);for(const n of [row,...row.children])fit.observe(n);}
- };
- new MutationObserver(records=>{
-  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))observe();
- }).observe(matchResults,{childList:true,subtree:true});
- observe();
-}
 v5ReadPanels.add('Find Pokémon');rerender();
 })();
