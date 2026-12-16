@@ -39,6 +39,8 @@ const areaInteractions={
   {id:'interaction:unova:nacrene-city:cafe-waitress',name:'Café Warehouse waitress',location:'Café Warehouse, Nacrene City',kind:'Gift',role:'Soda Pop; Wednesday is listed, but reset timing is not verified.',itemIds:['soda'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'}
  ],
  'unova:icirrus-city':[
+  {id:'interaction:unova:icirrus-city:brick-break-giver',name:'Pokémon Center TM giver',location:'Inside Icirrus Pokémon Center',kind:'Gift',role:'Talk to the older woman to receive TM Brick Break.',itemIds:['brick'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'},
+  {id:'interaction:unova:icirrus-city:rage-candy-bar-giver',name:'Former Team Rocket member’s wife',location:'Former Team Rocket member’s house',kind:'Seasonal gift',role:'Talk to her in winter for a RageCandyBar.',itemIds:['rage'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'},
   {id:'interaction:unova:icirrus-city:fan-club-chairman',name:'Pokémon Fan Club chairman',location:'Pokémon Fan Club, northwest of the Pokémon Center',kind:'Show a Pokémon',role:'Show a Pokémon that has gained levels since you met it: 25–49 for Exp. Share, 50–98 for Cleanse Tag, or 99 for King’s Rock.',itemIds:['exp','cleanse','king'],source:'https://www.pikammo.fr/Pokemmo/en/locations/icirrus-city'}
  ],
  'unova:opelucid-city':[
@@ -57,6 +59,11 @@ const areaInteractions={
  ],
  'unova:undella-town':[
   {id:'interaction:unova:undella-town:dive-giver',name:'Dive giver',location:'Outside Cynthia’s villa',kind:'Gift',role:'Talk to the girl in front of the house to receive HM Dive.',itemIds:['dive'],source:'https://www.pikammo.fr/Pokemmo/en/items/hm-dive'}
+ ],
+ 'unova:nimbasa-city':[
+  {id:'interaction:unova:nimbasa-city:strength-giver',name:'Ace Trainer (Strength)',location:'Northwest residential building',kind:'Gift',role:'Talk to the Ace Trainer to receive HM Strength.',itemIds:['strength'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
+  {id:'interaction:unova:nimbasa-city:soothe-bell-giver',name:'Soothe Bell giver',location:'Second floor of the same residence as the Strength giver',kind:'Show a Pokémon',role:'Talk to the woman upstairs for a Soothe Bell; a friendship check is listed.',itemIds:['soothe'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'},
+  {id:'interaction:unova:nimbasa-city:echoed-voice-giver',name:'Musical Theater employee',location:'Musical Theater, east of the desk',kind:'Gift',role:'Talk to the employee northeast of the desk to receive TM Echoed Voice.',itemIds:['echo'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
