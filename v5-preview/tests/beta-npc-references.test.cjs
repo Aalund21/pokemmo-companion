@@ -69,8 +69,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('brick')));
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('rage')&&n.role.includes('winter')));
  const nimbasa=read('Nimbasa City');
- assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['strength','soothe','echo']);
+ assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['bike','recorder','sun','macho','strength','soothe','echo']);
  assert.deepEqual(nimbasa.roleLinks,{});
+ const village=read('Village Bridge');
+ assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
+ assert.deepEqual(village.roleLinks,{});
  const opelucid=read('Opelucid City');
  assert.deepEqual(opelucid.npcs.filter(n=>n.id.startsWith('interaction:unova:opelucid-city:')).flatMap(n=>n.itemIds),['battery','float','ring','knot','master']);
  assert.ok(opelucid.npcs.some(n=>n.name==='Bach'&&n.role.includes('knows Charge')));
