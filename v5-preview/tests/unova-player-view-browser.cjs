@@ -128,6 +128,8 @@ const boot=html.slice(start,end);
    const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
    fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}}];
    fixture.areas[0].views[0].matrix='0';fixture.areas[0].views[0].cells[0].winterId=1;fixture.areas[0].views.push({...fixture.areas[0].views[0],matrix:'175',cells:[{x:0,y:0,id:1,size:1},{x:1,y:0,id:0,size:1}]});
+   fixture.regional[0].access[0].zone=418;
+   fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]});
    fixture.regional.push({...fixture.regional[0],matrix:'175',season:'Winter variant',access:[{...fixture.regional[0].access[0],source:'Route 1 winter gate'}]});
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
@@ -239,6 +241,7 @@ const boot=html.slice(start,end);
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();
    await world.getByRole('button',{name:'Anville Town',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.equal(await hosted.getByLabel('Map section').inputValue(),'1','Regional entrance opens the exact section rather than the first room');
    assert.equal(requests.filter(x=>x.includes('/image/2')).length,1);
    assert.equal(await hosted.getByText('Map landmarks (2)',{exact:true}).count(),1);
    assert.equal(requests.filter(x=>x.endsWith('/npc-references')).length,0);
