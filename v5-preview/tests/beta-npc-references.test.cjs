@@ -38,7 +38,7 @@ test('reference payload echoes requested map name separately from canonical alia
 
 test('Unova service cards use scoped area references without inferred actor markers',()=>{
  const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
- const nacrene=read('Nacrene City'),mistralton=read('Mistralton City');
+ const nacrene=read('Nacrene City'),mistralton=read('Mistralton City'),icirrus=read('Icirrus City');
  const dye=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:dye');
  assert.equal(dye.role,'Give Cottonee to receive Petilil.');
  assert.ok(nacrene.npcs.some(n=>n.itemIds.includes('soda')));
@@ -46,6 +46,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
+ const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
+ assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
+ assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
+ assert.deepEqual(icirrus.roleLinks,{});
  const raw='const V5Routes='+JSON.stringify([{region:'Unova',name:'Mistralton City',id:'unova:mistralton-city',items:[]}])+';';
  assert.deepEqual(createReferenceIndex(raw)('Mistralton City').npcs,[]);
 });
