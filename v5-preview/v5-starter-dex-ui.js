@@ -332,15 +332,23 @@ function encounterGroup(record,row){
  if(/double|multi|alpha|swarm|phenomen|event|egg|gift|trade|fossil|static/i.test(record.method||'')||record.conditions.some(({key})=>/horde|alpha|swarm|phenomen|event|condition_special|condition_rotation/i.test(key)))return 'other';
  return record.method?'single':'other';
 }
-let encounterMapCatalog;
+let encounterDestination;
 function encounterMapLink(region,name,floor){
- encounterMapCatalog??=V5Routes.reduce((m,r)=>{
-  const k=JSON.stringify([D.norm(r.region),D.norm(r.name)]);
-  m.set(k,m.has(k)?null:r);return m;
- },new Map());
- const r=encounterMapCatalog.get(JSON.stringify([D.norm(region),D.norm(name)]));
+ encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.());
+ const destination=encounterDestination(region,name);
+ if(destination?.kind==='reference'){
+  const r=destination.area;
+  if(!/^https:\/\//i.test(r.sourceURL||''))return esc(name);
+  return '<a href="'+esc(r.sourceURL)+'" data-dex-area-reference="'+esc(r.id)+'" aria-label="'+esc(name+' encounter reference, '+region)+'">'+esc(name)+' <small>Encounter reference</small></a>';
+ }
+ const r=destination?.area;
  return r?'<a href="'+esc(r.source.url)+'" data-dex-area-map="'+esc(r.id)+'" aria-label="'+esc(name+(floor?' area map overview, ':' area map, ')+region)+(floor?'" title="Area overview; floor-specific map not selected':'')+'">'+esc(name)+(floor?' <small>Map overview</small>':'')+'</a>':esc(name);
 }
+document.addEventListener('click',e=>{
+ const link=e.target.closest('[data-dex-area-reference]');
+ if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||typeof window.v5OpenCompactArea!=='function')return;
+ if(window.v5OpenCompactArea(link.dataset.dexAreaReference)===true){e.preventDefault();dismissSpecies();}
+});
 function rankedEncounterRows(x,f){
  const available=D.displayEncounterRows(x),ranked=D.rankEncounterAreas(available.filter(l=>{
   const r=D.encounterConditionRecord(l),group=encounterGroup(r,l);

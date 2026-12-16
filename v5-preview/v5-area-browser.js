@@ -648,7 +648,7 @@ document.addEventListener('click',e=>{
  save();draw(k==='slot'?(u.slot===null?'[data-ab-action="slot"][data-ab-value="'+v+'"]':'slot'):k==='tab'?'[data-ab-action="tab"][aria-pressed="true"]':'title');
 });
 // Expose a read-only summary of the same directory used for exact compact area navigation.
-window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnly})=>({id,region,name,referenceOnly:referenceOnly===true}));
+window.v5CompactAreaDirectory=()=>browseRoutes.map(({id,region,name,referenceOnly,source})=>({id,region,name,referenceOnly:referenceOnly===true,sourceURL:referenceOnly===true?source?.url:null}));
 window.v5OpenCompactArea=function(id,{fromMapSearch=false,returnFromAtlas=false}={}){
  if(!byId.has(id))return false;
  const u=pstate(),origin=fromMapSearch||returnFromAtlas&&u.mapSearchOrigin===id;

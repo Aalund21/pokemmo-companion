@@ -1189,6 +1189,25 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  result.reviewCount=result.targets.length;
  return result;
 }
+function createEncounterDestinationLookup(routes,loadDirectory){
+ const key=(region,name)=>JSON.stringify([norm(region),norm(name)]);
+ const byKey=(items,predicate)=>items.reduce((m,r)=>{
+  if(!r?.id||!norm(r.region)||!norm(r.name)||!predicate(r))return m;
+  const k=key(r.region,r.name);m.set(k,m.has(k)?null:r);return m;
+ },new Map());
+ const maps=byKey(routes,()=>true);let refs=null;
+ return (region,name)=>{
+  const k=key(region,name);
+  // A canonical ambiguity is not permission to route to a different reference.
+  if(maps.has(k)){const area=maps.get(k);return area?{kind:'map',area}:null;}
+  if(!refs){
+   const directory=loadDirectory?.();
+   if(!Array.isArray(directory))return null; // The Area Browser may not have loaded yet.
+   refs=byKey(directory,r=>r.referenceOnly===true);
+  }
+  const area=refs.get(k);return area?{kind:'reference',area}:null;
+ };
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });
