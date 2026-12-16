@@ -35,6 +35,7 @@ const links=require('./beta-npc-native-links.cjs');
 const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
 const areaInteractions={
  'unova:nacrene-city':[
+  {id:'interaction:unova:nacrene-city:lenora-light-stone',name:'Lenora (Light Stone)',location:'Nacrene Museum after the Relic Castle story visit',kind:'Story gift',role:'Return to the museum after clearing the Relic Castle story event for Lenora’s Light Stone.',itemIds:['light'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:fossil-restorer',name:'Museum fossil restorer',location:'Nacrene Museum reception',kind:'Fossil restoration',role:'Bring a Pokémon fossil to the museum scientist to revive it. A Plume Fossil becomes Archen.',itemIds:[],source:'https://www.pikammo.fr/Pokemmo/en/items/plume-fossil'},
   {id:'interaction:unova:nacrene-city:cheren-chesto',name:'Cheren (Chesto Berry)',location:'First arrival in Nacrene City, by the Pokémon Center',kind:'Story gift',role:'Follow Cheren on your first arrival for the Chesto Berry gift.',itemIds:['chesto'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
   {id:'interaction:unova:nacrene-city:starter-item-choice',name:'Starter-item giver',location:'Westernmost house in Nacrene City',kind:'Choice gift',role:'Choose one answer: Snivy for Miracle Seed, Oshawott for Mystic Water, or Tepig for Charcoal.',itemIds:['seed','water','charcoal'],source:'https://www.pikammo.fr/Pokemmo/en/locations/nacrene-city'},
@@ -116,6 +117,7 @@ const areaInteractions={
   {id:'interaction:unova:route-8:bianca-full-restore',name:'Bianca (Full Restore)',location:'Route 8 story encounter before Tubeline Bridge',kind:'Battle reward',role:'Win the Route 8 story battle against Bianca to receive the Full Restore gift.',itemIds:['restore'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:village-bridge':[
+  {id:'interaction:unova:village-bridge:patrat-introduction',name:'Patrat troupe organizer',location:'Village Bridge',kind:'Minigame introduction',role:'Speak to the woman with four Patrat here before trying the Patrat shuffle at Marvelous Bridge.',itemIds:[],source:'https://bulbapedia.bulbagarden.net/wiki/Marvelous_Bridge'},
   {id:'interaction:unova:village-bridge:baker-chris',name:'Baker Chris',location:'Village Bridge restaurant',kind:'Minigame reward',role:'Defeat Baker Chris, then serve the customers their requested orders for a Lum Berry.',itemIds:['lum-berry'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1506905'},
   {id:'interaction:unova:village-bridge:fish-request',name:'Fisherman (Dive Balls)',location:'Village Bridge',kind:'Show a Pokémon',role:'Ask which fish Pokémon he wants, then catch that species and show it to him for Dive Balls.',itemIds:['dive-ball'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=1506905'}
  ],
@@ -138,6 +140,20 @@ const areaInteractions={
  ],
  'unova:anville-town':[
   {id:'interaction:unova:anville-town:gear-station-train',name:'Gear Station train service',location:'Anville Town rail platform',kind:'Train travel',role:'Use the Anville train service to return to Gear Station in Nimbasa City.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Anville_Town'}
+ ],
+ 'unova:n-s-castle':[
+  {id:'interaction:unova:n-s-castle:anthemia-healing',name:'Pink-haired party healer',location:'Room off the castle staircase hallway',kind:'Party healing',role:'Speak to the woman with pink hair to heal your party before the finale.',itemIds:[],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'},
+  {id:'interaction:unova:n-s-castle:ultra-ball-grunt',name:'Team Plasma Grunt (Ultra Ball)',location:'Third floor, west room',kind:'Gift',role:'Speak to the Grunt in the west room for the Ultra Ball gift.',itemIds:['ultra-ball-3f'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
+ ],
+ 'unova:pokemon-league':[
+  {id:'interaction:unova:pokemon-league:castle-return-grunt',name:'Team Plasma Grunt (return to N’s Castle)',location:'Pokémon Center near the Elite Four entrance',kind:'Story travel',role:'Speak to this Grunt to return to N’s Castle if you left it or lost the Zekrom battle.',itemIds:[],source:'https://support.pokemmo.com/knowledgebase/article/catching-zekrom'}
+ ],
+ 'unova:dragonspiral-tower':[
+  {id:'interaction:unova:dragonspiral-tower:cedric-gateau',name:'Cedric Juniper (Old Gateau)',location:'Approach to Dragonspiral Tower',kind:'Story gift',role:'Speak to Cedric Juniper on the tower approach during the story for an Old Gateau.',itemIds:['gateau'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
+ ],
+ 'unova:marvelous-bridge':[
+  {id:'interaction:unova:marvelous-bridge:shadow-triad',name:'Shadow Triad (three Orbs)',location:'Marvelous Bridge during its first crossing encounter',kind:'Story gift',role:'The Shadow Triad encounter is listed as giving Adamant, Lustrous, and Griseous Orbs.',itemIds:['adamant-orb','lustrous-orb','griseous-orb'],source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'},
+  {id:'interaction:unova:marvelous-bridge:patrat-shuffle',name:'Patrat shuffle host',location:'Marvelous Bridge after meeting the troupe at Village Bridge',kind:'Minigame reward',role:'Pick the Patrat hiding the mushroom to win a Big Mushroom.',itemIds:['big-mushroom'],source:'https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html'}
  ],
  'unova:mistralton-city':[
   {id:'interaction:unova:mistralton-city:hidden-power-check',name:'Hidden Power checker',location:'Inside the Mistralton Pokémon Center, near the nurse',kind:'Pokémon appraisal',role:'Show your Pokémon to the NPC listed as checking the type of its Hidden Power.',itemIds:[],source:'https://pokemmo.fandom.com/wiki/Mistralton_City'},
