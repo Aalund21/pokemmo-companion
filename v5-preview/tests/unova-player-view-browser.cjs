@@ -257,7 +257,7 @@ const boot=html.slice(start,end);
 
    // Inspect the non-NPC map marker without deleting the other landmark actions.
    await areaCanvas.click({position:await areaCanvas.evaluate(c=>({x:(44.5/64)*c.clientWidth,y:(16.5/64)*c.clientHeight}))});
-   const landmarkList=hosted.locator('details').filter({has:hosted.getByText('Map landmarks (2)',{exact:true})});
+   const landmarkList=hosted.getByText('Map landmarks (2)',{exact:true}).locator('..');
    assert.equal(await landmarkList.evaluate(d=>d.open),true);
    const selectedReference=landmarkList.locator('[aria-live="polite"]');
    assert.match(await selectedReference.innerText(),/Raid den staircase bottom/);
@@ -270,7 +270,7 @@ const boot=html.slice(start,end);
    await hosted.getByText('Map layers',{exact:true}).click();
    await hosted.getByLabel('Conditional NPCs / events').check();
    await hosted.getByText('Map landmarks (3)',{exact:true}).waitFor();
-   assert.equal(await hosted.locator('details').filter({has:hosted.getByText('Map landmarks (3)',{exact:true})}).locator('[aria-live="polite"]').textContent(),'','Redraw clears stale selected reference');
+   assert.equal(await hosted.getByText('Map landmarks (3)',{exact:true}).locator('..').locator('[aria-live="polite"]').textContent(),'','Redraw clears stale selected reference');
    await hosted.getByLabel('NPCs',{exact:true}).uncheck();
    await hosted.getByText('Map landmarks (2)',{exact:true}).waitFor();
    await hosted.getByLabel('MMO references').uncheck();
