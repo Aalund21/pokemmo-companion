@@ -185,12 +185,34 @@ const areaInteractions={
   {id:'interaction:unova:mistralton-city:cargo-service-greeter',name:'Cargo Service greeter',location:'Cargo Service building northwest of the Pokémon Center',kind:'Gift',role:'Speak to the woman in black to receive Sharp Beak.',itemIds:['sharp-beak'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ]
 };
+// Enrich bundled records by stable ID without adding a second card for the same NPC.
+const areaInteractionDetails=Object.fromEntries([
+  {id:'interaction:unova:route-1:juniper',name:'Professor Juniper (Poké Balls)',location:'Route 1 catching tutorial',kind:'Story gift',role:'Follow Professor Juniper’s catching tutorial for five Poké Balls.',itemIds:['juniper-pokeball'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+  {id:'interaction:unova:route-1:grass-npc',name:'Route 1 Potion giver',location:'Route 1 grass',kind:'Gift',role:'Talk to the girl in the grass for a Potion.',itemIds:['npc-potion'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648'},
+  {id:'interaction:unova:castelia-city:thumb-scientist',name:'Thumb Pier scientist',location:'Thumb Pier',kind:'Choice gift',role:'Receive one Leaf, Fire, or Water Stone based on your Dreamyard elemental monkey; do not expect all three.',itemIds:['stone-leaf','stone-fire','stone-water'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:castelia-city:battle-clerk',name:'Battle Company clerk',location:'Battle Company, 47F',kind:'Gift',role:'Talk to the clerk for Quick Balls and Timer Balls.',itemIds:['quick','timer'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:castelia-city:battle-scientist',name:'Battle Company scientist',location:'Battle Company, 47F',kind:'Gift',role:'Talk to the scientist for a Scope Lens.',itemIds:['scope'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:castelia-city:rest-hiker',name:'Castelia Street hiker',location:'Western building across from Game Freak, 11F',kind:'Gift',role:'Talk to the hiker for TM Rest.',itemIds:['rest'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:castelia-city:flash-npc',name:'Narrow Street Flash giver',location:'Near the dumpster on Narrow Street',kind:'Gift',role:'Walk down Narrow Street and speak to the man near the dumpster to receive Flash.',itemIds:['flash'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:castelia-city:eviolite-scientist',name:'Eviolite scientist',location:'Northeastern building, 1F',kind:'Show Pokédex progress',role:'The reference lists Eviolite after registering at least 25 species as seen; check the scientist in game if the gift does not trigger.',itemIds:['eviolite'],source:'https://www.pikammo.fr/Pokemmo/en/locations/castelia-city'},
+  {id:'interaction:unova:route-4:juniper',name:'Professor Juniper (Ultra Balls)',location:'North gate toward Nimbasa City',kind:'Story gift',role:'Meet Professor Juniper at the north gate for Ultra Balls.',itemIds:['ultra'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331'},
+  {id:'interaction:unova:striaton-city:fennel',name:'Fennel',location:'Fennel’s lab',kind:'Story gifts',role:'After the first Gym win, speak to Fennel for Cut. Return after the Dreamyard Munna rescue for the C-Gear.',itemIds:['fennel-cut','fennel-cgear'],source:'https://pokemmo.shoutwiki.com/wiki/Striaton_City'},
+  {id:'interaction:unova:striaton-city:amanita',name:'Amanita',location:'Fennel’s lab',kind:'Story gift',role:'After the Dreamyard Munna rescue, speak to Amanita in the lab for the Pal Pad.',itemIds:['amanita-pal-pad'],source:'https://pokemmo.shoutwiki.com/wiki/Striaton_City'},
+  {"id":"interaction:unova:castelia-city:outsider-rewards","name":"Man in black (outsider ID rewards)","location":"Pokémon Center","kind":"Pokédex / collection rewards","role":"Gift milestones by number of distinct outsider trainer IDs: 5 Wide Lens, 10 Everstone, 20 Zoom Lens, 30 Choice Scarf, 40 PP Max, and 50 Master Ball.","itemIds":["outsider-5","outsider-10","outsider-20","outsider-30","outsider-40","outsider-50"],"source":"https://www.pikammo.fr/Pokemmo/en/locations/castelia-city","verification":"Community reference; current gameplay and exact tile unverified"},
+  {"id":"interaction:unova:castelia-city:studio-npc","name":"Studio NPC (berry choice)","location":"Studio","kind":"Repeatable gift","role":"Show the requested Pokémon type and pick a Cheri, Chesto, Pecha, Rawst, or Aspear Berry. Sources list a daily gift; reset timing is not verified.","itemIds":["studio-cheri","studio-chesto","studio-pecha","studio-rawst","studio-aspear"],"source":"https://www.pikammo.fr/Pokemmo/en/locations/castelia-city","verification":"Community reference; current gameplay and exact tile unverified"},
+  {"id":"interaction:unova:castelia-city:iris","name":"Iris","location":"After Munna rescue","kind":"Story gift","role":"Meet Iris after the Munna rescue for a Yache Berry.","itemIds":["yache"],"source":"https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331","verification":"Community reference; current gameplay and exact tile unverified"},
+].map(row=>[row.id,row]));
 function reviewedAreaInteractions(route){
  const existing=Array.isArray(route.npcs)?route.npcs:[];
  const ids=new Set(existing.map(n=>n.id));
  const items=new Set((route.items||[]).filter(i=>i.kind==='gift').map(i=>i.id));
+ const hydrated=existing.map(n=>{
+  const detail=route.region==='Unova'&&Object.hasOwn(areaInteractionDetails,n.id)?areaInteractionDetails[n.id]:null;
+  if(!detail||!n.id.startsWith('interaction:'+route.id+':')||!detail.itemIds.every(id=>items.has(id)))return n;
+  return {...n,...detail};
+ });
  const supplemental=route.region==='Unova'&&Object.hasOwn(areaInteractions,route.id)?areaInteractions[route.id]:[];
- return [...existing,...supplemental.filter(n=>!ids.has(n.id)&&n.itemIds.every(id=>items.has(id))).map(n=>({...n,verification:'Source-listed area interaction; exact actor placement and current behavior not independently verified.'}))];
+ return [...hydrated,...supplemental.filter(n=>!ids.has(n.id)&&n.itemIds.every(id=>items.has(id))).map(n=>({...n,verification:'Source-listed area interaction; exact actor placement and current behavior not independently verified.'}))];
 }
 
 function createReferenceIndex(source){
