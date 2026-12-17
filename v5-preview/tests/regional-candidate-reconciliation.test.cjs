@@ -16,7 +16,7 @@ test('historical cave and route item leads preserve gates without becoming canon
   a.equal(q.name,name);a.deepEqual(q.requirements,requires);a.equal(q.requirementsUnknown,true);a.equal(q.status,'historical-review-only');a.match(q.source,/^https:\/\//);a.equal(r.items.some(i=>i.id===id),false);
  }
  const rusturf=get('hoenn:rusturf-tunnel').trainers.find(t=>t.id==='npc:hoenn:rusturf-tunnel:team-aqua-grunt');
- a.equal(rusturf.listedReward,null);a.deepEqual(rusturf.team,[]);a.equal(rusturf.stageUnresolved,true);
+ a.equal(rusturf.listedReward,null);a.deepEqual(rusturf.team,[]);a.notEqual(rusturf.stageUnresolved,true);a.match(rusturf.location,/after Roxanne.*Devon Goods/);a.match(rusturf.teamStatus,/roster and levels not verified/);
  const iron=leads.filter(x=>x.area==='sinnoh:iron-island');
  a.ok(iron.length>=24);a.ok(iron.filter(x=>x.name==='Star Piece').length>=5);
 });

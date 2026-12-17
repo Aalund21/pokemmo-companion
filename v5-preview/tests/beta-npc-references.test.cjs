@@ -72,6 +72,8 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  assert.equal(clair.length,1); assert.match(clair[0].role,/not for opening the entrance/); assert.deepEqual(clair[0].itemIds,[]); assert.deepEqual(blackthorn.roleLinks,{}); assert.equal(blackthorn.trainers.filter(n=>n.name==='Gym Leader Clair').length,1);
  const cianwood=read('Cianwood City','Johto'), kirk=cianwood.npcs.filter(n=>n.id==="interaction:johto:cianwood-city:kirk-shuckie");
  assert.equal(kirk.length,1); assert.match(kirk[0].role,/not a wild encounter/); assert.deepEqual(kirk[0].itemIds,[]); assert.deepEqual(cianwood.roleLinks,{});
+ const rusturf=read('Rusturf Tunnel','Hoenn'), rescue=rusturf.trainers.filter(x=>x.id==='npc:hoenn:rusturf-tunnel:team-aqua-grunt');
+ assert.equal(rescue.length,1); assert.equal(rusturf.gifts.some(x=>x.name==='Devon Goods'),true);
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
