@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script>
+</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const MAX_BYTES=100*1024*1024;
 const input=document.getElementById('archive'),host=document.getElementById('host'),status=document.getElementById('status'),clear=document.getElementById('clear');
-let current=null,sequence=0,controller=null;const hosted=document.getElementById('hosted');
+let current=null,sequence=0,controller=null,hostedView=null,hostedWatch=null;const hosted=document.getElementById('hosted');
 const REGION_PACKS=Object.freeze([Object.freeze({bytes:8389065,sha256:'d81f8e6f572f33682b6340d72aaeafa7f06b1c2ab843be3ef7db0cdb5f18d9c8'}),Object.freeze({bytes:8463829,sha256:'90e43c93b32ec79fc30ea28325aef1f0677755fc0fe7fe54ebfe8ccf59ed3bcc'}),Object.freeze({bytes:9999121,sha256:'dbca7c682d020dbbaea9ea9e79a56a1afadd663979d767a3c8a7023207549af8'}),Object.freeze({bytes:10193398,sha256:'c69d81e3113a5623129a7692d1d42c5bad733fe49cbb58cc82e412d0ffb2075f'}),Object.freeze({bytes:10422837,sha256:'abd44a10007ab8c935817d33400b6304599351e3298d38e906e39d82822ade4b'}),Object.freeze({bytes:10460551,sha256:'fea6eb183e67b2a9a28d0e94300920ce577be24c9ec6cc51c4b31fc4ad6df01f'}),Object.freeze({bytes:10508260,sha256:'00fbe4ae3133fef24f9ec3a87d8e027a93a43c91a6a401e3feae962c567040f5'}),Object.freeze({bytes:10826646,sha256:'ba39ac637287de33bff57591d9a3d4e601c00a74f234753d5cd0648242caaf2d'}),Object.freeze({bytes:10832089,sha256:'75752a58df0b417c8b8cc8922b6defb3faf8dcba4c9a373761b44ed0a57895d8'}),Object.freeze({bytes:10836693,sha256:'65bff44e046940f55c53e71305b39f26b4835231abd198b0cd3b326f91823ec3'}),Object.freeze({bytes:11586399,sha256:'13e8ce5cdbd0a0efbf3cca6bd809ee5cbe92ec4eaae7d6db34627ea73ea62ca0'}),Object.freeze({bytes:13760200,sha256:'4bbe75ccbfa024ded2c7e8f2764229ae6ea7abb873aaf309b8537b53b426d680'}),Object.freeze({bytes:13761880,sha256:'4d2885e539be94737aac358158cd510b144306a76fdc1523391aabf528919dcc'}),Object.freeze({bytes:13763994,sha256:'fb20d610e45ba8a146554f6d0f024f6a9c99bb5dc8c3d992ca789fc37b00ea5f'}),Object.freeze({bytes:14425322,sha256:'dc4b752e9722dde99dd1e3656de147a14e99aae4ed4c58f01204ab7b6b80da32'}),Object.freeze({bytes:14584115,sha256:'9b75b536ec2157434f8329ed23cafa6ae6b4a30b7a6750b7cdb1312666d31499'}),Object.freeze({bytes:14584828,sha256:'791ae5b62ef0c34562dd1b8ea31a4ccb8f06d05d9851019d1432d2660c355a6d'}),Object.freeze({bytes:14649750,sha256:'753d2c62c97e413990e6a2cfe6a3d4516b39c88ac4bab27660e6d21d3b912e43'}),Object.freeze({bytes:14653609,sha256:'2575ee5a7fc2c80f5657e4b988060ec40dd3cc8489c212b872bb4411e5de82d4'}),Object.freeze({bytes:14660355,sha256:'f6f4a959c56728d8957942d4bd8111423231690cbcc11305a88d027c460ff3ea'}),Object.freeze({bytes:14668633,sha256:'7957e6c8ad74ad3cb9de0440d85cdbf20fcfa9b431399636b8ab813fcdfacf33'}),Object.freeze({bytes:14687095,sha256:'1b00e38dd4d4a842822fbbd48971a0c806078eea0044907631aa0f141d34e523'}),Object.freeze({bytes:14785700,sha256:'acd89c2d94f64f943013e65ef114cfab771a5737061e6be9c8056e8d17c5c9ed'}),Object.freeze({bytes:14911875,sha256:'d71db27a66e02f2c74bd597a0921f51c1b18d8a6cda394e8f1369b6c898e3ff4'}),Object.freeze({bytes:15068402,sha256:'39e9e1fffcc9eb659a11a32c948849920330227239c5f0f61083a070d267edd3'}),Object.freeze({bytes:15097383,sha256:'aaa52909e2f51cb82157bc958b38f3de2d7bac5603b19d3215f8b93b175dda48'}),Object.freeze({bytes:19614897,sha256:'e5dc3a332934fc01a6bcf3e870e8f963ad4f633811ebb7ed96bacf32247515ad'}),Object.freeze({bytes:19620405,sha256:'23194b2db14acbbe0fbcb82ff31ad244a96e9498b4f414b8ef803d05656f4527'}),Object.freeze({bytes:19622499,sha256:'6bf0cf7dad4d2379f6f9ebd661c55a587b6f6c8d1221d41bbea29c58a8447d40'}),Object.freeze({bytes:19622752,sha256:'1d01c9590887b8875709b095bb08124c8202c33a2cb72156339431c576309f1f'})]);
 const privateRegions=Object.freeze({Kanto:'kanto',Hoenn:'hoenn',Johto:'johto',Sinnoh:'sinnoh'});
 const regionInput=document.getElementById('regionPack'),forgetPack=document.getElementById('forgetRegionPack');
@@ -156,7 +156,8 @@ forgetPack.onclick=async()=>{
  finally{forgetPack.disabled=false}
 };
 
-function closeMap(){clearSelective();cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
+function clearHostedView(){hostedWatch?.dispose();hostedWatch=null;hostedView?.dispose();hostedView=null}
+function closeMap(){clearHostedView();clearSelective();cancelHostedRegionPack();regionalReferenceRequest?.abort();regionalReferenceRequest=null;packRevision++;regionPack=null;packSaved=false;hostedRegionVersion='';regionInput.value='';sequence++;controller?.abort();controller=null;hosted.disabled=false;if(current){current.remove();current=null}host.replaceChildren();input.value='';input.disabled=false;clear.disabled=true;status.textContent='Waiting for a verified v109, v110, v115, v118 or v122 archive.'}
 clear.addEventListener('click',closeMap);
 function frameBoot(){
  'use strict';
@@ -251,7 +252,7 @@ function frameBoot(){
 }
 window.addEventListener('message',e=>{if(!current||e.source!==current.contentWindow||e.data?.type!=='unova-checkpoint-status')return;const {state,message}=e.data;if(typeof message!=='string')return;if(state==='loading'||state==='ready'||state==='error')status.textContent=message;if(state==='ready'||state==='error'){input.disabled=false;hosted.disabled=false;}});
 function beginLoad(message){
- clearSelective();regionalReferenceRequest?.abort();regionalReferenceRequest=null;
+ clearHostedView();clearSelective();regionalReferenceRequest?.abort();regionalReferenceRequest=null;
  const id=++sequence;controller?.abort();controller=null;input.disabled=true;hosted.disabled=true;clear.disabled=false;
  if(current){current.remove();current=null}host.replaceChildren();status.textContent=message;return id;
 }
@@ -292,7 +293,7 @@ async function openHostedFull(){
 }
 // The normal hosted view consumes data only. The archived research code remains isolated.
 // One spatial viewport, with a world layout and native Unova matrix coordinates.
-function createWorldStage(catalog,parent,chooseArea){
+function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError){
  const el=(tag,text,p)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(p)p.append(n);return n};
  const svgNS='http://www.w3.org/2000/svg',node=(tag,attrs,p,text)=>{const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text)n.textContent=text;if(p)p.append(n);return n};
  const wrap=el('section','',parent);wrap.id='worldMapStage';
@@ -365,7 +366,7 @@ function createWorldStage(catalog,parent,chooseArea){
   const winterNames=new Set((winter?.labels||[]).map(l=>l.name));
   const nativeLabels=useWinter?[...(matrix?.labels||[]).filter(l=>!winterNames.has(l.name)),...(winter?.labels||[])]:matrix?.labels||[];
   const labels=[...nativeLabels,...(active?.access||[]).map(a=>({...a,isAccess:true}))];bounds=[0,0,29,27];node('rect',{x:0,y:0,width:29,height:27,fill:'#162e3d'},svg);
-  const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;occupied.add(c.x+','+c.y);const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:'/api/unova-map/v122/image/'+c.id,preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true');if(byName.has(c.name)){terrainTargets.push({name:c.name,matrix:activeMatrix,x:c.x,y:c.y,w:1,h:1});im.dataset.areaName=c.name;im.style.cursor='pointer'}}
+  const terrain=node('g',{},svg);for(const c of cells){if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999)continue;occupied.add(c.x+','+c.y);const im=node('image',{x:c.x,y:c.y,width:1,height:1,href:imageUrl(c.id),preserveAspectRatio:'none'},terrain);im.style.imageRendering='pixelated';im.setAttribute('aria-hidden','true');im.addEventListener('error',onImageError);if(byName.has(c.name)){terrainTargets.push({name:c.name,matrix:activeMatrix,x:c.x,y:c.y,w:1,h:1});im.dataset.areaName=c.name;im.style.cursor='pointer'}}
   terrain.addEventListener('click',e=>{if(moved||Date.now()-lastClick<180)return;const name=e.target?.dataset?.areaName;if(byName.has(name)){e.stopPropagation();selectTarget({name,matrix:activeMatrix})}});
   // Keep native anchors stable; place readable labels only in uncovered map space.
   const labelNames=new Set();
@@ -433,20 +434,22 @@ function createWorldStage(catalog,parent,chooseArea){
  });
  const end=e=>{pointers.delete(e.pointerId);if(moved)lastClick=Date.now();if(pointers.size===1){const a=[...pointers.values()][0];gesture={point:coords(a.x,a.y)}}else gesture=null};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))end(e)});
- if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(mode==='region')layoutLabels();else scaleWorldLabels()});observer.observe(svg)}
- openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season};
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(mode==='region')layoutLabels();else scaleWorldLabels()}):null;observer?.observe(svg);
+ openWorld();return {element:wrap,openWorld,openRegion,refresh:apply,season,mode:()=>mode,dispose:()=>observer?.disconnect()};
 }
-function renderHostedCatalog(catalog,id){
+function renderHostedCatalog(catalog,id,restore=null){
  if(id!==sequence)return;
  if(catalog.version!=='v122'||!Array.isArray(catalog.areas)||catalog.areas.length>500)throw Error('Invalid regional catalog');
  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(parent)parent.append(x);return x};
- const p=el('section','',host);p.id='hostedPlayerMap';
+ const p=el('section','',host);p.id='hostedPlayerMap';if(catalog.release)p.dataset.mapRelease=catalog.release;
+ const imageUrl=n=>window.V5UnovaMapRefresh?V5UnovaMapRefresh.imageUrl(catalog,n):'/api/unova-map/v122/image/'+n;
+ const onImageError=()=>{if(id===sequence)void hostedWatch?.refresh()};
  const toolbar=el('div','',p);toolbar.className='file';toolbar.style.margin='4px 0';
  const find=el('button','Search',toolbar),research=el('button','Research',toolbar);research.onclick=openHostedFull;
  const search=el('input','',p);search.type='search';search.placeholder='Search cities, routes and caves';search.setAttribute('aria-label','Search Unova areas');search.style.cssText='width:100%;margin:12px 0 6px;padding:10px';
  const list=el('div','',p);list.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:200px;overflow:auto';list.id='hostedAreaNames';search.hidden=true;list.hidden=true;
  find.onclick=()=>{search.hidden=!search.hidden;list.hidden=search.hidden;if(!search.hidden)search.focus()};
- const stage=createWorldStage(catalog,p,choose);
+ const stage=createWorldStage(catalog,p,choose,imageUrl,onImageError);
  const section=el('section','',p);section.hidden=true;
  const heading=el('h2','',section);
  const returnToSearch=el('button','↑ Region map',section);returnToSearch.onclick=backToRegion;
@@ -469,7 +472,7 @@ function renderHostedCatalog(catalog,id){
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
  let shownMarkers=[],selected=null,suppressClickUntil=0,exitMarkers=[],exitLayoutKey='',arrival=null;
  const areaPointers=new Map();let pinch=null,areaMoved=false;
- const npcCard=globalThis.V5MapNpcCard?.mount(p,readHostedCatalog);
+ const npcCard=globalThis.V5MapNpcCard?.mount(p,readHostedCatalog,imageUrl,onImageError);
  canvas.addEventListener('click',e=>{
   if(areaPointers.size||Date.now()<suppressClickUntil)return;
   const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height,margin=Math.max(5,canvas.width/r.width*9);
@@ -521,7 +524,7 @@ function renderHostedCatalog(catalog,id){
   }
  }
  viewport.addEventListener('scroll',layoutExits,{passive:true});
- if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{exitLayoutKey='';layoutExits()});observer.observe(viewport)}
+ const areaObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{exitLayoutKey='';layoutExits()}):null;areaObserver?.observe(viewport);
  function center(){const r=viewport.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
  function anchorAt(x,y){const r=canvas.getBoundingClientRect();return {x:(x-r.left)/Math.max(1,r.width),y:(y-r.top)/Math.max(1,r.height)}}
  function changeZoom(factor,x,y,anchor=anchorAt(x,y),drill=false){
@@ -572,12 +575,12 @@ function renderHostedCatalog(catalog,id){
   const px=Math.min(v.kind==='diagnostic'?256:512,Math.floor(4096/Math.max(v.w,v.h)));canvas.width=v.w*px;canvas.height=v.h*px;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,canvas.width,canvas.height);scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;info.textContent='Loading selected terrain…';
   let failures=0;await Promise.all(v.cells.map(c=>new Promise(resolve=>{
    if(!Number.isSafeInteger(c.id)||c.id<0||c.id>2999||![c.x,c.y,c.size].every(Number.isInteger)||c.x<0||c.y<0||c.size<1||c.x+c.size>v.w||c.y+c.size>v.h){failures++;resolve();return}
-   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;resolve()};const winter=useWinterArtwork&&Number.isSafeInteger(c.winterId)&&c.winterId>=0&&c.winterId<3000;img.src='/api/unova-map/v122/image/'+(winter?c.winterId:seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
+   const img=new Image();img.onload=()=>{if(id===sequence&&token===drawId)ctx.drawImage(img,c.x*px,c.y*px,c.size*px,c.size*px);resolve()};img.onerror=()=>{failures++;onImageError();resolve()};const winter=useWinterArtwork&&Number.isSafeInteger(c.winterId)&&c.winterId>=0&&c.winterId<3000;img.src=imageUrl(winter?c.winterId:seams.checked&&Number.isSafeInteger(c.previewId)&&c.previewId>=0&&c.previewId<3000?c.previewId:c.id);
   })));
   if(id!==sequence||token!==drawId)return;
   const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&(!m.conditional||conditional.checked)&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked:landmarks.checked));
   const sprites=new Map();
-  await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>resolve();im.src='/api/unova-map/v122/image/'+s})));
+  await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
   for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32;ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
    const sprite=sprites.get(m.sprite);
@@ -594,7 +597,15 @@ function renderHostedCatalog(catalog,id){
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
- const requested=new URLSearchParams(location.search).get('area');if(requested){const a=catalog.areas.find(x=>x.name===requested);if(a)choose(a)}
+ if(restore){
+  if(restore.mode==='region'||restore.area)stage.openRegion();
+  if(restore.area){
+   const a=catalog.areas.find(x=>x.name===restore.area.name),matches=a?.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===restore.area.zone&&(v.matrix??null)===restore.area.matrix)||[];
+   // A removed or ambiguous section must not silently select another floor.
+   if(a&&matches.length===1)choose(a,null,null,matches[0].i);
+  }
+ }else{const requested=new URLSearchParams(location.search).get('area');if(requested){const a=catalog.areas.find(x=>x.name===requested);if(a)choose(a)}}
+ return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
 }
 // Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
 async function readHostedCatalog(response){
@@ -609,12 +620,28 @@ async function readHostedCatalog(response){
   return JSON.parse(parts.join(''));
  }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
 }
+function mountHostedCatalog(catalog,id,client,restore=null){
+ hostedView=renderHostedCatalog(catalog,id,restore);
+ if(catalog.release&&client&&window.V5UnovaMapRefresh){
+  hostedWatch=V5UnovaMapRefresh.watch({client,release:catalog.release,doc:document,visible:()=>id===sequence&&!document.hidden&&!selectiveAttempt,onChange(next){
+   if(id!==sequence||selectiveAttempt)return;
+   const prior=hostedView.selection(),fresh=beginLoad('Opening verified map update…');
+   mountHostedCatalog(next,fresh,client,prior);
+  }});
+ }
+}
 async function openHosted(){
  const id=beginLoad('Opening Unova…'),request=new AbortController();controller=request;
  try{
-  const response=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal:request.signal});
-  if(!response.ok)throw Error('Hosted map unavailable ('+response.status+'). Try opening the map again.');
-  const catalog=await readHostedCatalog(response);if(id!==sequence)return;controller=null;renderHostedCatalog(catalog,id);
+  const client=window.V5UnovaMapRefresh?.createClient(fetch,readHostedCatalog),signal=AbortSignal.any([request.signal,AbortSignal.timeout(75000)]);
+  let catalog;
+  if(client)catalog=await client.initial(signal);
+  else{
+   const response=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal});
+   if(!response.ok)throw Error('Hosted map unavailable ('+response.status+'). Try opening the map again.');
+   catalog=await readHostedCatalog(response);
+  }
+  if(id!==sequence)return;controller=null;mountHostedCatalog(catalog,id,client);
  }catch(err){if(id===sequence){controller=null;failed(id,String(err.message||err))}}
 }
 hosted.addEventListener('click',openHosted);

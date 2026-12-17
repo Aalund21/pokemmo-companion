@@ -52,6 +52,5 @@ Authenticated endpoints `/api/unova-map/current/release`,
 `/api/unova-map/current/catalog` and
 `/api/unova-map/current/image/<id>?release=<digest>` bind numeric image IDs to
 one release and reject stale requests with 409. The pinned v122 endpoints remain
-unchanged; new viewer wiring and a separate authorized Unova writer are still
-required. No automatic Unova pointer has been provisioned, no storage settings
+unchanged; the hosted player viewer now prefers the opt-in catalog; it falls back to v122 on 404/503. Open visible maps poll the release every 30 seconds and on image errors, preserve the exact area/floor where available, or return to the regional map if a floor disappears. Terrain and NPC portrait IDs always use the catalog release. A separate authorized Unova writer is still required. No automatic Unova pointer has been provisioned, no storage settings
 have changed, and this is not a live automatic publisher.
