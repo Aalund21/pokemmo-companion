@@ -96,6 +96,9 @@
       "v5-preview/v5-atlas.js",
       "v5-preview/v5-tile-path.js",
       "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-route-npc-leads.js",
+      "v5-preview/v5-route-npc-services.js",
+      "v5-preview/v5-route-reward-evidence.js",
       "v5-preview/v5-route-library-ui.js",
       "v5-preview/routes",
       "v5-preview/rebuild-route-data.cjs"
@@ -107,7 +110,8 @@
       "v5-preview/tests/route-integrity.test.cjs",
       "v5-preview/tests/directional-area-routes.test.cjs",
       "v5-preview/tests/map-overview-0268.test.cjs",
-      "v5-preview/tests/directional-sketch-map.test.cjs"
+      "v5-preview/tests/directional-sketch-map.test.cjs",
+      "v5-preview/tests/route-separated-reference-data.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/area-picker-browser.cjs"
@@ -142,6 +146,9 @@
       "v5-preview/routes",
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-route-npc-leads.js",
+      "v5-preview/v5-route-npc-services.js",
+      "v5-preview/v5-route-reward-evidence.js",
       "v5-preview/v5-route-library-ui.js",
       "v5-preview/v5-trainer-variants.js",
       "v5-preview/beta-npc-references.cjs"
@@ -151,7 +158,8 @@
       "v5-preview/tests/beta-npc-references.test.cjs",
       "v5-preview/tests/npc-interaction-cards.test.cjs",
       "v5-preview/tests/route-tools.test.cjs",
-      "v5-preview/tests/route-integrity.test.cjs"
+      "v5-preview/tests/route-integrity.test.cjs",
+      "v5-preview/tests/route-separated-reference-data.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/npc-art-review-browser.cjs"
