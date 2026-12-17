@@ -1,0 +1,244 @@
+{
+  "dex-matchups": {
+    "description": "Type matchups, strength/weakness bubbles, card layout",
+    "sources": [
+      "v5-preview/v5-dex-detail.js",
+      "v5-preview/v5-starter-dex-ui.js",
+      "v5-preview/v5-dex-type-filter.js",
+      "v5-preview/index.html"
+    ],
+    "tests": [
+      "v5-preview/tests/dex-detail.test.cjs",
+      "v5-preview/tests/dex-type-filter.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/dex-full-matchup-audit-browser.cjs",
+      "v5-preview/tests/dex-detail-coverage-browser.cjs"
+    ]
+  },
+  "dex-learnsets": {
+    "description": "Move methods, learnset data and audited builder",
+    "sources": [
+      "v5-preview/v5-dex-detail.js",
+      "v5-preview/v5-starter-dex-ui.js",
+      "v5-preview/build-compact-learnsets.cjs",
+      "v5-preview/audit-learnsets.cjs"
+    ],
+    "tests": [
+      "v5-preview/tests/dex-utility-learn-methods.test.cjs",
+      "v5-preview/tests/compact-learnsets.test.cjs",
+      "v5-preview/tests/learnset-audit.test.cjs",
+      "v5-preview/tests/dex-detail.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/dex-detail-coverage-browser.cjs"
+    ]
+  },
+  "dex-encounters": {
+    "description": "Pok\u00e9mon encounter locations, filters, evolutions",
+    "sources": [
+      "v5-preview/v5-starter-dex.js",
+      "v5-preview/v5-starter-dex-ui.js",
+      "v5-preview/v5-dex-detail.js",
+      "v5-preview/v5-sinnoh-encounter-snapshot.js",
+      "v5-preview/v5-kanto-encounter-snapshot.js",
+      "v5-preview/v5-johto-encounter-snapshot.js",
+      "v5-preview/v5-hoenn-encounter-snapshot.js"
+    ],
+    "tests": [
+      "v5-preview/tests/starter-dex.test.cjs",
+      "v5-preview/tests/dex-ranked-encounters.test.cjs",
+      "v5-preview/tests/dex-special-evolutions.test.cjs",
+      "v5-preview/tests/dex-encounter-reference-link.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/dex-compact-filters-browser.cjs",
+      "v5-preview/tests/dex-compact-evolution-browser.cjs"
+    ]
+  },
+  "map-interactions": {
+    "description": "Clickable map markers, NPC popups, map view",
+    "sources": [
+      "v5-preview/v5-map-npc-card.js",
+      "v5-preview/v5-incremental-map-viewer.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/beta-npc-references.cjs",
+      "v5-preview/beta-npc-native-links.cjs"
+    ],
+    "tests": [
+      "v5-preview/tests/map-npc-reference-loader.test.cjs",
+      "v5-preview/tests/beta-npc-references.test.cjs",
+      "v5-preview/tests/npc-interaction-cards.test.cjs",
+      "v5-preview/tests/incremental-map-viewer.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/npc-art-review-browser.cjs",
+      "v5-preview/tests/map-npc-marker-browser.cjs"
+    ]
+  },
+  "map-navigation": {
+    "description": "Entrance/exit links, tile path and map overview",
+    "sources": [
+      "v5-preview/v5-world-map-overview.js",
+      "v5-preview/v5-built-in-area-maps.js",
+      "v5-preview/v5-atlas.js",
+      "v5-preview/v5-tile-path.js",
+      "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/routes",
+      "v5-preview/rebuild-route-data.cjs"
+    ],
+    "tests": [
+      "v5-preview/tests/area-map.test.cjs",
+      "v5-preview/tests/built-in-area-maps.test.cjs",
+      "v5-preview/tests/route-graph-0307.test.cjs",
+      "v5-preview/tests/route-integrity.test.cjs",
+      "v5-preview/tests/directional-area-routes.test.cjs",
+      "v5-preview/tests/map-overview-0268.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/area-picker-browser.cjs"
+    ]
+  },
+  "map-delivery": {
+    "description": "Private map HTTP delivery, cache, release reader",
+    "sources": [
+      "v5-preview/beta-server.cjs",
+      "v5-preview/beta-unova-map-active.cjs",
+      "v5-preview/beta-incremental-map-active.cjs",
+      "v5-preview/beta-incremental-map-api.cjs",
+      "v5-preview/beta-incremental-map-reader.cjs",
+      "v5-preview/beta-map-storage.cjs",
+      "v5-preview/beta-map-catalog.cjs"
+    ],
+    "tests": [
+      "v5-preview/tests/beta-unova-map-active.test.cjs",
+      "v5-preview/tests/beta-map-archive.test.cjs",
+      "v5-preview/tests/beta-map-storage.test.cjs",
+      "v5-preview/tests/beta-incremental-map-active.test.cjs",
+      "v5-preview/tests/beta-incremental-map-api.test.cjs",
+      "v5-preview/tests/beta-incremental-map-reader.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/incremental-map-refresh-browser.cjs"
+    ]
+  },
+  "npc-trainers": {
+    "description": "Trainer cards, quests, gifts and stage-specific rosters",
+    "sources": [
+      "v5-preview/routes",
+      "v5-preview/rebuild-route-data.cjs",
+      "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/v5-trainer-variants.js",
+      "v5-preview/beta-npc-references.cjs"
+    ],
+    "tests": [
+      "v5-preview/tests/hosted-trainer-backlog.test.cjs",
+      "v5-preview/tests/beta-npc-references.test.cjs",
+      "v5-preview/tests/npc-interaction-cards.test.cjs",
+      "v5-preview/tests/route-tools.test.cjs",
+      "v5-preview/tests/route-integrity.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/npc-art-review-browser.cjs"
+    ]
+  },
+  "breeding": {
+    "description": "Breeding planning, parent chains and abilities",
+    "sources": [
+      "v5-preview/v5-breeding-chart.js",
+      "v5-preview/v5-breeding-ability-reference.js",
+      "v5-preview/breeding-profit-reference.mjs",
+      "v5-preview/index.html"
+    ],
+    "tests": [
+      "v5-preview/tests/breeding-ability-reference.test.cjs",
+      "v5-preview/tests/breeding-reservations-0292.test.cjs",
+      "v5-preview/tests/dex-national-breeding-reference.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/breeding-flow-browser.cjs",
+      "v5-preview/tests/breeding-ui-smoke.cjs"
+    ]
+  },
+  "ev": {
+    "description": "EV preparation, training locations and party optimization",
+    "sources": [
+      "v5-preview/v5-ev-optimizer.js",
+      "v5-preview/v5-ev-optimizer-ui.js",
+      "v5-preview/v5-ev-party.js",
+      "v5-preview/v5-ev-itinerary.js",
+      "v5-preview/v5-ev-preparation.js",
+      "v5-preview/v5-ev-quick.js"
+    ],
+    "tests": [
+      "v5-preview/tests/ev-optimizer.test.cjs",
+      "v5-preview/tests/ev-party.test.cjs",
+      "v5-preview/tests/ev-itinerary.test.cjs",
+      "v5-preview/tests/ev-preparation.test.cjs",
+      "v5-preview/tests/ev-quick.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/ev-quick-browser.cjs"
+    ]
+  },
+  "dashboard-timers": {
+    "description": "Dashboard, calendar, timers, personal events",
+    "sources": [
+      "v5-preview/index.html",
+      "v5-preview/v5-calendar-timeline.js",
+      "v5-preview/v5-calendar-timeline-ui.js",
+      "v5-preview/v5-timer-sources.js",
+      "v5-preview/v5-personal-events.js",
+      "v5-preview/v5-world-clock.js",
+      "v5-preview/v5-rematch.js"
+    ],
+    "tests": [
+      "v5-preview/tests/calendar-timeline.test.cjs",
+      "v5-preview/tests/timer-sources.test.cjs",
+      "v5-preview/tests/seasonal-calendar.test.cjs",
+      "v5-preview/tests/roaming-calendar.test.cjs",
+      "v5-preview/tests/rematch.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/dashboard-timer-grid-browser.cjs",
+      "v5-preview/tests/calendar-timers-browser.cjs"
+    ]
+  },
+  "berries": {
+    "description": "Berry tracker, schedules and run planning",
+    "sources": [
+      "v5-preview/v5-berry-schedule.js",
+      "v5-preview/v5-berry-schedule-ui.js",
+      "v5-preview/berry-route-reference.cjs",
+      "v5-preview/berry-run-reference.mjs",
+      "v5-preview/berry-run-workflow.mjs"
+    ],
+    "tests": [
+      "v5-preview/tests/berry-schedule.test.cjs",
+      "v5-preview/tests/berry-route-reference.test.cjs",
+      "v5-preview/tests/berry-tooltip-audit.test.cjs",
+      "tests/berry-run-reference.synthetic.mjs",
+      "tests/berry-run-workflow.synthetic.mjs"
+    ],
+    "browser": []
+  },
+  "profile-import": {
+    "description": "Core state, import center and sync",
+    "sources": [
+      "v5-preview/v5-core.js",
+      "v5-preview/v5-import-center.js",
+      "v5-preview/v5-import-center-ui.js",
+      "v5-preview/v5-sync-client.js",
+      "v5-preview/index.html"
+    ],
+    "tests": [
+      "v5-preview/tests/core.test.cjs",
+      "v5-preview/tests/import-center.test.cjs",
+      "v5-preview/tests/sync-client.test.cjs",
+      "v5-preview/tests/sync-review.test.cjs"
+    ],
+    "browser": []
+  }
+}
