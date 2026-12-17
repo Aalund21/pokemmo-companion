@@ -75,7 +75,8 @@
   "navigationNotes": [
     "Ship from Canalave City is the only island access stated in prose. Former ore mine used for training by Byron, Riley and other Canalave Gym members; Team Galactic Grunts mentioned without battle cards. Community walkthrough lists an optional Riolu Egg after Riley's Galactic encounter; exact current eligibility and interaction tile remain unverified.",
     "Six distinct interior encounter sections and outside water encounters. Bronzong lure level 38 on 1F, B1F East/West and B2F East/West, level 39 B3F West. Huntail lure level 37 while surfing outside. Five-Pokémon hordes in interior and outside sections; 5x Onix listed in B2F East/West and B3F West, 5x Slugma in B3F West. Official local encounter export primary; seasonal percentages not reconstructed.",
-    "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed."
+    "Source infobox lists Iron Island itself as connection and says off Eterna City, but prose explicitly gives ship from Canalave. Self-loop not added; no direct connection to Eterna assumed.",
+    "The December 16, 2026 PokeMMO patch fixed the missing partner in the Iron Island finale. This confirms partner participation, not a new reward or healing rule. Official: https://forums.pokemmo.com/index.php?/topic/202235-changelog-december-16th-2026/"
   ],
   "coverage": {
     "items": "Three sourced objectives: Strength HM, optional Riolu Egg and hidden Iron Plate. Full item list not independently verified.",
@@ -114,7 +115,7 @@
       "name": "Riley",
       "location": "Interior escort section",
       "kind": "Optional story and gift",
-      "role": "Escort Riley through the mine and defeat Team Galactic to receive the Riolu Egg.",
+      "role": "Escort Riley through the mine and defeat Team Galactic to receive the Riolu Egg. The December 16, 2026 update fixed the finale so your escort partner joins that battle.",
       "itemIds": [
         "riley-riolu-egg"
       ],

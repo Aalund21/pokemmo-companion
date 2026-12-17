@@ -39,6 +39,9 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  }
  const pastoria=read('Pastoria City','Sinnoh');const reminder=pastoria.npcs.filter(n=>n.id==='interaction:sinnoh:pastoria-city:center-move-relearner');
  assert.equal(reminder.length,1);assert.equal(reminder[0].source,'https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/');assert.match(reminder[0].role,/relearn eligible moves/);assert.deepEqual(reminder[0].itemIds,[]);assert.deepEqual(pastoria.roleLinks,{});
+ const iron=read('Iron Island','Sinnoh'),riley=iron.npcs.find(n=>n.id==='interaction:sinnoh:iron-island:riley');
+ assert.match(riley.role,/escort partner joins that battle/);assert.deepEqual(riley.itemIds,['riley-riolu-egg']);
+ assert.deepEqual(iron.npcs.find(n=>n.id==='interaction:sinnoh:iron-island:riley-strength').itemIds,['riley-hm-strength']);assert.deepEqual(iron.roleLinks,{});
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
