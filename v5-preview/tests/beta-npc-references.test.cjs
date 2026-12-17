@@ -47,6 +47,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
  assert.equal(read('Nacrene City','Kanto'),null);
  assert.ok(read('Route 13','Unova').npcs.some(n=>n.role.includes('disagree on the TM reward')));
+ for(const [area,id,role] of [['Undella Town','prism-scale-giver','for a Prism Scale'],['Route 13','gram-one-giver','passes the fisherman without battling him'],['Route 13','gram-three-giver','Speak to the Parasol Lady']]){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(role));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.match(read('Route 13','Unova').npcs.find(n=>n.id.endsWith(':wingull-letter-quest')).role,/Gram 2 near the Razor Claw/);
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Seasonal Pokémon trade'&&n.role.includes('Cinccino')));
  assert.ok(read('Lacunosa Town').npcs.some(n=>n.role.includes('not independently confirmed')));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Move tutor'&&n.role.includes('eight Unova badges')));
