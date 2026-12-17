@@ -145,6 +145,12 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
  assert.ok(read("N's Castle",'Unova').npcs.find(n=>n.id.endsWith(':anthemia-healing')).location.includes('Second floor'));
+ const handoffs=[['Chargestone Cave','n-exit-battle','Mistralton end'],['Mistralton City','cedric-skyla-introduction','Route 7'],['Celestial Tower','skyla-rooftop-bell','ring the bell'],['Icirrus City','brycen-tower-handoff','Dragonspiral Tower'],['Dragonspiral Tower','n-roof-dialogue','not a battle'],['Dragonspiral Tower','alder-relic-castle','through Desert Resort'],['Relic Castle','ghetsis-story-clue','back to Nacrene Museum']];
+ for(const [area,id,detail] of handoffs){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));
+  assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
