@@ -132,9 +132,13 @@ async function checkGenderAlignment(icons){
    assert.match(await pane.innerText(),/PokeMMO catch rate: Not loaded/);
    const fallbackMoves=pane.locator('[data-dex-learnset]');
    await fallbackMoves.locator(':scope > summary').click();
-   assert.match(await fallbackMoves.innerText(),/Public level-up reference only/);
+   assert.match(await fallbackMoves.innerText(),/Public PokeMMO reference.*not a complete compatibility list/);
+   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),28);
+   for(const [method,count] of [['level',20],['MACHINE',5],['TUTOR',2],['EGG',1]]){
+    assert.equal(await fallbackMoves.locator('[data-dex-move-group="'+method+'"] [data-dex-move-card]').count(),count);
+   }
    await fallbackMoves.getByText('Level-up (20)',{exact:true}).click();
-   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),20);
+   assert.equal(await fallbackMoves.locator('[data-dex-move-group="level"] [data-dex-move-card]:visible').count(),20);
    assert.equal(await fallbackMoves.locator('a[href="https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur"]').count(),1);
    await fallbackMoves.locator(':scope > summary').click();
    const order=await pane.evaluate(root=>[...root.children].flatMap(el=>['species-identity','appearance','breeding-identity','standard-catch','shiny-catch','learnset','encounter-locations','combat'].filter(k=>el.hasAttribute('data-dex-'+k))));
