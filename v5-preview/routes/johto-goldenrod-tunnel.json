@@ -453,5 +453,17 @@
   "coverage": {
     "items": "8 new rows, one already tracked in city",
     "trainers": "13 ordinary/story cards and one Silver battle"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:goldenrod-tunnel:rocket-uniform-grunt",
+      "name": "Team Rocket Grunt (disguise)",
+      "location": "Goldenrod Underground Tunnel",
+      "kind": "Story dialogue",
+      "role": "After earning seven Johto badges, talk to the Team Rocket Grunt for the disguise, then go to the Radio Tower. The photo NPC is not required for this quest.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/200655-pokemmo-johto-goldenrod-city-underground-bug/&do=findComment&comment=2244102",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }
