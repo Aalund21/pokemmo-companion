@@ -1239,7 +1239,7 @@ test('Reviewed fixture: Turnback Cave preserves matched level bands without assi
 
 test('Unova Routes 1 and 4 preserve separate methods, horde sizes and seasonal rates',()=>{
  const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name===area);
- for(const [area,total,methods] of [['Route 1',29,[['Tall Grass',3,100,0],['Shaking Grass',11,95,0],['Shaking Grass horde',5,5,5],['Surf',3,95,0],['Surf horde',1,5,5],['Super Rod',1,100,0],['Sweet Scent horde',3,100,3]]],['Route 4',47,[['Tall Grass',16,95,0],['Tall Grass horde',6,5,3],['Surf',1,95,0],['Surf horde',1,5,5],['Super Rod',15,100,0],['Rock Smash',6,100,0]]]]){
+ for(const [area,total,methods] of [['Route 1',29,[['Tall Grass',3,100,0],['Dark Grass',11,95,0],['Dark Grass horde',5,5,5],['Surf',3,95,0],['Surf horde',1,5,5],['Super Rod',1,100,0],['Sweet Scent horde',3,100,3]]],['Route 4',47,[['Tall Grass',16,95,0],['Tall Grass horde',6,5,3],['Surf',1,95,0],['Surf horde',1,5,5],['Super Rod',15,100,0],['Rock Smash',6,100,0]]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
   const special=all.filter(([,r])=>r.type==='Rippling Water phenomenon (Surf)');
@@ -1253,11 +1253,13 @@ test('Unova Routes 1 and 4 preserve separate methods, horde sizes and seasonal r
  const has=(id,area,method,season,lo,hi,rates)=>rowsFor(id,area).some(r=>r.type===method&&r.season===season&&r.min_level===lo&&r.max_level===hi&&JSON.stringify([r.rarity_morning,r.rarity_day,r.rarity_night])===JSON.stringify(rates));
  a.ok(has(550,'Route 1','Super Rod','All year',30,40,['100%','100%','100%']));
  a.ok(has(39,'Route 1','Sweet Scent horde','Spring / Autumn',2,2,['50%','50%','50%']));
- a.ok(has(559,'Route 1','Shaking Grass','Summer / Autumn',32,34,['35%','35%','55%']));
+ a.ok(has(559,'Route 1','Dark Grass','Summer / Autumn',32,34,['35%','35%','55%']));
  a.ok(has(551,'Route 4','Tall Grass horde','Spring / Summer',15,16,['2.5%','2.5%',null]));
  a.ok(has(557,'Route 4','Rock Smash','Summer',20,22,['90%','90%','90%']));
  a.ok(has(592,'Route 4','Surf','All year',31,33,['95%','95%','95%']));
  a.equal(rowsFor(508,'Route 1').filter(r=>r.condition_lure).length,1);a.equal(rowsFor(338,'Route 4').length,0);
+ a.ok(has(39,'Route 1','Dark Grass','All year',32,34,['10%','10%','10%']));
+ a.equal(rowsFor(39,'Route 1').filter(r=>r.type==='Shaking Grass').length,0);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:550,locations:imported}),imported);
 });
 
@@ -1378,7 +1380,7 @@ test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=
 });
 
 test('Consolidated ten-area Unova batch preserves numeric method, season and time pools',()=>{
- const manifest=[["Route 13",10,[["Rock Smash",1,100,0,false],["Super Rod",9,100,0,false]]],["Route 14",11,[["Rock Smash",1,100,0,false],["Super Rod",4,100,0,false],["Surf",2,95,0,false],["Surf horde",4,5,5,false]]],["Route 15",2,[["Rock Smash",2,100,0,false]]],["Route 16",38,[["Tall Grass",12,95,0,false],["Shaking Grass",12,95,0,false],["Tall Grass horde",7,5,3,false],["Shaking Grass horde",7,5,5,false]]],["Route 17",8,[["Surf",3,95,0,false],["Surf horde",3,5,5,false],["Super Rod",2,100,0,false]]],["Route 18",17,[["Rock Smash",2,100,0,false],["Surf",3,95,0,false],["Surf horde",1,5,5,false],["Super Rod",11,100,0,false]]],["Striaton City",11,[["Surf",4,95,0,false],["Surf horde",3,5,5,false],["Super Rod",4,100,0,false]]],["Driftveil City",11,[["Surf",1,95,0,false],["Surf horde",1,5,5,false],["Super Rod",9,100,0,false]]],["Cold Storage",30,[["Tall Grass",10,95,0,false],["Shaking Grass",10,95,0,false],["Tall Grass horde",4,5,5,false],["Shaking Grass horde",6,5,5,false]]],["Icirrus City",24,[["Tall Grass",11,95,0,true],["Tall Grass horde",6,5,5,true],["Surf",3,95,0,false],["Surf horde",2,5,5,false],["Super Rod",2,100,0,false]]]];
+ const manifest=[["Route 13",10,[["Rock Smash",1,100,0,false],["Super Rod",9,100,0,false]]],["Route 14",11,[["Rock Smash",1,100,0,false],["Super Rod",4,100,0,false],["Surf",2,95,0,false],["Surf horde",4,5,5,false]]],["Route 15",2,[["Rock Smash",2,100,0,false]]],["Route 16",38,[["Tall Grass",12,95,0,false],["Shaking Grass",12,95,0,false],["Tall Grass horde",7,5,3,false],["Shaking Grass horde",7,5,5,false]]],["Route 17",8,[["Surf",3,95,0,false],["Surf horde",3,5,5,false],["Super Rod",2,100,0,false]]],["Route 18",17,[["Rock Smash",2,100,0,false],["Surf",3,95,0,false],["Surf horde",1,5,5,false],["Super Rod",11,100,0,false]]],["Striaton City",11,[["Surf",4,95,0,false],["Surf horde",3,5,5,false],["Super Rod",4,100,0,false]]],["Driftveil City",11,[["Surf",1,95,0,false],["Surf horde",1,5,5,false],["Super Rod",9,100,0,false]]],["Cold Storage",30,[["Tall Grass",10,95,0,false],["Dark Grass",10,95,0,false],["Tall Grass horde",4,5,5,false],["Dark Grass horde",6,5,5,false]]],["Icirrus City",24,[["Tall Grass",11,95,0,true],["Tall Grass horde",6,5,5,true],["Surf",3,95,0,false],["Surf horde",2,5,5,false],["Super Rod",2,100,0,false]]]];
  const areas=new Map(manifest.map(([area])=>[area,[]]));
  for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)&&manifest.find(m=>m[0]===r.location_name)[2].some(m=>m[0]===r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v))){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
  let total=0;
@@ -1404,7 +1406,7 @@ test('Consolidated ten-area Unova batch preserves numeric method, season and tim
  a.ok(has(222,'Route 18','Super Rod','Summer',30,40,['15%','15%',null]));
  a.ok(has(550,'Striaton City','Surf horde','Spring / Autumn / Winter',29,30,['5%','5%','5%']));
  a.ok(has(592,'Driftveil City','Surf','All year',31,33,['95%','95%','95%']));
- a.ok(has(582,'Cold Storage','Shaking Grass horde','Winter',25,26,['5%','5%','5%']));
+ a.ok(has(582,'Cold Storage','Dark Grass horde','Winter',25,26,['5%','5%','5%']));
  a.ok(has(618,'Icirrus City','Surf','Winter',32,34,['65%','65%','65%']));
  a.ok(has(536,'Icirrus City','Tall Grass','Spring',32,34,['25%','25%','40%']));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:592,locations:imported}),imported);
