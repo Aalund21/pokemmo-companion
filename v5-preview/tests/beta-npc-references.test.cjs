@@ -122,7 +122,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(!read('Route 6','Unova').npcs.some(n=>n.itemIds.includes('leaf-reward')));
  for(const [area,id,phrase] of [
   ['Nuvema Town','starter-gift-box','exactly one'],['Nuvema Town','mother','previous region'],
-  ['Nuvema Town','looker','return to the player’s house'],['Nacrene City','lenora-retaliate','Basic Badge'],
+  ['Nuvema Town','looker','optional six-sage hunt'],['Nacrene City','lenora-retaliate','Basic Badge'],
   ['Striaton City','first-gym-work-up','depending on your starter'],['Castelia City','morimoto-mew','not to catch it'],
   ['Pokémon League','alder-rematch-lati','not a catch'],['Route 5','gourmet-maid','She buys items'],
   ['Route 5','alder','not battling Alder here']
@@ -131,6 +131,13 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(hit.length,1);assert.ok(hit[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
  }
  assert.ok(!read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':starter-gift-box')).itemIds.length);
+ const sages=[['Chargestone Cave','bronius','B2F','beat the Team Plasma grunts','rock-polish'],['Route 18','rood','Southwest beach','Surf through Route 17','double-team'],['Relic Castle','ryoku','Lowest floor','Nasty Plot','tm-nasty-plot-12'],['Cold Storage','zinzolin','Storage container','same storage container','hone'],['Route 14','giallo','up the waterfalls','Route 18 field pickup','bulk-up'],['Dreamyard','gorm','beyond the Dreamyard basement route','Swords Dance','gorm-swords']];
+ for(const [area,id,location,detail,item] of sages){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].location.includes(location));assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[item]);assert.ok(ref.gifts.some(g=>g.id===item));assert.deepEqual(ref.roleLinks,{});
+ }
+ const looker=read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':looker'));
+ assert.ok(['Gorm','Zinzolin','Bronius','Ryoku','Rood','Giallo'].every(name=>looker.role.includes(name)));
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
