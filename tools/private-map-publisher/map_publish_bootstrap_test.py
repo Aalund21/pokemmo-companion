@@ -71,8 +71,9 @@ class BootstrapTests(unittest.TestCase):
                 with self.assertRaises(QueueError):
                     fetch_verified(BadStorage(),'fixture-bucket',self.pin,Path(tmp)/'candidate')
     def test_actual_beta_pins(self):
-        root = Path('../..').resolve()
-        reader = root/'repo/v5-preview/beta-server.cjs'
+        # Resolve from the checked-out test, independent of the caller's cwd.
+        # The isolated publisher container intentionally does not ship beta-server.
+        reader = Path(__file__).resolve().parents[2]/'v5-preview/beta-server.cjs'
         if not reader.exists():self.skipTest('Beta checkout unavailable')
         source = reader.read_text()
         for key,size,digest in ORIGINAL_PINS.values():
