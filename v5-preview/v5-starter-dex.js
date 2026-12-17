@@ -708,12 +708,41 @@ for(const [ids,location_name,subarea,lo,hi,pika,mmo,lure=false] of [
   grassEncounterLeads.get(id).push(row);
  }
 }
-const publishedSamples=new Set([...[...grassEncounterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Independently matched area observations. These named areas locate an active spot, not a constant encounter pool or an exact floor.
+const dustAndWaterLeads=new Map();
+for(const [ids,location_name,lo,hi,slug,water=false] of [
+ [[529],"Chargestone Cave",30,31,"chargestone-cave"],
+ [[530],"Chargestone Cave",31,31,"chargestone-cave"],
+ [[529,530],"Mistralton Cave",35,40,"mistralton-cave"],
+ [[246,529,530],"Twist Mountain",33,34,"twist-mountain"],
+ [[447,448,529,530],"Guidance Chamber",36,41,"guidance-chamber"],
+ [[530],"Trial Chamber",39,42,"trial-chamber"],
+ [[448,530],"Challenger's Cave",60,65,"challenger-s-cave"],
+ [[461,473,530],"Giant Chasm",60,65,"giant-chasm"],
+ [[594],"Route 1",30,40,"unova-route-1",true],
+ [[594],"Route 4",30,40,"unova-route-4",true],
+ [[594],"Driftveil City",20,30,"driftveil-city",true],
+ [[594],"Route 13",60,65,"unova-route-13",true],
+ [[594],"Route 17",30,40,"unova-route-17",true],
+ [[594],"Route 18",30,40,"unova-route-18",true],
+ [[594],"Undella Town",60,65,"undella-town",true],
+ [[594],"Undella Bay",60,65,"undella-bay",true]
+]){
+ const referenceSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+slug,'https://mmobreeder.com/locations/'+(slug.startsWith('unova-')?slug:'unova-'+slug)]);
+ for(const id of ids){
+  const row=Object.freeze({region_name:'Unova',location_name,type:water?'Rippling Water phenomenon (Surf)':'Dust Cloud phenomenon',
+   min_level:lo,max_level:hi,referenceSources,
+   condition_phenomenon:'Phenomenon only; requires an active spot. Exact position, spawn timing and rate are not established.'});
+  if(!dustAndWaterLeads.has(id))dustAndWaterLeads.set(id,[]);
+  dustAndWaterLeads.get(id).push(row);
+ }
+}
+const publishedSamples=new Set([...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[])].filter(Boolean);
+ const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[])].filter(Boolean);
  if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
   for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)))rows.push(special);
