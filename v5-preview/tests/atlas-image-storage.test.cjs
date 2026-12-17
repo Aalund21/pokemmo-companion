@@ -1,6 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const source=fs.readFileSync(__dirname+'/../v5-atlas-ui.js','utf8'),start=source.indexOf('const atlasImageBytes='),end=source.indexOf('async function db(',start);
-const {prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord}=new Function(source.slice(start,end)+'return {prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord}')();
+const {prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord}=require('../v5-atlas-local-storage.js')({A:require('../v5-atlas.js'),getIndexedDB:()=>{throw Error('No database in codec test')},isCurrent:()=>true});
 test('Byte-backed atlas storage preserves exact image bytes, MIME, owner and metadata; legacy records still load',async()=>{
  const blob=new Blob([Uint8Array.of(137,80,78,71)],{type:'image/png'}),legacy={id:'test',owner:'a',blob,markers:[{x:.5,y:.5}]};
  assert.equal(hydrateAtlasRecord(legacy),legacy);
