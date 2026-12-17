@@ -238,6 +238,17 @@ test('Unova service cards use scoped area references without inferred actor mark
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
  }
+ const specialtyBalls=[
+  ['Nacrene City','Heal Balls and Net Balls'],
+  ['Shopping Mall Nine','Dusk Balls and Repeat Balls'],
+  ['Undella Town','not the HM Dive gift'],
+  ['Opelucid City','Dusk Balls, Quick Balls, and Timer Balls'],
+  ['Pokémon League','crafting is a separate service']
+ ];
+ for(const [area,detail] of specialtyBalls){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':specialty-ball-counter'));
+  assert.equal(cards.length,1);assert.equal(cards[0].kind,'Shop');assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
