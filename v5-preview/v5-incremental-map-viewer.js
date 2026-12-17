@@ -105,17 +105,24 @@
   return {x:x-left*unit+.5,y:y-top*unit+.5};
  }
  // A neighboring zone or unresolved transition is not a clickable exit.
- // Use only explicit native links on occupied terrain and the recorded tile
- // footprint when supplied. Conflicting targets on one tile are suppressed.
+ // Explicit linked native footprints must occupy real terrain throughout.
+ // Never stretch, truncate, or choose between overlapping destinations.
  function warpHitBox(marker,section,names,unit){
-  if(marker?.type!=='warp'||marker.status!=='linked'||!validId(String(marker.target))||!own(names,String(marker.target))||!Number.isSafeInteger(marker.x)||!Number.isSafeInteger(marker.z))return null;
-  const [left,top,right,bottom]=section.bounds;
-  const x=marker.x-left*unit,y=marker.z-top*unit;
-  if(x<0||y<0||x>=(right-left)*unit||y>=(bottom-top)*unit)return null;
-  if(!section.cells.some(c=>marker.x>=c.x*unit&&marker.z>=c.z*unit&&marker.x<(c.x+(c.w||1))*unit&&marker.z<(c.z+(c.h||1))*unit))return null;
-  if((section.markers||[]).some(m=>m!==marker&&m.type==='warp'&&m.x===marker.x&&m.z===marker.z&&String(m.target)!==String(marker.target)))return null;
-  const f=Array.isArray(marker.footprint)&&marker.footprint.length===2&&marker.footprint.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32)?marker.footprint:[1,1];
-  return {x,y,width:Math.min(f[0],(right-left)*unit-x),height:Math.min(f[1],(bottom-top)*unit-y)};
+  if(marker?.type!=='warp'||marker.status!=='linked'||!validId(String(marker.target))||!own(names,String(marker.target))||!Number.isSafeInteger(marker.x)||!Number.isSafeInteger(marker.z)||![1,32].includes(unit))return null;
+  const bounds=section?.bounds;if(!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite)||!Array.isArray(section.cells))return null;
+  const [left,top,right,bottom]=bounds;
+  const validFootprint=f=>Array.isArray(f)&&f.length===2&&f.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32);
+  if(marker.footprint!==undefined&&!validFootprint(marker.footprint))return null;
+  const [width,height]=marker.footprint||[1,1],x=marker.x-left*unit,y=marker.z-top*unit;
+  if(x<0||y<0||x+width>(right-left)*unit||y+height>(bottom-top)*unit)return null;
+  const occupied=(tx,tz)=>section.cells.some(c=>tx>=c.x*unit&&tz>=c.z*unit&&tx<(c.x+(c.w||1))*unit&&tz<(c.z+(c.h||1))*unit);
+  for(let dz=0;dz<height;dz++)for(let dx=0;dx<width;dx++)if(!occupied(marker.x+dx,marker.z+dz))return null;
+  const conflicting=(Array.isArray(section.markers)?section.markers:[]).some(m=>{
+   if(m===marker||m?.type!=='warp'||!Number.isSafeInteger(m.x)||!Number.isSafeInteger(m.z)||String(m.target)===String(marker.target))return false;
+   const [w,h]=validFootprint(m.footprint)?m.footprint:[1,1];
+   return m.x<marker.x+width&&m.x+w>marker.x&&m.z<marker.z+height&&m.z+h>marker.z;
+  });
+  return conflicting?null:{x,y,width,height};
  }
  function cameraBox(width,height,vw,vh,camera){
   const zoom=Math.min(16,Math.max(1,camera.zoom)),scale=Math.min(vw/width,vh/height)*zoom;
