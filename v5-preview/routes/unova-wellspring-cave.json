@@ -139,7 +139,9 @@
       "rematchListed": false,
       "floor": "1F",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "source": "https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=1720s",
+      "location": "In the 1F story section entered from Route 3. Speak to Cheren and clear the Team Plasma rescue, which includes a single battle and a Double Battle alongside Cheren. The listed Grunt has not been matched to an individual battle slot. This is not a basement trainer or part of the later Surf visit."
     },
     {
       "id": "npc:unova:team-plasma-grunt-2",
@@ -154,7 +156,9 @@
       "rematchListed": false,
       "floor": "1F",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "source": "https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=1720s",
+      "location": "In the 1F story section entered from Route 3. Speak to Cheren and clear the Team Plasma rescue, which includes a single battle and a Double Battle alongside Cheren. The listed Grunt has not been matched to an individual battle slot. This is not a basement trainer or part of the later Surf visit."
     },
     {
       "id": "npc:unova:team-plasma-grunt-3",
@@ -169,7 +173,9 @@
       "rematchListed": false,
       "floor": "1F",
       "teamStatus": "Species not verified",
-      "rewardStatus": "Listed reward; rematch payout not verified"
+      "rewardStatus": "Listed reward; rematch payout not verified",
+      "source": "https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=1720s",
+      "location": "In the 1F story section entered from Route 3. Speak to Cheren and clear the Team Plasma rescue, which includes a single battle and a Double Battle alongside Cheren. The listed Grunt has not been matched to an individual battle slot. This is not a basement trainer or part of the later Surf visit."
     },
     {
       "id": "npc:unova:black-belt-edward",
