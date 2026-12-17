@@ -27,7 +27,12 @@ test('Where to find it shows six permanent raid references even without imported
   a.ok(html.includes('not a wild encounter'));a.ok(html.includes('No wild rows'));a.deepEqual(x.locations,[]);
  }
  a.equal(ids.size,6);
- a.ok(ui.includes('const encounter=encounterAreaPanel(x,hunt,trade+other)'));a.ok(h.includes('src="v5-roaming-calendar.js"'));
+ const entry=ui.match(/^[ \t]*const encounter\s*=\s*encounterAreaPanel\([^;]+\);/m);
+ a.ok(entry,'detail renders the shared encounter panel');
+ const args=new Function('encounterAreaPanel','encounterEvolutionLead','x','hunt','trade','other',entry[0]+'\nreturn encounter;')((...args)=>args,()=>'<evolution>',{id:1},'<hunt>','<trade>','<other>');
+ a.equal(args[0].id,1);a.equal(args[1],'<hunt>');
+ a.ok(args[2].includes('<trade>')&&args[2].includes('<other>'));
+ a.ok(h.includes('src="v5-roaming-calendar.js"'));
  a.ok(h.includes('src="v5-raid-reference.js"'));
 });
 test('raid location never leaks to another Pokémon and works without the provider',()=>{
