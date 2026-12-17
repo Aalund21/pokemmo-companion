@@ -666,12 +666,30 @@ const unovaSpecialLeads=new Map([
 ].map(([id,location_name,type,min_level,max_level,referenceSources])=>[id,Object.freeze({region_name:'Unova',location_name,type,referenceSources,
  ...(id===570?{is_horde_3x:true,condition_reference:'Source-listed horde. Exact rate and level range not established.'}:
  {min_level,max_level,condition_phenomenon:'Phenomenon only; encounter requires an active spot. Spawn timing and rate are not established.'})})]));
-const publishedSamples=new Set([...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+const marshRotationSources=Object.freeze([
+ 'https://forums.pokemmo.com/index.php?/topic/199878-what-chatgpt-said/&do=findComment&comment=2238032',
+ 'https://forums.pokemmo.com/index.php?/topic/184376-sinnoh-great-marsh-rotations/',
+ 'https://pikammo.fr/Pokemmo/en/locations/great-marsh'
+]);
+const conditionalAreaLeads=new Map([
+ ...[451,453,455].map(id=>[id,Object.freeze({region_name:'Sinnoh',location_name:'Great Marsh',type:'Safari daily rotation',
+  condition_rotation:'Rotating Great Marsh encounter. Check the binoculars for today’s pool; no specific zone, day, level or rate is asserted.',
+  referenceSources:marshRotationSources})]),
+ ...[
+  [495,'Pinwheel Forest','Inside',20,'pinwheel-forest','unova-pinwheel-forest',713],
+  [498,'Route 3',null,14,'unova-route-3','unova-route-3',781],
+  [501,'Route 6',null,29,'unova-route-6','unova-route-6',826]
+ ].map(([id,location_name,subarea,level,pika,mmo,videoStart])=>[id,Object.freeze({region_name:'Unova',location_name,type:'Tall Grass lure',
+  ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
+  min_level:level,max_level:level,condition_lure:'Active lure required; exact lure type and encounter rate not established.',
+  referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo,'https://www.youtube.com/watch?v=B5rOww1VJHk&t='+videoStart+'s'])})])
+]);
+const publishedSamples=new Set([...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const special=unovaSpecialLeads.get(Number(x.id));
+ const special=unovaSpecialLeads.get(Number(x.id))||conditionalAreaLeads.get(Number(x.id));
  if(special){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
   if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)))rows.push(special);

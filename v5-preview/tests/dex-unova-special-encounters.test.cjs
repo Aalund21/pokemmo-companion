@@ -23,3 +23,31 @@ for(const [id,name,area,method,min,max] of [
   assert.equal(D.displayEncounterRows({id,name,locations:imported}),imported);
  });
 }
+
+test('Great Marsh rotation references do not inherit sentinel levels, fixed areas or rates',()=>{
+ for(const id of [451,453,455]){
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==='Great Marsh'&&r.condition_rotation);
+  assert.equal(rows.length,1);
+  const [row]=rows;
+  assert.equal(D.isSafariEncounter(row),true);
+  assert.match(row.condition_rotation,/today’s pool/);
+  assert.equal(row.min_level,undefined);
+  assert.equal(row.condition_subarea,undefined);
+  assert.equal(row.season,undefined);
+  assert.equal(Object.keys(row).some(k=>k.startsWith('rarity_')),false);
+  assert.equal(D.publicEncounterSources(row).length,3);
+ }
+});
+test('Unova starter wild alternatives use exact documented place, level and lure requirement',()=>{
+ for(const [id,area,subarea,level] of [[495,'Pinwheel Forest','Inside',20],[498,'Route 3',undefined,14],[501,'Route 6',undefined,29]]){
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area&&r.type==='Tall Grass lure');
+  assert.equal(rows.length,1);
+  const [row]=rows;
+  assert.equal(row.min_level,level);assert.equal(row.max_level,level);
+  assert.equal(row.condition_subarea,subarea);
+  assert.match(row.condition_lure,/Active lure required/);
+  assert.equal(row.season,undefined);
+  assert.equal(Object.keys(row).some(k=>k.startsWith('rarity_')),false);
+  assert.equal(D.publicEncounterSources(row).length,3);
+ }
+});
