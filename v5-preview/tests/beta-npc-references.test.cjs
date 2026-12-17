@@ -138,6 +138,13 @@ test('Unova service cards use scoped area references without inferred actor mark
  }
  const looker=read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':looker'));
  assert.ok(['Gorm','Zinzolin','Bronius','Ryoku','Rood','Giallo'].every(name=>looker.role.includes(name)));
+ assert.match(looker.location,/downstairs/);
+ assert.match(looker.role,/starts the conversation automatically/);
+ assert.match(looker.role,/optional six-sage hunt is separate/);
+ assert.deepEqual(looker.itemIds,['super-rod']);
+ assert.equal(read('Nuvema Town','Unova').npcs.filter(n=>n.id.endsWith(':looker')).length,1);
+ assert.match(read("N's Castle",'Unova').npcs.find(n=>n.id.endsWith(':ghetsis-finale')).role,/Looker speaks to you downstairs/);
+ assert.match(read('Route 11','Unova').npcs.find(n=>n.id.endsWith(':opelucid-post-story-gate')).role,/optional eastern Unova exploration/);
  const finale=[['Route 10','cheren-bridge','two Max Revives'],['Route 10','badge-check-gates','eighth badge'],["N's Castle",'concordia','Anthea'],["N's Castle",'grunt-return-to-league','separate return ride'],["N's Castle",'n-zekrom-story','catch Zekrom'],["N's Castle",'ghetsis-finale','Defeat N first'],["N's Castle",'anthemia-healing','heal your party'],["N's Castle",'gym-leaders-sages','do not need to battle the Sages'],["N's Castle",'shadow-triad-services','PC is listed on 3F'],["N's Castle",'plasma-scientists-pc','third-floor PC']];
  for(const [area,id,detail] of finale){
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
