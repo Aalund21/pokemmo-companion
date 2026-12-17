@@ -1,0 +1,66 @@
+name: Pokédex matchup card checks
+on:
+  push:
+    branches:
+      - chatgpt/v5-readable-matchup-bubbles
+    paths:
+      - 'v5-preview/**'
+      - '.github/workflows/dex-matchup-cards.yml'
+  pull_request:
+    branches:
+      - 'chatgpt/v5-railway-private-beta-*'
+    paths:
+      - 'v5-preview/index.html'
+      - 'v5-preview/v5-starter-dex-ui.js'
+      - 'v5-preview/tests/dex-full-matchup-audit-browser.cjs'
+      - 'v5-preview/tests/dex-compact-evolution-browser.cjs'
+      - 'v5-preview/tests/tracker-dex-browser.cjs'
+      - '.github/workflows/dex-matchup-cards.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dex-matchup-cards-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  matchup-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: full Chromium roster
+            engine: chromium
+            file: dex-full-matchup-audit-browser.cjs
+          - name: full WebKit roster
+            engine: webkit
+            file: dex-full-matchup-audit-browser.cjs
+          - name: compact mobile interactions
+            engine: chromium
+            file: dex-compact-evolution-browser.cjs
+          - name: tracker Chromium
+            engine: chromium
+            file: tracker-dex-browser.cjs
+          - name: tracker WebKit
+            engine: webkit
+            file: tracker-dex-browser.cjs
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned browser dependency
+        timeout-minutes: 4
+        run: npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Run matchup regression
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+          V5_TRACKER_TEST_ENGINE: ${{ matrix.engine }}
+          TEST_FILE: ${{ matrix.file }}
+        run: node "tests/$TEST_FILE"

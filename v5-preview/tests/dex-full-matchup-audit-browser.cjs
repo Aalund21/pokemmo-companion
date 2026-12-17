@@ -26,8 +26,6 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
   a.equal(digest(dataset.matrix),matrixDigest);
   const ids=new Set(),bad=[];
   for(let pageNo=0;pageNo<22;pageNo++){
-   // Wait for the compact-label fitter on all populated rows, including off-screen cards.
-   await page.waitForFunction(()=>[...document.querySelectorAll('.dex-match-labels')].every(el=>el.dataset.dexTypeLabelMode));
    const rows=await page.locator('[data-starter-select]').evaluateAll(cards=>cards.map(card=>{
     const id=Number(card.dataset.starterSelect),box=n=>n.getBoundingClientRect();
     const meta=v5DexTrackerMeta(id),expected=V5DexDetail.defense(meta.types.map(t=>t.toUpperCase()));
@@ -42,13 +40,22 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
      const target=mults.flatMap(m=>expected.find(r=>r.mult===m).types.map(t=>t.toLowerCase())).sort();
      if(title?.textContent!==label)issues.push(label+' title');
      if(!target.length){if(!row.querySelector('.dex-match-none'))issues.push(label+' empty marker');return;}
-     const modes={compact:0,full:1,readable:2,tiny:3,swatches:4},mode=labels?.dataset.dexTypeLabelMode,shown=labels?.children[modes[mode]];
-     if(!shown||getComputedStyle(shown).visibility==='hidden'||getComputedStyle(shown).opacity==='0'){
+     const shown=labels?.firstElementChild;
+     if(!shown||labels.children.length!==1||getComputedStyle(shown).visibility==='hidden'||getComputedStyle(shown).opacity==='0'){
       issues.push(label+' invisible');return;
      }
-     const chips=[...shown.querySelectorAll('[data-dex-type]')];
+     const chips=[...shown.querySelectorAll('[data-dex-type]')],bounds=box(labels);
      if(chips.map(n=>n.dataset.dexType).sort().join('/')!==target.join('/'))issues.push(label+' chip identities');
-     if(chips.some(n=>box(n).width<1||box(n).right>box(labels).right+.1))issues.push(label+' clipped chips');
+     if(chips.some(n=>n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<11))issues.push(label+' abbreviated or tiny chip');
+     if(getComputedStyle(labels).overflowX!=='auto'||labels.tabIndex!==0)issues.push(label+' not keyboard scrollable');
+     if(bounds.bottom>box(card.querySelector('.dex-result-heading')).bottom+.5||bounds.top<box(card.querySelector('.dex-result-heading')).top-.5)issues.push(label+' row clipped by heading');
+     if(chips.some(n=>box(n).top<bounds.top-.5||box(n).bottom>bounds.bottom+.5||box(n).width>bounds.width+1))issues.push(label+' chip cannot fit in viewport');
+     // Every chip must be fully reachable even on the most crowded rows.
+     for(const n of chips){
+      labels.scrollLeft+=box(n).right-bounds.right;
+      if(box(n).right>bounds.right+1||box(n).left<bounds.left-1)issues.push(label+' unreachable '+n.dataset.dexType);
+     }
+     labels.scrollLeft=0;
     });
     const side=card.querySelector('.dex-result-side'),egg=card.querySelector('[data-dex-result-eggs]'),ratios=card.querySelector('[data-dex-result-ratios]');
     const within=(n,container,tolerance=1)=>{if(!n||!container)return false;const r=box(n),c=box(container);return r.left>=c.left-tolerance&&r.right<=c.right+tolerance&&r.top>=c.top-tolerance&&r.bottom<=c.bottom+tolerance;};
