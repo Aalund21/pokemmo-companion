@@ -655,11 +655,49 @@ const lostTowerLeads=new Map([
  ...(id===353?{condition_lure:'Building lure; exact lure type unknown.'}:{}),
  condition_reference_date:'Forum guide last edited 2025-05-21; levels, numerical rates and floor assignments not established.',
  referenceSources:Object.freeze([lostTowerSource])})]));
-const publishedSamples=new Set([...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Source-listed Unova gaps. These are not live sighting, timing or numeric-rate data.
+const p2PhenomenonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/p2-laboratory','https://mmobreeder.com/locations/unova-p2-laboratory']);
+const wellspringPhenomenonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/wellspring-cave','https://mmobreeder.com/locations/unova-wellspring-cave']);
+const unovaSpecialLeads=new Map([
+ [529,'Wellspring Cave','Dust Cloud phenomenon',12,15,wellspringPhenomenonSources],
+ [531,'P2 Laboratory','Rustling Grass phenomenon',36,38,p2PhenomenonSources],
+ [594,'P2 Laboratory','Rippling Water phenomenon (Surf)',10,20,p2PhenomenonSources],
+ [570,'Lostlorn Forest','Tall Grass horde',null,null,Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/zorua','https://forums.pokemmo.com/index.php?%2Ftopic%2F199536-changelog-shiny-wars-2026%2F=&comment=2239504&do=findComment'])]
+].map(([id,location_name,type,min_level,max_level,referenceSources])=>[id,Object.freeze({region_name:'Unova',location_name,type,referenceSources,
+ ...(id===570?{is_horde_3x:true,condition_reference:'Source-listed horde. Exact rate and level range not established.'}:
+ {min_level,max_level,condition_phenomenon:'Phenomenon only; encounter requires an active spot. Spawn timing and rate are not established.'})})]));
+const marshRotationSources=Object.freeze([
+ 'https://forums.pokemmo.com/index.php?/topic/199878-what-chatgpt-said/&do=findComment&comment=2238032',
+ 'https://forums.pokemmo.com/index.php?/topic/184376-sinnoh-great-marsh-rotations/',
+ 'https://pikammo.fr/Pokemmo/en/locations/great-marsh'
+]);
+const conditionalAreaLeads=new Map([
+ ...[451,453,455].map(id=>[id,Object.freeze({region_name:'Sinnoh',location_name:'Great Marsh',type:'Safari daily rotation',
+  condition_rotation:'Rotating Great Marsh encounter. Check the binoculars for today’s pool; no specific zone, day, level or rate is asserted.',
+  referenceSources:marshRotationSources})]),
+ ...[
+  [495,'Pinwheel Forest','Inside',20,'pinwheel-forest','unova-pinwheel-forest',713],
+  [498,'Route 3',null,14,'unova-route-3','unova-route-3',781],
+  [501,'Route 6',null,29,'unova-route-6','unova-route-6',826],
+  [496,'Lostlorn Forest',null,27,'lostlorn-forest','unova-lostlorn-forest'],
+  [499,'Route 7',null,32,'unova-route-7','unova-route-7'],
+  [502,'Route 18',null,37,'unova-route-18','unova-route-18']
+ ].map(([id,location_name,subarea,level,pika,mmo,videoStart])=>[id,Object.freeze({region_name:'Unova',location_name,type:'Tall Grass lure',
+  ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
+  min_level:level,max_level:level,condition_lure:'Active lure required; exact lure type and encounter rate not established.',
+  referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo,videoStart?'https://www.youtube.com/watch?v=B5rOww1VJHk&t='+videoStart+'s':'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/'])})])
+]);
+const publishedSamples=new Set([...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
+ const special=unovaSpecialLeads.get(Number(x.id))||conditionalAreaLeads.get(Number(x.id));
+ if(special){
+  const rows=[...(known||[]),...(hordes||[]),...snapshot];
+  if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)))rows.push(special);
+  return Object.freeze(rows);
+ }
  // Keep distinct source-backed leads even after another area gains rated samples.
  // Unrated rows remain unrated; imported locations always take precedence.
  if(snapshot?.length)return Object.freeze([...(known||[]),...(hordes||[]),...snapshot]);
@@ -692,6 +730,14 @@ function resultEvolutionLookup(index,importedById,reference){
 }
 // These are source-listed PokeMMO requirements, not indiscriminate mainline overrides.
 const commonEvolutionMethods=new Map([
+ ["290:291",["Level 20","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
+ ["290:292",["When Nincada evolves into Ninjask at level 20 or later, keep one party slot open and a spare Poké Ball in your Bag. Shedinja appears in that slot.","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
+ ["349:350",["Level up with at least 170 Beauty. Raise Beauty with Blue Pokéblocks.","https://mmobreeder.com/pokemon/feebas"]],
+ ["82:462",["Level up in a special magnetic field, such as Chargestone Cave.","https://crescentschaos.github.io/pokemmo-resources/tools/specialareas/"]],
+ ["299:476",["Level up in a special magnetic field, such as Chargestone Cave.","https://crescentschaos.github.io/pokemmo-resources/tools/specialareas/"]],
+ ["458:226",["Level up with Remoraid in your party.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
+ ["588:589",["Trade Karrablast for Shelmet.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
+ ["616:617",["Trade Shelmet for Karrablast.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
  ...[[1,2,16],[2,3,32],[4,5,16],[5,6,36],[7,8,16],[8,9,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/2427-pokemon-evolution-guide-1st-gen-only/']]),
  ...[[16,17,18],[17,18,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/106910-pokedex-pokemmo-version/']]),
  ...[[134,'Use a Water Stone'],[135,'Use a Thunder Stone'],[136,'Use a Fire Stone'],
@@ -1189,6 +1235,31 @@ function catchingTeamReadiness(stops,index,owned,moves,{cap=null,consumedIds=[],
  result.reviewCount=result.targets.length;
  return result;
 }
+function createEncounterDestinationLookup(routes,loadDirectory,lookupAlias){
+ const key=(region,name)=>JSON.stringify([norm(region),norm(name)]);
+ const byKey=(items,predicate)=>items.reduce((m,r)=>{
+  if(!r?.id||!norm(r.region)||!norm(r.name)||!predicate(r))return m;
+  const k=key(r.region,r.name);m.set(k,m.has(k)?null:r);return m;
+ },new Map());
+ const maps=byKey(routes,()=>true);let refs=null;
+ return (region,name)=>{
+  const k=key(region,name);
+  // A canonical ambiguity is not permission to route to a different reference.
+  if(maps.has(k)){const area=maps.get(k);return area?{kind:'map',area}:null;}
+  const alias=lookupAlias?.(region,name);
+  if(alias){
+   const area=maps.get(key(region,alias.name));
+   // A known alias is usable only when its exact canonical ID and name agree in this region.
+   return area?.id===alias.id?{kind:'map',area,overview:true}:null;
+  }
+  if(!refs){
+   const directory=loadDirectory?.();
+   if(!Array.isArray(directory))return null; // The Area Browser may not have loaded yet.
+   refs=byKey(directory,r=>r.referenceOnly===true);
+  }
+  const area=refs.get(k);return area?{kind:'reference',area}:null;
+ };
+}
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

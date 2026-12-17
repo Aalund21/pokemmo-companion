@@ -1,0 +1,32 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),D=require('../v5-starter-dex.js');
+test('encounter destinations prefer canonical maps and use only unique same-region reference-only areas',()=>{
+ const area=(id,region,name,referenceOnly=false)=>({id,region,name,referenceOnly});
+ const forest=area('map-forest','Kanto','Viridian Forest'),dup=area('map-dup','Kanto','Ambiguous');
+ const lost=area('ref-lost','Kanto','Lost Cave',true),trial=area('ref-trial','Unova','Trial Chamber',true);
+ let directory=null,calls=0;
+ const get=D.createEncounterDestinationLookup([forest,dup,{...dup,id:'map-other'}],()=>{calls++;return directory});
+ a.deepEqual(get('Kanto','viridian forest'),{kind:'map',area:forest});a.equal(calls,0);
+ a.equal(get('Kanto','Lost Cave'),null);a.equal(calls,1);
+ directory=[lost,trial,{...forest,id:'ref-forest',referenceOnly:true},{...dup,id:'ref-dup',referenceOnly:true},area('bad','Hoenn','Not a reference'),area('d1','Johto','Twin',true),area('d2','Johto','Twin',true)];
+ a.deepEqual(get(' kanto ','lost cave'),{kind:'reference',area:lost});
+ a.deepEqual(get('Unova','Trial Chamber'),{kind:'reference',area:trial});
+ a.equal(calls,2);a.equal(get('Johto','Lost Cave'),null);a.equal(get('Kanto','Ambiguous'),null);
+ a.equal(get('Hoenn','Not a reference'),null);a.equal(get('Johto','Twin'),null);
+ a.equal(get('Sinnoh','Ruin Maniac Cave'),null);a.equal(calls,2);
+});
+test('documented encounter aliases open only the expected same-region canonical map overview',()=>{
+ const L=require('../v5-locations.js');
+ const sin={id:'sinnoh:maniac-tunnel',region:'Sinnoh',name:'Maniac Tunnel'};
+ const hoe={id:'hoenn:altering-cave-hoenn',region:'Hoenn',name:'Altering Cave (Hoenn)'};
+ const k={id:'kanto:altering-cave',region:'Kanto',name:'Altering Cave'};
+ const lookup=rs=>D.createEncounterDestinationLookup(rs,()=>[],L.publicEncounterAreaAlias);
+ a.deepEqual(lookup([sin,hoe,k])('Sinnoh','Ruin Maniac Cave'),{kind:'map',area:sin,overview:true});
+ a.deepEqual(lookup([sin,hoe,k])('Hoenn','Altering Cave'),{kind:'map',area:hoe,overview:true});
+ a.deepEqual(lookup([sin,hoe,k])('Kanto','Altering Cave'),{kind:'map',area:k});
+ a.equal(lookup([sin,hoe,k])('Hoenn','Ruin Maniac Cave'),null);
+ a.equal(lookup([k])('Hoenn','Altering Cave'),null);
+ a.equal(lookup([{...sin,id:'sinnoh:wrong'}])('Sinnoh','Ruin Maniac Cave'),null);
+ a.equal(lookup([sin,{...sin,id:'sinnoh:other'}])('Sinnoh','Ruin Maniac Cave'),null);
+ a.equal(lookup([sin,{...sin,name:'Ruin Maniac Cave'},{...sin,id:'sinnoh:other',name:'Ruin Maniac Cave'}])('Sinnoh','Ruin Maniac Cave'),null);
+});

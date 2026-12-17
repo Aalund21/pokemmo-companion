@@ -270,10 +270,10 @@ function importedLearnset(p,x){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog);
+ const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog,{includeSelectedMethods:true});
  const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
  if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon. '+L(dexPublicEntry(x),'Check the species reference')+'</p></details>';
- const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
+ const labels={level:'Level-up',MACHINE:'TM / HM',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
  const methods=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level'));
@@ -286,7 +286,7 @@ function importedLearnset(p,x){
    return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
   }).join('')+'</div></details>';
  }).join('');
- return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>Public level-up reference only; other methods not loaded. '+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l){
  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
@@ -324,15 +324,24 @@ function encounterGroup(record,row){
  if(/double|multi|alpha|swarm|phenomen|event|egg|gift|trade|fossil|static/i.test(record.method||'')||record.conditions.some(({key})=>/horde|alpha|swarm|phenomen|event|condition_special|condition_rotation/i.test(key)))return 'other';
  return record.method?'single':'other';
 }
-let encounterMapCatalog;
+let encounterDestination;
 function encounterMapLink(region,name,floor){
- encounterMapCatalog??=V5Routes.reduce((m,r)=>{
-  const k=JSON.stringify([D.norm(r.region),D.norm(r.name)]);
-  m.set(k,m.has(k)?null:r);return m;
- },new Map());
- const r=encounterMapCatalog.get(JSON.stringify([D.norm(region),D.norm(name)]));
+ encounterDestination??=D.createEncounterDestinationLookup(V5Routes,()=>window.v5CompactAreaDirectory?.(),(region,area)=>globalThis.V5Locations?.publicEncounterAreaAlias(region,area));
+ const destination=encounterDestination(region,name);
+ if(destination?.kind==='reference'){
+  const r=destination.area;
+  if(!/^https:\/\//i.test(r.sourceURL||''))return esc(name);
+  return '<a href="'+esc(r.sourceURL)+'" data-dex-area-reference="'+esc(r.id)+'" aria-label="'+esc(name+' encounter reference, '+region)+'">'+esc(name)+' <small>Encounter reference</small></a>';
+ }
+ const r=destination?.area;
+ floor=floor||destination?.overview;
  return r?'<a href="'+esc(r.source.url)+'" data-dex-area-map="'+esc(r.id)+'" aria-label="'+esc(name+(floor?' area map overview, ':' area map, ')+region)+(floor?'" title="Area overview; floor-specific map not selected':'')+'">'+esc(name)+(floor?' <small>Map overview</small>':'')+'</a>':esc(name);
 }
+document.addEventListener('click',e=>{
+ const link=e.target.closest('[data-dex-area-reference]');
+ if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||typeof window.v5OpenCompactArea!=='function')return;
+ if(window.v5OpenCompactArea(link.dataset.dexAreaReference)===true){e.preventDefault();dismissSpecies();}
+});
 function rankedEncounterRows(x,f){
  const available=D.displayEncounterRows(x),ranked=D.rankEncounterAreas(available.filter(l=>{
   const r=D.encounterConditionRecord(l),group=encounterGroup(r,l);
@@ -383,11 +392,35 @@ function rankedEncounterRows(x,f){
 const encounterFilterFields=['Region','Season','Method','Group'];
 function activeEncounterFilterCount(f){return encounterFilterFields.filter(key=>f[key.toLowerCase()]).length}
 function encounterFilterSummary(f){const n=activeEncounterFilterCount(f);return 'Advanced filters'+(n?' ('+n+' active)':'')}
+function permanentRaidEncounterPanel(x){
+ const rows=typeof V5RaidReference==='undefined'?[]:(V5RaidReference.rows||[]).filter(q=>q.boss===x.name);
+ if(!rows.length)return '';
+ return '<section aria-label="Permanent raid" data-dex-permanent-raid><h4>Permanent raid</h4>'+rows.map(q=>
+  '<p><strong>'+esc(q.region)+' · '+encounterMapLink(q.region,q.area)+'</strong></p><p>'+esc(q.notes)+'</p>'+
+  '<small>Raid location reference, not a wild encounter. '+L(q.source,'Location guide')+
+  (q.extra?' · '+L(q.extra,'Official update'):'')+'</small>').join('')+'</section>';
+}
+function roamingLegendaryEncounterPanel(x){
+ const entry=typeof V5RoamingCalendar==='undefined'?null:V5RoamingCalendar.speciesReference(x.name);
+ if(!entry)return '';
+ return '<section aria-label="Rotating legendary" data-dex-rotating-legendary><h4>Rotating legendary</h4>'+
+  '<p><strong>'+esc(entry.region)+' · Outdoor roaming</strong></p><p>'+esc(entry.unlock)+
+  '. Look for this Pokémon only when it is in the monthly rotation. This is regional guidance, not a fixed route or a live sighting.</p>'+
+  '<small>'+L(entry.faq,'Roaming FAQ')+' · '+L(entry.source,'Official update')+'</small></section>';
+}
+function specialLegendaryEncounterPanel(x){
+ const q=typeof V5RaidReference==='undefined'?null:V5RaidReference.specialAcquisition?.(x.name);
+ if(!q)return '';
+ const place=q.region?esc(q.region)+' · '+encounterMapLink(q.region,q.area):esc(q.where);
+ return '<section aria-label="'+esc(q.label)+'" data-dex-special-legendary><h4>'+esc(q.label)+'</h4><p><strong>'+
+  place+'</strong></p><p>'+esc(q.detail)+'</p><small>'+L(q.source,'Source')+
+  (q.extra?' · '+L(q.extra,'Additional reference'):'')+'</small></section>';
+}
 function encounterAreaPanel(x,hunt,other){
- const f=encounterFilterValues(x),key='dex-encounters-'+x.id;
+ const f=encounterFilterValues(x),key='dex-encounters-'+x.id,raid=permanentRaidEncounterPanel(x);
  const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
  const control=(field,label,options,value)=>'<label class="vfield">'+label+'<select data-dex-encounter-'+field+' aria-label="'+label+'">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
- return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+
+ return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+raid+roamingLegendaryEncounterPanel(x)+specialLegendaryEncounterPanel(x)+
   '<details class="dex-encounter-filter-menu" data-vdetails="dex-encounter-filters"><summary data-dex-encounter-filter-summary>'+encounterFilterSummary(f)+'</summary><div class="dex-encounter-filters">'+
   control('region','Encounter region',[['','All regions'],...regions.map(n=>[n,n])],f.region)+
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
@@ -459,7 +492,7 @@ function detail(x,completionRow){
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
  const trade=tradeAcquisitionPanel(x),other=otherAcquisitionPanel(x);
- const encounter=encounterAreaPanel(x,hunt,trade+other);
+ const encounter=encounterAreaPanel(x,hunt,encounterEvolutionLead(x)+trade+other);
  const setup=!p?'<div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'';
  const dataDetails=(p?
   '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
@@ -680,6 +713,30 @@ function evolutionLinks(){
  const I=index();
  if(compactEvolutionIndex!==I){compactEvolutionIndex=I;compactEvolutions=D.resultEvolutionLookup(I,evolutionLookup(),V5DexNationalSummary.trainingReference);}
  return compactEvolutions;
+}
+function encounterEvolutionLead(x){
+ // A filtered-out table is not missing data. Keep ordinary rows and other acquisition references intact.
+ if(D.displayEncounterRows(x).length||x.hints.length)return '';
+ const I=index(),links=evolutionLinks(),family=D.evolutionFamily(links,x.id);
+ if(!family)return '';
+ const parents=new Set();
+ function collect(node){
+  if(node.children.some(child=>child.id===x.id))parents.add(node.id);
+  node.children.forEach(collect);
+ }
+ family.roots.forEach(collect);
+ const describe=e=>V5Reference.evolutionText(e,detailReference());
+ const paths=[...parents].map(id=>{
+  const parent=I.get(id),relation=links.get(id);
+  const requirement=D.evolutionRequirements(parent,x,evolutionLookup(),V5DexNationalSummary.evolutionLevel,describe);
+  if(!requirement.methods.length)return '';
+  const national=requirement.kind==='national-reference'||(!relation.imported&&requirement.kind!=='pokemmo-reference');
+  const button='<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+id+'" aria-haspopup="dialog">'+esc(parent.name)+'</button>';
+  return '<li>'+button+': '+requirement.methods.map(esc).join(' or ')+
+   (national?' <small>National reference; confirm in PokeMMO.</small>':
+    requirement.source?' <small>'+L(requirement.source,'PokeMMO reference')+'</small>':' <small>Imported evolution requirement.</small>')+'</li>';
+ }).filter(Boolean);
+ return paths.length?'<section data-dex-encounter-evolution aria-label="Evolution path"><h4>Evolution path</h4><ul>'+paths.join('')+'</ul></section>':'';
 }
 function evolutionChain(x){
  const I=index(),family=D.evolutionFamily(evolutionLinks(),x.id);

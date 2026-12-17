@@ -1279,7 +1279,7 @@ test('Unova Route 5 retains separate grass and shaking grass horde sizes and sea
 test('Unova Routes 7 and 8 preserve separate grass, water, horde and seasonal windows',()=>{
  const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name===area);
  for(const [area,total,methods] of [['Route 7',49,[['Tall Grass',18,95,0],['Shaking Grass',18,95,0],['Tall Grass horde',5,5,5],['Shaking Grass horde',8,5,5]]],['Route 8',29,[['Tall Grass',11,95,0],['Tall Grass horde',5,5,5],['Surf',7,95,0],['Surf horde',4,5,5],['Super Rod',2,100,0]]]]){
-  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
+  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area))if([r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v))){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
   for(const [method,count,pool,h] of methods){const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
    for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
@@ -1428,7 +1428,7 @@ test('Four Unova locations preserve cross-checked numeric pools and seasonal lev
   'Trial Chamber':[['Cave',15,95,0],['Cave horde',5,5,5]]
  };
  const rows=[];
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name))rows.push([id,r]);
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
  a.equal(rows.length,99);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,99);
  for(const [area,methods] of Object.entries(manifest)){

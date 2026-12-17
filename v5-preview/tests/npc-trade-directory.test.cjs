@@ -1,9 +1,9 @@
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const q=id=>R.npcTradeReferences(rs,id)[0];
-test('16 exact trade leads include ten known input/output pairs without creating objectives',()=>{
+test('16 exact trade leads include twelve known input/output pairs without creating objectives',()=>{
  const before=JSON.stringify(rs),rows=rs.flatMap(r=>R.npcTradeReferences(rs,r.id));
- a.equal(rows.length,16);a.equal(rows.filter(x=>x.status==='source-listed').length,10);a.equal(JSON.stringify(rs),before);
+ a.equal(rows.length,16);a.equal(rows.filter(x=>x.status==='source-listed').length,12);a.equal(JSON.stringify(rs),before);
 });
 test('trade direction, gender and held item remain separate',()=>{
  a.equal(q('hoenn:pacifidlog-town').input,'Bagon');a.equal(q('hoenn:pacifidlog-town').output,'Horsea');
@@ -12,8 +12,8 @@ test('trade direction, gender and held item remain separate',()=>{
 });
 test('conflicting or incomplete terms are not guessed',()=>{
  a.equal(q('unova:route-15').status,'conflict');a.equal(q('unova:route-15').input,null);a.equal(q('unova:route-15').output,null);
- a.equal(q('unova:driftveil-city').input,null);a.equal(q('unova:driftveil-city').held,null);
- a.equal(q('unova:nacrene-city').input,null);
+ a.equal(q('unova:driftveil-city').input,'Minccino');a.equal(q('unova:driftveil-city').held,null);
+ a.equal(q('unova:nacrene-city').input,null);a.equal(q('unova:nacrene-city').status,'incomplete');
 });
 test('exact note, NPC and item identities fail closed if stale',()=>{
  for(const id of ['kanto:route-2','hoenn:rustboro-city','johto:violet-city']){
