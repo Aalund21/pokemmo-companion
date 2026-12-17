@@ -686,6 +686,16 @@
   },
   "npcs": [
     {
+      "id": "interaction:sinnoh:canalave-city:fullmoon-island-boat",
+      "name": "Fullmoon Island boat",
+      "location": "Canalave City waterfront",
+      "kind": "Transport",
+      "role": "Take a boat from Canalave City to Fullmoon Island for the permanent Cresselia raid. This destination is separate from Iron Island; the exact boarding interaction and access prerequisites are not documented by this card.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/192933-changelog-halloween-2025/",
+      "verification": "Official PokeMMO changelog, Halloween 2025 Part 2; exact boarding interaction and actor placement not verified."
+    },
+    {
       "id": "interaction:sinnoh:canalave-city:move-deleter",
       "name": "Move Deleter",
       "location": "East waterfront",
