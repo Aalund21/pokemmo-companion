@@ -52,6 +52,11 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  assert.equal(returnBoat.length,1);assert.match(returnBoat[0].role,/local return boat to Dewford Town/);assert.deepEqual(returnBoat[0].itemIds,[]);
  assert.match(read('Dewford Town','Hoenn').npcs.find(n=>n.id.endsWith(':briney-slateport-boat')).role,/from Dewford to Route 104/);
  assert.ok(!read('Slateport City','Hoenn').npcs.some(n=>n.id==='interaction:hoenn:route-109:briney-return-boat'));
+ const slateport=read('Slateport City','Hoenn');
+ for(const [id,detail] of [['interaction:hoenn:slateport-city:shipyard-story-assistant','talk to the assistant by the plans'],['interaction:hoenn:slateport-city:stern-museum-devon-goods','separate from the later Scanner exchange']]){
+  const cards=slateport.npcs.filter(n=>n.id===id);assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);
+ }
+ assert.deepEqual(slateport.roleLinks,{});assert.equal(slateport.npcs.filter(n=>n.id.endsWith(':region-ferry')).length,1);
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');

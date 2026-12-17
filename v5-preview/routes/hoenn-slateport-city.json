@@ -142,7 +142,8 @@
   ],
   "navigationNotes": [
     "Route 134 current prevents eastward Surf; no outbound connection inferred.",
-    "Market, museum and harbor require distinct interior/service mapping."
+    "Market, museum and harbor require distinct interior/service mapping.",
+    "Devon Goods story: visit the Shipyard assistant and then Captain Stern upstairs in the Oceanic Museum. Two Team Aqua battles are reported there. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
@@ -158,6 +159,26 @@
       "itemIds": [],
       "source": "https://support.pokemmo.com/knowledgebase/article/traveling-system",
       "verification": "Official PokeMMO support; exact boarding point and actor placement not verified."
+    },
+    {
+      "id": "interaction:hoenn:slateport-city:shipyard-story-assistant",
+      "name": "Shipyard assistant",
+      "location": "Stern’s Shipyard in Slateport City",
+      "kind": "Story dialogue",
+      "role": "Visit the shipyard and talk to the assistant by the plans before going to the Oceanic Museum to find Captain Stern. This is not the interregional dock.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "Documented PokeMMO story route; exact actor tiles and standalone gate conditions not verified."
+    },
+    {
+      "id": "interaction:hoenn:slateport-city:stern-museum-devon-goods",
+      "name": "Captain Stern (Devon Goods)",
+      "location": "Upper floor of the Oceanic Museum",
+      "kind": "Story dialogue",
+      "role": "After the shipyard conversation, go upstairs in the Oceanic Museum and speak to Captain Stern. Be ready for the Team Aqua battles before finishing the Devon Goods delivery. This is separate from the later Scanner exchange.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "Documented PokeMMO story route; exact actor tiles and standalone gate conditions not verified."
     }
   ]
 }
