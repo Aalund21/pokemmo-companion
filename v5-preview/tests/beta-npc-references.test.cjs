@@ -120,6 +120,17 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(matches.length,1);assert.ok(matches[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
  }
  assert.ok(!read('Route 6','Unova').npcs.some(n=>n.itemIds.includes('leaf-reward')));
+ for(const [area,id,phrase] of [
+  ['Nuvema Town','starter-gift-box','exactly one'],['Nuvema Town','mother','previous region'],
+  ['Nuvema Town','looker','return to the player’s house'],['Nacrene City','lenora-retaliate','Basic Badge'],
+  ['Striaton City','first-gym-work-up','depending on your starter'],['Castelia City','morimoto-mew','not to catch it'],
+  ['Pokémon League','alder-rematch-lati','not a catch'],['Route 5','gourmet-maid','She buys items'],
+  ['Route 5','alder','not battling Alder here']
+ ]){
+  const ref=read(area,'Unova'),hit=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(hit.length,1);assert.ok(hit[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(!read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':starter-gift-box')).itemIds.length);
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));

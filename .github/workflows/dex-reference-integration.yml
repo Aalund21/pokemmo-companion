@@ -2,7 +2,7 @@ name: Pokédex and NPC reference integration checks
 on:
   push:
     branches:
-      - chatgpt/v5-beta-dex-npc-integration-20261216
+      - 'chatgpt/v5-beta-dex-npc-integration-*'
     paths:
       - 'v5-preview/**'
       - '.github/workflows/dex-reference-integration.yml'
@@ -38,7 +38,7 @@ jobs:
   browser:
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 5
       matrix:
         include:
           - name: Detailed cards Chromium
