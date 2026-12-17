@@ -20,7 +20,9 @@ test('public ability names cover the 649 base species without promising releases
  const a=require('node:assert/strict'),R=require('../v5-dex-public-abilities.js');
  const rows=Array.from({length:649},(_,i)=>R.get(i+1));
  a.ok(rows.every(r=>r?.rows.length>0));
- a.equal(rows.flatMap(r=>r.rows).length,1629);
+ a.equal(rows.flatMap(r=>r.rows).length,1631);
+ a.equal(rows.filter(r=>r.rows.some(x=>x.slot==='hidden')).length,575);
+ a.equal(rows.flatMap(r=>r.rows).filter(x=>x.slot==='unknown').length,0);
  a.deepEqual(R.get(286).rows.map(x=>[x.name,x.slot,x.slotSource]),[
   ['Effect Spore','ordinary','community'],['Poison Heal','ordinary','community'],['Technician','hidden','community']
  ]);
