@@ -139,3 +139,21 @@ test('the arrival highlight requires an exact linked return on occupied terrain'
  assert.equal(arrivalPoint(entry,'4',{...section,cells:[{x:2,z:2}]},32),null);
  assert.equal(arrivalPoint(entry,'4',{...section,bounds:[4,4,5,5]},32),null);
 });
+
+test('alternate companion names only resolve unique, verified labels in the correct region',()=>{
+ const names={a:'Underground Path · North–south tunnel',b:'Underground Path · East–west tunnel',c:'Celadon City · Game Corner'};
+ const target={name:'Underground Route 5-6'};
+ assert.equal(resolvePlace(names,target,release,'Kanto'),'a');
+ assert.equal(resolvePlace(names,{name:'Underground Route 7-8'},release,'Kanto'),'b');
+ assert.equal(resolvePlace(names,{name:'Rocket Game Corner'},release,'Kanto'),'c');
+ assert.equal(resolvePlace(names,target,release,'Johto'),null);
+ assert.equal(resolvePlace({...names,d:names.a},target,release,'Kanto'),null);
+ assert.equal(resolvePlace({...names,e:target.name},target,release,'Kanto'),'e');
+ assert.equal(resolvePlace({1:'Lighthouse · 1F'},{name:'Glitter Lighthouse'},release,'Johto'),'1');
+ assert.equal(resolvePlace({1:'Radio Tower · 1F'},{name:'Goldenrod Radio Tower'},release,'Johto'),'1');
+ const site={2:'Route 209'};
+ assert.equal(resolvePlace(site,{name:'Hallowed Tower'},release,'Sinnoh'),null);
+ const rows=searchPlaces(placeRows('Sinnoh',site),'Hallowed Tower');
+ assert.equal(rows[0].name,'Route 209');assert.match(rows[0].display,/area map: Route 209/);
+ assert.deepEqual(searchPlaces(placeRows('Kanto',names),'underground route 5-6').map(r=>r.id),['a']);
+});

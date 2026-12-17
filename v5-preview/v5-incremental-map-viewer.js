@@ -18,23 +18,43 @@
  // Normalize spelling for search only. Never treat a partial name as an exact destination.
  const normalize=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+ // Companion names and native map labels differ. Only unique, same-region
+ // targets can open directly. The tower site is a broader map, not a floor.
+ const destinations=[
+  ['Kanto','Underground Route 5-6','Underground Path · North–south tunnel'],
+  ['Kanto','Underground Route 7-8','Underground Path · East–west tunnel'],
+  ['Kanto','Rocket Game Corner','Celadon City · Game Corner'],
+  ['Johto','Glitter Lighthouse','Lighthouse · 1F'],
+  ['Johto','Goldenrod Radio Tower','Radio Tower · 1F'],
+  ['Sinnoh','Hallowed Tower','Route 209',true]
+ ].map(([region,name,section,site])=>({region,name,key:normalize(name),section,site}));
  function placeRows(region,names){
   return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200)
-   .map(([id,name])=>({region,id,name,key:normalize(name)}));
+    .map(([id,name])=>{
+    const synonym=destinations.find(entry=>entry.region===region&&entry.section===name);
+    return {region,id,name,key:normalize(name),...(synonym?{synonym}:{})};
+   });
  }
  function searchPlaces(rows,query,limit=30){
   const q=normalize(query),tokens=q.split(' ').filter(Boolean);
   if(!q)return [];
   const found=[];
   for(const row of rows){
-   const key=row.key||normalize(row.name),region=normalize(row.region),words=key.split(' ');
-   if(!tokens.every(t=>/^\d+$/.test(t)?words.includes(t):key.includes(t)||region.startsWith(t)))continue;
+   const region=normalize(row.region);
+   const matches=key=>{
+    const words=key.split(' ');
+    return tokens.every(t=>/^\d+$/.test(t)?words.includes(t):key.includes(t)||region.startsWith(t));
+   };
+   const native=row.key||normalize(row.name),useAlias=!matches(native);
+   if(useAlias&&(!row.synonym||!matches(row.synonym.key)))continue;
+   const key=useAlias?row.synonym.key:native;
    const rank=key===q||region+' '+key===q||key+' '+region===q?0:key.startsWith(q)?1:2;
-   found.push({row,rank});
+   const display=useAlias?row.synonym.name+(row.synonym.site?' · area map: ':' · ')+row.name:row.name;
+   found.push({row:useAlias?{...row,display}:row,rank});
   }
   return found.sort((a,b)=>a.rank-b.rank||collator.compare(a.row.name,b.row.name)||collator.compare(a.row.region,b.row.region)||collator.compare(a.row.id||'',b.row.id||'')).slice(0,limit).map(x=>x.row);
  }
- function resolvePlace(names,target,release){
+ function resolvePlace(names,target,release,region){
   if(!target||typeof target.name!=='string')return null;
   if(target.id!==undefined){
    // A search hit is tied to one section in one particular release.
@@ -42,7 +62,11 @@
   }
   const key=normalize(target.name);if(!key)return null;
   const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
-  return matches.length===1?matches[0]:null;
+  if(matches.length)return matches.length===1?matches[0]:null;
+  const fallback=destinations.find(d=>d.region===region&&d.key===key&&!d.site);
+  if(!fallback)return null;
+  const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
+  return alternatives.length===1?alternatives[0]:null;
  }
  // Use the verified directory's group membership, never an inferred floor suffix.
  function referenceGroup(directory,id){
@@ -237,7 +261,7 @@
    active?.dispose();
    active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
   }
-  const target=options.target,area=resolvePlace(directory.names,target,release);
+  const target=options.target,area=resolvePlace(directory.names,target,release,regionName);
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
   watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
   doc.addEventListener('visibilitychange',onVisibility);
@@ -349,7 +373,7 @@
     const byId=rows.find(row=>row.id===q);if(byId)subset.push(byId);
    }
    const fragment=doc.createDocumentFragment();
-   for(const {name,id} of subset){const o=el('option',name+' ['+id+']',fragment);o.value=id}
+   for(const {name,display,id} of subset){const o=el('option',(display||name)+' ['+id+']',fragment);o.value=id}
    picker.replaceChildren(fragment);
    if(subset.some(r=>r.id===previous))picker.value=previous;
    openButton.disabled=!subset.length;matches.textContent=' '+subset.length+' matching sections';
@@ -579,7 +603,7 @@
   }else{
    if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
    else setStatus(regionName+' · '+rows.length+' cataloged sections; choose an area.');
-   if(!overview||initial?.unresolved){toggleSearch(true);if(initial?.unresolved)info.textContent='Choose a matching section or change your search.'}
+   if(!overview||initial?.unresolved){toggleSearch(true);if(initial?.unresolved)info.textContent=picker.options.length?'Choose a matching section or change your search.':'No matching section in this release. Explore the region or search for another area.'}
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }

@@ -690,7 +690,7 @@ async function openHosted(){
   const rows=api?api.searchPlaces([...unovaRows,...otherRows],q,31):unovaRows.filter(r=>q&&r.name.toLowerCase().includes(q.toLowerCase())).slice(0,31);
   for(const row of rows.slice(0,30)){
    const b=el('button','',list);b.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:44px';
-   const name=el('span',row.name,b);name.style.overflowWrap='anywhere';
+   const name=el('span',row.display||row.name,b);name.style.overflowWrap='anywhere';
    const ambiguous=row.region!=='Unova'&&otherRows.some(r=>r.region===row.region&&r.name===row.name&&r.id!==row.id);
    const badge=el('small',row.region+(ambiguous?' · '+row.id:''),b);badge.style.cssText='color:#abe5db;white-space:nowrap';
    b.onclick=()=>row.region==='Unova'?enterUnova(row.name):openSelectiveRegion(row.region,row);
