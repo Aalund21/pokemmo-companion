@@ -20,6 +20,13 @@
     "description": "Move methods, learnset data and audited builder",
     "sources": [
       "v5-preview/v5-dex-detail.js",
+      "v5-preview/v5-dex-levelup-gen1.js",
+      "v5-preview/v5-dex-levelup-gen2.js",
+      "v5-preview/v5-dex-levelup-gen3.js",
+      "v5-preview/v5-dex-levelup-gen4.js",
+      "v5-preview/v5-dex-levelup-gen5.js",
+      "v5-preview/v5-dex-levelup-data.js",
+      "v5-preview/v5-dex-selected-moves-data.js",
       "v5-preview/v5-starter-dex-ui.js",
       "v5-preview/build-compact-learnsets.cjs",
       "v5-preview/audit-learnsets.cjs"
@@ -28,7 +35,8 @@
       "v5-preview/tests/dex-utility-learn-methods.test.cjs",
       "v5-preview/tests/compact-learnsets.test.cjs",
       "v5-preview/tests/learnset-audit.test.cjs",
-      "v5-preview/tests/dex-detail.test.cjs"
+      "v5-preview/tests/dex-detail.test.cjs",
+      "v5-preview/tests/dex-separated-move-data.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/dex-detail-coverage-browser.cjs"
