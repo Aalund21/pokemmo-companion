@@ -737,12 +737,35 @@ for(const [ids,location_name,lo,hi,slug,water=false] of [
   dustAndWaterLeads.get(id).push(row);
  }
 }
-const publishedSamples=new Set([...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// The cross-check identifies timed phenomena, not ordinary dark grass encounters.
+const shadowLeads=new Map();
+for(const [id,location_name,subarea,min_level,max_level] of [
+ [580,"Pinwheel Forest","Outside",13,15],
+ [580,"Chargestone Cave",null,29,30],
+ [580,"Cold Storage",null,28,29],
+ [580,"Twist Mountain","Outside",33,34],
+ [580,"Route 3",null,12,14],
+ [580,"Route 6",null,29,30],
+ [581,"Abundant Shrine",null,60,65],
+ [581,"Village Bridge",null,60,65],
+ [581,"Route 11",null,60,65],
+ [581,"Route 14",null,60,65],
+ [581,"Moor of Icirrus",null,39,40]
+]){
+ const name=id===580?'ducklett':'swanna';
+ const referenceSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/'+name,'https://mmobreeder.com/pokemon/'+name]);
+ const row=Object.freeze({region_name:'Unova',location_name,type:'Shadow phenomenon',min_level,max_level,referenceSources,
+  ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
+  condition_phenomenon:'Phenomenon only; requires an active shadow. Exact position, spawn timing and rate are not established.'});
+ if(!shadowLeads.has(id))shadowLeads.set(id,[]);
+ shadowLeads.get(id).push(row);
+}
+const publishedSamples=new Set([...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[])].filter(Boolean);
+ const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[])].filter(Boolean);
  if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
   for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)))rows.push(special);
