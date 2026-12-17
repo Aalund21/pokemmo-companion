@@ -391,11 +391,19 @@ function rankedEncounterRows(x,f){
 const encounterFilterFields=['Region','Season','Method','Group'];
 function activeEncounterFilterCount(f){return encounterFilterFields.filter(key=>f[key.toLowerCase()]).length}
 function encounterFilterSummary(f){const n=activeEncounterFilterCount(f);return 'Advanced filters'+(n?' ('+n+' active)':'')}
+function permanentRaidEncounterPanel(x){
+ const rows=typeof V5RaidReference==='undefined'?[]:(V5RaidReference.rows||[]).filter(q=>q.boss===x.name);
+ if(!rows.length)return '';
+ return '<section aria-label="Permanent raid" data-dex-permanent-raid><h4>Permanent raid</h4>'+rows.map(q=>
+  '<p><strong>'+esc(q.region)+' · '+esc(q.area)+'</strong></p><p>'+esc(q.notes)+'</p>'+
+  '<small>Raid location reference, not a wild encounter. '+L(q.source,'Location guide')+
+  (q.extra?' · '+L(q.extra,'Official update'):'')+'</small>').join('')+'</section>';
+}
 function encounterAreaPanel(x,hunt,other){
- const f=encounterFilterValues(x),key='dex-encounters-'+x.id;
+ const f=encounterFilterValues(x),key='dex-encounters-'+x.id,raid=permanentRaidEncounterPanel(x);
  const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
  const control=(field,label,options,value)=>'<label class="vfield">'+label+'<select data-dex-encounter-'+field+' aria-label="'+label+'">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
- return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+
+ return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+raid+
   '<details class="dex-encounter-filter-menu" data-vdetails="dex-encounter-filters"><summary data-dex-encounter-filter-summary>'+encounterFilterSummary(f)+'</summary><div class="dex-encounter-filters">'+
   control('region','Encounter region',[['','All regions'],...regions.map(n=>[n,n])],f.region)+
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
