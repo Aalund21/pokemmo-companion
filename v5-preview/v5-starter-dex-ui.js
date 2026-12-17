@@ -226,9 +226,12 @@ function speciesMatchups(types,source,compact=false){
    return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'"><strong>'+unit+'</strong>'+speciesTypeChips(row.types)+'</span>';
   }).join('');
   const base=content,fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(base||fallback)+'</span>';
-  const text=compact&&base?'<span class="dex-match-labels" role="group" tabindex="0" aria-label="'+esc(label+' types; scroll horizontally for more')+'">'+units+'</span>':units;
+  const heading='<b aria-label="'+label+'">'+short+'</b>';
+  // On narrow cards even one full chip can be wider than the space left by a
+  // fixed label column. Scroll the heading and type chips as a single strip.
+  const text=compact&&base?'<span class="dex-match-labels" role="group" tabindex="0" aria-label="'+esc(label+' types; scroll horizontally for more')+'"><span class="dex-match-strip">'+heading+units+'</span></span>':heading+units;
   const fullText=mults.map(mult=>{const row=groups.find(g=>g.mult===mult);return row?.types.length?mult+'×: '+row.types.join(', '):'';}).filter(Boolean).join('; ');
-  return '<span class="dex-match-line"'+(compact?' title="'+esc(label+': '+(fullText||'None listed'))+'"':'')+'><b aria-label="'+label+'">'+short+'</b>'+text+'</span>';
+  return '<span class="dex-match-line"'+(compact?' title="'+esc(label+': '+(fullText||'None listed'))+'"':'')+'>'+text+'</span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';

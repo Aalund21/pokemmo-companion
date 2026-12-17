@@ -231,11 +231,13 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-heading{overflow:hidden;align-self:stretch}
 /* Full-name chips in the existing fixed header. Lift the native scroller above
    the transparent card-open button; preserve normal vertical page scrolling. */
-.dex-result-rich .dex-match-line{line-height:1.2;height:17px;align-items:center}
-.dex-result-rich .dex-match-labels{display:block;position:relative;z-index:2;min-width:0;height:17px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.dex-result-rich .dex-match-line{display:flex;gap:3px;line-height:1.2;height:17px;align-items:center;min-width:0}
+.dex-result-rich .dex-match-labels{display:block;flex:1;position:relative;z-index:2;min-width:0;height:17px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .dex-result-rich .dex-match-labels::-webkit-scrollbar{display:none}
 .dex-result-rich .dex-match-labels:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
-.dex-result-rich .dex-match-labels>.dex-match-units{width:max-content;height:100%;flex-wrap:nowrap}
+.dex-result-rich .dex-match-strip{display:flex;width:max-content;height:100%;gap:3px;align-items:center}
+.dex-result-rich .dex-match-strip>b{color:var(--muted);white-space:nowrap;flex:none}
+.dex-result-rich .dex-match-labels .dex-match-units{flex:none;flex-wrap:nowrap}
 .dex-result-rich .dex-match-labels .dex-match-unit{flex:none;flex-wrap:nowrap}
 .dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
 .dex-result-rich .dex-match-labels .tag{font-size:.72rem;line-height:1.05;padding:1px 4px;border-radius:999px}
@@ -265,7 +267,6 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-badges{flex:none;gap:2px}
 .dex-result-rich .dex-result-badges :is(.dex-result-tier,.dex-result-bst){font-size:clamp(.52rem,2vw,.56rem)}
 .dex-result-rich .dex-result-badges .dex-result-tier{padding-inline:2px}
-.dex-result-rich .dex-matchups-mini .dex-match-line{grid-template-columns:3.55em minmax(0,1fr)}
 .dex-evolution-chain{padding:7px 0 3px}
 .dex-evolution-chain h3{margin:0 0 3px}
 .dex-evolution-chain ul{list-style:none;margin:0;padding:0;min-width:0}

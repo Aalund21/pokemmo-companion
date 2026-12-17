@@ -71,13 +71,22 @@ const server=createServer();
     return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    }),true,'card-open overlay must not intercept matchup scrolling');
    await row.focus();
-   await row.press('End');
-   // Native horizontal wheel interaction must reach the scrolling row, not the overlay.
    await row.evaluate(el=>el.scrollLeft=0);
+   await row.scrollIntoViewIfNeeded();
    const hit=await row.boundingBox();
-   await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
-   await page.mouse.wheel(500,0);
-   await page.waitForFunction(el=>el.scrollLeft>0,await row.elementHandle());
+   if(width<500){
+    // Test an actual Chromium touch swipe on the compact mobile viewport.
+    const cdp=await page.context().newCDPSession(page),y=hit.y+hit.height/2;
+    const point=(x)=>({x,y,id:1});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(hit.x+hit.width-4)]});
+    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(hit.x+hit.width-4-i*(hit.width-8)/5)]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.detach();
+   }else{
+    await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
+    await page.mouse.wheel(500,0);
+   }
+   await page.waitForFunction(el=>el.scrollLeft>0,await row.elementHandle(),{timeout:4000});
    a.equal(await page.locator('#starter-dex-popup').count(),0,'scrolling must not open a detail dialog');
   }
   await search.fill('ivysaur');
