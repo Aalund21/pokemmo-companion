@@ -16,7 +16,7 @@ function config(env=process.env,report=()=>{}){
  report('configured');return {endpoint:'https://t3.storageapi.dev',bucket,region,accessKey,secretKey};
 }
 function signGet(cfg,key,date=new Date()){
- if(!/^unova_overview_v[0-9]+\.zip$/.test(key)&&!['four_region_v69.html','four_region_v30.html'].includes(key)&&key!=='maps/v1/active.json'&&!/^maps\/v1\/objects\/([a-f0-9]{2})\/\1[a-f0-9]{62}$/.test(key))throw Error('Map key not allowlisted');
+ if(!/^unova_overview_v[0-9]+\.zip$/.test(key)&&!['four_region_v69.html','four_region_v30.html'].includes(key)&&!['maps/v1/active.json','maps/v1/unova/active.json'].includes(key)&&!/^maps\/v1\/unova\/archives\/[a-f0-9]{64}\.zip$/.test(key)&&!/^maps\/v1\/objects\/([a-f0-9]{2})\/\1[a-f0-9]{62}$/.test(key))throw Error('Map key not allowlisted');
  const host=cfg.bucket+'.'+new URL(cfg.endpoint).hostname,uri='/'+key;
  const stamp=date.toISOString().replace(/[:-]|\.\d{3}/g,''),day=stamp.slice(0,8),empty=sha('');
  const headers='host:'+host+'\nx-amz-content-sha256:'+empty+'\nx-amz-date:'+stamp+'\n';
@@ -28,9 +28,10 @@ function signGet(cfg,key,date=new Date()){
  const signature=hmac(k,sts).toString('hex');
  return {url:'https://'+host+uri,headers:{'x-amz-content-sha256':empty,'x-amz-date':stamp,Authorization:'AWS4-HMAC-SHA256 Credential='+cfg.accessKey+'/'+scope+', SignedHeaders='+signed+', Signature='+signature}};
 }
-async function readActivePointer(cfg,{fetcher=fetch,now=Date.now}={}){
+async function readActivePointer(cfg,{fetcher=fetch,now=Date.now,key='maps/v1/active.json'}={}){
  if(!cfg)return null;
- const signed=signGet(cfg,'maps/v1/active.json',new Date(now()));
+ if(!['maps/v1/active.json','maps/v1/unova/active.json'].includes(key))throw Error('Pointer key not allowlisted');
+ const signed=signGet(cfg,key,new Date(now()));
  const response=await fetcher(signed.url,{method:'GET',headers:signed.headers,redirect:'error',signal:AbortSignal.timeout(10000)});
  const length=response.headers.get('content-length');
  if(!response.ok||!response.body||(length!==null&&(!/^\d+$/.test(length)||Number(length)<1||Number(length)>512))){await response.body?.cancel().catch(()=>{});return null}
