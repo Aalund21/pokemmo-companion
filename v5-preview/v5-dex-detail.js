@@ -218,9 +218,9 @@ const V5DexDetail=(function dex(){
    utilityTutorRows[0],['TUTOR','Water Pledge','WATER','Special',80,100,10]
   ]]]
  ]);
- function selectLearnset(id,imported,catalog){
+ function selectLearnset(id,imported,catalog,{includeSelectedMethods=false}={}){
   if(Array.isArray(imported))return {kind:'imported',sourceURLs:[],rows:imported.map(m=>moveDetails(m,catalog.get(m.id)))};
-  const ref=reviewedLearnset(id),extra=reviewedExtraMoves.get(id);
+  const ref=reviewedLearnset(id),extra=includeSelectedMethods?reviewedExtraMoves.get(id):null;
   if(extra){
    const [slug,moves]=extra;
    const sourceURLs=['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug];

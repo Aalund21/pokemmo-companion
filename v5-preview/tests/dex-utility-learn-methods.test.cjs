@@ -2,8 +2,9 @@
 const test=require('node:test'),a=require('node:assert/strict'),D=require('../v5-dex-detail.js');
 test('selected PokeMMO move methods show exact metadata without conflating level-up, machines, tutors, eggs or previous evolution',()=>{
  const catalog=new Map();
+ a.equal(D.selectLearnset(285,undefined,catalog).rows.length,13);
  const check=(id,name,method,[power,accuracy,pp])=>{
-  const result=D.selectLearnset(id,undefined,catalog);
+  const result=D.selectLearnset(id,undefined,catalog,{includeSelectedMethods:true});
   a.equal(result.kind,'public');a.equal(result.selectedMethods,true);a.ok(result.sourceURLs.length>=2);
   const row=result.rows.find(row=>row.name===name&&row.method===method);
   a.ok(row,name);a.deepEqual([row.level,row.power,row.accuracy,row.pp],[null,power,accuracy,pp]);
@@ -17,8 +18,8 @@ test('selected PokeMMO move methods show exact metadata without conflating level
 });
 test('imported species learnsets (even explicitly empty ones) replace public methods, not merge',()=>{
  for(const id of [285,286,503]){
-  a.deepEqual(D.selectLearnset(id,[],new Map()),{kind:'imported',sourceURLs:[],rows:[]});
-  const imported=D.selectLearnset(id,[{id:1,level:5}],new Map());
+  a.deepEqual(D.selectLearnset(id,[],new Map(),{includeSelectedMethods:true}),{kind:'imported',sourceURLs:[],rows:[]});
+  const imported=D.selectLearnset(id,[{id:1,level:5}],new Map(),{includeSelectedMethods:true});
   a.equal(imported.kind,'imported');a.equal(imported.rows.length,1);
  }
 });
