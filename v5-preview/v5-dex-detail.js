@@ -16245,6 +16245,70 @@ const V5DexDetail=(function dex(){
  ];
  const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
  const reviewedExtraMoves=new Map([
+  [25,['pikachu',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25]
+  ]]],
+  [59,['arcanine',[
+   ["MACHINE","Protect","NORMAL","Status",null,null,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25]
+  ]]],
+  [65,['alakazam',[
+   ["MACHINE","Trick Room","PSYCHIC","Status",null,null,5],
+   ["MACHINE","Shadow Ball","GHOST","Special",80,100,15],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15]
+  ]]],
+  [248,['tyranitar',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10],
+   ["TUTOR","Block","NORMAL","Status",null,null,5]
+  ]]],
+  [376,['metagross',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Shadow Ball","GHOST","Special",80,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Thunder Punch","ELECTRIC","Physical",75,100,15],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15]
+  ]]],
+  [373,['salamence',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Tailwind","FLYING","Status",null,null,15],
+   ["MACHINE","Protect","NORMAL","Status",null,null,10],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10],
+   ["TUTOR","Twister","DRAGON","Special",40,100,20]
+  ]]],
+  [282,['gardevoir',[
+   ["MACHINE","Trick Room","PSYCHIC","Status",null,null,5],
+   ["MACHINE","Shadow Ball","GHOST","Special",80,100,15],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15]
+  ]]],
   [180,['flaaffy',[
    ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
    ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
