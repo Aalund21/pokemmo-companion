@@ -79,6 +79,16 @@ async function run(browser,origin,width){
   await page.reload();await page.waitForFunction(()=>v5Owner===state.current&&v5ReadState.status==='ready');await page.evaluate(()=>go('Adventure','Map atlas'));
   await waitRows(r=>r[0]?.markers?.length===4);
   assert.equal(await page.evaluate(id=>V5Atlas.dashboardSightings(V().sightings,V().drafts.eventHubV5.reports).filter(s=>s.id===id).length,dashboardId),1);
+  // Actual controller dispatch to the extracted marker view; filtering does not complete objectives.
+  const beforeChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{}));
+  for(const mode of ['review','remaining','all']){
+   const control=page.locator('[data-atlas-objective-mode="'+mode+'"]').first();
+   await control.waitFor({state:'attached'});
+   await control.evaluate(b=>b.click());
+   assert.equal(await page.evaluate(()=>V().ui.atlasV5.objectiveMode),mode);
+   assert.equal(await page.locator('[data-atlas-objective-mode="'+mode+'"]').first().getAttribute('aria-pressed'),'true');
+  }
+  assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5||{})),beforeChecks);
   assert.deepEqual(errors,[]);
   console.log(width+'px private atlas: selection, endpoints, report privacy, local sighting persistence and pin reuse passed');
  }finally{await ctx.close();fs.rmSync(temp,{recursive:true,force:true})}
