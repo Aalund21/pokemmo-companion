@@ -270,7 +270,7 @@ function importedLearnset(p,x){
  const key='dex-learnset-'+id,open=V().ui['detail:'+key]?'open':'';
  const start='<details data-dex-learnset data-vdetails="'+key+'" '+open+'><summary>Learnable moves';
  if(typeof V5DexDetail==='undefined')return start+'</summary><p>No learnset loaded for this Pokémon.</p></details>';
- const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog,{includeSelectedMethods:true,includeOfficialUpdates:true});
+ const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog,{includeSelectedMethods:true,includeReviewedAdditions:true});
  const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
  if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon. '+L(dexPublicEntry(x),'Check the species reference')+'</p></details>';
  const labels={level:'Level-up',MACHINE:'TM / HM',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};

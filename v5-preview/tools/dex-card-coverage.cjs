@@ -22,7 +22,7 @@ function rating(row){return ['rarity_morning','rarity_day','rarity_night'].some(
 function inventory(names,{select=moves.selectLearnset,ability=abilities.get,encounters=D.displayEncounterRows}={}){
  const index=D.build(names,[],[]),total=counter(),generations={},species=[],issues=[];
  for(const x of index.values()){
-  const l=select(x.id,undefined,new Map(),{includeSelectedMethods:true,includeOfficialUpdates:true});
+  const l=select(x.id,undefined,new Map(),{includeSelectedMethods:true,includeReviewedAdditions:true});
   const sourceCount=new Set((l.sourceURLs||[]).map(domain).filter(Boolean)).size;
   const seen=new Set(),methodCounts=bag();
   let levels=0,extras=0;

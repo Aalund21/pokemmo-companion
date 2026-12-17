@@ -17453,7 +17453,27 @@ const V5DexDetail=(function dex(){
   [639,[["MACHINE","Headbutt","NORMAL","Physical",70,100,15],["MACHINE","Skull Bash","NORMAL","Physical",130,100,10],["MACHINE","Heavy Slam","STEEL","Physical",null,100,10]]],
   [640,[["MACHINE","Headbutt","NORMAL","Physical",70,100,15],["MACHINE","Skull Bash","NORMAL","Physical",130,100,10],["MACHINE","Iron Defense","STEEL","Status",null,null,15]]],
  ]);
- function selectLearnset(id,imported,catalog,{includeSelectedMethods=false,includeOfficialUpdates=false}={}){
+  // Breeding-method selections, independently checked against PokeMMO references.
+ const reviewedBreedingMoves=new Map([
+  [52,["meowth",[["EGG","Assist","NORMAL","Status",null,null,20],["EGG","Flail","NORMAL","Physical",null,100,15],["EGG","Odor Sleuth","NORMAL","Status",null,null,40],["EGG","Punishment","DARK","Physical",null,100,5]]]],
+  [54,["psyduck",[["EGG","Clear Smog","POISON","Special",50,null,15],["EGG","Cross Chop","FIGHTING","Physical",100,80,5],["EGG","Foresight","NORMAL","Status",null,null,40],["EGG","Mud Bomb","GROUND","Special",65,85,10],["EGG","Refresh","NORMAL","Status",null,null,20],["EGG","Synchronoise","PSYCHIC","Special",120,100,10]]]],
+  [60,["poliwag",[["EGG","Mind Reader","NORMAL","Status",null,null,5],["EGG","Mist","ICE","Status",null,null,30],["EGG","Refresh","NORMAL","Status",null,null,20],["EGG","Splash","NORMAL","Status",null,null,40]]]],
+  [63,["abra",[["EGG","Barrier","PSYCHIC","Status",null,null,20],["EGG","Confusion","PSYCHIC","Special",50,100,25],["EGG","Power Trick","PSYCHIC","Status",null,null,10],["EGG","Psycho Shift","PSYCHIC","Status",null,100,10]]]],
+  [66,["machop",[["EGG","Meditate","PSYCHIC","Status",null,null,40],["EGG","Power Trick","PSYCHIC","Status",null,null,10],["EGG","Quick Guard","FIGHTING","Status",null,null,15],["EGG","Rolling Kick","FIGHTING","Physical",60,85,15],["EGG","Tickle","NORMAL","Status",null,100,20]]]],
+  [92,["gastly",[["EGG","Clear Smog","POISON","Special",50,null,15],["EGG","Disable","NORMAL","Status",null,100,20],["EGG","Grudge","GHOST","Status",null,null,5],["EGG","Reflect Type","NORMAL","Status",null,null,15]]]],
+  [95,["onix",[["EGG","Flail","NORMAL","Physical",null,100,15],["EGG","Wide Guard","ROCK","Status",null,null,10]]]],
+  [147,["dratini",[["EGG","Aqua Jet","WATER","Physical",40,100,20],["EGG","Mist","ICE","Status",null,null,30],["EGG","Supersonic","NORMAL","Status",null,55,20]]]],
+  [183,["marill",[["EGG","Aqua Jet","WATER","Physical",40,100,20],["EGG","Belly Drum","NORMAL","Status",null,null,10],["EGG","Camouflage","NORMAL","Status",null,null,20],["EGG","Copycat","NORMAL","Status",null,null,20],["EGG","Foresight","NORMAL","Status",null,null,40],["EGG","Perish Song","NORMAL","Status",null,null,5],["EGG","Present","NORMAL","Physical",null,90,15],["EGG","Refresh","NORMAL","Status",null,null,20],["EGG","Soak","WATER","Status",null,100,20],["EGG","Supersonic","NORMAL","Status",null,55,20],["EGG","Tickle","NORMAL","Status",null,100,20]]]],
+  [280,["ralts",[["EGG","Disable","NORMAL","Status",null,100,20],["EGG","Grudge","GHOST","Status",null,null,5],["EGG","Mean Look","NORMAL","Status",null,null,5],["EGG","Memento","DARK","Status",null,100,10],["EGG","Shadow Sneak","GHOST","Physical",40,100,30],["EGG","Synchronoise","PSYCHIC","Special",120,100,10]]]],
+  [328,["trapinch",[["EGG","Flail","NORMAL","Physical",null,100,15],["EGG","Gust","FLYING","Special",40,100,35]]]],
+  [349,["feebas",[["EGG","Mirror Coat","PSYCHIC","Special",null,100,20],["EGG","Mist","ICE","Status",null,null,30],["EGG","Mud Sport","GROUND","Status",null,null,15],["EGG","Tickle","NORMAL","Status",null,100,20]]]],
+  [403,["shinx",[["EGG","Double Kick","FIGHTING","Physical",30,100,30],["EGG","Howl","NORMAL","Status",null,null,40]]]],
+  [443,["gible",[["EGG","Thrash","NORMAL","Physical",120,100,10]]]],
+  [607,["litwick",[["EGG","Acid","POISON","Special",40,100,30],["EGG","Power Split","PSYCHIC","Status",null,null,10]]]],
+  [610,["axew",[["EGG","Harden","NORMAL","Status",null,null,30]]]],
+  [633,["deino",[["EGG","Astonish","GHOST","Physical",30,100,15],["EGG","Head Smash","ROCK","Physical",150,80,5]]]],
+ ]);
+ function selectLearnset(id,imported,catalog,{includeSelectedMethods=false,includeReviewedAdditions=false}={}){
   if(Array.isArray(imported))return {kind:'imported',sourceURLs:[],rows:imported.map(m=>moveDetails(m,catalog.get(m.id)))};
   const ref=reviewedLearnset(id),extra=includeSelectedMethods?reviewedExtraMoves.get(id):null;
   if(extra){
@@ -17461,10 +17481,12 @@ const V5DexDetail=(function dex(){
    const sourceURLs=reviewedSources?[...reviewedSources]:['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug];
    if(id===286)sourceURLs.push('https://forums.pokemmo.com/index.php?%2Ftopic%2F190473-making-a-overworld-team-with-100k-pokeyen-guide-for-new-players%2F=&comment=2184330&do=findComment');
    if(id===503)sourceURLs.push('https://forums.pokemmo.com/index.php?%2Ftopic%2F157054-pokemmo-tutor-moves-listing-and-requirements-2nd-edition%2F=');
-   const patchMoves=includeOfficialUpdates?reviewedLny2026Machines.get(id)||[]:[];
+   const patchMoves=includeReviewedAdditions?reviewedLny2026Machines.get(id)||[]:[];
    if(patchMoves.length)sourceURLs.push(reviewedLny2026MachineSource);
+   const breeding=includeReviewedAdditions?reviewedBreedingMoves.get(id):null;
+   if(breeding)sourceURLs.push('https://mmobreeder.com/pokemon/'+breeding[0]);
    return {kind:'public',selectedMethods:true,sourceURLs:[...new Set([...(ref?.sourceURLs||[]),...sourceURLs])],
-    rows:[...(ref?.rows||[]),...[...moves,...patchMoves].map(([method,name,type,category,power,accuracy,pp])=>
+    rows:[...(ref?.rows||[]),...[...moves,...patchMoves,...(breeding?.[1]||[])].map(([method,name,type,category,power,accuracy,pp])=>
      ({level:null,name,type,category,power,accuracy,pp,method,known:true,publicReference:true}))]};
   }
   const review=includeSelectedMethods?nonLevelReviewNotes.get(id):null;
