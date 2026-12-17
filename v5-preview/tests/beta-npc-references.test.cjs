@@ -78,6 +78,10 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
+ for(const [area,detail] of [["Nacrene City","before starting the library puzzle for Lenora"],["Nimbasa City","before boarding the first ride car toward Elesa"],["Driftveil City","before taking the elevators toward Clay"],["Mistralton City","before using the first cannon toward Skyla"],["Icirrus City","before stepping onto the ice toward Brycen"],["Opelucid City","before starting the dragon-head switches toward Iris"]]){
+  const cards=read(area,'Unova').npcs.filter(n=>n.id.endsWith(':gym-guide-water'));
+  assert.equal(cards.length,1);assert.match(cards[0].role,/first Gym visit.*Fresh Water/);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);
+ }
  assert.match(read('Black City','Unova').npcs.find(n=>n.id.endsWith(':evolution-stone-counter')).role,/Black City, not White Forest/);
  const bridgeOrbs=read('Marvelous Bridge','Unova').npcs.find(n=>n.id.endsWith(':shadow-triad'));
  assert.match(bridgeOrbs.role,/after the Magikarp seller, before the Patrat game/);
