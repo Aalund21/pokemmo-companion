@@ -85,10 +85,39 @@ test('active Unova catalog negotiates cached gzip without changing its digest-bo
  assert.match(gzip.headers['cache-control'],/private, no-cache, must-revalidate/);
  assert.deepEqual(zlib.gunzipSync(gzip.body),identity.body);assert.ok(gzip.body.length<identity.body.length);
  assert.equal(Number(gzip.headers['content-length']),gzip.body.length);assert.notEqual(gzip.headers.etag,identity.headers.etag);
+ const hash=body=>require('node:crypto').createHash('sha256').update(body).digest('hex');
+ assert.equal(identity.headers.etag,'"identity-'+hash(identity.body)+'"');
+ assert.equal(gzip.headers.etag,'"gzip-'+hash(gzip.body)+'"');
+ const obsolete='"sha256-'+a.pin.sha256+'-catalog5-catalog"';
+ const revalidated=await request('/catalog','identity',{'If-None-Match':obsolete});
+ assert.equal(revalidated.status,200);assert.deepEqual(revalidated.body,identity.body);
+ const same=await request('/catalog','identity',{'If-None-Match':identity.headers.etag});
+ assert.equal(same.status,304);assert.equal(same.body.length,0);
  const matched=await request('/catalog','gzip',{'If-None-Match':gzip.headers.etag});assert.equal(matched.status,304);
  const mismatch=await request('/catalog','identity',{'If-None-Match':gzip.headers.etag});assert.equal(mismatch.status,200);
  const head=await request('/catalog','gzip',{},'HEAD');assert.equal(head.status,200);assert.equal(head.headers['content-length'],gzip.headers['content-length']);assert.equal(head.body.length,0);
  assert.equal((await request('/catalog','gzip',{Authorization:'invalid'})).status,401);
  const image=await request('/image/0?release='+a.pin.sha256,'gzip');assert.equal(image.status,200);assert.equal(image.headers['content-encoding'],undefined);assert.equal(image.body.toString(),'old');
  assert.equal(archives,1);
+});
+
+test('pinned fallback catalog revalidates rendered JSON, not the immutable archive',async t=>{
+ const archive=require('../beta-map-archive.cjs'),read=archive.createArchiveReader;
+ // Only replace the archive input; exercise the real catalog builder and HTTP handler.
+ t.mock.method(archive,'createArchiveReader',()=>read(async()=>a.buffer));
+ const password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const server=createServer({password});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const url='http://127.0.0.1:'+server.address().port+'/api/unova-map/v122';
+ const img=await fetch(url+'/image/0',{headers:{Authorization}});
+ assert.equal(img.status,200);
+ const legacy=img.headers.get('etag').replace(/-0"$/,'-catalog"');
+ const fresh=await fetch(url+'/catalog',{headers:{Authorization,'If-None-Match':legacy}});
+ assert.equal(fresh.status,200);
+ const bytes=Buffer.from(await fresh.arrayBuffer()),tag=fresh.headers.get('etag');
+ assert.equal(tag,'"identity-'+require('node:crypto').createHash('sha256').update(bytes).digest('hex')+'"');
+ assert.equal(JSON.parse(bytes).areas[0].name,'Synthetic town');
+ assert.equal((await fetch(url+'/catalog',{headers:{Authorization,'If-None-Match':tag}})).status,304);
+ assert.equal((await fetch(url+'/image/0',{headers:{Authorization,'If-None-Match':img.headers.get('etag')}})).status,304);
 });
