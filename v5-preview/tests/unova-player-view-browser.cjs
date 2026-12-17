@@ -129,7 +129,7 @@ const boot=html.slice(start,end);
    fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}}];
    fixture.areas[0].views[0].matrix='0';fixture.areas[0].views[0].cells[0].winterId=1;fixture.areas[0].views.push({...fixture.areas[0].views[0],matrix:'175',cells:[{x:0,y:0,id:1,size:1},{x:1,y:0,id:0,size:1}]});
    fixture.regional[0].access[0].zone=418;
-   fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[]});
+   fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'ambiguous-exit',type:'warp',x:.5,y:.5,label:'Ambiguous seasonal exit',destination:{name:'Route 1',zone:1}}]});
    fixture.regional.push({...fixture.regional[0],matrix:'175',season:'Winter variant',access:[{...fixture.regional[0].access[0],source:'Route 1 winter gate'}]});
    let hostedFixture=false;
    await page.route(base+'/**',route=>{
@@ -164,6 +164,18 @@ const boot=html.slice(start,end);
     return {shared:johto.filter(p=>kanto.includes(p)).sort(),overlap:boxes.some((b,i)=>boxes.slice(i+1).some(t=>overlap(b,t))),font:Number(labels[0].getAttribute('font-size'))*Math.hypot(svg.getScreenCTM().a,svg.getScreenCTM().b)};
    });
    assert.deepEqual(worldGeometry.shared,['25,13.5','25,18.9']);assert.equal(worldGeometry.overlap,false);assert.ok(worldGeometry.font>=9&&worldGeometry.font<=18.01);
+   // Reject wheel anchors outside the visible viewBox (including letterboxing) and zero deltas.
+   await map.evaluate(svg=>{
+    const [x,y,w,h]=svg.getAttribute('viewBox').split(' ').map(Number);
+    const screen=(a,b)=>{const p=svg.createSVGPoint();p.x=a;p.y=b;return p.matrixTransform(svg.getScreenCTM())};
+    for(const [a,b,delta] of [[x-1,y+h/2,-100],[x+w+1,y+h/2,-100],[x+w/2,y-1,-100],[x+w/2,y+h+1,-100],[x+w/2,y+h/2,0]]){
+     const c=screen(a,b);svg.dispatchEvent(new WheelEvent('wheel',{clientX:c.x,clientY:c.y,deltaY:delta,bubbles:true,cancelable:true}));
+    }
+    const outside=screen(x-1,y+h/2),inside=screen(x+w/2,y+h/2);
+    for(const [type,c] of [['pointerdown',outside],['pointermove',inside],['pointerup',inside]])svg.dispatchEvent(new PointerEvent(type,{pointerId:91,pointerType:'touch',clientX:c.x,clientY:c.y,bubbles:true}));
+   });
+   assert.equal(await map.getAttribute('viewBox'),before,'Outside gestures and zero wheel deltas must not change the world camera');
+
    await map.evaluate(svg=>{const p=svg.createSVGPoint();p.x=15;p.y=6;const c=p.matrixTransform(svg.getScreenCTM());for(let i=0;i<8;i++)svg.dispatchEvent(new WheelEvent('wheel',{clientX:c.x,clientY:c.y,deltaY:-100,bubbles:true,cancelable:true}))});
    assert.equal(await map.getAttribute('data-map-mode'),'world','Zoom into ocean must not open a region');
    await world.getByLabel('Fit overview').click();assert.equal(await map.getAttribute('viewBox'),before);
@@ -219,6 +231,24 @@ const boot=html.slice(start,end);
    await event('pointerup',2,cx+100,cy);
    assert.ok(await areaCanvas.evaluate(c=>c.getBoundingClientRect().width)>initialWidth,'Pinch preserves source canvas and increases displayed scale');
    assert.equal(await areaCanvas.evaluate(c=>c.width),1024);
+   // A zero-delta wheel event cannot change zoom or camera position.
+   const beforeZero=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]);
+   await areaViewport.dispatchEvent('wheel',{clientX:cx,clientY:cy,deltaY:0,bubbles:true,cancelable:true});
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]),beforeZero);
+   // Section changes cancel a previous gesture, even if the browser delivers a late move.
+   await event('pointerdown',94,cx+45,cy);
+   const selectedSeason=await seasonSection.inputValue();
+   await seasonSection.selectOption(selectedSeason==='0'?'1':'0');
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   await hosted.getByLabel('Original image size').click();
+   const beforeStale=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]);
+   await event('pointermove',94,cx-45,cy);
+   await event('pointerup',94,cx-45,cy);
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop]),beforeStale);
+   assert.equal(await areaViewport.evaluate(v=>v.style.cursor),'grab');
+   await seasonSection.selectOption(selectedSeason);
+   await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+
    await hosted.getByLabel('Original image size').click();
    await hosted.getByLabel('Zoom in',{exact:true}).click();
    await areaViewport.evaluate(v=>{v.scrollLeft=0;v.scrollTop=0});
@@ -297,9 +327,30 @@ const boot=html.slice(start,end);
    const previous=hosted.getByRole('button',{name:'Previous map: Route 1',exact:true});await previous.click();
    await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(await hosted.getByLabel('Map section').inputValue(),winterShown?'1':'0');assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
+   await hosted.getByLabel('Original image size').click();
+   await hosted.getByLabel('Zoom in',{exact:true}).click();
+   await areaViewport.evaluate(v=>{v.scrollLeft=120;v.scrollTop=50});
+   const previousCamera=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]);
+   assert.ok(previousCamera[0]>0,'Fixture must have a nonzero horizontal camera offset');
+   await hosted.getByText(/Map landmarks \(/).evaluate(e=>e.parentElement.open=true);
+   await hosted.getByRole('button',{name:'Native transition to Anville Town',exact:true}).click();
+   await hosted.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   await previous.click();await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   assert.deepEqual(await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]),previousCamera,'Previous map restores pan and zoom');
+   await hosted.getByLabel('Fit map').click();
    await exit.waitFor({state:'visible'});await exit.click();await hosted.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();await world.getByRole('button',{name:'Anville Town',exact:true}).locator('[data-map-label-box]').click();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false,'New regional selection clears connection history');
+   await hosted.getByLabel('Map section').selectOption('0');await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
+   const ambiguous=hosted.locator('[data-connection-pin="ambiguous-exit"]');
+   await ambiguous.waitFor({state:'visible'});
+   assert.match(await ambiguous.getAttribute('aria-label'),/^Inspect /);
+   assert.match(await ambiguous.getAttribute('title'),/unavailable or ambiguous/);
+   await ambiguous.click();
+   assert.equal(await hosted.getByRole('heading',{name:'Anville Town',exact:true}).isVisible(),true);
+   assert.equal(await hosted.getByLabel('Map section').inputValue(),'0');
+   assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
+   assert.match(await hosted.locator('details').filter({has:page.locator('summary').filter({hasText:/^Map landmarks/})}).locator(':scope > [aria-live="polite"]').innerText(),/Destination map unavailable or ambiguous/);
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
    // All four regions open from the authenticated hosted fixture without file selection.

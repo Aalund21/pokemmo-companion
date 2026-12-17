@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - chatgpt/v5-hosted-four-region-delivery
+      - chatgpt/v5-world-map-gesture-bounds
+      - 'chatgpt/v5-railway-private-beta-*'
     paths:
       - 'v5-preview/**'
       - '.github/workflows/private-map-delivery.yml'
@@ -42,3 +44,23 @@ jobs:
       - name: Run private map synthetic regressions
         run: |
           node --test tests/beta-map-storage.test.cjs tests/hosted-regional-loader.test.cjs tests/beta-incremental-map-*.test.cjs tests/incremental-map-viewer.test.cjs
+
+  map-browser:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        timeout-minutes: 4
+        run: npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$RUNNER_TEMP/v5-browser" --no-save --package-lock=false playwright@1.56.1
+      - name: Verify synthetic map browser behavior
+        working-directory: v5-preview
+        env:
+          NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
+        run: node tests/unova-player-view-browser.cjs
