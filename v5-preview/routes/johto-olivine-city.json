@@ -824,5 +824,17 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; conditional gym first-battle references added, rematches unverified Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:olivine-city:region-ferry",
+      "name": "Interregional ferry",
+      "location": "Olivine City port",
+      "kind": "Transport",
+      "role": "Speak to the port Captain to change regions. Your first switch requires four badges in your starting region. If you need to return before reaching the port in the new region, retrieve your starter and speak to Mom. Once you reach that port, use its Captain instead.",
+      "itemIds": [],
+      "source": "https://support.pokemmo.com/knowledgebase/article/traveling-system",
+      "verification": "Official PokeMMO support; exact boarding point and actor placement not verified."
+    }
+  ]
 }

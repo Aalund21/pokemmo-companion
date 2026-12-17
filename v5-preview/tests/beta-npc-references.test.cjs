@@ -31,6 +31,12 @@ test('regional lookups are scoped, use current bundled references, and do not bo
   assert.deepEqual(ref.roleLinks,{});assert.deepEqual(ref.scriptLinks,{});assert.equal(read(area,'Unova'),null);
  }
  assert.equal(read('Canalave City','Sinnoh').npcs.filter(n=>n.id==='interaction:sinnoh:canalave-city:eldritch').length,1);
+ for(const [region,area,id] of [["Kanto","Vermilion City","interaction:kanto:vermilion-city:region-ferry"],["Johto","Olivine City","interaction:johto:olivine-city:region-ferry"],["Sinnoh","Pastoria City","interaction:sinnoh:pastoria-city:region-ferry"],["Hoenn","Slateport City","interaction:hoenn:slateport-city:region-ferry"],["Unova","Castelia City","interaction:unova:castelia-city:port-captain"]]){
+  const ref=read(area,region),cards=ref.npcs.filter(n=>n.id===id);
+  assert.equal(cards.length,1);assert.match(cards[0].role,/four badges in your starting region/);assert.match(cards[0].role,/retrieve your starter and speak to Mom/);assert.deepEqual(cards[0].itemIds,[]);
+  assert.equal(cards[0].source,'https://support.pokemmo.com/knowledgebase/article/traveling-system');
+  if(region!=='Unova')assert.deepEqual(ref.roleLinks,{});
+ }
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
