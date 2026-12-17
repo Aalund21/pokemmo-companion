@@ -655,11 +655,28 @@ const lostTowerLeads=new Map([
  ...(id===353?{condition_lure:'Building lure; exact lure type unknown.'}:{}),
  condition_reference_date:'Forum guide last edited 2025-05-21; levels, numerical rates and floor assignments not established.',
  referenceSources:Object.freeze([lostTowerSource])})]));
-const publishedSamples=new Set([...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Source-listed Unova gaps. These are not live sighting, timing or numeric-rate data.
+const p2PhenomenonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/p2-laboratory','https://mmobreeder.com/locations/unova-p2-laboratory']);
+const wellspringPhenomenonSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/wellspring-cave','https://mmobreeder.com/locations/unova-wellspring-cave']);
+const unovaSpecialLeads=new Map([
+ [529,'Wellspring Cave','Dust Cloud phenomenon',12,15,wellspringPhenomenonSources],
+ [531,'P2 Laboratory','Rustling Grass phenomenon',36,38,p2PhenomenonSources],
+ [594,'P2 Laboratory','Rippling Water phenomenon (Surf)',10,20,p2PhenomenonSources],
+ [570,'Lostlorn Forest','Tall Grass horde',null,null,Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/zorua','https://forums.pokemmo.com/index.php?%2Ftopic%2F199536-changelog-shiny-wars-2026%2F=&comment=2239504&do=findComment'])]
+].map(([id,location_name,type,min_level,max_level,referenceSources])=>[id,Object.freeze({region_name:'Unova',location_name,type,referenceSources,
+ ...(id===570?{is_horde_3x:true,condition_reference:'Source-listed horde. Exact rate and level range not established.'}:
+ {min_level,max_level,condition_phenomenon:'Phenomenon only; encounter requires an active spot. Spawn timing and rate are not established.'})})]));
+const publishedSamples=new Set([...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
+ const special=unovaSpecialLeads.get(Number(x.id));
+ if(special){
+  const rows=[...(known||[]),...(hordes||[]),...snapshot];
+  if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)))rows.push(special);
+  return Object.freeze(rows);
+ }
  // Keep distinct source-backed leads even after another area gains rated samples.
  // Unrated rows remain unrated; imported locations always take precedence.
  if(snapshot?.length)return Object.freeze([...(known||[]),...(hordes||[]),...snapshot]);
