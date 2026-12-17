@@ -37,6 +37,8 @@ test('regional lookups are scoped, use current bundled references, and do not bo
   assert.equal(cards[0].source,'https://support.pokemmo.com/knowledgebase/article/traveling-system');
   if(region!=='Unova')assert.deepEqual(ref.roleLinks,{});
  }
+ const pastoria=read('Pastoria City','Sinnoh');const reminder=pastoria.npcs.filter(n=>n.id==='interaction:sinnoh:pastoria-city:center-move-relearner');
+ assert.equal(reminder.length,1);assert.equal(reminder[0].source,'https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/');assert.match(reminder[0].role,/relearn eligible moves/);assert.deepEqual(reminder[0].itemIds,[]);assert.deepEqual(pastoria.roleLinks,{});
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');

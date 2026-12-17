@@ -895,6 +895,16 @@
       "itemIds": [],
       "source": "https://support.pokemmo.com/knowledgebase/article/traveling-system",
       "verification": "Official PokeMMO support; exact boarding point and actor placement not verified."
+    },
+    {
+      "id": "interaction:sinnoh:pastoria-city:center-move-relearner",
+      "name": "Pokémon Center Move Relearner and Deleter",
+      "location": "Pastoria City Pokémon Center",
+      "kind": "Move services",
+      "role": "Speak to the Move Relearner and Deleter in the Pokémon Center to relearn eligible moves or remove a move you no longer want. This is a different service from the regional Move Master. Check the quote before confirming.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/",
+      "verification": "Official PokeMMO changelog documents the service in Pokémon Centers; exact actor placement not verified."
     }
   ]
 }
