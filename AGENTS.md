@@ -13,7 +13,8 @@
 
 ## Data and implementation boundaries
 - `v5-preview/routes/<region>-<area>.json` is the canonical route/trainer/item record. Edit only the affected area records and run `node v5-preview/rebuild-route-data.cjs` to regenerate `v5-preview/v5-route-data.js`. Do not hand-maintain both. Check diff scope and source/browser parity.
-- `v5-dex-detail.js` and `v5-starter-dex.js` currently mix data and logic. Until migration is complete, locate only the affected symbol or species record; do not rewrite the file or invent an independent source of truth. Preserve import precedence, uncertainty and provenance. `build-compact-learnsets.cjs` accepts explicitly authorized, audited offline sources; it is not a live game import or a guarantee of full selected-method coverage.
+- `v5-starter-encounter-samples.js` owns the reviewed curated encounter samples. `v5-starter-dex.js` consumes them; edit the data module for a curated sample and the logic module for display/filter behavior. The regional snapshots remain separate. Load samples before the consumer in browser scripts.
+- `v5-dex-detail.js` and the remaining reference helpers in `v5-starter-dex.js` still mix data and logic. Until migration is complete, locate only the affected symbol or species record; do not rewrite the file or invent an independent source of truth. Preserve import precedence, uncertainty and provenance. `build-compact-learnsets.cjs` accepts explicitly authorized, audited offline sources; it is not a live game import or a guarantee of full selected-method coverage.
 - Private hosted map release data is separate from application logic; never commit or publish private assets. Check the relevant reader, renderer or delivery layer first. A visual marker or neighboring area name does not establish traversability.
 - Preserve browser load order, offline/local imports, saved profile schemas, stable record IDs and private beta compatibility. No speculative refactors that change unrelated behavior.
 
