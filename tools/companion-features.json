@@ -83,6 +83,8 @@
     "sources": [
       "v5-preview/v5-world-map-overview.js",
       "v5-preview/v5-built-in-area-maps.js",
+      "v5-preview/v5-directional-sketch.js",
+      "v5-preview/v5-directional-sketch-data.js",
       "v5-preview/v5-atlas.js",
       "v5-preview/v5-tile-path.js",
       "v5-preview/v5-route-tools.js",
@@ -96,7 +98,8 @@
       "v5-preview/tests/route-graph-0307.test.cjs",
       "v5-preview/tests/route-integrity.test.cjs",
       "v5-preview/tests/directional-area-routes.test.cjs",
-      "v5-preview/tests/map-overview-0268.test.cjs"
+      "v5-preview/tests/map-overview-0268.test.cjs",
+      "v5-preview/tests/directional-sketch-map.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/area-picker-browser.cjs"
