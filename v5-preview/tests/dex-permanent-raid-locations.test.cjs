@@ -1,9 +1,11 @@
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),raids=require('../v5-raid-reference.js');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),ui=read('v5-starter-dex-ui.js');
+const routes=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 function view(reference){
+ const mapStart=ui.indexOf('let encounterMapCatalog;'),mapEnd=ui.indexOf('function rankedEncounterRows',mapStart);
  const start=ui.indexOf('function permanentRaidEncounterPanel'),end=ui.indexOf('function trackerSpeciesMeta',start);
- return new Function('V5RaidReference','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds',ui.slice(start,end)+';return encounterAreaPanel;')(reference,{displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[]);
+ return new Function('V5RaidReference','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes',ui.slice(mapStart,mapEnd)+ui.slice(start,end)+';return encounterAreaPanel;')(reference,{displayEncounterRows:()=>[],norm:x=>x.toLowerCase()},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes);
 }
 test('Where to find it shows six permanent raid references even without imported encounters',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s);
@@ -13,7 +15,9 @@ test('Where to find it shows six permanent raid references even without imported
   const x=[...dex.values()].find(p=>p.name===row.boss);a.ok(x);
   const html=panel(x,'','');ids.add(x.id);
   a.equal((html.match(/data-dex-permanent-raid/g)||[]).length,1);
-  a.ok(html.includes(row.region+' · '+row.area));a.ok(html.includes(row.extra));
+  a.ok(html.includes(row.region+' · '));a.ok(html.includes(row.area));a.ok(html.includes(row.extra));
+  const target={'Stark Mountain':'sinnoh:stark-mountain','Anville Town':'unova:anville-town','Victory Road':'unova:victory-road','Pinwheel Forest':'unova:pinwheel-forest'}[row.area];
+  if(target)a.ok(html.includes('data-dex-area-map="'+target+'"'));else a.ok(!html.includes('data-dex-area-map='));
   a.ok(html.includes('not a wild encounter'));a.ok(html.includes('No wild rows'));a.deepEqual(x.locations,[]);
  }
  a.equal(ids.size,6);
