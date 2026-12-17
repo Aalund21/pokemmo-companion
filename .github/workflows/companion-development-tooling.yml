@@ -1,0 +1,33 @@
+name: Companion development tooling checks
+on:
+  pull_request:
+    branches:
+      - v5-development
+      - 'chatgpt/v5-railway-private-beta-*'
+    paths:
+      - 'AGENTS.md'
+      - 'tools/companion-features.json'
+      - 'tools/run-local-tests.cjs'
+      - 'tests/local-test-runner.test.cjs'
+      - '.github/workflows/companion-development-tooling.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: companion-development-tooling-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tooling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Runner and feature index regressions
+        run: node --test tests/local-test-runner.test.cjs
+      - name: Focused cross-feature smoke tests
+        run: |
+          node tools/run-local-tests.cjs --feature dex-matchups --quiet
+          node tools/run-local-tests.cjs --feature berries --quiet
