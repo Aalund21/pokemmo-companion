@@ -17285,15 +17285,15 @@ const V5DexDetail=(function dex(){
  // Reviewed separately from acquisition; an unverified method is not a claim of incompatibility.
  const nonLevelReviewNotes = new Map([
   [132,["transform","Ditto uses Transform. No separate TM/HM, tutor, or egg moves are listed.",["https://forums.pokemmo.com/index.php?/topic/187962-en-es-ditto-farming-safety-goggles-method-eliminate-animations-max-efficiency-stats-included/"]]],
-  [150,["temporary","The reviewed acquisition is temporary. Non-level move teaching has not been verified for it."]],
+  [150,["temporary","Mewtwo is a temporary King of the Hill encounter. Ordinary TM or tutor teaching was not verified.",["https://forums.pokemmo.com/index.php?/topic/187603-the-ultimate-legendary-guide/"]]],
   [151,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
-  [201,["level-only-confirmed","Hidden Power is listed by level-up. No additional player-usable method was verified in this review."]],
-  [202,["method-unverified","No other player-usable method verified. Unconfirmed legacy or special entries are not shown."]],
+  [201,["level-only-confirmed","Hidden Power is already in the level-up list. The Hidden Power type can vary; that is not a separate move or learning method.",["https://forums.pokemmo.com/index.php?/topic/145629-the-power-hidden-within-ended/"]]],
+  [202,["method-unverified","Tickle is documented in older PokeMMO battle references. Its current acquisition method was not verified, so it is not listed as teachable.",["https://forums.pokemmo.com/index.php?/topic/173277-january-2024-movement-discussion/&do=findComment&comment=2071783"]]],
   [235,["sketch","Smeargle learns Sketch and copies eligible moves in battle. There is no fixed TM/HM or egg-move list.",["https://forums.pokemmo.com/index.php?/topic/154451-the-smeargle-guide/&do=findComment&comment=1977674"]]],
-  [249,["temporary","The reviewed acquisition is temporary. Non-level move teaching has not been verified for it."]],
+  [249,["temporary","Lugia is a temporary King of the Hill encounter. Ordinary TM or tutor teaching was not verified.",["https://forums.pokemmo.com/index.php?/topic/187603-the-ultimate-legendary-guide/"]]],
   [250,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [251,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
-  [360,["method-unverified","No other player-usable method verified. Unconfirmed legacy or special entries are not shown."]],
+  [360,["method-unverified","Older PokeMMO records list Tickle via Trainer Tower. That historical listing does not verify a current tutor or event source.",["https://forums.pokemmo.com/index.php?/topic/45307-trainertower-movetutor-index/&do=findComment&comment=872130","https://forums.pokemmo.com/index.php?/topic/173277-january-2024-movement-discussion/&do=findComment&comment=2071783"]]],
   [377,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [378,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [379,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
@@ -17301,7 +17301,7 @@ const V5DexDetail=(function dex(){
   [381,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [382,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [383,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
-  [384,["temporary","The reviewed acquisition is temporary. Non-level move teaching has not been verified for it."]],
+  [384,["temporary","Rayquaza is a temporary King of the Hill encounter. The official update records a move change, but that does not verify that a player holding Rayquaza can use the TM now.",["https://forums.pokemmo.com/index.php?/topic/196308-changelog-lunar-new-year-2026/#comment-2217174","https://forums.pokemmo.com/index.php?/topic/187603-the-ultimate-legendary-guide/"],["Whirlwind"]]],
   [386,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [480,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [481,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
@@ -17312,7 +17312,7 @@ const V5DexDetail=(function dex(){
   [487,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [489,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [490,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
-  [493,["temporary","The reviewed acquisition is temporary. Non-level move teaching has not been verified for it."]],
+  [493,["temporary","Arceus is a temporary King of the Hill encounter. Ordinary TM or tutor teaching was not verified.",["https://forums.pokemmo.com/index.php?/topic/187603-the-ultimate-legendary-guide/"]]],
   [494,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [641,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [642,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
@@ -17320,7 +17320,7 @@ const V5DexDetail=(function dex(){
   [644,["story-only","Zekrom is the temporary Unova story encounter. No player-teachable non-level list is shown.",["https://support.pokemmo.com/knowledgebase/article/catching-zekrom"]]],
   [645,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
   [646,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
-  [647,["retired","The old acquisition method is marked retired in the Pokédex. No current player-usable move teaching was verified."]],
+  [647,["retired","Keldeo left the Moor of Icirrus. The same official update documents these TM changes; it does not establish a current way to get Keldeo and teach them.",["https://forums.pokemmo.com/index.php?/topic/196308-changelog-lunar-new-year-2026/#comment-2217174"],["Body Slam","Earth Power","Headbutt","Ice Beam","Light Screen","Skull Bash","Stealth Rock","Waterfall","Whirlpool","Zen Headbutt"]]],
   [649,["access-unverified","No current player-usable teaching method verified. A move appearing in reference data does not establish that players can teach it."]],
  ]);
  function selectLearnset(id,imported,catalog,{includeSelectedMethods=false}={}){
@@ -17337,8 +17337,8 @@ const V5DexDetail=(function dex(){
   }
   const review=includeSelectedMethods?nonLevelReviewNotes.get(id):null;
   if(ref&&review){
-   const [status,note,sourceURLs=[]]=review;
-   return {kind:'public',...ref,nonLevelReview:{status,note},sourceURLs:[...new Set([...ref.sourceURLs,...sourceURLs])]};
+   const [status,note,sourceURLs=[],documentedTMs]=review;
+   return {kind:'public',...ref,nonLevelReview:{status,note,...(documentedTMs?{documentedTMs:[...documentedTMs]}:{})},sourceURLs:[...new Set([...ref.sourceURLs,...sourceURLs])]};
   }
   return ref?{kind:'public',...ref}:{kind:'unavailable',sourceURLs:[],rows:[]};
  }
