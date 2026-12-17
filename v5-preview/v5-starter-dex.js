@@ -1094,10 +1094,25 @@ function encounterFormLabel(record){
  return m?'Form #'+m[1]:'Form: '+String(v);
 }
 function encounterConditionRecord(l,hint=false){
+ const rarity={morning:l.rarity_morning??null,day:l.rarity_day??null,night:l.rarity_night??null};
+ const present=Object.values(rarity).filter(v=>v!=null&&!(typeof v==='string'&&/^(?:--|—|–)?$/.test(v.trim())));
+ // Preserve the raw method and rarity. "Special" alone identifies a restricted
+ // listing, not which mechanic, horde requirement, or chance applies.
+ const taggedSpecial=present.length>0&&present.every(v=>typeof v==='string'&&/^Special$/i.test(v.trim()));
  return {method:typeof l.type==='string'?l.type:typeof l.method==='string'?l.method:null,season:l.season??null,
-  rarity:{morning:l.rarity_morning??null,day:l.rarity_day??null,night:l.rarity_night??null},
-  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).concat(isSafariEncounter(l)&&!conditionPresent(l.condition_safari)?[['condition_safari','Safari encounter pool; listed spawn percentage is not capture or flee probability. Confirm entry and current special rotation.']]:[]).concat(!conditionPresent(l.condition_form)&&Number.isInteger(l.form)&&l.form>=0?[['condition_form','Source form ID '+l.form]]:[]).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
+  rarity,
+  conditions:hint?[{key:'lure',value:l.condition||'Listed lure encounter; exact lure type not established'}]:Object.entries(l).filter(([k,v])=>/weather|lure|swarm|phenomen|time|require|condition|alpha|event/i.test(k)&&!/^rarity_/.test(k)&&conditionPresent(v)).concat(isSafariEncounter(l)&&!conditionPresent(l.condition_safari)?[['condition_safari','Safari encounter pool; listed spawn percentage is not capture or flee probability. Confirm entry and current special rotation.']]:[]).concat(taggedSpecial&&!conditionPresent(l.condition_special)?[['condition_special','Special reference; exact setup and rate not listed.']]:[]).concat(!conditionPresent(l.condition_form)&&Number.isInteger(l.form)&&l.form>=0?[['condition_form','Source form ID '+l.form]]:[]).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({key,value})),
   hordes:[...(l.is_horde_3x===true?[3]:[]),...(l.is_horde_5x===true?[5]:[])],hint};
+}
+// Restrictive source classification wins over raw horde flags for card filters.
+function encounterCardGroupMatches(group,record,row){
+ if(!group)return true;
+ const special=record.conditions.some(({key})=>key==='condition_special');
+ if(special||group==='special')return special&&group==='special';
+ if(group==='3'||group==='5')return record.hordes.includes(Number(group));
+ if(record.hordes.length||row.is_horde===true||/horde/i.test(record.method||''))return group==='horde';
+ if(/double|multi|alpha|swarm|phenomen|event|egg|gift|trade|fossil|static/i.test(record.method||'')||record.conditions.some(({key})=>/horde|alpha|swarm|phenomen|event|condition_rotation/i.test(key)))return false;
+ return !!record.method&&group==='single';
 }
 // An unadorned export value can be an enum. Rank only percentages explicitly marked as such.
 const listedEncounterPercent=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)<=100?parseFloat(v):null;
@@ -1373,5 +1388,5 @@ function createEncounterDestinationLookup(routes,loadDirectory,lookupAlias){
  };
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,encounterCardGroupMatches,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

@@ -306,7 +306,7 @@ function visibleInEncounterSeason(value,season){
  return !listed.length||listed.includes(season);
 }
 const encounterColumns=[['region','Region'],['area','Area'],['method','Method'],['level','Levels'],['morning','Morning'],['day','Day'],['night','Night']];
-const encounterKinds=[['','Any group'],['single','Singles'],['horde','Any horde'],['3','3× hordes'],['5','5× hordes']];
+const encounterKinds=[['','Any group'],['single','Singles'],['horde','Any horde'],['3','3× hordes'],['5','5× hordes'],['special','Special references']];
 function encounterFilterValues(x){
  const u=prefs(),methods=[...new Set(D.displayEncounterRows(x).map(l=>D.encounterConditionRecord(l).method).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  return {region:regions.includes(u.cardEncounterRegion)?u.cardEncounterRegion:'',season:encounterSeasons.includes(u.cardEncounterSeason)?u.cardEncounterSeason:'',
@@ -318,11 +318,6 @@ function encounterPercentText(value){
  const part='(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)';
  const m=typeof value==='string'&&value.trim().match(new RegExp('^('+part+')(?: *%? *[-–] *('+part+'))? *%$'));
  return m&&Number(m[1])<=100&&(m[2]===undefined||Number(m[2])<=100&&Number(m[1])<=Number(m[2]))?{text:value.trim(),upper:Number(m[2]??m[1])}:null;
-}
-function encounterGroup(record,row){
- if(record.hordes.length||row.is_horde===true||/horde/i.test(record.method||''))return 'horde';
- if(/double|multi|alpha|swarm|phenomen|event|egg|gift|trade|fossil|static/i.test(record.method||'')||record.conditions.some(({key})=>/horde|alpha|swarm|phenomen|event|condition_special|condition_rotation/i.test(key)))return 'other';
- return record.method?'single':'other';
 }
 let encounterDestination;
 function encounterMapLink(region,name,floor){
@@ -344,15 +339,16 @@ document.addEventListener('click',e=>{
 });
 function rankedEncounterRows(x,f){
  const available=D.displayEncounterRows(x),ranked=D.rankEncounterAreas(available.filter(l=>{
-  const r=D.encounterConditionRecord(l),group=encounterGroup(r,l);
+  const r=D.encounterConditionRecord(l);
   return visibleInEncounterSeason(l.season,f.season)&&(!f.method||r.method===f.method)&&
-   (!f.group||(f.group==='horde'||f.group==='single'?group===f.group:r.hordes.includes(Number(f.group))));
+   D.encounterCardGroupMatches(f.group,r,l);
  }),f.region);
  const hints=x.hints.filter(l=>(!f.region||l.region===f.region)&&(!f.method||l.method===f.method)&&!f.group);
  const floorLabel=(g,l)=>l.floor_name??l.floor??(l.location_name_full&&l.location_name_full!==g.area?l.location_name_full:null);
  const lead=(g,l,record)=>[
   floorLabel(g,l),
   record.season,D.encounterFormLabel(record),
+  record.conditions.some(({key})=>key==='condition_special')?'Special reference':null,
   ...record.conditions.flatMap(({key,value})=>/weather|lure|swarm|phenomen|time|alpha|event/i.test(key)&&(value===true||typeof value==='string'&&value.length<=42)?[value===true?key.replace(/^(is_|condition_)/,'').replaceAll('_',' '):value]:[]),
   ...D.huntSetup(record).requirements
  ].filter(v=>v!==null&&v!==undefined&&v!=='');
