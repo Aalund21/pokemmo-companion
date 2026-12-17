@@ -43,7 +43,7 @@ module.exports=async function testStreaming(browser){
    }
    if(p.includes('/sections/')){
     const sectionId=p.split('/').pop();
-    const section={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10,image:'a'}],markers:[{type:'object',x:5,z:5,key:'example',nativeTrainerClass:'Lass',nativeTrainerName:'Test',graphics:1},{type:'warp',x:1,z:2,status:'linked',arrival:[1,2],target:sectionId==='2'?'1':'2'},{type:'background',nativeItemName:'Test Item',x:3,z:7}]};
+    const section={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10,image:'a'}],markers:[{type:'object',x:5,z:5,key:'example',nativeTrainerClass:'Lass',nativeTrainerName:'Test',graphics:1},{type:'warp',x:1,z:2,status:'linked',arrival:[1,2],target:sectionId==='2'?'1':'2'},{type:'background',nativeItemName:'Test Item',x:3,z:7},{type:'warp',x:8,z:8,status:'unresolved',target:3}]};
     return route.fulfill({json:{schema:1,region,release,sectionId,payload:{region,sectionId,section,images:{a:img},sprites:{[region]:{1:{src:img,w:16,h:16}}}}}});
    }
    return route.fulfill({status:404});
@@ -80,13 +80,13 @@ module.exports=async function testStreaming(browser){
   await button('← Previous section').click();await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
   await page.locator('summary').filter({hasText:'2 sections'}).click();
   await button('Items (1)').click();await button('Test Item · 3, 7').click();
-  await viewport.locator('[data-map-pin="selected"]').waitFor();
+  assert.equal(await viewport.locator('[data-map-pin]').count(),0);
   await button('Zoom in').click();
   await page.waitForFunction(()=>!document.querySelector('[aria-label="Zoom out"]').disabled);
   const areaCamera=await viewport.getAttribute('viewBox');
-  await button('Inspect connection to Test Town').press('Enter');await button('Open Test Town').click();
+  assert.equal(await viewport.locator('[data-native-exit]').count(),1);assert.equal(await viewport.locator('[data-native-exit]').getAttribute('fill'),'transparent');await button('Open Test Town').press('Enter');
   await page.getByRole('heading',{name:'Test Town · 2'}).waitFor();
-  await viewport.locator('[data-map-pin="arrival"]').waitFor();
+  assert.equal(await viewport.locator('[data-map-pin]').count(),0);
   await page.getByText(/Arrival from Route 3/).waitFor();
   await button('← Previous section').click();await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
   assert.equal(await viewport.getAttribute('viewBox'),areaCamera);
