@@ -8,6 +8,15 @@ const cycle=[
  ['Moltres','Suicune'],
  ['Articuno','Raikou']
 ];
+const regions=[
+ {region:'Kanto',unlock:'Earn 8 Kanto badges',source:'https://forums.pokemmo.com/index.php?/topic/173051-changelog-pokemmo-holiday-special-2023/'},
+ {region:'Johto',unlock:'Defeat Ho-Oh in the Johto storyline',source:'https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/&do=findComment&comment=2025042'}
+];
+function speciesReference(name){
+ const i=cycle.find(row=>row.includes(name))?.indexOf(name);
+ if(i==null||!regions[i])return null;
+ return {...regions[i],species:name,faq};
+}
 // Community reports suggest midnight UTC on the first. The exact server hour is not confirmed.
 const estimateSource='https://www.reddit.com/r/pokemmo/comments/1fts5mk/';
 function boundaryEstimate(year,month){
@@ -31,8 +40,8 @@ function forMonth(year,month){
  // Date-only reference. Do not convert the month boundary to a timestamp or countdown.
  const through={iso:key+'-'+days,label:months[month-1]+' '+days};
  return {key,label:months[month-1]+' '+year,through,kind:'monthly-reference',boundaryTime:null,sources:[guide,faq],rows:[
-  {id:'roamer:kanto:'+key,region:'Kanto',species:bird,unlock:'Earn 8 Kanto badges'},
-  {id:'roamer:johto:'+key,region:'Johto',species:beast,unlock:'Defeat Ho-Oh in the Johto storyline'}
+  {id:'roamer:kanto:'+key,region:'Kanto',species:bird,unlock:regions[0].unlock},
+  {id:'roamer:johto:'+key,region:'Johto',species:beast,unlock:regions[1].unlock}
  ]};
 }
 function panel(year,month,L){
@@ -47,7 +56,7 @@ function calendarHeader(year,month,icons,now=Date.now()){
   '<span class="calendar-roamer-pair">'+v.rows.map(x=>'<span class="calendar-roamer-entry" data-roamer-region="'+x.region+'"><span class="calendar-roamer-icon" aria-hidden="true">'+icons(x.species)+'</span><b>'+x.species+'</b></span>').join('')+'</span>'+
   (until!==null?'<span class="calendar-roamer-clock"><span>Est. reset</span> <strong data-roamer-rollover="'+until+'" title="Estimated: midnight UTC on the first of the month">'+remaining(until,now)+'</strong></span>':'')+'</button>';
 }
-return {forMonth,panel,calendarHeader,boundaryEstimate,remaining,rotationAt,estimateSource};
+return {speciesReference,forMonth,panel,calendarHeader,boundaryEstimate,remaining,rotationAt,estimateSource};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5RoamingCalendar;
 if(typeof renderers!=='undefined'&&typeof renderers.Calendar==='function'){
