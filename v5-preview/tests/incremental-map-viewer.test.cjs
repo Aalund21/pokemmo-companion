@@ -185,3 +185,14 @@ test('direct regional hotspots use only linked occupied native exits and exact t
  assert.equal(warpHitBox(m,{...s,markers:[m,{...m,target:3}]},names,1),null);
  assert.equal(warpHitBox(m,{...s,cells:[{x:0,z:0}]},names,1),null);
 });
+
+
+test('multi-tile hotspots cannot cover blank terrain, exceed map bounds, or overlap a different exit',()=>{
+ const {warpHitBox}=require('../v5-incremental-map-viewer.js');
+ const m={type:'warp',status:'linked',target:2,x:4,z:5,footprint:[3,1]},s={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10}],markers:[m]},names={'2':'House','3':'Other'};
+ assert.equal(warpHitBox(m,{...s,cells:[{x:4,z:5,w:1,h:1},{x:6,z:5,w:1,h:1}]},names,1),null,'middle tile is void');
+ assert.equal(warpHitBox(m,{...s,bounds:[0,0,6,10]},names,1),null,'footprint extends beyond map');
+ assert.equal(warpHitBox(m,{...s,markers:[m,{...m,x:6,target:3}]},names,1),null,'different exit overlaps last tile');
+ assert.equal(warpHitBox({...m,footprint:[0,1]},s,names,1),null,'invalid footprint not guessed');
+ assert.deepEqual(warpHitBox(m,{...s,cells:[{x:4,z:5,w:2,h:1},{x:6,z:5,w:1,h:1}]},names,1),{x:4,y:5,width:3,height:1});
+});
