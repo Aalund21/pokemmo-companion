@@ -82,7 +82,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Route 14').npcs.some(n=>n.role.includes('Surf and Waterfall')));
  const forest=read('Pinwheel Forest'),castle=read('Relic Castle'),r8=read('Route 8');
  assert.ok(forest.npcs.some(n=>n.kind==='Party healing'&&n.role.includes('after defeating')));
- assert.deepEqual(forest.npcs.flatMap(n=>n.itemIds),['smash','moon']);
+ assert.deepEqual(forest.npcs.flatMap(n=>n.itemIds),['skull','smash','moon']);
  assert.ok(castle.npcs.some(n=>n.kind==='Choice gift'&&n.role.includes('not receive both')));
  assert.deepEqual(castle.npcs.flatMap(n=>n.itemIds),['cover-fossil-1','plume-fossil-2','tm-nasty-plot-12']);
  assert.equal(r8.npcs.filter(n=>n.itemIds.includes('restore')).length,1);
@@ -114,6 +114,12 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(disputedTrade.role.includes('Klang')&&disputedTrade.role.includes('Rotom')&&disputedTrade.role.includes('before trading'));
  assert.deepEqual(disputedTrade.itemIds,[]);assert.deepEqual(read('Route 15','Unova').roleLinks,{});
  assert.ok(read('Route 18','Unova').npcs.some(n=>n.itemIds.includes('larvesta-egg')&&n.role.includes('hatch')));
+ const added=[['Castelia City','gym-guide-water','Fresh Water'],['Route 6','deerling-researcher','disagree'],['Nimbasa City','prop-case-giver','does not confirm'],['Desert Resort','soft-sand-giver','Soft Sand'],['Opelucid City','iris-dragon-tail','TM Dragon Tail'],['Castelia City','burgh-struggle-bug','not as a rematch reward'],['Route 6','clay-bulldoze','Chargestone Cave'],['Pinwheel Forest','plasma-skull-return','Return it to Lenora']];
+ for(const [area,key,phrase] of added){
+  const ref=read(area,'Unova'),matches=ref.npcs.filter(n=>n.id.endsWith(':'+key));
+  assert.equal(matches.length,1);assert.ok(matches[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(!read('Route 6','Unova').npcs.some(n=>n.itemIds.includes('leaf-reward')));
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
@@ -121,7 +127,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('brick')));
  assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('rage')&&n.role.includes('winter')));
  const nimbasa=read('Nimbasa City');
- assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['volt','bike','recorder','sun','macho','strength','soothe','echo']);
+ assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['prop','volt','bike','recorder','sun','macho','strength','soothe','echo']);
  assert.deepEqual(nimbasa.roleLinks,{});
  const village=read('Village Bridge');
  assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
@@ -131,7 +137,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(opelucid.npcs.some(n=>n.name==='Bach'&&n.role.includes('knows Charge')));
  assert.deepEqual(opelucid.roleLinks,{});
  const r6=read('Route 6'),r10=read('Route 10'),undella=read('Undella Town');
- assert.deepEqual(r6.npcs.filter(n=>n.id.startsWith('interaction:unova:route-6:')).map(n=>[n.kind,n.itemIds]),[['Gift',['shiny']],['Party healing',[]]]);
+ assert.deepEqual(r6.npcs.filter(n=>n.id.startsWith('interaction:unova:route-6:')).map(n=>[n.kind,n.itemIds]),[['Story gift',[]],['Show a Pokémon',[]],['Gift',['shiny']],['Party healing',[]]]);
  assert.ok(r10.npcs.some(n=>n.itemIds.includes('dusk-stone')));
  assert.ok(undella.npcs.some(n=>n.itemIds.includes('dive')));
  for(const ref of [r6,r10,undella])assert.deepEqual(ref.roleLinks,{});
