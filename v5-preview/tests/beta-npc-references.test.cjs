@@ -163,6 +163,11 @@ test('Unova service cards use scoped area references without inferred actor mark
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
+ const moves=[['Route 13','starter-finisher-tutor','Frenzy Plant'],['Opelucid City','draco-meteor-older-tutor','moved to TMs'],['Castelia City','regional-move-master','Blue Shards'],['Castelia City','move-relearner','pre-evolution'],['Mistralton City','hidden-power-check','does not change the type'],['Driftveil City','pledge-tutor','check the NPC']];
+ for(const [area,id,detail] of moves){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
