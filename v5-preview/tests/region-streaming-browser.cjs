@@ -7,7 +7,7 @@ const base='http://127.0.0.1:9846',url=base+'/unova-local-review.html',release='
 const img='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const cells=Array.from({length:30},(_,i)=>({id:i<15?'1':'2',x:i%6,z:Math.floor(i/6),image:(i+1).toString(16).padStart(64,'0')}));
 const codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'};
-const names={BPRE:{1:'Route 3',2:'Test Town',3:'Cave',4:'Cave'},IPKE:{1:'Route 30',2:'Test Town'},BPEE:{1:'Route 102',2:'Test Town'},CPUE:{1:'Route 202',2:'Test Town'}};
+const names={BPRE:{1:'Route 3',2:'Test Town',3:'Cave',4:'Cave',5:'Route 3 · Gate 1F'},IPKE:{1:'Route 30',2:'Test Town'},BPEE:{1:'Route 102',2:'Test Town'},CPUE:{1:'Route 202',2:'Test Town'}};
 const catalog={version:'v122',release,regional:[{matrix:'0',labels:[],access:[],cells:[{id:2,x:3,y:4,name:'Far Away'}]}],
  areas:[{name:'Route 3',views:[{zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],label:'Outside'}]}]};
 const expectedMap=['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
@@ -32,7 +32,7 @@ module.exports=async function testStreaming(browser){
    if(start){
     const region=start[1];
     if(hold&&region==='IPKE')await new Promise(r=>{releaseLoad=r});
-    return route.fulfill({json:{schema:1,release,region,payload:{unit:1,names:names[region],groups:{},overview:{schema:1,unit:1,components:[{name:'Main',cells}]}}}}).catch(()=>{});
+    return route.fulfill({json:{schema:1,release,region,payload:{unit:1,names:names[region],groups:region==='BPRE'?{'Route 3':[1,'5']}:{},overview:{schema:1,unit:1,components:[{name:'Main',cells}]}}}}).catch(()=>{});
    }
    const region=p.split('/')[5];
    if(p.endsWith('/tiles')){
@@ -43,7 +43,7 @@ module.exports=async function testStreaming(browser){
    }
    if(p.includes('/sections/')){
     const sectionId=p.split('/').pop();
-    const section={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10,image:'a'}],markers:[{type:'object',x:5,z:5,key:'example',nativeTrainerName:'Lass Test',graphics:1},{type:'warp',x:1,z:2,target:'2'}]};
+    const section={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10,image:'a'}],markers:[{type:'object',x:5,z:5,key:'example',nativeTrainerClass:'Lass',nativeTrainerName:'Test',graphics:1},{type:'warp',x:1,z:2,status:'linked',arrival:[1,2],target:sectionId==='2'?'1':'2'},{type:'background',nativeItemName:'Test Item',x:3,z:7}]};
     return route.fulfill({json:{schema:1,region,release,sectionId,payload:{region,sectionId,section,images:{a:img},sprites:{[region]:{1:{src:img,w:16,h:16}}}}}});
    }
    return route.fulfill({status:404});
@@ -69,16 +69,25 @@ module.exports=async function testStreaming(browser){
   const offset=await viewport.getAttribute('viewBox');
   await button('Open Route 3').press('Enter');
   await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+  await page.locator('summary').filter({hasText:'2 sections'}).click();
+  const floors=page.getByLabel('Browse sections in this area');await floors.selectOption('5');
+  await page.getByRole('heading',{name:'Route 3 · Gate 1F · 5'}).waitFor();
   await button('Inspect Lass Test').press('Enter');
   const dialog=page.getByRole('dialog',{name:'NPC card'});await dialog.getByText('Fixture',{exact:true}).waitFor();
   assert.match(await dialog.innerText(),/unverified/);
   assert.equal(await dialog.locator('img').getAttribute('src'),img);
   await button('Close NPC card').click();
+  await button('← Previous section').click();await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+  await page.locator('summary').filter({hasText:'2 sections'}).click();
+  await button('Items (1)').click();await button('Test Item · 3, 7').click();
+  await viewport.locator('[data-map-pin="selected"]').waitFor();
   await button('Zoom in').click();
   await page.waitForFunction(()=>!document.querySelector('[aria-label="Zoom out"]').disabled);
   const areaCamera=await viewport.getAttribute('viewBox');
-  await button('Inspect connection to Test Town').press('Enter');await button('Inspect destination').click();
+  await button('Inspect connection to Test Town').press('Enter');await button('Open Test Town').click();
   await page.getByRole('heading',{name:'Test Town · 2'}).waitFor();
+  await viewport.locator('[data-map-pin="arrival"]').waitFor();
+  await page.getByText(/Arrival from Route 3/).waitFor();
   await button('← Previous section').click();await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
   assert.equal(await viewport.getAttribute('viewBox'),areaCamera);
   await button('↑ Region overview').click();await page.getByRole('heading',{name:'Kanto · regional overview'}).waitFor();
@@ -97,10 +106,10 @@ module.exports=async function testStreaming(browser){
   await button('↑ World map').click();await world.waitFor();
   await button('Search all regions').click();const input=page.getByRole('searchbox');
   await input.fill('Route 3');
-  await page.getByRole('button',{name:/Route 3.*Kanto/}).waitFor();
-  await page.getByRole('button',{name:/Route 3.*Unova/}).waitFor();
+  await page.getByRole('button',{name:/Route 3\s*Kanto/}).waitFor();
+  await page.getByRole('button',{name:/Route 3\s*Unova/}).waitFor();
   assert.equal(await page.getByRole('button',{name:/Route 30/}).count(),0);
-  await page.getByRole('button',{name:/Route 3.*Kanto/}).click();
+  await page.getByRole('button',{name:/Route 3\s*Kanto/}).click();
   await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
   assert.equal(requests.filter(p=>p.endsWith('/tiles')).length,3,'direct entry skipped overview terrain');
   requests.length=0;

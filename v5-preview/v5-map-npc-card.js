@@ -74,7 +74,8 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   if(region!=='Unova'){
    const match=regionalCandidate(m.nativeTrainerName,ref);
    title.textContent=m.label||'Interaction';
-   note(body,region+' · '+name+' · tile '+m.x+', '+m.z);
+   note(body,region+' · '+(m.section||name)+' · tile '+m.x+', '+m.z);
+   if(m.section&&m.section!==name)note(body,'References cover all of '+name+'. Floor and placement are unverified.');
    if(match){
     note(body,'One trainer matches the full name in this area. Current placement and roster are unverified.');
     trainer(body,match,ref);

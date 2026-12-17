@@ -109,3 +109,33 @@ test('failed batches are retried deliberately, stale data stops the stream, and 
  stream.update(terrain,box,true);await tick();assert.equal(stale,1);
  stream.update(terrain,box,true);await tick();assert.equal(calls,2);
 });
+
+test('regional trainer class, name and group membership come from the selected release',()=>{
+ const {referenceGroup,nativeTrainerTitle,markerGroup}=require('../v5-incremental-map-viewer.js');
+ const d={names:{1:'Town',2:'Town · Store 1F',3:'Other Town'},groups:{Town:[1,'2']}};
+ assert.deepEqual(referenceGroup(d,'2'),{name:'Town',ids:['1','2']});
+ assert.equal(referenceGroup({...d,groups:{Town:[3]}},'3'),null);
+ assert.equal(referenceGroup({...d,groups:{Town:[2],Other:[2]}},'2'),null);
+ assert.equal(referenceGroup(d,'4'),null);
+ const m={nativeTrainerClass:'YOUNGSTER',nativeTrainerName:' CALVIN '};
+ assert.equal(nativeTrainerTitle(m),'YOUNGSTER CALVIN');
+ assert.equal(nativeTrainerTitle({...m,nativeTrainerName:'Youngster Calvin'}),'Youngster Calvin');
+ assert.equal(nativeTrainerTitle({nativeTrainerClass:'Lass'}),'');
+ assert.equal(markerGroup(m),'Trainers');assert.equal(markerGroup({type:'background',role:'Hidden item interaction'}),'Items');
+ assert.equal(markerGroup({type:'warp'}),'Exits');assert.equal(markerGroup({role:'Unknown'}),'Other');
+});
+test('the arrival highlight requires an exact linked return on occupied terrain',()=>{
+ const {arrivalPoint}=require('../v5-incremental-map-viewer.js');
+ const entry={from:'3',marker:{type:'warp',status:'linked',target:4,arrival:[35,36]}};
+ const back={type:'warp',x:35,z:36,status:'linked',target:'3'};
+ const section={bounds:[1,1,3,3],markers:[back],cells:[{x:1,z:1}]};
+ assert.deepEqual(arrivalPoint(entry,'4',section,32),{x:3.5,y:4.5});
+ for(const marker of [{status:'boundary-candidate'},{type:'object'},{target:'5'},{arrival:[35.1,36]},{arrival:[32,36]},{arrival:null}]){
+  assert.equal(arrivalPoint({...entry,marker:{...entry.marker,...marker}},'4',section,32),null);
+ }
+ for(const markers of [[],[back,back],[{...back,target:'2'}],[{...back,status:'unresolved'}]]){
+  assert.equal(arrivalPoint(entry,'4',{...section,markers},32),null);
+ }
+ assert.equal(arrivalPoint(entry,'4',{...section,cells:[{x:2,z:2}]},32),null);
+ assert.equal(arrivalPoint(entry,'4',{...section,bounds:[4,4,5,5]},32),null);
+});
