@@ -83,3 +83,26 @@ test('seven more species gain 11 PokeMMO listings without confusing Dark Grass, 
   a.equal(D.resultEncounterAreas(rows).single?.rate??null,null,'unrated references never gain a probability');
  }
 });
+
+test('six additional encounter cards keep floor, phenomenon, and lure join keys separate',()=>{
+ const cases=[
+  [508,'Stoutland',[['Route 1',null,'Dark Grass','lure'],['Route 10',null,'Grass','special'],['Route 10','Gate','Grass','special']]],
+  [518,'Musharna',[['Dreamyard',null,'Tall Grass','lure'],['Dreamyard',null,'Grass','special']]],
+  [521,'Unfezant',[['Lostlorn Forest',null,'Shadow','special'],['Route 12',null,'Shadow','special'],['Route 12',null,'Dark Grass','lure'],['Route 7',null,'Dark Grass','lure'],['Route 7',null,'Grass','special']]],
+  [528,'Swoobat',[['Wellspring Cave','1F','Cave','lure'],['Wellspring Cave','B1F','Cave','lure'],['Wellspring Cave','1F','Dust Cloud','special']]],
+  [542,'Leavanny',[['Lostlorn Forest',null,'Grass','special'],['Route 6',null,'Grass','special']]],
+  [573,'Cinccino',[['Route 5',null,'Dark Grass','lure'],['Cold Storage',null,'Grass','special'],['Route 16',null,'Grass','special'],['Route 5',null,'Grass','special'],['Route 9',null,'Grass','special']]]
+ ];
+ for(const [id,name,expected] of cases){
+  const rows=D.displayEncounterRows({id,name});
+  a.equal(rows.length,expected.length,name);
+  for(const [i,row] of rows.entries()){
+   const [area,floor,method,group]=expected[i],rec=D.encounterConditionRecord(row);
+   a.deepEqual([row.location_name,row.floor_name??null,row.type],[area,floor,method]);
+   a.equal(D.encounterCardGroupMatches(group,rec,row),true);
+   a.equal(D.encounterCardGroupMatches(group==='special'?'lure':'special',rec,row),false);
+   a.deepEqual(rec.rarity,{morning:null,day:null,night:null});
+   a.equal(D.publicEncounterSources(row).length,2);
+  }
+ }
+});

@@ -792,13 +792,25 @@ for(const [id,slug,type,kind,places] of [
  [589,'escavalier','Grass','grass',[['Route 11',null,60,65],['Route 6',null,29,30]]],
  [603,'eelektrik','Surf','lure',[['Undella Town',null,58,58]]],
  [604,'eelektross','Surf','lure',[['Undella Bay',null,59,59],['Route 13',null,58,58]]],
- [617,'accelgor','Dark Grass','lure',[['Route 6',null,32,32]]]
+ [617,'accelgor','Dark Grass','lure',[['Route 6',null,32,32]]],
+ [508,'stoutland','Dark Grass','lure',[['Route 1',null,38,38]]],
+ [508,'stoutland','Grass','grass',[['Route 10',null,43,44],['Route 10','Gate',36,36]]],
+ [518,'musharna','Tall Grass','lure',[['Dreamyard',null,14,14]]],
+ [518,'musharna','Grass','grass',[['Dreamyard',null,10,12]]],
+ [521,'unfezant','Shadow','shadow',[['Lostlorn Forest',null,32,42],['Route 12',null,60,65]]],
+ [521,'unfezant','Dark Grass','lure',[['Route 12',null,60,60],['Route 7',null,35,35]]],
+ [521,'unfezant','Grass','grass',[['Route 7',null,32,32]]],
+ [528,'swoobat','Cave','lure',[['Wellspring Cave','1F',16,16],['Wellspring Cave','B1F',36,36]]],
+ [528,'swoobat','Dust Cloud','dust',[['Wellspring Cave','1F',12,15]]],
+ [542,'leavanny','Grass','grass',[['Lostlorn Forest',null,24,26],['Route 6',null,29,30]]],
+ [573,'cinccino','Dark Grass','lure',[['Route 5',null,29,29]]],
+ [573,'cinccino','Grass','grass',[['Cold Storage',null,28,29],['Route 16',null,23,25],['Route 5',null,23,25],['Route 9',null,41,42]]]
 ]){
  // Some databases label the newer dark-grass lure rows “Shaking Grass.”
  // The qualifying Dark Grass habitat is corroborated by the sources below.
  const darkGrassSource=slug==='accelgor'?'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/':'https://synergymmo.com/pokemon/'+slug+'/';
- const references=Object.freeze([type==='Dark Grass'?darkGrassSource:'https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
- const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.'}[kind];
+ const references=Object.freeze([(type==='Dark Grass'||type==='Shadow'&&slug==='unfezant')?darkGrassSource:'https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
+ const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.',dust:'Requires an active dust-cloud phenomenon.'}[kind];
  unovaMissingWildLeads.set(id,Object.freeze([...(unovaMissingWildLeads.get(id)||[]),...places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
   region_name:'Unova',location_name,type,min_level,max_level,referenceSources:references,
   ...(sector?{location_name_full:location_name+' · '+sector,condition_subarea:sector,floor_name:sector}:{}),
