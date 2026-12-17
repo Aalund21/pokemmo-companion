@@ -62,6 +62,9 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  for(const [area,id,text] of [['Glitter Lighthouse','interaction:johto:glitter-lighthouse:jasmine-amphy','Cianwood pharmacy'],['Ecruteak City','interaction:johto:ecruteak-city:gym-guide-burned-tower','not a legendary catch']]){
   const ref=read(area,'Johto'),cards=ref.npcs.filter(n=>n.id===id);assert.equal(cards.length,1);assert.ok(cards[0].role.includes(text));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
+ for(const [area,id,phrase] of [["Lake of Rage","interaction:johto:lake-of-rage:lance-to-mahogany","meet him at the souvenir shop"],["Mahogany Town","interaction:johto:mahogany-town:lance-souvenir-shop","Follow Lance down the hidden stairs"]]){
+  const ref=read(area,'Johto'), cards=ref.npcs.filter(n=>n.id===id); assert.equal(cards.length,1); assert.ok(cards[0].role.includes(phrase)); assert.deepEqual(cards[0].itemIds,[]); assert.deepEqual(ref.roleLinks,{});
+ }
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');

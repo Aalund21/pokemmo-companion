@@ -704,5 +704,17 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:mahogany-town:lance-souvenir-shop",
+      "name": "Lance (Team Rocket HQ entrance)",
+      "location": "Inside the Mahogany Town souvenir shop",
+      "kind": "Story dialogue",
+      "role": "After speaking with Lance at the Lake of Rage, meet him inside the souvenir shop. Follow Lance down the hidden stairs into Team Rocket HQ. The Whirlpool gift happens later inside the HQ, not at the shop.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }
