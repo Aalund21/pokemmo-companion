@@ -12,8 +12,12 @@ const V5DexDetail=(function dex(){
   const value=typeof move?.skill_damage_type==='string'?move.skill_damage_type.toLowerCase():'';
   const categories={physical:'Physical',special:'Special',status:'Status'};
   const category=Object.hasOwn(categories,value)?categories[value]:null;
+  // The official export uses 1 for non-standard power and 101 when accuracy
+  // is not a displayed percentage. Normalize the card model, not the raw import.
+  const power=move?.base_power===1?null:move?.base_power??null;
+  const accuracy=move?.base_accuracy===101?null:move?.base_accuracy??null;
   return {name:entry.name||move?.name||'#'+entry.id,method:entry.type??'Unknown',level:entry.level??null,type:move?.type??null,
-   power:move?.base_power??null,pp:move?.base_pp??null,accuracy:move?.base_accuracy??null,category,known:!!move};
+   power,pp:move?.base_pp??null,accuracy,category,known:!!move};
  }
  // Small public reference for the reviewed prototype species only. Never blend a
  // public ladder (or its move metadata) into an imported species learnset.
