@@ -29,12 +29,50 @@
    async section(region,id,release,signal){if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');return p}
   };
  }
- function mount({host,regionName,release,directory,client,onBack,onLegacy,onStatus=()=>{}}){
+ // A single bounded poll at a time. Keep the current view until a complete new
+ // directory is verified; never combine tiles/sections from different releases.
+ function watchRelease({client,region,release,onChange,visible=()=>true,pollMs=30000}){
+  let current=release,closed=false,pending=null,controller=null,lastCheck=0;
+  function refresh(){
+   if(closed||!visible())return Promise.resolve(false);
+   if(pending)return pending;
+   // Deduplicate failed/stale requests as well as periodic polling.
+   if(lastCheck&&Date.now()-lastCheck<1000)return Promise.resolve(false);
+   lastCheck=Date.now();controller=new AbortController();
+   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]);
+   pending=(async()=>{
+    try{
+     const next=await client.release(signal);if(closed||signal.aborted||next===current)return false;
+     const directory=await client.directory(region,next,signal);if(closed||signal.aborted)return false;
+     onChange(next,directory);current=next;return true;
+    }catch{return false}
+    finally{pending=null;controller=null}
+   })();
+   return pending;
+  }
+  const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
+  return {refresh,dispose(){closed=true;if(timer!==null)clearInterval(timer);controller?.abort()}};
+ }
+ function mount(options){
+  const {host,regionName,release,directory,client,onBack,onLegacy}=options,doc=host.ownerDocument;
+  let active,watcher,closed=false;
+  const onVisibility=()=>{if(!doc.hidden)void watcher.refresh()};
+  function dispose(){if(closed)return;closed=true;doc.removeEventListener('visibilitychange',onVisibility);watcher?.dispose();active?.dispose()}
+  function show(next,nextDirectory,initial){
+   active?.dispose();
+   active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
+  }
+  show(release,directory);
+  watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
+  doc.addEventListener('visibilitychange',onVisibility);
+  return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
+ }
+ function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=()=>{},onStale=()=>{},initial=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
   const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' selective map preview');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
   const button=(label,fn,parent=panel)=>{const b=el('button',label,parent);b.type='button';b.onclick=fn;return b};
-  let generation=0,controller=null,closed=false,selected=null,history=[],zoom=1,overview=null;
+  let generation=0,controller=null,closed=false,selected=null,requested=null,history=[],zoom=1,overview=null;
   const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
   function cancelOverview(){overview?.controller.abort();overview=null}
   const dispose=()=>{closed=true;generation++;controller?.abort();cancelOverview();resizeObserver?.disconnect()};
@@ -77,7 +115,7 @@
      for(const tile of state.tiles)if(own(images,tile.id)){tile.node.setAttribute('href',images[tile.id]);state.loaded.add(tile.id)}
     }
     if(overview===state)setStatus('Regional overview · '+state.loaded.size+' terrain images loaded');
-   }catch(e){if(overview===state&&!closed)setStatus(e.status===409?'Map release changed. Return to world map and reopen.':'Some overview artwork unavailable. Tap Fit or zoom to retry.')}
+   }catch(e){if(overview===state&&!closed){if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale()}else setStatus('Some overview artwork unavailable. Tap Fit or zoom to retry.')}}
    finally{state.running=false}
   }
   function renderOverview(component=0){
@@ -87,7 +125,7 @@
    if(good.length!==cells.length){setStatus('Invalid regional layout. Use full map preview.');return}
    const unit=overviewData.unit,x0=Math.min(...cells.map(c=>c.x)),z0=Math.min(...cells.map(c=>c.z)),width=(Math.max(...cells.map(c=>c.x+(c.w||1)))-x0)*unit,height=(Math.max(...cells.map(c=>c.z+(c.h||1)))-z0)*unit;
    if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||width>100000||height>100000){setStatus('Invalid regional bounds.');return}
-   generation++;controller?.abort();cancelOverview();selected=null;history=[];back.disabled=true;overviewButton.disabled=true;componentPicker.hidden=overviewData.components.length<=1;componentPicker.value=String(component);
+   generation++;controller?.abort();cancelOverview();selected=null;requested=null;history=[];back.disabled=true;overviewButton.disabled=true;componentPicker.hidden=overviewData.components.length<=1;componentPicker.value=String(component);
    const state={component,width,height,controller:new AbortController(),loaded:new Set(),tiles:[],running:false};overview=state;
    view.style.height='min(60vh,600px)';svg.replaceChildren();links.replaceChildren();info.textContent='Tap terrain to open an area. Zoom or scroll to inspect it.';svg.setAttribute('viewBox','0 0 '+width+' '+height);
    for(const c of cells){
@@ -118,11 +156,16 @@
   }
   async function open(id,remember=true){
    if(closed||!own(directory.names,id)||!validId(id))return;
-   const serial=++generation;controller?.abort();controller=new AbortController();setStatus('Loading '+label(id)+'…');
+   requested=id;const serial=++generation;controller?.abort();controller=new AbortController();setStatus('Loading '+label(id)+'…');
    try{const p=await client.section(region,id,release,controller.signal);if(closed||serial!==generation)return;render(id,p);if(remember&&selected!==null&&selected!==id)history.push(selected);selected=id;back.disabled=!history.length;setStatus('Loaded '+label(id)+' · release '+release.slice(0,8))}
-   catch(e){if(closed||serial!==generation)return;setStatus(e.status===409?'Map release changed. Return to world map and reopen.':'Area unavailable. Choose another area or full map preview.')}
+   catch(e){if(closed||serial!==generation)return;if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale()}else setStatus('Area unavailable. Choose another area or full map preview.')}
   }
-  host.replaceChildren(panel);filter();if(overviewData?.components.length)renderOverview(0);else setStatus(regionName+' · '+names.length+' cataloged sections; choose an area.');return {dispose,open,hasOverview:!!overviewData?.components.length};
+  host.replaceChildren(panel);if(initial)search.value=initial.search;filter();
+  const keepArea=initial?.area&&own(directory.names,initial.area)&&validId(initial.area);
+  if(keepArea){picker.value=initial.area;void open(initial.area)}
+  else if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
+  else setStatus(regionName+' · '+names.length+' cataloged sections; choose an area.');
+  return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
+ const api={codes,createClient,mount,readJson,watchRelease};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

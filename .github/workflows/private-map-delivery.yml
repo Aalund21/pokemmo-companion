@@ -19,6 +19,7 @@ on:
       - 'v5-preview/unova-local-review.html'
       - 'v5-preview/Dockerfile'
       - 'v5-preview/tests/*map*.test.cjs'
+      - 'v5-preview/tests/incremental-map-refresh-browser.cjs'
       - '.github/workflows/private-map-delivery.yml'
   workflow_dispatch:
 permissions:
@@ -63,4 +64,6 @@ jobs:
         working-directory: v5-preview
         env:
           NODE_PATH: ${{ runner.temp }}/v5-browser/node_modules
-        run: node tests/unova-player-view-browser.cjs
+        run: |
+          node tests/incremental-map-refresh-browser.cjs
+          node tests/unova-player-view-browser.cjs
