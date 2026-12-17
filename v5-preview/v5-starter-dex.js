@@ -739,7 +739,7 @@ for(const [ids,location_name,lo,hi,slug,water=false] of [
 }
 // The cross-check identifies timed phenomena, not ordinary dark grass encounters.
 const shadowLeads=new Map();
-for(const [id,location_name,subarea,min_level,max_level] of [
+for(const [id,location_name,subarea,min_level,max_level,slug] of [
  [580,"Pinwheel Forest","Outside",13,15],
  [580,"Chargestone Cave",null,29,30],
  [580,"Cold Storage",null,28,29],
@@ -750,10 +750,23 @@ for(const [id,location_name,subarea,min_level,max_level] of [
  [581,"Village Bridge",null,60,65],
  [581,"Route 11",null,60,65],
  [581,"Route 14",null,60,65],
- [581,"Moor of Icirrus",null,39,40]
+ [581,"Moor of Icirrus",null,39,40],
+ [198,"Celestial Tower",null,32,33,"celestial-tower"],
+ [425,"Celestial Tower",null,32,33,"celestial-tower"],
+ [426,"Celestial Tower",null,32,33,"celestial-tower"],
+ [430,"Celestial Tower",null,32,33,"celestial-tower"],
+ [561,"Desert Resort",null,22,24,"desert-resort"],
+ [627,"Desert Resort",null,22,24,"desert-resort"],
+ [629,"Desert Resort",null,22,24,"desert-resort"],
+ [334,"Abundant Shrine",null,60,65,"abundant-shrine"],
+ [430,"Abundant Shrine",null,60,65,"abundant-shrine"],
+ [334,"Village Bridge",null,60,65,"village-bridge"],
+ [279,"Cold Storage",null,28,29,"cold-storage"],
+ [333,"Chargestone Cave",null,29,30,"chargestone-cave"]
 ]){
  const name=id===580?'ducklett':'swanna';
- const referenceSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/'+name,'https://mmobreeder.com/pokemon/'+name]);
+ const referenceSources=Object.freeze(slug?['https://pikammo.fr/Pokemmo/en/locations/'+slug,'https://mmobreeder.com/locations/unova-'+slug]:
+  ['https://pikammo.fr/Pokemmo/en/pokedex/'+name,'https://mmobreeder.com/pokemon/'+name]);
  const row=Object.freeze({region_name:'Unova',location_name,type:'Shadow phenomenon',min_level,max_level,referenceSources,
   ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
   condition_phenomenon:'Phenomenon only; requires an active shadow. Exact position, spawn timing and rate are not established.'});

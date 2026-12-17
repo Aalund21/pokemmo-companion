@@ -145,7 +145,7 @@ test('Pinwheel Forest published samples retain inside/outside and exact habitat'
 test('Desert Resort examples preserve inside/outside, seasons, rates and horde separation',()=>{
  const expected=[[551,40,2.5,3],[554,30,5,3],[557,15,5,4],[556,20,3,4],[559,30,5,2],[27,15,2.5,3],[328,10,2.5,2],[561,10,3,2]];
  for(const [id,single,multi,count] of expected){
-  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==="Desert Resort");const choice=D.resultEncounterAreas(rows);
+  const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name==="Desert Resort"&&r.type!=="Shadow phenomenon");const choice=D.resultEncounterAreas(rows);
   a.equal(rows.length,count);a.equal(choice.single.region,'Unova');a.equal(choice.single.area,'Desert Resort');a.equal(choice.single.rate.percent,single);a.equal(choice.multi.rate.percent,multi);a.deepEqual(choice.multi.hordes,[3]);
   a.ok(rows.every(r=>['Inside','Outside'].includes(r.condition_subarea)&&r.location_name_full==='Desert Resort · '+r.condition_subarea&&D.publicEncounterSources(r).length===2));
   a.ok(choice.single.record.conditions.some(x=>x.key==='condition_subarea'));a.ok(choice.multi.record.conditions.some(x=>x.key==='condition_subarea'));
@@ -1409,7 +1409,7 @@ test('Consolidated ten-area Unova batch preserves numeric method, season and tim
 
 test('Celestial Tower keeps all numeric pools separate by encounter floor and season',()=>{
  const rows=[];
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&r.location_name==='Celestial Tower')rows.push([id,r]);
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&r.location_name==='Celestial Tower'&&r.type!=='Shadow phenomenon')rows.push([id,r]);
  a.equal(rows.length,49);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.condition_subarea,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,49);
  for(const [floor,count] of [['2F',2],['3F',14],['4F',15],['Roof',18]]){
