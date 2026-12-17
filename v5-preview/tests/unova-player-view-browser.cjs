@@ -126,10 +126,10 @@ const boot=html.slice(start,end);
    const itemPackHtml=interiorPackHtml.replace(/bytes:14649750,sha256:'[a-f0-9]{64}'/,"bytes:"+pack21.length+",sha256:'"+hash21+"'");
    assert.notEqual(itemPackHtml,interiorPackHtml);
    const base='http://127.0.0.1:9876',fixture={version:'v122',regional:[{matrix:'0',season:'Standard',cells:[{x:8,y:10,id:0,size:1,name:'Route 1'},{x:9,y:10,id:1,size:1,name:'Route 1'}],labels:[{name:'Route 1',x:9,y:10.5}],access:[{name:'Anville Town',source:'Route 1',x:9.4,y:10.5,kind:'native entrance'}]}],areas:[{name:'Route 1',views:[{label:'Outdoor map',kind:'native',zone:1,w:2,h:1,cells:[{x:0,y:0,id:0,size:1},{x:1,y:0,id:1,size:1}]}]},{name:'Anville Town',views:[{label:'Town map',kind:'native',zone:418,w:2,h:2,cells:[{x:0,y:0,id:2,size:2}],markers:[{key:'npc',type:'actor',x:26.5/32,y:38.5/32,label:'Native NPC',conditional:false,sprite:1,sw:18,sh:29,script:3097},{key:'den',type:'footage-registration',x:44.5/32,y:16.5/32,label:'Raid den staircase bottom',conditional:false},{key:'conditional',type:'interactable',x:1.5,y:1.5,label:'Conditional interaction',conditional:true}]}]}]};
-   fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418}},{key:'false-edge',type:'adjacent',x:.03,y:.5,label:'Unverified neighboring chunk',destination:{name:'Anville Town',zone:418}}];
+   fixture.areas[0].views[0].markers=[{key:'route-exit',type:'warp',x:1.8,y:.5,label:'Native transition to Anville Town',conditional:false,destination:{name:'Anville Town',zone:418,arrival:[.25,.25]}},{key:'false-edge',type:'adjacent',x:.03,y:.5,label:'Unverified neighboring chunk',destination:{name:'Anville Town',zone:418}}];
    fixture.areas[0].views[0].matrix='0';fixture.areas[0].views[0].cells[0].winterId=1;fixture.areas[0].views.push({...fixture.areas[0].views[0],matrix:'175',cells:[{x:0,y:0,id:1,size:1},{x:1,y:0,id:0,size:1}]});
    fixture.regional[0].access[0].zone=418;
-   fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'ambiguous-exit',type:'warp',x:.5,y:.5,label:'Ambiguous seasonal exit',destination:{name:'Route 1',zone:1}}]});
+   fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'ambiguous-exit',type:'warp',x:.5,y:.5,label:'Ambiguous seasonal exit',destination:{name:'Route 1',zone:1}},{key:'three-tile-door',type:'warp',x:5.5/32,y:9.5/32,label:'Three-tile doorway',footprint:[3,1],destination:{name:'Route 1',zone:1,matrix:'0'}}]});
    fixture.regional.push({...fixture.regional[0],matrix:'175',season:'Winter variant',access:[{...fixture.regional[0].access[0],source:'Route 1 winter gate'}]});
    let hostedFixture=false;
    await page.route(base+'/**',route=>{
@@ -326,6 +326,11 @@ const boot=html.slice(start,end);
    await hosted.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(await world.isVisible(),false,'Exit navigation stays in the area viewer');
+   assert.equal(await hosted.locator('#hostedMapCanvas').evaluate(c=>{
+    const px=c.width/2,data=c.getContext('2d').getImageData(px*.25-20,px*.25-20,40,40).data;
+    for(let i=0;i<data.length;i+=4)if(data[i]>240&&data[i+1]>190&&data[i+1]<235&&data[i+2]<150)return true;
+    return false;
+   }),false,'Arrival must not paint a yellow circle over the artwork');
    const previous=hosted.getByRole('button',{name:'Previous map: Route 1',exact:true});await previous.click();
    await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    assert.equal(await hosted.getByLabel('Map section').inputValue(),winterShown?'1':'0');assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
@@ -349,6 +354,11 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.getByRole('heading',{name:'Anville Town',exact:true}).isVisible(),true);
    assert.equal(await hosted.getByLabel('Map section').inputValue(),'0');
    assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
+   const door=hosted.locator('[data-connection-pin="three-tile-door"]');await door.waitFor({state:'visible'});
+   const geometry=await door.evaluate(e=>{const c=e.parentElement.previousElementSibling.getBoundingClientRect(),b=e.getBoundingClientRect();return {left:(b.left-c.left)/c.width,width:b.width/c.width,height:b.height/c.height}});
+   assert.ok(Math.abs(geometry.left-5/32)<.002&&Math.abs(geometry.width-3/32)<.002&&Math.abs(geometry.height-1/32)<.002,'Door includes all three native tiles from the left anchor');
+   const doorBox=await door.boundingBox();await door.click({position:{x:doorBox.width*5/6,y:doorBox.height/2}});
+   await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
    // All four regions open from the authenticated hosted fixture without file selection.

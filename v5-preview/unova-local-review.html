@@ -514,8 +514,14 @@ function renderHostedCatalog(catalog,id,restore=null){
    const footprint=Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isInteger(n)&&n>0&&n<=32)?m.footprint:[1,1];
    const hit=Array.isArray(m.hitbox)&&m.hitbox.length===4&&m.hitbox.every(Number.isFinite)?m.hitbox:null;
    const valid=hit&&hit[0]>=0&&hit[1]>=0&&hit[2]<=v.w&&hit[3]<=v.h&&hit[2]>hit[0]&&hit[3]>hit[1]&&m.x>=hit[0]&&m.x<=hit[2]&&m.y>=hit[1]&&m.y<=hit[3];
-   const width=valid?(hit[2]-hit[0])*w/v.w:Math.max(22,Math.min(32,Math.max(1,footprint[0]))*tile),height=valid?(hit[3]-hit[1])*h/v.h:Math.max(22,Math.min(32,Math.max(1,footprint[1]))*tile);
-   const left=valid?hit[0]*w/v.w:Math.max(0,Math.min(w-width,x-width/2)),top=valid?hit[1]*h/v.h:Math.max(0,Math.min(h-height,y-height/2));
+   // Multi-tile warp records start at their first tile, not their center.
+   // A single-tile target retains a small touch allowance; explicit door
+   // footprints follow the artwork exactly and never shift across the edge.
+   const multi=footprint[0]>1||footprint[1]>1;
+   const left=valid?hit[0]*w/v.w:multi?Math.max(0,x-tile/2):Math.max(0,Math.min(w-Math.max(22,tile),x-Math.max(22,tile)/2));
+   const top=valid?hit[1]*h/v.h:multi?Math.max(0,y-tile/2):Math.max(0,Math.min(h-Math.max(22,tile),y-Math.max(22,tile)/2));
+   const width=valid?(hit[2]-hit[0])*w/v.w:Math.min(w-left,multi?footprint[0]*tile:Math.max(22,tile));
+   const height=valid?(hit[3]-hit[1])*h/v.h:Math.min(h-top,multi?footprint[1]*tile:Math.max(22,tile));
    const pin=el('button','',exitLayer);pin.type='button';pin.setAttribute('aria-label','Open '+m.destination.name+' · '+target.area.views[target.index].label);pin.dataset.connectionPin=m.key;
    pin.title=m.connectionLabel||m.label;pin.style.cssText='position:absolute;left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px;min-height:0;padding:0;border:0;border-radius:3px;background:transparent;box-shadow:none;pointer-events:auto;cursor:pointer';
    pin.onclick=()=>{if(Date.now()>=suppressClickUntil)openConnection(m)};
@@ -587,7 +593,7 @@ function renderHostedCatalog(catalog,id,restore=null){
    ctx.restore();shownMarkers.push({...m,cx:x,cy:y,hit});
   }
   exitMarkers=shownMarkers.filter(m=>resolveConnection(m));
-  if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;ctx.save();ctx.strokeStyle='#ffda78';ctx.lineWidth=Math.max(2,px/80);ctx.beginPath();ctx.arc(ax*px,ay*px,Math.max(5,px/40),0,Math.PI*2);ctx.stroke();ctx.restore();if(!preserveCamera){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
+  if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;if(!preserveCamera){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
   exitLayoutKey='';layoutExits();
   summary.textContent='Map landmarks ('+markerRows.length+')';
   for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};

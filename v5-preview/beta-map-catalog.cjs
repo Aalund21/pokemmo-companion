@@ -83,6 +83,14 @@ async function buildCatalog(index){
    }else m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');
    delete m.to;delete m.arrivalKey;delete m.targetName;
   }
+  // Player confirmed the three-tile south doorway in Nuvema section 392.
+  // The native anchor is the left tile; widen only its unique outdoor exit.
+  if(a.name==='Nuvema Town'&&v.zone===392&&v.matrix==null){
+   const exits=v.markers.filter(m=>m.type==='warp'&&m.destination?.name===a.name&&a.views.some(t=>t.zone===m.destination.zone&&t.label==='Outdoor map'&&t.matrix===m.destination.matrix));
+   if(exits.length===1){const m=exits[0],box=[m.x-.5/32,m.y-.5/32,m.x+2.5/32,m.y+.5/32];
+    if(box[0]>=0&&box[1]>=0&&box[2]<=v.w&&box[3]<=v.h)m.hitbox=box;
+   }
+  }
   if(v.matrix==null)continue;
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.

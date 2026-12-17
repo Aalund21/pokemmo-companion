@@ -192,3 +192,13 @@ test('Nuvema uses the confirmed northern path and native doorways, never the lef
  assert.ok(edges.some(m=>m.x<.1&&m.walkable===false));
  const house=markers.find(m=>m.key==='1:0');assert.deepEqual(house.hitbox,[5/32,0,14/32,5/32]);assert.equal(house.destination.zone,2);
 });
+
+test('Nuvema room 392 uses all three doorway tiles only for its unique native exit',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Nuvema Town',zone:1,regional:[[0,4,4]]},{name:'Nuvema Town',zone:392},{name:'Nuvema Town',zone:393}],matrices:{0:[{x:4,y:4,location:'Nuvema Town'}]},stitchedImages:{'0_4_4':'maps/a.png'},interiorArtwork:{zones:{392:{'0_0':{path:'maps/a.png'}},393:{'0_0':{path:'maps/z.webp'}}}},nativeWarps:{records:{'392:0':{zone:392,target_zone:1,anchor:[0,0,5,9]},'392:1':{zone:392,target_zone:393,anchor:[0,0,11,1]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const room=c.areas.find(a=>a.name==='Nuvema Town').views.find(v=>v.zone===392);
+ assert.deepEqual(room.markers.find(m=>m.key==='392:0').hitbox,[5/32,9/32,8/32,10/32]);
+ assert.equal(room.markers.find(m=>m.key==='392:1').hitbox,undefined,'Do not widen an unrelated stair or room transition');
+});
