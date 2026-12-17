@@ -226,6 +226,18 @@ test('Unova service cards use scoped area references without inferred actor mark
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.ok(cards[0].role.includes(location));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
+ const villageToUndella=[
+  ['Route 11','opelucid-post-story-gate','Continue east to Village Bridge',[]],
+  ['Route 16','marvelous-bridge-post-story-gate','toward Route 15',[]],
+  ['Marvelous Bridge','magikarp-seller','purchase, not a wild encounter',[]],
+  ['Lacunosa Town','sunday-night-berry-giver','Sunday night',[]],
+  ['Undella Town','draco-villa-first-battle','not a daily money route',[]],
+  ['Village Bridge','baker-chris','Take the four orders',['lum-berry']]
+ ];
+ for(const [area,id,detail,items] of villageToUndella){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
