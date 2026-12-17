@@ -196,3 +196,13 @@ test('multi-tile hotspots cannot cover blank terrain, exceed map bounds, or over
  assert.equal(warpHitBox({...m,footprint:[0,1]},s,names,1),null,'invalid footprint not guessed');
  assert.deepEqual(warpHitBox(m,{...s,cells:[{x:4,z:5,w:2,h:1},{x:6,z:5,w:1,h:1}]},names,1),{x:4,y:5,width:3,height:1});
 });
+
+
+test('missing Johto elevator rooms use the exact shared native diagnostic art without replacing normal terrain',()=>{
+ const {elevatorArtwork}=require('../v5-incremental-map-viewer.js'),image='data:image/png;base64,AAAA',p={section:{cells:[{image:null}],elevatorReference:{routingEnabled:false}},images:{},johtoElevatorArt:{sections:[266,441,446,447],overhead:image}};
+ for(const id of ['266','441','446','447'])assert.equal(elevatorArtwork(p,'IPKE',id),image);
+ assert.equal(elevatorArtwork(p,'IPKE','123'),null);assert.equal(elevatorArtwork(p,'CPUE','441'),null);
+ assert.equal(elevatorArtwork({...p,section:{...p.section,elevatorReference:{routingEnabled:true}}},'IPKE','441'),null);
+ assert.equal(elevatorArtwork({...p,section:{...p.section,cells:[{image:'tile'}]},images:{tile:image}},'IPKE','441'),null);
+ assert.equal(elevatorArtwork({...p,johtoElevatorArt:{...p.johtoElevatorArt,overhead:'https://example.test/not-private'}},'IPKE','441'),null);
+});
