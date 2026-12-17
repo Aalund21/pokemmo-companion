@@ -78,6 +78,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
+ assert.match(read('Black City','Unova').npcs.find(n=>n.id.endsWith(':evolution-stone-counter')).role,/Black City, not White Forest/);
+ const bridgeOrbs=read('Marvelous Bridge','Unova').npcs.find(n=>n.id.endsWith(':shadow-triad'));
+ assert.match(bridgeOrbs.role,/after the Magikarp seller, before the Patrat game/);
+ assert.deepEqual(bridgeOrbs.itemIds,['adamant-orb','lustrous-orb','griseous-orb']);
+ assert.match(read('Undella Town','Unova').npcs.find(n=>n.id.endsWith(':relic-item-buyer')).role,/Check his in-game offer/);
  assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('exp')&&n.location.includes('55F')));
  assert.ok(read('Icirrus City').npcs.some(n=>n.itemIds.includes('gym-frost-breath')));
  assert.deepEqual(nacrene.npcs.filter(n=>n.kind==='Choice gift')[0].itemIds,['seed','water','charcoal']);
