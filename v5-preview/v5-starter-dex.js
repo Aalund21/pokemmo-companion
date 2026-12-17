@@ -776,20 +776,34 @@ for(const [id,location_name,subarea,min_level,max_level,slug] of [
 // Reviewed area references for species with no prior bundled wild rows.
 const unovaMissingWildLeads=new Map();
 for(const [id,slug,type,kind,places] of [
+ [329,'vibrava','Shadow','shadow',[['Dragonspiral Tower','Entryway',39,40],['Dragonspiral Tower','Outside',39,40]]],
  [534,'conkeldurr','Cave','lure',[['Twist Mountain','Cold Room',36,36],['Twist Mountain','Tunnel',36,36]]],
+ [537,'seismitoad','Surf','water',[['Icirrus City',null,36,40],['Route 8',null,39,40],['Moor of Icirrus',null,39,40]]],
+ [537,'seismitoad','Surf lure','lure',[['Route 8',null,37,37]]],
  [587,'emolga','Grass','grass',[['Route 5',null,23,25],['Route 6',null,29,30],['Lostlorn Forest',null,24,26],['Abundant Shrine',null,60,65],['Village Bridge',null,60,65]]],
- [593,'jellicent','Surf','water',[['Route 17',null,40,40],['Route 18',null,40,40],['Driftveil City',null,40,40],['P2 Laboratory',null,40,40]]],
+ [593,'jellicent','Surf','water',[['Route 17',null,40,40],['Route 18',null,40,40],['Driftveil City',null,40,40],['P2 Laboratory',null,40,40],['Route 4',null,40,40],['Route 13',null,60,65]]],
  [598,'ferrothorn','Cave','lure',[["Challenger's Cave",'1F',59,59],["Challenger's Cave",'B1F',59,59],["Challenger's Cave",'B2F',59,59]]],
  [635,'hydreigon','Shadow','shadow',[['Route 15',null,64,65]]]
 ]){
  const references=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
  const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.'}[kind];
- unovaMissingWildLeads.set(id,Object.freeze(places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
+ unovaMissingWildLeads.set(id,Object.freeze([...(unovaMissingWildLeads.get(id)||[]),...places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
   region_name:'Unova',location_name,type,min_level,max_level,referenceSources:references,
   ...(sector?{location_name_full:location_name+' · '+sector,condition_subarea:sector,floor_name:sector}:{}),
   ...(kind==='lure'?{condition_lure:'Listed lure encounter; exact lure type and rate not verified.'}:{condition_special:'Listed phenomenon; rate and precise spot not verified.',condition_phenomenon:description})
- }))));
+ }))]));
 }
+// Named floors have consistent seasonal rates across both references; the
+// pooled Depths label covers multiple rooms with conflicting rates.
+const larvestaRelicCastle=Object.freeze(['B4F','B5F','B6F'].flatMap(floor=>[
+ ['Spring, Autumn, Winter','2.5%'],['Summer','5%']
+].map(([season,rate])=>Object.freeze({
+ region_name:'Unova',location_name:'Relic Castle',location_name_full:'Relic Castle · '+floor,
+ condition_subarea:floor,floor_name:floor,type:'Cave',season,min_level:52,max_level:54,
+ rarity_morning:rate,rarity_day:rate,rarity_night:rate,
+ referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/larvesta','https://mmobreeder.com/pokemon/larvesta'])
+}))));
+unovaMissingWildLeads.set(636,larvestaRelicCastle);
 const publishedSamples=new Set([...[...unovaMissingWildLeads.values()].flat(),...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
@@ -798,7 +812,7 @@ function displayEncounterRows(x){
  const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[]),...(unovaMissingWildLeads.get(id)||[])].filter(Boolean);
  if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
-  for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)))rows.push(special);
+  for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)&&(!special.season||norm(row.season)===norm(special.season))))rows.push(special);
   return Object.freeze(rows);
  }
  // Keep distinct source-backed leads even after another area gains rated samples.
@@ -1299,7 +1313,7 @@ function huntSetup(record){
  const rods={'old rod':'Old Rod','good rod':'Good Rod','super rod':'Super Rod'};
  if(Object.hasOwn(rods,method))requirements.add(rods[method]);
  else if(/\b(fish|fishing|rod)\b/.test(method))review.add('Confirm required fishing rod');
- if(['surf','surfing'].includes(method))requirements.add('Surf');
+ if(['surf','surfing','surf lure','surfing lure'].includes(method))requirements.add('Surf');
  if(['rock smash','rock smashing'].includes(method))requirements.add('Rock Smash');
  if(method==='headbutt')requirements.add('Headbutt');
  if(record?.hint||/\blure\b/.test(method))review.add('Confirm exact lure and stock');

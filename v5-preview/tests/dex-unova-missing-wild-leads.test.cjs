@@ -1,10 +1,10 @@
 'use strict';
 const test=require('node:test'),a=require('node:assert/strict'),D=require('../v5-starter-dex.js');
-test('five Unova species have 15 sourced Lure or Special area references without fabricated rates',()=>{
+test('five Unova species have 17 sourced Lure or Special area references without fabricated rates',()=>{
  const cases=[
  [534,'Conkeldurr','lure',['Twist Mountain','Twist Mountain'],['Cold Room','Tunnel']],
  [587,'Emolga','special',['Route 5','Route 6','Lostlorn Forest','Abundant Shrine','Village Bridge']],
- [593,'Jellicent','special',['Route 17','Route 18','Driftveil City','P2 Laboratory']],
+ [593,'Jellicent','special',['Route 17','Route 18','Driftveil City','P2 Laboratory','Route 4','Route 13']],
  [598,'Ferrothorn','lure',["Challenger's Cave","Challenger's Cave","Challenger's Cave"],['1F','B1F','B2F']],
  [635,'Hydreigon','special',['Route 15']]
  ];
@@ -24,4 +24,36 @@ test('five Unova species have 15 sourced Lure or Special area references without
   const imported=[{id,type:'Grass',location_name:'Practice Trail'}];
   a.equal(D.displayEncounterRows({id,name,locations:imported}),imported);
  }
+});
+
+test('water lure and phenomenon on Route 8 are distinct; Vibrava remains conditional',()=>{
+ const surf=D.displayEncounterRows({id:537,name:'Seismitoad'});
+ a.equal(surf.length,4);
+ const matching=(group,rows)=>rows.filter(row=>D.encounterCardGroupMatches(group,D.encounterConditionRecord(row),row));
+ a.deepEqual(matching('lure',surf).map(r=>[r.location_name,r.min_level]),[['Route 8',37]]);
+ a.deepEqual(matching('special',surf).map(r=>[r.location_name,r.min_level]),[['Icirrus City',36],['Route 8',39],['Moor of Icirrus',39]]);
+ for(const row of surf){
+  const rec=D.encounterConditionRecord(row);
+  a.deepEqual(D.huntSetup(rec).requirements,['Surf']);
+  a.deepEqual(rec.rarity,{morning:null,day:null,night:null});
+ }
+ const vib=D.displayEncounterRows({id:329,name:'Vibrava'});
+ a.deepEqual(matching('special',vib).map(r=>r.floor_name),['Entryway','Outside']);
+ a.equal(D.resultEncounterAreas(vib).single,null);
+});
+test('Larvesta lists substantiated named floors with distinct seasonal rates, never a room-average',()=>{
+ const rows=D.displayEncounterRows({id:636,name:'Larvesta'});
+ a.equal(rows.length,6);
+ for(const floor of ['B4F','B5F','B6F']){
+  const pools=rows.filter(r=>r.floor_name===floor);
+  a.deepEqual(pools.map(r=>[r.season,r.rarity_day]),[['Spring, Autumn, Winter','2.5%'],['Summer','5%']]);
+  for(const row of pools){
+   const rec=D.encounterConditionRecord(row);
+   a.equal(D.encounterCardGroupMatches('single',rec,row),true);
+   a.equal(D.publicEncounterSources(row).length,2);
+   a.equal(row.rarity_morning,row.rarity_day);
+   a.equal(row.rarity_night,row.rarity_day);
+  }
+ }
+ a.equal(D.resultEncounterAreas(rows).single.rate.percent,5);
 });

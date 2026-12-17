@@ -1239,14 +1239,14 @@ test('Reviewed fixture: Turnback Cave preserves matched level bands without assi
 
 test('Unova Routes 1 and 4 preserve separate methods, horde sizes and seasonal rates',()=>{
  const rowsFor=(id,area)=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name===area);
- for(const [area,total,methods] of [['Route 1',28,[['Tall Grass',3,100,0],['Shaking Grass',11,95,0],['Shaking Grass horde',5,5,5],['Surf',3,95,0],['Surf horde',1,5,5],['Super Rod',1,100,0],['Sweet Scent horde',3,100,3]]],['Route 4',46,[['Tall Grass',16,95,0],['Tall Grass horde',6,5,3],['Surf',1,95,0],['Surf horde',1,5,5],['Super Rod',15,100,0],['Rock Smash',6,100,0]]]]){
+ for(const [area,total,methods] of [['Route 1',28,[['Tall Grass',3,100,0],['Shaking Grass',11,95,0],['Shaking Grass horde',5,5,5],['Surf',3,95,0],['Surf horde',1,5,5],['Super Rod',1,100,0],['Sweet Scent horde',3,100,3]]],['Route 4',47,[['Tall Grass',16,95,0],['Tall Grass horde',6,5,3],['Surf',1,95,0],['Surf horde',1,5,5],['Super Rod',15,100,0],['Rock Smash',6,100,0]]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
   const special=all.filter(([,r])=>r.type==='Rippling Water phenomenon (Surf)');
   a.equal(special.length,1);
   const [[sourceId,spot]]=special;a.equal(sourceId,594);a.deepEqual([spot.min_level,spot.max_level],[30,40]);
   a.ok(!Object.keys(spot).some(k=>k.startsWith('rarity_')));
-  for(const [method,count,pool,h] of methods){const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
+  for(const [method,count,pool,h] of methods){const rows=all.filter(([,r])=>r.type===method&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&v.endsWith('%')));a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===(h===3)&&r.is_horde_5x===(h===5)));for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
    const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);a.equal(sum,pool,area+' '+method+' '+season+' '+time);
   }}
  }
@@ -1298,7 +1298,7 @@ test('Unova Routes 7 and 8 preserve separate grass, water, horde and seasonal wi
  a.ok(has(618,'Route 8','Surf','Autumn',32,34,['85%','85%','75%']));
  a.ok(has(339,'Route 8','Super Rod','All year',30,40,['70%','70%','70%']));
  a.ok(has(536,'Route 8','Surf horde','Spring / Summer / Autumn',30,31,['2.5%','2.5%','3%']));
- a.equal(rowsFor(531,'Route 7').length,0);a.equal(rowsFor(537,'Route 8').length,0);
+ a.equal(rowsFor(531,'Route 7').length,0);a.ok(rowsFor(537,'Route 8').every(r=>[r.rarity_morning,r.rarity_day,r.rarity_night].every(v=>v==null)));
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:618,locations:imported}),imported);
 });
 
