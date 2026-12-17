@@ -152,7 +152,9 @@
       "listedReward": 720,
       "rematchListed": false,
       "teamStatus": "Species unavailable in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "source": "https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=3770s",
+      "location": "At the Route 4 entrance to Nimbasa City on the first story visit, fight the Team Plasma Grunt threatening the Day-Care man. Receive the Bicycle from the man afterward; the Bicycle is separate from the Grunt’s battle payout."
     },
     {
       "id": "npc:unova:nimbasa-city:n",
