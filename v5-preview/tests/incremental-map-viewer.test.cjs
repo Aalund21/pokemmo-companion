@@ -176,3 +176,12 @@ test('section cache evicts least-recently-used entries and bounds large payloads
  cache.set('huge',{x:'x'.repeat(100)});assert.equal(cache.get('huge'),undefined);
  cache.set('d',{x:'x'.repeat(16)});assert.equal(cache.get('a'),undefined);assert.equal(cache.get('c'),undefined);assert.ok(cache.get('d'));
 });
+
+test('direct regional hotspots use only linked occupied native exits and exact tile footprints',()=>{
+ const {warpHitBox}=require('../v5-incremental-map-viewer.js');
+ const m={type:'warp',status:'linked',target:2,x:4,z:5,footprint:[3,1]},s={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10}],markers:[m]},names={'2':'House','3':'Other'};
+ assert.deepEqual(warpHitBox(m,s,names,1),{x:4,y:5,width:3,height:1});
+ for(const bad of [{...m,status:'unresolved'},{...m,target:9},{...m,x:10},{...m,x:1.5}])assert.equal(warpHitBox(bad,s,names,1),null);
+ assert.equal(warpHitBox(m,{...s,markers:[m,{...m,target:3}]},names,1),null);
+ assert.equal(warpHitBox(m,{...s,cells:[{x:0,z:0}]},names,1),null);
+});
