@@ -1,4 +1,4 @@
-import copy, io, sys, threading, unittest
+import copy, io, os, sys, threading, unittest
 from botocore.exceptions import ClientError
 from incremental_map_store import REGIONS, split, release_tree, read_preview, sha, encode
 from incremental_map_uploader import *
@@ -72,10 +72,14 @@ class UploadTests(unittest.TestCase):
     def test_bad_key_rejected(self):
         with self.assertRaises(ValueError):object_key('../escape')
 
+if __name__=='__main__' and len(sys.argv)==2 and not sys.argv[1].startswith('-'):
+    os.environ.setdefault('MAP_TEST_PREVIEW',sys.argv[1])
+
 class ActualPackageTests(unittest.TestCase):
-    @unittest.skipUnless(len(sys.argv)>1,'private package not supplied')
+    # unittest discovery supplies its own argv; only an explicit opt-in is a fixture.
+    @unittest.skipUnless(os.environ.get('MAP_TEST_PREVIEW'),'private package not supplied')
     def test_real_incremental_stage(self):
-        data=read_preview(sys.argv[1])[1];root,store=release_tree(*split(data));client=FakeS3();first=stage_remote(root,store,client,'fixture-bucket',upload=True)
+        data=read_preview(os.environ['MAP_TEST_PREVIEW'])[1];root,store=release_tree(*split(data));client=FakeS3();first=stage_remote(root,store,client,'fixture-bucket',upload=True)
         self.assertEqual(first['uploadedObjects'],len(store));second=stage_remote(root,store,client,'fixture-bucket',upload=True);self.assertEqual(second['uploadedObjects'],0)
         data['regions']['IPKE']['sections']['33']['markers'][0]['x']+=1
         newroot,newstore=release_tree(*split(data));third=stage_remote(newroot,newstore,client,'fixture-bucket',upload=True)
