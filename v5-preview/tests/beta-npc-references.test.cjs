@@ -57,7 +57,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('amulet')));
  assert.ok(read('Nimbasa City').npcs.some(n=>n.kind==='Battle Point shop'));
  assert.ok(read('Pokémon League').npcs.some(n=>n.kind==='Story travel'&&n.role.includes('return to N')));
- assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Party healing',[]],['Gift',['ultra-ball-3f']]]);
+ assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Story battle',[]],['Story capture requirement',[]],['Story travel',[]],['Story dialogue',[]],['Party healing',[]],['Gift',['ultra-ball-3f']]]);
  assert.deepEqual(read('Marvelous Bridge').npcs.flatMap(n=>n.itemIds),['adamant-orb','lustrous-orb','griseous-orb','big-mushroom']);
  assert.ok(read('Dragonspiral Tower').npcs.some(n=>n.itemIds.includes('gateau')));
  const storyStone=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:lenora-story-stone');
@@ -66,7 +66,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Marvelous Bridge').npcs.find(n=>n.id.endsWith(':patrat-shuffle')).role.includes('prerequisite is not verified'));
  assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
- assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Party healing','Story gift','Pokémon breeding','Shop']);
+ assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Story battle','Party healing','Story gift','Pokémon breeding','Shop']);
  assert.ok(read('Anville Town').npcs.some(n=>n.kind==='Train travel'));
  assert.equal(Object.keys(read('Anville Town').roleLinks).length,4);
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Pokémon appraisal'));
@@ -122,7 +122,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(!read('Route 6','Unova').npcs.some(n=>n.itemIds.includes('leaf-reward')));
  for(const [area,id,phrase] of [
   ['Nuvema Town','starter-gift-box','exactly one'],['Nuvema Town','mother','previous region'],
-  ['Nuvema Town','looker','return to the player’s house'],['Nacrene City','lenora-retaliate','Basic Badge'],
+  ['Nuvema Town','looker','optional six-sage hunt'],['Nacrene City','lenora-retaliate','Basic Badge'],
   ['Striaton City','first-gym-work-up','depending on your starter'],['Castelia City','morimoto-mew','not to catch it'],
   ['Pokémon League','alder-rematch-lati','not a catch'],['Route 5','gourmet-maid','She buys items'],
   ['Route 5','alder','not battling Alder here']
@@ -131,6 +131,96 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(hit.length,1);assert.ok(hit[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
  }
  assert.ok(!read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':starter-gift-box')).itemIds.length);
+ const sages=[['Chargestone Cave','bronius','B2F','beat the Team Plasma grunts','rock-polish'],['Route 18','rood','Southwest beach','Surf through Route 17','double-team'],['Relic Castle','ryoku','Lowest floor','Nasty Plot','tm-nasty-plot-12'],['Cold Storage','zinzolin','Storage container','same storage container','hone'],['Route 14','giallo','up the waterfalls','Route 18 field pickup','bulk-up'],['Dreamyard','gorm','beyond the Dreamyard basement route','Swords Dance','gorm-swords']];
+ for(const [area,id,location,detail,item] of sages){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].location.includes(location));assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[item]);assert.ok(ref.gifts.some(g=>g.id===item));assert.deepEqual(ref.roleLinks,{});
+ }
+ const looker=read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':looker'));
+ assert.ok(['Gorm','Zinzolin','Bronius','Ryoku','Rood','Giallo'].every(name=>looker.role.includes(name)));
+ const finale=[['Route 10','cheren-bridge','two Max Revives'],['Route 10','badge-check-gates','eighth badge'],["N's Castle",'concordia','Anthea'],["N's Castle",'grunt-return-to-league','separate return ride'],["N's Castle",'n-zekrom-story','catch Zekrom'],["N's Castle",'ghetsis-finale','Defeat N first'],["N's Castle",'anthemia-healing','heal your party']];
+ for(const [area,id,detail] of finale){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));
+  assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(read("N's Castle",'Unova').npcs.find(n=>n.id.endsWith(':anthemia-healing')).location.includes('Second floor'));
+ const handoffs=[['Chargestone Cave','n-exit-battle','Mistralton end'],['Mistralton City','cedric-skyla-introduction','Route 7'],['Celestial Tower','skyla-rooftop-bell','ring the bell'],['Icirrus City','brycen-tower-handoff','Dragonspiral Tower'],['Dragonspiral Tower','n-roof-dialogue','not a battle'],['Dragonspiral Tower','alder-relic-castle','through Desert Resort'],['Relic Castle','ghetsis-story-clue','back to Nacrene Museum']];
+ for(const [area,id,detail] of handoffs){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));
+  assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ const early=[['Accumula Town','juniper-center-intro','Route 1 catching tutorial'],['Accumula Town','n-first-battle','Team Plasma rally'],['Route 2','mother','Running Shoes'],['Route 2','bianca-striaton','not the opening battle'],['Dreamyard','plasma-munna-rescue','C-Gear'],['Route 3','cheren-wellspring','follow Cheren'],['Wellspring Cave','plasma-rescue','reward is outside'],['Route 3','heal-ball-giver','not a pickup inside']];
+ for(const [area,id,detail] of early){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(read('Route 2','Unova').npcs.find(n=>n.id.endsWith(':mother')).itemIds.includes('mom-shoes'));
+ assert.deepEqual(read('Wellspring Cave','Unova').npcs[0].itemIds,[]);
+ const bridge=[['Castelia City','burgh-pier-handoff','opposite the Gym'],['Castelia City','plasma-hideout','separate from the Gym battle'],['Route 4','cheren-nimbasa-road','Gym win'],['Nimbasa City','n-ferris-wheel','ride scene'],['Nimbasa City','elesa-bianca-father','dialogue scene'],['Route 5','cheren-drawbridge-road','separate from teaming up'],['Driftveil City','clay-cold-storage-lead','before challenging'],['Cold Storage','plasma-container-clear','not Zinzolin']];
+ for(const [area,id,detail] of bridge){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ const moves=[['Route 13','starter-finisher-tutor','Frenzy Plant'],['Opelucid City','draco-meteor-older-tutor','moved to TMs'],['Castelia City','regional-move-master','Blue Shards'],['Castelia City','move-relearner','pre-evolution'],['Mistralton City','hidden-power-check','does not change the type'],['Driftveil City','pledge-tutor','check the NPC']];
+ for(const [area,id,detail] of moves){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ const mountainAndMall=[['Shopping Mall Nine','worker-thunderstone','answer yes',['thunderstone']],['Shopping Mall Nine','evolution-stone-counter','current stock and prices',[]],['Shopping Mall Nine','tm-counter','Hyper Beam and Thunder Wave',[]],['Twist Mountain','cheren-icirrus-exit','not the rival battle',[]],['Twist Mountain','fossil-worker','not independently confirmed',[]],['Opelucid City','alder-before-gym','follow Iris to the house',[]],['Opelucid City','drayden-before-gym','not a Drayden battle',[]]];
+ for(const [area,id,detail,items] of mountainAndMall){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
+ }
+ const exchangesAndGifts=[
+  ['Dreamyard','early-monkey-giver','don’t need Cut',['early-monkey-gift']],
+  ['Desert Resort','juniper-rage-candy-bar','Darmanitan statue',['ragecandybar']],
+  ['Accumula Town','gate-building-npc','talk to the man upstairs',['gate-pokeball']],
+  ['Nuvema Town','cedric','separate from Looker',['national-dex']]
+ ];
+ for(const [area,id,detail,items] of exchangesAndGifts){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.toLowerCase().includes(detail.toLowerCase()));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
+ }
+ const craftingTrip=[
+  ['Castelia City','berry-powder-crafter','current recipe'],
+  ['Driftveil City','berry-powder-crafter','separate from the market herb seller'],
+  ['Driftveil City','herb-seller','Energy Powder and Heal Powder'],
+  ['Pokémon League','berry-powder-crafter','before entering the Elite Four rooms'],
+  ['Black City','evolution-stone-counter','Fire Stone, Thunder Stone, and Water Stone']
+ ];
+ for(const [area,id,detail] of craftingTrip){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(cards[0].source.startsWith('https://'));
+ }
+ const lateStory=[
+  ['Tubeline Bridge','ghetsis-shadow-triad','not a fight'],
+  ['Route 9','baseball-fling-gift','TM Fling'],
+  ['Pokémon League','n-first-clear-handoff','not an Alder battle'],
+  ['Route 5','cheren-postgame-dialogue','separate from the required Route 5 battle'],
+  ['Victory Road','cheren-postgame-battle','Current cooldown, payout, and roster are not verified']
+ ];
+ for(const [area,id,detail] of lateStory){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(!read('Victory Road','Kanto').npcs.some(n=>n.id.endsWith(':cheren-postgame-battle')));
+ const firstFourBadges=[
+  ['Striaton City','cheren','Before entering the first Gym',['cheren-oran']],
+  ['Nacrene City','n-museum-approach','challenge Lenora',[]],
+  ['Castelia City','bianca-north-gate-battle','Cheren’s battle farther along Route 4',[]],
+  ['Route 4','badge-worker','Insect Badge from Burgh',[]],
+  ['Route 4','rest-house-healer','separate interaction from the listed TM Dig gift',[]],
+  ['Nimbasa City','day-care-man-bike','not an Elesa Gym reward',['bike']]
+ ];
+ for(const [area,id,detail,items] of firstFourBadges){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
