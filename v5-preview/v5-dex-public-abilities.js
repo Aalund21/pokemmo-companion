@@ -8,6 +8,15 @@
 const wiki='https://pokemmo.shoutwiki.com/w/index.php?title=Pok%C3%A9mon&oldid=66909';
 const national='https://github.com/PokeAPI/pokeapi/tree/5787c890a4d0650e4c624bf1d17e5e7286b4500c/data/v2/csv';
 const checked=Object.freeze({1:'bulbasaur',25:'pikachu',286:'breloom'});
+// Species-specific evidence overrides older National slot hints for these rows.
+// PokeMMO publishes exact ability changes in the Gen 9-2 PvP and 30 Oct 2026 updates.
+const pvpUpdate='https://forums.pokemmo.com/index.php?%2Ftopic%2F161849-pvp-updates-gen-9-2-dlc-and-reverse-nerfs%2F=&comment=2040300&do=findComment';
+const hailUpdate='https://forums.pokemmo.com/index.php?%2Ftopic%2F201356-changelog-30102026%2F=&comment=2248710&do=findComment';
+const slotEvidence=Object.freeze({
+ 109:'https://mmobreeder.com/pokemon/koffing',110:'https://mmobreeder.com/pokemon/weezing',
+ 275:pvpUpdate,393:pvpUpdate,394:pvpUpdate,395:pvpUpdate,459:hailUpdate,460:hailUpdate,
+ 613:'https://mmobreeder.com/pokemon/cubchoo',614:'https://mmobreeder.com/pokemon/beartic'
+});
 const data={
 1:[["Overgrow","Chlorophyll"],[2,3]],
 2:[["Overgrow","Chlorophyll"],[0,1]],
@@ -117,8 +126,8 @@ const data={
 106:[["Limber","Reckless","Unburden"],[0,0,1]],
 107:[["Keen Eye","Iron Fist","Inner Focus"],[0,0,1]],
 108:[["Own Tempo","Oblivious","Cloud Nine"],[0,0,1]],
-109:[["Levitate","Reactive Gas","Stench"],[0,-1,1]],
-110:[["Levitate","Reactive Gas","Stench"],[0,-1,1]],
+109:[["Levitate","Reactive Gas","Stench"],[2,2,3]],
+110:[["Levitate","Reactive Gas","Stench"],[2,2,3]],
 111:[["Lightningrod","Rock Head","Reckless"],[0,0,1]],
 112:[["Lightningrod","Rock Head","Reckless"],[0,0,1]],
 113:[["Natural Cure","Serene Grace","Healer"],[0,0,1]],
@@ -283,7 +292,7 @@ const data={
 272:[["Swift Swim","Rain Dish","Own Tempo"],[0,0,1]],
 273:[["Chlorophyll","Early Bird","Pickpocket"],[0,0,1]],
 274:[["Chlorophyll","Early Bird","Pickpocket"],[0,0,1]],
-275:[["Chlorophyll","Early Bird","Pickpocket"],[0,-1,1]],
+275:[["Chlorophyll","Wind Rider","Pickpocket"],[2,2,3]],
 276:[["Guts","Scrappy"],[0,1]],
 277:[["Guts","Scrappy"],[0,1]],
 278:[["Keen Eye","Hydration","Rain Dish"],[0,0,1]],
@@ -401,9 +410,9 @@ const data={
 390:[["Blaze","Iron Fist"],[0,1]],
 391:[["Blaze","Iron Fist"],[0,1]],
 392:[["Blaze","Iron Fist"],[0,1]],
-393:[["Torrent","Defiant"],[0,-1]],
-394:[["Torrent","Defiant"],[0,-1]],
-395:[["Torrent","Defiant"],[0,-1]],
+393:[["Torrent","Competitive"],[2,3]],
+394:[["Torrent","Competitive"],[2,3]],
+395:[["Torrent","Competitive"],[2,3]],
 396:[["Keen Eye","Reckless"],[0,1]],
 397:[["Intimidate","Reckless"],[0,1]],
 398:[["Intimidate","Reckless"],[0,1]],
@@ -467,8 +476,8 @@ const data={
 456:[["Swift Swim","Storm Drain","Water Veil"],[0,0,1]],
 457:[["Swift Swim","Storm Drain","Water Veil"],[0,0,1]],
 458:[["Swift Swim","Water Absorb","Water Veil"],[0,0,1]],
-459:[["Snow Warning","Soundproof"],[0,1]],
-460:[["Snow Warning","Soundproof"],[0,1]],
+459:[["Snow Warning","Hail Warning","Soundproof"],[2,2,3]],
+460:[["Snow Warning","Hail Warning","Soundproof"],[2,2,3]],
 461:[["Pressure","Pressure","Pickpocket"],[0,0,1]],
 462:[["Magnet Pull","Sturdy","Analytic"],[0,0,1]],
 463:[["Own Tempo","Oblivious","Cloud Nine"],[0,0,1]],
@@ -621,8 +630,8 @@ const data={
 610:[["Rivalry","Mold Breaker","Unnerve"],[0,0,1]],
 611:[["Rivalry","Mold Breaker","Unnerve"],[0,0,1]],
 612:[["Rivalry","Mold Breaker","Unnerve"],[0,0,1]],
-613:[["Snow Cloak","Snow Plow","Rattled"],[0,-1,1]],
-614:[["Snow Cloak","Snow Plow","Swift Swim"],[0,-1,1]],
+613:[["Snow Cloak","Snow Plow","Rattled"],[2,2,3]],
+614:[["Snow Cloak","Snow Plow","Swift Swim"],[2,2,3]],
 615:[["Levitate"],[0]],
 616:[["Hydration","Shell Armor","Overcoat"],[0,0,1]],
 617:[["Hydration","Sticky Hold","Unburden"],[0,0,1]],
@@ -661,11 +670,11 @@ const data={
 };
 function get(id){
  if(!Number.isSafeInteger(id)||!Object.hasOwn(data,id))return null;
- const [names,flags]=data[id],slug=checked[id],speciesURL=slug?'https://pikammo.fr/Pokemmo/en/pokedex/'+slug:null;
+ const [names,flags]=data[id],slug=checked[id],speciesURL=slotEvidence[id]||(slug?'https://pikammo.fr/Pokemmo/en/pokedex/'+slug:null);
  const rows=names.map((name,i)=>({
   name,slot:flags[i]<0?'unknown':flags[i]%2?'hidden':'ordinary',
   slotSource:flags[i]<0?'unverified':flags[i]<2?'national':'community',
-  url:'https://pokemmo.shoutwiki.com/wiki/'+encodeURIComponent(name.replaceAll(' ','_'))
+  url:name==='Hail Warning'?hailUpdate:'https://pokemmo.shoutwiki.com/wiki/'+encodeURIComponent(name.replaceAll(' ','_'))
  }));
  return {rows,speciesURL};
 }
