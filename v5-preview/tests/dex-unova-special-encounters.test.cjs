@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
-const D=require('../v5-preview/v5-starter-dex.js');
+const D=require('../v5-starter-dex.js');
 for(const [id,name,area,method,min,max] of [
  [529,'Drilbur','Wellspring Cave','Dust Cloud phenomenon',12,15],
  [531,'Audino','P2 Laboratory','Rustling Grass phenomenon',36,38],

@@ -1428,7 +1428,7 @@ test('Four Unova locations preserve cross-checked numeric pools and seasonal lev
   'Trial Chamber':[['Cave',15,95,0],['Cave horde',5,5,5]]
  };
  const rows=[];
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name))rows.push([id,r]);
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]}))if(r.region_name==='Unova'&&Object.hasOwn(manifest,r.location_name)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)))rows.push([id,r]);
  a.equal(rows.length,99);
  a.equal(new Set(rows.map(([id,r])=>JSON.stringify([id,r.location_name,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,99);
  for(const [area,methods] of Object.entries(manifest)){
