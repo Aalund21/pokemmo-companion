@@ -1,0 +1,27 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),raids=require('../v5-raid-reference.js');
+const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),ui=read('v5-starter-dex-ui.js');
+function view(reference){
+ const start=ui.indexOf('function permanentRaidEncounterPanel'),end=ui.indexOf('function trackerSpeciesMeta',start);
+ return new Function('V5RaidReference','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds',ui.slice(start,end)+';return encounterAreaPanel;')(reference,{displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[]);
+}
+test('Where to find it shows six permanent raid references even without imported encounters',()=>{
+ const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s);
+ const names=new Function(h.slice(s,e)+';return names;')(),dex=require('../v5-starter-dex.js').build(names,[],[]);
+ const ids=new Set(),panel=view(raids);
+ for(const row of raids.rows){
+  const x=[...dex.values()].find(p=>p.name===row.boss);a.ok(x);
+  const html=panel(x,'','');ids.add(x.id);
+  a.equal((html.match(/data-dex-permanent-raid/g)||[]).length,1);
+  a.ok(html.includes(row.region+' · '+row.area));a.ok(html.includes(row.extra));
+  a.ok(html.includes('not a wild encounter'));a.ok(html.includes('No wild rows'));a.deepEqual(x.locations,[]);
+ }
+ a.equal(ids.size,6);
+ a.ok(ui.includes('const encounter=encounterAreaPanel(x,hunt,trade+other)'));
+ a.ok(h.includes('src="v5-raid-reference.js"'));
+});
+test('raid location never leaks to another Pokémon and works without the provider',()=>{
+ const panel=view(raids);
+ a.ok(!panel({id:25,name:'Pikachu',locations:[]},'','').includes('data-dex-permanent-raid'));
+ a.ok(!view(undefined)({id:485,name:'Heatran',locations:[]},'','').includes('data-dex-permanent-raid'));
+});
