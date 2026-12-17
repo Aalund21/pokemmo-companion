@@ -66,7 +66,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Marvelous Bridge').npcs.find(n=>n.id.endsWith(':patrat-shuffle')).role.includes('prerequisite is not verified'));
  assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
  assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
- assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Party healing','Story gift','Pokémon breeding','Shop']);
+ assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Story battle','Party healing','Story gift','Pokémon breeding','Shop']);
  assert.ok(read('Anville Town').npcs.some(n=>n.kind==='Train travel'));
  assert.equal(Object.keys(read('Anville Town').roleLinks).length,4);
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Pokémon appraisal'));
@@ -151,6 +151,13 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));
   assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
+ const early=[['Accumula Town','juniper-center-intro','Route 1 catching tutorial'],['Accumula Town','n-first-battle','Team Plasma rally'],['Route 2','mother','Running Shoes'],['Route 2','bianca-striaton','not the opening battle'],['Dreamyard','plasma-munna-rescue','C-Gear'],['Route 3','cheren-wellspring','follow Cheren'],['Wellspring Cave','plasma-rescue','reward is outside'],['Route 3','heal-ball-giver','not a pickup inside']];
+ for(const [area,id,detail] of early){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(read('Route 2','Unova').npcs.find(n=>n.id.endsWith(':mother')).itemIds.includes('mom-shoes'));
+ assert.deepEqual(read('Wellspring Cave','Unova').npcs[0].itemIds,[]);
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
