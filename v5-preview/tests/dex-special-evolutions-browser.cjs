@@ -16,7 +16,7 @@ const host=createServer();
     await search.fill(name);await p.locator('[data-starter-select="'+from+'"] [data-starter-card-open]').click();
     const dlg=p.getByRole('dialog',{name:name+' details',exact:true});
     const edge=dlg.locator('[data-dex-evolution-method="pokemmo-reference"][data-from="'+from+'"][data-to="'+to+'"]');
-    a.match(await edge.innerText(),message);a.ok(await edge.getByRole('link').count());
+    a.match(await edge.innerText(),message);await dlg.locator('.dex-evolution-sources summary').click();a.ok(await dlg.locator('.dex-evolution-sources').getByRole('link').count());
     await dlg.getByRole('button',{name:'Close Pokémon details'}).click();
    }
    await p.close();console.log(width,'PASS special evolution sources');
