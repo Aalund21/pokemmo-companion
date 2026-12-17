@@ -62,6 +62,23 @@ test('historical seasonal and story-only legends stay separate from permanent ra
   a.ok(!html.includes('data-dex-permanent-raid'));a.ok(!html.includes('data-dex-rotating-legendary'));
   if(name==='Zekrom')a.ok(html.includes('data-dex-area-map="unova:n-s-castle"'));else a.ok(!html.includes('data-dex-area-map'));
  }
- for(const name of ['Keldeo','Mewtwo','Lugia','Raikou','Heatran','Pikachu'])a.ok(!panel({id:1,name,locations:[]},'','').includes('data-dex-special-legendary'));
+ for(const name of ['Raikou','Heatran','Pikachu'])a.ok(!panel({id:1,name,locations:[]},'','').includes('data-dex-special-legendary'));
  a.equal(raids.rows.length,6);
+});
+
+test('four catch-and-hold legendaries are temporary and Keldeo remains historical only',()=>{
+ const panel=view(raids);
+ for(const [name,id] of [['Mewtwo','kanto:cerulean-cave'],['Lugia','johto:whirl-islands'],['Rayquaza','hoenn:sky-pillar'],['Arceus','sinnoh:mt-coronet']]){
+  const html=panel({id:1,name,locations:[]},'','');
+  a.ok(html.includes('Temporary hold (King of the Hill)'));
+  a.ok(html.includes('rather than expecting a spawn'));
+  a.ok(html.includes('logging out ends your hold'));
+  a.ok(html.includes('data-dex-area-map="'+id+'"'));
+  a.ok(!html.includes('data-dex-permanent-raid'));
+  if(name==='Arceus')a.ok(html.includes('Map overview'));
+ }
+ const former=panel({id:1,name:'Keldeo',locations:[]},'','');
+ a.ok(former.includes('Retired encounter reference'));
+ a.ok(former.includes('not a current acquisition location'));
+ a.ok(!former.includes('King of the Hill'));a.ok(!former.includes('data-dex-area-map'));
 });
