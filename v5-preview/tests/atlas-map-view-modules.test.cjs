@@ -16,6 +16,8 @@ test('tile route views preserve visibility, local directions, alternative status
  a.match(v.tileControls(m,u,route,0),/data-atlas-form="tileGrid"/);
  a.match(v.tileOverlay(m,u,route,0),/stroke="#00ffff"/);
  a.equal(v.tileOverlay(m,{layers:{Tiles:false}},route,0),'');
+ a.doesNotMatch(v.tileOverlay(m,{mode:'inspect-tile',layers:{}},route,0),/stroke="#bbb"/);
+ a.match(v.tileOverlay(m,{mode:'inspect-tile',imageTileGrid:true,layers:{}},route,0),/stroke="#bbb"/);
  a.equal(v.alternativeOverlay(m,u,0),'');
  setAlternative({status:'Compare',available:[{available:true,points:route.steps,missing:[],requirements:[]}],locked:[]});
  a.match(v.alternativeOverlay(m,u,0),/stroke="#00e5ff"/);
