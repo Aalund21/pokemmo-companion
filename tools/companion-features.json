@@ -72,6 +72,8 @@
       "v5-preview/v5-map-npc-card.js",
       "v5-preview/v5-incremental-map-viewer.js",
       "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas-route-view.js",
+      "v5-preview/v5-atlas-reference-view.js",
       "v5-preview/beta-npc-references.cjs",
       "v5-preview/beta-npc-native-links.cjs"
     ],
@@ -79,11 +81,13 @@
       "v5-preview/tests/map-npc-reference-loader.test.cjs",
       "v5-preview/tests/beta-npc-references.test.cjs",
       "v5-preview/tests/npc-interaction-cards.test.cjs",
-      "v5-preview/tests/incremental-map-viewer.test.cjs"
+      "v5-preview/tests/incremental-map-viewer.test.cjs",
+      "v5-preview/tests/atlas-map-view-modules.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/npc-art-review-browser.cjs",
-      "v5-preview/tests/map-npc-marker-browser.cjs"
+      "v5-preview/tests/map-npc-marker-browser.cjs",
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
   },
   "map-navigation": {
@@ -101,7 +105,10 @@
       "v5-preview/v5-route-reward-evidence.js",
       "v5-preview/v5-route-library-ui.js",
       "v5-preview/routes",
-      "v5-preview/rebuild-route-data.cjs"
+      "v5-preview/rebuild-route-data.cjs",
+      "v5-preview/v5-atlas-route-view.js",
+      "v5-preview/v5-atlas-reference-view.js",
+      "v5-preview/v5-atlas-ui.js"
     ],
     "tests": [
       "v5-preview/tests/area-map.test.cjs",
@@ -111,7 +118,8 @@
       "v5-preview/tests/directional-area-routes.test.cjs",
       "v5-preview/tests/map-overview-0268.test.cjs",
       "v5-preview/tests/directional-sketch-map.test.cjs",
-      "v5-preview/tests/route-separated-reference-data.test.cjs"
+      "v5-preview/tests/route-separated-reference-data.test.cjs",
+      "v5-preview/tests/atlas-map-view-modules.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/area-picker-browser.cjs"
