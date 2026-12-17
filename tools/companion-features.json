@@ -305,5 +305,26 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-storage": {
+    "description": "Local atlas IndexedDB image storage, transactional map writes and encrypted atlas backup/restore",
+    "sources": [
+      "v5-preview/v5-atlas-local-storage.js",
+      "v5-preview/v5-atlas-transfer.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas-backup.js",
+      "v5-preview/v5-portable.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-image-storage.test.cjs",
+      "v5-preview/tests/atlas-storage-transfer.test.cjs",
+      "v5-preview/tests/atlas-backup.test.cjs",
+      "v5-preview/tests/atlas-large-backup.test.cjs",
+      "v5-preview/tests/atlas-capacity.test.cjs",
+      "v5-preview/tests/atlas-ui-lifecycle-0302.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }

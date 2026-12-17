@@ -19,6 +19,10 @@ on:
       - 'v5-preview/v5-incremental-map-viewer.js'
       - 'v5-preview/v5-unova-map-refresh.js'
       - 'v5-preview/v5-atlas-ui.js'
+      - 'v5-preview/v5-atlas-local-storage.js'
+      - 'v5-preview/v5-atlas-transfer.js'
+      - 'v5-preview/tests/atlas-storage-transfer.test.cjs'
+      - 'v5-preview/tests/atlas-image-storage.test.cjs'
       - 'v5-preview/v5-atlas-route-view.js'
       - 'v5-preview/v5-atlas-reference-view.js'
       - 'v5-preview/v5-atlas-marker-view.js'
@@ -57,7 +61,7 @@ jobs:
           node-version: '22'
       - name: Check map module syntax
         run: |
-          for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs beta-unova-map-active.cjs v5-incremental-map-viewer.js v5-unova-map-refresh.js v5-atlas-ui.js v5-atlas-route-view.js v5-atlas-reference-view.js v5-atlas-marker-view.js v5-atlas-encounter-view.js v5-atlas-terrain-view.js v5-atlas-calibration-view.js v5-atlas-reconstruction-view.js v5-map-npc-card.js v5-built-in-area-maps.js v5-directional-sketch*.js; do node --check "$file" || exit 1; done
+          for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs beta-unova-map-active.cjs v5-incremental-map-viewer.js v5-unova-map-refresh.js v5-atlas-ui.js v5-atlas-local-storage.js v5-atlas-transfer.js v5-atlas-route-view.js v5-atlas-reference-view.js v5-atlas-marker-view.js v5-atlas-encounter-view.js v5-atlas-terrain-view.js v5-atlas-calibration-view.js v5-atlas-reconstruction-view.js v5-map-npc-card.js v5-built-in-area-maps.js v5-directional-sketch*.js; do node --check "$file" || exit 1; done
       - name: Run full offline preview regressions (includes private map tests)
         run: node --test --test-concurrency=1 tests/*.test.cjs
 
