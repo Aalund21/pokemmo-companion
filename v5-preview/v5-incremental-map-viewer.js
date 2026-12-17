@@ -124,6 +124,15 @@
   });
   return conflicting?null:{x,y,width,height};
  }
+ // The private pack has independent, unregistered native elevator artwork.
+ // Use it only when the exact room has no normal terrain, and never align
+ // navigation markers to a diagnostic image without a registered grid.
+ function elevatorArtwork(payload,region,id){
+  const s=payload?.section,a=payload?.johtoElevatorArt;
+  if(region!=='IPKE'||!s?.elevatorReference||s.elevatorReference.routingEnabled!==false||!Array.isArray(s.cells)||!Array.isArray(a?.sections)||!a.sections.some(n=>String(n)===id)||!imageUrl(a.overhead))return null;
+  if(s.cells.some(c=>imageUrl(payload.images?.[c.image])))return null;
+  return a.overhead;
+ }
  function cameraBox(width,height,vw,vh,camera){
   const zoom=Math.min(16,Math.max(1,camera.zoom)),scale=Math.min(vw/width,vh/height)*zoom;
   const w=vw/scale,h=vh/scale;
@@ -554,6 +563,14 @@
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
    cancelOverview();overviewButton.hidden=!overviewData?.components.length;componentPicker.hidden=true;
    prepare(w,h,prior?.camera);info.textContent='Tap a doorway, staircase or interaction.';
+   const diagnostic=elevatorArtwork(p,region,id);
+   if(diagnostic){
+    draw('image',{x:0,y:0,width:w,height:h,href:diagnostic,preserveAspectRatio:'xMidYMid meet','aria-label':'Native elevator artwork preview'});
+    exploreArea(id,referenceGroup(directory,id),[]);
+    title.textContent=label(id)+' · '+id;info.textContent='Native elevator artwork preview. Its tile alignment and walking paths are not verified.';
+    note.textContent='Separate artwork reference; no movement overlay is applied.';redraw();return;
+   }
+
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
    const group=referenceGroup(directory,id),markers=[];
    function inspect(m,sp,title){
@@ -629,6 +646,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
