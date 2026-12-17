@@ -34,6 +34,12 @@ const links=require('./beta-npc-native-links.cjs');
 // Area-level interactions: deliberately not sprite links or navigation coordinates.
 const nacreneSource='https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302';
 const areaInteractions={
+ 'unova:victory-road':[
+  {"id":"interaction:unova:victory-road:cheren-postgame-battle","name":"Cheren (post-story battle)","location":"Victory Road, Unova side near the League","kind":"Optional post-story battle","role":"A PokeMMO player reported battling Cheren here after completing the League. The area guide points to his separate Route 5 conversation first. Current cooldown, payout, and roster are not verified.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/profile/106256-mermeladadeguayava/&type=forums_topic_post&change_section=1"},
+ ],
+ 'unova:route-9':[
+  {"id":"interaction:unova:route-9:baseball-fling-gift","name":"Baseball player (Fling)","location":"Route 9 on arrival from Tubeline Bridge","kind":"Gift","role":"The baseball player tosses you TM Fling when you first arrive from Tubeline Bridge. This is a route gift, not an item you need to buy at Shopping Mall Nine.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"},
+ ],
  'unova:black-city':[
   {"id":"interaction:unova:black-city:evolution-stone-counter","name":"Evolution stone seller","location":"Poké Mart inside the Black City Pokémon Center","kind":"Shop","role":"The PokeMMO item guide lists this counter for basic evolution stones such as Fire Stone, Thunder Stone, and Water Stone. Check current stock and prices rather than relying on older listings.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/&do=findComment&comment=1734808"},
  ],
@@ -46,6 +52,7 @@ const areaInteractions={
   {"id":"interaction:unova:twist-mountain:cheren-icirrus-exit","name":"Cheren (Icirrus exit)","location":"Twist Mountain, near the Icirrus-side exit","kind":"Story dialogue","role":"On the non-winter story path a walkthrough describes speaking to Cheren again near the Icirrus-side exit. This is not the rival battle earlier on the Route 7 stairs.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"}
  ],
  'unova:route-5':[
+  {"id":"interaction:unova:route-5:cheren-postgame-dialogue","name":"Cheren (post-story visit)","location":"Route 5 after the Unova League story","kind":"Optional post-story dialogue","role":"A PokeMMO area guide lists a later conversation with Cheren on Route 5 that leads to his Victory Road battle. This is separate from the required Route 5 battle after Elesa; check the game for the exact unlock.","itemIds":[],"source":"https://pokemmo.fandom.com/wiki/Unova_Route_5"},
   {"id":"interaction:unova:route-5:cheren-drawbridge-road","name":"Cheren (Route 5 rival battle)","location":"Route 5 just west of Nimbasa City","kind":"Story battle","role":"After defeating Elesa, battle Cheren on Route 5. This is separate from teaming up with him for Alder’s Preschooler battle before the Driftveil Drawbridge.","itemIds":[],"source":"https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=4667s"},
  ],
  'unova:wellspring-cave':[
@@ -166,6 +173,7 @@ const areaInteractions={
   {id:'interaction:unova:chargestone-cave:nugget-brothers',name:'Nugget Brothers',location:'Chargestone Cave B1F',kind:'Gift',role:'Speak to the twins for the Nugget gifts.',itemIds:['nugget'],source:'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/'}
  ],
  'unova:tubeline-bridge':[
+  {"id":"interaction:unova:tubeline-bridge:ghetsis-shadow-triad","name":"Ghetsis and the Shadow Triad","location":"East end of Tubeline Bridge on the Route 8 to Route 9 approach","kind":"Story dialogue","role":"Continue east after the Flame Charge gift. The older PokeMMO walkthrough shows Ghetsis and the Shadow Triad here as a dialogue scene, not a fight; continue into Route 9 when the path is clear.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331"},
   {id:'interaction:unova:tubeline-bridge:flame-charge-giver',name:'Running Battle Girl',location:'Tubeline Bridge',kind:'Gift',role:'Talk to the running Battle Girl for TM Flame Charge.',itemIds:['flame'],source:'https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/'}
  ],
  'unova:route-18':[
@@ -224,6 +232,7 @@ const areaInteractions={
   {id:'interaction:unova:n-s-castle:ultra-ball-grunt',name:'Team Plasma Grunt (Ultra Ball)',location:'Third floor, west room',kind:'Gift',role:'Speak to the Grunt in the west room for the Ultra Ball gift.',itemIds:['ultra-ball-3f'],source:'https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132'}
  ],
  'unova:pokemon-league':[
+  {"id":"interaction:unova:pokemon-league:n-first-clear-handoff","name":"Elite Four to N’s Castle","location":"Pokémon League, after the four first-clear battles","kind":"Story progression","role":"Defeat Shauntal, Grimsley, Caitlin, and Marshal in any order, then use the statue to reach N. The first story clear leads to N’s Castle, not an Alder battle. Champion Alder belongs to the later League challenge.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480331"},
   {"id":"interaction:unova:pokemon-league:berry-powder-crafter","name":"Berry Powder crafter","location":"Poké Mart inside the Unova Pokémon League building","kind":"Crafting","role":"Use the League’s crafting counter for Berry Powder recipes before entering the Elite Four rooms. Check the current ingredient list in the crafting menu; this is not the ordinary Poké Mart checkout.","itemIds":[],"source":"https://pokemmo.fandom.com/wiki/Unova_Pok%C3%A9mon_League"},
   {"id":"interaction:unova:pokemon-league:alder-rematch-lati","name":"Champion Alder","location":"Unova Pokémon League champion room","kind":"Rematch / Pokédex sighting","role":"Alder can field Latias or Latios in a League rematch. The team varies; this is a chance to see them, not a catch.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/185042-perfect-your-pok%C3%A9dex-everything-you-can-register/&do=findComment&comment=2249779"},
   {id:'interaction:unova:pokemon-league:castle-return-grunt',name:'Team Plasma Grunt (return to N’s Castle)',location:'Pokémon Center near the Elite Four entrance',kind:'Story travel',role:'Speak to this Grunt to return to N’s Castle if you left it or lost the Zekrom battle.',itemIds:[],source:'https://support.pokemmo.com/knowledgebase/article/catching-zekrom'}
