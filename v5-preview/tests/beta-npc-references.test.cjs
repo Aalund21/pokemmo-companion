@@ -40,7 +40,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
  const nacrene=read('Nacrene City'),mistralton=read('Mistralton City'),icirrus=read('Icirrus City');
  const dye=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:dye');
- assert.equal(dye.role,'PokeMMO walkthroughs disagree on whether Dye asks for Cottonee or Petilil. Check which Pokémon she requests and what she offers before trading.');
+ assert.ok(dye.role.startsWith('PokeMMO walkthroughs disagree on whether Dye asks for Cottonee or Petilil. Check which Pokémon she requests and what she offers before trading.'));
  assert.ok(nacrene.npcs.some(n=>n.itemIds.includes('soda')));
  assert.ok(mistralton.npcs.some(n=>n.itemIds.includes('sharp-beak')));
  assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
@@ -257,6 +257,17 @@ test('Unova service cards use scoped area references without inferred actor mark
   ['Chargestone Cave','juniper','not an egg you hatch',['lucky-egg']]
  ];
  for(const [area,id,detail,items] of mountainServices){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+ }
+ const optionalReturns=[
+  ['Nimbasa City','ferris-wheel-optional-trainer','separate from N’s required story battle',[]],
+  ['Celestial Tower','nurse-sachiko-service','repeat-heal conditions were not independently verified',[]],
+  ['Route 18','house-party-healer','rather than the Ranger',[]],
+  ['Route 18','larvesta-egg-giver','surfing through Route 17',['larvesta-egg']],
+  ['Nacrene City','dye','optional battle after trading',[]]
+ ];
+ for(const [area,id,detail,items] of optionalReturns){
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
  }
