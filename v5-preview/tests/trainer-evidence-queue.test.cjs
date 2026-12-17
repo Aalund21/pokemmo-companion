@@ -18,3 +18,21 @@ test('malformed detailed roster never falls back to summary',()=>{for(const team
 test('ambiguous trainer IDs produce no actionable roster row',()=>{const x=build([r('a',[t('x',[{level:5}]),t('x',[{species:'Pikachu',level:6}])])],ref([o('a','x')]));a.equal(x.rows.length,0);a.equal(x.issues.length,1);a.equal(x.unmapped.length,1);});
 test('sparse base roster stays explicitly unresolved',()=>{const x=build([r('a',[t('x',[,])])],ref([]));a.equal(x.rows[0].rosterIssue,'Invalid or empty source roster');});
 test('missing or invalid levels are independent from species gaps',()=>{const x=build([r('a',[t('x',[{species:'Pikachu',level:0},{species:'Patrat',level:101}])])],ref([]));a.equal(x.summary.missingSpeciesSlots,0);a.equal(x.rows[0].slots.filter(s=>s.levelMissing).length,2);});
+
+test('required early Unova Plasma cards show story locations without guessing slot identity',()=>{
+ const routes=[require('../routes/unova-dreamyard.json'),require('../routes/unova-castelia-city.json')];
+ const targetIds=[
+  ['npc:unova:dreamyard:grunt-1','npc:unova:dreamyard:grunt-2'],
+  ['npc:unova:castelia-city:team-plasma-grunt']
+ ];
+ const expected=[/Cut tree.*both Plasma Grunts.*Fennel/,/Gym Street.*before the Castelia Gym.*Ghetsis/];
+ for(const [i,area] of routes.entries()){
+  const entries=area.trainers.filter(t=>targetIds[i].includes(t.id));
+  a.deepEqual(entries.map(t=>t.id),targetIds[i]);
+  for(const t of entries){
+   a.match(t.location,expected[i]);a.ok(t.source.startsWith('https://'));
+   a.equal(t.rematchListed,false);a.ok(t.team.every(p=>p.species===null));
+   a.match(t.rewardStatus,/not verified|verify in game/);
+  }
+ }
+});

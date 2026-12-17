@@ -78,6 +78,31 @@ const host=createServer();
   a.ok(await table.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'table fits at '+width);
   await close(p);
 
+  p=await open(537,'Seismitoad');
+  await p.locator('[data-dex-detail-jump="encounters"]').click();
+  if(!await p.getByLabel('Encounter group').isVisible())await p.locator('[data-dex-encounter-filter-summary]').click();
+  await p.getByLabel('Encounter region').selectOption('Unova');
+  await p.getByLabel('Encounter group').selectOption('lure');
+  let visible=p.locator('[data-dex-encounter-row]');
+  a.equal(await visible.count(),1);
+  a.match(await visible.innerText(),/Route 8.*Lure/s);
+  await p.getByLabel('Encounter group').selectOption('special');
+  a.equal(await visible.count(),3);
+  a.match((await visible.allTextContents()).join(' '),/Moor of Icirrus/);
+  await close(p);
+  p=await open(636,'Larvesta');
+  await p.locator('[data-dex-detail-jump="encounters"]').click();
+  if(!await p.getByLabel('Encounter group').isVisible())await p.locator('[data-dex-encounter-filter-summary]').click();
+  await p.getByLabel('Encounter group').selectOption('');
+  await p.getByLabel('Encounter season').selectOption('Summer');
+  visible=p.locator('[data-dex-encounter-row]');
+  a.equal(await visible.count(),3);
+  a.ok((await visible.allTextContents()).every(t=>/5%/.test(t)&&!/2\.5%/.test(t)));
+  await p.getByLabel('Encounter season').selectOption('Winter');
+  a.equal(await visible.count(),3);
+  a.ok((await visible.allTextContents()).every(t=>/2\.5%/.test(t)));
+  await close(p);
+
   p=await open(25,'Pikachu');
   await p.locator('[data-dex-detail-jump="moves"]').click();
   const pikachuGrid=p.locator('[data-dex-move-group="level"]');
@@ -104,7 +129,12 @@ const host=createServer();
    const s={id:9001,name:'Breloom',obtainable:true,stats:{hp:80},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};
    const b={...s,id:1,name:'Bulbasaur',moves:[{id:33,name:'Tackle',type:'level',level:1},{id:73,name:'Leech Seed',type:'level',level:7},{id:14,name:'Swords Dance',type:'TM??'}]};
    const moves=[{id:33,name:'Tackle',type:'NORMAL',skill_damage_type:'PHYSICAL',base_power:41,base_accuracy:97,base_pp:34},{id:73,name:'Leech Seed',type:'GRASS',skill_damage_type:'STATUS',base_power:0,base_accuracy:91,base_pp:11}];
-   await v5Write({species:[s,b],moves},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
+   const spot={type:'Grass',region_name:'Kanto',min_level:12,max_level:12};
+   const charmander={...s,id:4,name:'Charmander',types:['FIRE'],abilities:[],locations:[
+    {...spot,location_name:'Practice Grove',rarity_day:'Lure',rarity_night:'--'},
+    {...spot,location_name:'Practice Trail',rarity_day:'25%'},
+    {...spot,location_name:'Practice Marsh',rarity_day:'Special',is_horde_5x:true}]};
+   await v5Write({species:[s,b,charmander],moves},state.current);await v5Refresh(state.current);go('Adventure','Find Pokémon');
   });
   p=await open(286,'Breloom');
   const importedStats=p.locator('[data-dex-base-stats]');
@@ -139,7 +169,31 @@ const host=createServer();
   a.match(await learn.innerText(),/Tackle.*Power\s*41.*Accuracy\s*97.*PP\s*34.*Leech Seed/s);
   a.doesNotMatch(await learn.innerText(),/Swords Dance/);
   await close(p);
-  a.deepEqual(errors,[]);console.log(width,'PASS abilities, move grid, method switching, sortable/filterable encounters, import precedence & guide');
+  p=await open(4,'Charmander');
+  await p.locator('[data-dex-detail-jump="encounters"]').click();
+  const importedEncounters=p.locator('[data-dex-encounter-locations]');
+  const advanced=importedEncounters.locator('[data-dex-encounter-filter-summary]');
+  if(!await advanced.evaluate(el=>el.parentElement.open))await advanced.click();
+  await importedEncounters.getByLabel('Encounter region').selectOption('');
+  const kind=importedEncounters.getByLabel('Encounter group');
+  const importedRow=name=>importedEncounters.locator('[data-dex-encounter-row]').filter({hasText:name});
+  const lure=importedRow('Practice Grove'),ordinary=importedRow('Practice Trail'),special=importedRow('Practice Marsh');
+  await kind.selectOption('lure');
+  a.match(await lure.innerText(),/Lure reference/);
+  a.equal(await lure.locator('[data-dex-time="day"]').innerText(),'—','qualitative lure does not invent a rate');
+  a.equal(await ordinary.count(),0);a.equal(await special.count(),0);
+  await kind.selectOption('single');
+  a.equal(await lure.count(),1,'lure can also be a single encounter');
+  a.equal(await ordinary.locator('[data-dex-time="day"]').innerText(),'25%');
+  a.equal(await special.count(),0);
+  await kind.selectOption('horde');
+  a.equal(await special.count(),0,'a Special export flag is not an ordinary horde');
+  await kind.selectOption('special');
+  a.match(await special.innerText(),/Special reference/);
+  a.equal(await special.locator('[data-dex-time="day"]').innerText(),'—');
+  a.equal(await lure.count(),0);a.equal(await ordinary.count(),0);
+  await close(p);
+  a.deepEqual(errors,[]);console.log(width,'PASS abilities, move grid, method switching, sortable/filterable encounters, import precedence and Lure/Special filters');
   await page.close();
  }}finally{await browser.close()}
  }finally{host.close()}

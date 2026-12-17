@@ -737,5 +737,17 @@
   "coverage": {
     "items": "Rendered city item table reviewed; gift conditions unverified",
     "trainers": "Partial: gym and den are distinct interiors; battle tables not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:blackthorn-city:clair-rising-badge-handoff",
+      "name": "Clair (Rising Badge handoff)",
+      "location": "Blackthorn Gym, after the first Clair battle",
+      "kind": "Story dialogue",
+      "role": "Clair does not award the Rising Badge immediately after the Gym battle. Surf north from behind the Gym to the Dragon's Den entrance, then complete the Shrine Master's quiz to finish the Rising Badge story. Whirlpool is for the route inside the cave, not for opening the entrance.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }

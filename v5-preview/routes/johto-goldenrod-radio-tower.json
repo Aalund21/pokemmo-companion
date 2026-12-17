@@ -673,5 +673,17 @@
     ],
     "status": "Embedded map panels visually reviewed; image bounds recorded; game tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:goldenrod-radio-tower:petrel-basement-key",
+      "name": "Petrel (Basement Key)",
+      "location": "Upper story floors of the Goldenrod Radio Tower",
+      "kind": "Story dialogue",
+      "role": "During the Team Rocket takeover, defeat Petrel to obtain the Basement Key. Return to the Goldenrod Underground Tunnel and use it on the locked door on the way to rescue the Radio Director.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }

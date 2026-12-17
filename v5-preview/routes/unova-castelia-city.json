@@ -523,9 +523,11 @@
       ],
       "listedReward": 680,
       "rematchListed": false,
-      "teamStatus": "Unresolved species remain unknown; source-listed levels",
+      "teamStatus": "Initial Castelia story battle; opponent species and lineup remain unverified.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Gym Street"
+      "floor": "Gym Street",
+      "location": "Outside the Team Plasma building on Gym Street, before the Castelia Gym battle. Beat the Grunt blocking the entrance to continue inside to the Ghetsis story scene.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
     },
     {
       "id": "npc:unova:castelia-city:rival-bianca",

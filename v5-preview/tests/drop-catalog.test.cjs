@@ -12,3 +12,24 @@ const test=require('node:test'),assert=require('node:assert/strict');
  test("search returns detached requirements",()=>{const r=api.search(rows,{method:"Rock Smash"})[0];r.requires.push("bad");assert.equal(api.search(rows,{method:"Rock Smash"})[0].requires.length,1)});
  test("temporary and mission-only references cannot become repeatable route drafts",()=>{for(const method of ["event","raid","phenomenon","mission reward"]){const r={...rows[0],method};assert.equal(api.canDraft(r),false);assert.throws(()=>api.draft(r,r.item));}assert.equal(api.canDraft({...rows[0],cadence:"Event only"}),false);});
 })(test,assert,require('../v5-drop-catalog.js'));
+
+test('23 known Johto trees show generation-independent PokeMMO harvest rules without starting a timer',()=>{
+ const routes=require('node:vm').runInNewContext(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+ const catalog=require('../v5-drop-catalog.js'), rows=catalog.build(routes), trees=rows.filter(r=>r.harvestRule);
+ assert.equal(trees.length,23);
+ for(const r of trees){
+  assert.equal(r.region,'Johto');assert.equal(r.cadence,'1 in-game day between harvests');
+  assert.match(r.harvestRule.eligibility,/Visit a healing center/);
+  assert.match(r.harvestRule.source,/comment=2239504\b/);
+  assert.equal(r.cooldown,null);assert.equal(r.readyAfter,null);
+  const draft=catalog.draft(r,r.item);
+  assert.equal(draft.harvestRule,r.harvestRule); assert.equal(draft.cooldown,null); assert.equal(draft.readyAfter,null);
+ }
+ for(const [area,count] of [['johto:route-42',3],['johto:route-43',1]]){
+  const sites=trees.filter(r=>r.areaId===area);assert.equal(sites.length,count);
+  for(const r of sites)assert.deepEqual(Array.from(r.requires).sort(),['Cut','Surf']);
+ }
+ assert.ok(trees.some(r=>r.areaId==='johto:route-30'&&r.item==='Pnk Apricorn'));
+ assert.ok(trees.some(r=>r.areaId==='johto:violet-city'&&r.item==='Ylw Apricorn'));
+ assert.ok(!trees.some(r=>r.areaId==='johto:route-26'||/box/i.test(r.item)));
+});

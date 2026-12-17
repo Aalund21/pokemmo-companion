@@ -679,7 +679,8 @@
     }
   ],
   "navigationNotes": [
-    "Mr. Briney boat service connects Route 104 and Route 109 after Peeko rescue according to source; exact unlock not verified. Gym dark maze gradually illuminates after battles. No Poké Mart per source. Dewford trend system and original Feebas effect not implemented according to source."
+    "Mr. Briney boat service connects Route 104 and Route 109 after Peeko rescue according to source; exact unlock not verified. Gym dark maze gradually illuminates after battles. No Poké Mart per source. Dewford trend system and original Feebas effect not implemented according to source.",
+    "Briney’s local dock connects Dewford with Route 104 toward Petalburg City and Route 109 toward Slateport. Board only where the story walkthrough places Briney; exact docking tiles and unlock requirements are unverified. PokeMMO references: https://pokemmo.fandom.com/wiki/Dewford_Town and https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/"
   ],
   "coverage": {
     "items": "Three supplied item table entries reviewed",
@@ -738,5 +739,17 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:dewford-town:briney-slateport-boat",
+      "name": "Mr. Briney (local boats)",
+      "location": "Dewford Town waterfront",
+      "kind": "Story transport",
+      "role": "Return to Mr. Briney after defeating Brawly and speaking to Steven in Granite Cave. The walkthrough then takes his local boat to Slateport City. This is separate from the interregional ferry at Slateport. To return toward Petalburg City, take Briney’s boat from Dewford to Route 104.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "PokeMMO walkthrough; exact boarding point and minimum travel prerequisites not independently verified."
+    }
+  ]
 }

@@ -187,8 +187,10 @@
       ],
       "listedReward": 520,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "Initial story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "location": "One of the two Galactic Grunts in the meadow’s Works Key rescue. Defeat both trainers before returning to Valley Windworks; this is not the Grunt guarding the Windworks door.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     },
     {
       "id": "npc:sinnoh:floaroma-meadow:galactic-grunt-b",
@@ -205,8 +207,10 @@
       ],
       "listedReward": 440,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "Initial story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "location": "One of the two Galactic Grunts in the meadow’s Works Key rescue. Defeat both trainers before returning to Valley Windworks; this is not the Grunt guarding the Windworks door.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     }
   ],
   "navigationNotes": [

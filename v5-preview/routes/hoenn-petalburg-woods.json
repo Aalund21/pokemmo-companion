@@ -160,8 +160,10 @@
       ],
       "listedReward": 180,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed initial reward; verify in game"
+      "teamStatus": "Initial story encounter documented in PokeMMO; opponent species unverified, level source-listed only.",
+      "rewardStatus": "Source-listed initial reward; verify in game",
+      "location": "Meet the Devon employee on your first trip north through the woods. Defeat the Team Aqua Grunt there; the employee then gives the Great Ball, separate from the Grunt’s cash payout.",
+      "source": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=700s"
     },
     {
       "id": "npc:hoenn:petalburg-woods:james",

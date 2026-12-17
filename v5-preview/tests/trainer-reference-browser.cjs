@@ -66,6 +66,13 @@ await roster.locator('xpath=..').getByText('Aerodactyl · Lv 54–82 (listed ran
 await roster.locator('xpath=..').getByText('Held item: Focus Sash',{exact:true}).first().waitFor();
 await roster.locator('xpath=..').getByText('Steelix · Lv 55–83 (listed range)',{exact:true}).waitFor();
 a.equal(await brock.getByRole('button',{name:'Edit planned team',exact:true}).count(),0,'Doubles must not present singles counter planning');
+// Initial story location must be visible on the actual preparation card, not only the map endpoint.
+await open(lookup);await lookup.locator('[name=text]').fill('Team Aqua Grunt (Devon Goods)');
+await lookup.locator('[name=region]').selectOption('Hoenn');await lookup.getByRole('button',{name:'Find trainer'}).click();await open(lookup);
+await p.locator('[data-library-lookup-open]').locator('xpath=..').filter({hasText:'Rusturf Tunnel'}).getByRole('button',{name:'Open trainer'}).click();
+const rusturf=p.getByRole('heading',{name:'Battle preparation: Team Aqua Grunt (Devon Goods)',exact:true}).locator('xpath=..');
+a.match(await rusturf.locator('[data-trainer-story-location]').innerText(),/Route 116.*Devon Goods.*Rock Smash/s);
+a.doesNotMatch(await rusturf.innerText(),/Poochyena|¥220/);
 // Review a synthetic single-cell sheet, then delete its source through the real asset UI.
 await p.evaluate(()=>go('Settings','Artwork coverage'));
 const sheet=p.locator('form[data-sheet-review]');await sheet.locator('[name=path]').fill(path);

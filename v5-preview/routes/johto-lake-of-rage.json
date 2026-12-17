@@ -127,5 +127,17 @@
       ],
       "verifiedInGame": false
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:johto:lake-of-rage:lance-to-mahogany",
+      "name": "Lance (Lake of Rage)",
+      "location": "Lake shore after the red Gyarados encounter",
+      "kind": "Story dialogue",
+      "role": "After resolving the red Gyarados encounter, return to shore and speak to Lance. Then meet him at the souvenir shop in Mahogany Town to investigate Team Rocket.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
   ]
 }

@@ -806,7 +806,8 @@
   ],
   "navigationNotes": [
     "Four layout sectors: Exterior and Interior 1–3. Strength required for Interior 1 items; Strength and Rock Smash for Interior 2; Rock Climb for selected pickups. Separate encounter tables: outside 54–58, entrance 55–58, inner 56–59, back room 67–70 (ordinary encounters); Rhyperior lure and 5x hordes. PDF ends at Ace Trainer Skylar heading; missing card and subsequent Mars/Jupiter teams, second/third battles not reconstructed. Heatran availability not confirmed.",
-    "Third supplied copy again stops during trainer section at the Skylar heading; no new full card available. Do not request the same page again. Remaining trainer details moved to independent research/game verification."
+    "Third supplied copy again stops during trainer section at the Skylar heading; no new full card available. Do not request the same page again. Remaining trainer details moved to independent research/game verification.",
+    "The story escort and the permanent Heatran raid are separate. PokeMMO staff confirmed the permanent raid: https://forums.pokemmo.com/index.php?/topic/185497-the-stupid-ideas-in-heatran-raids/&do=findComment&comment=2148131"
   ],
   "coverage": {
     "items": "22 visible rows with cumulative area requirements",
@@ -885,5 +886,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:stark-mountain:buck-escort",
+      "name": "Buck",
+      "location": "Stark Mountain interior",
+      "kind": "Story escort",
+      "role": "Buck accompanies you during the Stark Mountain story escort. The escort does not award Heatran; Heatran is a separate permanent raid.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/188112-supersstrings/",
+      "verification": "PokeMMO player reference; exact actor placement and encounter details unverified."
+    }
+  ]
 }

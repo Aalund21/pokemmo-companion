@@ -588,5 +588,17 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-109:briney-return-boat",
+      "name": "Mr. Briney (Dewford return boat)",
+      "location": "Route 109 south of Slateport City",
+      "kind": "Story transport",
+      "role": "For the local return boat to Dewford Town, leave Slateport to the south and speak to Mr. Briney on Route 109. Do not go to the interregional ferry at the Slateport dock.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "PokeMMO walkthrough; exact boarding point and minimum travel prerequisites not independently verified."
+    }
+  ]
 }

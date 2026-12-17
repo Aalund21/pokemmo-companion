@@ -765,5 +765,17 @@
   "coverage": {
     "items": "Partial source review; additional items unknown",
     "trainers": "1 named entries; additional trainer references and current rosters may remain unverified; conditional gym first-battle references added, rematches unverified Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:cianwood-city:kirk-shuckie",
+      "name": "Kirk (Shuckie)",
+      "location": "Kirk’s house, Cianwood City",
+      "kind": "Pokémon loan",
+      "role": "Talk to Kirk about taking care of his Shuckle, nicknamed Shuckie. This is a reported safekeeping handoff, not a wild encounter. The exact party-space and return conditions have not been verified.",
+      "itemIds": [],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
+      "verification": "Source-listed PokeMMO NPC reference, also documented by the PokeMMO Wiki. Exact actor tile and current handoff conditions not independently verified."
+    }
+  ]
 }
