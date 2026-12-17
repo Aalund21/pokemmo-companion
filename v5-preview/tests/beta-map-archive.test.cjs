@@ -180,3 +180,15 @@ test('regional label anchors for disconnected areas remain on their own terrain'
  assert.deepEqual(c.regional[0].labels.find(l=>l.name==='Split Route'),{name:'Split Route',x:1.5,y:1.5});
  assert.deepEqual(c.regional[0].labels.find(l=>l.name==='Other Area'),{name:'Other Area',x:3.5,y:1.5});
 });
+
+test('Nuvema uses the confirmed northern path and native doorways, never the left tree boundary',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs');
+ const d={zoneDirectory:[{name:'Nuvema Town',zone:1,regional:[[0,4,4]]},{name:'Nuvema Town',zone:2},{name:'Route 1',zone:3,regional:[[0,4,3],[0,3,4]]}],matrices:{0:[{x:4,y:4,location:'Nuvema Town'},{x:4,y:3,location:'Route 1'},{x:3,y:4,location:'Route 1'}]},stitchedImages:{'0_4_4':'maps/a.png','0_4_3':'maps/z.webp','0_3_4':'maps/a.png'},interiorArtwork:{zones:{2:{'0_0':{path:'maps/a.png'}}}},nativeWarps:{records:{'1:0':{zone:1,target_zone:2,anchor:[4,4,9,4]}}}};
+ const html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const c=await buildCatalog(indexArchive(zip([['unova_overview.html',html],...entries.slice(1)])));
+ const markers=c.areas.find(a=>a.name==='Nuvema Town').views[0].markers;
+ const edges=markers.filter(m=>m.type==='adjacent');assert.equal(edges.filter(m=>m.walkable===true).length,1);
+ const north=edges.find(m=>m.walkable===true);assert.equal(north.destination.name,'Route 1');assert.deepEqual([north.x,north.y],[20.5/32,.5/32]);assert.deepEqual(north.hitbox,[19/32,0,22/32,4/32]);
+ assert.ok(edges.some(m=>m.x<.1&&m.walkable===false));
+ const house=markers.find(m=>m.key==='1:0');assert.deepEqual(house.hitbox,[5/32,0,14/32,5/32]);assert.equal(house.destination.zone,2);
+});
