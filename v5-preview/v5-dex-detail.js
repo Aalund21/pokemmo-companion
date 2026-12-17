@@ -16245,6 +16245,74 @@ const V5DexDetail=(function dex(){
  ];
  const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
  const reviewedExtraMoves=new Map([
+  [475,['gallade',[
+   ["MACHINE","False Swipe","NORMAL","Physical",40,100,40],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15]
+  ]]],
+  [121,['starmie',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Trick Room","PSYCHIC","Status",null,null,5],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15]
+  ]]],
+  [36,['clefable',[
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","After You","NORMAL","Status",null,null,15],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15]
+  ]]],
+  [448,['lucario',[
+   ["MACHINE","Swords Dance","NORMAL","Status",null,null,20],
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10]
+  ]]],
+  [479,['rotom',[
+   ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
+   ["MACHINE","Shadow Ball","GHOST","Special",80,100,15],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Sucker Punch","DARK","Physical",70,100,5]
+  ]]],
+  [148,['dragonair',[
+   ["MACHINE","Dragon Dance","DRAGON","Status",null,null,20],
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10]
+  ]]],
+  [468,['togekiss',[
+   ["MACHINE","Tailwind","FLYING","Status",null,null,15],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","After You","NORMAL","Status",null,null,15]
+  ]]],
+  [594,['alomomola',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Protect","NORMAL","Status",null,null,10],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15],
+   ["EGG","Mirror Coat","PSYCHIC","Special",null,100,20],
+   ["EGG","Refresh","NORMAL","Status",null,null,20]
+  ]]],
+  [620,['mienshao',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Swords Dance","NORMAL","Status",null,null,20],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["TUTOR","Bounce","FLYING","Physical",85,85,5],
+   ["TUTOR","Role Play","PSYCHIC","Status",null,null,10]
+  ]]],
   [25,['pikachu',[
    ["MACHINE","Surf","WATER","Special",90,100,15],
    ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
