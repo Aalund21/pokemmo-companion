@@ -141,7 +141,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   const catalog=p.endsWith('/catalog'),compressed=catalog&&snapshot.catalogGzip&&acceptsGzip(req.headers['accept-encoding']);
   const data=currentImage?image?.data:catalog?(compressed?snapshot.catalogGzip:snapshot.catalog):Buffer.from(JSON.stringify({release:snapshot.release}));
   if(!data)return send(404,'Not found');
-  const etag=compressed?validator(data,'gzip'):'"sha256-'+snapshot.release+'-catalog5-'+(currentImage?currentImage[1]:p.split('/').at(-1))+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':catalog?'Authorization, Accept-Encoding':'Authorization','ETag':etag,'Content-Type':currentImage?image.mime:'application/json; charset=utf-8',...(compressed?{'Content-Encoding':'gzip'}:{})};
+  const etag=catalog?validator(data,compressed?'gzip':'identity'):'"sha256-'+snapshot.release+'-catalog5-'+(currentImage?currentImage[1]:p.split('/').at(-1))+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':catalog?'Authorization, Accept-Encoding':'Authorization','ETag':etag,'Content-Type':currentImage?image.mime:'application/json; charset=utf-8',...(compressed?{'Content-Encoding':'gzip'}:{})};
   if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   return send(200,data,{...extra,'Content-Length':data.length});
@@ -153,7 +153,7 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   const index=await readIndex();if(!index)return send(503,'Hosted Unova checkpoint is not provisioned.');
   const image=catalog?null:await index.image(id),data=catalog?await readCatalog():image?.data;
   if(!data)return send(404,'Not found');
-  const etag='"sha256-'+UNOVA_PIN.sha+'-catalog5-'+(catalog?'catalog':id)+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':catalog?'application/json; charset=utf-8':image.mime};
+  const etag=catalog?validator(data,'identity'):'"sha256-'+UNOVA_PIN.sha+'-catalog5-'+id+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':catalog?'application/json; charset=utf-8':image.mime};
   if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   res.writeHead(200,{...headers,...extra,'Content-Length':data.length});return res.end(req.method==='HEAD'?undefined:data);
