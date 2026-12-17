@@ -1351,7 +1351,7 @@ test('Unova Route 10 and Badge Check Gates preserve separate matched encounter p
 test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=>{
  const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 11');
  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
- a.equal(all.length,87);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,87);
+ a.equal(all.length,89);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,89);
  const shadows=all.filter(([,r])=>r.type==='Shadow phenomenon');
  a.equal(shadows.length,1);
  const [[id,shadow]]=shadows;a.deepEqual([id,shadow.min_level,shadow.max_level],[581,60,65]);
@@ -1370,7 +1370,8 @@ test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=
  a.ok(has(550,'Surf','All year',50,52,['70%','70%','60%']));
  a.ok(has(118,'Super Rod','Autumn',30,40,['80%','80%','80%']));
  a.ok(has(526,'Rock Smash','All year',53,55,['20%','20%','20%']));
- for(const id of [22,49,119,193,472,587,589])a.equal(rowsFor(id).length,0);
+ for(const id of [22,49,119,193,472,587])a.equal(rowsFor(id).length,0);
+ a.deepEqual(rowsFor(589).map(row=>[row.type,row.rarity_day??null]),[['Dark Grass',null],['Grass',null]]);
  const imported=[{region_name:'Johto',location_name:'Imported',type:'Grass'}];a.equal(D.displayEncounterRows({id:550,locations:imported}),imported);
 });
 

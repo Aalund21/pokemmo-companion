@@ -57,3 +57,29 @@ test('Larvesta lists substantiated named floors with distinct seasonal rates, ne
  }
  a.equal(D.resultEncounterAreas(rows).single.rate.percent,5);
 });
+
+test('seven more species gain 11 PokeMMO listings without confusing Dark Grass, Surf lure, or rustle',()=>{
+ const cases=[
+ [545,'Scolipede',[['Lostlorn Forest','Dark Grass',39,'lure']]],
+ [576,'Gothitelle',[['Route 9','Dark Grass',43,'lure']]],
+ [579,'Reuniclus',[['Route 14','Dark Grass',59,'lure'],['Route 9','Tall Grass',41,'lure']]],
+ [589,'Escavalier',[['Route 11','Dark Grass',58,'lure'],['Route 11','Grass',60,'special'],['Route 6','Grass',29,'special']]],
+ [603,'Eelektrik',[['Undella Town','Surf',58,'lure']]],
+ [604,'Eelektross',[['Undella Bay','Surf',59,'lure'],['Route 13','Surf',58,'lure']]],
+ [617,'Accelgor',[['Route 6','Dark Grass',32,'lure']]]
+ ];
+ for(const [id,name,expected] of cases){
+  const rows=D.displayEncounterRows({id,name});
+  a.equal(rows.length,expected.length,name);
+  rows.forEach((row,i)=>{
+   const [area,type,level,group]=expected[i],rec=D.encounterConditionRecord(row);
+   a.deepEqual([row.location_name,row.type,row.min_level],[area,type,level]);
+   a.deepEqual(rec.rarity,{morning:null,day:null,night:null});
+   a.equal(D.encounterCardGroupMatches(group,rec,row),true);
+   a.equal(D.encounterCardGroupMatches(group==='special'?'lure':'special',rec,row),false);
+   a.equal(D.publicEncounterSources(row).length,2);
+   if(type==='Surf')a.deepEqual(D.huntSetup(rec).requirements,['Surf']);
+  });
+  a.equal(D.resultEncounterAreas(rows).single?.rate??null,null,'unrated references never gain a probability');
+ }
+});

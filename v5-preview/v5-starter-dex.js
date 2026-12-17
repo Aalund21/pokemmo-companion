@@ -783,9 +783,21 @@ for(const [id,slug,type,kind,places] of [
  [587,'emolga','Grass','grass',[['Route 5',null,23,25],['Route 6',null,29,30],['Lostlorn Forest',null,24,26],['Abundant Shrine',null,60,65],['Village Bridge',null,60,65]]],
  [593,'jellicent','Surf','water',[['Route 17',null,40,40],['Route 18',null,40,40],['Driftveil City',null,40,40],['P2 Laboratory',null,40,40],['Route 4',null,40,40],['Route 13',null,60,65]]],
  [598,'ferrothorn','Cave','lure',[["Challenger's Cave",'1F',59,59],["Challenger's Cave",'B1F',59,59],["Challenger's Cave",'B2F',59,59]]],
- [635,'hydreigon','Shadow','shadow',[['Route 15',null,64,65]]]
+ [635,'hydreigon','Shadow','shadow',[['Route 15',null,64,65]]],
+ [545,'scolipede','Dark Grass','lure',[['Lostlorn Forest',null,39,39]]],
+ [576,'gothitelle','Dark Grass','lure',[['Route 9',null,43,43]]],
+ [579,'reuniclus','Dark Grass','lure',[['Route 14',null,59,59]]],
+ [579,'reuniclus','Tall Grass','lure',[['Route 9',null,41,41]]],
+ [589,'escavalier','Dark Grass','lure',[['Route 11',null,58,58]]],
+ [589,'escavalier','Grass','grass',[['Route 11',null,60,65],['Route 6',null,29,30]]],
+ [603,'eelektrik','Surf','lure',[['Undella Town',null,58,58]]],
+ [604,'eelektross','Surf','lure',[['Undella Bay',null,59,59],['Route 13',null,58,58]]],
+ [617,'accelgor','Dark Grass','lure',[['Route 6',null,32,32]]]
 ]){
- const references=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
+ // Some databases label the newer dark-grass lure rows “Shaking Grass.”
+ // The qualifying Dark Grass habitat is corroborated by the sources below.
+ const darkGrassSource=slug==='accelgor'?'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/':'https://synergymmo.com/pokemon/'+slug+'/';
+ const references=Object.freeze([type==='Dark Grass'?darkGrassSource:'https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
  const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.'}[kind];
  unovaMissingWildLeads.set(id,Object.freeze([...(unovaMissingWildLeads.get(id)||[]),...places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
   region_name:'Unova',location_name,type,min_level,max_level,referenceSources:references,
