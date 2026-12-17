@@ -550,6 +550,16 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Hoenn_Route_104&oldid=70019",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:route-104:briney-dewford-boat",
+      "name": "Mr. Briney (Dewford boat)",
+      "location": "Mr. Briney’s cottage on the southern stretch of Route 104",
+      "kind": "Story transport",
+      "role": "After the Rustboro and Rusturf Tunnel story, speak to Mr. Briney for the boat to Dewford Town. This is a local Hoenn story ride, not the interregional ferry.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO walkthrough; exact boarding point and minimum travel prerequisites not independently verified."
     }
   ]
 }

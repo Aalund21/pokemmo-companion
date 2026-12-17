@@ -738,5 +738,17 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:dewford-town:briney-slateport-boat",
+      "name": "Mr. Briney (Slateport boat)",
+      "location": "Dewford Town waterfront",
+      "kind": "Story transport",
+      "role": "Return to Mr. Briney after defeating Brawly and speaking to Steven in Granite Cave. The walkthrough then takes his local boat to Slateport City. This is separate from the interregional ferry at Slateport.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO walkthrough; exact boarding point and minimum travel prerequisites not independently verified."
+    }
+  ]
 }
