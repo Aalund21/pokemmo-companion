@@ -826,5 +826,17 @@
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:ecruteak-city:gym-guide-burned-tower",
+      "name": "Ecruteak Gym guide (Morty’s whereabouts)",
+      "location": "Ecruteak Gym entrance",
+      "kind": "Story dialogue",
+      "role": "If the gym guide turns you away, head to the Burned Tower to find Morty and Eusine. Finish the rival and legendary-beast story scene there, then return to Ecruteak Gym. The scene is not a legendary catch.",
+      "itemIds": [],
+      "source": "https://pokemmo.fandom.com/wiki/Ecruteak_Gym",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }

@@ -347,5 +347,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:glitter-lighthouse:jasmine-amphy",
+      "name": "Jasmine (Amphy’s medicine)",
+      "location": "Upper room of the Glitter Lighthouse",
+      "kind": "Story dialogue",
+      "role": "Speak to Jasmine beside Amphy in the lighthouse. Obtain the SecretPotion from the Cianwood pharmacy and bring it back to her here. After delivering the medicine, head to Olivine Gym to challenge Jasmine.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "verification": "PokeMMO storyline reference; exact actor tile not independently verified."
+    }
+  ]
 }
