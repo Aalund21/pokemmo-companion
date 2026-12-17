@@ -283,6 +283,15 @@ test('Unova service cards use scoped area references without inferred actor mark
  const patch=read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':ability-patch-assistant'));
  assert.equal(patch.kind,'Pokédex completion reward');assert.ok(patch.role.includes('Caught OT')&&patch.role.includes('type of your Unova starter'));
  assert.ok(read('Nuvema Town','Unova').npcs.some(n=>n.id.endsWith(':juniper')&&n.itemIds.includes('false-swipe')));
+ const rematchReadiness=[
+  ['Striaton City','three-leader-rematch','18 hours and five other eligible trainer wins','Elite Four wins do not count'],
+  ['Castelia City','morimoto-mew','18-hour cooldown','see Mew, not to catch it'],
+  ['Undella Town','cynthia-seasonal-battle','18-hour cooldown','different roster on the first fight']
+ ];
+ for(const [area,id,detail,boundary] of rematchReadiness){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.ok(cards[0].role.includes(boundary));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
