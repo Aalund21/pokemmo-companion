@@ -25,3 +25,12 @@ test('overview tiles require exact component, region, version and requested imag
  for(let i=0;i<7;i++)await assert.rejects(c.tiles('BPRE',0,[id],release),/identity mismatch/);
  await assert.rejects(c.tiles('BPRE',0,[id,id],release),/Invalid/);await assert.rejects(c.tiles('BPRE',0,['../bad'],release),/Invalid/);await assert.rejects(c.tiles('BPRE',-1,[id],release),/Invalid/);assert.equal(calls,8);
 });
+
+test('release watcher deduplicates overlapping checks and abandons a disposed view',async()=>{
+ const {watchRelease}=require('../v5-incremental-map-viewer.js'),next='b'.repeat(64);let calls=0,resolve,signal,changes=0;
+ const c={release(s){calls++;signal=s;return new Promise(r=>{resolve=r})},async directory(){throw Error('Must not fetch a directory after disposal')}};
+ const watcher=watchRelease({client:c,region:'BPRE',release,pollMs:0,onChange(){changes++}});
+ const first=watcher.refresh(),second=watcher.refresh();assert.equal(first,second);assert.equal(calls,1);
+ watcher.dispose();assert.equal(signal.aborted,true);resolve(next);assert.equal(await first,false);
+ assert.equal(await watcher.refresh(),false);assert.equal(changes,0);
+});
