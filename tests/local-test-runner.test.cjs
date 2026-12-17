@@ -6,3 +6,40 @@ test('discovers both scopes and excludes manual browser scripts',()=>fixture(roo
 test('runs each group in correct cwd, serially, with no shell',()=>fixture(root=>{const calls=[];assert.equal(run(root,{spawn:(cmd,args,opts)=>{calls.push({cmd,args,opts});return {status:0}},log:()=>{}}),0);assert.equal(calls.length,2);assert.equal(calls[0].opts.cwd,path.join(root,'v5-preview'));assert.equal(calls[1].opts.cwd,root);assert.ok(calls.every(x=>x.cmd===process.execPath&&x.args.includes('--test-concurrency=1')&&!x.opts.shell));}));
 test('list makes no subprocess calls; explicit group honored',()=>fixture(root=>{const lines=[];assert.equal(run(root,{list:true,group:'root',log:s=>lines.push(s),spawn:()=>{throw Error('must not spawn')}}),0);assert.ok(lines.includes('tests/b.synthetic.mjs'));assert.ok(!lines.some(s=>s.includes('z.test.cjs')));}));
 test('failure, signal, spawn error, empty selection are nonzero',()=>fixture(root=>{for(const result of [{status:1},{signal:'SIGTERM'},{error:Error('missing')}])assert.equal(run(root,{spawn:()=>result,log:()=>{}}),1);fs.rmSync(path.join(root,'v5-preview/tests/z.test.cjs'));assert.equal(run(root,{group:'preview',spawn:()=>{throw Error('empty')},log:()=>{}}),1);assert.throws(()=>run(root,{group:'invalid'}));}));
+test('feature selection is exact across scopes and fails on an absent mapped test',()=>fixture(root=>{
+ const index={sample:{tests:['tests/b.synthetic.mjs','v5-preview/tests/z.test.cjs']}};
+ const {select}=require('../tools/run-local-tests.cjs');
+ assert.deepEqual(select(root,{feature:'sample',index}).map(g=>g.files.map(f=>path.relative(root,f))),[['v5-preview/tests/z.test.cjs'],['tests/b.synthetic.mjs']]);
+ assert.throws(()=>select(root,{feature:'sample',index,group:'root'}),/not both/);
+ assert.throws(()=>select(root,{feature:'constructor',index}),/Unknown feature/);
+ index.sample.tests.push('tests/missing.test.cjs');assert.throws(()=>select(root,{feature:'sample',index}),/Mapped test missing/);
+}));
+test('CLI preserves existing modes and validates feature options',()=>{
+ const {parse}=require('../tools/run-local-tests.cjs');
+ assert.deepEqual(parse(['--preview','--list']),{group:'preview',list:true});
+ assert.deepEqual(parse(['--feature','dex-matchups','--quiet']),{feature:'dex-matchups',quiet:true});
+ for(const args of [['--feature'],['--root','--feature','a'],['--features','--list'],['--locate','a','--quiet'],['--quiet','--quiet']])assert.throws(()=>parse(args),/Usage/);
+});
+test('quiet TAP summary retains failures and counts, not passing test names',()=>{
+ const {summarizeTap}=require('../tools/run-local-tests.cjs');
+ const lines=summarizeTap('TAP version 13\nok 1 - passing test\nnot ok 2 - broken test\n  ---\n  error: exact regression\n  ...\n# tests 2\n# pass 1\n# fail 1\n');
+ assert.match(lines.join('\n'),/broken test[\s\S]*exact regression/);assert.match(lines.join('\n'),/# fail 1/);assert.doesNotMatch(lines.join('\n'),/passing test/);
+});
+test('quiet mode runs real Node tests, preserves failure log, returns correct status',()=>fixture(root=>{
+ fs.writeFileSync(path.join(root,'v5-preview/tests/z.test.cjs'),"require('node:test')('pass',()=>{});");
+ const lines=[];assert.equal(run(root,{group:'preview',quiet:true,log:s=>lines.push(s)}),0);
+ assert.ok(lines.includes('# pass 1'));assert.ok(!lines.some(s=>s.startsWith('Full local failure log:')));
+ fs.writeFileSync(path.join(root,'v5-preview/tests/z.test.cjs'),"require('node:test')('broken',()=>{throw Error('fixture failure')});");
+ lines.length=0;assert.equal(run(root,{group:'preview',quiet:true,log:s=>lines.push(s)}),1);
+ const log=lines.find(s=>s.startsWith('Full local failure log: '));assert.ok(log);
+ const file=log.slice('Full local failure log: '.length);
+ try{assert.match(fs.readFileSync(file,'utf8'),/fixture failure/);assert.match(lines.join('\n'),/# fail 1/);}finally{fs.rmSync(path.dirname(file),{recursive:true,force:true});}
+}));
+test('feature index entry points exist and every focused test is discoverable',()=>{
+ const root=path.resolve(__dirname,'..'),index=require('../tools/companion-features.json'),{select}=require('../tools/run-local-tests.cjs');
+ for(const [name,f] of Object.entries(index)){
+  for(const p of [...f.sources,...f.browser])assert.ok(fs.existsSync(path.join(root,p)),name+': '+p);
+  assert.ok(new Set(f.tests).size===f.tests.length,name+': duplicate test');
+  assert.equal(select(root,{feature:name}).flatMap(g=>g.files).length,f.tests.length,name);
+ }
+});

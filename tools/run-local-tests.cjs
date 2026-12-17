@@ -1,27 +1,94 @@
 'use strict';
 // Explicit offline test runner; no package installation, remote calls or deployment.
-const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
+const features=require('./companion-features.json');
 function discover(root){
  const groups=[{name:'preview',cwd:path.join(root,'v5-preview'),dir:path.join(root,'v5-preview','tests')},{name:'root',cwd:root,dir:path.join(root,'tests')}];
  return groups.map(g=>({...g,files:fs.readdirSync(g.dir,{withFileTypes:true}).filter(e=>e.isFile()&&/(?:\.test\.(?:cjs|mjs|js)|\.synthetic\.mjs)$/.test(e.name)).map(e=>path.join(g.dir,e.name)).sort()}));
 }
-function run(root,{list=false,group='all',spawn=spawnSync,log=console.log}={}){
+function featureEntry(name,index=features){
+ if(!Object.hasOwn(index,name))throw Error('Unknown feature: '+name+' (use --features)');
+ return index[name];
+}
+function locate(name,log=console.log,index=features){
+ const f=featureEntry(name,index);
+ log(name+': '+f.description);
+ for(const [key,label] of [['sources','Source entry points'],['tests','Focused unit/synthetic tests'],['browser','Separate browser checks']]){
+  log(label+':');for(const p of f[key]||[])log('  '+p);
+ }
+}
+function select(root,{group='all',feature,index=features}={}){
  if(!['all','preview','root'].includes(group))throw Error('Unknown test group');
+ if(feature&&group!=='all')throw Error('Choose a feature or a test group, not both');
  const groups=discover(root).filter(g=>group==='all'||g.name===group);
+ if(!feature)return groups;
+ const wanted=new Set(featureEntry(feature,index).tests.map(f=>path.resolve(root,f)));
+ if(!wanted.size)throw Error('No tests mapped for '+feature);
+ const selected=groups.map(g=>({...g,files:g.files.filter(f=>wanted.delete(f))})).filter(g=>g.files.length);
+ if(wanted.size)throw Error('Mapped test missing from discovery: '+[...wanted].map(p=>path.relative(root,p)).join(', '));
+ return selected;
+}
+function summarizeTap(output){
+ const lines=output.split(/\r?\n/),summary=lines.filter(l=>/^# (?:tests|suites|pass|fail|cancelled|skipped|todo|duration_ms)\s/.test(l));
+ const failures=[];
+ for(let i=0;i<lines.length&&failures.length<6;i++)if(/^\s*not ok\b/.test(lines[i])){
+  const block=[lines[i]];
+  for(let j=i+1;j<Math.min(i+21,lines.length);j++){
+   if(/^\s*(?:ok|not ok)\b|^\s*# Subtest:/.test(lines[j]))break;
+   block.push(lines[j]);if(/^\s*\.\.\.\s*$/.test(lines[j]))break;
+  }
+  failures.push(block.map(l=>l.slice(0,240)).join('\n'));
+ }
+ return [...failures,...summary];
+}
+function runQuiet(g,args,spawn,log){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'companion-test-')),file=path.join(dir,'full.tap.log');
+ const fd=fs.openSync(file,'w');let result;
+ const env={...process.env};delete env.NODE_TEST_CONTEXT;
+ try{result=spawn(process.execPath,['--test-reporter=tap',...args],{cwd:g.cwd,stdio:['ignore',fd,fd],shell:false,env});}
+ catch(e){result={error:e};}
+ finally{fs.closeSync(fd);}
+ const failed=result.error||result.signal||result.status!==0;
+ const lines=summarizeTap(fs.readFileSync(file,'utf8'));
+ for(const l of lines)log(l);
+ if(failed){log('Full local failure log: '+file);}
+ else fs.rmSync(dir,{recursive:true,force:true});
+ return result;
+}
+function run(root,{list=false,group='all',feature,quiet=false,index=features,spawn=spawnSync,log=console.log}={}){
+ const groups=select(root,{group,feature,index});
  let exit=0;
  for(const g of groups){
-  log(g.name+': '+g.files.length+' test files');
+  log(g.name+': '+g.files.length+' test files'+(feature?' ('+feature+')':''));
   if(!g.files.length){exit=1;continue;}
   if(list){for(const f of g.files)log(path.relative(root,f));continue;}
-  const result=spawn(process.execPath,['--test','--test-concurrency=1',...g.files],{cwd:g.cwd,stdio:'inherit',shell:false});
+  const args=['--test','--test-concurrency=1',...g.files];
+  const result=quiet?runQuiet(g,args,spawn,log):spawn(process.execPath,args,{cwd:g.cwd,stdio:'inherit',shell:false});
   if(result.error||result.signal||result.status!==0){log(g.name+': failed'+(result.error?' ('+result.error.message+')':''));exit=1;}
  }
  return exit;
 }
+const usage='Usage: node tools/run-local-tests.cjs [--features | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME]]';
+function parse(args){
+ const opts={};const seen=new Set();
+ for(let i=0;i<args.length;i++){
+  const a=args[i];if(seen.has(a))throw Error(usage);seen.add(a);
+  if(a==='--list')opts.list=true;
+  else if(a==='--quiet')opts.quiet=true;
+  else if(a==='--features')opts.features=true;
+  else if(a==='--preview'||a==='--root'){if(opts.group)throw Error(usage);opts.group=a.slice(2);}
+  else if(a==='--feature'||a==='--locate'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
+  else throw Error(usage);
+ }
+ if((opts.features||opts.locate)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
+ return opts;
+}
 if(require.main===module){
  try{
-  const args=process.argv.slice(2);if(args.some(a=>!['--list','--preview','--root'].includes(a))||new Set(args).size!==args.length||args.includes('--preview')&&args.includes('--root'))throw Error('Usage: node tools/run-local-tests.cjs [--list] [--preview|--root]');
-  process.exitCode=run(path.resolve(__dirname,'..'),{list:args.includes('--list'),group:args.includes('--preview')?'preview':args.includes('--root')?'root':'all'});
+  const opts=parse(process.argv.slice(2));
+  if(opts.features)for(const [name,f] of Object.entries(features))console.log(name+': '+f.description);
+  else if(opts.locate)locate(opts.locate);
+  else process.exitCode=run(path.resolve(__dirname,'..'),opts);
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-module.exports={discover,run};
+module.exports={discover,run,select,locate,parse,summarizeTap};
