@@ -78,7 +78,11 @@ test('Evolution step methods prioritize exact imported identities; only explicit
  a.deepEqual(req({...char,imported:{evolutions:[{id:900,type:'LEVEL',val:19},{id:802,type:'LEVEL',val:37}]}},meleon).methods,['Level 19']);
  a.deepEqual(req({...char,imported:{evolutions:[{id:803,name:meleon.name,type:'LEVEL',val:19}]}},meleon),{methods:[],kind:'unknown'});
  a.equal(req({id:72},{id:73}).kind,'national-reference');
- a.equal(req({id:64},{id:65}).kind,'unknown');
+ const trade=req({id:64},{id:65});
+ a.equal(trade.kind,'pokemmo-reference');
+ a.deepEqual(trade.methods,['Trade with another player.']);
+ a.match(trade.source,/pokemmo-trade-evolutions$/);
+ a.equal(req({id:64},{id:68}).kind,'unknown','never use another species’ trade requirement');
  a.deepEqual(req({id:133},{id:134}).methods,['Use a Water Stone']);
  const location=req({id:133,imported:{evolutions:[{name:'Glaceon',type:'LEVEL_LOCATION_3',val:0}]}},{id:471,name:'Glaceon'});
  a.deepEqual(location.methods,['Level up near an Ice Rock']);
