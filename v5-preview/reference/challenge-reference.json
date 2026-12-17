@@ -446,11 +446,16 @@
       "areaId": "hoenn:rusturf-tunnel",
       "classification": "mandatory",
       "kind": "battle",
-      "targets": [],
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:rusturf-tunnel:team-aqua-grunt"
+        ]
+      ],
       "sourceIds": [
         "playthrough"
       ],
-      "note": "The early story battle is sourced but the canonical area currently lacks a stable trainer entry. Do not resolve it by guessing the roster or map tile."
+      "note": "Defeat the Team Aqua Grunt on the Route 116 side after Roxanne to rescue Peeko and recover the Devon Goods. This trainer is the first story encounter, not the later Rock Smash crossing. Roster, payout, and exact tile remain unverified."
     },
     {
       "id": "rusturf-poke-ball",
