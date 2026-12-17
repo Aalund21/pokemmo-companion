@@ -222,8 +222,10 @@
       "listedReward": 400,
       "rematchListed": false,
       "floor": "Ruins",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "Required early Dreamyard battle; individual team identities unverified.",
+      "rewardStatus": "Listed reward, not verified current payout",
+      "location": "Behind the Cut tree in the Dreamyard ruins, during the first-story encounter with both Plasma Grunts. Both battles are needed before returning to Fennel; the individual trainer-to-team pairing is unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
     },
     {
       "id": "npc:unova:dreamyard:grunt-2",
@@ -237,8 +239,10 @@
       "listedReward": 400,
       "rematchListed": false,
       "floor": "Ruins",
-      "teamStatus": "Species unresolved in source display",
-      "rewardStatus": "Listed reward, not verified current payout"
+      "teamStatus": "Required early Dreamyard battle; individual team identities unverified.",
+      "rewardStatus": "Listed reward, not verified current payout",
+      "location": "Behind the Cut tree in the Dreamyard ruins, during the first-story encounter with both Plasma Grunts. Both battles are needed before returning to Fennel; the individual trainer-to-team pairing is unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
     },
     {
       "id": "npc:unova:dreamyard:markus",
