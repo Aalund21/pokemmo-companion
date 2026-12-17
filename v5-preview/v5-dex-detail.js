@@ -16245,6 +16245,62 @@ const V5DexDetail=(function dex(){
  ];
  const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
  const reviewedExtraMoves=new Map([
+  [260,['swampert',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Hydro Cannon","WATER","Special",150,90,5],
+   ["TUTOR","Water Pledge","WATER","Special",80,100,10],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10]
+  ]]],
+  [257,['blaziken',[
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Swords Dance","NORMAL","Status",null,null,20],
+   ["TUTOR","Blast Burn","FIRE","Special",150,90,5],
+   ["TUTOR","Fire Pledge","FIRE","Special",80,100,10],
+   ["TUTOR","Bounce","FLYING","Physical",85,85,5]
+  ]]],
+  [254,['sceptile',[
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Frenzy Plant","GRASS","Special",150,90,5],
+   ["TUTOR","Grass Pledge","GRASS","Special",80,100,10],
+   ["TUTOR","Synthesis","GRASS","Status",null,null,5]
+  ]]],
+  [130,['gyarados',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10],
+   ["TUTOR","Bounce","FLYING","Physical",85,85,5]
+  ]]],
+  [52,['meowth',[
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["MACHINE","Seed Bomb","GRASS","Physical",80,100,15],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20]
+  ]]],
+  [446,['munchlax',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25],
+   ["TUTOR","After You","NORMAL","Status",null,null,15],
+   ["EGG","Pursuit","DARK","Physical",40,100,20]
+  ]]],
+  [216,['teddiursa',[
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25],
+   ["EGG","Belly Drum","NORMAL","Status",null,null,10],
+   ["EGG","Yawn","NORMAL","Status",null,null,10]
+  ]]],
+  [63,['abra',[
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15],
+   ["EGG","Guard Split","PSYCHIC","Status",null,null,10]
+  ]]],
   [46,['paras',[
    ["MACHINE","Substitute","NORMAL","Status",null,null,10],
    ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
