@@ -212,5 +212,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:wayward-cave:mira-escort",
+      "name": "Mira",
+      "location": "Wayward Cave main section",
+      "kind": "Story escort",
+      "role": "Speak to Mira if you want to escort her back to the entrance. She battles alongside you while you are together. This is separate from the hidden entrance to the Gible section.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2019/08/guia-pokemmo-detonado-pokemon-platinum-sinnoh.html",
+      "verification": "PokeMMO player reference; exact actor placement and encounter details unverified."
+    }
+  ]
 }

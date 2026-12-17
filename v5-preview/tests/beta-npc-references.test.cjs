@@ -42,6 +42,9 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  const iron=read('Iron Island','Sinnoh'),riley=iron.npcs.find(n=>n.id==='interaction:sinnoh:iron-island:riley');
  assert.match(riley.role,/escort partner joins that battle/);assert.deepEqual(riley.itemIds,['riley-riolu-egg']);
  assert.deepEqual(iron.npcs.find(n=>n.id==='interaction:sinnoh:iron-island:riley-strength').itemIds,['riley-hm-strength']);assert.deepEqual(iron.roleLinks,{});
+ for(const [area,id,keyText] of [['Wayward Cave','interaction:sinnoh:wayward-cave:mira-escort','hidden entrance to the Gible section'],['Stark Mountain','interaction:sinnoh:stark-mountain:buck-escort','does not award Heatran']]){
+  const ref=read(area,'Sinnoh'),cards=ref.npcs.filter(n=>n.id===id);assert.equal(cards.length,1);assert.ok(cards[0].role.includes(keyText));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
