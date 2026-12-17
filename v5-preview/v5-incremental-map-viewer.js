@@ -192,7 +192,23 @@
   }
   return centers;
  }
+ // Keep a small in-memory LRU of verified, release-pinned area responses.
+ // The client belongs to one map visit; nothing is written to browser storage.
+ function sectionCache(maxBytes=8*1048576,maxEntries=6){
+  const entries=new Map();let bytes=0;
+  return {
+   get(key){const entry=entries.get(key);if(!entry)return;entries.delete(key);entries.set(key,entry);return entry.payload},
+   set(key,payload){
+    const size=JSON.stringify(payload).length*2;
+    if(size>maxBytes||maxEntries<1)return;
+    if(entries.has(key)){bytes-=entries.get(key).size;entries.delete(key)}
+    while(bytes+size>maxBytes||entries.size>=maxEntries){const [old,entry]=entries.entries().next().value;entries.delete(old);bytes-=entry.size}
+    entries.set(key,{size,payload});bytes+=size;
+   }
+  };
+ }
  function createClient(fetcher){
+  const sections=sectionCache();
   const request=async(path,signal)=>readJson(await fetcher(prefix+path,{credentials:'same-origin',redirect:'error',cache:'no-cache',signal}));
   return {
    async start(region,signal){
@@ -225,7 +241,17 @@
     if(x?.schema!==1||x.region!==region||x.release!==release||x.component!==component||x.payload.component!==component||!dict(images)||Object.keys(images).length!==ids.length||!ids.every(id=>own(images,id)&&imageUrl(images[id])))throw Error('Map tile identity mismatch');
     return images;
    },
-   async section(region,id,release,signal){if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');return p}
+   async section(region,id,release,signal){
+    if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');
+    signal?.throwIfAborted();
+    const key=release+':'+region+':'+id,cached=sections.get(key);if(cached)return cached;
+    const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;
+    if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');
+    signal?.throwIfAborted();
+    const b=p.section.bounds;
+    if(Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[2]>b[0]&&b[3]>b[1])sections.set(key,p);
+    return p;
+   }
   };
  }
  // A single bounded poll at a time. Keep the current view until a complete new
@@ -607,6 +633,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
