@@ -35,9 +35,10 @@
     ]
   },
   "dex-encounters": {
-    "description": "Pok\u00e9mon encounter locations, filters, evolutions",
+    "description": "Pokémon encounter locations, filters, evolutions",
     "sources": [
       "v5-preview/v5-starter-dex.js",
+      "v5-preview/v5-starter-encounter-samples.js",
       "v5-preview/v5-starter-dex-ui.js",
       "v5-preview/v5-dex-detail.js",
       "v5-preview/v5-sinnoh-encounter-snapshot.js",
@@ -49,7 +50,8 @@
       "v5-preview/tests/starter-dex.test.cjs",
       "v5-preview/tests/dex-ranked-encounters.test.cjs",
       "v5-preview/tests/dex-special-evolutions.test.cjs",
-      "v5-preview/tests/dex-encounter-reference-link.test.cjs"
+      "v5-preview/tests/dex-encounter-reference-link.test.cjs",
+      "v5-preview/tests/starter-encounter-samples.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/dex-compact-filters-browser.cjs",
