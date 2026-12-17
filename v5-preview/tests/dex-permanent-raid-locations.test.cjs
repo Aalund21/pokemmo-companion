@@ -3,14 +3,15 @@ const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('no
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),ui=read('v5-starter-dex-ui.js');
 const dexTools=require('../v5-starter-dex.js');
 const routes=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
-function view(reference){
+const roaming=require('../v5-roaming-calendar.js');
+function view(reference,calendar=roaming){
  const helper=ui.indexOf('\nfunction encounterMapLink(');
  a.ok(helper>=0,'encounter map helper exists');
  const declaration=ui.lastIndexOf('\n',helper-1),mapEnd=ui.indexOf('\n}',helper)+2;
  a.match(ui.slice(declaration,helper),/let encounter(?:MapCatalog|Destination);/);
  a.ok(mapEnd>helper,'encounter map helper ends before the surrounding UI');
  const start=ui.indexOf('function permanentRaidEncounterPanel'),end=ui.indexOf('function trackerSpeciesMeta',start);
- return new Function('V5RaidReference','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return encounterAreaPanel;')(reference,{...dexTools,displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
+ return new Function('V5RaidReference','V5RoamingCalendar','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return encounterAreaPanel;')(reference,calendar,{...dexTools,displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
 }
 test('Where to find it shows six permanent raid references even without imported encounters',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s);
@@ -26,11 +27,23 @@ test('Where to find it shows six permanent raid references even without imported
   a.ok(html.includes('not a wild encounter'));a.ok(html.includes('No wild rows'));a.deepEqual(x.locations,[]);
  }
  a.equal(ids.size,6);
- a.ok(ui.includes('const encounter=encounterAreaPanel(x,hunt,trade+other)'));
+ a.ok(ui.includes('const encounter=encounterAreaPanel(x,hunt,trade+other)'));a.ok(h.includes('src="v5-roaming-calendar.js"'));
  a.ok(h.includes('src="v5-raid-reference.js"'));
 });
 test('raid location never leaks to another Pokémon and works without the provider',()=>{
  const panel=view(raids);
  a.ok(!panel({id:25,name:'Pikachu',locations:[]},'','').includes('data-dex-permanent-raid'));
  a.ok(!view(undefined)({id:485,name:'Heatran',locations:[]},'','').includes('data-dex-permanent-raid'));
+});
+
+test('rotating birds and beasts show regional rules without becoming raid or timed entries',()=>{
+ const panel=view(raids);
+ for(const [name,region,gate] of [['Articuno','Kanto','8 Kanto badges'],['Zapdos','Kanto','8 Kanto badges'],['Moltres','Kanto','8 Kanto badges'],['Entei','Johto','Defeat Ho-Oh'],['Raikou','Johto','Defeat Ho-Oh'],['Suicune','Johto','Defeat Ho-Oh']]){
+  const x={id:1,name,locations:[]},html=panel(x,'','');
+  a.equal((html.match(/data-dex-rotating-legendary/g)||[]).length,1);
+  a.ok(html.includes(region+' · Outdoor roaming'));a.ok(html.includes(gate));a.ok(html.includes('not a fixed route or a live sighting'));
+  a.ok(!html.includes('data-dex-permanent-raid'));a.ok(!html.includes('data-dex-area-map'));a.ok(!html.includes('data-roamer-rollover'));
+ }
+ for(const name of ['Pikachu','Lugia','Ho-Oh','Mewtwo','Heatran'])a.ok(!panel({id:1,name,locations:[]},'','').includes('data-dex-rotating-legendary'));
+ a.equal(roaming.speciesReference('Pikachu'),null);
 });
