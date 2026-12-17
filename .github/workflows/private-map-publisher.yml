@@ -1,0 +1,65 @@
+name: Private map publisher build preflight
+on:
+  push:
+    branches:
+      - 'chatgpt/v5-private-map-publisher-*'
+      - 'chatgpt/v5-railway-private-beta-*'
+      - v5-development
+    paths:
+      - 'tools/private-map-publisher/**'
+      - 'v5-preview/beta-unova-map-active.cjs'
+      - 'v5-preview/beta-map-archive.cjs'
+      - 'v5-preview/beta-map-catalog.cjs'
+      - 'v5-preview/beta-region-access.cjs'
+      - 'v5-preview/beta-server.cjs'
+      - '.github/workflows/private-map-publisher.yml'
+  pull_request:
+    branches:
+      - 'chatgpt/v5-private-map-publisher-*'
+      - 'chatgpt/v5-railway-private-beta-*'
+      - v5-development
+    paths:
+      - 'tools/private-map-publisher/**'
+      - 'v5-preview/beta-unova-map-active.cjs'
+      - 'v5-preview/beta-map-archive.cjs'
+      - 'v5-preview/beta-map-catalog.cjs'
+      - 'v5-preview/beta-region-access.cjs'
+      - 'v5-preview/beta-server.cjs'
+      - '.github/workflows/private-map-publisher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-map-publisher-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      AWS_EC2_METADATA_DISABLED: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install publisher requirements
+        timeout-minutes: 2
+        run: python -m pip install --disable-pip-version-check --retries 2 --timeout 30 -r tools/private-map-publisher/requirements.txt
+      - name: Run isolated build-time test discovery
+        run: |
+          stage="$RUNNER_TEMP/map-publisher-preflight"
+          mkdir -p "$stage/publisher" "$stage/reader"
+          cp tools/private-map-publisher/*.py "$stage/publisher/"
+          cp v5-preview/{beta-unova-map-active.cjs,beta-map-archive.cjs,beta-map-catalog.cjs,beta-region-access.cjs} "$stage/reader/"
+          cd "$stage/publisher"
+          env -u MAP_TEST_PREVIEW UNOVA_TEST_READER_DIR="$stage/reader" python -m unittest discover -p '*_test.py'
+      - name: Verify bootstrap pins match the checked-out beta source
+        working-directory: tools/private-map-publisher
+        run: |
+          test -f ../../v5-preview/beta-server.cjs
+          python -m unittest -v map_publish_bootstrap_test.BootstrapTests.test_actual_beta_pins
