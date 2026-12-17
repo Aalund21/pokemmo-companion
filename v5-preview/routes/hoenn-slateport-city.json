@@ -118,8 +118,10 @@
       ],
       "listedReward": 300,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Museum story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "location": "Upstairs in the Oceanic Museum during the Devon Goods delivery. Speaking to Captain Stern starts the two Team Aqua battles; clear both to finish the delivery. This is separate from the later harbor incident.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     },
     {
       "id": "npc:hoenn:slateport-city:grunt-2",
@@ -136,8 +138,10 @@
       ],
       "listedReward": 280,
       "rematchListed": false,
-      "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; verify battle stage"
+      "teamStatus": "Museum story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
+      "rewardStatus": "Source-listed payout; verify battle stage",
+      "location": "Upstairs in the Oceanic Museum during the Devon Goods delivery. Speaking to Captain Stern starts the two Team Aqua battles; clear both to finish the delivery. This is separate from the later harbor incident.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     }
   ],
   "navigationNotes": [
