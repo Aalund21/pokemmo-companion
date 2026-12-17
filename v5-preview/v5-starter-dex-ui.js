@@ -306,7 +306,7 @@ function visibleInEncounterSeason(value,season){
  return !listed.length||listed.includes(season);
 }
 const encounterColumns=[['region','Region'],['area','Area'],['method','Method'],['level','Levels'],['morning','Morning'],['day','Day'],['night','Night']];
-const encounterKinds=[['','Any group'],['single','Singles'],['horde','Any horde'],['3','3× hordes'],['5','5× hordes'],['special','Special references']];
+const encounterKinds=[['','Any group'],['single','Singles'],['horde','Any horde'],['3','3× hordes'],['5','5× hordes'],['lure','Lure references'],['special','Special references']];
 function encounterFilterValues(x){
  const u=prefs(),methods=[...new Set(D.displayEncounterRows(x).map(l=>D.encounterConditionRecord(l).method).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  return {region:regions.includes(u.cardEncounterRegion)?u.cardEncounterRegion:'',season:encounterSeasons.includes(u.cardEncounterSeason)?u.cardEncounterSeason:'',
@@ -343,13 +343,14 @@ function rankedEncounterRows(x,f){
   return visibleInEncounterSeason(l.season,f.season)&&(!f.method||r.method===f.method)&&
    D.encounterCardGroupMatches(f.group,r,l);
  }),f.region);
- const hints=x.hints.filter(l=>(!f.region||l.region===f.region)&&(!f.method||l.method===f.method)&&!f.group);
+ const hints=x.hints.filter(l=>(!f.region||l.region===f.region)&&(!f.method||l.method===f.method)&&(!f.group||f.group==='lure'));
  const floorLabel=(g,l)=>l.floor_name??l.floor??(l.location_name_full&&l.location_name_full!==g.area?l.location_name_full:null);
  const lead=(g,l,record)=>[
   floorLabel(g,l),
   record.season,D.encounterFormLabel(record),
   record.conditions.some(({key})=>key==='condition_special')?'Special reference':null,
-  ...record.conditions.flatMap(({key,value})=>/weather|lure|swarm|phenomen|time|alpha|event/i.test(key)&&(value===true||typeof value==='string'&&value.length<=42)?[value===true?key.replace(/^(is_|condition_)/,'').replaceAll('_',' '):value]:[]),
+  D.isLureEncounter(record)?'Lure reference':null,
+  ...record.conditions.flatMap(({key,value})=>!(value===true&&/^(?:condition_|is_)?lure$/i.test(key))&&/weather|lure|swarm|phenomen|time|alpha|event/i.test(key)&&(value===true||typeof value==='string'&&value.length<=42)?[value===true?key.replace(/^(is_|condition_)/,'').replaceAll('_',' '):value]:[]),
   ...D.huntSetup(record).requirements
  ].filter(v=>v!==null&&v!==undefined&&v!=='');
  const rows=ranked.flatMap(g=>g.rows.map(({row:l})=>{

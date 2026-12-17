@@ -28,3 +28,21 @@ test('mixed, blank and lure rarity values are not invented as Special',()=>{
  a.deepEqual(groups(explicit),['','special']);
  a.deepEqual(D.resultEncounterAreas([explicit]),{single:null,multi:null,hasMulti:false});
 });
+test('exact lure ratings support an overlapping filter without inventing a rate or lure item',()=>{
+ const hint=row('Grass',' Lure ','--','lure'), rec=record(hint);
+ a.equal(D.isLureEncounter(rec),true);
+ a.deepEqual(rec.conditions.filter(c=>c.key==='condition_lure'),[{key:'condition_lure',value:true}]);
+ a.deepEqual(rec.rarity,{morning:' Lure ',day:'--',night:'lure'});
+ a.equal(D.encounterCardGroupMatches('lure',rec,hint),true);
+ a.equal(D.encounterCardGroupMatches('single',rec,hint),true);
+ a.equal(D.resultEncounterAreas([hint]).single.rate,null);
+ const horde=row('Grass','Lure',null,null,{is_horde_5x:true});
+ a.equal(D.encounterCardGroupMatches('lure',record(horde),horde),true);
+ a.equal(D.encounterCardGroupMatches('5',record(horde),horde),true);
+ const explicit=row('Grass','15%',null,null,{condition_lure:'Source condition'});
+ a.equal(D.encounterCardGroupMatches('lure',record(explicit),explicit),true);
+ a.equal(D.resultEncounterAreas([explicit]).single.rate.percent,15);
+ for(const r of [row('Water','Lure','15%',null),row('Water','Lure','Rare',null),row('Water','--',null,null),row('Water','Lure',null,null,{condition_lure:false}),row('Grass','Special',null,null,{condition_lure:true})]){
+  a.equal(D.encounterCardGroupMatches('lure',record(r),r),false);
+ }
+});
