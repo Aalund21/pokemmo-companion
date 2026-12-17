@@ -281,7 +281,7 @@ function importedLearnset(p,x){
  const catalog=learnsetCatalog(v5Data('moves')||empty),selected=V5DexDetail.selectLearnset(id,p?.moves,catalog);
  const publicRef=selected.kind==='public'?selected:null,entries=selected.rows;
  if(selected.kind==='unavailable')return start+'</summary><p>No learnset loaded for this Pokémon. '+L(dexPublicEntry(x),'Check the species reference')+'</p></details>';
- const labels={level:'Level-up',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
+ const labels={level:'Level-up',MACHINE:'TM / HM',TUTOR:'Tutor','TM??':'Machine (export reference)',EGG:'Egg',PREVO:'Previous evolution',SPECIAL:'Special',EVOLVE:'Evolution','EGG & ITEM':'Egg / item'};
  const groups=new Map();
  for(const m of entries){const k=Object.hasOwn(labels,m.method)?m.method:'Other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
  const methods=[...groups].sort(([a],[b])=>Number(b==='level')-Number(a==='level'));
@@ -294,7 +294,7 @@ function importedLearnset(p,x){
    return '<article class="dex-move-card" data-dex-move-card'+(color?' style="--dex-move-color:'+color+'"':'')+'><div class="dex-move-heading"><b>'+esc(m.name)+'</b>'+(m.level===null?'':'<span data-dex-move-level>Lv '+esc(m.level)+'</span>')+'</div><div class="dex-move-type">'+(type?speciesTypeChips([type]):'<small>Type unknown</small>')+'<small class="dex-move-category">'+esc(m.category||'Category unknown')+'</small></div><div class="dex-move-stats">'+stat('Power',m.power)+stat('Accuracy',m.accuracy)+stat('PP',m.pp)+'</div>'+(!m.known?'<small class="dex-move-missing">Move metadata not imported</small>':'')+'</article>';
   }).join('')+'</div></details>';
  }).join('');
- return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>Public level-up reference only; other methods not loaded. '+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
+ return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
 function encounterRequirements(l){
  const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);

@@ -193,9 +193,43 @@ const V5DexDetail=(function dex(){
   return {sourceURLs,rows:list.map(([level,name,type,category,power,accuracy,pp])=>
    ({level,name,type,category,power,accuracy,pp,method:'level',known:true,publicReference:true}))};
  }
+ // A deliberately partial set of cross-checked non-level methods, not a full compatibility export.
+ const utilityTutorRows=[
+  ['TUTOR','Snore','NORMAL','Special',50,100,15],
+  ['TUTOR','Synthesis','GRASS','Status',null,null,5],
+  ['TUTOR','Worry Seed','GRASS','Status',null,100,10]
+ ];
+ const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
+ const reviewedExtraMoves=new Map([
+  [285,['shroomish',[utilitySubstitute,['EGG','Wake-Up Slap','FIGHTING','Physical',70,100,10],...utilityTutorRows]]],
+  [286,['breloom',[
+   ['MACHINE','False Swipe','NORMAL','Physical',40,100,40],utilitySubstitute,
+   ['MACHINE','Thunder Punch','ELECTRIC','Physical',75,100,15],...utilityTutorRows,
+   ['PREVO','Spore','GRASS','Status',null,100,15],['PREVO','Giga Drain','GRASS','Special',75,100,10]
+  ]]],
+  [503,['samurott',[
+   ['MACHINE','Waterfall','WATER','Physical',80,100,15],
+   ['MACHINE','Whirlpool','WATER','Special',35,85,15],
+   ['MACHINE','X-Scissor','BUG','Physical',80,100,15],
+   ['TUTOR','Aqua Tail','WATER','Physical',90,90,10],
+   ['TUTOR','Block','NORMAL','Status',null,null,5],
+   ['TUTOR','Covet','NORMAL','Physical',60,100,25],
+   ['TUTOR','Hydro Cannon','WATER','Special',150,90,5],
+   utilityTutorRows[0],['TUTOR','Water Pledge','WATER','Special',80,100,10]
+  ]]]
+ ]);
  function selectLearnset(id,imported,catalog){
   if(Array.isArray(imported))return {kind:'imported',sourceURLs:[],rows:imported.map(m=>moveDetails(m,catalog.get(m.id)))};
-  const ref=reviewedLearnset(id);
+  const ref=reviewedLearnset(id),extra=reviewedExtraMoves.get(id);
+  if(extra){
+   const [slug,moves]=extra;
+   const sourceURLs=['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug];
+   if(id===286)sourceURLs.push('https://forums.pokemmo.com/index.php?%2Ftopic%2F190473-making-a-overworld-team-with-100k-pokeyen-guide-for-new-players%2F=&comment=2184330&do=findComment');
+   if(id===503)sourceURLs.push('https://forums.pokemmo.com/index.php?%2Ftopic%2F157054-pokemmo-tutor-moves-listing-and-requirements-2nd-edition%2F=');
+   return {kind:'public',selectedMethods:true,sourceURLs:[...new Set([...(ref?.sourceURLs||[]),...sourceURLs])],
+    rows:[...(ref?.rows||[]),...moves.map(([method,name,type,category,power,accuracy,pp])=>
+     ({level:null,name,type,category,power,accuracy,pp,method,known:true,publicReference:true}))]};
+  }
   return ref?{kind:'public',...ref}:{kind:'unavailable',sourceURLs:[],rows:[]};
  }
 function genderPercentages(code){
