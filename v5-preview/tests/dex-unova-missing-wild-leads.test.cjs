@@ -106,3 +106,30 @@ test('six additional encounter cards keep floor, phenomenon, and lure join keys 
   }
  }
 });
+
+test('additional regional wild cards retain correct regions, conditions, and rate windows',()=>{
+ const cases=[
+ [40,'Wigglytuff','Unova',[['Route 14',null,56,'lure'],['Route 14',null,60,'special']]],
+ [65,'Alakazam','Sinnoh',[['Route 215',null,27,'lure']]],
+ [192,'Sunflora','Unova',[['Route 12',null,58,'lure'],['Route 12',null,60,'special']]],
+ [306,'Aggron','Unova',[['Giant Chasm','Entrance',60,'special']]],
+ [376,'Metagross','Unova',[['Giant Chasm','Entrance',61,'lure'],['Giant Chasm','Forest',62,'lure']]],
+ [416,'Vespiquen','Unova',[['Route 12',null,60,'special']]]
+ ];
+ for(const [id,name,region,expected] of cases){
+  const rows=D.displayEncounterRows({id,name});
+  a.equal(rows.length,expected.length,name);
+  rows.forEach((r,i)=>{
+   const rec=D.encounterConditionRecord(r),[area,sector,level,group]=expected[i];
+   a.deepEqual([r.region_name,r.location_name,r.floor_name??null,r.min_level],[region,area,sector,level]);
+   a.equal(D.encounterCardGroupMatches(group,rec,r),true);
+   a.deepEqual(rec.rarity,{morning:null,day:null,night:null});
+   a.equal(D.publicEncounterSources(r).length,2);
+   if(id===376)a.equal(r.type,'Dark Grass');
+  });
+ }
+ const v=D.displayEncounterRows({id:288,name:'Vigoroth'});
+ a.deepEqual(v.map(r=>[r.condition_subarea,r.type,r.season,r.rarity_day]),[
+  ['Inner','Dark Grass','Spring','2.5%'],['Inner','Dark Grass','Summer, Winter','5%'],['Inner','Dark Grass','Autumn','7.5%']]);
+ a.equal(D.resultEncounterAreas(v).single.rate.percent,7.5);
+});

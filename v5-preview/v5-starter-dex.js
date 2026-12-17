@@ -774,8 +774,8 @@ for(const [id,location_name,subarea,min_level,max_level,slug] of [
  shadowLeads.get(id).push(row);
 }
 // Reviewed area references for species with no prior bundled wild rows.
-const unovaMissingWildLeads=new Map();
-for(const [id,slug,type,kind,places] of [
+const sourcedWildLeads=new Map();
+for(const [id,slug,type,kind,places,region='Unova'] of [
  [329,'vibrava','Shadow','shadow',[['Dragonspiral Tower','Entryway',39,40],['Dragonspiral Tower','Outside',39,40]]],
  [534,'conkeldurr','Cave','lure',[['Twist Mountain','Cold Room',36,36],['Twist Mountain','Tunnel',36,36]]],
  [537,'seismitoad','Surf','water',[['Icirrus City',null,36,40],['Route 8',null,39,40],['Moor of Icirrus',null,39,40]]],
@@ -804,15 +804,23 @@ for(const [id,slug,type,kind,places] of [
  [528,'swoobat','Dust Cloud','dust',[['Wellspring Cave','1F',12,15]]],
  [542,'leavanny','Grass','grass',[['Lostlorn Forest',null,24,26],['Route 6',null,29,30]]],
  [573,'cinccino','Dark Grass','lure',[['Route 5',null,29,29]]],
- [573,'cinccino','Grass','grass',[['Cold Storage',null,28,29],['Route 16',null,23,25],['Route 5',null,23,25],['Route 9',null,41,42]]]
+ [573,'cinccino','Grass','grass',[['Cold Storage',null,28,29],['Route 16',null,23,25],['Route 5',null,23,25],['Route 9',null,41,42]]],
+ [40,'wigglytuff','Tall Grass','lure',[['Route 14',null,56,56]]],
+ [40,'wigglytuff','Grass','grass',[['Route 14',null,60,65]]],
+ [65,'alakazam','Tall Grass','lure',[['Route 215',null,27,27]],'Sinnoh'],
+ [192,'sunflora','Tall Grass','lure',[['Route 12',null,58,58]]],
+ [192,'sunflora','Grass','grass',[['Route 12',null,60,65]]],
+ [306,'aggron','Grass','grass',[['Giant Chasm','Entrance',60,65]]],
+ [376,'metagross','Dark Grass','lure',[['Giant Chasm','Entrance',61,61],['Giant Chasm','Forest',62,62]]],
+ [416,'vespiquen','Grass','grass',[['Route 12',null,60,65]]]
 ]){
  // Some databases label the newer dark-grass lure rows “Shaking Grass.”
  // The qualifying Dark Grass habitat is corroborated by the sources below.
  const darkGrassSource=slug==='accelgor'?'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/':'https://synergymmo.com/pokemon/'+slug+'/';
  const references=Object.freeze([(type==='Dark Grass'||type==='Shadow'&&slug==='unfezant')?darkGrassSource:'https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
  const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.',dust:'Requires an active dust-cloud phenomenon.'}[kind];
- unovaMissingWildLeads.set(id,Object.freeze([...(unovaMissingWildLeads.get(id)||[]),...places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
-  region_name:'Unova',location_name,type,min_level,max_level,referenceSources:references,
+ sourcedWildLeads.set(id,Object.freeze([...(sourcedWildLeads.get(id)||[]),...places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
+  region_name:region,location_name,type,min_level,max_level,referenceSources:references,
   ...(sector?{location_name_full:location_name+' · '+sector,condition_subarea:sector,floor_name:sector}:{}),
   ...(kind==='lure'?{condition_lure:'Listed lure encounter; exact lure type and rate not verified.'}:{condition_special:'Listed phenomenon; rate and precise spot not verified.',condition_phenomenon:description})
  }))]));
@@ -827,13 +835,24 @@ const larvestaRelicCastle=Object.freeze(['B4F','B5F','B6F'].flatMap(floor=>[
  rarity_morning:rate,rarity_day:rate,rarity_night:rate,
  referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/larvesta','https://mmobreeder.com/pokemon/larvesta'])
 }))));
-unovaMissingWildLeads.set(636,larvestaRelicCastle);
-const publishedSamples=new Set([...[...unovaMissingWildLeads.values()].flat(),...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+sourcedWildLeads.set(636,larvestaRelicCastle);
+
+// Several PokeMMO references call this pool Shaking Grass. A habitat-specific
+// check supports Dark Grass, with matched percentages at all three times.
+sourcedWildLeads.set(288,Object.freeze([
+ ['Spring','2.5%'],['Summer, Winter','5%'],['Autumn','7.5%']
+].map(([season,rate])=>Object.freeze({
+ region_name:'Unova',location_name:'Pinwheel Forest',location_name_full:'Pinwheel Forest · Inner',
+ condition_subarea:'Inner',type:'Dark Grass',season,min_level:23,max_level:25,
+ rarity_morning:rate,rarity_day:rate,rarity_night:rate,
+ referenceSources:Object.freeze(['https://synergymmo.com/pokemon/vigoroth/','https://mmobreeder.com/pokemon/vigoroth'])
+}))));
+const publishedSamples=new Set([...[...sourcedWildLeads.values()].flat(),...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[]),...(unovaMissingWildLeads.get(id)||[])].filter(Boolean);
+ const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[]),...(sourcedWildLeads.get(id)||[])].filter(Boolean);
  if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
   for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)&&(!special.season||norm(row.season)===norm(special.season))))rows.push(special);
