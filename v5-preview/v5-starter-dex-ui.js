@@ -395,7 +395,7 @@ function permanentRaidEncounterPanel(x){
  const rows=typeof V5RaidReference==='undefined'?[]:(V5RaidReference.rows||[]).filter(q=>q.boss===x.name);
  if(!rows.length)return '';
  return '<section aria-label="Permanent raid" data-dex-permanent-raid><h4>Permanent raid</h4>'+rows.map(q=>
-  '<p><strong>'+esc(q.region)+' · '+esc(q.area)+'</strong></p><p>'+esc(q.notes)+'</p>'+
+  '<p><strong>'+esc(q.region)+' · '+encounterMapLink(q.region,q.area)+'</strong></p><p>'+esc(q.notes)+'</p>'+
   '<small>Raid location reference, not a wild encounter. '+L(q.source,'Location guide')+
   (q.extra?' · '+L(q.extra,'Official update'):'')+'</small>').join('')+'</section>';
 }
