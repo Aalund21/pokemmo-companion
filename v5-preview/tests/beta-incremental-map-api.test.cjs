@@ -22,3 +22,25 @@ test('overview batches are restricted to tiles in the requested component',async
  const valid=await api(p,q+id);assert.equal(valid.status,200);assert.deepEqual(JSON.parse(valid.data).payload,{component:0,images:{[id]:'fixture image'}});const before=reads;assert.equal((await api(p,q+id)).etag,valid.etag);assert.equal(reads,before);
  assert.equal((await api(p,q+other)).status,404);assert.equal((await api(p,q+id+','+id)).status,400);assert.equal((await api(p,q+'../bad')).status,400);assert.equal((await api(p.replace('/0/','/2/'),q+id)).status,404);assert.equal((await api(p,'release='+'0'.repeat(64)+'&ids='+id)).status,409);
 });
+
+test('the one-step private map index supports scoped, variant-safe revalidation, including HEAD',async t=>{
+ const f=fixture(),password='synthetic-test-password-123',Authorization='Basic '+Buffer.from('beta:'+password).toString('base64');
+ let reads=0;
+ const server=createServer({password,incrementalRoot:f.root,incrementalRead:async key=>{reads++;return f.read(key)}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+prefix,path=base+'/current/BPRE';
+ for(const url of [path,base+'/places']){
+  assert.equal((await fetch(url)).status,401);assert.equal((await fetch(url,{headers:{Authorization},method:'POST'})).status,405);
+ }
+ assert.equal(reads,0);
+ const headers={Authorization,'Accept-Encoding':'gzip'},res=await fetch(path,{headers});
+ assert.equal(res.status,200);assert.equal(res.headers.get('content-encoding'),'gzip');
+ assert.match(res.headers.get('cache-control'),/private/);assert.equal(res.headers.get('vary'),'Authorization, Accept-Encoding');
+ const x=await res.json();assert.equal(x.payload.names['1'],'Example');
+ const etag=res.headers.get('etag');
+ assert.equal((await fetch(path,{headers:{...headers,'If-None-Match':etag}})).status,304);
+ const identity=await fetch(path,{headers:{Authorization,'Accept-Encoding':'identity','If-None-Match':etag}});
+ assert.equal(identity.status,200);assert.notEqual(identity.headers.get('etag'),etag);assert.deepEqual(await identity.json(),x);
+ const head=await fetch(path,{headers,method:'HEAD'});assert.equal(head.headers.get('content-length'),res.headers.get('content-length'));assert.equal(await head.text(),'');
+});

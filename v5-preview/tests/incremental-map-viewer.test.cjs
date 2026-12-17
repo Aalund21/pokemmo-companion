@@ -34,3 +34,78 @@ test('release watcher deduplicates overlapping checks and abandons a disposed vi
  watcher.dispose();assert.equal(signal.aborted,true);resolve(next);assert.equal(await first,false);
  assert.equal(await watcher.refresh(),false);assert.equal(changes,0);
 });
+
+const {placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,streamTiles,anchorsFor}=require('../v5-incremental-map-viewer.js');
+test('a region opens with one authenticated request and the search result is bound to its release',async()=>{
+ const index=Object.fromEntries(regions.map(r=>[r,dir.names]));
+ const answers=[json({schema:1,region:'BPRE',release,payload:dir}),json({schema:1,release,places:index}),json({schema:1,region:'CPUE',release,payload:dir}),json({schema:1,release,places:{BPRE:dir.names}})];
+ const paths=[],c=createClient(async (url,options)=>{assert.equal(options.credentials,'same-origin');paths.push(url);return answers.shift()});
+ assert.deepEqual(await c.start('BPRE'),{release,directory:dir});assert.equal(paths.length,1);
+ assert.match(paths[0],/\/current\/BPRE$/);
+ const rows=await c.places();assert.equal(rows.length,4);
+ const row=rows.find(x=>x.region==='Kanto');
+ assert.equal(resolvePlace(dir.names,row,release),'1');
+ assert.equal(resolvePlace(dir.names,row,'b'.repeat(64)),null);
+ assert.equal(resolvePlace({'1':'New Town'},row,release),null);
+ await assert.rejects(c.start('BPRE'),/Invalid current/);
+ await assert.rejects(c.places(),/Invalid place/);
+ await assert.rejects(c.start('../'),/Invalid region/);assert.equal(paths.length,4);
+});
+test('a pre-upgrade server can supply the pinned directory, but auth and quota failures do not fall back',async()=>{
+ const seq=[json({},404),json({schema:1,release,regions}),json({schema:1,release,region:'BPRE',payload:dir}),json({},401),json({},429)];
+ const c=createClient(async()=>seq.shift());
+ assert.equal((await c.start('BPRE')).release,release);
+ for(const status of [401,429])await assert.rejects(c.start('BPRE'),e=>e.status===status);
+ assert.equal(seq.length,0);
+});
+test('search distinguishes numbered routes, regions and ambiguous floors, while tolerating punctuation and accents',()=>{
+ const kanto={1:'Route 1',2:'Route 10',3:'Route 12',4:'Café Cave',5:'Cave 1F',6:'Cave 1F'};
+ const rows=[...placeRows('Kanto',kanto),{region:'Unova',name:'Route 1'}];
+ assert.deepEqual(searchPlaces(rows,'route 1').map(x=>x.region),['Kanto','Unova']);
+ assert.deepEqual(searchPlaces(rows,'1 unova').map(x=>x.name),['Route 1']);
+ assert.equal(searchPlaces(rows,'cafe-cave')[0].name,'Café Cave');
+ assert.equal(resolvePlace(kanto,{name:'Café-Cave'},release),'4');
+ assert.equal(resolvePlace(kanto,{name:'Route'},release),null);
+ assert.equal(resolvePlace(kanto,{name:'Cave 1F'},release),null);
+ assert.equal(searchPlaces(rows,'').length,0);
+});
+test('fit, zoom and panning keep the visible area bounded with uniform scaling',()=>{
+ const fit=cameraBox(100,50,300,600,{cx:0,cy:0,zoom:1});
+ assert.deepEqual(fit,{x:0,y:-75,w:100,h:200,scale:3,zoom:1});
+ const edge=cameraBox(100,50,300,600,{cx:1000,cy:-100,zoom:20});
+ assert.equal(edge.zoom,16);assert.equal(edge.x+edge.w,100);assert.equal(edge.y,0);assert.equal(edge.w/edge.h,.5);
+});
+test('anchor stays on an occupied cell even when a section wraps around a gap',()=>{
+ const cells=[0,10,11].map(x=>({x,y:0,width:1,height:1,section:'42'}));
+ assert.deepEqual(anchorsFor(cells),[{section:'42',x:10.5,y:.5}]);
+});
+const image='data:image/png;base64,AAAA',tick=()=>new Promise(resolve=>setImmediate(resolve));
+const terrain=Array.from({length:50},(_,i)=>({x:i,y:0,width:1,height:1,id:String(i)}));
+const box={x:0,y:0,w:50,h:1};
+const images=ids=>Object.fromEntries(ids.map(id=>[id,image]));
+test('tile stream prioritizes the center, deduplicates, drops old backlog on zoom, and never paints after disposal',async()=>{
+ const calls=[],painted=[],cache=tileCache();
+ const stream=streamTiles({cache,paint:id=>painted.push(id),progress(){},stale:assert.fail,
+  request:(ids,signal)=>new Promise(resolve=>calls.push({ids,signal,finish:()=>resolve(images(ids))}))});
+ assert.deepEqual(visibleTiles([...terrain,terrain[2]],{x:1,y:0,w:3,h:1},()=>false),['2','1','3']);
+ stream.update(terrain,box);
+ assert.equal(calls.length,2);assert.equal(calls[0].ids.length,6);assert.equal(calls[1].ids.length,12);
+ assert.deepEqual(calls[0].ids.slice(0,2),['24','25']);
+ stream.update(terrain,{...box,x:48,w:2});calls[0].finish();await tick();
+ assert.deepEqual(calls[2].ids,['48','49']);assert.equal(painted.length,6);
+ stream.dispose();assert.ok(calls[1].signal.aborted);calls[1].finish();calls[2].finish();await tick();
+ assert.equal(painted.length,6);assert.equal(calls.length,3);
+ const reuse=streamTiles({cache,request:assert.fail,progress(){},stale:assert.fail,paint:id=>painted.push(id)});
+ reuse.update(terrain,{...box,x:22,w:6});assert.equal(painted.length,12);reuse.dispose();
+});
+test('failed batches are retried deliberately, stale data stops the stream, and cache entries are bounded',async()=>{
+ const cache=tileCache(image.length*2);for(const key of ['x','y','z'])cache.set(key,image);
+ assert.equal(cache.get('x'),undefined);assert.equal(cache.get('y'),image);cache.set('bad','https://invalid');
+ assert.equal(cache.get('bad'),undefined);
+ let calls=0,stale=0;
+ const stream=streamTiles({cache,paint:assert.fail,progress(){},stale:()=>stale++,parallel:1,
+  request:async()=>{throw Object.assign(Error('failed'),{status:++calls===1?429:409})}});
+ stream.update(terrain,box);await tick();stream.update(terrain,box);await tick();assert.equal(calls,1);
+ stream.update(terrain,box,true);await tick();assert.equal(stale,1);
+ stream.update(terrain,box,true);await tick();assert.equal(calls,2);
+});

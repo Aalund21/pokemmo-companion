@@ -45,5 +45,5 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
   assert.equal(await page.evaluate(()=>fixture.requests),requests,'disposed viewer must not poll');
   assert.deepEqual(errors,[]);
   await page.close();console.log('Automatic map refresh passed at '+width+'px');
- }}finally{await browser.close()}
+ }await require('./region-streaming-browser.cjs')(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

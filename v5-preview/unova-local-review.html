@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Unova map checkpoint · private local review</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>PokeMMO world map</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
 </style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
@@ -105,23 +105,29 @@ window.addEventListener('message',async e=>{
 // Missing or unconfigured storage leaves the original regional preview unchanged.
 let selectiveAttempt=null,selectiveView=null;
 function clearSelective(){selectiveAttempt?.abort();selectiveAttempt=null;selectiveView?.dispose();selectiveView=null}
-async function openSelectiveRegion(name){
+async function openSelectiveRegion(name,target=null){
  if(!Object.hasOwn(privateRegions,name))return;
+ controller?.abort();controller=null;packRevision++;cancelHostedRegionPack();
+ status.textContent='Opening '+name+'…';
  const viewer=window.V5IncrementalMapViewer;if(!viewer){showPrivateRegion(name);return}
  selectiveAttempt?.abort();const attempt=new AbortController();selectiveAttempt=attempt;
  const id=sequence;const live=()=>!attempt.signal.aborted&&selectiveAttempt===attempt&&sequence===id;
  const client=viewer.createClient(fetch);let next=null;
  try{
   const signal=AbortSignal.any([attempt.signal,AbortSignal.timeout(30000)]);
-  const release=await client.release(signal);if(!live())return;
-  const directory=await client.directory(viewer.codes[name],release,signal);if(!live())return;
+  const {release,directory}=await client.start(viewer.codes[name],signal);if(!live())return;
   selectiveAttempt=null;next=beginLoad('Opening selective '+name+' maps…');
-  selectiveView=viewer.mount({host,regionName:name,release,directory,client,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
+  selectiveView=viewer.mount({host,regionName:name,release,directory,client,target,onBack:openHosted,onLegacy:()=>showPrivateRegion(name),onStatus:message=>{if(sequence===next)status.textContent=message}});
   input.disabled=false;hosted.disabled=false;
   const starter={Kanto:'Pallet Town',Hoenn:'Littleroot Town',Johto:'New Bark Town',Sinnoh:'Twinleaf Town'}[name];
   const found=Object.entries(directory.names).find(([,label])=>label===starter);
-  if(found&&!selectiveView.hasOverview)void selectiveView.open(found[0]);
- }catch(e){if(live()||next!==null&&sequence===next){selectiveAttempt=null;showPrivateRegion(name)}}
+  if(!target&&found&&!selectiveView.hasOverview)void selectiveView.open(found[0]);
+ }catch(e){
+  if(!live()&&!(next!==null&&sequence===next))return;
+  selectiveAttempt=null;
+  if([401,403,429].includes(e.status)){status.textContent='Map access is limited. Please try again later.';return}
+  showPrivateRegion(name);
+ }
 }
 function showPrivateRegion(name){
  if(!Object.hasOwn(privateRegions,name))return;
@@ -293,7 +299,7 @@ async function openHostedFull(){
 }
 // The normal hosted view consumes data only. The archived research code remains isolated.
 // One spatial viewport, with a world layout and native Unova matrix coordinates.
-function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError){
+function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError,enterUnova=null){
  const el=(tag,text,p)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(p)p.append(n);return n};
  const svgNS='http://www.w3.org/2000/svg',node=(tag,attrs,p,text)=>{const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text)n.textContent=text;if(p)p.append(n);return n};
  const wrap=el('section','',parent);wrap.id='worldMapStage';
@@ -302,7 +308,7 @@ function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError){
  svg.style.cssText='display:block;height:calc(100dvh - 154px);min-height:340px;touch-action:none;user-select:none';
  const bar=el('div','',wrap);bar.style.cssText='position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;pointer-events:none;flex-wrap:wrap';
  const control=(label,fn)=>{const b=el('button',label,bar);b.type='button';b.style.cssText='pointer-events:auto;background:#152a38eF;color:#f5fbff;min-height:40px;padding:7px 10px';b.onclick=fn;return b};
- const up=control('World',()=>openWorld()),minus=control('−',()=>zoomBy(.72)),fit=control('Fit',()=>reset()),plus=control('+',()=>zoomBy(1.4));
+ const up=control('World',()=>openHosted()),minus=control('−',()=>zoomBy(.72)),fit=control('Fit',()=>reset()),plus=control('+',()=>zoomBy(1.4));
  minus.setAttribute('aria-label','Zoom map out');plus.setAttribute('aria-label','Zoom map in');fit.setAttribute('aria-label','Fit overview');
  const weather=el('span','',bar);weather.style.cssText='background:#152a38ed;color:#e3edf3;font-size:12px;border-radius:6px;padding:6px;margin-left:auto';
  const caption=el('div','',wrap);caption.style.cssText='position:absolute;bottom:6px;left:8px;right:8px;pointer-events:none;color:#e2edf6;background:#142633df;padding:5px 8px;border-radius:5px;font-size:12px';
@@ -327,7 +333,7 @@ function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError){
  weather.textContent=season()+' (estimate) · Weather unknown';
  function apply(){svg.setAttribute('viewBox',view.join(' '));minus.disabled=view[2]>=bounds[2]*1.3;plus.disabled=view[2]<=bounds[2]/12;if(mode==='region')layoutLabels();else scaleWorldLabels()}
  function reset(){view=bounds.slice();apply()}
- function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){openRegion();return}if(t.region){openSelectiveRegion(t.region);return}const a=byName.get(t.name);if(!a)return;
+ function selectTarget(t){pointers.clear();gesture=null;if(t.region==='Unova'){if(enterUnova)enterUnova();else openRegion();return}if(t.region){openSelectiveRegion(t.region);return}const a=byName.get(t.name);if(!a)return;
   if(Number.isInteger(t.zone)){const candidates=a.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===t.zone),same=candidates.filter(({v})=>v.matrix===t.matrix),shared=candidates.filter(({v})=>v.matrix==null),matches=same.length?same:shared;
    if(matches.length!==1){caption.textContent='Exact entrance section unavailable or ambiguous: '+t.name+'. No destination selected.';return}chooseArea(a,null,null,matches[0].i);return}
   chooseArea(a,null,t.matrix)}
@@ -423,7 +429,7 @@ function createWorldStage(catalog,parent,chooseArea,imageUrl,onImageError){
  }
  function zoomBy(factor,at){const old=view.slice(),w=Math.max(bounds[2]/12,Math.min(bounds[2]*1.4,old[2]/factor)),h=w*old[3]/old[2],r=at||[old[0]+old[2]/2,old[1]+old[3]/2];view=[r[0]-(r[0]-old[0])*w/old[2],r[1]-(r[1]-old[1])*h/old[3],w,h];apply();
   if(factor>1&&view[2]<bounds[2]*(mode==='world'?.32:.15)){const within=t=>t.points?insidePolygon(t.points,r[0],r[1]):r[0]>=t.x&&r[0]<=t.x+t.w&&r[1]>=t.y&&r[1]<=t.y+t.h;const hit=targets.find(within)||terrainTargets.find(within);if(hit){lastClick=Date.now();selectTarget(hit)}}
-  else if(factor<1&&mode==='region'&&old[2]>=bounds[2]&&view[2]>bounds[2]*1.2){openWorld()}
+  else if(factor<1&&mode==='region'&&old[2]>=bounds[2]&&view[2]>bounds[2]*1.2){openHosted()}
  }
  function coords(x,y,bounded=false){try{const matrix=svg.getScreenCTM();if(!matrix||!Number.isFinite(x)||!Number.isFinite(y))return null;const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(matrix.inverse());if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return null;if(bounded&&(q.x<view[0]||q.y<view[1]||q.x>view[0]+view[2]||q.y>view[1]+view[3]))return null;return q}catch{return null}}
  svg.addEventListener('wheel',e=>{e.preventDefault();const p=coords(e.clientX,e.clientY,true);if(p&&e.deltaY!==0)zoomBy(e.deltaY<0?1.22:.82,[p.x,p.y])},{passive:false});
@@ -456,7 +462,7 @@ function renderHostedCatalog(catalog,id,restore=null){
  const connectionHistory=[],previousMap=el('button','← Previous map',section);previousMap.hidden=true;previousMap.title='Return to the previous viewed section, not an in-game return path';
  function updateHistory(){previousMap.hidden=!connectionHistory.length;const prior=connectionHistory.at(-1);if(prior)previousMap.setAttribute('aria-label','Previous map: '+prior.area.name);else previousMap.removeAttribute('aria-label')}
  previousMap.onclick=()=>{const prior=connectionHistory.pop();if(!prior)return;areaPointers.clear();pinch=null;choose(prior.area,null,null,prior.index,prior);updateHistory()};
- function backToRegion(){npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;stage.openRegion()}
+ function backToRegion(){npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;if(stage.mode()==='region')stage.refresh();else stage.openRegion()}
  const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
  const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
@@ -597,14 +603,18 @@ function renderHostedCatalog(catalog,id,restore=null){
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
- if(restore){
-  if(restore.mode==='region'||restore.area)stage.openRegion();
+ if(restore?.entry){
+  const hits=catalog.areas.filter(a=>a.name===restore.entry);
+  if(hits.length===1)choose(hits[0]);
+  else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
+ }else if(restore){
   if(restore.area){
    const a=catalog.areas.find(x=>x.name===restore.area.name),matches=a?.views.map((v,i)=>({v,i})).filter(({v})=>v.zone===restore.area.zone&&(v.matrix??null)===restore.area.matrix)||[];
    // A removed or ambiguous section must not silently select another floor.
    if(a&&matches.length===1)choose(a,null,null,matches[0].i);
-  }
- }else{const requested=new URLSearchParams(location.search).get('area');if(requested){const a=catalog.areas.find(x=>x.name===requested);if(a)choose(a)}}
+   else stage.openRegion();
+  }else if(restore.mode==='region')stage.openRegion();
+ }
  return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
 }
 // Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
@@ -631,20 +641,90 @@ function mountHostedCatalog(catalog,id,client,restore=null){
  }
 }
 async function openHosted(){
- const id=beginLoad('Opening Unova…'),request=new AbortController();controller=request;
- try{
-  const client=window.V5UnovaMapRefresh?.createClient(fetch,readHostedCatalog),signal=AbortSignal.any([request.signal,AbortSignal.timeout(75000)]);
-  let catalog;
-  if(client)catalog=await client.initial(signal);
-  else{
-   const response=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal});
-   if(!response.ok)throw Error('Hosted map unavailable ('+response.status+'). Try opening the map again.');
-   catalog=await readHostedCatalog(response);
+ // The world only needs the shapes already in this document. Nothing is fetched
+ // until a destination is chosen or the player opens cross-region search.
+ const id=beginLoad('Choose a region or search for an area.');
+ input.disabled=false;hosted.disabled=false;
+ const p=document.createElement('section');p.id='hostedPlayerMap';host.append(p);
+ const el=(tag,label,parent)=>{const n=document.createElement(tag);n.textContent=label;parent.append(n);return n};
+ const bar=el('div','',p);bar.className='file';
+ const find=el('button','Search all regions',bar),research=el('button','Research',bar);research.onclick=openHostedFull;
+ const form=el('div','',p);form.hidden=true;find.setAttribute('aria-expanded','false');
+ const search=el('input','',form);search.type='search';search.placeholder='City, route, cave or floor';search.setAttribute('aria-label','Search all regions');
+ search.style.cssText='display:block;width:100%;margin:8px 0;border:1px solid #527989;border-radius:8px;background:#112738;color:inherit;padding:11px';
+ const list=el('div','',form);list.style.cssText='display:grid;gap:4px;max-height:30dvh;overflow:auto;overscroll-behavior:contain';
+ const feedback=el('p','',form);feedback.className='muted';feedback.setAttribute('role','status');
+ const api=window.V5IncrementalMapViewer;
+ const client=window.V5UnovaMapRefresh?.createClient(fetch,readHostedCatalog);
+ let unova=null,unovaRows=[],otherRows=[],other=null,failures=new Set(),pending=0,disposed=false;
+ const searchController=new AbortController();
+ const alive=()=>id===sequence&&!disposed;
+ const signal=()=>AbortSignal.any([searchController.signal,AbortSignal.timeout(30000)]);
+ async function getCatalog(){
+  if(!unova)unova=(async()=>{
+   if(client)return client.initial(signal());
+   const res=await fetch('/api/unova-map/v122/catalog',{credentials:'same-origin',redirect:'error',signal:signal()});
+   if(!res.ok)throw Error('Map unavailable');
+   return readHostedCatalog(res);
+  })().catch(err=>{unova=null;throw err});
+  return unova;
+ }
+ async function enterUnova(name){
+  if(!alive())return;
+  clearSelective();packRevision++;cancelHostedRegionPack();
+  const request=new AbortController();controller?.abort();controller=request;
+  status.textContent='Opening Unova…';
+  try{
+   const catalog=await getCatalog();
+   if(!alive()||request.signal.aborted||controller!==request)return;
+   controller=null;
+   const next=beginLoad('Opening Unova…');
+   mountHostedCatalog(catalog,next,client,{mode:'region',entry:name||null});
+  }catch{
+   if(alive()&&!request.signal.aborted){controller=null;status.textContent='Unova is unavailable. Tap to retry or choose another region.'}
   }
-  if(id!==sequence)return;controller=null;mountHostedCatalog(catalog,id,client);
- }catch(err){if(id===sequence){controller=null;failed(id,String(err.message||err))}}
+ }
+ function drawResults(){
+  if(!alive())return;
+  const q=search.value.trim();list.replaceChildren();
+  const rows=api?api.searchPlaces([...unovaRows,...otherRows],q,31):unovaRows.filter(r=>q&&r.name.toLowerCase().includes(q.toLowerCase())).slice(0,31);
+  for(const row of rows.slice(0,30)){
+   const b=el('button','',list);b.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:44px';
+   const name=el('span',row.name,b);name.style.overflowWrap='anywhere';
+   const ambiguous=row.region!=='Unova'&&otherRows.some(r=>r.region===row.region&&r.name===row.name&&r.id!==row.id);
+   const badge=el('small',row.region+(ambiguous?' · '+row.id:''),b);badge.style.cssText='color:#abe5db;white-space:nowrap';
+   b.onclick=()=>row.region==='Unova'?enterUnova(row.name):openSelectiveRegion(row.region,row);
+  }
+  feedback.textContent=[pending?'Searching available maps…':'',rows.length>30?'Showing the first 30 matches.':q&&!pending&&!rows.length?'No matches in the available regions.':'',
+   failures.size?'Some regions are unavailable. Reopen search to retry.':''].filter(Boolean).join(' ');
+  feedback.hidden=!feedback.textContent;
+ }
+ function populate(){
+  function track(key,task){
+   pending++;failures.delete(key);
+   task.catch(()=>{failures.add(key)}).finally(()=>{pending--;drawResults()});
+  }
+  if(!unovaRows.length)track('unova',getCatalog().then(c=>{unovaRows=c.areas.map(a=>({region:'Unova',name:a.name}))}));
+  if(api&&!other){
+   other=api.createClient(fetch).places(signal()).then(rows=>{otherRows=rows}).catch(e=>{other=null;throw e});
+   track('regional',other);
+  }
+  drawResults();
+ }
+ find.onclick=()=>{form.hidden=!form.hidden;find.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden){search.focus();populate()}};
+ search.oninput=drawResults;
+ search.onkeydown=e=>{if(e.key==='Escape'){find.click();find.focus()}else if(e.key==='Enter'&&!pending&&list.childElementCount===1)list.firstChild.click()};
+ const world=createWorldStage({areas:[],regional:[]},p,null,null,null,()=>enterUnova());
+ hostedView={dispose(){disposed=true;searchController.abort();world.dispose()},enterUnova};
+}
+function launchHosted(){
+ openHosted();
+ const query=new URLSearchParams(location.search),area=query.get('area')?.trim(),region=query.get('region');
+ if(query.getAll('region').length>1||query.getAll('area').length>1||area?.length>200)return;
+ if(Object.hasOwn(privateRegions,region))void openSelectiveRegion(region,area?{name:area}:null);
+ else if(region==='Unova'||region===null&&area)void hostedView.enterUnova(area);
 }
 hosted.addEventListener('click',openHosted);
 document.getElementById('researchFull').addEventListener('click',openHostedFull);
-if(location.protocol==='https:'||location.protocol==='http:')openHosted();
+if(location.protocol==='https:'||location.protocol==='http:')launchHosted();
 </script></body></html>

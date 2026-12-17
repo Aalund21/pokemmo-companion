@@ -58,3 +58,15 @@ test('NPC loader rejects missing response scope and retries before caching a val
  for(let i=0;i<4;i++)await assert.rejects(load('A'),/Mismatched/);
  assert.deepEqual(await load('A'),scoped('A'));await load('A');assert.equal(calls,5);
 });
+
+test('regional cards require an exact area in the intended region and only suggest unique full names',async()=>{
+ const {regionalCandidate}=require('../v5-map-npc-card.js');
+ const route={...scoped('Route 3'),region:'Kanto',trainers:[{id:1,name:'Lass Janice'}]};
+ const replies=[{...route,region:'Unova'},{...route,area:'Route 30'},route];
+ const load=createReferenceLoader(async()=>ok(replies.shift()),read,2,'Kanto');
+ await assert.rejects(load('Route 3'),/Mismatched/);await assert.rejects(load('Route 3'),/Mismatched/);
+ const ref=await load('Route 3');assert.equal(regionalCandidate('LASS  JANICE',ref).id,1);
+ for(const name of ['Lass','Janice','Lass Jane',null])assert.equal(regionalCandidate(name,ref),null);
+ ref.trainers.push({name:'Lass Janice',id:2});assert.equal(regionalCandidate('Lass Janice',ref),null);
+ assert.throws(()=>createReferenceLoader(async()=>{},read,2,'Unknown'),/Invalid NPC region/);
+});

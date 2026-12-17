@@ -1,0 +1,124 @@
+/* Run by incremental-map-refresh-browser.cjs with the existing Chromium instance.
+   Entirely synthetic same-origin responses. No game or bucket access. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const base='http://127.0.0.1:9846',url=base+'/unova-local-review.html',release='a'.repeat(64);
+const img='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+const cells=Array.from({length:30},(_,i)=>({id:i<15?'1':'2',x:i%6,z:Math.floor(i/6),image:(i+1).toString(16).padStart(64,'0')}));
+const codes={Kanto:'BPRE',Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'};
+const names={BPRE:{1:'Route 3',2:'Test Town',3:'Cave',4:'Cave'},IPKE:{1:'Route 30',2:'Test Town'},BPEE:{1:'Route 102',2:'Test Town'},CPUE:{1:'Route 202',2:'Test Town'}};
+const catalog={version:'v122',release,regional:[{matrix:'0',labels:[],access:[],cells:[{id:2,x:3,y:4,name:'Far Away'}]}],
+ areas:[{name:'Route 3',views:[{zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],label:'Outside'}]}]};
+const expectedMap=['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'];
+module.exports=async function testStreaming(browser){
+ for(const width of [320,390,1280]){
+  const page=await browser.newPage({viewport:{width,height:844},hasTouch:true}),errors=[],requests=[];
+  page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
+  let hold=false,releaseLoad;
+  await page.route(base+'/**',async route=>{
+   const u=new URL(route.request().url()),p=u.pathname;
+   if(p==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:read(p.slice(1))});
+   if(expectedMap.includes(p))return route.fulfill({contentType:'text/javascript',body:read(p.slice(1))});
+   if(p.startsWith('/api/'))requests.push(p);
+   if(p==='/api/unova-map/current/catalog')return route.fulfill({json:catalog});
+   if(p.startsWith('/api/unova-map/current/image/'))return route.fulfill({contentType:'image/png',body:Buffer.from(img.split(',')[1],'base64')});
+   if(p==='/api/incremental-map/v1/places')return route.fulfill({json:{schema:1,release,places:names}});
+   if(p==='/api/map-npc-references'){
+    assert.equal(u.searchParams.get('region'),'Kanto');assert.equal(u.searchParams.get('area'),'Route 3');
+    return route.fulfill({json:{region:'Kanto',area:'Route 3',requestedArea:'Route 3',trainers:[{id:'t',name:'Lass Test',team:[{species:'Fixture',level:9}]}],npcs:[],shops:[],trades:[],gifts:[],randomRewards:[]}});
+   }
+   const start=p.match(/\/current\/([A-Z]{4})$/);
+   if(start){
+    const region=start[1];
+    if(hold&&region==='IPKE')await new Promise(r=>{releaseLoad=r});
+    return route.fulfill({json:{schema:1,release,region,payload:{unit:1,names:names[region],groups:{},overview:{schema:1,unit:1,components:[{name:'Main',cells}]}}}}).catch(()=>{});
+   }
+   const region=p.split('/')[5];
+   if(p.endsWith('/tiles')){
+    assert.equal(u.searchParams.get('release'),release);
+    const ids=u.searchParams.get('ids').split(',');assert.ok(ids.length<=12);
+    const images=Object.fromEntries(ids.map(id=>[id,img]));
+    return route.fulfill({json:{schema:1,region,release,component:0,payload:{component:0,images}}});
+   }
+   if(p.includes('/sections/')){
+    const sectionId=p.split('/').pop();
+    const section={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10,image:'a'}],markers:[{type:'object',x:5,z:5,key:'example',nativeTrainerName:'Lass Test',graphics:1},{type:'warp',x:1,z:2,target:'2'}]};
+    return route.fulfill({json:{schema:1,region,release,sectionId,payload:{region,sectionId,section,images:{a:img},sprites:{[region]:{1:{src:img,w:16,h:16}}}}}});
+   }
+   return route.fulfill({status:404});
+  });
+  const world=page.locator('[data-map-mode="world"]'),viewport=page.getByLabel('Map viewport, drag to pan or pinch to zoom',{exact:true});
+  const button=name=>page.getByRole('button',{name,exact:true});
+  const waitView=prior=>page.waitForFunction(v=>document.querySelector('[aria-label^="Map viewport"]')?.getAttribute('viewBox')!==v,prior);
+  await page.goto(url);await world.waitFor();assert.deepEqual(requests,[],'No map API on first paint');
+  // A slow prior choice cannot replace the latest user action.
+  hold=true;
+  const delayed=page.waitForRequest('**/current/IPKE');await world.locator('[data-world-region="Johto"]').press('Enter');await delayed;
+  await world.locator('[data-world-region="Kanto"]').press('Enter');
+  await viewport.waitFor();hold=false;releaseLoad?.();
+  await page.waitForFunction(()=>document.querySelectorAll('svg image[href]').length===30);
+  assert.equal(requests.some(p=>p.includes('/unova-map/')||p.endsWith('/release')),false);
+  assert.equal(requests.filter(p=>p.endsWith('/tiles')).length,3);
+  const labels=viewport.locator('[data-area-label] text');
+  assert.deepEqual((await labels.allTextContents()).sort(),['Route 3','Test Town']);
+  const first=await viewport.getAttribute('viewBox');
+  await button('Zoom in').click();await waitView(first);
+  const zoomed=await viewport.getAttribute('viewBox');
+  await viewport.press('ArrowRight');await waitView(zoomed);
+  const offset=await viewport.getAttribute('viewBox');
+  await button('Open Route 3').press('Enter');
+  await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+  await button('Inspect Lass Test').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'NPC card'});await dialog.getByText('Fixture',{exact:true}).waitFor();
+  assert.match(await dialog.innerText(),/unverified/);
+  assert.equal(await dialog.locator('img').getAttribute('src'),img);
+  await button('Close NPC card').click();
+  await button('Zoom in').click();
+  await page.waitForFunction(()=>!document.querySelector('[aria-label="Zoom out"]').disabled);
+  const areaCamera=await viewport.getAttribute('viewBox');
+  await button('Inspect connection to Test Town').press('Enter');await button('Inspect destination').click();
+  await page.getByRole('heading',{name:'Test Town · 2'}).waitFor();
+  await button('← Previous section').click();await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+  assert.equal(await viewport.getAttribute('viewBox'),areaCamera);
+  await button('↑ Region overview').click();await page.getByRole('heading',{name:'Kanto · regional overview'}).waitFor();
+  assert.equal(await viewport.getAttribute('viewBox'),offset);
+  assert.equal(requests.filter(p=>p.endsWith('/tiles')).length,3,'reused terrain after return');
+  await button('Fit map').click();
+  await page.waitForFunction(v=>document.querySelector('[aria-label^="Map viewport"]').getAttribute('viewBox')===v,first);
+  // Pinching must change the camera without opening the pressed area.
+  await viewport.evaluate(svg=>{
+   const r=svg.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   for(const [type,i,x] of [['pointerdown',1,-18],['pointerdown',2,18],['pointermove',2,76],['pointerup',1,-18],['pointerup',2,76]]){
+    svg.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:i,pointerType:'touch',clientX:cx+x,clientY:cy,button:0}));
+   }
+  });
+  await waitView(first);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await button('↑ World map').click();await world.waitFor();
+  await button('Search all regions').click();const input=page.getByRole('searchbox');
+  await input.fill('Route 3');
+  await page.getByRole('button',{name:/Route 3.*Kanto/}).waitFor();
+  await page.getByRole('button',{name:/Route 3.*Unova/}).waitFor();
+  assert.equal(await page.getByRole('button',{name:/Route 30/}).count(),0);
+  await page.getByRole('button',{name:/Route 3.*Kanto/}).click();
+  await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+  assert.equal(requests.filter(p=>p.endsWith('/tiles')).length,3,'direct entry skipped overview terrain');
+  requests.length=0;
+  for(const [name,code] of Object.entries(codes)){
+   await page.goto(url+'?'+new URLSearchParams({region:name,area:names[code][1]}));
+   await page.getByRole('heading',{name:names[code][1]+' · 1'}).waitFor();
+   assert.deepEqual(requests.splice(0),['/api/incremental-map/v1/current/'+code,'/api/incremental-map/v1/regions/'+code+'/sections/1']);
+  }
+  await page.goto(url+'?region=Unova&area=Route+3');
+  await page.getByRole('heading',{name:'Route 3',exact:true}).waitFor();
+  await page.waitForFunction(()=>document.body.textContent.includes('Original-ROM terrain with restored NPC and landmark references.')&&document.querySelector('#hostedMapCanvas')?.width===512);
+  assert.equal(requests.includes('/api/unova-map/current/image/2'),false);
+  await page.goto(url+'?region=Kanto&area=Cave');
+  await page.getByLabel('Choose section').waitFor();
+  assert.equal(await page.getByLabel('Choose section').locator('option').count(),2);
+  assert.equal(await page.getByRole('heading',{name:'Kanto · regional overview'}).count(),1);
+  assert.equal(requests.some(p=>p.includes('checkpoint')||p.includes('private-region-pack')),false);
+  assert.deepEqual(errors,[]);await page.close();
+  console.log('World search, direct entry, viewport streaming, camera and NPC cards passed at '+width+'px');
+ }
+};

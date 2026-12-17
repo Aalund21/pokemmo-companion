@@ -162,10 +162,12 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   if(!expected)return send(404,'Not found');
   const result=await incrementalApi(p,String(req.url||'').split('?').slice(1).join('?'));
   if(!result||result.status!==200)return send(result?.status||404,result?.message||'Not found',result?.status===429?{'Retry-After':'2'}:{});
-  const extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','Content-Type':'application/json; charset=utf-8','ETag':result.etag};
-  if(matchesETag(req.headers['if-none-match'],result.etag)){res.writeHead(304,{...headers,...extra});return res.end()}
-  const allowance=egress?.(req.method==='HEAD'?0:result.data.length);if(allowance&&!allowance.allowed)return limited(allowance);
-  return send(200,result.data,{...extra,'Content-Length':result.data.length});
+  const encoded=result.gzip&&acceptsGzip(req.headers['accept-encoding']);
+  const {data,etag}=encoded?result.gzip:result;
+  const extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':result.gzip?'Authorization, Accept-Encoding':'Authorization','Content-Type':'application/json; charset=utf-8','ETag':etag,...(encoded?{'Content-Encoding':'gzip'}:{})};
+  if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
+  const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
+  return send(200,data,{...extra,'Content-Length':data.length});
  }
  if(p==='/api/private-region-pack/v69'||p==='/api/private-region-pack/v30'){
   if(!expected)return send(404,'Not found');

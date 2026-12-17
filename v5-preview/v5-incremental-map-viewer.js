@@ -15,9 +15,148 @@
    const bytes=new Uint8Array(size);let i=0;for(const part of parts){bytes.set(part,i);i+=part.length}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
   }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
  }
+ // Normalize spelling for search only. Never treat a partial name as an exact destination.
+ const normalize=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+ function placeRows(region,names){
+  return Object.entries(names).filter(([id,name])=>validId(id)&&typeof name==='string'&&name.trim()&&name.length<=200)
+   .map(([id,name])=>({region,id,name,key:normalize(name)}));
+ }
+ function searchPlaces(rows,query,limit=30){
+  const q=normalize(query),tokens=q.split(' ').filter(Boolean);
+  if(!q)return [];
+  const found=[];
+  for(const row of rows){
+   const key=row.key||normalize(row.name),region=normalize(row.region),words=key.split(' ');
+   if(!tokens.every(t=>/^\d+$/.test(t)?words.includes(t):key.includes(t)||region.startsWith(t)))continue;
+   const rank=key===q||region+' '+key===q||key+' '+region===q?0:key.startsWith(q)?1:2;
+   found.push({row,rank});
+  }
+  return found.sort((a,b)=>a.rank-b.rank||collator.compare(a.row.name,b.row.name)||collator.compare(a.row.region,b.row.region)||collator.compare(a.row.id||'',b.row.id||'')).slice(0,limit).map(x=>x.row);
+ }
+ function resolvePlace(names,target,release){
+  if(!target||typeof target.name!=='string')return null;
+  if(target.id!==undefined){
+   // A search hit is tied to one section in one particular release.
+   return target.release===release&&validId(target.id)&&own(names,target.id)&&names[target.id]===target.name?target.id:null;
+  }
+  const key=normalize(target.name);if(!key)return null;
+  const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
+  return matches.length===1?matches[0]:null;
+ }
+ function cameraBox(width,height,vw,vh,camera){
+  const zoom=Math.min(16,Math.max(1,camera.zoom)),scale=Math.min(vw/width,vh/height)*zoom;
+  const w=vw/scale,h=vh/scale;
+  const start=(c,span,total)=>span>=total?(total-span)/2:Math.max(0,Math.min(total-span,c-span/2));
+  return {x:start(camera.cx,w,width),y:start(camera.cy,h,height),w,h,scale,zoom};
+ }
+ // Use native coordinates, not a forced browser layout for every image on every pan.
+ function visibleTiles(tiles,box,exclude){
+  const priorities=new Map(),cx=box.x+box.w/2,cy=box.y+box.h/2;
+  for(const tile of tiles){
+   const {x,y,width,height,id}=tile;
+   if(!id||exclude(id)||x>=box.x+box.w||y>=box.y+box.h||x+width<=box.x||y+height<=box.y)continue;
+   const d=Math.hypot(x+width/2-cx,y+height/2-cy);
+   if(!priorities.has(id)||priorities.get(id)>d)priorities.set(id,d);
+  }
+  return Array.from(priorities).sort((a,b)=>a[1]-b[1]).map(entry=>entry[0]);
+ }
+ function tileCache(maxBytes=8*1048576){
+  const map=new Map();let bytes=0;
+  return {
+   get(key){const v=map.get(key);if(v){map.delete(key);map.set(key,v)}return v},
+   set(key,v){
+    if(!imageUrl(v)||v.length>maxBytes)return;
+    if(map.has(key)){bytes-=map.get(key).length;map.delete(key)}
+    while(bytes+v.length>maxBytes||map.size>=512){const [k,old]=map.entries().next().value;map.delete(k);bytes-=old.length}
+    map.set(key,v);bytes+=v.length;
+   }
+  };
+ }
+ // This queue belongs to one release, one region and one component. A camera
+ // change replaces the backlog, never a running request for the same tile.
+ function streamTiles({request,cache,paint,progress,stale,parallel=2}){
+  const controller=new AbortController(),loaded=new Set(),inflight=new Set(),failed=new Set();
+  let closed=false,active=0,queue=[],first=true;
+  const needed=id=>!loaded.has(id)&&!inflight.has(id)&&!failed.has(id);
+  function put(id,value){loaded.add(id);paint(id,value)}
+  async function send(ids){
+   active++;for(const id of ids)inflight.add(id);
+   try{
+    const images=await request(ids,AbortSignal.any([controller.signal,AbortSignal.timeout(30000)]));
+    if(closed)return;
+    for(const id of ids){cache.set(id,images[id]);put(id,images[id])}
+   }catch(e){
+    if(closed)return;
+    if(e.status===409){dispose();stale();return}
+    for(const id of ids)failed.add(id);
+    if(e.status===429){for(const id of queue)failed.add(id);queue=[]}
+   }finally{
+    active--;for(const id of ids)inflight.delete(id);
+    if(!closed)pump();
+   }
+  }
+  function pump(){
+   while(!closed&&active<parallel&&queue.length){
+    const batch=[];
+    // The first six can return in one storage read wave.
+    const count=first?6:12;
+    while(queue.length&&batch.length<count){const id=queue.shift();if(needed(id))batch.push(id)}
+    if(batch.length){first=false;void send(batch)}
+   }
+   if(!closed)progress({loaded:loaded.size,pending:inflight.size+queue.length,failed:failed.size});
+  }
+  function update(tiles,box,retry=false){
+   if(closed)return;if(retry)failed.clear();
+   queue=visibleTiles(tiles,box,id=>!needed(id)).filter(id=>{
+    const image=cache.get(id);if(!image)return true;put(id,image);return false;
+   });
+   pump();
+  }
+  function dispose(){closed=true;queue=[];controller.abort()}
+  return {update,dispose};
+ }
+ // Pick a real occupied cell for each label, even when the same area has gaps.
+ function anchorsFor(cells){
+  const groups=new Map();
+  for(const c of cells){
+   if(!groups.has(c.section))groups.set(c.section,[]);
+   groups.get(c.section).push(c);
+  }
+  const centers=[];
+  for(const [section,group] of groups){
+   const places=group.map(c=>({x:c.x+c.width/2,y:c.y+c.height/2}));
+   const x=places.reduce((s,c)=>s+c.x,0)/places.length,y=places.reduce((s,c)=>s+c.y,0)/places.length;
+   const distance=p=>(p.x-x)**2+(p.y-y)**2;
+   centers.push({section,...places.reduce((a,b)=>distance(a)<=distance(b)?a:b)});
+  }
+  return centers;
+ }
  function createClient(fetcher){
   const request=async(path,signal)=>readJson(await fetcher(prefix+path,{credentials:'same-origin',redirect:'error',cache:'no-cache',signal}));
   return {
+   async start(region,signal){
+    if(!Object.values(codes).includes(region))throw Error('Invalid region');
+    let x;
+    try{x=await request('/current/'+region,signal)}
+    catch(e){
+     if(e.status!==404||signal?.aborted)throw e;
+     const release=await this.release(signal);
+     return {release,directory:await this.directory(region,release,signal)};
+    }
+    if(x?.schema!==1||x.region!==region||!validRelease(x.release)||!dict(x.payload?.names)||!dict(x.payload?.groups))throw Error('Invalid current map');
+    return {release:x.release,directory:x.payload};
+   },
+   async places(signal){
+    const x=await request('/places',signal);
+    if(x?.schema!==1||!validRelease(x.release)||!dict(x.places)||Object.keys(x.places).length!==4)throw Error('Invalid place index');
+    const rows=[];
+    for(const [region,code] of Object.entries(codes)){
+     const names=x.places[code];if(!dict(names)||Object.keys(names).length>10000)throw Error('Invalid place names');
+     for(const row of placeRows(region,names))rows.push({...row,release:x.release});
+    }
+    return rows;
+   },
    async release(signal){const x=await request('/release',signal);if(x?.schema!==1||!validRelease(x.release)||!Array.isArray(x.regions)||!Object.values(codes).every(c=>x.regions.includes(c)))throw Error('Invalid map release');return x.release},
    async directory(region,release,signal){if(!Object.values(codes).includes(region)||!validRelease(release))throw Error('Invalid region or release');const x=await request('/regions/'+region+'?release='+release,signal);if(x?.schema!==1||x.region!==region||x.release!==release||!dict(x.payload?.names)||!dict(x.payload?.groups))throw Error('Map directory identity mismatch');return x.payload},
    async tiles(region,component,ids,release,signal){
@@ -62,110 +201,263 @@
    active?.dispose();
    active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
   }
-  show(release,directory);
+  const target=options.target,area=resolvePlace(directory.names,target,release);
+  show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
   watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
   doc.addEventListener('visibilitychange',onVisibility);
   return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
  }
- function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=()=>{},onStale=()=>{},initial=null}){
+ function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
-  const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' selective map preview');
+  const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' map');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
   const button=(label,fn,parent=panel)=>{const b=el('button',label,parent);b.type='button';b.onclick=fn;return b};
-  let generation=0,controller=null,closed=false,selected=null,requested=null,history=[],zoom=1,overview=null;
+  let generation=0,controller=null,closed=false,selected=null,requested=null,history=[],overview=null;
   const overviewData=directory.overview?.schema===1&&[1,32].includes(directory.overview.unit)&&Array.isArray(directory.overview.components)&&directory.overview.components.length<=1000?directory.overview:null;
-  function cancelOverview(){overview?.controller.abort();overview=null}
-  const dispose=()=>{closed=true;generation++;controller?.abort();cancelOverview();resizeObserver?.disconnect()};
-  const toolbar=el('div','');toolbar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
-  button('↑ World map',()=>{dispose();onBack()},toolbar);button('Full map / offline preview',()=>{dispose();onLegacy()},toolbar);
-  const back=button('← Previous section',()=>{const id=history.pop();if(id!==undefined)void open(id,false)},toolbar);back.disabled=true;
-  const overviewButton=button('↑ Region overview',()=>renderOverview(Number(componentPicker.value)||0),toolbar);overviewButton.hidden=!overviewData;
-  const title=el('h2',regionName+' · selective area preview'),note=el('p','Native ROM reference; PokeMMO movement and placements are not certified. Full regional terrain and route tracing remain in the full map preview.');
-  const search=el('input','');search.type='search';search.placeholder='Find an area or floor';search.setAttribute('aria-label','Find area or floor');search.style.maxWidth='100%';
-  const picker=el('select','');picker.setAttribute('aria-label','Choose section');picker.style.cssText='max-width:100%;margin:4px 0';
-  const openButton=button('Open area',()=>void open(picker.value));const matches=el('p','');matches.setAttribute('aria-live','polite');
-  const controls=el('div','');controls.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
-  const componentPicker=el('select','',controls);componentPicker.setAttribute('aria-label','Regional map component');componentPicker.style.maxWidth='100%';componentPicker.hidden=true;
+  const rows=placeRows(regionName,directory.names).sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.id,b.id));
+  const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
+  const cache=tileCache(),pointers=new Map();
+  let scene=null,frame=0,regionCamera=null,suppressTap=false;
+  const toolbar=el('div','');toolbar.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+  button('↑ World map',onBack,toolbar);
+  const overviewButton=button('↑ Region overview',()=>renderOverview(regionCamera?.component??0,regionCamera),toolbar);
+  const back=button('← Previous section',()=>{const prior=history.at(-1);if(prior)void open(prior.id,false,prior)},toolbar);back.hidden=true;
+  const find=button('Find',()=>toggleSearch(searchPanel.hidden),toolbar);
+  const more=el('details','',toolbar);el('summary','Options',more);
+  button('Full map / offline preview',onLegacy,more);
+  const note=el('p','',more);note.className='muted';
+  const searchPanel=el('div','');searchPanel.hidden=true;searchPanel.style.cssText='padding:6px 0';
+  const search=el('input','',searchPanel);search.type='search';search.placeholder='Find a city, route or floor';search.setAttribute('aria-label','Find area or floor');search.style.cssText='width:100%;padding:9px;border-radius:7px';
+  const picker=el('select','',searchPanel);picker.setAttribute('aria-label','Choose section');picker.style.cssText='max-width:100%;font:inherit;padding:7px;margin:4px 6px 4px 0';
+  const openButton=button('Open area',()=>void open(picker.value),searchPanel);
+  const matches=el('span','',searchPanel);matches.className='muted';matches.setAttribute('aria-live','polite');
+  const title=el('h2',regionName);title.style.cssText='font-size:18px;margin:8px 0;overflow-wrap:anywhere';
+  const componentPicker=el('select','');componentPicker.setAttribute('aria-label','Regional map component');componentPicker.style.cssText='font:inherit;max-width:100%;padding:6px;margin:0 0 6px';componentPicker.hidden=true;
   if(overviewData)for(const [i,c] of overviewData.components.entries()){const o=el('option',String(c.name||'Component '+(i+1)),componentPicker);o.value=String(i)}
   componentPicker.onchange=()=>renderOverview(Number(componentPicker.value));
-  const view=el('div','');view.style.cssText='overflow:auto;max-height:65vh;min-height:220px;background:#162632;border:1px solid #657580;border-radius:8px;';view.tabIndex=0;view.setAttribute('aria-label','Area map viewport');
-  const svg=doc.createElementNS(ns,'svg');svg.setAttribute('role','group');svg.setAttribute('aria-label','Area terrain and interaction markers');svg.style.cssText='display:block;image-rendering:pixelated;';view.append(svg);
-  const info=el('div','');info.setAttribute('role','status');const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
-  const status=el('p','');status.setAttribute('role','status');
-  function setStatus(s){status.textContent=s;onStatus(s)}
-  const fit=()=>{const w=Math.max(1,view.clientWidth-2);const base=overview?Math.min(w,Math.max(1,view.clientHeight-2)*overview.width/overview.height):w;svg.style.width=Math.max(1,Math.round(base*zoom))+'px';svg.style.height='auto';if(overview)void loadVisibleTiles(overview)};
-  view.addEventListener('scroll',()=>{if(overview)void loadVisibleTiles(overview)},{passive:true});
-  const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!closed)fit()}):null;resizeObserver?.observe(view);
-  button('−',()=>{zoom=Math.max(1,zoom/1.5);fit()},controls);button('+',()=>{zoom=Math.min(8,zoom*1.5);fit()},controls);button('Fit',()=>{zoom=1;fit();view.scrollLeft=view.scrollTop=0},controls);
-  const names=Object.entries(directory.names).filter(([id,n])=>validId(id)&&typeof n==='string');
-  const label=id=>own(directory.names,String(id))?directory.names[String(id)]:'Section '+id;
-  function filter(){const q=search.value.trim().toLowerCase(),previous=picker.value;picker.replaceChildren();const rows=names.filter(([id,n])=>(n+' '+id).toLowerCase().includes(q)).sort((a,b)=>a[1].localeCompare(b[1],undefined,{numeric:true})||a[0].localeCompare(b[0]));for(const [id,n] of rows){const option=el('option',n+' ['+id+']',picker);option.value=id}if(rows.some(([id])=>id===previous))picker.value=previous;openButton.disabled=!rows.length;matches.textContent=rows.length+' matching sections'}
-  search.oninput=filter;search.onkeydown=e=>{if(e.key==='Enter'&&!openButton.disabled)void open(picker.value)};
-  const draw=(tag,attrs,parent=svg)=>{const e=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e};
-  async function loadVisibleTiles(state){
-   if(closed||overview!==state||state.running)return;
-   state.running=true;
-   try{
-    while(overview===state&&!state.controller.signal.aborted){
-     const rect=view.getBoundingClientRect(),visible=new Set();
-     for(const tile of state.tiles){if(!tile.id||state.loaded.has(tile.id))continue;const b=tile.placeholder.getBoundingClientRect();if(b.right>=rect.left&&b.left<=rect.right&&b.bottom>=rect.top&&b.top<=rect.bottom)visible.add(tile.id)}
-     const batch=[...visible].slice(0,12);if(!batch.length)break;
-     const images=await client.tiles(region,state.component,batch,release,state.controller.signal);
-     if(overview!==state||closed)return;
-     for(const tile of state.tiles)if(own(images,tile.id)){tile.node.setAttribute('href',images[tile.id]);state.loaded.add(tile.id)}
-    }
-    if(overview===state)setStatus('Regional overview · '+state.loaded.size+' terrain images loaded');
-   }catch(e){if(overview===state&&!closed){if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale()}else setStatus('Some overview artwork unavailable. Tap Fit or zoom to retry.')}}
-   finally{state.running=false}
+  const view=el('div','');view.style.cssText='position:relative;overflow:hidden;height:clamp(260px,calc(100dvh - 255px),800px);background:#132e40;border:1px solid #486473;border-radius:10px;';
+  const svg=doc.createElementNS(ns,'svg');svg.setAttribute('role','group');svg.setAttribute('aria-label','Map viewport, drag to pan or pinch to zoom');svg.setAttribute('tabindex','0');
+  svg.style.cssText='display:block;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab;image-rendering:pixelated';view.append(svg);
+  const controls=el('div','',view);controls.style.cssText='position:absolute;top:9px;right:9px;display:flex;gap:5px;align-items:center';
+  const minus=button('−',()=>scaleBy(1/1.6),controls),fit=button('Fit',()=>resetCamera(true),controls),plus=button('+',()=>scaleBy(1.6),controls);
+  for(const [b,name] of [[minus,'Zoom out'],[fit,'Fit map'],[plus,'Zoom in']]){b.setAttribute('aria-label',name);b.style.cssText='min-width:42px;min-height:42px;background:#142a38ef;box-shadow:0 1px 5px #08141e66'}
+  const info=el('div','');info.style.cssText='margin:5px 0;font-size:14px';info.setAttribute('role','status');
+  const links=el('div','');links.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
+  const retry=button('Retry visible terrain',()=>{retry.hidden=true;redraw(true)});retry.hidden=true;
+  const npc=globalThis.V5MapNpcCard?.mount(panel,response=>readJson(response,1048576),undefined,undefined,regionName);
+  const status=el('p','');status.className='muted';status.setAttribute('role','status');
+  function setStatus(s){if(onStatus)onStatus(s);else status.textContent=s}
+  function cancelOverview(){overview?.stream?.dispose();overview=null}
+  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();resizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
+  function filter(){
+   const previous=picker.value,q=search.value.trim();
+   const subset=q?searchPlaces(rows,q,rows.length):rows;
+   const fragment=doc.createDocumentFragment();
+   for(const {name,id} of subset){const o=el('option',name+' ['+id+']',fragment);o.value=id}
+   picker.replaceChildren(fragment);
+   if(subset.some(r=>r.id===previous))picker.value=previous;
+   openButton.disabled=!subset.length;matches.textContent=' '+subset.length+' matching sections';
   }
-  function renderOverview(component=0){
+  function toggleSearch(show){find.setAttribute('aria-expanded',String(show));searchPanel.hidden=!show;if(show){filter();search.focus()}}
+  search.oninput=filter;search.onkeydown=e=>{if(e.key==='Enter'&&!openButton.disabled)void open(picker.value);if(e.key==='Escape'){toggleSearch(false);find.focus()}};
+  const draw=(tag,attrs,parent=svg)=>{const e=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e};
+  function prepare(width,height,prior){
+   pointers.clear();suppressTap=false;npc?.close();retry.hidden=true;toggleSearch(false);svg.style.cursor='grab';
+   svg.replaceChildren();links.replaceChildren();info.replaceChildren();
+   scene={width,height,camera:prior?{...prior}:{cx:width/2,cy:height/2,zoom:1}};
+  }
+  function box(){
+   return cameraBox(scene.width,scene.height,Math.max(1,svg.clientWidth),Math.max(1,svg.clientHeight),scene.camera);
+  }
+  function redraw(retry=false){
+   if(closed||!scene)return;
+   const b=box();scene.camera={cx:b.x+b.w/2,cy:b.y+b.h/2,zoom:b.zoom};
+   svg.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));minus.disabled=b.zoom<=1;plus.disabled=b.zoom>=16;
+   if(overview){placeLabels(overview,b);overview.stream?.update(overview.tiles,b,retry)}
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;redraw()})}
+  const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;resizeObserver?.observe(svg);
+  function resetCamera(retry=false){if(scene){scene.camera.zoom=1;redraw(retry)}}
+  function move(from,to,ratio){
+   if(!scene)return;
+   const b=box(),rect=svg.getBoundingClientRect(),camera=scene.camera;
+   camera.zoom=Math.max(1,Math.min(16,b.zoom*ratio));
+   const scale=b.scale*camera.zoom/b.zoom;
+   camera.cx=b.x+(from.x-rect.left)/b.scale-(to.x-rect.left-rect.width/2)/scale;
+   camera.cy=b.y+(from.y-rect.top)/b.scale-(to.y-rect.top-rect.height/2)/scale;
+   schedule();
+  }
+  function scaleBy(ratio){const r=svg.getBoundingClientRect(),p={x:r.left+r.width/2,y:r.top+r.height/2};move(p,p,ratio)}
+  svg.addEventListener('wheel',e=>{
+   if(!scene||!e.deltaY)return;
+   e.preventDefault();const at={x:e.clientX,y:e.clientY};move(at,at,e.deltaY>0?.8:1.25);
+  },{passive:false});
+  svg.addEventListener('keydown',e=>{
+   const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+   if(!scene)return;
+   if(delta){const b=box();scene.camera.cx+=delta[0]*b.w*.2;scene.camera.cy+=delta[1]*b.h*.2;schedule()}
+   else if(e.key==='+'||e.key==='=')scaleBy(1.6);else if(e.key==='-')scaleBy(1/1.6);else if(e.key==='0')resetCamera();else return;
+   e.preventDefault();
+  });
+  const gesture=()=>{
+   const [a,b]=pointers.values();if(!b)return a;
+   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  };
+  svg.addEventListener('pointerdown',e=>{
+   if(!scene||e.button!==0||pointers.size>=2)return;
+   suppressTap=pointers.size>0;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   try{e.target.setPointerCapture(e.pointerId)}catch{}
+   svg.style.cursor='grabbing';
+  });
+  svg.addEventListener('pointermove',e=>{
+   const old=pointers.get(e.pointerId);if(!old)return;
+   if(!suppressTap&&Math.hypot(e.clientX-old.x,e.clientY-old.y)<5)return;
+   suppressTap=true;const before=gesture();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   const after=gesture();move(before,after,before.span?after.span/before.span:1);
+  });
+  const end=e=>{pointers.delete(e.pointerId);if(!pointers.size)svg.style.cursor='grab'};
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,end);
+  svg.addEventListener('click',e=>{if(suppressTap&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
+  // Label boxes live in map coordinates but stay the same size in screen pixels.
+  function placeLabels(state,b){
+   const vw=svg.clientWidth,vh=svg.clientHeight,used=[{x:vw-165,y:0,w:165,h:58}];
+   if(!vw||!vh)return;
+   for(const item of state.labels){
+    const {g,x,y,line,dot,tag,width}=item,px=(x-b.x)*b.scale,py=(y-b.y)*b.scale;
+    if(px<0||py<0||px>vw||py>vh){g.setAttribute('visibility','hidden');continue}
+    g.setAttribute('visibility','visible');g.setAttribute('transform','translate('+x+' '+y+') scale('+1/b.scale+')');
+    const w=width,h=24;
+    const candidates=[[-w/2,-h-8],[-w/2,8],[9,-h/2],[-w-9,-h/2],[-w/2,-h-36],[-w/2,36]];
+    const offset=candidates.find(([dx,dy])=>{
+     const left=px+dx,top=py+dy;
+     return left>=3&&top>=3&&left+w<=vw-3&&top+h<=vh-3&&!used.some(r=>left<r.x+r.w+3&&left+w+3>r.x&&top<r.y+r.h+3&&top+h+3>r.y);
+    });
+    tag.setAttribute('visibility',offset?'visible':'hidden');line.setAttribute('visibility',offset?'visible':'hidden');
+    dot.setAttribute('r',offset?3.5:2.7);
+    if(!offset)continue;
+    const [dx,dy]=offset;used.push({x:px+dx,y:py+dy,w,h});tag.setAttribute('transform','translate('+dx+' '+dy+')');
+    line.setAttribute('x2',dx+w/2);line.setAttribute('y2',dy+h/2);
+   }
+  }
+  function addLabels(state){
+   const anchors=anchorsFor(state.tiles),measure=doc.createElement('canvas').getContext('2d');
+   measure.font='600 12px system-ui';
+   const priority=n=>/\b(Town|City|Village)\b/i.test(n)?0:/^Route\b/i.test(n)?1:2;
+   anchors.sort((a,b)=>priority(label(a.section))-priority(label(b.section))||collator.compare(label(a.section),label(b.section)));
+   for(const a of anchors){
+    const name=label(a.section),w=Math.min(185,Math.ceil(measure.measureText(name).width)+18);
+    const g=draw('g',{'data-area-label':a.section,'aria-hidden':'true'});g.style.cursor='pointer';g.onclick=()=>void open(a.section);
+    const line=draw('line',{stroke:'#c4e0de','stroke-width':1.3,'pointer-events':'none'},g);
+    const dot=draw('circle',{r:3,fill:priority(name)===0?'#ffd67f':'#96e1d3',stroke:'#0b2232','stroke-width':1.5},g);
+    const tag=draw('g',{},g);draw('rect',{width:w,height:24,rx:6,fill:'#0e2536ed',stroke:'#74959e'},tag);
+    const t=draw('text',{x:w/2,y:16,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#f4fafc'},tag);
+    if(w===185){t.setAttribute('textLength','167');t.setAttribute('lengthAdjust','spacingAndGlyphs')}
+    t.textContent=name;state.labels.push({...a,g,line,dot,tag,width:w});
+   }
+  }
+  function renderOverview(component=0,prior=null){
    if(!overviewData||closed)return;
    const comp=overviewData.components[component],cells=comp?.cells;if(!Array.isArray(cells)||!cells.length||cells.length>4096)return;
    const good=cells.filter(c=>dict(c)&&validId(c.id)&&own(directory.names,c.id)&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&(c.w===undefined||Number.isFinite(c.w)&&c.w>0)&&(c.h===undefined||Number.isFinite(c.h)&&c.h>0)&&(!c.image||validRelease(c.image)));
    if(good.length!==cells.length){setStatus('Invalid regional layout. Use full map preview.');return}
    const unit=overviewData.unit,x0=Math.min(...cells.map(c=>c.x)),z0=Math.min(...cells.map(c=>c.z)),width=(Math.max(...cells.map(c=>c.x+(c.w||1)))-x0)*unit,height=(Math.max(...cells.map(c=>c.z+(c.h||1)))-z0)*unit;
    if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||width>100000||height>100000){setStatus('Invalid regional bounds.');return}
-   generation++;controller?.abort();cancelOverview();selected=null;requested=null;history=[];back.disabled=true;overviewButton.disabled=true;componentPicker.hidden=overviewData.components.length<=1;componentPicker.value=String(component);
-   const state={component,width,height,controller:new AbortController(),loaded:new Set(),tiles:[],running:false};overview=state;
-   view.style.height='min(60vh,600px)';svg.replaceChildren();links.replaceChildren();info.textContent='Tap terrain to open an area. Zoom or scroll to inspect it.';svg.setAttribute('viewBox','0 0 '+width+' '+height);
+   generation++;controller?.abort();cancelOverview();selected=null;requested=null;history=[];back.hidden=true;overviewButton.hidden=true;
+   componentPicker.hidden=overviewData.components.length<=1;componentPicker.value=String(component);
+   prepare(width,height,prior?.camera);
+   const state={component,width,height,tiles:[],labels:[],nodes:new Map()};overview=state;
+   const seen=new Set();
    for(const c of cells){
-    const g=draw('g',{role:'button',tabindex:0,'aria-label':'Open '+label(c.id)});
+    const g=draw('g',seen.has(c.id)?{'aria-hidden':'true'}:{role:'button',tabindex:0,'aria-label':'Open '+label(c.id)});seen.add(c.id);
     g.onclick=()=>void open(c.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();void open(c.id)}};
     const attrs={x:(c.x-x0)*unit,y:(c.z-z0)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};
-    const placeholder=draw('rect',{...attrs,fill:'#354550',stroke:'#72838c','stroke-width':.25},g);
-    if(c.image){const node=draw('image',{...attrs,preserveAspectRatio:'none','pointer-events':'none'},g);state.tiles.push({id:c.image,node,placeholder})}
-    const t=draw('title',{},g);t.textContent=label(c.id);
+    draw('rect',{...attrs,fill:'#25495a',stroke:'#487080','stroke-width':.8,'vector-effect':'non-scaling-stroke'},g);
+    state.tiles.push({...attrs,id:c.image,section:c.id});
+    if(c.image){
+     const node=draw('image',{...attrs,preserveAspectRatio:'none','pointer-events':'none'},g);
+     if(!state.nodes.has(c.image))state.nodes.set(c.image,[]);state.nodes.get(c.image).push(node);
+    }
+    draw('title',{},g).textContent=label(c.id);
    }
-   title.textContent=regionName+' · regional overview';note.textContent='Original ROM terrain reference. '+(comp.review?'Component seams under review; geography not verified. ':'')+'Only visible artwork is requested; gameplay movement is not certified.';zoom=1;view.scrollLeft=view.scrollTop=0;fit();
+   addLabels(state);
+   state.stream=streamTiles({
+    cache,parallel:doc.defaultView.navigator.connection?.saveData?1:2,
+    request:(ids,signal)=>client.tiles(region,component,ids,release,signal),
+    paint:(id,image)=>{for(const node of state.nodes.get(id))node.setAttribute('href',image)},
+    progress:({pending,failed,loaded})=>{
+     if(closed||overview!==state||requested!==null)return;
+     retry.hidden=!failed;
+     setStatus(failed?'Some terrain could not load. You can still open an area.':pending?'Loading terrain · '+loaded+' of '+(pending+loaded)+' images':'Tap an area to open it. Pinch or scroll to zoom.');
+    },
+    stale:()=>{if(overview!==state||closed)return;setStatus('Checking for a newer map…');onStale()}
+   });
+   title.textContent=regionName+' · regional overview';
+   info.textContent=comp.review?'Map seams under review.':'';
+   note.textContent='Native terrain reference. Movement and access still need in-game verification.';
+   redraw();
   }
-  function render(id,p){
+  function render(id,p,camera){
    const s=p.section,unit=directory.unit===1?1:32,b=s.bounds;
    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error('Invalid area bounds');
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
-   cancelOverview();overviewButton.disabled=false;componentPicker.hidden=true;view.style.height='';svg.replaceChildren();links.replaceChildren();info.textContent='Tap an object or connection to inspect it.';svg.setAttribute('viewBox','0 0 '+w+' '+h);
+   cancelOverview();overviewButton.hidden=!overviewData?.components.length;componentPicker.hidden=true;
+   prepare(w,h,camera);info.textContent='Tap a marker to inspect it.';
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
    const radius=Math.max(.45,Math.min(2,Math.min(w,h)/35));
    const targetExists=m=>validId(String(m.target))&&own(directory.names,String(m.target));
-   function inspect(m){info.replaceChildren();el('strong',m.type==='warp'?'Connection to '+label(m.target):(m.nativeTrainerName||m.nativeItemName||m.role||'Native interaction'),info);el('p','Tile '+m.x+', '+m.z+(m.status?' · '+m.status:'')+' · original ROM reference only.',info);if(m.type==='warp'&&targetExists(m))button('Inspect destination',()=>void open(String(m.target)),info)}
-   for(const m of Array.isArray(s.markers)?s.markers:[]){if(!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>w||py>h)continue;const g=draw('g',{role:'button',tabindex:0,'aria-label':m.type==='warp'?'Inspect connection to '+label(m.target):'Inspect '+(m.role||m.key||'object')});g.onclick=()=>inspect(m);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(m)}};
+   function inspect(m,sp){
+    if(m.type==='object'&&npc){
+     void npc.open(label(id),{type:'regional',key:m.key,label:m.nativeTrainerName||m.nativeItemName||m.role||'Interaction',nativeTrainerName:m.nativeTrainerName,portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
+     return;
+    }
+    info.replaceChildren();el('strong',m.type==='warp'?'Connection to '+label(m.target):(m.nativeTrainerName||m.nativeItemName||m.role||'Native interaction'),info);el('p','Tile '+m.x+', '+m.z+(m.status?' · '+m.status:'')+' · original ROM reference only.',info);if(m.type==='warp'&&targetExists(m))button('Inspect destination',()=>void open(String(m.target)),info)}
+   for(const m of Array.isArray(s.markers)?s.markers:[]){if(!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>w||py>h)continue;const g=draw('g',{role:'button',tabindex:0,'aria-label':m.type==='warp'?'Inspect connection to '+label(m.target):'Inspect '+(m.nativeTrainerName||m.nativeItemName||m.role||m.key||'object')});g.onclick=()=>inspect(m,sp);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(m,sp)}};
     const sp=m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h)){draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);draw('circle',{cx:px,cy:py,r:radius,fill:'transparent'},g)}else draw('circle',{cx:px,cy:py,r:radius,fill:m.type==='warp'?'#226d8b':'#e8bc57',stroke:'white','stroke-width':.15},g)
    }
    for(const m of Array.isArray(s.vertical)?s.vertical:[])if(targetExists(m))button((m.direction||'Connection')+' → '+label(m.target),()=>void open(String(m.target)),links);
-   title.textContent=label(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';zoom=1;fit();view.scrollLeft=view.scrollTop=0;
+   title.textContent=label(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';redraw();
   }
-  async function open(id,remember=true){
+  async function open(id,remember=true,prior=null){
    if(closed||!own(directory.names,id)||!validId(id))return;
-   requested=id;const serial=++generation;controller?.abort();controller=new AbortController();setStatus('Loading '+label(id)+'…');
-   try{const p=await client.section(region,id,release,controller.signal);if(closed||serial!==generation)return;render(id,p);if(remember&&selected!==null&&selected!==id)history.push(selected);selected=id;back.disabled=!history.length;setStatus('Loaded '+label(id)+' · release '+release.slice(0,8))}
-   catch(e){if(closed||serial!==generation)return;if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale()}else setStatus('Area unavailable. Choose another area or full map preview.')}
+   const serial=++generation;requested=id;controller?.abort();controller=new AbortController();
+   const before=selected!==null&&scene?{id:selected,camera:{...scene.camera}}:null;
+   // A section takes priority over the rest of a large overview download.
+   if(overview){regionCamera={component:overview.component,camera:{...scene.camera}};overview.stream?.dispose()}
+   setStatus('Loading '+label(id)+'…');
+   try{
+    const p=await client.section(region,id,release,AbortSignal.any([controller.signal,AbortSignal.timeout(35000)]));
+    if(closed||serial!==generation)return;
+    render(id,p,prior?.camera);
+    if(prior)history.pop();
+    else if(remember&&before&&before.id!==id){history.push(before);if(history.length>64)history.shift()}
+    selected=id;back.hidden=!history.length;
+    setStatus(label(id)+' · '+regionName);
+   }catch(e){
+    if(closed||serial!==generation)return;
+    if(e.status===409){setStatus('Map update available. Checking for the new release…');onStale();return}
+    requested=selected;
+    if(overview)renderOverview(overview.component,regionCamera);
+    else if(selected===null&&overviewData?.components.length)renderOverview();
+    if(selected===null&&!overview)toggleSearch(true);
+    info.textContent='Could not open '+label(id)+'. Try again or choose another area.';
+    setStatus('Area unavailable.');
+   }
   }
-  host.replaceChildren(panel);if(initial)search.value=initial.search;filter();
+  host.replaceChildren(panel);
+  search.value=initial?.search||'';overviewButton.hidden=true;
   const keepArea=initial?.area&&own(directory.names,initial.area)&&validId(initial.area);
-  if(keepArea){picker.value=initial.area;void open(initial.area)}
-  else if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
-  else setStatus(regionName+' · '+names.length+' cataloged sections; choose an area.');
+  if(keepArea){
+   const component=overviewData?.components.findIndex(c=>c.cells?.some(t=>t.id===initial.area));
+   if(component>=0){componentPicker.value=String(component);regionCamera={component}}
+   title.textContent=label(initial.area);void open(initial.area);
+  }else{
+   if(overviewData?.components.length)renderOverview(overviewData.components[initial?.component]?initial.component:0);
+   else setStatus(regionName+' · '+rows.length+' cataloged sections; choose an area.');
+   if(!overview||initial?.unresolved){toggleSearch(true);if(initial?.unresolved)info.textContent='Choose a matching section or change your search.'}
+  }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease};if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,streamTiles,anchorsFor};
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

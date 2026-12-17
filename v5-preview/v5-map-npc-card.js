@@ -3,7 +3,8 @@
 'use strict';
 // Per-view bounded cache: static references, including known absent areas.
 // Aborted, malformed and transient responses never enter the cache.
-function createReferenceLoader(fetchReference,readJson,limit=32){
+function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
+ if(!['Unova','Kanto','Johto','Hoenn','Sinnoh'].includes(region))throw Error('Invalid NPC region');
  const cache=new Map();
  return async function load(name,signal){
   signal?.throwIfAborted();
@@ -16,7 +17,7 @@ function createReferenceLoader(fetchReference,readJson,limit=32){
    ref=await readJson(response);
    if(!ref||!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');
    // Current hosted responses echo the exact requested map identity; the canonical area may be an alias.
-   if(ref.requestedArea!==name||ref.region!=='Unova'||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
+   if(ref.requestedArea!==name||ref.region!==region||(region!=='Unova'&&ref.area!==name)||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
   }
   signal?.throwIfAborted();
   cache.delete(name);cache.set(name,ref);
@@ -24,7 +25,15 @@ function createReferenceLoader(fetchReference,readJson,limit=32){
   return ref;
  };
 }
-function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{}){
+// A regional native name can suggest a roster, never prove the identity
+// of an MMO actor. Require the full class and name, in the exact area.
+function regionalCandidate(nativeName,ref){
+ if(typeof nativeName!=='string'||nativeName.trim().split(/\s+/).length<2)return null;
+ const key=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
+ const matches=ref?.trainers?.filter(t=>typeof t?.name==='string'&&key(t.name)===key(nativeName));
+ return matches?.length===1?matches[0]:null;
+}
+function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
  const dialog=el('dialog','',parent);dialog.id='hostedNpcCard';dialog.setAttribute('aria-label','NPC card');dialog.style.cssText='width:min(460px,calc(100% - 24px));max-height:78dvh;border:1px solid #486473;border-radius:14px;padding:12px;background:#101f2a;color:#edf5f8;overflow:auto;overscroll-behavior:contain';
  const head=el('div','',dialog);head.style.cssText='display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#101f2a;z-index:1;padding:5px 0';
@@ -35,7 +44,8 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  // A queued close event from a previous opening must not cancel a reopened card.
  dialog.addEventListener('close',()=>{if(!dialog.open){seq++;controller?.abort();controller=null}});
  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
- const loadReference=createReferenceLoader((name,signal)=>fetch('/api/unova-map/v122/npc-references?area='+encodeURIComponent(name),{credentials:'same-origin',redirect:'error',signal}),readJson);
+ const referenceUrl=name=>region==='Unova'?'/api/unova-map/v122/npc-references?area='+encodeURIComponent(name):'/api/map-npc-references?'+new URLSearchParams({region,area:name});
+ const loadReference=createReferenceLoader((name,signal)=>fetch(referenceUrl(name),{credentials:'same-origin',redirect:'error',signal}),readJson,32,region);
  function val(v){if(v==null)return 'Unknown';if(Array.isArray(v))return v.map(val).join(' · ');if(typeof v==='object')return Object.entries(v).map(([k,x])=>k+': '+val(x)).join(' · ');return String(v)}
  function note(p,t){if(t){const n=el('p',val(t),p);n.className='muted';return n}}
  function fact(p,k,v){if(v==null||v===''||Array.isArray(v)&&!v.length)return;const n=el('p','',p);el('strong',k+': ',n);n.append(val(v))}
@@ -60,7 +70,23 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   for(const [label,rows,name,render] of active){const group=el('details','',d);el('summary',label+' ('+rows.length+')',group);for(const row of rows){const b=el('button',name(row)||'Reference',group);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{body.replaceChildren();note(body,'Area reference only — exact NPC placement not established.');const btn=el('button','Back to NPC',body);btn.onclick=back;render(body,row)}}}
  }
  function paint(name,m,ref){
-  body.replaceChildren();const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
+  body.replaceChildren();
+  if(region!=='Unova'){
+   const match=regionalCandidate(m.nativeTrainerName,ref);
+   title.textContent=m.label||'Interaction';
+   note(body,region+' · '+name+' · tile '+m.x+', '+m.z);
+   if(match){
+    note(body,'One trainer matches the full name in this area. Current placement and roster are unverified.');
+    trainer(body,match,ref);
+   }else note(body,'Native map marker. Its current interaction is unverified.');
+   if(ref){
+    others(body,ref,match?.id,()=>paint(name,m,ref));
+    const group=body.querySelector(':scope > details');
+    if(!match&&group)group.open=true;
+   }else note(body,'No linked area references available.');
+   return;
+  }
+  const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
   const candidate=m.type==='actor'?ref?.roleLinks?.[m.key]:null,role=candidate&&candidate.script===m.script?candidate:null;
   title.textContent=t?.name||role?.name||(m.type==='actor'?'NPC · identity unverified':m.label);note(body,name+' · '+(m.conditional?'Conditional native actor':'Original map record'));
   if(t){note(body,'Native trainer script and unique area/class/name match. Current PokeMMO placement and roster still require verification.');trainer(body,t,ref)}
@@ -74,15 +100,17 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  async function open(name,m){
   controller?.abort();const request=new AbortController();controller=request;
   const current=++seq;title.textContent=m.type==='actor'?'NPC':m.label;body.replaceChildren();note(body,'Loading interaction reference…');
-  portrait.hidden=!Number.isInteger(m.sprite)||m.sprite<0||m.sprite>=3000;if(!portrait.hidden)portrait.src=imageUrl(m.sprite);else portrait.removeAttribute('src');portrait.onerror=onImageError;
+  const src=region==='Unova'?(Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000?imageUrl(m.sprite):null):
+   (typeof m.portrait==='string'&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(m.portrait)?m.portrait:null);
+  portrait.onerror=onImageError;portrait.hidden=!src;if(src)portrait.src=src;else portrait.removeAttribute('src');
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   try{const ref=await loadReference(name,request.signal);
    if(current===seq&&dialog.open)paint(name,m,ref);
   }catch(e){if(!request.signal.aborted&&current===seq&&dialog.open){paint(name,m,null);note(body,'Reference data unavailable. Close and tap again to retry.')}}
   finally{if(controller===request)controller=null}
  }
- return {open,close:()=>{if(dialog.open)dialog.close()}};
+ return {open,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate};
 else root.V5MapNpcCard={mount};
 })(globalThis);

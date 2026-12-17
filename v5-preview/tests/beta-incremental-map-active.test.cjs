@@ -20,3 +20,20 @@ test('activation hands its verified directory cache to the serving API without a
  for(const region of ['IPKE','CPUE','BPEE','BPRE'])assert.equal((await f.api(prefix+'/regions/'+region,'release='+current)).status,200);
  assert.equal(f.objectReads(),before);
 });
+
+test('single-request region and search indexes follow release changes, failures and rollback',async()=>{
+ const f=fixture(),base=prefix+'/current/BPRE',places=prefix+'/places';
+ const [a,b]=await Promise.all([f.api(base,''),f.api(base,'')]);
+ assert.equal(a.status,200);assert.equal(a.data,b.data);
+ assert.deepEqual(JSON.parse(a.data),{schema:1,release:id(f.a),region:'BPRE',payload:{names:{1:'Old'},groups:{}}});
+ const x=await f.api(places,'');assert.equal(x.status,200);const j=JSON.parse(x.data);
+ assert.deepEqual(j.places,{BPRE:{1:'Old'},BPEE:{1:'Old'},IPKE:{1:'Old'},CPUE:{1:'Old'}});
+ assert.equal(j.release,id(f.a));assert.deepEqual(require('node:zlib').gunzipSync(x.gzip.data),x.data);
+ assert.notEqual(x.etag,x.gzip.etag);
+ for(const path of [base,places])assert.equal((await f.api(path,'release='+id(f.a))).status,400);
+ for(const path of ['/current/UNOVA','/current/BPRE/1','/places/BPRE','/current/__proto__'])assert.equal((await f.api(prefix+path,'')).status,404);
+ f.advance();f.set(f.b);assert.equal(JSON.parse((await f.api(base,'')).data).release,id(f.b));
+ assert.equal(JSON.parse((await f.api(places,'')).data).places.IPKE[1],'New');
+ f.advance();f.set(f.incomplete);assert.equal(JSON.parse((await f.api(base,'')).data).release,id(f.b));
+ f.advance();f.set(f.a);assert.equal((await f.api(base,'')).etag,a.etag);
+});
