@@ -11,9 +11,9 @@ function parseRoot(raw){
  if(!r||Array.isArray(r)||Object.keys(r).length!==3||r.kind!=='index'||typeof r.sha256!=='string'||!/^[a-f0-9]{64}$/.test(r.sha256)||!Number.isSafeInteger(r.bytes)||r.bytes<1||r.bytes>1048576)throw Error('Invalid incremental map root');
  return Object.freeze({sha256:r.sha256,bytes:r.bytes,kind:'index'});
 }
-function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576}={}){
+function createMapApi(root,read,{maxConcurrent=4,maxBytes=8*1048576,verifiedReader=null}={}){
  if(!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>16||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>32*1048576)throw Error('Invalid API limits');
- const reader=root&&read?createReader(root,read):null;
+ const reader=root&&read?(verifiedReader||createReader(root,read)):null;
  const release=root?hash(JSON.stringify({sha256:root.sha256,bytes:root.bytes,kind:root.kind})):null;
  let active=0;
  const failure=(status,message)=>({status,message});

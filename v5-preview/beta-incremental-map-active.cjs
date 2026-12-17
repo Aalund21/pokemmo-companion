@@ -16,8 +16,8 @@ function createActiveMapApi({fallbackRoot=null,readObject,readPointer,now=Date.n
     const candidate=parseRoot(raw.toString('utf8'));if(!candidate||JSON.stringify(candidate)!==raw.toString('utf8'))throw Error('Invalid pointer');
     if(root&&root.sha256===candidate.sha256&&root.bytes===candidate.bytes)return;
     const reader=createReader(candidate,readObject);
-    for(const region of regions)await reader.directory(region);
-    current=createMapApi(candidate,readObject);root=candidate;report('active-release-verified');
+    await Promise.all(regions.map(region=>reader.directory(region)));
+    current=createMapApi(candidate,readObject,{verifiedReader:reader});root=candidate;report('active-release-verified');
    }catch{report('active-release-unavailable')}
    finally{next=now()+refreshMs}
   })();

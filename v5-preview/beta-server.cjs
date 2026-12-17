@@ -96,7 +96,12 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const unovaRelease=unovaReleaseRead||(mapBucketConfig?pin=>MapStorage.createBucketReader(mapBucketConfig,{key:ActiveUnova.archiveKey(pin.sha256),pin:{bytes:pin.bytes,sha:pin.sha256},fetcher:mapFetch,now,report:()=>{}})():null);
  const readActiveUnova=unovaAutoActivate&&unovaPointer&&unovaRelease?ActiveUnova.createActiveUnova({readPointer:unovaPointer,readArchive:unovaRelease,readFallback:readUnova,fallbackPin:{bytes:UNOVA_PIN.bytes,sha256:UNOVA_PIN.sha},now,report:mapStatus}):null;
  // Opt-in one-time startup verification shares the same bounded, verified-only cache as requests.
- if(expected&&mapBucketConfig&&verifyMapOnStart)void readUnova();
+ if(expected&&mapBucketConfig&&verifyMapOnStart){
+  // Prewarm the same release snapshot the authenticated viewer will use,
+  // rather than downloading only the legacy fallback and then doing it again.
+  void (readActiveUnova?readActiveUnova():readUnova());
+  if(incrementalAutoActivate&&objectRead&&pointerRead)void incrementalApi('/api/incremental-map/v1/release','');
+ }
  const readAsset=createAssetReader({maxBytes:assetCacheBytes}),validators=new WeakMap();
  const validator=(data,encoding)=>{let tag=validators.get(data);if(!tag){tag='"'+(encoding||'identity')+'-'+digest(data).toString('hex')+'"';validators.set(data,tag)}return tag};
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;

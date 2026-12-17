@@ -58,3 +58,14 @@ test('opt-in current endpoint is not offered for normal pinned hosting',async t=
  const url='http://127.0.0.1:'+server.address().port;
  assert.equal((await fetch(url+'/api/unova-map/current/catalog',{headers})).status,404);assert.equal(calls,0);
 });
+
+test('startup verification prewarms the active Unova snapshot rather than fetching the unused fallback',async t=>{
+ let pointers=0,archives=0,fallbackFetches=0;
+ const password='synthetic-test-password-123',headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
+ const server=createServer({password,unovaAutoActivate:true,verifyMapOnStart:true,mapBucketConfig:{bucket:'fixture-bucket',endpoint:'https://t3.storageapi.dev',region:'auto',accessKey:'fixture-key',secretKey:'fixture-secret'},mapFetch:async()=>{fallbackFetches++;throw Error('unused fallback')},unovaPointerRead:async()=>{pointers++;return a.raw},unovaReleaseRead:async()=>{archives++;return a.buffer}});
+ assert.equal(pointers,1);
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+'/api/unova-map/current';
+ const result=await fetch(base+'/catalog',{headers});assert.equal(result.status,200);assert.equal((await result.json()).release,a.pin.sha256);
+ assert.equal(pointers,1);assert.equal(archives,1);assert.equal(fallbackFetches,0);
+});
