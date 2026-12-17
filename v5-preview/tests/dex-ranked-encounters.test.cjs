@@ -1287,7 +1287,7 @@ test('Unova Routes 7 and 8 preserve separate grass, water, horde and seasonal wi
  for(const [area,total,methods] of [['Route 7',49,[['Tall Grass',18,95,0],['Shaking Grass',18,95,0],['Tall Grass horde',5,5,5],['Shaking Grass horde',8,5,5]]],['Route 8',29,[['Tall Grass',11,95,0],['Tall Grass horde',5,5,5],['Surf',7,95,0],['Surf horde',4,5,5],['Super Rod',2,100,0]]]]){
   const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id,area))if([r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v))){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
   a.equal(all.length,total);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,total);
-  for(const [method,count,pool,h] of methods){const rows=all.filter(([,r])=>r.type===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
+  for(const [method,count,pool,h] of methods){const rows=all.filter(([,r])=>(area==='Route 7'?r.type.replace(/^Dark Grass/,'Shaking Grass'):r.type)===method);a.equal(rows.length,count);a.ok(rows.every(([,r])=>r.is_horde_3x===false&&r.is_horde_5x===(h===5)));
    for(const season of ['Spring','Summer','Autumn','Winter'])for(const time of ['rarity_morning','rarity_day','rarity_night']){
     const sum=rows.filter(([,r])=>r.season==='All year'||r.season.split(' / ').includes(season)).reduce((n,[,r])=>n+Number.parseFloat(r[time]||'0'),0);
     a.equal(sum,area==='Route 8'&&method.startsWith('Tall Grass')&&season==='Winter'?0:pool,area+' '+method+' '+season+' '+time);
@@ -1929,4 +1929,14 @@ test('newly verified Unova Route 5 and 16 habitat labels keep rated rows within 
  }
  const imported=[{region_name:'Unova',location_name:'Route 5',type:'Shaking Grass',rarity_day:'12%'}];
  a.equal(D.displayEncounterRows({id:572,locations:imported}),imported);
+});
+
+test('Route 7 and 9 Dark Grass labels only replace corroborated numeric rows',()=>{
+ for(const [area,verified,stillUnresolved] of [['Route 7',21,5],['Route 9',9,2]]){
+  const rows=Array.from({length:649},(_,k)=>D.displayEncounterRows({id:k+1,locations:[]})).flat()
+   .filter(r=>r.region_name==='Unova'&&r.location_name===area&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&v.endsWith('%')));
+  const match=rows.filter(r=>/^Dark Grass/.test(r.type));
+  a.equal(match.length,verified);a.equal(rows.filter(r=>/^Shaking Grass/.test(r.type)).length,stillUnresolved);
+  a.ok(match.every(r=>D.publicEncounterSources(r).some(url=>url.startsWith('https://synergymmo.com/'))));
+ }
 });
