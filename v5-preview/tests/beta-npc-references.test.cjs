@@ -168,6 +168,12 @@ test('Unova service cards use scoped area references without inferred actor mark
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
  }
+ const mountainAndMall=[['Shopping Mall Nine','worker-thunderstone','answer yes',['thunderstone']],['Shopping Mall Nine','evolution-stone-counter','current stock and prices',[]],['Shopping Mall Nine','tm-counter','Hyper Beam and Thunder Wave',[]],['Twist Mountain','cheren-icirrus-exit','not the rival battle',[]],['Twist Mountain','fossil-worker','not independently confirmed',[]],['Opelucid City','alder-before-gym','follow Iris to the house',[]],['Opelucid City','drayden-before-gym','not a Drayden battle',[]]];
+ for(const [area,id,detail,items] of mountainAndMall){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
