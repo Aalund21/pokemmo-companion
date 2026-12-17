@@ -355,9 +355,11 @@
       ],
       "listedReward": 800,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "7F"
+      "floor": "7F",
+      "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
     },
     {
       "id": "npc:kanto:pokemon-tower:team-rocket-grunt-2-7f",
@@ -374,9 +376,11 @@
       ],
       "listedReward": 832,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "7F"
+      "floor": "7F",
+      "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
     },
     {
       "id": "npc:kanto:pokemon-tower:team-rocket-grunt-3-7f",
@@ -401,9 +405,11 @@
       ],
       "listedReward": 736,
       "rematchListed": false,
-      "teamStatus": "Source-listed levels; ordinary sprite identity unresolved",
+      "teamStatus": "7F rescue battle documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed initial payout; game verification pending",
-      "floor": "7F"
+      "floor": "7F",
+      "location": "Pokémon Tower 7F, beyond the Marowak story encounter. Beat all three Rocket Grunts, then speak to Mr. Fuji. He gives the Poké Flute back in Lavender Town, not in the tower.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&tab=comments"
     },
     {
       "id": "npc:kanto:pokemon-tower:rival-gary-area",

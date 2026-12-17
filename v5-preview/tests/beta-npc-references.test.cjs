@@ -80,6 +80,10 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  for(const [area,id,phrase,unknown] of [["Floaroma Meadow","npc:sinnoh:floaroma-meadow:galactic-grunt-a","meadow’s Works Key rescue",true],["Floaroma Meadow","npc:sinnoh:floaroma-meadow:galactic-grunt-b","meadow’s Works Key rescue",true],["Celestic Town","npc:sinnoh:celestic-town:galactic-grunt","outside the Celestic Ruins",true],["Celestic Town","npc:sinnoh:celestic-town:galactic-boss-cyrus","inside the Celestic Ruins",false]]){
   const ref=read(area,'Sinnoh'), battle=ref.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.ok(battle[0].location.includes(phrase)); if(unknown)assert.ok(battle[0].team.every(m=>m.species===null)); else assert.deepEqual(battle[0].team.map(m=>m.species),['Golbat','Sneasel','Houndour','Honchkrow']); assert.equal(battle[0].rematchListed,false);
  }
+ const tower=read('Pokémon Tower','Kanto');
+ for(const [idx,id] of ["npc:kanto:pokemon-tower:team-rocket-grunt-1-7f","npc:kanto:pokemon-tower:team-rocket-grunt-2-7f","npc:kanto:pokemon-tower:team-rocket-grunt-3-7f"].entries()){
+  const battle=tower.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.equal(battle[0].floor,'7F'); assert.match(battle[0].location,/speak to Mr\. Fuji.*back in Lavender Town/); assert.equal(battle[0].team.length,[3,2,4][idx]); assert.ok(battle[0].team.every(m=>m.species===null)); assert.equal(battle[0].rematchListed,false);
+ }
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
