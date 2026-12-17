@@ -86,6 +86,10 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  }
  for(const [i,id] of ["npc:hoenn:slateport-city:grunt-1","npc:hoenn:slateport-city:grunt-2"].entries()){const cards=slateport.trainers.filter(t=>t.id===id); assert.equal(cards.length,1); assert.match(cards[0].location,/Upstairs in the Oceanic Museum.*later harbor incident/); assert.equal(cards[0].team.length,i+1); assert.equal(cards[0].listedReward,[300,280][i]); assert.ok(cards[0].team.every(m=>m.species===null)); assert.equal(cards[0].rematchListed,false);}
  assert.equal(read('Route 202','Kanto'),null);
+ const charged=read('Chargestone Cave','Unova'), plasma=charged.trainers.filter(t=>t.id.startsWith('npc:unova:chargestone-cave:grunt-b1f-'));
+ assert.equal(plasma.length,7); assert.equal(new Set(plasma.map(t=>t.id)).size,7); assert.ok(plasma.every(t=>t.floor==='B1F'&&t.location.includes('battle order are unverified')&&t.team.every(m=>m.species===null)));
+ const nearExit=charged.trainers.filter(t=>t.id==='npc:unova:chargestone-cave:n-fourth'); assert.equal(nearExit.length,1); assert.match(nearExit[0].location,/Near the Mistralton City exit/); assert.equal(nearExit[0].team.length,4); assert.ok(charged.trainers.filter(t=>t.id.includes('grunt-post-')).every(t=>!t.location));
+
  const cold=read('Cold Storage','Unova');
  for(const [i,id] of ["npc:unova:cold-storage:grunt-1","npc:unova:cold-storage:grunt-2","npc:unova:cold-storage:grunt-3","npc:unova:cold-storage:grunt-4"].entries()){const cards=cold.trainers.filter(t=>t.id===id);assert.equal(cards.length,1);assert.equal(cards[0].floor,'Storage Container');assert.match(cards[0].location,/four Team Plasma Grunts.*Driftveil Gym/);assert.equal(cards[0].team.length,[2,1,1,0][i]);assert.ok(cards[0].team.every(m=>m.species===null));assert.equal(cards[0].listedReward,[920,960,960,null][i]);assert.equal(cards[0].rematchListed,false);}
 assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
