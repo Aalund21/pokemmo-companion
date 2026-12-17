@@ -3,8 +3,8 @@ const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse
 test('all known nonconflicting trade outputs appear in the actual national Pokédex, never as wild encounters',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s),names=new Function(h.slice(s,e)+';return names;')(),I=D.build(names,[],rs),before=JSON.stringify(rs);
  const rows=[...I.values()].flatMap(x=>R.npcTradeAcquisition(rs,x.name));
- a.equal(rows.length,12);a.equal(rows.filter(x=>x.status==='source-listed').length,10);a.equal(rows.filter(x=>x.status==='incomplete').length,2);
- a.equal(JSON.stringify(rs),before);a.ok([...I.values()].every(x=>x.locations.length===0));
+ a.equal(rows.length,13);a.equal(rows.filter(x=>x.status==='source-listed').length,12);a.equal(rows.filter(x=>x.status==='incomplete').length,1);
+ a.ok(rows.some(x=>x.output==='Emolga'&&x.input==='Boldore'));a.equal(JSON.stringify(rs),before);a.ok([...I.values()].every(x=>x.locations.length===0));
 });
 test('exact trade lookup excludes conflicted, stale and ambiguous area references',()=>{
  a.equal(R.npcTradeAcquisition(rs,'Rotom').length,0);a.equal(R.npcTradeAcquisition(rs,'Petilil')[0].input,null);

@@ -80,7 +80,25 @@ const host=createServer();
 
   p=await open(25,'Pikachu');
   await p.locator('[data-dex-detail-jump="moves"]').click();
-  await p.getByRole('link',{name:'Check the species reference'}).waitFor();
+  const pikachuGrid=p.locator('[data-dex-move-group="level"]');
+  a.equal(await pikachuGrid.locator('[data-dex-move-card]').count(),25);
+  a.match(await pikachuGrid.locator('[data-dex-move-card]').filter({hasText:'Thunderbolt'}).innerText(),/Lv 21.*Power\s*90.*Accuracy\s*100.*PP\s*15/s);
+  await close(p);
+  p=await open(495,'Snivy');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  const snivyGrid=p.locator('[data-dex-move-group="level"]');
+  a.equal(await snivyGrid.locator('[data-dex-move-card]').count(),16);
+  a.match(await snivyGrid.locator('[data-dex-move-card]').filter({hasText:'Leaf Storm'}).innerText(),/Lv 40.*Power\s*130.*Accuracy\s*90.*PP\s*5/s);
+  await close(p);
+  p=await open(522,'Blitzle');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  const blitzleGrid=p.locator('[data-dex-move-group="level"]');
+  a.equal(await blitzleGrid.locator('[data-dex-move-card]').count(),13);
+  a.match(await blitzleGrid.locator('[data-dex-move-card]').filter({hasText:'Thrash'}).innerText(),/Lv 40.*Power\s*120.*Accuracy\s*100.*PP\s*10/s);
+  await close(p);
+  p=await open(443,'Gible');
+  await p.locator('[data-dex-detail-jump="moves"]').click();
+  a.equal(await p.locator('[data-dex-move-group="level"] [data-dex-move-card]').count(),18);
   await close(p);
   await page.evaluate(async()=>{
    const s={id:9001,name:'Breloom',obtainable:true,stats:{hp:80},yields:{},types:['GRASS','FIGHTING'],egg_groups:['Plant'],moves:[],abilities:[{id:101,name:'Technician',is_hidden:true}],locations:[]};

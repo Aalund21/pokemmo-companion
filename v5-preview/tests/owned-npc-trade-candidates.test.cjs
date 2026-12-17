@@ -12,7 +12,10 @@ test('explicit gender restrictions exclude known mismatches and flag unknown gen
  a.equal(x.rows.length,2);a.ok(x.rows[1].reasons.some(y=>y.includes('gender')));
 });
 test('conflict, incomplete terms and missing snapshots cannot yield offers',()=>{
- a.equal(q('unova:route-15',[]).status,'manual-review');a.equal(q('unova:driftveil-city',[]).status,'manual-review');a.equal(q('kanto:route-2',undefined).status,'no-snapshot');a.equal(R.npcTradeCandidates(rs,'kanto:route-2','fake',[]).status,'no-trade');
+ a.equal(q('unova:route-15',[]).status,'manual-review');a.equal(q('unova:nacrene-city',[]).status,'manual-review');a.equal(q('kanto:route-2',undefined).status,'no-snapshot');a.equal(R.npcTradeCandidates(rs,'kanto:route-2','fake',[]).status,'no-trade');
+});
+test('new source-listed offers match only the requested Pokémon',()=>{
+ const x=q('unova:driftveil-city',[mon('a','Minccino'),mon('b','Basculin')]);a.equal(x.status,'compared');a.equal(x.rows.length,1);
 });
 test('trade comparison panel renders snapshot timestamp and protected warning only',()=>{
  const ui=read('v5-route-library-ui.js'),start=ui.indexOf('function ownedTradeCandidatePanel'),end=ui.indexOf('function nonbattleNPCPanel',start);

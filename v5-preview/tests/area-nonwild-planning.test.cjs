@@ -1,9 +1,12 @@
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),F=require('../v5-fossils.js'),E=require('../v5-fossil-revival-evidence.js'),L=require('../v5-locations.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const q=(id,s=[],d={})=>R.areaNonwildAcquisition(rs,id,s,d,F,E);
-test('area opportunity references cover 32 areas without mutating canonical records',()=>{
- const before=JSON.stringify(rs),rows=rs.flatMap(r=>q(r.id));a.equal(rows.length,71);a.equal(new Set(rows.map(x=>x.areaId)).size,32);a.equal(JSON.stringify(rs),before);
+test('area opportunity references cover 35 areas without mutating canonical records',()=>{
+ const before=JSON.stringify(rs),rows=rs.flatMap(r=>q(r.id));a.equal(rows.length,78);a.equal(new Set(rows.map(x=>x.areaId)).size,35);a.equal(JSON.stringify(rs),before);
  a.equal(q('hoenn:route-101').length,3);a.equal(q('kanto:route-2')[0].method,'trade');a.equal(q('unova:route-15').length,0);
+ a.deepEqual(q('unova:dreamyard').map(x=>[x.name,x.method]),[['Panpour','gift'],['Pansage','gift'],['Pansear','gift']]);
+ a.deepEqual(q('unova:nuvema-town').map(x=>[x.name,x.method]),[['Oshawott','starter'],['Snivy','starter'],['Tepig','starter']]);
+ a.ok(q('unova:route-7').some(x=>x.name==='Emolga'&&x.method==='trade'));
 });
 test('fossil pickups and revival stations are distinct; conflicting references excluded',()=>{
  a.equal(q('kanto:mt-moon').filter(x=>x.method==='fossil-pickup').length,2);

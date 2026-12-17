@@ -35,3 +35,112 @@ test('reference payload echoes requested map name separately from canonical alia
  const mall=read('Shopping Mall');assert.equal(mall.requestedArea,'Shopping Mall');assert.equal(mall.region,'Unova');
  const route=read('Route 3','Kanto');assert.equal(route.requestedArea,'Route 3');assert.equal(route.region,'Kanto');
 });
+
+test('Unova service cards use scoped area references without inferred actor markers',()=>{
+ const read=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ const nacrene=read('Nacrene City'),mistralton=read('Mistralton City'),icirrus=read('Icirrus City');
+ const dye=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:dye');
+ assert.equal(dye.role,'PokeMMO walkthroughs disagree on whether Dye asks for Cottonee or Petilil. Check which Pokémon she requests and what she offers before trading.');
+ assert.ok(nacrene.npcs.some(n=>n.itemIds.includes('soda')));
+ assert.ok(mistralton.npcs.some(n=>n.itemIds.includes('sharp-beak')));
+ assert.ok(mistralton.gifts.some(n=>n.id==='sharp-beak'));
+ assert.deepEqual(nacrene.roleLinks,{});assert.deepEqual(mistralton.roleLinks,{});
+ assert.equal(read('Nacrene City','Kanto'),null);
+ assert.ok(read('Route 13','Unova').npcs.some(n=>n.role.includes('disagree on the TM reward')));
+ assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Seasonal Pokémon trade'&&n.role.includes('Cinccino')));
+ assert.ok(read('Lacunosa Town').npcs.some(n=>n.role.includes('not independently confirmed')));
+ assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Move tutor'&&n.role.includes('eight Unova badges')));
+ assert.ok(read('Striaton City').npcs.some(n=>n.kind==='Rematch rules'&&n.role.includes('separate trainers')));
+ assert.ok(read('Route 13','Unova').npcs.some(n=>n.role.includes('one-time')));
+ assert.ok(read('Route 4','Unova').npcs.some(n=>n.role.includes('TM Dig')));
+ assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Treasure hint'&&n.role.includes('south end')));
+ assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('amulet')));
+ assert.ok(read('Nimbasa City').npcs.some(n=>n.kind==='Battle Point shop'));
+ assert.ok(read('Pokémon League').npcs.some(n=>n.kind==='Story travel'&&n.role.includes('return to N')));
+ assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Party healing',[]],['Gift',['ultra-ball-3f']]]);
+ assert.deepEqual(read('Marvelous Bridge').npcs.flatMap(n=>n.itemIds),['adamant-orb','lustrous-orb','griseous-orb','big-mushroom']);
+ assert.ok(read('Dragonspiral Tower').npcs.some(n=>n.itemIds.includes('gateau')));
+ const storyStone=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:lenora-story-stone');
+ assert.equal(storyStone.name,'Lenora (story stone)');assert.deepEqual(storyStone.itemIds,[]);
+ assert.ok(storyStone.role.includes('Sources disagree'));assert.ok(nacrene.gifts.some(g=>g.id==='light'));
+ assert.ok(read('Marvelous Bridge').npcs.find(n=>n.id.endsWith(':patrat-shuffle')).role.includes('prerequisite is not verified'));
+ assert.ok(read('Nacrene City').npcs.some(n=>n.kind==='Fossil restoration'));
+ assert.ok(read('Castelia City').npcs.some(n=>n.kind==='Interregional travel'&&n.role.includes('four badges')));
+ assert.deepEqual(read('Route 3','Unova').npcs.map(n=>n.kind),['Party healing','Story gift','Pokémon breeding','Shop']);
+ assert.ok(read('Anville Town').npcs.some(n=>n.kind==='Train travel'));
+ assert.equal(Object.keys(read('Anville Town').roleLinks).length,4);
+ assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Pokémon appraisal'));
+ assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
+ assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
+ assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
+ assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('exp')&&n.location.includes('55F')));
+ assert.ok(read('Icirrus City').npcs.some(n=>n.itemIds.includes('gym-frost-breath')));
+ assert.deepEqual(nacrene.npcs.filter(n=>n.kind==='Choice gift')[0].itemIds,['seed','water','charcoal']);
+ for(const [area,ids] of [['Skyarrow Bridge',['quick-claw']],['Cold Storage',['helmet','hone']],['Route 14',['bulk-up']]]){
+  const ref=read(area);assert.deepEqual(ref.npcs.flatMap(n=>n.itemIds),ids);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(read('Route 14').npcs.some(n=>n.role.includes('Surf and Waterfall')));
+ const forest=read('Pinwheel Forest'),castle=read('Relic Castle'),r8=read('Route 8');
+ assert.ok(forest.npcs.some(n=>n.kind==='Party healing'&&n.role.includes('after defeating')));
+ assert.deepEqual(forest.npcs.flatMap(n=>n.itemIds),['skull','smash','moon']);
+ assert.ok(castle.npcs.some(n=>n.kind==='Choice gift'&&n.role.includes('not receive both')));
+ assert.deepEqual(castle.npcs.flatMap(n=>n.itemIds),['cover-fossil-1','plume-fossil-2','tm-nasty-plot-12']);
+ assert.equal(r8.npcs.filter(n=>n.itemIds.includes('restore')).length,1);
+ for(const ref of [forest,castle,r8])assert.deepEqual(ref.roleLinks,{});
+ for(const [area,ids] of [['Chargestone Cave',['rock-polish','lucky-egg','nugget']],['Tubeline Bridge',['flame']],['Route 18',['larvesta-egg','double-team']]]){
+  const ref=read(area);assert.deepEqual(ref.npcs.flatMap(n=>n.itemIds),ids);
+  assert.ok(ids.every(id=>ref.gifts.some(g=>g.id===id)));assert.deepEqual(ref.roleLinks,{});
+ }
+ const castelia=read('Castelia City'),r7=read('Route 7'),driftveil=read('Driftveil City');
+ assert.ok(castelia.npcs.some(n=>n.itemIds.includes('attract')));
+ assert.deepEqual(r7.npcs.map(n=>[n.kind,n.itemIds]),[['Pokémon trade',[]],['Gift',['charge-beam']],['Party healing',[]]]);
+ for(const id of ['repeat','fly'])assert.equal(driftveil.npcs.filter(n=>n.itemIds.includes(id)).length,1);
+ for(const ref of [castelia,r7,driftveil])assert.deepEqual(ref.roleLinks,{});
+ for(const [area,ids] of [['Castelia City',['stone-fire','quick','timer','scope','rest','flash','eviolite','outsider-30','studio-cheri','yache']],['Striaton City',['fennel-cut','fennel-cgear','amanita-pal-pad']],['Route 1',['juniper-pokeball','npc-potion']],['Route 4',['ultra']],['Dreamyard',['early-monkey-gift']]]){
+  const ref=read(area,'Unova');for(const id of ids){
+   assert.equal(ref.npcs.filter(n=>n.id.startsWith('interaction:')&&n.itemIds.includes(id)).length,1);
+   assert.ok(ref.gifts.some(g=>g.id===id));
+  }assert.deepEqual(ref.roleLinks,{});
+ }
+ for(const [area,id,expected] of [['Striaton City','school-full-heal','Awakening'],['Striaton City','cheren-oran','three Oran'],['Striaton City','route3-pearl','Surf'],['Driftveil City','expert','or higher'],['Driftveil City','heart-daily','reset time is unverified'],['Driftveil City','shell','more than 50'],['Twist Mountain','surf','Cheren'],['Route 8','facade','fisherman'],['Nuvema Town','false-swipe','disagree']]){
+  const ref=read(area,'Unova'),matches=ref.npcs.filter(n=>n.itemIds.includes(id));
+  assert.equal(matches.length,1);assert.ok(matches[0].role.includes(expected));
+  assert.ok(ref.gifts.some(g=>g.id===id));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(r7.npcs.some(n=>n.role.includes('Boldore')&&n.role.includes('Emolga')));
+ const basculin=driftveil.npcs.filter(n=>n.id==='interaction:unova:driftveil-city:basculin-trader');
+ assert.equal(basculin.length,1);assert.ok(basculin[0].role.includes('Minccino')&&basculin[0].role.includes('red-striped'));
+ const disputedTrade=read('Route 15','Unova').npcs.find(n=>n.id==='interaction:unova:route-15:trailer-trade');
+ assert.ok(disputedTrade.role.includes('Klang')&&disputedTrade.role.includes('Rotom')&&disputedTrade.role.includes('before trading'));
+ assert.deepEqual(disputedTrade.itemIds,[]);assert.deepEqual(read('Route 15','Unova').roleLinks,{});
+ assert.ok(read('Route 18','Unova').npcs.some(n=>n.itemIds.includes('larvesta-egg')&&n.role.includes('hatch')));
+ const added=[['Castelia City','gym-guide-water','Fresh Water'],['Route 6','deerling-researcher','disagree'],['Nimbasa City','prop-case-giver','does not confirm'],['Desert Resort','soft-sand-giver','Soft Sand'],['Opelucid City','iris-dragon-tail','TM Dragon Tail'],['Castelia City','burgh-struggle-bug','not as a rematch reward'],['Route 6','clay-bulldoze','Chargestone Cave'],['Pinwheel Forest','plasma-skull-return','Return it to Lenora']];
+ for(const [area,key,phrase] of added){
+  const ref=read(area,'Unova'),matches=ref.npcs.filter(n=>n.id.endsWith(':'+key));
+  assert.equal(matches.length,1);assert.ok(matches[0].role.includes(phrase));assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(!read('Route 6','Unova').npcs.some(n=>n.itemIds.includes('leaf-reward')));
+ const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
+ assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
+ assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
+ assert.deepEqual(icirrus.roleLinks,{});
+ assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('brick')));
+ assert.ok(icirrus.npcs.some(n=>n.itemIds.includes('rage')&&n.role.includes('winter')));
+ const nimbasa=read('Nimbasa City');
+ assert.deepEqual(nimbasa.npcs.flatMap(n=>n.itemIds),['prop','volt','bike','recorder','sun','macho','strength','soothe','echo']);
+ assert.deepEqual(nimbasa.roleLinks,{});
+ const village=read('Village Bridge');
+ assert.deepEqual(village.npcs.map(n=>[n.kind,n.itemIds]),[['Minigame reward',['lum-berry']],['Show a Pokémon',['dive-ball']]]);
+ assert.deepEqual(village.roleLinks,{});
+ const opelucid=read('Opelucid City');
+ assert.deepEqual(opelucid.npcs.filter(n=>n.id.startsWith('interaction:unova:opelucid-city:')).flatMap(n=>n.itemIds),['battery','float','ring','knot','master']);
+ assert.ok(opelucid.npcs.some(n=>n.name==='Bach'&&n.role.includes('knows Charge')));
+ assert.deepEqual(opelucid.roleLinks,{});
+ const r6=read('Route 6'),r10=read('Route 10'),undella=read('Undella Town');
+ assert.deepEqual(r6.npcs.filter(n=>n.id.startsWith('interaction:unova:route-6:')).map(n=>[n.kind,n.itemIds]),[['Story gift',[]],['Show a Pokémon',[]],['Gift',['shiny']],['Party healing',[]]]);
+ assert.ok(r10.npcs.some(n=>n.itemIds.includes('dusk-stone')));
+ assert.ok(undella.npcs.some(n=>n.itemIds.includes('dive')));
+ for(const ref of [r6,r10,undella])assert.deepEqual(ref.roleLinks,{});
+ const raw='const V5Routes='+JSON.stringify([{region:'Unova',name:'Mistralton City',id:'unova:mistralton-city',items:[]}])+';';
+ assert.ok(!createReferenceIndex(raw)('Mistralton City').npcs.some(n=>n.itemIds.includes('sharp-beak')));
+});
