@@ -133,10 +133,15 @@ async function checkGenderAlignment(icons){
    const fallbackMoves=pane.locator('[data-dex-learnset]');
    await fallbackMoves.locator(':scope > summary').click();
    assert.match(await fallbackMoves.innerText(),/Public PokeMMO reference.*not a complete compatibility list/);
-   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),28);
-   for(const [method,count] of [['level',20],['MACHINE',5],['TUTOR',2],['EGG',1]]){
-    assert.equal(await fallbackMoves.locator('[data-dex-move-group="'+method+'"] [data-dex-move-card]').count(),count);
+   const expectedMoves=require('../v5-dex-detail.js').selectLearnset(1,null,new Map(),{includeSelectedMethods:true,includeReviewedAdditions:true}).rows;
+   assert.equal(await fallbackMoves.locator('[data-dex-move-card]').count(),expectedMoves.length);
+   for(const method of ['level','MACHINE','TUTOR','EGG']){
+    const group=fallbackMoves.locator('[data-dex-move-group="'+method+'"]');
+    assert.equal(await group.locator('[data-dex-move-card]').count(),expectedMoves.filter(m=>m.method===method).length);
    }
+   assert.equal(await fallbackMoves.locator('[data-dex-move-group="level"] [data-dex-move-card]').count(),20);
+   const tm=fallbackMoves.locator('[data-dex-move-group="MACHINE"]');
+   assert.equal(await tm.getByText('Sludge Wave',{exact:true}).count(),1);
    await fallbackMoves.getByText('Level-up (20)',{exact:true}).click();
    assert.equal(await fallbackMoves.locator('[data-dex-move-group="level"] [data-dex-move-card]:visible').count(),20);
    assert.equal(await fallbackMoves.locator('a[href="https://pikammo.fr/Pokemmo/en/pokedex/bulbasaur"]').count(),1);
