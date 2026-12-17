@@ -57,7 +57,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Castelia City').npcs.some(n=>n.itemIds.includes('amulet')));
  assert.ok(read('Nimbasa City').npcs.some(n=>n.kind==='Battle Point shop'));
  assert.ok(read('Pokémon League').npcs.some(n=>n.kind==='Story travel'&&n.role.includes('return to N')));
- assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Party healing',[]],['Gift',['ultra-ball-3f']]]);
+ assert.deepEqual(read("N's Castle").npcs.map(n=>[n.kind,n.itemIds]),[['Story battle',[]],['Story capture requirement',[]],['Story travel',[]],['Story dialogue',[]],['Party healing',[]],['Gift',['ultra-ball-3f']]]);
  assert.deepEqual(read('Marvelous Bridge').npcs.flatMap(n=>n.itemIds),['adamant-orb','lustrous-orb','griseous-orb','big-mushroom']);
  assert.ok(read('Dragonspiral Tower').npcs.some(n=>n.itemIds.includes('gateau')));
  const storyStone=nacrene.npcs.find(n=>n.id==='interaction:unova:nacrene-city:lenora-story-stone');
@@ -138,6 +138,13 @@ test('Unova service cards use scoped area references without inferred actor mark
  }
  const looker=read('Nuvema Town','Unova').npcs.find(n=>n.id.endsWith(':looker'));
  assert.ok(['Gorm','Zinzolin','Bronius','Ryoku','Rood','Giallo'].every(name=>looker.role.includes(name)));
+ const finale=[['Route 10','cheren-bridge','two Max Revives'],['Route 10','badge-check-gates','eighth badge'],["N's Castle",'concordia','Anthea'],["N's Castle",'grunt-return-to-league','separate return ride'],["N's Castle",'n-zekrom-story','catch Zekrom'],["N's Castle",'ghetsis-finale','Defeat N first'],["N's Castle",'anthemia-healing','heal your party']];
+ for(const [area,id,detail] of finale){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));
+  assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(read("N's Castle",'Unova').npcs.find(n=>n.id.endsWith(':anthemia-healing')).location.includes('Second floor'));
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
