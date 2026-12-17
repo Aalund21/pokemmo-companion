@@ -687,15 +687,36 @@ const conditionalAreaLeads=new Map([
   min_level:level,max_level:level,condition_lure:'Active lure required; exact lure type and encounter rate not established.',
   referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo,videoStart?'https://www.youtube.com/watch?v=B5rOww1VJHk&t='+videoStart+'s':'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/'])})])
 ]);
-const publishedSamples=new Set([...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Selected Unova wild alternatives. Conditions are not current sightings or rated encounter pools.
+const grassEncounterLeads=new Map();
+for(const [ids,location_name,subarea,lo,hi,pika,mmo,lure=false] of [
+ [[497],'Abundant Shrine',null,58,58,'abundant-shrine','unova-abundant-shrine',true],
+ [[500],'Route 15',null,56,56,'unova-route-15','unova-route-15',true],
+ [[503],'Village Bridge',null,56,56,'village-bridge','unova-village-bridge',true],
+ [[12,512,514,516,547,549],'Pinwheel Forest','Inside',17,19,'pinwheel-forest','unova-pinwheel-forest'],
+ [[512,514,516,547,549],'Lostlorn Forest',null,24,26,'lostlorn-forest','unova-lostlorn-forest'],
+ [[547,549],'Abundant Shrine',null,60,65,'abundant-shrine','unova-abundant-shrine']
+]){
+ const referenceSources=Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo]);
+ for(const id of ids){
+  const row=Object.freeze({region_name:'Unova',location_name,type:lure?'Tall Grass lure':'Grass phenomenon',
+   ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
+   min_level:lo,max_level:hi,referenceSources,
+   ...(lure?{condition_lure:'Active lure required; exact lure type and encounter rate not established.'}:
+    {condition_phenomenon:'Phenomenon only; requires an active spot. Spawn timing and rate are not established.'})});
+  if(!grassEncounterLeads.has(id))grassEncounterLeads.set(id,[]);
+  grassEncounterLeads.get(id).push(row);
+ }
+}
+const publishedSamples=new Set([...[...grassEncounterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const special=unovaSpecialLeads.get(Number(x.id))||conditionalAreaLeads.get(Number(x.id));
- if(special){
+ const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[])].filter(Boolean);
+ if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
-  if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)))rows.push(special);
+  for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)))rows.push(special);
   return Object.freeze(rows);
  }
  // Keep distinct source-backed leads even after another area gains rated samples.
