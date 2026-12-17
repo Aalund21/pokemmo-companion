@@ -16245,6 +16245,72 @@ const V5DexDetail=(function dex(){
  ];
  const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
  const reviewedExtraMoves=new Map([
+  [180,['flaaffy',[
+   ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15]
+  ]]],
+  [181,['ampharos',[
+   ["MACHINE","Volt Switch","ELECTRIC","Special",70,100,20],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Thunder Punch","ELECTRIC","Physical",75,100,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15]
+  ]]],
+  [189,['jumpluff',[
+   ["MACHINE","False Swipe","NORMAL","Physical",40,100,40],
+   ["MACHINE","Tailwind","FLYING","Status",null,null,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["TUTOR","Bounce","FLYING","Physical",85,85,5],
+   ["TUTOR","Synthesis","GRASS","Status",null,null,5],
+   ["TUTOR","Worry Seed","GRASS","Status",null,100,10]
+  ]]],
+  [195,['quagsire',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10]
+  ]]],
+  [131,['lapras',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Heal Bell","NORMAL","Status",null,null,5],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10],
+   ["EGG","Aurora Beam","ICE","Special",65,100,20],
+   ["EGG","Tickle","NORMAL","Status",null,100,20]
+  ]]],
+  [94,['gengar',[
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["MACHINE","Trick Room","PSYCHIC","Status",null,null,5],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Sucker Punch","DARK","Physical",70,100,5]
+  ]]],
+  [359,['absol',[
+   ["MACHINE","False Swipe","NORMAL","Physical",40,100,40],
+   ["MACHINE","Thunder Wave","ELECTRIC","Status",null,90,20],
+   ["MACHINE","Taunt","DARK","Status",null,100,20],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["TUTOR","Magic Coat","PSYCHIC","Status",null,null,15],
+   ["TUTOR","Sucker Punch","DARK","Physical",70,100,5],
+   ["EGG","Mean Look","NORMAL","Status",null,null,5]
+  ]]],
+  [212,['scizor',[
+   ["MACHINE","False Swipe","NORMAL","Physical",40,100,40],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Tailwind","FLYING","Status",null,null,15],
+   ["MACHINE","Thief","DARK","Physical",60,100,25],
+   ["MACHINE","Swords Dance","NORMAL","Status",null,null,20],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
   [3,['venusaur',[
    ["MACHINE","Substitute","NORMAL","Status",null,null,10],
    ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
