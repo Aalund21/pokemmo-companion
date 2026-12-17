@@ -24,7 +24,7 @@ function createReferenceLoader(fetchReference,readJson,limit=32){
   return ref;
  };
 }
-function mount(parent,readJson){
+function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{}){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
  const dialog=el('dialog','',parent);dialog.id='hostedNpcCard';dialog.setAttribute('aria-label','NPC card');dialog.style.cssText='width:min(460px,calc(100% - 24px));max-height:78dvh;border:1px solid #486473;border-radius:14px;padding:12px;background:#101f2a;color:#edf5f8;overflow:auto;overscroll-behavior:contain';
  const head=el('div','',dialog);head.style.cssText='display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#101f2a;z-index:1;padding:5px 0';
@@ -74,7 +74,7 @@ function mount(parent,readJson){
  async function open(name,m){
   controller?.abort();const request=new AbortController();controller=request;
   const current=++seq;title.textContent=m.type==='actor'?'NPC':m.label;body.replaceChildren();note(body,'Loading interaction reference…');
-  portrait.hidden=!Number.isInteger(m.sprite)||m.sprite<0||m.sprite>=3000;if(!portrait.hidden)portrait.src='/api/unova-map/v122/image/'+m.sprite;else portrait.removeAttribute('src');
+  portrait.hidden=!Number.isInteger(m.sprite)||m.sprite<0||m.sprite>=3000;if(!portrait.hidden)portrait.src=imageUrl(m.sprite);else portrait.removeAttribute('src');portrait.onerror=onImageError;
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   try{const ref=await loadReference(name,request.signal);
    if(current===seq&&dialog.open)paint(name,m,ref);
