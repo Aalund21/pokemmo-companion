@@ -287,7 +287,11 @@
       "rematchListed": false,
       "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "4F"
+      "floor": "4F",
+      "location": "4F, after the jumping platforms and before the ring-shaped passage. This is the first group of Plasma battles in the tower story; the exact tile is unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-2",
@@ -302,7 +306,11 @@
       "rematchListed": false,
       "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "4F"
+      "floor": "4F",
+      "location": "4F, after the jumping platforms and before the ring-shaped passage. This is the first group of Plasma battles in the tower story; the exact tile is unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-3",
@@ -317,7 +325,11 @@
       "rematchListed": false,
       "teamStatus": "Three matching single-slot source records; observed roster group available below, individual identity mapping unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "4F"
+      "floor": "4F",
+      "location": "4F, after the jumping platforms and before the ring-shaped passage. This is the first group of Plasma battles in the tower story; the exact tile is unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-4",
@@ -336,7 +348,11 @@
       "rematchListed": false,
       "teamStatus": "Observed two level-33 Liepard; matched uniquely by source floor and roster size/levels; exact source position unverified",
       "rewardStatus": "Source payout consistent with HUD balance increase",
-      "floor": "4F"
+      "floor": "4F",
+      "location": "4F, after the jumping platforms and before the ring-shaped passage. This is the first group of Plasma battles in the tower story; the exact tile is unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-5",
@@ -359,7 +375,11 @@
       "rematchListed": false,
       "teamStatus": "Observed three level-32 opponents; matched uniquely by source floor and roster size/levels; exact source position unverified",
       "rewardStatus": "1280 victory payout observed U-video-8",
-      "floor": "4F"
+      "floor": "4F",
+      "location": "4F, after the jumping platforms and before the ring-shaped passage. This is the first group of Plasma battles in the tower story; the exact tile is unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-6",
@@ -378,7 +398,11 @@
       "rematchListed": false,
       "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "6F"
+      "floor": "6F",
+      "location": "6F, after crossing the ring-shaped passage and before going up to N. This is the upper group of Plasma battles; the rooftop conversation with N is not a battle. Exact position and individual order remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-7",
@@ -393,7 +417,11 @@
       "rematchListed": false,
       "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "6F"
+      "floor": "6F",
+      "location": "6F, after crossing the ring-shaped passage and before going up to N. This is the upper group of Plasma battles; the rooftop conversation with N is not a battle. Exact position and individual order remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-8",
@@ -412,7 +440,11 @@
       "rematchListed": false,
       "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "6F"
+      "floor": "6F",
+      "location": "6F, after crossing the ring-shaped passage and before going up to N. This is the upper group of Plasma battles; the rooftop conversation with N is not a battle. Exact position and individual order remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     },
     {
       "id": "npc:unova:dragonspiral-tower:grunt-9",
@@ -427,7 +459,11 @@
       "rematchListed": false,
       "teamStatus": "Observed 6F roster group available; matching individual source IDs with identical levels and counts unresolved",
       "rewardStatus": "Community-listed payout; verify in game",
-      "floor": "6F"
+      "floor": "6F",
+      "location": "6F, after crossing the ring-shaped passage and before going up to N. This is the upper group of Plasma battles; the rooftop conversation with N is not a battle. Exact position and individual order remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+      ]
     }
   ],
   "navigationNotes": [

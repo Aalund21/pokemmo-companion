@@ -305,7 +305,11 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B4F"
+      "floor": "B4F",
+      "location": "On B4F during the later story descent after Dragonspiral Tower, not the early fossil visit. Defeat the two Plasma Grunts on this floor before dropping through the quicksand to the next floor. Exact tiles and which grunt stands where remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     },
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-9",
@@ -324,7 +328,11 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "B4F"
+      "floor": "B4F",
+      "location": "On B4F during the later story descent after Dragonspiral Tower, not the early fossil visit. Defeat the two Plasma Grunts on this floor before dropping through the quicksand to the next floor. Exact tiles and which grunt stands where remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     },
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-10",

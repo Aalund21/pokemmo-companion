@@ -75,14 +75,12 @@ test('a mandatory one-of choice does not require collecting both items', () => {
   assert.equal(T.completion(route, b.kind, b.entry, {[a.key]:true}).excluded, true);
 });
 
-test('same-name trainers and unlocated story battles do not acquire a default classification or key', () => {
+test('same-name trainers do not acquire a default classification or key', () => {
   const [a,b] = ['route-30-joey', 'dreamyard-joey'].map(objective);
   assert.equal(a.classification, 'unknown');
   assert.equal(b.classification, 'unknown');
   assert.notEqual(a.areaId, b.areaId);
   assert.equal(T.checkpoint(routes, JSON.stringify([b.areaId, ...a.targets[0]])), null);
-  assert.equal(objective('rusturf-aqua-grunt').classification, 'mandatory');
-  assert.deepEqual(objective('rusturf-aqua-grunt').targets, []);
   assert.equal(objective('n-castle-story-zekrom').kind, 'temporary-capture');
 });
 
@@ -306,4 +304,21 @@ test('Iron Island Strength receipt never substitutes optional Riolu Egg or field
  const run=C.newRun({id:'strength-run',name:'Strength run',at:1},100),event={runId:run.id,areaId:route.id,objective:key,kind:'item-collected',source:'manual-reviewed-observation',evidence:'Synthetic reviewed Strength receipt',at:20};
  const state=h=>C.storyGuideStatus(run,route,h,100).find(x=>x.id===row.id).state;
  assert.equal(state([]),'awaiting-observation');assert.equal(state([{...event,objective:egg}]),'awaiting-observation');assert.equal(state([{...event,kind:'field-use'}]),'awaiting-observation');assert.equal(state([{...event,runId:'other-run'}]),'awaiting-observation');assert.equal(state([event]),'observed');
+});
+
+test('Rusturf rescue targets exactly the initial Aqua Grunt, separate from collecting the goods', () => {
+  const battle = objective('rusturf-aqua-grunt');
+  const id = 'npc:hoenn:rusturf-tunnel:team-aqua-grunt';
+  assert.equal(battle.classification, 'mandatory');
+  assert.equal(battle.kind, 'battle');
+  assert.deepEqual(battle.targets, [['trainers', id]]);
+  const area = byId.get(battle.areaId);
+  const key = JSON.stringify([area.id, 'trainers', id]);
+  const card = T.checkpoint(routes, key).entry;
+  assert.match(card.location, /Route 116 side/);
+  assert.deepEqual(card.team, []);
+  assert.equal(card.listedReward, null);
+  assert.equal(card.rematchListed, false);
+  assert.deepEqual(objective('rusturf-devon-goods').targets, [['items', 'goods']]);
+  assert.equal(T.checkpoint(routes, JSON.stringify(['hoenn:route-116', 'trainers', id])), null);
 });

@@ -586,7 +586,12 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "location": "On the west-then-north path through the forest interior. Fight Team Plasma during the Dragon Skull recovery after Lenora’s Gym; return the skull to Lenora. Individual stand positions and roster matches remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     },
     {
       "id": "npc:unova:pinwheel-forest:grunt2",
@@ -601,7 +606,12 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "location": "On the west-then-north path through the forest interior. Fight Team Plasma during the Dragon Skull recovery after Lenora’s Gym; return the skull to Lenora. Individual stand positions and roster matches remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     },
     {
       "id": "npc:unova:pinwheel-forest:forrest",
@@ -721,7 +731,12 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "location": "On the west-then-north path through the forest interior. Fight Team Plasma during the Dragon Skull recovery after Lenora’s Gym; return the skull to Lenora. Individual stand positions and roster matches remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     },
     {
       "id": "npc:unova:pinwheel-forest:miguel",
@@ -769,7 +784,12 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
-      "floor": "Inner"
+      "floor": "Inner",
+      "location": "On the west-then-north path through the forest interior. Fight Team Plasma during the Dragon Skull recovery after Lenora’s Gym; return the skull to Lenora. Individual stand positions and roster matches remain unverified.",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+        "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+      ]
     }
   ],
   "navigationNotes": [

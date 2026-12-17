@@ -455,7 +455,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-2",
@@ -470,7 +472,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-3",
@@ -489,7 +493,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-4",
@@ -512,7 +518,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-5",
@@ -527,7 +535,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-6",
@@ -542,7 +552,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-b1f-7",
@@ -557,7 +569,9 @@
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "B1F"
+      "floor": "B1F",
+      "location": "B1F, on the Team Plasma story route after crossing the bridge and taking the stairs down. Continue through the basement and back upstairs toward N before exiting to Mistralton City. Individual Grunt positions and battle order are unverified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:chargestone-cave:grunt-post-1",
@@ -658,7 +672,8 @@
       "rematchListed": false,
       "note": "Fourth story battle; verify in game Zoroark uses Illusion; source reports disguise as Joltik.",
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=N&oldid=62429",
-      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending."
+      "teamStatus": "Source-listed moves, abilities and held items; current gameplay verification pending.",
+      "location": "Near the Mistralton City exit, upstairs after the B1F Team Plasma encounters. This is N’s Chargestone Cave story battle, not the League finale."
     }
   ],
   "navigationNotes": [

@@ -109,7 +109,9 @@
       "listedReward": 640,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of the Team Rocket story rescue in Slowpoke Well after speaking to Kurt in Azalea Town. The group is encountered before Proton and before going to Bugsy’s Gym. This card does not identify an exact tile or battle order within the group."
     },
     {
       "id": "npc:johto:slowpoke-well:grunt-2",
@@ -127,7 +129,9 @@
       "listedReward": 440,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of the Team Rocket story rescue in Slowpoke Well after speaking to Kurt in Azalea Town. The group is encountered before Proton and before going to Bugsy’s Gym. This card does not identify an exact tile or battle order within the group."
     },
     {
       "id": "npc:johto:slowpoke-well:grunt-3",
@@ -149,7 +153,9 @@
       "listedReward": 560,
       "rematchListed": false,
       "teamStatus": "Species not resolved in rendered source",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of the Team Rocket story rescue in Slowpoke Well after speaking to Kurt in Azalea Town. The group is encountered before Proton and before going to Bugsy’s Gym. This card does not identify an exact tile or battle order within the group."
     },
     {
       "id": "npc:johto:slowpoke-well:proton",
@@ -171,7 +177,9 @@
       "listedReward": 1584,
       "rematchListed": false,
       "teamStatus": "Species confirmed in source table",
-      "rewardStatus": "Source-listed payout; actual battle stage unverified"
+      "rewardStatus": "Source-listed payout; actual battle stage unverified",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "The Team Rocket leader battle at the end of the first Slowpoke Well rescue, after speaking to Kurt and fighting the Grunts. Defeat Proton before returning to Azalea Town for Bugsy’s Gym."
     }
   ],
   "navigationNotes": [
