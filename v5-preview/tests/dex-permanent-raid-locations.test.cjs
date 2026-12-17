@@ -47,3 +47,16 @@ test('rotating birds and beasts show regional rules without becoming raid or tim
  for(const name of ['Pikachu','Lugia','Ho-Oh','Mewtwo','Heatran'])a.ok(!panel({id:1,name,locations:[]},'','').includes('data-dex-rotating-legendary'));
  a.equal(roaming.speciesReference('Pikachu'),null);
 });
+
+test('historical seasonal and story-only legends stay separate from permanent raids and wild rows',()=>{
+ const panel=view(raids);
+ for(const [name,label,area] of [['Jirachi','Seasonal event unlock','Birth Island'],['Shaymin','Seasonal event unlock','Flower Paradise'],['Darkrai','Seasonal summon unlock','Newmoon Island'],['Zekrom','Story-only encounter',"N's Castle"]]){
+  const html=panel({id:1,name,locations:[]},'','');
+  a.equal((html.match(/data-dex-special-legendary/g)||[]).length,1);
+  a.ok(html.includes(label));a.ok(html.includes(area));a.ok(html.includes(raids.specialAcquisition(name).source));
+  a.ok(!html.includes('data-dex-permanent-raid'));a.ok(!html.includes('data-dex-rotating-legendary'));
+  if(name==='Zekrom')a.ok(html.includes('data-dex-area-map="unova:n-s-castle"'));else a.ok(!html.includes('data-dex-area-map'));
+ }
+ for(const name of ['Keldeo','Mewtwo','Lugia','Raikou','Heatran','Pikachu'])a.ok(!panel({id:1,name,locations:[]},'','').includes('data-dex-special-legendary'));
+ a.equal(raids.rows.length,6);
+});
