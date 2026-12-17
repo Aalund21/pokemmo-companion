@@ -197,6 +197,18 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
   assert.ok(cards[0].source.startsWith('https://'));
  }
+ const lateStory=[
+  ['Tubeline Bridge','ghetsis-shadow-triad','not a fight'],
+  ['Route 9','baseball-fling-gift','TM Fling'],
+  ['Pokémon League','n-first-clear-handoff','not an Alder battle'],
+  ['Route 5','cheren-postgame-dialogue','separate from the required Route 5 battle'],
+  ['Victory Road','cheren-postgame-battle','Current cooldown, payout, and roster are not verified']
+ ];
+ for(const [area,id,detail] of lateStory){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
+ assert.ok(!read('Victory Road','Kanto').npcs.some(n=>n.id.endsWith(':cheren-postgame-battle')));
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
