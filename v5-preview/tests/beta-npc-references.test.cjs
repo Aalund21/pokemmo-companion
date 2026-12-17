@@ -78,6 +78,12 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(read('Dreamyard').npcs.some(n=>n.itemIds.includes('gorm-swords')));
  assert.ok(read('Mistralton City').npcs.some(n=>n.kind==='Shop'&&n.role.includes('Rain Dance')));
  assert.ok(read('Undella Town').npcs.some(n=>n.kind==='Sells to NPC'));
+ for(const [area,slug,detail] of [['Route 5','hungry-maid-buyer','cooking ingredients'],['Route 6','ranger-cheri-reward','Cheri cures paralysis'],['Route 7','ranger-aspear-reward','Aspear thaws a frozen Pokémon']]){
+  const cards=read(area,'Unova').npcs.filter(n=>n.id.endsWith(':'+slug));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);
+  assert.match(cards[0].source,/comment=2245648$/);
+  if(area!=='Route 5')assert.match(cards[0].role,/Repeat rewards.*not confirmed/);
+ }
  for(const [area,detail] of [["Nacrene City","before starting the library puzzle for Lenora"],["Nimbasa City","before boarding the first ride car toward Elesa"],["Driftveil City","before taking the elevators toward Clay"],["Mistralton City","before using the first cannon toward Skyla"],["Icirrus City","before stepping onto the ice toward Brycen"],["Opelucid City","before starting the dragon-head switches toward Iris"]]){
   const cards=read(area,'Unova').npcs.filter(n=>n.id.endsWith(':gym-guide-water'));
   assert.equal(cards.length,1);assert.match(cards[0].role,/first Gym visit.*Fresh Water/);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);
@@ -107,7 +113,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  }
  const castelia=read('Castelia City'),r7=read('Route 7'),driftveil=read('Driftveil City');
  assert.ok(castelia.npcs.some(n=>n.itemIds.includes('attract')));
- assert.deepEqual(r7.npcs.map(n=>[n.kind,n.itemIds]),[['Story battle',[]],['Pokémon trade',[]],['Gift',['charge-beam']],['Party healing',[]]]);
+ assert.deepEqual(r7.npcs.map(n=>[n.kind,n.itemIds]),[['Battle reward reference',[]],['Story battle',[]],['Pokémon trade',[]],['Gift',['charge-beam']],['Party healing',[]]]);
  for(const id of ['repeat','fly'])assert.equal(driftveil.npcs.filter(n=>n.itemIds.includes(id)).length,1);
  for(const ref of [castelia,r7,driftveil])assert.deepEqual(ref.roleLinks,{});
  for(const [area,ids] of [['Castelia City',['stone-fire','quick','timer','scope','rest','flash','eviolite','outsider-30','studio-cheri','yache']],['Striaton City',['fennel-cut','fennel-cgear','amanita-pal-pad']],['Route 1',['juniper-pokeball','npc-potion']],['Route 4',['ultra']],['Dreamyard',['early-monkey-gift']]]){
@@ -334,7 +340,7 @@ test('Unova service cards use scoped area references without inferred actor mark
  assert.ok(opelucid.npcs.some(n=>n.name==='Bach'&&n.role.includes('knows Charge')));
  assert.deepEqual(opelucid.roleLinks,{});
  const r6=read('Route 6'),r10=read('Route 10'),undella=read('Undella Town');
- assert.deepEqual(r6.npcs.filter(n=>n.id.startsWith('interaction:unova:route-6:')).map(n=>[n.kind,n.itemIds]),[['Story gift',[]],['Show a Pokémon',[]],['Gift',['shiny']],['Party healing',[]]]);
+ assert.deepEqual(r6.npcs.filter(n=>n.id.startsWith('interaction:unova:route-6:')).map(n=>[n.kind,n.itemIds]),[['Battle reward reference',[]],['Story gift',[]],['Show a Pokémon',[]],['Gift',['shiny']],['Party healing',[]]]);
  assert.ok(r10.npcs.some(n=>n.itemIds.includes('dusk-stone')));
  assert.ok(undella.npcs.some(n=>n.itemIds.includes('dive')));
  for(const ref of [r6,r10,undella])assert.deepEqual(ref.roleLinks,{});
