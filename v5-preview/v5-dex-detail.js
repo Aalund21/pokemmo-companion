@@ -16245,6 +16245,90 @@ const V5DexDetail=(function dex(){
  ];
  const utilitySubstitute=['MACHINE','Substitute','NORMAL','Status',null,null,10];
  const reviewedExtraMoves=new Map([
+  [46,['paras',[
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["EGG","Leech Seed","GRASS","Status",null,90,10],
+   ["EGG","Wide Guard","ROCK","Status",null,null,10],
+   ["EGG","Pursuit","DARK","Physical",40,100,20],
+   ["TUTOR","After You","NORMAL","Status",null,null,15],
+   ["TUTOR","Synthesis","GRASS","Status",null,null,5],
+   ["TUTOR","Worry Seed","GRASS","Status",null,100,10]
+  ]]],
+  [47,['parasect',[
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["TUTOR","After You","NORMAL","Status",null,null,15],
+   ["TUTOR","Synthesis","GRASS","Status",null,null,5],
+   ["TUTOR","Worry Seed","GRASS","Status",null,100,10]
+  ]]],
+  [54,['psyduck',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Scald","WATER","Special",80,100,15],
+   ["EGG","Simple Beam","NORMAL","Status",null,100,15],
+   ["EGG","Yawn","NORMAL","Status",null,null,10],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10]
+  ]]],
+  [55,['golduck',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["MACHINE","Scald","WATER","Special",80,100,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Hypnosis","PSYCHIC","Status",null,60,20],
+   ["TUTOR","Signal Beam","BUG","Special",75,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10]
+  ]]],
+  [553,['krookodile',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["TUTOR","Aqua Tail","WATER","Physical",90,90,10],
+   ["TUTOR","Block","NORMAL","Status",null,null,5],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
+  [580,['ducklett',[
+   ["MACHINE","Fly","FLYING","Physical",90,95,15],
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Scald","WATER","Special",80,100,15],
+   ["EGG","Aqua Jet","WATER","Physical",40,100,20],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
+  [581,['swanna',[
+   ["MACHINE","Fly","FLYING","Physical",90,95,15],
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Scald","WATER","Special",80,100,15],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
+  [279,['pelipper',[
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Roost","FLYING","Status",null,null,5],
+   ["MACHINE","Scald","WATER","Special",80,100,15],
+   ["MACHINE","Waterfall","WATER","Physical",80,100,15],
+   ["TUTOR","Twister","DRAGON","Special",40,100,20],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
+  [264,['linoone',[
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Surf","WATER","Special",90,100,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Covet","NORMAL","Physical",60,100,25],
+   ["TUTOR","Defense Curl","NORMAL","Status",null,null,40],
+   ["TUTOR","Last Resort","NORMAL","Physical",140,100,5]
+  ]]],
+  [530,['excadrill',[
+   ["MACHINE","Rock Slide","ROCK","Physical",75,90,10],
+   ["MACHINE","Rock Smash","FIGHTING","Physical",40,100,15],
+   ["MACHINE","Strength","NORMAL","Physical",80,100,15],
+   ["MACHINE","Substitute","NORMAL","Status",null,null,10],
+   ["TUTOR","Magnet Rise","ELECTRIC","Status",null,null,10],
+   ["TUTOR","Snore","NORMAL","Special",50,100,15]
+  ]]],
   [285,['shroomish',[utilitySubstitute,['EGG','Wake-Up Slap','FIGHTING','Physical',70,100,10],...utilityTutorRows]]],
   [286,['breloom',[
    ['MACHINE','False Swipe','NORMAL','Physical',40,100,40],utilitySubstitute,

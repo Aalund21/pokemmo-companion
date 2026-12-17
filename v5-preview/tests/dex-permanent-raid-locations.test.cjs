@@ -82,3 +82,24 @@ test('four catch-and-hold legendaries are temporary and Keldeo remains historica
  a.ok(former.includes('not a current acquisition location'));
  a.ok(!former.includes('King of the Hill'));a.ok(!former.includes('data-dex-area-map'));
 });
+
+test('all 28 remaining legendary cards distinguish sighting, story, archival PvP and unknown status from acquisition',()=>{
+ const panel=view(raids), groups={
+  'seen-reference':['Mew','Regirock','Regice','Registeel','Latias','Latios','Manaphy'],
+  'story-reference':['Ho-Oh','Kyogre','Groudon','Uxie','Mesprit','Azelf','Dialga','Palkia','Giratina','Reshiram'],
+  'historical-registration':['Genesect'],
+  'unconfirmed':['Celebi','Deoxys','Regigigas','Phione','Victini','Tornadus','Thundurus','Landorus','Kyurem'],
+  'retired':['Keldeo']
+ };
+ const names=Object.values(groups).flat();a.equal(new Set(names).size,28);
+ for(const [kind,group] of Object.entries(groups))for(const name of group){
+  const q=raids.specialAcquisition(name),html=panel({id:1,name,locations:[]},'','');
+  a.ok(q);a.equal(q.status,kind);a.equal((html.match(/data-dex-special-legendary/g)||[]).length,1);
+  a.ok(html.includes(q.label));a.ok(html.includes(q.source));
+  a.ok(!html.includes('data-dex-permanent-raid'));a.ok(!html.includes('data-dex-rotating-legendary'));
+  if(['historical-registration','unconfirmed','retired'].includes(kind))a.ok(!html.includes('data-dex-area-map'));
+ }
+ for(const [name,id] of [['Mew','unova:castelia-city'],['Manaphy','sinnoh:pokemon-mansion'],['Latias','unova:pokemon-league'],['Dialga','sinnoh:spear-pillar'],['Uxie','sinnoh:distortion-world']]){
+  a.ok(panel({id:1,name,locations:[]},'','').includes('data-dex-area-map="'+id+'"'));
+ }
+});
