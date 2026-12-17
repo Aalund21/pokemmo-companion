@@ -278,5 +278,32 @@
       "v5-preview/tests/sync-review.test.cjs"
     ],
     "browser": []
+  },
+  "map-review": {
+    "description": "Private map calibration, terrain evidence, reconstruction, patch and expansion review panels",
+    "sources": [
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas-terrain-view.js",
+      "v5-preview/v5-atlas-calibration-view.js",
+      "v5-preview/v5-atlas-reconstruction-view.js",
+      "v5-preview/v5-atlas.js",
+      "v5-preview/v5-recognition.js",
+      "v5-preview/v5-private-atlas-link.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-review-views.test.cjs",
+      "v5-preview/tests/terrain-review-0308.test.cjs",
+      "v5-preview/tests/terrain-classifier-0309.test.cjs",
+      "v5-preview/tests/visual-grid-calibration.test.cjs",
+      "v5-preview/tests/private-reconstruction-calibration.test.cjs",
+      "v5-preview/tests/reconstruction-review-0311.test.cjs",
+      "v5-preview/tests/reconstruction-inventory-0312.test.cjs",
+      "v5-preview/tests/reconstruction-patch-0313.test.cjs",
+      "v5-preview/tests/reconstruction-expansion-0315.test.cjs",
+      "v5-preview/tests/expansion-annotations-0316.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
