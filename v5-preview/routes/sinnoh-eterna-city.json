@@ -120,6 +120,17 @@
   ],
   "trainers": [
     {
+      "id": "npc:sinnoh:eterna-city:commander-jupiter",
+      "name": "Commander Jupiter",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "First story battle confirmed in PokeMMO; opposing roster and levels not verified",
+      "rewardStatus": "Unknown",
+      "source": "https://www.youtube.com/watch?v=szc-4-JF2xg&t=4765s",
+      "location": "Inside the Team Galactic Eterna Building. After defeating Gardenia, use Cut for access and defeat Jupiter to free the Cycle Shop owner. Collect the Bicycle at the Cycle Shop afterward; it is not a battle reward."
+    },
+    {
       "id": "npc:sinnoh:eterna-city:interviewers-roxy-oli",
       "name": "Interviewers Roxy & Oli",
       "team": [
