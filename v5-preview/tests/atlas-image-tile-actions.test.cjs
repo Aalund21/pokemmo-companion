@@ -26,7 +26,7 @@ test('Selecting endpoints does not certify unknown terrain',()=>{
 test('Selection UI is separate from annotation clicks, retains zoom and renders highlight',()=>{
  assert.match(source,/if\(u.mode!=='inspect-tile'\)u.mode='none'/);
  assert.match(source,/overlay\+imageTileOverlay\(m\)/);
- assert.match(source,/const showGrid=u.mode!=='inspect-tile'\|\|u.imageTileGrid===true/);
+ assert.match(fs.readFileSync(__dirname+'/../v5-atlas-route-view.js','utf8'),/const showGrid=u.mode!=='inspect-tile'\|\|u.imageTileGrid===true/);
  assert.match(source,/chooseImageTile\(m,A.point\(e.clientX,e.clientY,im.getBoundingClientRect\(\)\)\)/);
 });
 
