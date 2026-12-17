@@ -1262,7 +1262,7 @@ test('Unova Routes 1 and 4 preserve separate methods, horde sizes and seasonal r
 });
 
 test('Unova Route 5 retains separate grass and shaking grass horde sizes and seasonal rates',()=>{
- const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 5');
+ const rowsFor=id=>D.displayEncounterRows({id,locations:[]}).filter(r=>r.region_name==='Unova'&&r.location_name==='Route 5'&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v)));
  const all=[];for(let id=1;id<=649;id++)for(const r of rowsFor(id)){a.equal(D.publicEncounterSources(r).length,2);all.push([id,r]);}
  a.equal(all.length,39);a.equal(new Set(all.map(([id,r])=>JSON.stringify([id,r.type,r.season,r.min_level,r.max_level,r.rarity_morning,r.rarity_day,r.rarity_night]))).size,39);
  for(const [method,count,pool,h] of [['Tall Grass',13,95,0],['Shaking Grass',13,95,0],['Tall Grass horde',7,5,3],['Shaking Grass horde',6,5,5]]){
@@ -1377,7 +1377,7 @@ test('Unova Route 11 preserves separate land, water, fishing and rock pools',()=
 test('Consolidated ten-area Unova batch preserves numeric method, season and time pools',()=>{
  const manifest=[["Route 13",10,[["Rock Smash",1,100,0,false],["Super Rod",9,100,0,false]]],["Route 14",11,[["Rock Smash",1,100,0,false],["Super Rod",4,100,0,false],["Surf",2,95,0,false],["Surf horde",4,5,5,false]]],["Route 15",2,[["Rock Smash",2,100,0,false]]],["Route 16",38,[["Tall Grass",12,95,0,false],["Shaking Grass",12,95,0,false],["Tall Grass horde",7,5,3,false],["Shaking Grass horde",7,5,5,false]]],["Route 17",8,[["Surf",3,95,0,false],["Surf horde",3,5,5,false],["Super Rod",2,100,0,false]]],["Route 18",17,[["Rock Smash",2,100,0,false],["Surf",3,95,0,false],["Surf horde",1,5,5,false],["Super Rod",11,100,0,false]]],["Striaton City",11,[["Surf",4,95,0,false],["Surf horde",3,5,5,false],["Super Rod",4,100,0,false]]],["Driftveil City",11,[["Surf",1,95,0,false],["Surf horde",1,5,5,false],["Super Rod",9,100,0,false]]],["Cold Storage",30,[["Tall Grass",10,95,0,false],["Shaking Grass",10,95,0,false],["Tall Grass horde",4,5,5,false],["Shaking Grass horde",6,5,5,false]]],["Icirrus City",24,[["Tall Grass",11,95,0,true],["Tall Grass horde",6,5,5,true],["Surf",3,95,0,false],["Surf horde",2,5,5,false],["Super Rod",2,100,0,false]]]];
  const areas=new Map(manifest.map(([area])=>[area,[]]));
- for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)&&manifest.find(m=>m[0]===r.location_name)[2].some(m=>m[0]===r.type)){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
+ for(let id=1;id<=649;id++)for(const r of D.displayEncounterRows({id,locations:[]})){if(r.region_name==='Unova'&&areas.has(r.location_name)&&manifest.find(m=>m[0]===r.location_name)[2].some(m=>m[0]===r.type)&&[r.rarity_morning,r.rarity_day,r.rarity_night].some(v=>typeof v==='string'&&/^\d+(?:\.\d+)?%$/.test(v))){a.equal(D.publicEncounterSources(r).length,2);areas.get(r.location_name).push([id,r]);}}
  let total=0;
  for(const [area,count,methods] of manifest){
   const all=areas.get(area);a.equal(all.length,count,area);total+=all.length;

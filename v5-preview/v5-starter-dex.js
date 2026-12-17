@@ -773,12 +773,29 @@ for(const [id,location_name,subarea,min_level,max_level,slug] of [
  if(!shadowLeads.has(id))shadowLeads.set(id,[]);
  shadowLeads.get(id).push(row);
 }
-const publishedSamples=new Set([...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
+// Reviewed area references for species with no prior bundled wild rows.
+const unovaMissingWildLeads=new Map();
+for(const [id,slug,type,kind,places] of [
+ [534,'conkeldurr','Cave','lure',[['Twist Mountain','Cold Room',36,36],['Twist Mountain','Tunnel',36,36]]],
+ [587,'emolga','Grass','grass',[['Route 5',null,23,25],['Route 6',null,29,30],['Lostlorn Forest',null,24,26],['Abundant Shrine',null,60,65],['Village Bridge',null,60,65]]],
+ [593,'jellicent','Surf','water',[['Route 17',null,40,40],['Route 18',null,40,40],['Driftveil City',null,40,40],['P2 Laboratory',null,40,40]]],
+ [598,'ferrothorn','Cave','lure',[["Challenger's Cave",'1F',59,59],["Challenger's Cave",'B1F',59,59],["Challenger's Cave",'B2F',59,59]]],
+ [635,'hydreigon','Shadow','shadow',[['Route 15',null,64,65]]]
+]){
+ const references=Object.freeze(['https://pikammo.fr/Pokemmo/en/pokedex/'+slug,'https://mmobreeder.com/pokemon/'+slug]);
+ const description={grass:'Requires an active rustling-grass phenomenon.',water:'Requires an active bubbling-water phenomenon while surfing.',shadow:'Requires an active shadow phenomenon.'}[kind];
+ unovaMissingWildLeads.set(id,Object.freeze(places.map(([location_name,sector,min_level,max_level])=>Object.freeze({
+  region_name:'Unova',location_name,type,min_level,max_level,referenceSources:references,
+  ...(sector?{location_name_full:location_name+' · '+sector,condition_subarea:sector,floor_name:sector}:{}),
+  ...(kind==='lure'?{condition_lure:'Listed lure encounter; exact lure type and rate not verified.'}:{condition_special:'Listed phenomenon; rate and precise spot not verified.',condition_phenomenon:description})
+ }))));
+}
+const publishedSamples=new Set([...[...unovaMissingWildLeads.values()].flat(),...[...shadowLeads.values()].flat(),...[...grassEncounterLeads.values()].flat(),...[...dustAndWaterLeads.values()].flat(),...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}
 function displayEncounterRows(x){
  if(x.locations?.length)return x.locations;
  const lead=lostTowerLeads.get(Number(x.id)),known=lead?[...(samples[x.id]||[]),lead]:samples[x.id],hordes=unovaDisplay.get(norm(x.name)),snapshot=[...(kantoSnapshotDisplay.get(Number(x.id))||[]),...(otherSnapshotDisplay.get(Number(x.id))||[])];
- const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[])].filter(Boolean);
+ const id=Number(x.id),specials=[unovaSpecialLeads.get(id)||conditionalAreaLeads.get(id),...(grassEncounterLeads.get(id)||[]),...(dustAndWaterLeads.get(id)||[]),...(shadowLeads.get(id)||[]),...(unovaMissingWildLeads.get(id)||[])].filter(Boolean);
  if(specials.length){
   const rows=[...(known||[]),...(hordes||[]),...snapshot];
   for(const special of specials)if(!rows.some(row=>norm(row.region_name)===norm(special.region_name)&&norm(row.location_name)===norm(special.location_name)&&norm(row.type)===norm(special.type)&&norm(row.condition_subarea??row.floor_name??row.floor)===norm(special.condition_subarea)))rows.push(special);
