@@ -50,7 +50,9 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of Team Aqua’s first-story occupation of the Weather Institute on Route 119, before the fight with Shelly. This reference does not establish a required order or an exact tile for this Grunt."
     },
     {
       "id": "npc:hoenn:weather-institute:team-aqua-grunt-1f-b",
@@ -69,7 +71,9 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "1F"
+      "floor": "1F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of Team Aqua’s first-story occupation of the Weather Institute on Route 119, before the fight with Shelly. This reference does not establish a required order or an exact tile for this Grunt."
     },
     {
       "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-a",
@@ -88,7 +92,9 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "2F"
+      "floor": "2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of Team Aqua’s first-story occupation of the Weather Institute on Route 119, before the fight with Shelly. This reference does not establish a required order or an exact tile for this Grunt."
     },
     {
       "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-b",
@@ -107,7 +113,9 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "2F"
+      "floor": "2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of Team Aqua’s first-story occupation of the Weather Institute on Route 119, before the fight with Shelly. This reference does not establish a required order or an exact tile for this Grunt."
     },
     {
       "id": "npc:hoenn:weather-institute:team-aqua-grunt-2f-c",
@@ -130,7 +138,9 @@
       "rematchListed": false,
       "teamStatus": "Species unresolved from source sprite cards",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "2F"
+      "floor": "2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Part of Team Aqua’s first-story occupation of the Weather Institute on Route 119, before the fight with Shelly. This reference does not establish a required order or an exact tile for this Grunt."
     },
     {
       "id": "npc:hoenn:weather-institute:aqua-admin-shelly",
@@ -189,7 +199,9 @@
       "rematchListed": false,
       "teamStatus": "Named source team; game verification pending",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "2F"
+      "floor": "2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945",
+      "location": "Fight Shelly upstairs at the Weather Institute on Route 119 to end Team Aqua’s occupation. The scientist’s Castform gift is a separate interaction after the rescue, not a battle payout."
     }
   ],
   "navigationNotes": [
