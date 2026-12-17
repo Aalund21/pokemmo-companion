@@ -138,9 +138,10 @@ function createServer({password='',username='beta',precompressed=false,assetCach
   const snapshot=await readActiveUnova();if(!snapshot)return send(503,'Verified Unova release unavailable');
   if(currentImage&&requested!==snapshot.release)return send(409,'Map release changed');
   const image=currentImage?await snapshot.index.image(Number(currentImage[1])):null;
-  const data=currentImage?image?.data:p.endsWith('/catalog')?snapshot.catalog:Buffer.from(JSON.stringify({release:snapshot.release}));
+  const catalog=p.endsWith('/catalog'),compressed=catalog&&snapshot.catalogGzip&&acceptsGzip(req.headers['accept-encoding']);
+  const data=currentImage?image?.data:catalog?(compressed?snapshot.catalogGzip:snapshot.catalog):Buffer.from(JSON.stringify({release:snapshot.release}));
   if(!data)return send(404,'Not found');
-  const etag='"sha256-'+snapshot.release+'-catalog5-'+(currentImage?currentImage[1]:p.split('/').at(-1))+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':'Authorization','ETag':etag,'Content-Type':currentImage?image.mime:'application/json; charset=utf-8'};
+  const etag=compressed?validator(data,'gzip'):'"sha256-'+snapshot.release+'-catalog5-'+(currentImage?currentImage[1]:p.split('/').at(-1))+'"',extra={'Cache-Control':'private, no-cache, must-revalidate','Vary':catalog?'Authorization, Accept-Encoding':'Authorization','ETag':etag,'Content-Type':currentImage?image.mime:'application/json; charset=utf-8',...(compressed?{'Content-Encoding':'gzip'}:{})};
   if(matchesETag(req.headers['if-none-match'],etag)){res.writeHead(304,{...headers,...extra});return res.end()}
   const allowance=egress?.(req.method==='HEAD'?0:data.length);if(allowance&&!allowance.allowed)return limited(allowance);
   return send(200,data,{...extra,'Content-Length':data.length});

@@ -69,3 +69,26 @@ test('startup verification prewarms the active Unova snapshot rather than fetchi
  const result=await fetch(base+'/catalog',{headers});assert.equal(result.status,200);assert.equal((await result.json()).release,a.pin.sha256);
  assert.equal(pointers,1);assert.equal(archives,1);assert.equal(fallbackFetches,0);
 });
+
+test('active Unova catalog negotiates cached gzip without changing its digest-bound data or auth',async t=>{
+ let archives=0;
+ const password='synthetic-test-password-123',auth='Basic '+Buffer.from('beta:'+password).toString('base64');
+ const server=createServer({password,unovaAutoActivate:true,unovaPointerRead:async()=>a.raw,unovaReleaseRead:async()=>{archives++;return a.buffer}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+'/api/unova-map/current';
+ const request=(path,encoding,extra={},method='GET')=>new Promise((resolve,reject)=>{
+  const req=require('node:http').request(base+path,{method,headers:{Authorization:auth,'Accept-Encoding':encoding,...extra}},res=>{const parts=[];res.on('data',b=>parts.push(b));res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(parts)}));res.on('error',reject)});req.on('error',reject);req.end();
+ });
+ const identity=await request('/catalog','gzip;q=0'),gzip=await request('/catalog','gzip');
+ assert.equal(identity.status,200);assert.equal(identity.headers['content-encoding'],undefined);assert.equal(gzip.status,200);assert.equal(gzip.headers['content-encoding'],'gzip');
+ assert.equal(gzip.headers.vary,'Authorization, Accept-Encoding');assert.equal(identity.headers.vary,gzip.headers.vary);
+ assert.match(gzip.headers['cache-control'],/private, no-cache, must-revalidate/);
+ assert.deepEqual(zlib.gunzipSync(gzip.body),identity.body);assert.ok(gzip.body.length<identity.body.length);
+ assert.equal(Number(gzip.headers['content-length']),gzip.body.length);assert.notEqual(gzip.headers.etag,identity.headers.etag);
+ const matched=await request('/catalog','gzip',{'If-None-Match':gzip.headers.etag});assert.equal(matched.status,304);
+ const mismatch=await request('/catalog','identity',{'If-None-Match':gzip.headers.etag});assert.equal(mismatch.status,200);
+ const head=await request('/catalog','gzip',{},'HEAD');assert.equal(head.status,200);assert.equal(head.headers['content-length'],gzip.headers['content-length']);assert.equal(head.body.length,0);
+ assert.equal((await request('/catalog','gzip',{Authorization:'invalid'})).status,401);
+ const image=await request('/image/0?release='+a.pin.sha256,'gzip');assert.equal(image.status,200);assert.equal(image.headers['content-encoding'],undefined);assert.equal(image.body.toString(),'old');
+ assert.equal(archives,1);
+});
