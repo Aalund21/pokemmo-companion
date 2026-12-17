@@ -37,6 +37,16 @@ const server=createServer(),engine=process.env.DEX_ENGINE==='webkit'?webkit:chro
   p=await open(485,'Heatran');
   a.match(await p.locator('[data-dex-permanent-raid]').innerText(),/Sinnoh · Stark Mountain/);
   await close(p);
+  p=await open(150,'Mewtwo');
+  const temporary=p.locator('[data-dex-special-legendary]');
+  a.match(await temporary.innerText(),/Temporary hold.*challenge the holder/s);
+  a.equal(await p.locator('[data-dex-permanent-raid]').count(),0);
+  await close(p);
+  p=await open(647,'Keldeo');
+  const retired=p.locator('[data-dex-special-legendary]');
+  a.match(await retired.innerText(),/Retired encounter reference.*not a current acquisition location/s);
+  a.equal(await retired.locator('[data-dex-area-map],[data-dex-area-reference]').count(),0);
+  await close(p);
   p=await open(529,'Drilbur');
   const phenomenon=p.locator('[data-dex-encounter-row]').filter({hasText:'Wellspring Cave'}).filter({hasText:'Dust Cloud'});
   a.ok(await phenomenon.count()>0);

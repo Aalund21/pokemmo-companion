@@ -729,7 +729,33 @@ function resultEvolutionLookup(index,importedById,reference){
  return byId;
 }
 // These are source-listed PokeMMO requirements, not indiscriminate mainline overrides.
+const specialEvolutionVideo='https://www.youtube.com/watch?v=0fwm6rdPcn8';
+const stoneEvolutionVideo='https://www.youtube.com/watch?v=0Rykd2FMTOI';
+const tradeItemStaffReference='https://forums.pokemmo.com/index.php?%2Ftopic%2F177483-trade-evolution%2F=&comment=2093574&do=findComment';
+const standardTradeReference='https://pokemmo.wiki/guides/pokemmo-trade-evolutions';
 const commonEvolutionMethods=new Map([
+ // In PokeMMO these item-assisted trade evolutions use the item directly, unlike mainline save data.
+ ...[[61,186,'King’s Rock'],[79,199,'King’s Rock'],[95,208,'Metal Coat'],[123,212,'Metal Coat'],
+ [117,230,'Dragon Scale'],[137,233,'Up-Grade'],[233,474,'Dubious Disc'],[356,477,'Reaper Cloth']]
+ .map(([from,to,item])=>[from+':'+to,['Use '+item+' directly from your Bag. No trade required.',tradeItemStaffReference]]),
+ ...[[64,65],[67,68],[75,76],[93,94],[525,526],[533,534]]
+ .map(([from,to])=>[from+':'+to,['Trade with another player.',standardTradeReference]]),
+ ...[[39,40,'Moon'],[191,192,'Sun'],[274,275,'Leaf'],[511,512,'Leaf'],[513,514,'Fire'],[515,516,'Water'],
+ [517,518,'Moon'],[546,547,'Sun'],[548,549,'Sun'],[572,573,'Shiny'],[603,604,'Thunder'],[608,609,'Dusk']]
+ .map(([from,to,stone])=>[from+':'+to,['Use a '+stone+' Stone.',stoneEvolutionVideo]]),
+ ...[[108,463,'Rollout'],[114,465,'Ancient Power'],[190,424,'Double Hit'],[193,469,'Ancient Power'],
+ [221,473,'Ancient Power'],[438,185,'Mimic'],[439,122,'Mimic']]
+ .map(([from,to,move])=>[from+':'+to,['Level up while it knows '+move+'.',specialEvolutionVideo]]),
+ ...[[236,106,'Attack is higher than Defense'],[236,107,'Attack is lower than Defense'],[236,237,'Attack equals Defense']]
+ .map(([from,to,condition])=>[from+':'+to,['Level up at level 20 or later while '+condition+'.',specialEvolutionVideo]]),
+ ...[[412,413,'female',20],[412,414,'male',20],[415,416,'female',21]]
+ .map(([from,to,sex,level])=>[from+':'+to,['Level up a '+sex+' at level '+level+' or later.',specialEvolutionVideo]]),
+ ...[[447,448,'riolu',' during the day'],[527,528,'woobat',''],[541,542,'swadloon',''],
+ [406,315,'budew',' during the day'],[433,358,'chingling',' at night'],[113,242,'chansey','']]
+ .map(([from,to,slug,when])=>[from+':'+to,['Level up with high friendship'+when+'.','https://mmobreeder.com/pokemon/'+slug]]),
+ ["440:113",["Level up during the day while holding an Oval Stone.","https://mmobreeder.com/pokemon/happiny"]],
+ ["207:472",["Level up at night while holding a Razor Fang.",specialEvolutionVideo]],
+ ["215:461",["Level up at night while holding a Razor Claw.",specialEvolutionVideo]],
  ["290:291",["Level 20","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
  ["290:292",["When Nincada evolves into Ninjask at level 20 or later, keep one party slot open and a spare Poké Ball in your Bag. Shedinja appears in that slot.","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
  ["349:350",["Level up with at least 170 Beauty. Raise Beauty with Blue Pokéblocks.","https://mmobreeder.com/pokemon/feebas"]],
