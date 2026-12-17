@@ -52,14 +52,17 @@
       "v5-preview/v5-sinnoh-encounter-snapshot.js",
       "v5-preview/v5-kanto-encounter-snapshot.js",
       "v5-preview/v5-johto-encounter-snapshot.js",
-      "v5-preview/v5-hoenn-encounter-snapshot.js"
+      "v5-preview/v5-hoenn-encounter-snapshot.js",
+      "v5-preview/v5-atlas-marker-view.js",
+      "v5-preview/v5-atlas-encounter-view.js"
     ],
     "tests": [
       "v5-preview/tests/starter-dex.test.cjs",
       "v5-preview/tests/dex-ranked-encounters.test.cjs",
       "v5-preview/tests/dex-special-evolutions.test.cjs",
       "v5-preview/tests/dex-encounter-reference-link.test.cjs",
-      "v5-preview/tests/starter-encounter-samples.test.cjs"
+      "v5-preview/tests/starter-encounter-samples.test.cjs",
+      "v5-preview/tests/atlas-marker-encounter-views.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/dex-compact-filters-browser.cjs",
@@ -75,14 +78,17 @@
       "v5-preview/v5-atlas-route-view.js",
       "v5-preview/v5-atlas-reference-view.js",
       "v5-preview/beta-npc-references.cjs",
-      "v5-preview/beta-npc-native-links.cjs"
+      "v5-preview/beta-npc-native-links.cjs",
+      "v5-preview/v5-atlas-marker-view.js",
+      "v5-preview/v5-atlas-encounter-view.js"
     ],
     "tests": [
       "v5-preview/tests/map-npc-reference-loader.test.cjs",
       "v5-preview/tests/beta-npc-references.test.cjs",
       "v5-preview/tests/npc-interaction-cards.test.cjs",
       "v5-preview/tests/incremental-map-viewer.test.cjs",
-      "v5-preview/tests/atlas-map-view-modules.test.cjs"
+      "v5-preview/tests/atlas-map-view-modules.test.cjs",
+      "v5-preview/tests/atlas-marker-encounter-views.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/npc-art-review-browser.cjs",
@@ -108,7 +114,9 @@
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-atlas-route-view.js",
       "v5-preview/v5-atlas-reference-view.js",
-      "v5-preview/v5-atlas-ui.js"
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas-marker-view.js",
+      "v5-preview/v5-atlas-encounter-view.js"
     ],
     "tests": [
       "v5-preview/tests/area-map.test.cjs",
@@ -119,7 +127,8 @@
       "v5-preview/tests/map-overview-0268.test.cjs",
       "v5-preview/tests/directional-sketch-map.test.cjs",
       "v5-preview/tests/route-separated-reference-data.test.cjs",
-      "v5-preview/tests/atlas-map-view-modules.test.cjs"
+      "v5-preview/tests/atlas-map-view-modules.test.cjs",
+      "v5-preview/tests/atlas-marker-encounter-views.test.cjs"
     ],
     "browser": [
       "v5-preview/tests/area-picker-browser.cjs"
