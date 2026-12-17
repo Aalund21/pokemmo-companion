@@ -45,3 +45,14 @@ test('Unova receiving species get advisory trade offers without implying OT or s
  assert.equal(index.get('rotom'),undefined);
  assert.equal(index.get('klang'),undefined);
 });
+
+test('Nuvema starters link home and fail closed with stale source or missing note',()=>{
+ const home=routes.find(r=>r.id==='unova:nuvema-town');
+ for(const name of ['Snivy','Tepig','Oshawott']){
+  const [q]=tools.npcGiftAcquisition(routes,name);
+  assert.equal(q.areaId,home.id);assert.equal(q.method,'starter');assert.equal(q.itemKey,null);
+  assert.match(q.location,new RegExp('Choose '+name));assert.match(q.location,/Pick one/);
+  assert.deepEqual(tools.npcGiftAcquisition([{...home,navigationNotes:[]}],name),[]);
+  assert.deepEqual(tools.npcGiftAcquisition([{...home,source:{...home.source,revision:'stale'}}],name),[]);
+ }
+});
