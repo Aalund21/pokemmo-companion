@@ -93,7 +93,23 @@ async function buildCatalog(index){
    if(current.length!==1||next.length!==1||next[0].v===v)continue;
    for(const t of next){if(t.a===a||!addressable(t))continue;const key=t.a.name+'|'+t.v.zone+'|'+dx+','+dy;if(seen.has(key))continue;seen.add(key);
     const x=c.x+.5+dx*.47,y=c.y+.5+dy*.47;
-    v.markers.push({key:'adj:'+c.x+','+c.y+':'+key,type:'adjacent',x,y,label:'Adjacent map: '+t.a.name,conditional:false,destination:{name:t.a.name,zone:t.v.zone,matrix:t.v.matrix}});
+    v.markers.push({key:'adj:'+c.x+','+c.y+':'+key,type:'adjacent',x,y,walkable:false,label:'Adjacent map: '+t.a.name,conditional:false,destination:{name:t.a.name,zone:t.v.zone,matrix:t.v.matrix}});
+   }
+  }
+  // Player-confirmed Nuvema Town layout (2026-12-17 screenshot). The
+  // north path is at tiles 19–21, not the center of a neighboring chunk.
+  // Never promote other chunk neighbors into walkable exits.
+  if(a.name==='Nuvema Town'&&v.label==='Outdoor map'&&v.w===1&&v.h===1){
+   const routes=(areas.get('Route 1')?.views||[]).filter(t=>t.label==='Outdoor map'&&t.matrix===v.matrix);
+   if(routes.length===1&&addressable({a:areas.get('Route 1'),v:routes[0]})){
+    v.markers.push({key:'verified:nuvema-north',type:'adjacent',x:20.5/32,y:.5/32,label:'Path to Route 1',conditional:false,walkable:true,hitbox:[19/32,0,22/32,4/32],destination:{name:'Route 1',zone:routes[0].zone,matrix:v.matrix}});
+   }
+   // The four visible building footprints are registered only to uniquely
+   // matched native doorway warps; a roof never creates a new destination.
+   for(const box of [[5,0,14,5],[11,9,18,14],[6,18,13,23],[16,18,24,23]]){
+    const bounds=box.map(n=>n/32),[l,t,r,b]=bounds;
+    const matches=v.markers.filter(m=>m.type==='warp'&&m.destination?.name===a.name&&m.x>=l&&m.x<=r&&m.y>=t&&m.y<=b);
+    if(matches.length===1)matches[0].hitbox=bounds;
    }
   }
   delete v.origin;
