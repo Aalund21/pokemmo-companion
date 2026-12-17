@@ -77,6 +77,9 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  for(const [region,area,id,phrase,gift] of [["Hoenn","Petalburg Woods","npc:hoenn:petalburg-woods:aqua","employee then gives the Great Ball","devon-ball"],["Johto","Ecruteak City","npc:johto:ecruteak-city:rocket-grunt","separate from the later Kimono Girls challenge","surf"]]){
   const ref=read(area,region), battle=ref.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.ok(battle[0].location.includes(phrase)); assert.equal(battle[0].team[0].species,null); assert.equal(battle[0].rematchListed,false); assert.ok(ref.gifts.some(g=>g.id===gift));
  }
+ for(const [area,id,phrase,unknown] of [["Floaroma Meadow","npc:sinnoh:floaroma-meadow:galactic-grunt-a","meadow’s Works Key rescue",true],["Floaroma Meadow","npc:sinnoh:floaroma-meadow:galactic-grunt-b","meadow’s Works Key rescue",true],["Celestic Town","npc:sinnoh:celestic-town:galactic-grunt","outside the Celestic Ruins",true],["Celestic Town","npc:sinnoh:celestic-town:galactic-boss-cyrus","inside the Celestic Ruins",false]]){
+  const ref=read(area,'Sinnoh'), battle=ref.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.ok(battle[0].location.includes(phrase)); if(unknown)assert.ok(battle[0].team.every(m=>m.species===null)); else assert.deepEqual(battle[0].team.map(m=>m.species),['Golbat','Sneasel','Houndour','Honchkrow']); assert.equal(battle[0].rematchListed,false);
+ }
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');

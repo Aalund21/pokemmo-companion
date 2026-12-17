@@ -117,8 +117,10 @@
       ],
       "listedReward": 1200,
       "rematchListed": false,
-      "teamStatus": "Species unresolved from rendered cards",
-      "rewardStatus": "Source-listed; actual payout unverified"
+      "teamStatus": "Initial story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
+      "rewardStatus": "Source-listed; actual payout unverified",
+      "location": "Fight this Galactic Grunt outside the Celestic Ruins before going inside. The Cyrus battle and HM Surf handoff happen later in the same story section.",
+      "source": "https://www.youtube.com/watch?v=oMPASFh4qGc&t=4000s"
     },
     {
       "id": "npc:sinnoh:celestic-town:clown-lee",
@@ -194,7 +196,9 @@
       "rematchListed": false,
       "teamStatus": "Source-listed named team; gameplay unverified",
       "rewardStatus": "Source-listed; actual payout unverified",
-      "floor": "Ruins"
+      "floor": "Ruins",
+      "location": "Fight Cyrus inside the Celestic Ruins after the Galactic Grunt outside. Speak with Cynthia’s grandmother to obtain HM Surf after this fight. This is separate from later Cyrus encounters.",
+      "source": "https://www.youtube.com/watch?v=oMPASFh4qGc&t=4000s"
     }
   ],
   "navigationNotes": [
