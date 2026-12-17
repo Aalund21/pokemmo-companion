@@ -678,11 +678,14 @@ const conditionalAreaLeads=new Map([
  ...[
   [495,'Pinwheel Forest','Inside',20,'pinwheel-forest','unova-pinwheel-forest',713],
   [498,'Route 3',null,14,'unova-route-3','unova-route-3',781],
-  [501,'Route 6',null,29,'unova-route-6','unova-route-6',826]
+  [501,'Route 6',null,29,'unova-route-6','unova-route-6',826],
+  [496,'Lostlorn Forest',null,27,'lostlorn-forest','unova-lostlorn-forest'],
+  [499,'Route 7',null,32,'unova-route-7','unova-route-7'],
+  [502,'Route 18',null,37,'unova-route-18','unova-route-18']
  ].map(([id,location_name,subarea,level,pika,mmo,videoStart])=>[id,Object.freeze({region_name:'Unova',location_name,type:'Tall Grass lure',
   ...(subarea?{location_name_full:location_name+' · '+subarea,condition_subarea:subarea}:{}),
   min_level:level,max_level:level,condition_lure:'Active lure required; exact lure type and encounter rate not established.',
-  referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo,'https://www.youtube.com/watch?v=B5rOww1VJHk&t='+videoStart+'s'])})])
+  referenceSources:Object.freeze(['https://pikammo.fr/Pokemmo/en/locations/'+pika,'https://mmobreeder.com/locations/'+mmo,videoStart?'https://www.youtube.com/watch?v=B5rOww1VJHk&t='+videoStart+'s':'https://forums.pokemmo.com/index.php?/topic/145374-pokemon-encounter-index-for-pokemmo/'])})])
 ]);
 const publishedSamples=new Set([...conditionalAreaLeads.values(),...unovaSpecialLeads.values(),...lostTowerLeads.values(),...Object.values(samples).flat(),...[...unovaDisplay.values()].flat(),...[...kantoSnapshotDisplay.values()].flat(),...[...otherSnapshotDisplay.values()].flat()]);
 function publicEncounterSources(row){return publishedSamples.has(row)?row.referenceSources:[];}

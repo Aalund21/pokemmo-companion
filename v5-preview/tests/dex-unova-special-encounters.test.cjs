@@ -39,7 +39,7 @@ test('Great Marsh rotation references do not inherit sentinel levels, fixed area
  }
 });
 test('Unova starter wild alternatives use exact documented place, level and lure requirement',()=>{
- for(const [id,area,subarea,level] of [[495,'Pinwheel Forest','Inside',20],[498,'Route 3',undefined,14],[501,'Route 6',undefined,29]]){
+ for(const [id,area,subarea,level] of [[495,'Pinwheel Forest','Inside',20],[498,'Route 3',undefined,14],[501,'Route 6',undefined,29],[496,'Lostlorn Forest',undefined,27],[499,'Route 7',undefined,32],[502,'Route 18',undefined,37]]){
   const rows=D.displayEncounterRows({id,locations:[]}).filter(r=>r.location_name===area&&r.type==='Tall Grass lure');
   assert.equal(rows.length,1);
   const [row]=rows;
