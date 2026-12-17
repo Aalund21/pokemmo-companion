@@ -125,8 +125,10 @@
       ],
       "listedReward": 480,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "teamStatus": "Initial story encounter documented in PokeMMO; opponent species unverified, level source-listed only.",
+      "rewardStatus": "Source-listed payout; verify in game",
+      "location": "First visit to the Ecruteak Dance Theater: defeat the Rocket Grunt, then collect HM Surf at the theater. This battle is separate from the later Kimono Girls challenge.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:johto:ecruteak-city:kimono-girl-zuki",
