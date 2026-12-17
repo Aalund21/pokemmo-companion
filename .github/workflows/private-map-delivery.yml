@@ -14,6 +14,7 @@ on:
     paths:
       - 'v5-preview/beta-incremental-map-*.cjs'
       - 'v5-preview/beta-map-storage.cjs'
+      - 'v5-preview/beta-unova-map-active.cjs'
       - 'v5-preview/beta-server.cjs'
       - 'v5-preview/v5-incremental-map-viewer.js'
       - 'v5-preview/unova-local-review.html'
@@ -41,10 +42,10 @@ jobs:
           node-version: '22'
       - name: Check map module syntax
         run: |
-          for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs v5-incremental-map-viewer.js; do node --check "$file" || exit 1; done
+          for file in beta-server.cjs beta-map-storage.cjs beta-incremental-map-*.cjs beta-unova-map-active.cjs v5-incremental-map-viewer.js; do node --check "$file" || exit 1; done
       - name: Run private map synthetic regressions
         run: |
-          node --test tests/beta-map-storage.test.cjs tests/hosted-regional-loader.test.cjs tests/beta-incremental-map-*.test.cjs tests/incremental-map-viewer.test.cjs
+          node --test tests/beta-map-storage.test.cjs tests/hosted-regional-loader.test.cjs tests/beta-incremental-map-*.test.cjs tests/beta-unova-map-active.test.cjs tests/incremental-map-viewer.test.cjs
 
   map-browser:
     runs-on: ubuntu-24.04

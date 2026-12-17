@@ -34,3 +34,24 @@ The external publisher bundle now includes a release-ID-only rollback tool: `pyt
 
 ### Direct marker patch (external publisher)
 The source-only publisher bundle includes `incremental_map_patch.py`. It accepts the exact active release digest, region code, section ID, marker-list digest, zero-based ordinal and reviewed X/Z coordinates; defaults to a read-only plan. With explicit `--apply`, it verifies the active descriptor and touched immutable index path, stages only changed objects, and conditionally updates the active pointer. Unchanged branches are trusted from the previously fully verified release, not re-audited on every patch. It does not certify gameplay coordinates. On the recovered v30+overview fixture a one-marker simulation read seven path objects and staged seven changed objects (24,565 bytes), producing exactly the same release digest as a full reconstruction. All 24 combined publisher/activation/rollback/patch tests passed locally. Provider compatibility, authenticated remote execution and actual beta integration remain prerequisites; do not enable writes from the beta itself.
+
+### Unova release reader (separate candidate)
+
+Unova uses the reviewed ZIP catalog/numbered-image format, not the four-region
+immutable section tree. The opt-in `BETA_UNOVA_MAP_AUTO_ACTIVATE=1` reader checks
+`maps/v1/unova/active.json` (canonical JSON:
+`{"sha256":"<archive digest>","bytes":<archive length>,"kind":"unova-zip"}`).
+The digest identifies the immutable private object
+`maps/v1/unova/archives/<digest>.zip`. Before activating, the reader verifies
+the exact SHA-256 and bounded length, ZIP index, and parsed bounded player
+catalog. Archive HTML is never executed by this reader. It rechecks on demand
+every 30 seconds, one candidate at a time, and retains the last verified
+release or the existing v122 fallback on failure.
+
+Authenticated endpoints `/api/unova-map/current/release`,
+`/api/unova-map/current/catalog` and
+`/api/unova-map/current/image/<id>?release=<digest>` bind numeric image IDs to
+one release and reject stale requests with 409. The pinned v122 endpoints remain
+unchanged; new viewer wiring and a separate authorized Unova writer are still
+required. No automatic Unova pointer has been provisioned, no storage settings
+have changed, and this is not a live automatic publisher.

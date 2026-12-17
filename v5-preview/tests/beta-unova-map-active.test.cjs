@@ -1,0 +1,60 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),zlib=require('node:zlib'),crypto=require('node:crypto');
+const {parsePointer,archiveKey,createActiveUnova}=require('../beta-unova-map-active.cjs');
+const {signGet}=require('../beta-map-storage.cjs'),{createServer}=require('../beta-server.cjs');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+function fixture(name,image){
+ const d={zoneDirectory:[{name,zone:1,regional:[[0,2,3]]}],matrices:{0:[{x:2,y:3,location:name}]},stitchedImages:{'0_2_3':'terrain.png'}},html='<script>const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);</script>';
+ const local=[],central=[];let offset=0;
+ for(const [name,value] of [['unova_overview.html',html],['terrain.png',image]]){
+  const n=Buffer.from(name),b=Buffer.from(value),c=zlib.deflateRawSync(b),h=Buffer.alloc(30),q=Buffer.alloc(46);
+  h.writeUInt32LE(0x04034b50);h.writeUInt16LE(20,4);h.writeUInt16LE(8,8);h.writeUInt32LE(c.length,18);h.writeUInt32LE(b.length,22);h.writeUInt16LE(n.length,26);
+  q.writeUInt32LE(0x02014b50);q.writeUInt16LE(20,4);q.writeUInt16LE(20,6);q.writeUInt16LE(8,10);q.writeUInt32LE(c.length,20);q.writeUInt32LE(b.length,24);q.writeUInt16LE(n.length,28);q.writeUInt32LE(offset,42);
+  local.push(h,n,c);central.push(q,n);offset+=h.length+n.length+c.length;
+ }
+ const dir=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(2,8);end.writeUInt16LE(2,10);end.writeUInt32LE(dir.length,12);end.writeUInt32LE(offset,16);
+ const buffer=Buffer.concat([...local,dir,end]),pin={sha256:sha(buffer),bytes:buffer.length,kind:'unova-zip'};return {buffer,pin,raw:Buffer.from(JSON.stringify(pin))};
+}
+const a=fixture('Synthetic town','old'),b=fixture('New synthetic town','new');
+test('strict canonical Unova pointer and fixed digest archive path',()=>{
+ assert.deepEqual(parsePointer(a.raw),a.pin);
+ for(const raw of [Buffer.from(' '+a.raw),Buffer.from(JSON.stringify({...a.pin,kind:'index'})),Buffer.from(JSON.stringify({...a.pin,bytes:100*1048576+1})),Buffer.from(JSON.stringify({...a.pin,extra:1})),Buffer.from(JSON.stringify({...a.pin,sha256:'../secret'})),Buffer.from('x'.repeat(513))])assert.equal(parsePointer(raw),null);
+ assert.equal(archiveKey(a.pin.sha256),'maps/v1/unova/archives/'+a.pin.sha256+'.zip');
+ assert.throws(()=>archiveKey('../secret'));
+ const cfg={bucket:'fixture-bucket',endpoint:'https://t3.storageapi.dev',region:'auto',accessKey:'fixture-key',secretKey:'fixture-secret'};
+ assert.match(signGet(cfg,archiveKey(a.pin.sha256)).url,/\/maps\/v1\/unova\/archives\//);
+ assert.match(signGet(cfg,'maps/v1/unova/active.json').url,/unova\/active\.json$/);
+ assert.throws(()=>signGet(cfg,'maps/v1/inbox/approved.json'));
+});
+test('coalesces refresh and retains verified fallback/last good release on bad archives',async()=>{
+ let clock=0,ptr=null,data=null,reads=0,fall=0;
+ const read=createActiveUnova({readPointer:async()=>{reads++;return ptr},readArchive:async()=>data,readFallback:async()=>{fall++;return a.buffer},fallbackPin:a.pin,now:()=>clock,refreshMs:1000});
+ const [one,two]=await Promise.all([read(),read()]);assert.equal(one,two);assert.equal(one.release,a.pin.sha256);assert.equal(reads,1);assert.equal(fall,1);
+ clock=1001;ptr=b.raw;data=a.buffer;assert.equal((await read()).release,a.pin.sha256);
+ clock=2002;data=b.buffer;const next=await read();assert.equal(next.release,b.pin.sha256);assert.equal(JSON.parse(next.catalog).areas[0].name,'New synthetic town');assert.equal((await next.index.image(0)).data.toString(),'new');
+ clock=3003;ptr=null;assert.equal(await read(),next);assert.equal(fall,1);
+});
+test('authenticated current endpoints reject mixed image releases and never expose source paths',async t=>{
+ let clock=0,current=a,fetches=0;
+ const password='synthetic-test-password-123',headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
+ const server=createServer({password,unovaAutoActivate:true,unovaPointerRead:async()=>{fetches++;return current.raw},unovaReleaseRead:async()=>current.buffer,now:()=>clock});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const base='http://127.0.0.1:'+server.address().port+'/api/unova-map/current';
+ assert.equal((await fetch(base+'/catalog')).status,401);assert.equal(fetches,0);
+ assert.equal((await fetch(base+'/image/0',{headers})).status,400);assert.equal(fetches,0);
+ const result=await fetch(base+'/catalog',{headers});assert.equal(result.status,200);const catalog=await result.json();assert.equal(catalog.release,a.pin.sha256);assert.doesNotMatch(JSON.stringify(catalog),/terrain\.png/);
+ assert.equal(await (await fetch(base+'/image/0?release='+catalog.release,{headers})).text(),'old');
+ current=b;clock=31000;
+ const meta=await (await fetch(base+'/release',{headers})).json();assert.equal(meta.release,b.pin.sha256);
+ assert.equal((await fetch(base+'/image/0?release='+catalog.release,{headers})).status,409);
+ assert.equal(await (await fetch(base+'/image/0?release='+meta.release,{headers})).text(),'new');
+ assert.equal((await fetch(base+'/image/0?release='+meta.release+'&key=secret',{headers})).status,400);
+ assert.equal((await fetch(base+'/release',{headers,method:'POST'})).status,405);
+});
+test('opt-in current endpoint is not offered for normal pinned hosting',async t=>{
+ let calls=0;const password='synthetic-test-password-123',headers={Authorization:'Basic '+Buffer.from('beta:'+password).toString('base64')};
+ const server=createServer({password,unovaPointerRead:async()=>{calls++;return a.raw},unovaReleaseRead:async()=>a.buffer});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r))});
+ const url='http://127.0.0.1:'+server.address().port;
+ assert.equal((await fetch(url+'/api/unova-map/current/catalog',{headers})).status,404);assert.equal(calls,0);
+});
