@@ -391,30 +391,6 @@ function rankedEncounterRows(x,f){
 const encounterFilterFields=['Region','Season','Method','Group'];
 function activeEncounterFilterCount(f){return encounterFilterFields.filter(key=>f[key.toLowerCase()]).length}
 function encounterFilterSummary(f){const n=activeEncounterFilterCount(f);return 'Advanced filters'+(n?' ('+n+' active)':'')}
-function encounterEvolutionLead(x){
- // A filtered-out table is not missing data. Keep ordinary rows and other acquisition references intact.
- if(D.displayEncounterRows(x).length||x.hints.length)return '';
- const I=index(),links=evolutionLinks(),family=D.evolutionFamily(links,x.id);
- if(!family)return '';
- const parents=new Set();
- function collect(node){
-  if(node.children.some(child=>child.id===x.id))parents.add(node.id);
-  node.children.forEach(collect);
- }
- family.roots.forEach(collect);
- const describe=e=>V5Reference.evolutionText(e,detailReference());
- const paths=[...parents].map(id=>{
-  const parent=I.get(id),relation=links.get(id);
-  const requirement=D.evolutionRequirements(parent,x,evolutionLookup(),V5DexNationalSummary.evolutionLevel,describe);
-  if(!requirement.methods.length)return '';
-  const national=requirement.kind==='national-reference'||(!relation.imported&&requirement.kind!=='pokemmo-reference');
-  const button='<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+id+'" aria-haspopup="dialog">'+esc(parent.name)+'</button>';
-  return '<li>'+button+': '+requirement.methods.map(esc).join(' or ')+
-   (national?' <small>National reference; confirm in PokeMMO.</small>':
-    requirement.source?' <small>'+L(requirement.source,'PokeMMO reference')+'</small>':' <small>Imported evolution requirement.</small>')+'</li>';
- }).filter(Boolean);
- return paths.length?'<section data-dex-encounter-evolution aria-label="Evolution path"><h4>Evolution path</h4><ul>'+paths.join('')+'</ul></section>':'';
-}
 function encounterAreaPanel(x,hunt,other){
  const f=encounterFilterValues(x),key='dex-encounters-'+x.id;
  const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
@@ -425,7 +401,7 @@ function encounterAreaPanel(x,hunt,other){
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
   control('method','Encounter method',[['','All methods'],...f.methods.map(n=>[n,n])],f.method)+'</div></details>'+
   '<p class="dex-reference-count" data-dex-encounter-coverage>'+esc(source)+'.</p><small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates. Rates from different encounter methods or pools are not directly comparable; coverage may be incomplete.</small>'+
-  '<div data-dex-ranked-results>'+rankedEncounterRows(x,f)+'</div>'+encounterEvolutionLead(x)+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
+  '<div data-dex-ranked-results>'+rankedEncounterRows(x,f)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
 function trackerSpeciesMeta(id,p){
  const N=V5DexNationalSummary,b=N.breedingReference(id);
@@ -491,7 +467,7 @@ function detail(x,completionRow){
   (typeof V5ShinyOdds==='undefined'?'':'<p>'+V5ShinyOdds.badge({showSource:false,encounterLabel:true})+'</p>')+'</section>';
  const hunt=typeof window.v5OpenHuntingTask==='function'?'<button class="primary" type="button" data-task-hunt-species="'+esc(x.name)+'">Where to catch &amp; shiny hunt</button>':'';
  const trade=tradeAcquisitionPanel(x),other=otherAcquisitionPanel(x);
- const encounter=encounterAreaPanel(x,hunt,trade+other);
+ const encounter=encounterAreaPanel(x,hunt,encounterEvolutionLead(x)+trade+other);
  const setup=!p?'<div class="flex vactions">'+btn('go','Set up Pokédex data','Settings|Profile setup')+'</div>':'';
  const dataDetails=(p?
   '<p>'+esc(x.obtainable===true?'Marked obtainable in export':x.obtainable===false?'Not marked obtainable in export':'Availability unknown')+'</p><button type="button" data-starter-full="'+esc(p.id)+'">Open full imported details</button>'
@@ -712,6 +688,30 @@ function evolutionLinks(){
  const I=index();
  if(compactEvolutionIndex!==I){compactEvolutionIndex=I;compactEvolutions=D.resultEvolutionLookup(I,evolutionLookup(),V5DexNationalSummary.trainingReference);}
  return compactEvolutions;
+}
+function encounterEvolutionLead(x){
+ // A filtered-out table is not missing data. Keep ordinary rows and other acquisition references intact.
+ if(D.displayEncounterRows(x).length||x.hints.length)return '';
+ const I=index(),links=evolutionLinks(),family=D.evolutionFamily(links,x.id);
+ if(!family)return '';
+ const parents=new Set();
+ function collect(node){
+  if(node.children.some(child=>child.id===x.id))parents.add(node.id);
+  node.children.forEach(collect);
+ }
+ family.roots.forEach(collect);
+ const describe=e=>V5Reference.evolutionText(e,detailReference());
+ const paths=[...parents].map(id=>{
+  const parent=I.get(id),relation=links.get(id);
+  const requirement=D.evolutionRequirements(parent,x,evolutionLookup(),V5DexNationalSummary.evolutionLevel,describe);
+  if(!requirement.methods.length)return '';
+  const national=requirement.kind==='national-reference'||(!relation.imported&&requirement.kind!=='pokemmo-reference');
+  const button='<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+id+'" aria-haspopup="dialog">'+esc(parent.name)+'</button>';
+  return '<li>'+button+': '+requirement.methods.map(esc).join(' or ')+
+   (national?' <small>National reference; confirm in PokeMMO.</small>':
+    requirement.source?' <small>'+L(requirement.source,'PokeMMO reference')+'</small>':' <small>Imported evolution requirement.</small>')+'</li>';
+ }).filter(Boolean);
+ return paths.length?'<section data-dex-encounter-evolution aria-label="Evolution path"><h4>Evolution path</h4><ul>'+paths.join('')+'</ul></section>':'';
 }
 function evolutionChain(x){
  const I=index(),family=D.evolutionFamily(evolutionLinks(),x.id);

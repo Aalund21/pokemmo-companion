@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),D=require('../v5-starter-dex.js');
 const ui=fs.readFileSync(require.resolve('../v5-starter-dex-ui.js'),'utf8');
-const lead=ui.slice(ui.indexOf('function encounterEvolutionLead('),ui.indexOf('function encounterAreaPanel('));
+const lead=ui.slice(ui.indexOf('function encounterEvolutionLead('),ui.indexOf('function evolutionChain('));
 function render(parentImport=null,locations=[],hints=[],hasEdge=true){
  const {id,name}={id:18,name:'Pidgeot'};
  const parent={id:17,name:'Pidgeotto',imported:parentImport}, x={id,name,locations,hints}, I=new Map([[17,parent],[id,x]]);
