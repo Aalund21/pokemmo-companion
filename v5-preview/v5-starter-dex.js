@@ -692,6 +692,14 @@ function resultEvolutionLookup(index,importedById,reference){
 }
 // These are source-listed PokeMMO requirements, not indiscriminate mainline overrides.
 const commonEvolutionMethods=new Map([
+ ["290:291",["Level 20","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
+ ["290:292",["When Nincada evolves into Ninjask at level 20 or later, keep one party slot open and a spare Poké Ball in your Bag. Shedinja appears in that slot.","https://forums.pokemmo.com/index.php?/topic/154105-the-optimal-shedinja-guide-with-all-the-information-related-to-making-a-shedinja/"]],
+ ["349:350",["Level up with at least 170 Beauty. Raise Beauty with Blue Pokéblocks.","https://mmobreeder.com/pokemon/feebas"]],
+ ["82:462",["Level up in a special magnetic field, such as Chargestone Cave.","https://crescentschaos.github.io/pokemmo-resources/tools/specialareas/"]],
+ ["299:476",["Level up in a special magnetic field, such as Chargestone Cave.","https://crescentschaos.github.io/pokemmo-resources/tools/specialareas/"]],
+ ["458:226",["Level up with Remoraid in your party.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
+ ["588:589",["Trade Karrablast for Shelmet.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
+ ["616:617",["Trade Shelmet for Karrablast.","https://www.youtube.com/watch?v=0fwm6rdPcn8"]],
  ...[[1,2,16],[2,3,32],[4,5,16],[5,6,36],[7,8,16],[8,9,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/2427-pokemon-evolution-guide-1st-gen-only/']]),
  ...[[16,17,18],[17,18,36]].map(([from,to,level])=>[from+':'+to,['Level '+level,'https://forums.pokemmo.com/index.php?/topic/106910-pokedex-pokemmo-version/']]),
  ...[[134,'Use a Water Stone'],[135,'Use a Thunder Stone'],[136,'Use a Fire Stone'],
