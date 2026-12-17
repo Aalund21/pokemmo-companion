@@ -60,47 +60,38 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   if(t.historicalRosterReference){const d=el('details','',p);el('summary','Historical roster evidence',d);fact(d,'Listed species',t.historicalRosterReference.species);note(d,t.historicalRosterReference.verification);source(d,t.historicalRosterReference.source)}
  }
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);note(p,g.note);source(p,g.source||ref.source)}
- function interaction(p,n,ref){el('h3',n.name||'Interaction',p);fact(p,'Type',n.kind);fact(p,'Location',n.location);note(p,n.role);for(const g of ref.gifts.filter(g=>(n.itemIds||[]).includes(g.id)))gift(p,g,ref);note(p,n.verification);source(p,n.source||ref.source)}
  function shop(p,s){el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}note(p,'Prices are shown only when present in reviewed data.')}
  function trade(p,t){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Receive',(t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Location',t.location);note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.')}
- function others(p,ref,exclude,back){
-  const groups=[['Battles',ref.trainers.filter(t=>t.id!==exclude),t=>t.name,(p,t)=>trainer(p,t,ref)],['Talk / show / receive',ref.npcs,n=>n.name,(p,n)=>interaction(p,n,ref)],['Gifts',ref.gifts.filter(g=>!ref.npcs.some(n=>(n.itemIds||[]).includes(g.id))),g=>g.name,(p,g)=>gift(p,g,ref)],['Shops',ref.shops,s=>s.name+(s.floor?' · '+s.floor:''),shop],['Trades / exchanges',ref.trades,t=>t.name,trade],['Random rewards',ref.randomRewards,t=>t.name||t.id||'Reward pool',(p,t)=>fact(p,'Reference',t)]];
-  const active=groups.filter(g=>g[1].length);if(!active.length){note(p,'No reviewed interaction references for this area.');return}
-  const d=el('details','',p);el('summary','Other area references · not linked to this sprite',d);note(d,'These references are not the identity or inventory of the selected NPC.');
-  for(const [label,rows,name,render] of active){const group=el('details','',d);el('summary',label+' ('+rows.length+')',group);for(const row of rows){const b=el('button',name(row)||'Reference',group);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{body.replaceChildren();note(body,'Area reference only — exact NPC placement not established.');const btn=el('button','Back to NPC',body);btn.onclick=back;render(body,row)}}}
- }
  function paint(name,m,ref){
   body.replaceChildren();
   if(region!=='Unova'){
    const match=regionalCandidate(m.nativeTrainerName,ref);
-   title.textContent=m.label||'Interaction';
-   note(body,region+' · '+(m.section||name)+' · tile '+m.x+', '+m.z);
-   if(m.section&&m.section!==name)note(body,'References cover all of '+name+'. Floor and placement are unverified.');
+   title.textContent=match?.name||'Interaction';
    if(match){
-    note(body,'One trainer matches the full name in this area. Current placement and roster are unverified.');
+    note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);
-   }else note(body,'Native map marker. Its current interaction is unverified.');
-   if(ref){
-    others(body,ref,match?.id,()=>paint(name,m,ref));
-    const group=body.querySelector(':scope > details');
-    if(!match&&group)group.open=true;
-   }else note(body,'No linked area references available.');
+   }else note(body,'What happens here hasn’t been verified yet.');
    return;
   }
   const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
   const candidate=m.type==='actor'?ref?.roleLinks?.[m.key]:null,role=candidate&&candidate.script===m.script?candidate:null;
-  title.textContent=t?.name||role?.name||(m.type==='actor'?'NPC · identity unverified':m.label);note(body,name+' · '+(m.conditional?'Conditional native actor':'Original map record'));
-  if(t){note(body,'Native trainer script and unique area/class/name match. Current PokeMMO placement and roster still require verification.');trainer(body,t,ref)}
-  else if(role){note(body,role.evidence);note(body,'Source-linked reference; current PokeMMO placement and behavior still require verification.');
-   if(role.kind==='gift'){const g=ref.gifts.find(g=>g.id===role.id);if(g)gift(body,g,ref)}
-   if(role.kind==='trade'){const tr=ref.trades.find(t=>t.id===role.id);if(tr)trade(body,tr)}
-   if(role.kind==='shop'){const shops=ref.shops.filter(s=>s.floor===role.floor&&(!role.shopName||s.name===role.shopName));if(!role.shopName)note(body,'Floor inventory references — which counter sells each category is not established.');for(const s of shops)shop(body,s)}
-  }else{note(body,'No exact reviewed interaction is linked to this sprite yet.');fact(body,'Native record',m.key);fact(body,'Script',m.script)}
-  if(ref)others(body,ref,t?.id,()=>paint(name,m,ref));
+  const g=role?.kind==='gift'?ref.gifts.find(g=>g.id===role.id):null;
+  const tr=role?.kind==='trade'?ref.trades.find(t=>t.id===role.id):null;
+  // A floor listing is not a contract with a particular counter.
+  const shops=role?.kind==='shop'&&role.shopName?ref.shops.filter(s=>s.floor===role.floor&&s.name===role.shopName):[];
+  const s=shops.length===1?shops[0]:null;
+  title.textContent=t?.name||((g||tr||s)&&role.name)||(m.type==='actor'?'NPC':'Interaction');
+  if(t){note(body,'Trainer reference matched to this marker. Current placement and roster are unverified.');trainer(body,t,ref)}
+  else if(g||tr||s){
+   note(body,'Interaction reference matched to this marker. Current behavior is unverified.');
+   if(g)gift(body,g,ref);
+   if(tr)trade(body,tr);
+   if(s)shop(body,s);
+  }else note(body,'What happens here hasn’t been verified yet.');
  }
  async function open(name,m){
   controller?.abort();const request=new AbortController();controller=request;
-  const current=++seq;title.textContent=m.type==='actor'?'NPC':m.label;body.replaceChildren();note(body,'Loading interaction reference…');
+  const current=++seq;title.textContent=m.type==='actor'?'NPC':'Interaction';body.replaceChildren();note(body,'Loading interaction reference…');
   const src=region==='Unova'?(Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000?imageUrl(m.sprite):null):
    (typeof m.portrait==='string'&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(m.portrait)?m.portrait:null);
   portrait.onerror=onImageError;portrait.hidden=!src;if(src)portrait.src=src;else portrait.removeAttribute('src');
