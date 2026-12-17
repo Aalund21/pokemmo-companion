@@ -157,3 +157,42 @@ test('alternate companion names only resolve unique, verified labels in the corr
  assert.equal(rows[0].name,'Route 209');assert.match(rows[0].display,/area map: Route 209/);
  assert.deepEqual(searchPlaces(placeRows('Kanto',names),'underground route 5-6').map(r=>r.id),['a']);
 });
+
+test('revisiting an area uses one network request per release and region',async()=>{
+ const next='b'.repeat(64);let calls=0;
+ const c=createClient(async url=>{
+  calls++;const [,region,id,version]=url.match(/regions\/(\w+)\/sections\/(\w+)\?release=(\w+)/);
+  return json({schema:1,region,release:version,sectionId:id,payload:{region,sectionId:id,section:{cells:[],bounds:[0,0,1,1]},images:{}}});
+ });
+ const first=await c.section('BPRE','1',release);await c.section('BPRE','2',release);
+ assert.equal(await c.section('BPRE','1',release),first);assert.equal(calls,2);
+ await c.section('IPKE','1',release);await c.section('BPRE','1',next);assert.equal(calls,4);
+ const ctrl=new AbortController();ctrl.abort();await assert.rejects(c.section('BPRE','1',release,ctrl.signal),{name:'AbortError'});assert.equal(calls,4);
+});
+test('section cache evicts least-recently-used entries and bounds large payloads',()=>{
+ const {sectionCache}=require('../v5-incremental-map-viewer.js'),cache=sectionCache(50,2);
+ cache.set('a',{x:'a'});cache.set('b',{x:'b'});cache.get('a');cache.set('c',{x:'c'});
+ assert.equal(cache.get('b'),undefined);assert.deepEqual(cache.get('a'),{x:'a'});
+ cache.set('huge',{x:'x'.repeat(100)});assert.equal(cache.get('huge'),undefined);
+ cache.set('d',{x:'x'.repeat(16)});assert.equal(cache.get('a'),undefined);assert.equal(cache.get('c'),undefined);assert.ok(cache.get('d'));
+});
+
+test('direct regional hotspots use only linked occupied native exits and exact tile footprints',()=>{
+ const {warpHitBox}=require('../v5-incremental-map-viewer.js');
+ const m={type:'warp',status:'linked',target:2,x:4,z:5,footprint:[3,1]},s={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10}],markers:[m]},names={'2':'House','3':'Other'};
+ assert.deepEqual(warpHitBox(m,s,names,1),{x:4,y:5,width:3,height:1});
+ for(const bad of [{...m,status:'unresolved'},{...m,target:9},{...m,x:10},{...m,x:1.5}])assert.equal(warpHitBox(bad,s,names,1),null);
+ assert.equal(warpHitBox(m,{...s,markers:[m,{...m,target:3}]},names,1),null);
+ assert.equal(warpHitBox(m,{...s,cells:[{x:0,z:0}]},names,1),null);
+});
+
+
+test('multi-tile hotspots cannot cover blank terrain, exceed map bounds, or overlap a different exit',()=>{
+ const {warpHitBox}=require('../v5-incremental-map-viewer.js');
+ const m={type:'warp',status:'linked',target:2,x:4,z:5,footprint:[3,1]},s={bounds:[0,0,10,10],cells:[{x:0,z:0,w:10,h:10}],markers:[m]},names={'2':'House','3':'Other'};
+ assert.equal(warpHitBox(m,{...s,cells:[{x:4,z:5,w:1,h:1},{x:6,z:5,w:1,h:1}]},names,1),null,'middle tile is void');
+ assert.equal(warpHitBox(m,{...s,bounds:[0,0,6,10]},names,1),null,'footprint extends beyond map');
+ assert.equal(warpHitBox(m,{...s,markers:[m,{...m,x:6,target:3}]},names,1),null,'different exit overlaps last tile');
+ assert.equal(warpHitBox({...m,footprint:[0,1]},s,names,1),null,'invalid footprint not guessed');
+ assert.deepEqual(warpHitBox(m,{...s,cells:[{x:4,z:5,w:2,h:1},{x:6,z:5,w:1,h:1}]},names,1),{x:4,y:5,width:3,height:1});
+});

@@ -104,6 +104,26 @@
   if(matches.length!==1||matches[0].status!=='linked'||String(matches[0].target)!==entry.from)return null;
   return {x:x-left*unit+.5,y:y-top*unit+.5};
  }
+ // A neighboring zone or unresolved transition is not a clickable exit.
+ // Explicit linked native footprints must occupy real terrain throughout.
+ // Never stretch, truncate, or choose between overlapping destinations.
+ function warpHitBox(marker,section,names,unit){
+  if(marker?.type!=='warp'||marker.status!=='linked'||!validId(String(marker.target))||!own(names,String(marker.target))||!Number.isSafeInteger(marker.x)||!Number.isSafeInteger(marker.z)||![1,32].includes(unit))return null;
+  const bounds=section?.bounds;if(!Array.isArray(bounds)||bounds.length!==4||!bounds.every(Number.isFinite)||!Array.isArray(section.cells))return null;
+  const [left,top,right,bottom]=bounds;
+  const validFootprint=f=>Array.isArray(f)&&f.length===2&&f.every(n=>Number.isSafeInteger(n)&&n>0&&n<=32);
+  if(marker.footprint!==undefined&&!validFootprint(marker.footprint))return null;
+  const [width,height]=marker.footprint||[1,1],x=marker.x-left*unit,y=marker.z-top*unit;
+  if(x<0||y<0||x+width>(right-left)*unit||y+height>(bottom-top)*unit)return null;
+  const occupied=(tx,tz)=>section.cells.some(c=>tx>=c.x*unit&&tz>=c.z*unit&&tx<(c.x+(c.w||1))*unit&&tz<(c.z+(c.h||1))*unit);
+  for(let dz=0;dz<height;dz++)for(let dx=0;dx<width;dx++)if(!occupied(marker.x+dx,marker.z+dz))return null;
+  const conflicting=(Array.isArray(section.markers)?section.markers:[]).some(m=>{
+   if(m===marker||m?.type!=='warp'||!Number.isSafeInteger(m.x)||!Number.isSafeInteger(m.z)||String(m.target)===String(marker.target))return false;
+   const [w,h]=validFootprint(m.footprint)?m.footprint:[1,1];
+   return m.x<marker.x+width&&m.x+w>marker.x&&m.z<marker.z+height&&m.z+h>marker.z;
+  });
+  return conflicting?null:{x,y,width,height};
+ }
  function cameraBox(width,height,vw,vh,camera){
   const zoom=Math.min(16,Math.max(1,camera.zoom)),scale=Math.min(vw/width,vh/height)*zoom;
   const w=vw/scale,h=vh/scale;
@@ -192,7 +212,23 @@
   }
   return centers;
  }
+ // Keep a small in-memory LRU of verified, release-pinned area responses.
+ // The client belongs to one map visit; nothing is written to browser storage.
+ function sectionCache(maxBytes=8*1048576,maxEntries=6){
+  const entries=new Map();let bytes=0;
+  return {
+   get(key){const entry=entries.get(key);if(!entry)return;entries.delete(key);entries.set(key,entry);return entry.payload},
+   set(key,payload){
+    const size=JSON.stringify(payload).length*2;
+    if(size>maxBytes||maxEntries<1)return;
+    if(entries.has(key)){bytes-=entries.get(key).size;entries.delete(key)}
+    while(bytes+size>maxBytes||entries.size>=maxEntries){const [old,entry]=entries.entries().next().value;entries.delete(old);bytes-=entry.size}
+    entries.set(key,{size,payload});bytes+=size;
+   }
+  };
+ }
  function createClient(fetcher){
+  const sections=sectionCache();
   const request=async(path,signal)=>readJson(await fetcher(prefix+path,{credentials:'same-origin',redirect:'error',cache:'no-cache',signal}));
   return {
    async start(region,signal){
@@ -225,7 +261,17 @@
     if(x?.schema!==1||x.region!==region||x.release!==release||x.component!==component||x.payload.component!==component||!dict(images)||Object.keys(images).length!==ids.length||!ids.every(id=>own(images,id)&&imageUrl(images[id])))throw Error('Map tile identity mismatch');
     return images;
    },
-   async section(region,id,release,signal){if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');return p}
+   async section(region,id,release,signal){
+    if(!Object.values(codes).includes(region)||!validId(id)||!validRelease(release))throw Error('Invalid section or release');
+    signal?.throwIfAborted();
+    const key=release+':'+region+':'+id,cached=sections.get(key);if(cached)return cached;
+    const x=await request('/regions/'+region+'/sections/'+id+'?release='+release,signal),p=x?.payload;
+    if(x?.schema!==1||x.region!==region||x.release!==release||x.sectionId!==id||p?.region!==region||p.sectionId!==id||!dict(p.section)||!Array.isArray(p.section.cells)||!dict(p.images))throw Error('Map section identity mismatch');
+    signal?.throwIfAborted();
+    const b=p.section.bounds;
+    if(Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[2]>b[0]&&b[3]>b[1])sections.set(key,p);
+    return p;
+   }
   };
  }
  // A single bounded poll at a time. Keep the current view until a complete new
@@ -301,21 +347,6 @@
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
   const points=el('div','',explore);points.style.cssText='display:grid;max-height:25dvh;overflow:auto;overscroll-behavior:contain;gap:4px;padding:6px 0';
-  function highlight(point,arrival=false){
-   scene.highlight?.remove();scene.highlight=null;scene.point=null;
-   if(!point)return;
-   const g=draw('g',{'data-map-pin':arrival?'arrival':'selected','pointer-events':'none','aria-hidden':'true'});
-   scene.highlight=g;scene.point={...point,arrival};
-   for(const [r,stroke,width] of [[14,'#0e2033',5],[14,arrival?'#71ffe2':'#ffd478',2.6],[19,'#ffffff',1]]){
-    draw('circle',{r,fill:'none',stroke,'stroke-width':width},g);
-   }
-   positionPin();
-  }
-  function positionPin(){
-   if(!scene?.highlight)return;
-   const b=box(),{x,y}=scene.point;
-   scene.highlight.setAttribute('transform','translate('+x+' '+y+') scale('+1/b.scale+')');
-  }
   function exploreArea(id,group,markers){
    floors.replaceChildren();floors.hidden=!(group?.ids.length>1);
    if(!floors.hidden){
@@ -394,7 +425,6 @@
    if(closed||!scene)return;
    const b=box();scene.camera={cx:b.x+b.w/2,cy:b.y+b.h/2,zoom:b.zoom};
    svg.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));minus.disabled=b.zoom<=1;plus.disabled=b.zoom>=16;
-   positionPin();
    if(overview){placeLabels(overview,b);overview.stream?.update(overview.tiles,b,retry)}
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;redraw()})}
@@ -523,54 +553,46 @@
    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error('Invalid area bounds');
    const [x,z,x1,z1]=b,w=(x1-x)*unit,h=(z1-z)*unit;if(w>100000||h>100000)throw Error('Area bounds too large');
    cancelOverview();overviewButton.hidden=!overviewData?.components.length;componentPicker.hidden=true;
-   prepare(w,h,prior?.camera);info.textContent='Tap a marker to inspect it.';
+   prepare(w,h,prior?.camera);info.textContent='Tap a doorway, staircase or interaction.';
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
-   const radius=Math.max(.45,Math.min(2,Math.min(w,h)/35));
-   const targetExists=m=>validId(String(m.target))&&own(directory.names,String(m.target));
    const group=referenceGroup(directory,id),markers=[];
-   function inspect(m,sp,point,title){
-    highlight(point);
+   function inspect(m,sp,title){
     if(m.type==='object'&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
      void npc.open(group?.name||label(id),{type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
      return;
     }
     info.replaceChildren();
-    if(m.type==='warp'&&targetExists(m)){
-     const linked=m.status==='linked';
-     button((linked?'Open ':'Preview ')+label(m.target),()=>void open(String(m.target),true,null,{from:id,marker:m}),info);
-     el('span',linked?' · Native connection, access unverified.':' · Connection unconfirmed.',info);
-    }else el('strong',title,info);
+    el('strong',title,info);
     el('span',' · Tile '+m.x+', '+m.z,info);
    }
    for(const m of Array.isArray(s.markers)?s.markers:[]){
     if(!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
-    const markerTitle=m.type==='warp'?(targetExists(m)?'connection to '+label(m.target):'Unresolved exit'):nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
-    const g=draw('g',{role:'button',tabindex:0,'aria-label':'Inspect '+markerTitle});
+    const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
+    if(warp&&!hit)continue;
+    const markerTitle=warp?label(m.target):nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
-    const action=()=>inspect(m,sp,{x:px,y:py},markerTitle);
+    const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
     markers.push({m,title:markerTitle,x:px,y:py,inspect:action});
     g.onclick=action;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}};
     draw('title',{},g).textContent=markerTitle;
-    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h)){
-     draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
-     draw('circle',{cx:px,cy:py,r:radius,fill:'transparent'},g);
-    }else draw('circle',{cx:px,cy:py,r:radius,fill:m.type==='warp'?'#226d8b':'#e8bc57',stroke:'white','stroke-width':.15},g);
+    if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
+    draw('rect',{...(hit||{x:px-.5,y:py-.5,width:1,height:1}),fill:'transparent','pointer-events':'all',...(warp?{'data-native-exit':'true'}:{})},g);
    }
    exploreArea(id,group,markers);
    const arrival=arrivalPoint(entry,id,s,unit);
    if(arrival){
-    highlight(arrival,true);
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
-   }else if(prior?.point)highlight(prior.point,prior.point.arrival);
-   for(const m of Array.isArray(s.vertical)?s.vertical:[])if(targetExists(m))button((m.direction||'Connection')+' → '+label(m.target),()=>void open(String(m.target)),links);
+   }
+   // Floor browsing is a reference tool, not inferred walkable navigation.
    title.textContent=label(id)+' · '+id;note.textContent=(s.complete_terrain?'Native terrain reference.':'Some native terrain is incomplete.')+' Movement and access are not certified; full map mode retains advanced route tools.';redraw();
   }
   async function open(id,remember=true,prior=null,entry=null){
    if(closed||!own(directory.names,id)||!validId(id))return;
    const serial=++generation;requested=id;controller?.abort();controller=new AbortController();
-   const before=selected!==null&&scene?{id:selected,camera:{...scene.camera},point:scene.point}:null;
+   const before=selected!==null&&scene?{id:selected,camera:{...scene.camera}}:null;
    // A section takes priority over the rest of a large overview download.
    if(overview){regionCamera={component:overview.component,camera:{...scene.camera}};overview.stream?.dispose()}
    setStatus('Loading '+label(id)+'…');
@@ -607,6 +629,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);
