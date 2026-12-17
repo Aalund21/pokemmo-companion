@@ -399,11 +399,19 @@ function permanentRaidEncounterPanel(x){
   '<small>Raid location reference, not a wild encounter. '+L(q.source,'Location guide')+
   (q.extra?' · '+L(q.extra,'Official update'):'')+'</small>').join('')+'</section>';
 }
+function roamingLegendaryEncounterPanel(x){
+ const entry=typeof V5RoamingCalendar==='undefined'?null:V5RoamingCalendar.speciesReference(x.name);
+ if(!entry)return '';
+ return '<section aria-label="Rotating legendary" data-dex-rotating-legendary><h4>Rotating legendary</h4>'+
+  '<p><strong>'+esc(entry.region)+' · Outdoor roaming</strong></p><p>'+esc(entry.unlock)+
+  '. Look for this Pokémon only when it is in the monthly rotation. This is regional guidance, not a fixed route or a live sighting.</p>'+
+  '<small>'+L(entry.faq,'Roaming FAQ')+' · '+L(entry.source,'Official update')+'</small></section>';
+}
 function encounterAreaPanel(x,hunt,other){
  const f=encounterFilterValues(x),key='dex-encounters-'+x.id,raid=permanentRaidEncounterPanel(x);
  const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
  const control=(field,label,options,value)=>'<label class="vfield">'+label+'<select data-dex-encounter-'+field+' aria-label="'+label+'">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
- return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+raid+
+ return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+raid+roamingLegendaryEncounterPanel(x)+
   '<details class="dex-encounter-filter-menu" data-vdetails="dex-encounter-filters"><summary data-dex-encounter-filter-summary>'+encounterFilterSummary(f)+'</summary><div class="dex-encounter-filters">'+
   control('region','Encounter region',[['','All regions'],...regions.map(n=>[n,n])],f.region)+
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
