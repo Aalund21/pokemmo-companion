@@ -158,6 +158,11 @@ test('Unova service cards use scoped area references without inferred actor mark
  }
  assert.ok(read('Route 2','Unova').npcs.find(n=>n.id.endsWith(':mother')).itemIds.includes('mom-shoes'));
  assert.deepEqual(read('Wellspring Cave','Unova').npcs[0].itemIds,[]);
+ const bridge=[['Castelia City','burgh-pier-handoff','opposite the Gym'],['Castelia City','plasma-hideout','separate from the Gym battle'],['Route 4','cheren-nimbasa-road','Gym win'],['Nimbasa City','n-ferris-wheel','ride scene'],['Nimbasa City','elesa-bianca-father','dialogue scene'],['Route 5','cheren-drawbridge-road','separate from teaming up'],['Driftveil City','clay-cold-storage-lead','before challenging'],['Cold Storage','plasma-container-clear','not Zinzolin']];
+ for(const [area,id,detail] of bridge){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
