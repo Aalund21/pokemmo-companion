@@ -381,9 +381,11 @@
       ],
       "listedReward": 920,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Container story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Container"
+      "floor": "Storage Container",
+      "location": "Inside the shipping container within Cold Storage. Defeat the four Team Plasma Grunts here as part of Cheren’s story sequence before returning to Driftveil Gym.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:cold-storage:grunt-2",
@@ -396,9 +398,11 @@
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Container story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Container"
+      "floor": "Storage Container",
+      "location": "Inside the shipping container within Cold Storage. Defeat the four Team Plasma Grunts here as part of Cheren’s story sequence before returning to Driftveil Gym.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     },
     {
       "id": "npc:unova:cold-storage:grunt-3",
@@ -411,9 +415,23 @@
       ],
       "listedReward": 960,
       "rematchListed": false,
-      "teamStatus": "Species not visible in rendered source",
+      "teamStatus": "Container story encounter documented in PokeMMO; opponent species unverified, levels source-listed only.",
       "rewardStatus": "Source-listed payout; verify in game",
-      "floor": "Storage Container"
+      "floor": "Storage Container",
+      "location": "Inside the shipping container within Cold Storage. Defeat the four Team Plasma Grunts here as part of Cheren’s story sequence before returning to Driftveil Gym.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
+    },
+    {
+      "id": "npc:unova:cold-storage:grunt-4",
+      "name": "Team Plasma Grunt (additional container battle)",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": false,
+      "teamStatus": "Fourth story battle documented in PokeMMO; roster, slot count and levels unverified.",
+      "rewardStatus": "Unknown",
+      "floor": "Storage Container",
+      "location": "Inside the shipping container within Cold Storage. Defeat the four Team Plasma Grunts here as part of Cheren’s story sequence before returning to Driftveil Gym.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
     }
   ],
   "navigationNotes": [

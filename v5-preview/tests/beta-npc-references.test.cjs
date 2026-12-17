@@ -85,7 +85,10 @@ test('regional lookups are scoped, use current bundled references, and do not bo
   const battle=tower.trainers.filter(t=>t.id===id); assert.equal(battle.length,1); assert.equal(battle[0].floor,'7F'); assert.match(battle[0].location,/speak to Mr\. Fuji.*back in Lavender Town/); assert.equal(battle[0].team.length,[3,2,4][idx]); assert.ok(battle[0].team.every(m=>m.species===null)); assert.equal(battle[0].rematchListed,false);
  }
  for(const [i,id] of ["npc:hoenn:slateport-city:grunt-1","npc:hoenn:slateport-city:grunt-2"].entries()){const cards=slateport.trainers.filter(t=>t.id===id); assert.equal(cards.length,1); assert.match(cards[0].location,/Upstairs in the Oceanic Museum.*later harbor incident/); assert.equal(cards[0].team.length,i+1); assert.equal(cards[0].listedReward,[300,280][i]); assert.ok(cards[0].team.every(m=>m.species===null)); assert.equal(cards[0].rematchListed,false);}
- assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
+ assert.equal(read('Route 202','Kanto'),null);
+ const cold=read('Cold Storage','Unova');
+ for(const [i,id] of ["npc:unova:cold-storage:grunt-1","npc:unova:cold-storage:grunt-2","npc:unova:cold-storage:grunt-3","npc:unova:cold-storage:grunt-4"].entries()){const cards=cold.trainers.filter(t=>t.id===id);assert.equal(cards.length,1);assert.equal(cards[0].floor,'Storage Container');assert.match(cards[0].location,/four Team Plasma Grunts.*Driftveil Gym/);assert.equal(cards[0].team.length,[2,1,1,0][i]);assert.ok(cards[0].team.every(m=>m.species===null));assert.equal(cards[0].listedReward,[920,960,960,null][i]);assert.equal(cards[0].rematchListed,false);}
+assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
 });
