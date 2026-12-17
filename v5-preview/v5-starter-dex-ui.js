@@ -410,7 +410,7 @@ function roamingLegendaryEncounterPanel(x){
 function specialLegendaryEncounterPanel(x){
  const q=typeof V5RaidReference==='undefined'?null:V5RaidReference.specialAcquisition?.(x.name);
  if(!q)return '';
- const place=q.region?esc(q.region)+' · '+encounterMapLink(q.region,q.area):esc(q.where);
+ const place=q.region?esc(q.region)+' · '+encounterMapLink(q.region,q.area,q.overview):esc(q.where);
  return '<section aria-label="'+esc(q.label)+'" data-dex-special-legendary><h4>'+esc(q.label)+'</h4><p><strong>'+
   place+'</strong></p><p>'+esc(q.detail)+'</p><small>'+L(q.source,'Source')+
   (q.extra?' · '+L(q.extra,'Additional reference'):'')+'</small></section>';
