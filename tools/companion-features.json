@@ -326,5 +326,25 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-action-forms": {
+    "description": "Map farm, regional access, obstacle, hunting and playthrough form handlers",
+    "sources": [
+      "v5-preview/v5-atlas-farm-access-actions.js",
+      "v5-preview/v5-atlas-play-actions.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-tile-path.js",
+      "v5-preview/v5-plot-review.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-action-forms.test.cjs",
+      "v5-preview/tests/plot-review.test.cjs",
+      "v5-preview/tests/tile-path.test.cjs",
+      "v5-preview/tests/objective-review-0288.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/playthrough-browser.cjs",
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
