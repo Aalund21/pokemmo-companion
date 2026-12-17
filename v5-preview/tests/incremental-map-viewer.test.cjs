@@ -157,3 +157,22 @@ test('alternate companion names only resolve unique, verified labels in the corr
  assert.equal(rows[0].name,'Route 209');assert.match(rows[0].display,/area map: Route 209/);
  assert.deepEqual(searchPlaces(placeRows('Kanto',names),'underground route 5-6').map(r=>r.id),['a']);
 });
+
+test('revisiting an area uses one network request per release and region',async()=>{
+ const next='b'.repeat(64);let calls=0;
+ const c=createClient(async url=>{
+  calls++;const [,region,id,version]=url.match(/regions\/(\w+)\/sections\/(\w+)\?release=(\w+)/);
+  return json({schema:1,region,release:version,sectionId:id,payload:{region,sectionId:id,section:{cells:[],bounds:[0,0,1,1]},images:{}}});
+ });
+ const first=await c.section('BPRE','1',release);await c.section('BPRE','2',release);
+ assert.equal(await c.section('BPRE','1',release),first);assert.equal(calls,2);
+ await c.section('IPKE','1',release);await c.section('BPRE','1',next);assert.equal(calls,4);
+ const ctrl=new AbortController();ctrl.abort();await assert.rejects(c.section('BPRE','1',release,ctrl.signal),{name:'AbortError'});assert.equal(calls,4);
+});
+test('section cache evicts least-recently-used entries and bounds large payloads',()=>{
+ const {sectionCache}=require('../v5-incremental-map-viewer.js'),cache=sectionCache(50,2);
+ cache.set('a',{x:'a'});cache.set('b',{x:'b'});cache.get('a');cache.set('c',{x:'c'});
+ assert.equal(cache.get('b'),undefined);assert.deepEqual(cache.get('a'),{x:'a'});
+ cache.set('huge',{x:'x'.repeat(100)});assert.equal(cache.get('huge'),undefined);
+ cache.set('d',{x:'x'.repeat(16)});assert.equal(cache.get('a'),undefined);assert.equal(cache.get('c'),undefined);assert.ok(cache.get('d'));
+});
