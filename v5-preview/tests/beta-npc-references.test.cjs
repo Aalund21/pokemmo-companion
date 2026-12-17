@@ -185,6 +185,18 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(cards.length,1);assert.ok(cards[0].role.toLowerCase().includes(detail.toLowerCase()));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
   assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
  }
+ const craftingTrip=[
+  ['Castelia City','berry-powder-crafter','current recipe'],
+  ['Driftveil City','berry-powder-crafter','separate from the market herb seller'],
+  ['Driftveil City','herb-seller','Energy Powder and Heal Powder'],
+  ['Pokémon League','berry-powder-crafter','before entering the Elite Four rooms'],
+  ['Black City','evolution-stone-counter','Fire Stone, Thunder Stone, and Water Stone']
+ ];
+ for(const [area,id,detail] of craftingTrip){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(cards[0].source.startsWith('https://'));
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
