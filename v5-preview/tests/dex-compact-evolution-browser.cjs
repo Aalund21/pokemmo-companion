@@ -51,13 +51,44 @@ const server=createServer();
   a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('magnemite');
   const dense=result(81);
-  await dense.locator('[data-dex-type-label-mode]').first().waitFor();
+  const denseLabels=dense.locator('.dex-match-labels');
+  await denseLabels.first().waitFor();
   a.doesNotMatch(await dense.locator('[data-dex-type-matchups]').innerText(),/\d+ types?/);
-  a.ok(await dense.locator('[data-dex-type-label-mode]').evaluateAll(rows=>rows.every(row=>{
-   const mode=row.dataset.dexTypeLabelMode,i={compact:0,full:1,readable:2,tiny:3,swatches:4}[mode],shown=row.children[i];
-   return shown.scrollWidth<=shown.clientWidth+1
-     &&[...shown.querySelectorAll('[data-dex-type]')].length===row.firstElementChild.querySelectorAll('[data-dex-type]').length;
-  })),'every matchup gets a visible label or per-type color chip at '+width);
+  a.ok(await denseLabels.evaluateAll(rows=>rows.every(row=>{
+   const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
+   return getComputedStyle(row).overflowX==='auto'&&row.tabIndex===0&&chips.every(chip=>{
+    const r=chip.getBoundingClientRect();
+    return chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5;
+   });
+  })),'every matchup uses full readable names within the row at '+width);
+  const overflow=await denseLabels.evaluateAll(rows=>rows.findIndex(row=>row.scrollWidth>row.clientWidth+1));
+  if(width<500)a.ok(overflow>=0,'dense cards need horizontal scrolling on phones');
+  if(overflow>=0){
+   const row=denseLabels.nth(overflow);
+   await row.scrollIntoViewIfNeeded();
+   a.equal(await row.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),true,'card-open overlay must not intercept matchup scrolling');
+   await row.focus();
+   await row.evaluate(el=>el.scrollLeft=0);
+   await row.scrollIntoViewIfNeeded();
+   const hit=await row.boundingBox();
+   if(width<500){
+    // Test an actual Chromium touch swipe on the compact mobile viewport.
+    const cdp=await page.context().newCDPSession(page),y=hit.y+hit.height/2;
+    const point=(x)=>({x,y,id:1});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(hit.x+hit.width-4)]});
+    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(hit.x+hit.width-4-i*(hit.width-8)/5)]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.detach();
+   }else{
+    await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
+    await page.mouse.wheel(500,0);
+   }
+   await page.waitForFunction(el=>el.scrollLeft>0,await row.elementHandle(),{timeout:4000});
+   a.equal(await page.locator('#starter-dex-popup').count(),0,'scrolling must not open a detail dialog');
+  }
   await search.fill('ivysaur');
   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
   for(const [name,id] of [['Jigglypuff',39],['Wigglytuff',40]]){
