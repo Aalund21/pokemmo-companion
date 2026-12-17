@@ -174,6 +174,17 @@ test('Unova service cards use scoped area references without inferred actor mark
   assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
   assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
  }
+ const exchangesAndGifts=[
+  ['Dreamyard','early-monkey-giver','don’t need Cut',['early-monkey-gift']],
+  ['Desert Resort','juniper-rage-candy-bar','Darmanitan statue',['ragecandybar']],
+  ['Accumula Town','gate-building-npc','talk to the man upstairs',['gate-pokeball']],
+  ['Nuvema Town','cedric','separate from Looker',['national-dex']]
+ ];
+ for(const [area,id,detail,items] of exchangesAndGifts){
+  const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
+  assert.equal(cards.length,1);assert.ok(cards[0].role.toLowerCase().includes(detail.toLowerCase()));assert.deepEqual(cards[0].itemIds,items);assert.deepEqual(ref.roleLinks,{});
+  assert.ok(items.every(item=>ref.gifts.some(g=>g.id===item)));
+ }
  const chairman=icirrus.npcs.find(n=>n.id==='interaction:unova:icirrus-city:fan-club-chairman');
  assert.deepEqual(chairman.itemIds,['exp','cleanse','king']);
  assert.ok(chairman.itemIds.every(id=>icirrus.gifts.some(g=>g.id===id)));
