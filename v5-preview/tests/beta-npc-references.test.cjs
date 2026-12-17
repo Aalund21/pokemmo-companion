@@ -25,6 +25,12 @@ test('regional lookups are scoped, use current bundled references, and do not bo
  for(const [region,area,name] of [['Kanto','Route 3','Lass Janice'],['Hoenn','Route 102','Youngster Calvin'],['Johto','Route 30','Youngster Joey'],['Sinnoh','Route 202','Youngster Tristan']]){
   const ref=read(area,region);assert.equal(ref.region,region);assert.equal(ref.area,area);assert.equal(ref.trainers.filter(t=>t.name===name).length,1);assert.deepEqual(ref.scriptLinks,{});assert.deepEqual(ref.roleLinks,{});
  }
+ for(const [region,area,id,detail,source] of [["Hoenn","Slateport City","interaction:hoenn:slateport-city:region-ferry","four badges in your starting region","https://support.pokemmo.com/knowledgebase/article/traveling-system"],["Sinnoh","Canalave City","interaction:sinnoh:canalave-city:fullmoon-island-boat","permanent Cresselia raid","https://forums.pokemmo.com/index.php?/topic/192933-changelog-halloween-2025/"]]){
+  const ref=read(area,region),found=ref.npcs.filter(n=>n.id===id);
+  assert.equal(found.length,1);assert.ok(found[0].role.includes(detail));assert.equal(found[0].source,source);assert.deepEqual(found[0].itemIds,[]);
+  assert.deepEqual(ref.roleLinks,{});assert.deepEqual(ref.scriptLinks,{});assert.equal(read(area,'Unova'),null);
+ }
+ assert.equal(read('Canalave City','Sinnoh').npcs.filter(n=>n.id==='interaction:sinnoh:canalave-city:eldritch').length,1);
  assert.equal(read('Route 202','Kanto'),null);assert.equal(read('Route 30','Sinnoh'),null);assert.equal(read('Route 3','__proto__'),null);
  const fake=createReferenceIndex('const V5Routes='+JSON.stringify([{region:'Kanto',name:'Route 1',id:'kanto:route-1',trainers:[]},{region:'Kanto',name:'Route 1',id:'kanto:duplicate',trainers:[]},{region:'Unova',name:'Route 1',id:'unova:route-1',trainers:[]}])+';');
  assert.equal(fake('Route 1','Kanto'),null);assert.equal(fake('Route 1').routeId,'unova:route-1');
