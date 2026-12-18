@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const mon=(id,name,extra={})=>({object_id:id,species_name:name,species_id:1,form_id:0,location:'pc',level:30,gender:0,ev:[0,0,0,0,0,0],...extra});
@@ -28,7 +29,7 @@ test('egg origin, seasonal forms, size and dynamic requirements stay manual',()=
  a.equal(q('sinnoh:oreburgh-city','geodude-heal',undefined).status,'no-snapshot');
 });
 test('selected collectible candidate panel uses profile-scoped reader and reports snapshot only',()=>{
- const ui=read('v5-route-library-ui.js'),start=ui.indexOf('function ownedRequestCandidatePanel'),end=ui.indexOf('function referenceItemPanel',start),r=rs.find(r=>r.id==='sinnoh:oreburgh-city');
- const panel=new Function('A','rs','V','v5Data','V5Optimizer','v5Loaded','timeText','esc','details','v5ReadNotice',ui.slice(start,end)+';return ownedRequestCandidatePanel;')(R,rs,()=>({drafts:{}}),k=>k==='owned'?{records:[mon('a','Geodude')]}:[],{consumedParents:()=>({owned:new Set()}),reservationIndex:()=>({owned:new Set()})},{owned:{importedAt:'2026-12-01'}},String,String,(t,b)=>t+b,()=> 'No snapshot');
+ const r=rs.find(r=>r.id==='sinnoh:oreburgh-city');
+ const panel=rewardFixture({A:R,rs:rs,V:()=>({drafts:{}}),v5Data:k=>k==='owned'?{records:[mon('a','Geodude')]}:[],V5Optimizer:{consumedParents:()=>({owned:new Set()}),reservationIndex:()=>({owned:new Set()})},v5Loaded:{owned:{importedAt:'2026-12-01'}},timeText:String,esc:String,details:(t,b)=>t+b,v5ReadNotice:()=> 'No snapshot'}).ownedRequestCandidatePanel;
  const text=panel(r,{id:'geodude-heal'});a.ok(text.includes('1 attribute matches'));a.ok(text.includes('2026-12-01'));a.ok(text.includes('no live eligibility'));a.ok(text.includes('Geodude'));
 });

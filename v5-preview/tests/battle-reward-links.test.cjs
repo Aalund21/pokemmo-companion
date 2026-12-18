@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const route=id=>rs.find(r=>r.id===id),key=(r,k,id)=>JSON.stringify([r.id,k,id]);
@@ -17,8 +18,8 @@ test('both Floaroma grunts must remain identifiable; stale or ambiguous records 
  a.deepEqual(R.battleRewardPrerequisites({...r,items:r.items.map(i=>i.id==='works-key'?{...i,location:'changed'}:i)},'works-key'),[]);
 });
 test('Bianca Fly and Elder Li Flash open exact trainer and reward cards; stale clicks do nothing',()=>{
- const ui=read('v5-route-library-ui.js'),p=ui.indexOf('function battleRewardPanel(r,i)'),pe=ui.indexOf('function nonbattleNPCPanel(r)',p),s=ui.indexOf('function trainerRewardPanel(r,t)'),e=ui.indexOf('function referenceItemPanel(r)',s);let current='unova:driftveil-city',listener;const calls=[];
- const h=new Function('A','checks','esc','L','document','sub','rs','prefs','window',ui.slice(p,pe)+ui.slice(s,e)+';return {battleRewardPanel,trainerRewardPanel};')(R,()=>({}),String,(u,t)=>t,{addEventListener(_,fn){listener=fn}},'Route library',rs,()=>({id:current}),{v5OpenAreaCheckpoint:k=>calls.push(k)});
+ let current='unova:driftveil-city',listener;const calls=[];
+ const h=rewardFixture({A:R,checks:()=>({}),esc:String,L:(u,t)=>t,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',rs:rs,prefs:()=>({id:current}),window:{v5OpenAreaCheckpoint:k=>calls.push(k)}});
  const r=route(current),q=R.battleRewardPrerequisites(r,'fly')[0],b=q.trainers[0];
  a.ok(h.battleRewardPanel(r,{id:'fly'}).includes('Rival Bianca'));a.ok(h.trainerRewardPanel(r,b).includes('HM - Fly'));
  const click=v=>listener({target:{closest:s=>s==='[data-battle-reward-link]'?{dataset:{battleRewardLink:JSON.stringify(v)}}:null}});

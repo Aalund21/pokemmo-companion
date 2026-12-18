@@ -40,5 +40,5 @@ test('route and atlas preserve collectible context and keep strict routing contr
  const graph=read('v5-path-graph-ui.js'),atlas=read('v5-atlas-ui.js');
  a.ok(graph.includes("f.wikiDestination.kind==='collectible'"));a.ok(graph.includes('if(destination)ctx.strict=true'));a.ok(graph.includes('Choose current area'));
  a.ok(atlas.includes("u.wikiDestination.kind==='collectible'"));a.ok(atlas.includes('Return to collectible reference'));
- a.ok(ui.includes('npcRouteButton(r,i,x.key)'));a.ok(ui.includes('data-npc-reward-route'));
+ a.ok(read('v5-route-reward-ui.js').includes('npcRouteButton(r,i,x.key)'));a.ok(ui.includes('data-npc-reward-route'));
 });

@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const cases=[["kanto:cerulean-city","bicycle","kanto:vermilion-city","bike-voucher","Exchange the Bike Voucher"],["kanto:fuchsia-city","strength","kanto:safari-zone","gold-teeth-10","Return Gold Teeth to the Warden"],["johto:route-30","exp-share","johto:lake-of-rage","red-scale","Exchange the Red Scale with Mr. Pokémon"],["johto:route-31","mail-rest","johto:route-35","mail","Deliver the mail from Route 35; possession alone is insufficient"],["hoenn:slateport-city","scale","hoenn:abandoned-ship","b1f-locked-rooms-scanner-6","Exchange the Scanner; choose only one reward"],["hoenn:slateport-city","tooth","hoenn:abandoned-ship","b1f-locked-rooms-scanner-6","Exchange the Scanner; choose only one reward"],["hoenn:fallarbor-town","tm-return","hoenn:mt-chimney","meteorite","Give the Meteorite to Cozmo"],["sinnoh:valor-lakefront","white-flute","sinnoh:route-213","suite-key","Return the Suite Key"],["hoenn:rustboro-city","devon-ball","hoenn:rusturf-tunnel","goods","Recover Devon Goods first"],["hoenn:granite-cave","steel-wing","hoenn:rustboro-city","stone-letter","Deliver the Letter to Steven"],["hoenn:rustboro-city","devon-exp","hoenn:granite-cave","steel-wing","Steel Wing is a reference lead for letter delivery, not proof of delivery"]];
@@ -22,10 +23,10 @@ test('stale source, changed item record or duplicate area cannot silently redire
 });
 
 test('prerequisite shortcuts render on NPC card and reject stale or unrelated clicks',()=>{
- const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
+ 
  const r=routes.find(x=>x.id==='kanto:cerulean-city'),calls=[];let listener,area=r.id;
  const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),regionStart=indexHtml.indexOf('const regionData='),regionEnd=indexHtml.indexOf('const walkthrough',regionStart),regionalData=new Function(indexHtml.slice(regionStart,regionEnd)+';return regionData;')();
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window','regionData','p',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),String,(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:area}),{v5OpenAreaCheckpoint:key=>calls.push(key)},regionalData,()=>({checks:{}}));
+ const panel=rewardFixture({A:R,checks:()=>({}),esc:String,L:(u,t)=>t,details:(t,b)=>t+b,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',rs:routes,prefs:()=>({id:area}),window:{v5OpenAreaCheckpoint:key=>calls.push(key)},regionData:regionalData,p:()=>({checks:{}})}).nonbattleNPCPanel;
  const markup=panel(r);a.ok(markup.includes('Prerequisite: Bike Voucher'));a.ok(markup.includes('Open prerequisite'));
  const key=JSON.stringify(['kanto:vermilion-city','items','bike-voucher']),click=v=>listener({target:{closest:s=>s==='[data-npc-prerequisite]'?{dataset:{npcPrerequisite:JSON.stringify(v)}}:null}});
  click([r.id,'bicycle',key]);click([r.id,'powder',key]);click([r.id,'bicycle','invalid']);area='kanto:pallet-town';click([r.id,'bicycle',key]);a.deepEqual(calls,[key]);
