@@ -32,3 +32,18 @@ test('reference-only preparation shares stage controls but skips matchup calcula
  const h=render(r,{name:'Ordinary'});a.match(h,/slots with matchup data/);a.match(h,/data-library-stage/);a.deepEqual(calls,['matchups']);
  prefs.prepStage='rematch:Later';const later=render(r,{name:'Post-story',postStoryOnly:true});a.match(later,/slots with matchup data/);a.deepEqual(calls,['matchups','matchups']);
 });
+
+test('multiple roster sections reuse one render-local reference lookup; next render reads fresh imports',()=>{
+ const a0=ui.indexOf('function rosterReferenceReader('),a1=ui.indexOf('function panelEvidence(',a0),b0=ui.indexOf('function rosterSectionMarkup('),b1=ui.indexOf('function dec03ItemPanel(',b0);
+ const reads={species:0,moves:0,index:0},imports={species:[{name:'Pikachu',types:['ELECTRIC']}],moves:[{name:'Thunderbolt',type:'ELECTRIC',skill_damage_type:'Special'}]};
+ const row={label:'Roster',kind:'team',team:[{species:'Pikachu',moves:['Thunderbolt'],level:12}]};
+ const stages=[{id:'initial',stage:'Story'},{id:'rematch:Later',stage:'Later'}],routes={...A,battleStages:()=>stages,trainerRosterSections:()=>[row,row],trainerMoveIndex:rows=>{reads.index++;return A.trainerMoveIndex(rows)}};
+ const deps={A:routes,v5Data:k=>{reads[k]++;return imports[k]},esc:String,L:(_,label)=>label,money:String,brycenEvidencePanel:()=>'',dec03TrainerPanel:()=>'',trainerStageRewardLabel:()=>'',stageMetadata:()=>''};
+ const api=new Function(...Object.keys(deps),ui.slice(a0,a1)+ui.slice(b0,b1)+';return {rosterReferenceReader,fullRoster,rosterSectionMarkup};')(...Object.values(deps));
+ const t={id:'trainer'},r={id:'area'},refs=api.rosterReferenceReader();
+ a.deepEqual(reads,{species:0,moves:0,index:0});
+ const first=api.fullRoster(t,r,refs);a.match(first,/ELECTRIC/);a.match(first,/Thunderbolt/);a.equal(api.fullRoster(t,r,refs),first);a.deepEqual(reads,{species:1,moves:1,index:1});
+ imports.species=[{name:'Pikachu',types:['NORMAL']}];imports.moves=[];const second=api.fullRoster(t,r);a.match(second,/NORMAL/);a.deepEqual(reads,{species:2,moves:2,index:2});a.notEqual(first,second);
+ const blank=api.rosterReferenceReader();api.rosterSectionMarkup({label:'Unknown',issue:'Missing roster'},r,t,'initial',blank);a.deepEqual(reads,{species:2,moves:2,index:2});
+ a.match(ui,/fullRoster\(x,r,getRosterReferences\)/);
+});
