@@ -362,3 +362,16 @@ test('Unova guide bridges the badge gates and Victory Road without adding League
  assert.match(league.note,/four initial Elite Four members in any order.*Alder is not part/);
  assert.equal(R.storyReviewCandidates.find(row=>row.id===league.id).targets.length,4);
 });
+
+test('Unova midgame guide connects the Cold Storage rescue to Skyla without adding detours as gates', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['cold-storage-plasma','unova-gym4','driftveil-bianca','driftveil-fly','route6-clay-clearance','chargestone-n','celestial-bell','unova-gym5'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('cold-storage-plasma').note,/warehouse.*container.*four Team Plasma Grunts.*Driftveil Gym/);
+ assert.match(plan.get('driftveil-fly').note,/Route 6 on foot/);
+ assert.match(plan.get('route6-clay-clearance').note,/web at Chargestone Cave.*Surf detour to Mistralton Cave/);
+ assert.match(plan.get('chargestone-n').note,/B1F.*Plasma Grunt corridor.*Battle N.*Mistralton City.*B2F/);
+ assert.match(plan.get('celestial-bell').note,/Route 7.*roof.*Skyla.*bell.*Mistralton Gym.*retrace Route 7/);
+ assert.deepEqual(R.storyReviewCandidates.find(row=>row.id==='cold-storage-plasma').targets,[]);
+});

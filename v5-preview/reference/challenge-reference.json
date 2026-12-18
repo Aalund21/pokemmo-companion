@@ -1175,9 +1175,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Defeat N near the Mistralton exit. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "From the Route 6 entrance, use the small movable crystals to open the upper-floor path. Cross the bridge and descend to B1F. Follow the Plasma Grunt corridor, then take the stairs on the east side back up. Battle N near the exit and continue east to Mistralton City. B2F item pickups are a detour."
     },
     {
       "id": "slateport-aqua",
@@ -2335,9 +2336,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "unova-guide"
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Resolve the Plasma occupation inside the storage building; exact required individual grunt bindings remain unconfirmed.",
+      "note": "From Driftveil, head south to Cold Storage and enter the warehouse at the southwest end. Cross the ice to reach the cargo container inside. Defeat the four Team Plasma Grunts there, then head back to Driftveil Gym for Clay. The later visit to Zinzolin is not part of this rescue.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2348,9 +2350,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Speak with Skyla at the summit and ring the bell before her gym challenge.",
+      "note": "Leave Mistralton northeast onto Route 7 and follow it north to Celestial Tower. Take the stairs floor by floor to the roof, speak with Skyla, and ring the bell. Return to Mistralton Gym for badge 6. Fly back if usable, or retrace Route 7.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -3399,11 +3402,12 @@
           "npc:unova:driftveil-city:rival-bianca"
         ]
       ],
-      "note": "Battle Bianca after Clay, before the Route 6 departure.",
+      "note": "After beating Clay, meet and battle Bianca at the northwest end of Driftveil, on the way to Route 6.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3418,11 +3422,12 @@
           "fly"
         ]
       ],
-      "note": "Receive Fly after the rival encounter; actual use and unlocked destinations are separate.",
+      "note": "Bianca gives you HM Fly after the battle. Continue west to Route 6 on foot; you do not need to fly to reach Chargestone Cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3432,11 +3437,12 @@
       "areaId": "unova:route-6",
       "kind": "story-action",
       "targets": [],
-      "note": "Resolve the web obstruction at the Chargestone entrance following Clay's gym. Current exact trigger and tile not established.",
+      "note": "Follow Route 6 northwest to the web at Chargestone Cave. Approach the blocked entrance after earning Clay’s badge so he can clear it. Do not take the Surf detour to Mistralton Cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
