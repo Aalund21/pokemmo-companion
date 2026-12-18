@@ -26,6 +26,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
   a.equal(digest(dataset.matrix),matrixDigest);
   const ids=new Set(),bad=[];
   for(let pageNo=0;pageNo<22;pageNo++){
+   await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
    const rows=await page.locator('[data-starter-select]').evaluateAll(cards=>cards.map(card=>{
     const id=Number(card.dataset.starterSelect),box=n=>n.getBoundingClientRect();
     const meta=v5DexTrackerMeta(id),expected=V5DexDetail.defense(meta.types.map(t=>t.toUpperCase()));
@@ -33,6 +34,10 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     const observed=[...card.querySelectorAll('[data-dex-type-matchups] .dex-match-line')];
     const typing=[...card.querySelectorAll('.dex-result-heading .dex-result-types [data-dex-type]')].map(x=>x.dataset.dexType);
     const issues=[];
+    const matchup=card.querySelector('.dex-matchups-mini');
+    const scale=Number(matchup?.style.getPropertyValue('--dex-match-scale'));
+    if(Math.abs(box(card).height-183)>.5)issues.push('card footprint changed: '+box(card).height);
+    if(!scale||scale>1||matchup.scrollHeight>matchup.clientHeight||matchup.scrollWidth>matchup.clientWidth)issues.push('matchups exceeded fixed space at scale '+scale);
     if(typing.join('/')!==meta.types.join('/'))issues.push('typing');
     if(observed.length!==3)issues.push('missing matchup rows');
     observed.forEach((row,i)=>{
@@ -42,7 +47,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
      if(!target.length){if(!row.querySelector('.dex-match-none'))issues.push(label+' empty marker');return;}
      const chips=[...row.querySelectorAll('[data-dex-type]')],bounds=box(row),band=box(card.querySelector('.dex-matchups-mini'));
      if(chips.map(n=>n.dataset.dexType).sort().join('/')!==target.join('/'))issues.push(label+' chip identities');
-     if(chips.some(n=>n.hidden||n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<10||box(n).width===0))issues.push(label+' hidden, abbreviated or tiny chip');
+     if(chips.some(n=>n.hidden||n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<8||box(n).width===0))issues.push(label+' hidden, abbreviated or tiny chip');
      if(bounds.top<band.top-.5||bounds.bottom>band.bottom+.5||band.left<box(card.querySelector('.dex-result-heading > span:first-child')).right-.5||band.bottom>box(card.querySelector('.dex-result-stats')).top+.5)issues.push(label+' matchup band overlaps card content');
      if(chips.some(n=>box(n).top<bounds.top-.5||box(n).bottom>bounds.bottom+.5||box(n).left<bounds.left-.5||box(n).right>bounds.right+.5))issues.push(label+' clipped or overlapping chip');
      if(row.querySelector('[data-dex-match-more]'))issues.push(label+' overflow still requires a tap');

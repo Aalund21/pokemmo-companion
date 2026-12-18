@@ -209,7 +209,7 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 @media(max-width:350px){.breed-flow-parents{gap:4px}.breed-flow-node{padding:4px}.breed-flow-stats{gap:1px}.breed-flow-stats>span small{font-size:.51rem}.breed-flow-nav button{font-size:.75rem}}
 
 /* Compact identity and training rows leave the full width for type matchups. */
-.dex-result-card.dex-result-rich{grid-template-rows:minmax(80px,auto) auto minmax(22px,auto);gap:4px 5px;align-items:center}
+.dex-result-card.dex-result-rich{grid-template-rows:108px 29px 22px;gap:4px 5px;align-items:center}
 .dex-result-rich .dex-result-side{max-height:80px;overflow:hidden}
 .dex-result-rich .dex-result-heading strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dex-result-rich .dex-result-eggs{display:block;max-width:100%;min-width:0}
@@ -228,21 +228,21 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 @media(max-width:350px){.dex-result-rich .dex-result-side{height:88px;max-height:88px}}
 
 .dex-result-rich .dex-result-types{flex-wrap:nowrap;overflow:hidden}
-.dex-result-rich .dex-result-info{height:auto;grid-template-rows:auto auto;min-width:0}
-.dex-result-rich .dex-result-heading{grid-template-columns:minmax(min(52%,clamp(98px,33.2vw,130px)),.9fr) minmax(0,1.14fr);gap:5px}
+.dex-result-rich .dex-result-info{height:100%;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+.dex-result-rich .dex-result-heading{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(min(52%,clamp(98px,33.2vw,130px)),.9fr) minmax(0,1.14fr);gap:5px}
 .dex-result-rich .dex-result-heading>span:first-child{display:block;min-width:0}
-.dex-result-rich .dex-result-heading>span:first-child>strong{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:350px){.dex-result-rich .dex-result-heading{grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr)}}
+.dex-result-rich .dex-result-heading>span:first-child>strong{line-height:1.12}
+@media(max-width:350px){.dex-result-rich .dex-result-heading>span:first-child>strong{font-size:.76rem}}
 .dex-result-rich>.dex-result-side{align-self:start}
-/* Matchups stay right of identity. Dense rows fit more chips without hiding names. */
-.dex-result-rich .dex-matchups-mini{container-type:inline-size;gap:2px}
-.dex-result-rich .dex-matchups-mini .dex-match-line{display:flex;flex-wrap:wrap;align-items:center;gap:1px 3px;width:100%;min-width:0;line-height:1.15;--dex-match-size:clamp(.64rem,7.8cqi,.77rem)}
-.dex-result-rich .dex-matchups-mini [data-dex-match-dense]{--dex-match-size:clamp(.63rem,7cqi,.72rem);column-gap:2px}
-.dex-result-rich .dex-matchups-mini .dex-match-line>b{font-size:var(--dex-match-size);margin-inline-end:1px}
+/* Fixed card footprint: the training row gives 20px to the matchup/header row. */
+.dex-result-rich .dex-matchups-mini{align-self:stretch;min-height:0;align-content:start;gap:.12em;font-size:calc(clamp(.70rem,2.9vw,.79rem)*var(--dex-match-scale,1))}
+.dex-result-rich .dex-matchups-mini .dex-match-line{display:flex;flex-wrap:wrap;align-items:center;gap:.08em .21em;width:100%;min-width:0;line-height:1.15}
+.dex-result-rich .dex-matchups-mini .dex-match-line>b{font-size:.92em;margin-inline-end:.05em}
 .dex-result-rich .dex-matchups-mini :is(.dex-match-units,.dex-match-unit){display:contents}
-.dex-result-rich .dex-match-lead{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
-.dex-result-rich .dex-matchups-mini .tag{font-size:var(--dex-match-size);line-height:1.06;padding:1px 3px;border-radius:999px;white-space:nowrap}
-.dex-result-rich .dex-matchups-mini [data-dex-match-dense] .tag{padding-inline:2px}
-.dex-result-rich .dex-matchups-mini .dex-match-lead>strong{font-size:var(--dex-match-size);white-space:nowrap}
+.dex-result-rich .dex-match-lead{display:inline-flex;align-items:center;gap:.15em;white-space:nowrap}
+.dex-result-rich .dex-matchups-mini .tag{font-size:1em;line-height:1.06;padding:.09em .21em;border:0;border-radius:999px;white-space:nowrap}
+.dex-result-rich .dex-matchups-mini .dex-match-lead>strong{font-size:.91em;white-space:nowrap}
 .dex-detail-evolution .dex-result-pair{white-space:normal;flex-wrap:wrap}
 .dex-detail-evolution .dex-result-value{overflow:visible}
 .dex-detail-evolution .dex-evolution-link{background:none;color:var(--accent);border:0;text-decoration:underline;padding:0 3px;min-height:32px;font:inherit}

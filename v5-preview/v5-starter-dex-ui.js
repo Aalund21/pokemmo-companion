@@ -220,17 +220,15 @@ function speciesMatchups(types,source,compact=false){
  const output=groups.length?[
   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
  ].map(([short,label,mults])=>{
-  let chipCount=0;
   const content=mults.map(mult=>{
    const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
-   chipCount+=row.types.length;
    const lead='<strong>'+unit+'</strong>';
    const chips=compact?'<span class="dex-match-lead">'+lead+speciesTypeChips(row.types.slice(0,1))+'</span>'+speciesTypeChips(row.types.slice(1)):lead+speciesTypeChips(row.types);
    return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'">'+chips+'</span>';
   }).join('');
   const fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(content||fallback)+'</span>';
-  return '<span class="dex-match-line"'+(compact&&chipCount>=7?' data-dex-match-dense':'')+'><b aria-label="'+label+'">'+short+'</b>'+units+'</span>';
+  return '<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b>'+units+'</span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
@@ -820,7 +818,33 @@ function emptySearch(I,u){
 }
 const searchReferenceOptions=D.createSearchReferenceOptions();
 function eggGroupOptions(I){return searchReferenceOptions(I,window.v5DexTrackerMeta).eggGroups;}
+let matchRoot=null,matchObserver=null,matchFrame=0;
+function scheduleMatchupFit(){
+ if(matchFrame)return;
+ matchFrame=requestAnimationFrame(()=>{
+  matchFrame=0;
+  const root=sub==='Find Pokémon'?document.querySelector('[data-dex-live-results]'):null;
+  if(root!==matchRoot){
+   matchObserver?.disconnect();matchRoot=root;
+   if(root&&typeof ResizeObserver==='function'){
+    // Only width changes affect wrapping; scaling must not trigger a resize loop.
+    let width=root.clientWidth;
+    matchObserver=new ResizeObserver(()=>{const next=root.clientWidth;if(root.isConnected&&next!==width){width=next;scheduleMatchupFit()}});
+    matchObserver.observe(root);
+   }
+  }
+  if(!root)return;
+  let pending=[...root.querySelectorAll('.dex-matchups-mini')];
+  // Batch writes then reads. Start at the original size and shrink only overflowing cards.
+  for(let step=25;step>=8&&pending.length;step--){
+   for(const el of pending)el.style.setProperty('--dex-match-scale',step/25);
+   pending=pending.filter(el=>el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth);
+  }
+  root.dataset.dexMatchReady='true';
+ });
+}
 function resultList(I,u,completion){
+ scheduleMatchupFit();
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
  const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');
  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
@@ -905,7 +929,7 @@ function updateSearch(form){
 }
 function refreshResults(){
  const results=document.querySelector('[data-dex-live-results]');if(!results)return;
- const I=index();results.innerHTML=resultList(I,prefs(),completionIndex(I));
+ const I=index();delete results.dataset.dexMatchReady;results.innerHTML=resultList(I,prefs(),completionIndex(I));
 }
 document.addEventListener('toggle',e=>{
  const x=e.target;if(!x.isConnected||!x.matches?.('.dex-search-filters,.dex-extra-filters')||sub!=='Find Pokémon')return;
@@ -932,7 +956,7 @@ const original=renderers['Official Dex'];renderers['Official Dex']=()=>card('New
 const breedingOriginal=renderers.Breeding;renderers.Breeding=()=>{const g=V().drafts.starterAbilityGoalV5,f=V().drafts.breed;if(!g||g.species!==f?.species||g.ability!==f?.ability)return breedingOriginal();return card('Selected Pokédex ability goal','<p>'+esc(g.species+' · '+g.ability)+'</p><p>'+esc(g.kind==='ordinary'?'Review active ability in daycare and ability-switch options.':'Hidden or unresolved ability slot: check unlock and inheritance separately. The advanced optimizer supports non-Alpha HA access with individually approved parents. Review the target and daycare preview; do not select Alpha just for HA.')+'</p><p>This is a reference goal, not a guaranteed breeding result.</p>')+breedingOriginal()};
 // The app rebuilds content during navigation, data imports, and detail changes.
 function syncPopup(){
- if(sub!=='Find Pokémon'){filterView=null;openSpecies=null;return;}
+ if(sub!=='Find Pokémon'){filterView=null;openSpecies=null;matchObserver?.disconnect();matchRoot=null;return;}
  if(openSpecies?.owner!==state.current){openSpecies=null;return;}
  const popup=document.getElementById('starter-dex-popup');
  if(!popup||popup.open)return;

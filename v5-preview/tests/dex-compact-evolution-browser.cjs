@@ -51,13 +51,23 @@ const server=createServer();
   await page.getByRole('button',{name:'Close Pokémon details'}).click();
   a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('magnemite');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
   const dense=result(81);
+  await search.fill('rattata');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
+  const sparse=await result(19).evaluate(el=>[el.getBoundingClientRect().height,+el.querySelector('.dex-matchups-mini').style.getPropertyValue('--dex-match-scale')]);
+  await search.fill('magnemite');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
+  const packed=await dense.evaluate(el=>[el.getBoundingClientRect().height,+el.querySelector('.dex-matchups-mini').style.getPropertyValue('--dex-match-scale')]);
+  a.deepEqual(sparse,[183,1],'sparse species keeps baseline size and card footprint');
+  a.equal(packed[0],sparse[0],'dense species uses the same card footprint');
+  a.ok(width===1280?packed[1]<=1:packed[1]<sparse[1],'only resize when fit requires it');
   const denseLabels=dense.locator('.dex-matchups-mini .dex-match-line');
   a.ok(await denseLabels.evaluateAll(rows=>rows.length===3&&rows.every(row=>{
    const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
    return row.scrollWidth<=row.clientWidth+1&&chips.every(chip=>{
     const r=chip.getBoundingClientRect();
-    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=10;
+    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=8;
    });
   })),'every matchup chip is readable, visible and contained at '+width);
   a.equal(await dense.locator('[data-dex-match-more]').count(),0);
