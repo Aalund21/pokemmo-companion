@@ -109,8 +109,10 @@
     },
     {
       "id": "light",
-      "name": "Light Stone",
-      "location": "Lenora after Relic Castle",
+      "name": "Dark Stone",
+      "location": "Lenora at Nacrene Museum after the Relic Castle story scene",
+      "source": "https://www.youtube.com/watch?v=FQnWFZ_UYdY&t=8185s",
+      "note": "PokeMMO walkthroughs identify this as the Dark Stone. Some reference tables call it Light Stone; no second pickup is implied.",
       "quantity": null,
       "kind": "gift",
       "requires": []

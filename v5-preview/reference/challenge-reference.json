@@ -3477,7 +3477,7 @@
       "areaId": "unova:nacrene-city",
       "kind": "story-action",
       "targets": [],
-      "note": "Return to the museum for the story stone after Relic Castle. PokeMMO guides identify the Dark Stone; the canonical item row currently says Light Stone. Keep identity unresolved rather than binding that item.",
+      "note": "After the Relic Castle story scene, speak to Lenora at Nacrene Museum for the Dark Stone. Then return to Icirrus City and take Route 8 toward Bianca and Tubeline Bridge. This is an advisory story step, not a verified pickup or automatic gate unlock.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
