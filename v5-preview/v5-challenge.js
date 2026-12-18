@@ -68,7 +68,7 @@ const otherGuideActions={
  'veilstone-hq-resolution':['sequence-completed','Complete the entire Galactic HQ sequence and release the captive Pokémon'],
  'distortion-cyrus':['guide-battle-won','Defeat Cyrus in Distortion World'],
  'distortion-giratina':['guide-battle-won','Defeat Giratina in the Distortion World story encounter'],
- 'nacrene-dark-stone':['story-stone-received','Receive the museum story stone (item identity requires review)'],
+ 'nacrene-dark-stone':['story-stone-received','Receive the Dark Stone at Nacrene Museum'],
  'cold-storage-plasma':['sequence-completed','Complete the Cold Storage Plasma occupation resolution'],
  'relic-castle-confrontation':['scene-completed','Complete Relic Castle Alder and Ghetsis confrontation'],
  'rage-lance':['sequence-completed','Resolve Lake of Rage story and meet Lance'],

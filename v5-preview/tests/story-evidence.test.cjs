@@ -250,7 +250,7 @@ test('eight remaining story milestones require the exact completed outcome witho
 });
 
 
-test('four final advisory observations preserve unresolved identities and distinct Distortion World victories',()=>{
+test('four final advisory observations preserve exact scopes and distinct Distortion World victories',()=>{
  const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
  const active=C.newRun({id:'final-guide',name:'Final guide',at:start},now);
  const entries=[['sinnoh-veilstone-city','veilstone-hq-resolution'],['sinnoh-distortion-world','distortion-cyrus'],['sinnoh-distortion-world','distortion-giratina'],['unova-nacrene-city','nacrene-dark-stone']];
@@ -260,6 +260,20 @@ test('four final advisory observations preserve unresolved identities and distin
  for(const patch of [{result:'capture'},{result:'victory'},{result:'item-collected'},{result:q.result==='sequence-completed'?'guide-battle-won':'sequence-completed'},{actionCompleted:false},{confirmed:false},{at:start-1},{objective:JSON.stringify([r.id,'guide-action','unrelated'])}])assert.throws(()=>A.record([],active,r,T,C,{...e,...patch},now));
  const h=A.record([],active,r,T,C,e,now);assert.equal(status(h),'observed');assert.equal(status([{...h[0],scope:'wrong'}]),'awaiting-observation');assert.equal(status([h[0],h[0]]),'reference-review');assert.deepEqual(A.checks(h,active),{});assert.deepEqual(A.reviewedRun(h,active).storyReviews,[]);assert.deepEqual(A.reviewedRun(h,active).catches,[]);assert.deepEqual(C.areaObjectives(A.reviewedRun(h,active),r,{},T,null),C.areaObjectives(A.reviewedRun([],active),r,{},T,null));
  if(id.startsWith('distortion-')){const other=id==='distortion-cyrus'?'distortion-giratina':'distortion-cyrus';assert.equal(C.storyGuideStatus(active,r,h,now).find(x=>x.id===other).state,'awaiting-observation');assert.equal(r.trainers.length,0);}
- if(id==='nacrene-dark-stone'){assert.equal(r.items.find(x=>x.id==='light').name,'Light Stone');assert.match(q.name,/identity requires review/);}
+ if(id==='nacrene-dark-stone'){assert.equal(r.items.find(x=>x.id==='light').name,'Dark Stone');assert.match(q.name,/Dark Stone at Nacrene Museum/);assert.equal(q.result,'story-stone-received');}
  }
+});
+
+test('the guide and Lenora card share the Dark Stone name without creating a second pickup',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const r=require('../routes/unova-nacrene-city.json');
+ const rows=T.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id==='light'));
+ assert.equal(rows.length,1);
+ const card=rows[0];
+ assert.equal(card.name,'Lenora');
+ assert.equal(card.linked.find(i=>i.id==='light').name,'Dark Stone');
+ assert.match(card.location,/Nacrene Museum after the Relic Castle/);
+ assert.match(card.source,/FQnWFZ_UYdY/);
+ assert.equal(T.completion(r,'items',r.items.find(i=>i.id==='light'),{}).done,false);
+ assert.match(C.guideActionOptions(r).find(i=>i.id==='nacrene-dark-stone').name,/Dark Stone/);
 });
