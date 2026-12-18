@@ -17,6 +17,10 @@ function locate(name,log=console.log,index=features){
   log(label+':');for(const p of f[key]||[])log('  '+p);
  }
 }
+function findFeatures(query,index=features){
+ const terms=String(query??'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length)throw Error('Enter a feature, filename or search term');
+ return Object.entries(index).filter(([name,f])=>{const haystack=[name,f.description,...f.sources,...f.tests,...(f.browser||[])].join(' ').toLowerCase();return terms.every(t=>haystack.includes(t))}).map(([name,f])=>({name,description:f.description}));
+}
 function select(root,{group='all',feature,index=features}={}){
  if(!['all','preview','root'].includes(group))throw Error('Unknown test group');
  if(feature&&group!=='all')throw Error('Choose a feature or a test group, not both');
@@ -68,7 +72,7 @@ function run(root,{list=false,group='all',feature,quiet=false,index=features,spa
  }
  return exit;
 }
-const usage='Usage: node tools/run-local-tests.cjs [--features | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME]]';
+const usage='Usage: node tools/run-local-tests.cjs [--features | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME]]';
 function parse(args){
  const opts={};const seen=new Set();
  for(let i=0;i<args.length;i++){
@@ -77,10 +81,10 @@ function parse(args){
   else if(a==='--quiet')opts.quiet=true;
   else if(a==='--features')opts.features=true;
   else if(a==='--preview'||a==='--root'){if(opts.group)throw Error(usage);opts.group=a.slice(2);}
-  else if(a==='--feature'||a==='--locate'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
+  else if(a==='--feature'||a==='--locate'||a==='--find'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
   else throw Error(usage);
  }
- if((opts.features||opts.locate)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
+ if((opts.features||opts.locate||opts.find)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
  return opts;
 }
 if(require.main===module){
@@ -88,7 +92,8 @@ if(require.main===module){
   const opts=parse(process.argv.slice(2));
   if(opts.features)for(const [name,f] of Object.entries(features))console.log(name+': '+f.description);
   else if(opts.locate)locate(opts.locate);
+  else if(opts.find){const matches=findFeatures(opts.find);if(!matches.length){console.log('No indexed feature matches. Use --features or a focused filename search.');process.exitCode=1;}else for(const f of matches)console.log(f.name+': '+f.description);}
   else process.exitCode=run(path.resolve(__dirname,'..'),opts);
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-module.exports={discover,run,select,locate,parse,summarizeTap};
+module.exports={discover,run,select,locate,findFeatures,parse,summarizeTap};
