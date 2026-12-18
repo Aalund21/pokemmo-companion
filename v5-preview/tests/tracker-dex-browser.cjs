@@ -190,20 +190,20 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('[data-starter-card-open]').evaluate(el=>document.activeElement===el),true);
    await result.scrollIntoViewIfNeeded();
    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
-   const chips=result.locator('.dex-match-labels');
-   await chips.first().waitFor();
+   await page.locator('[data-dex-match-ready=true]').waitFor();
    const labelFit=await result.evaluate(el=>{
     const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
-    const before=shape(),rows=[...el.querySelectorAll('.dex-match-labels')];
+    const before=shape(),rows=[...el.querySelectorAll('.dex-matchups-mini .dex-match-line')];
     const labels=rows.flatMap(row=>[...row.querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent));
     const noClipping=rows.every(row=>{
-     const box=row.getBoundingClientRect(),heading=el.querySelector('.dex-result-heading').getBoundingClientRect();
-     return box.bottom<=heading.bottom+.5&&getComputedStyle(row).overflowX==='auto'&&!!row.closest('.dex-match-line').title&&[...row.querySelectorAll('.dex-type-chip')].every(chip=>{
+     const box=row.getBoundingClientRect(),heading=el.querySelector('.dex-result-heading').getBoundingClientRect(),more=row.querySelector('[data-dex-match-more]');
+     const chips=[...row.querySelectorAll('.dex-type-chip')],visible=chips.filter(chip=>!chip.hidden),hidden=chips.length-visible.length;
+     const right=hidden?more.getBoundingClientRect().left:box.right;
+     return box.bottom<=heading.bottom+.5&&row.scrollWidth<=row.clientWidth+1&&(!hidden||more.textContent==='+'+hidden)&&visible.every(chip=>{
       const rect=chip.getBoundingClientRect();
-      return rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType;
+      return rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&rect.left>=box.left-.5&&rect.right<=right+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType&&parseFloat(getComputedStyle(chip).fontSize)>=11;
      });
     });
-    // Compare against the former 13px matchup row footprint without touching the card grid.
     rows.forEach(row=>row.style.height='13px');
     const baseline=shape();
     rows.forEach(row=>row.style.removeProperty('height'));
