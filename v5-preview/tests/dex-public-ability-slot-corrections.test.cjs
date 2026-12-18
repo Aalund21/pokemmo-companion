@@ -15,3 +15,12 @@ test('every base species has an ordinary reference, and sourced live slot except
  a.equal(base.filter(e=>e.rows.some(r=>r.slot==='unknown')).length,0);
  a.equal(D.get(650),null);
 });
+
+test('every publicly listed hidden ability has a local effect summary',()=>{
+ for(let id=1;id<=649;id++)for(const row of D.get(id).rows)
+  if(row.slot==='hidden')a.ok(D.effect(row.name),id+': '+row.name);
+ a.match(D.effect('Analytic'),/30%.*moves last/);
+ a.equal(D.effect('Lightning Rod'),D.effect('Lightningrod'));
+ a.equal(D.effect('constructor'),null);
+ a.equal(D.effect('An Unlisted Ability'),null);
+});

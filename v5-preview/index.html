@@ -48,7 +48,6 @@ img,svg,canvas{max-inline-size:100%}
 .dex-result-rich .dex-evolution-link{position:relative;z-index:2;color:var(--accent);background:none;border:0;border-radius:2px;min-height:0;padding:0;display:inline;font:inherit;text-decoration:underline;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .dex-result-training .dex-result-pair{display:block}.dex-result-training [data-dex-result-evolution],.dex-result-training :is([data-dex-result-single],[data-dex-result-multi]){white-space:normal;overflow-wrap:anywhere}
 .dex-result-training .dex-result-pair>b{margin-inline-end:3px}.dex-result-training :is([data-dex-result-evolution],[data-dex-result-single],[data-dex-result-multi]) .dex-result-value{overflow:visible;text-overflow:clip}.dex-result-rate{white-space:nowrap}
-.dex-result-training sup[data-dex-national-training]{vertical-align:baseline;position:relative;top:-.45em;line-height:0;font-size:.72em}
 .dex-result-ratios{display:grid;white-space:nowrap;justify-items:start;font-variant-numeric:tabular-nums}.dex-result-ratios .v5-gender-icon{margin-inline-end:1px}
 .dex-result-eggs{display:grid;justify-items:center;overflow-wrap:anywhere}.dex-result-eggs [data-dex-egg-art]{height:17px;width:17px;overflow:hidden;display:block;position:relative}
 .dex-result-eggs [data-dex-egg-art] img{position:absolute;width:23px;height:23px;max-width:none;left:50%;top:40%;transform:translate(-50%,-50%)}
@@ -230,9 +229,9 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-types{flex-wrap:nowrap;overflow:hidden}
 .dex-result-rich .dex-result-info{height:100%;grid-template-rows:minmax(0,1fr) auto;min-width:0}
 .dex-result-rich .dex-result-heading{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(min(52%,clamp(98px,33.2vw,130px)),.9fr) minmax(0,1.14fr);gap:5px}
-.dex-result-rich .dex-result-heading>span:first-child{display:flex;flex-direction:column;align-items:start;align-self:stretch;min-width:0;min-height:0}
+.dex-result-rich .dex-result-heading>span:first-child{display:flex;flex-flow:column nowrap;align-items:start;align-self:stretch;min-width:0;min-height:0}
 @media(max-width:350px){.dex-result-rich .dex-result-heading{grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr)}}
-.dex-result-rich .dex-result-heading>span:first-child>strong{line-height:1.12}
+.dex-result-rich .dex-result-heading>span:first-child>strong{flex:none;line-height:1.12}
 @media(max-width:350px){.dex-result-rich .dex-result-heading>span:first-child>strong{font-size:.76rem}}
 .dex-result-rich>.dex-result-side{align-self:start}
 /* Fixed card footprint: the training row gives 20px to the matchup/header row. */
@@ -259,15 +258,25 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-training .dex-result-value .dex-evolution-link:first-child{max-width:100%}
 /* Keep both training baselines fixed; truncate only the value, never wrap the row. */
 .dex-result-rich>.dex-result-training{padding-inline-start:clamp(6px,2vw,10px)}
-.dex-result-training .dex-result-pair .dex-result-location-value{display:block;flex:1;min-width:0}
-.dex-result-training .dex-result-location-value :is(.dex-result-place,.dex-result-rate){display:inline;white-space:inherit}
+.dex-result-training .dex-result-pair .dex-result-location-value{display:flex;align-items:baseline;gap:.24em;flex:1;min-width:0;font-size:calc(1em * var(--dex-location-scale,1))}
+.dex-result-training .dex-result-location-value .dex-result-place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dex-result-training .dex-result-location-value .dex-result-rate{white-space:nowrap}
 .dex-result-region{margin-inline-end:.2em;text-decoration:none;font-weight:700}
 /* Keep the tier and rank on one line in the existing header. */
 .dex-result-badges{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;margin-block-start:3px}
 .dex-result-rich .dex-result-badges .dex-result-tier{margin:0}
 .dex-result-bst{white-space:nowrap;color:var(--accent);font-weight:650;font-size:.59rem;line-height:1.15;font-variant-numeric:tabular-nums}
-.dex-result-rich .dex-result-badges{flex-wrap:wrap;gap:2px 3px;margin-block-start:auto;padding-block-start:2px}
-.dex-result-rich .dex-result-badges :is(.dex-result-tier,.dex-result-bst){font-size:clamp(.64rem,2.65vw,.70rem)}
+.dex-result-rich .dex-compact-meta{display:grid;align-content:end;gap:3px;width:100%;min-width:0;margin-block-start:auto}
+.dex-result-rich .dex-compact-ability{position:relative;z-index:2;display:flex;align-items:baseline;justify-self:start;gap:3px;min-height:0;min-width:0;max-width:100%;padding:1px 0;border:0;background:none;color:var(--accent);font-size:clamp(.59rem,2.5vw,.73rem);line-height:1.2;text-align:left;white-space:nowrap}
+.dex-compact-ability span:first-child{color:var(--muted);font-weight:700;font-size:.86em}
+.dex-compact-ability span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:underline}
+.dex-compact-ability:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dex-compact-ability-dialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-width:none;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
+.dex-compact-ability-dialog::backdrop{background:rgba(0,0,0,.66)}
+.dex-compact-ability-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dex-compact-ability-dialog h3{margin:0}
+.dex-result-rich .dex-result-badges{align-items:flex-end;flex-wrap:nowrap;width:100%;min-width:0;max-width:min(100%,var(--dex-badge-limit,100%));gap:2px;margin:0;padding:0;transform:scaleX(var(--dex-badge-squeeze,1));transform-origin:left center}
+.dex-result-rich .dex-result-badges :is(.dex-result-tier,.dex-result-bst){flex:none;font-size:calc(clamp(.64rem,2.65vw,.70rem) * var(--dex-badge-scale,1))}
 .dex-result-rich .dex-result-badges .dex-result-tier{padding-inline:2px}
 .dex-evolution-chain{padding:7px 0 3px}
 .dex-evolution-chain h3{margin:0 0 3px}
