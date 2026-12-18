@@ -2549,9 +2549,10 @@
       "targets": [],
       "sourceIds": [
         "unova-guide",
-        "area-unova-opelucid-city"
+        "area-unova-opelucid-city",
+        "playthrough"
       ],
-      "note": "Complete the Drayden house story dialogue before the gym; source-listed area note.",
+      "note": "On arrival, speak with Alder. Follow Iris into Drayden’s house and finish the dialogue, then head northwest to the gym. Win one gym battle for the Legend Badge (badge 8).",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -3066,9 +3067,11 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-8"
+        "area-unova-route-8",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Listed rival battle; verify mandatory victory and Dark Stone gate separately.",
+      "note": "Battle Bianca on Route 8, then head east across Tubeline Bridge and follow Route 9 to Opelucid City. The Moor of Icirrus and Shopping Mall Nine are detours.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -3496,7 +3499,7 @@
           "master"
         ]
       ],
-      "note": "Juniper's gift after the gym on the documented route; mandatory collection status unverified, not permission to use it on temporary Zekrom.",
+      "note": "After the Legend Badge, leave the gym. Juniper gives you the Master Ball before you head northeast to Route 10. Save it for another catch; you do not need it for story Zekrom.",
       "proposedClassification": "unknown",
       "classification": "unknown",
       "sourceIds": [
@@ -3515,11 +3518,12 @@
           "npc:unova:route-10:rival-cheren"
         ]
       ],
-      "note": "Resolve the rival encounter before the badge gates on the documented first-story route.",
+      "note": "Head northeast from Opelucid to Route 10 and beat Cheren before the badge-check gates. Bianca’s two Max Revives are a separate gift. Continue through the eight badge checks to Victory Road.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"

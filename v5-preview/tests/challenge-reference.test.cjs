@@ -322,3 +322,17 @@ test('Rusturf rescue targets exactly the initial Aqua Grunt, separate from colle
   assert.deepEqual(objective('rusturf-devon-goods').targets, [['items', 'goods']]);
   assert.equal(T.checkpoint(routes, JSON.stringify(['hoenn:route-116', 'trainers', id])), null);
 });
+
+test('Opelucid walkthrough directs players across the bridge and toward Route 10 without adding a gift gate', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ assert.match(plan.get('route8-bianca').note,/Tubeline Bridge.*Route 9/);
+ assert.match(plan.get('opelucid-dialogue').note,/Alder.*Iris.*Drayden.*Legend Badge/);
+ assert.deepEqual(plan.get('unova-gym7').previous.map(row=>row.id),['opelucid-dialogue']);
+ assert.match(plan.get('opelucid-master-ball').note,/Juniper.*Route 10/);
+ assert.equal(plan.get('opelucid-master-ball').classification,'unknown');
+ assert.deepEqual(plan.get('route10-cheren').previous.map(row=>row.id),['unova-gym7']);
+ assert.match(plan.get('route10-cheren').note,/badge checks to Victory Road/);
+ const gym=byId.get('unova:opelucid-city').trainers.find(t=>t.gymActivityId==='gym:Unova:7');
+ assert.match(gym.note,/one battle.*Legend Badge.*Route 10/);
+});
