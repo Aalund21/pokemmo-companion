@@ -3523,7 +3523,7 @@
           "npc:unova:route-10:rival-cheren"
         ]
       ],
-      "note": "Head northeast from Opelucid to Route 10 and beat Cheren before the badge-check gates. Bianca’s two Max Revives are a separate gift. Continue through the eight badge checks to Victory Road.",
+      "note": "Head northeast from Opelucid to Route 10 and beat Cheren before the badge-check gates. Bianca’s two Max Revives are a separate gift. Continue through the eight badge checks to Victory Road. At the ice gate, slide north, east, north, west, then north again.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3555,11 +3555,12 @@
           "npc:unova:pokemon-league:elite-four-caitlin"
         ]
       ],
-      "note": "Win all four initial League battles; no order imposed here. Alder is not part of the initial League clear.",
+      "note": "From Route 10, enter Victory Road and take the first stairs. Leave the cave to the south, slide down once, then take the cave entrance to the east. Climb two stairways and go outside to the far-west cave. Climb again, leave through the east exit, slide south, then climb the last stairs and head north to the League. Skip Surf and Strength item detours on this route. Heal and stock Poké Balls before beating the four initial Elite Four members in any order. Alder is not part of this first clear.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"

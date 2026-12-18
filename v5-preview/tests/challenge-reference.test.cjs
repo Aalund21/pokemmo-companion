@@ -350,3 +350,15 @@ test('Unova guide explains story Zekrom and the automatic Looker handoff without
  assert.equal(finale.classification,'unknown');
  assert.equal(plan.some(row=>row.id.includes('looker')),false);
 });
+
+test('Unova guide bridges the badge gates and Victory Road without adding League objectives', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const league=plan.get('unova-first-elite-four');
+ assert.match(plan.get('route10-cheren').note,/north, east, north, west, then north/);
+ assert.deepEqual(league.previous.map(row=>row.id),['route10-cheren']);
+ assert.match(league.note,/entrance to the east.*far-west cave.*east exit.*head north to the League/);
+ assert.match(league.note,/Skip Surf and Strength item detours/);
+ assert.match(league.note,/four initial Elite Four members in any order.*Alder is not part/);
+ assert.equal(R.storyReviewCandidates.find(row=>row.id===league.id).targets.length,4);
+});
