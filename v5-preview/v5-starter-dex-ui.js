@@ -237,51 +237,6 @@ function speciesMatchups(types,source,compact=false){
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
 }
-// Batch layout reads separately from writes. Keep the fixed card grid and never
-// squeeze a chip below legible size; the existing species dialog exposes every type.
-let matchupResults=null,matchupWidth=0,matchupFrame=0,matchupObserver=null;
-function fitMatchupRows(root){
- const rows=[...root.querySelectorAll('.dex-matchups-mini .dex-match-line')].filter(row=>row.querySelector('[data-dex-match-more]'));
- for(const row of rows)for(const el of row.querySelectorAll('.dex-match-units,.dex-match-unit,.dex-type-chip'))el.hidden=false;
- const plans=rows.map(row=>{
-  const strip=row.querySelector('.dex-match-strip'),button=row.querySelector('[data-dex-match-more]'),chips=[...strip.querySelectorAll('.dex-type-chip')];
-  const width=row.clientWidth,left=strip.getBoundingClientRect().left;
-  const reserve=parseFloat(getComputedStyle(row).getPropertyValue('--dex-match-more-width'))+2;
-  const visible=strip.getBoundingClientRect().width<=width+.1?chips.length:chips.filter(chip=>chip.getBoundingClientRect().right-left<=width-reserve+.1).length;
-  return {row,button,chips,visible};
- });
- for(const {row,button,chips,visible} of plans){
-  chips.forEach((chip,i)=>chip.hidden=i>=visible);
-  for(const group of row.querySelectorAll('.dex-match-unit'))group.hidden=!group.querySelector('.dex-type-chip:not([hidden])');
-  row.querySelector('.dex-match-units').hidden=visible===0;
-  button.hidden=visible===chips.length;
-  button.textContent='+'+(chips.length-visible);
- }
- root.dataset.dexMatchReady='true';
-}
-function scheduleMatchupFit(){
- if(sub!=='Find Pokémon'||matchupFrame)return;
- matchupFrame=requestAnimationFrame(()=>{
-  matchupFrame=0;
-  const root=document.querySelector('[data-dex-live-results]');
-  if(root!==matchupResults){
-   matchupObserver?.disconnect();
-   matchupResults=root;matchupWidth=root?.clientWidth||0;
-   if(root&&typeof ResizeObserver==='function'){
-    matchupObserver=new ResizeObserver(()=>{
-     if(root.isConnected&&root.clientWidth!==matchupWidth){matchupWidth=root.clientWidth;scheduleMatchupFit()}
-    });
-    matchupObserver.observe(root);
-   }
-  }
-  if(root)fitMatchupRows(root);
- });
-}
-window.addEventListener('resize',scheduleMatchupFit);
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-dex-match-more]'),id=Number(b?.closest('[data-starter-select]')?.dataset.starterSelect);
- if(b&&Number.isInteger(id)&&id>0)revealSpecies(id,b);
-});
 function dexPublicEntry(x){
  return V5DexPublicAbilities.get(x.id)?.speciesURL||x.sourceURL;
 }
@@ -867,6 +822,51 @@ function emptySearch(I,u){
 }
 const searchReferenceOptions=D.createSearchReferenceOptions();
 function eggGroupOptions(I){return searchReferenceOptions(I,window.v5DexTrackerMeta).eggGroups;}
+// Batch layout reads separately from writes. Keep the fixed card grid and never
+// squeeze a chip below legible size; the existing species dialog exposes every type.
+let matchupResults=null,matchupWidth=0,matchupFrame=0,matchupObserver=null;
+function fitMatchupRows(root){
+ const rows=[...root.querySelectorAll('.dex-matchups-mini .dex-match-line')].filter(row=>row.querySelector('[data-dex-match-more]'));
+ for(const row of rows)for(const el of row.querySelectorAll('.dex-match-units,.dex-match-unit,.dex-type-chip'))el.hidden=false;
+ const plans=rows.map(row=>{
+  const strip=row.querySelector('.dex-match-strip'),button=row.querySelector('[data-dex-match-more]'),chips=[...strip.querySelectorAll('.dex-type-chip')];
+  const width=row.clientWidth,left=strip.getBoundingClientRect().left;
+  const reserve=parseFloat(getComputedStyle(row).getPropertyValue('--dex-match-more-width'))+2;
+  const visible=strip.getBoundingClientRect().width<=width+.1?chips.length:chips.filter(chip=>chip.getBoundingClientRect().right-left<=width-reserve+.1).length;
+  return {row,button,chips,visible};
+ });
+ for(const {row,button,chips,visible} of plans){
+  chips.forEach((chip,i)=>chip.hidden=i>=visible);
+  for(const group of row.querySelectorAll('.dex-match-unit'))group.hidden=!group.querySelector('.dex-type-chip:not([hidden])');
+  row.querySelector('.dex-match-units').hidden=visible===0;
+  button.hidden=visible===chips.length;
+  button.textContent='+'+(chips.length-visible);
+ }
+ root.dataset.dexMatchReady='true';
+}
+function scheduleMatchupFit(){
+ if(sub!=='Find Pokémon'||matchupFrame)return;
+ matchupFrame=requestAnimationFrame(()=>{
+  matchupFrame=0;
+  const root=document.querySelector('[data-dex-live-results]');
+  if(root!==matchupResults){
+   matchupObserver?.disconnect();
+   matchupResults=root;matchupWidth=root?.clientWidth||0;
+   if(root&&typeof ResizeObserver==='function'){
+    matchupObserver=new ResizeObserver(()=>{
+     if(root.isConnected&&root.clientWidth!==matchupWidth){matchupWidth=root.clientWidth;scheduleMatchupFit()}
+    });
+    matchupObserver.observe(root);
+   }
+  }
+  if(root)fitMatchupRows(root);
+ });
+}
+window.addEventListener('resize',scheduleMatchupFit);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-dex-match-more]'),id=Number(b?.closest('[data-starter-select]')?.dataset.starterSelect);
+ if(b&&Number.isInteger(id)&&id>0)revealSpecies(id,b);
+});
 function resultList(I,u,completion){
  scheduleMatchupFit();
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
