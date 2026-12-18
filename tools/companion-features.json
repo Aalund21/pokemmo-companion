@@ -205,6 +205,7 @@
       "v5-preview/tests/owned-npc-request-candidates.test.cjs",
       "v5-preview/tests/battle-reward-links.test.cjs",
       "v5-preview/tests/npc-reward-navigation.test.cjs",
+      "v5-preview/tests/recovered-gift-interaction-coverage.test.cjs",
       "v5-preview/tests/route-reward-ui.test.cjs"
     ],
     "browser": [
