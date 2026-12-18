@@ -182,6 +182,25 @@
       "v5-preview/tests/npc-art-review-browser.cjs"
     ]
   },
+  "league-planner": {
+    "description": "League planner, roster locks, resources, and confirmed attempts",
+    "sources": [
+      "v5-preview/v5-league-run-ui.js",
+      "v5-preview/v5-team-tools.js",
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/v5-league-attempts.js"
+    ],
+    "tests": [
+      "v5-preview/tests/league-run-ui.test.cjs",
+      "v5-preview/tests/team-tools.test.cjs",
+      "v5-preview/tests/league-attempts.test.cjs",
+      "v5-preview/tests/league-roster-reconciliation.test.cjs",
+      "v5-preview/tests/league-reference-ui.test.cjs",
+      "v5-preview/tests/battle-timeline.test.cjs",
+      "v5-preview/tests/battle-stages.test.cjs"
+    ],
+    "browser": []
+  },
   "breeding": {
     "description": "Breeding planning, parent chains and abilities",
     "sources": [
