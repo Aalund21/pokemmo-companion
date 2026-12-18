@@ -431,6 +431,8 @@
   "atlas-click-navigation": {
     "description": "Map clicks, image tile inspection, mobile route controls, map filters and services",
     "sources": [
+      "v5-preview/v5-atlas-marker-actions.js",
+      "v5-preview/v5-atlas-review-buttons.js",
       "v5-preview/v5-atlas-click-actions.js",
       "v5-preview/v5-atlas-mobile-actions.js",
       "v5-preview/v5-atlas-reference-actions.js",
@@ -438,6 +440,7 @@
       "v5-preview/v5-route-tools.js"
     ],
     "tests": [
+      "v5-preview/tests/atlas-interaction-buttons.test.cjs",
       "v5-preview/tests/atlas-click-navigation.test.cjs",
       "v5-preview/tests/atlas-image-tile-actions.test.cjs",
       "v5-preview/tests/atlas-new-tile-sighting.test.cjs",
