@@ -1074,9 +1074,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
       ],
-      "note": "Recover the stolen Dragon Skull. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "After Lenora’s badge and the museum theft, head west from Nacrene into Pinwheel Forest. Follow Burgh into the forest and pursue Team Plasma off the paved road to recover the Dragon Skull. Hand it back to Lenora when she arrives, then take Skyarrow Bridge to Castelia."
     },
     {
       "id": "nacrene-n",
@@ -1108,9 +1109,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
       ],
-      "note": "Clear the story Plasma fight before Burgh’s gym. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "Before fighting Burgh, join the Team Plasma scene in Castelia. Fight the Grunt outside the building across from the gym, then go inside for the Ghetsis scene and Bianca’s stolen Pokémon. Return to the gym afterward for badge 3. The Smoke Ball pickup is separate."
     },
     {
       "id": "celestic-grunt",
@@ -2547,9 +2549,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-4"
+        "area-unova-route-4",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Win the documented rival encounter.",
+      "note": "Once outside Castelia, follow Route 4 to Cheren’s battle, then continue north to Nimbasa. This is a separate fight from Bianca at the city exit. You can skip the Desert Resort branch on this visit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -3323,7 +3326,7 @@
           "npc:unova:castelia-city:rival-bianca"
         ]
       ],
-      "note": "Resolve the rival encounter on departure toward Route 4; precise mandatory victory behavior unverified.",
+      "note": "After Burgh, take Castelia’s northern road toward the Route 4 exit and battle Bianca before leaving the city.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3342,7 +3345,7 @@
           "npc:unova:nimbasa-city:team-plasma-grunt"
         ]
       ],
-      "note": "Resolve the Day-Care man's Plasma encounter before receiving the bicycle.",
+      "note": "At the southern entrance to Nimbasa from Route 4, help the Day-Care man by defeating the Team Plasma Grunt.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3361,7 +3364,7 @@
           "bike"
         ]
       ],
-      "note": "Receive the bicycle after the rescue; acquisition is distinct from winning the battle.",
+      "note": "Talk to the Day-Care man after the rescue to receive the Bicycle. It is his gift, not payment from the battle. Continue east toward the amusement park.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3380,7 +3383,7 @@
           "npc:unova:nimbasa-city:n"
         ]
       ],
-      "note": "Resolve N's amusement park encounter before the gym on the documented route.",
+      "note": "Head to the Ferris wheel in Nimbasa’s eastern amusement park. Go through N’s scene and battle there before taking on Elesa for badge 4. The Battle Subway is separate.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3399,7 +3402,7 @@
           "npc:unova:route-5:rival-cheren"
         ]
       ],
-      "note": "Resolve Cheren's battle on the westward route after Elesa.",
+      "note": "After Elesa, leave Nimbasa by the northwest exit onto Route 5. Battle Cheren, then continue past the Alder scene to the Driftveil Drawbridge. Cross into Driftveil City; Cold Storage is next.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",

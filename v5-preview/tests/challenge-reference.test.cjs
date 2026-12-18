@@ -400,3 +400,15 @@ test('Unova opening guide follows the starter and Cut handoffs all the way to Na
  assert.match(plan.get('wellspring-rescue').note,/backtrack east.*Route 3 junction.*south branch.*Nacrene/);
  assert.match(plan.get('nacrene-n').note,/museum entrance.*battle N.*badge 2/);
 });
+
+test('Unova guide follows the museum theft to Driftveil and distinguishes the two Plasma rescues', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['unova-gym1','pinwheel-skull','castelia-plasma','unova-gym2','castelia-bianca','route4-cheren','nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','unova-gym3','route5-cheren','cold-storage-plasma'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('pinwheel-skull').note,/museum theft.*Dragon Skull.*Lenora.*Skyarrow Bridge/);
+ assert.match(plan.get('castelia-plasma').note,/across from the gym.*Ghetsis.*badge 3.*Smoke Ball pickup is separate/);
+ assert.match(plan.get('nimbasa-bicycle').note,/his gift, not payment/);
+ assert.match(plan.get('nimbasa-n').note,/Ferris wheel.*Elesa.*Battle Subway is separate/);
+ assert.match(plan.get('route5-cheren').note,/Alder.*Driftveil Drawbridge.*Cold Storage/);
+});
