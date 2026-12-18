@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),T=require('../v5-tile-path.js');
 const source=fs.readFileSync(__dirname+'/../v5-atlas-ui.js','utf8');
+const clickSource=fs.readFileSync(__dirname+'/../v5-atlas-click-actions.js','utf8'),mobileSource=fs.readFileSync(__dirname+'/../v5-atlas-mobile-actions.js','utf8');
 const start=source.indexOf('let imageTileSelection=null;'),end=source.indexOf('function imageTileActions(',start);
 function setup(){
  const state={current:'a'},u={mode:'inspect-tile'},g={...T.create(4,3),revision:'r1'},map={id:'map1',owner:'a',tileGrid:g,region:'Unova'};
@@ -24,17 +25,17 @@ test('Selecting endpoints does not certify unknown terrain',()=>{
  assert.equal(T.find(g).steps.length,0);assert.equal(g.cells.every(x=>x==='unknown'),true);
 });
 test('Selection UI is separate from annotation clicks, retains zoom and renders highlight',()=>{
- assert.match(source,/if\(u.mode!=='inspect-tile'\)u.mode='none'/);
+ assert.match(mobileSource,/if\(u.mode!=='inspect-tile'\)u.mode='none'/);
  assert.match(source,/overlay\+imageTileOverlay\(m\)/);
  assert.match(fs.readFileSync(__dirname+'/../v5-atlas-route-view.js','utf8'),/const showGrid=u.mode!=='inspect-tile'\|\|u.imageTileGrid===true/);
- assert.match(source,/chooseImageTile\(m,A.point\(e.clientX,e.clientY,im.getBoundingClientRect\(\)\)\)/);
+ assert.match(clickSource,/chooseImageTile\(m,A.point\(e.clientX,e.clientY,im.getBoundingClientRect\(\)\)\)/);
 });
 
 test('Tile reporting stays explicit and uses existing private sighting and reviewed report APIs',()=>{
  assert.match(source,/A\.sightingMarker\(T\.center\(m.tileGrid,q\),record,m\)/);
  assert.match(source,/A\.createUnifiedTileSighting\(T,V5Events,m,q,f,uid\(\),hub\.reports\|\|\[\]\)/);
  assert.match(source,/if\(legacy\)v\.sightings\.push\(record\);else hub\.reports=reports;\s*persistTileSighting\(name,record\)/);
- assert.match(source,/V5OpenAtlasTileProblem\(m,q\)/);
+ assert.match(source,/getProblemReporter:\(\)=>globalThis.V5OpenAtlasTileProblem/);assert.match(clickSource,/getProblemReporter\(\)\(m,q\)/);
  assert.match(source,/I observed this sighting on this selected local tile/);
  const report=fs.readFileSync(__dirname+'/../v5-context-feedback-ui.js','utf8');
  assert.match(report,/openReport\(pageTarget\(\)\);/);
