@@ -5,6 +5,7 @@
 - Never merge into `main`, close PR #1, force-push shared branches, or deploy without authorization. Do not overwrite concurrent work. Keep private exports, ROMs, sprites, credentials, logs and private map archives out of GitHub; use authorized sources only. Do not interact with the game client, read game memory, or scrape GTL.
 - Find the smallest relevant code surface before reading large files. From the repository root:
   - `node tools/run-local-tests.cjs --features` lists the feature index.
+  - `node tools/run-local-tests.cjs --find "trainer roster"` finds relevant indexed features by name, description, source or test filename without opening implementation files. `--find v5-optimizer-ui.js` reverse-maps a known file.
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.
   - `node tools/run-local-tests.cjs --feature dex-matchups --list` previews the exact automated selection.
   - `node tools/run-local-tests.cjs --feature dex-matchups --quiet` runs it with a short result; failures retain a local full log.
@@ -42,4 +43,4 @@
 - The existing test runner with no arguments retains the full local unit/synthetic scope; `--preview` / `--root` retain their original behavior. Browser scripts are not silently treated as unit tests; run the relevant browser command from the existing workflow or documented environment, then check the applicable GitHub Actions workflows. Never claim physical iPhone testing from browser simulation.
 - Prefer one canonical record/source, small focused modules, existing reusable UI components, and deterministic build steps. Extract data before splitting rendering logic; maintain compatibility adapters during migration. Avoid duplicate helpers, unrelated formatting churn, or speculative rewrites.
 - Delete obsolete code only after verifying no references, tests, or supported flows rely on it. Keep all gates, coverage and source uncertainty intact; do not reduce checks to make CI pass.
-- Treat this as incremental maintenance. No user-facing feature change is required to improve the developer workflow.
+- Stop broad organization-only refactors when a feature has a clear source owner, indexed targeted tests, and stable integration boundaries. Large generated/reference data is not a reason to split logic mechanically. Split remaining controllers only when a concrete feature fix benefits from it; prioritize duplicate removal and correctness. Verify applicable CI at the next request if it is pending rather than polling repeatedly. Never merge unverified changes.

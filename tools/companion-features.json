@@ -544,5 +544,287 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "trainer-rosters": {
+    "description": "Trainer cards, preparation, source variants, rematches and roster evidence",
+    "sources": [
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-historical-roster.js",
+      "v5-preview/v5-team-tools.js",
+      "v5-preview/v5-gym-roster-ui.js",
+      "v5-preview/v5-gym-roster-match.js",
+      "v5-preview/v5-gym-roster-draft.js",
+      "v5-preview/v5-gym-roster-seed.js"
+    ],
+    "tests": [
+      "v5-preview/tests/trainer-reward-card-scope.test.cjs",
+      "v5-preview/tests/special-battle-prep-guard.test.cjs",
+      "v5-preview/tests/historical-roster-cards.test.cjs",
+      "v5-preview/tests/observed-roster-groups.test.cjs",
+      "v5-preview/tests/team-tools.test.cjs",
+      "v5-preview/tests/gym-story-conditional-rosters.test.cjs",
+      "v5-preview/tests/gym-rematch-rosters-batch1.test.cjs"
+    ],
+    "browser": []
+  },
+  "story-progression": {
+    "description": "Story gates, dialogue, required battles, timing, sequence and evidence",
+    "sources": [
+      "v5-preview/v5-story-availability.js",
+      "v5-preview/v5-story-dialogue.js",
+      "v5-preview/v5-story-sequences.js",
+      "v5-preview/v5-story-evidence.js",
+      "v5-preview/v5-story-evidence-ui.js",
+      "v5-preview/v5-story-opponents.js",
+      "v5-preview/v5-progression-gates.js",
+      "v5-preview/v5-playthrough-timing.js",
+      "v5-preview/v5-playthrough-timing-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/story-availability.test.cjs",
+      "v5-preview/tests/story-dialogue.test.cjs",
+      "v5-preview/tests/story-dialogue-sequences.test.cjs",
+      "v5-preview/tests/story-evidence.test.cjs",
+      "v5-preview/tests/story-opponents.test.cjs",
+      "v5-preview/tests/story-item-sequences.test.cjs",
+      "v5-preview/tests/playthrough-timing.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/playthrough-browser.cjs"
+    ]
+  },
+  "optimizer": {
+    "description": "Owned Pokémon optimization, breeding project reservations and team tools",
+    "sources": [
+      "v5-preview/v5-optimizer.js",
+      "v5-preview/v5-optimizer-ui.js",
+      "v5-preview/v5-planner.js",
+      "v5-preview/v5-planner-ui.js",
+      "v5-preview/v5-team-tools.js",
+      "v5-preview/v5-team-tools-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/optimizer.test.cjs",
+      "v5-preview/tests/optimizer-ha-only.test.cjs",
+      "v5-preview/tests/ev-optimizer.test.cjs",
+      "v5-preview/tests/team-tools.test.cjs",
+      "v5-preview/tests/planner.test.cjs"
+    ],
+    "browser": []
+  },
+  "battle-review": {
+    "description": "Recorded battle states, text, HP bars, turn sequencing and damage evidence",
+    "sources": [
+      "v5-preview/v5-battle-bar.js",
+      "v5-preview/v5-battle-bar-ui.js",
+      "v5-preview/v5-battle-text.js",
+      "v5-preview/v5-battle-text-ui.js",
+      "v5-preview/v5-battle-state.js",
+      "v5-preview/v5-battle-stages.js",
+      "v5-preview/v5-battle-stages-ui.js",
+      "v5-preview/v5-battle-hits.js",
+      "v5-preview/v5-battle-hits-ui.js",
+      "v5-preview/v5-battle-effects.js",
+      "v5-preview/v5-battle-effects-ui.js",
+      "v5-preview/v5-battle-turns.js",
+      "v5-preview/v5-battle-turns-ui.js",
+      "v5-preview/v5-battle-timeline.js",
+      "v5-preview/v5-battle-timeline-ui.js",
+      "v5-preview/v5-battle-doubles.js",
+      "v5-preview/v5-battle-doubles-ui.js",
+      "v5-preview/v5-battle-replay-ui.js",
+      "v5-preview/v5-battle-reference.js",
+      "v5-preview/v5-battle-reference-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/battle-bar.test.cjs",
+      "v5-preview/tests/battle-text.test.cjs",
+      "v5-preview/tests/battle-state.test.cjs",
+      "v5-preview/tests/battle-stages.test.cjs",
+      "v5-preview/tests/battle-hits.test.cjs",
+      "v5-preview/tests/battle-effects.test.cjs",
+      "v5-preview/tests/battle-turns.test.cjs",
+      "v5-preview/tests/battle-timeline.test.cjs",
+      "v5-preview/tests/battle-doubles.test.cjs",
+      "v5-preview/tests/battle-reference.test.cjs"
+    ],
+    "browser": []
+  },
+  "recognition": {
+    "description": "Local screenshot, recording and manually reviewed recognition",
+    "sources": [
+      "v5-preview/v5-recognition.js",
+      "v5-preview/v5-recognition-ui.js",
+      "v5-preview/v5-evidence.js",
+      "v5-preview/v5-evidence-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/recognition.test.cjs",
+      "v5-preview/tests/imported-sprite-recognition.test.cjs",
+      "v5-preview/tests/evidence.test.cjs",
+      "v5-preview/tests/evidence-audit-0287.test.cjs",
+      "v5-preview/tests/evidence-transfer-0300.test.cjs"
+    ],
+    "browser": []
+  },
+  "hunting": {
+    "description": "Hunt journal, encounter history, routes, resources and statistics",
+    "sources": [
+      "v5-preview/v5-hunt-journal.js",
+      "v5-preview/v5-hunt-journal-ui.js",
+      "v5-preview/v5-hunt-history-analysis.js",
+      "v5-preview/v5-hunt-personal-sync.js",
+      "v5-preview/v5-hunt-resources.js",
+      "v5-preview/v5-hunt-resources-ui.js",
+      "v5-preview/v5-hunt-route-adapter.js",
+      "v5-preview/v5-hunt-scope.js",
+      "v5-preview/v5-hunt-statistics.js",
+      "v5-preview/v5-hunting-task-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/hunt-journal.test.cjs",
+      "v5-preview/tests/hunt-history-analysis.test.cjs",
+      "v5-preview/tests/hunt-personal-sync.test.cjs",
+      "v5-preview/tests/hunt-resources.test.cjs",
+      "v5-preview/tests/hunt-route-adapter.test.cjs",
+      "v5-preview/tests/hunt-statistics.test.cjs",
+      "v5-preview/tests/hunt-efficiency.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/hunt-journal-browser.cjs"
+    ]
+  },
+  "farm-teams": {
+    "description": "Farming teams, roles, resources, PP and patch economics",
+    "sources": [
+      "v5-preview/v5-farm-team.js",
+      "v5-preview/v5-farm-team-ui.js",
+      "v5-preview/v5-farm-build.js",
+      "v5-preview/v5-farm-build-ui.js",
+      "v5-preview/v5-farm-care.js",
+      "v5-preview/v5-farm-care-ui.js",
+      "v5-preview/v5-farm-roles.js",
+      "v5-preview/v5-farm-roles-ui.js",
+      "v5-preview/v5-farm-role-link.js",
+      "v5-preview/v5-farm-pp.js",
+      "v5-preview/v5-farm-sustain.js",
+      "v5-preview/v5-farm-sustain-ui.js",
+      "v5-preview/v5-farming-focus-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/farm-team.test.cjs",
+      "v5-preview/tests/farm-team-ui.test.cjs",
+      "v5-preview/tests/farm-team-combine.test.cjs",
+      "v5-preview/tests/farm-team-import.test.cjs",
+      "v5-preview/tests/farm-roles.test.cjs",
+      "v5-preview/tests/farm-pp.test.cjs",
+      "v5-preview/tests/farm-build.test.cjs",
+      "v5-preview/tests/farm-sustain.test.cjs",
+      "v5-preview/tests/farm-care.test.cjs",
+      "v5-preview/tests/farm-patch-economics.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/farming-mobile-browser.cjs"
+    ]
+  },
+  "rematches": {
+    "description": "Gym and trainer rematch unlocks, progression, timers and earnings",
+    "sources": [
+      "v5-preview/v5-rematch.js",
+      "v5-preview/v5-rematch-ui.js",
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/v5-gym-roster-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/rematch.test.cjs",
+      "v5-preview/tests/rematch-opponent-identity.test.cjs",
+      "v5-preview/tests/rematch-progression-earnings.test.cjs",
+      "v5-preview/tests/rematch-source-travel.test.cjs",
+      "v5-preview/tests/kanto-gym-rematch-completion.test.cjs"
+    ],
+    "browser": []
+  },
+  "supply-market": {
+    "description": "Manual supply planning and market summary",
+    "sources": [
+      "v5-preview/v5-supply.js",
+      "v5-preview/v5-supply-ui.js",
+      "v5-preview/v5-market-summary.js"
+    ],
+    "tests": [
+      "v5-preview/tests/supply.test.cjs",
+      "v5-preview/tests/market-summary.test.cjs"
+    ],
+    "browser": []
+  },
+  "artwork": {
+    "description": "Imported artwork, reference IDs, local sprite rendering and NPC icons",
+    "sources": [
+      "v5-preview/v5-art.js",
+      "v5-preview/v5-art-ui.js",
+      "v5-preview/v5-artwork-sources.js",
+      "v5-preview/v5-item-art-names.js",
+      "v5-preview/v5-reference-icons.js"
+    ],
+    "tests": [
+      "v5-preview/tests/art.test.cjs",
+      "v5-preview/tests/art-ui-integrity.test.cjs",
+      "v5-preview/tests/artwork-sources.test.cjs",
+      "v5-preview/tests/item-art-names.test.cjs",
+      "v5-preview/tests/reference-icons.test.cjs",
+      "v5-preview/tests/area-artwork.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/npc-art-review-browser.cjs"
+    ]
+  },
+  "reference-library": {
+    "description": "Reference lookup, source history, version alignment and wiki navigation",
+    "sources": [
+      "v5-preview/v5-reference.js",
+      "v5-preview/v5-reference-ui.js",
+      "v5-preview/v5-reference-finder.js",
+      "v5-preview/v5-reference-history.js",
+      "v5-preview/v5-reference-history-ui.js",
+      "v5-preview/v5-reference-alignment.js",
+      "v5-preview/v5-reference-recovery.js",
+      "v5-preview/v5-reference-recovery-ui.js",
+      "v5-preview/v5-wiki-navigation.js",
+      "v5-preview/v5-wiki-acquisition.js",
+      "v5-preview/v5-wiki-acquisition-ui.js",
+      "v5-preview/v5-locations.js",
+      "v5-preview/v5-locations-ui.js",
+      "v5-preview/v5-area-browser.js"
+    ],
+    "tests": [
+      "v5-preview/tests/reference.test.cjs",
+      "v5-preview/tests/reference-finder.test.cjs",
+      "v5-preview/tests/reference-history.test.cjs",
+      "v5-preview/tests/reference-alignment.test.cjs",
+      "v5-preview/tests/reference-recovery.test.cjs",
+      "v5-preview/tests/reference-path-performance.test.cjs",
+      "v5-preview/tests/wiki-navigation.test.cjs",
+      "v5-preview/tests/wiki-acquisition.test.cjs",
+      "v5-preview/tests/locations.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/reference-finder-browser.cjs",
+      "v5-preview/tests/wiki-acquisition-browser.cjs"
+    ]
+  },
+  "challenges": {
+    "description": "Nuzlocke, shinylocke and other challenge constraints and reference coverage",
+    "sources": [
+      "v5-preview/v5-challenge.js",
+      "v5-preview/v5-challenge-ui.js",
+      "v5-preview/v5-challenge-reference.js"
+    ],
+    "tests": [
+      "v5-preview/tests/challenge.test.cjs",
+      "v5-preview/tests/challenge-reference.test.cjs",
+      "v5-preview/tests/challenge-encounter-floor.test.cjs"
+    ],
+    "browser": []
   }
 }

@@ -43,3 +43,11 @@ test('feature index entry points exist and every focused test is discoverable',(
   assert.equal(select(root,{feature:name}).flatMap(g=>g.files).length,f.tests.length,name);
  }
 });
+
+test('find maps a filename or search terms to relevant feature groups without running tests',()=>{
+ const {findFeatures,parse}=require('../tools/run-local-tests.cjs');
+ assert.deepEqual(parse(['--find','trainer roster']),{find:'trainer roster'});assert.throws(()=>parse(['--find','trainer','--quiet']),/Usage/);
+ const index={rosters:{description:'Trainer roster cards',sources:['v5-preview/roster.js'],tests:['v5-preview/tests/roster.test.cjs']},maps:{description:'Map trainer markers',sources:['v5-preview/map.js'],tests:[]}};
+ assert.deepEqual(findFeatures('TRAINER roster',index).map(x=>x.name),['rosters']);assert.deepEqual(findFeatures('roster.js',index).map(x=>x.name),['rosters']);assert.deepEqual(findFeatures('unknown',index),[]);assert.throws(()=>findFeatures('  ',index),/Enter/);
+ for(const [file,feature] of [['v5-optimizer-ui.js','optimizer'],['v5-recognition-ui.js','recognition'],['v5-route-library-ui.js','trainer-rosters'],['v5-story-evidence.js','story-progression'],['v5-hunt-journal.js','hunting']])assert.ok(findFeatures(file).some(x=>x.name===feature));
+});
