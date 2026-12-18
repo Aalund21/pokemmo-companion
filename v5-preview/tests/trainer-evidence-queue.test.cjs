@@ -25,7 +25,7 @@ test('required early Unova Plasma cards show story locations without guessing sl
   ['npc:unova:dreamyard:grunt-1','npc:unova:dreamyard:grunt-2'],
   ['npc:unova:castelia-city:team-plasma-grunt']
  ];
- const expected=[/Cut tree.*both Plasma Grunts.*Fennel/,/Gym Street.*before the Castelia Gym.*Ghetsis/];
+ const expected=[/Striaton Gym.*Cut.*both Grunts.*Fennel/,/Gym Street.*before challenging Burgh.*Ghetsis/];
  for(const [i,area] of routes.entries()){
   const entries=area.trainers.filter(t=>targetIds[i].includes(t.id));
   a.deepEqual(entries.map(t=>t.id),targetIds[i]);
