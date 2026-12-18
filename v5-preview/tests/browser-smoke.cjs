@@ -840,7 +840,7 @@ async function pokemonWorkflow(page){
  if(parallel){
   const outcomes=await Promise.allSettled(viewports.map(runViewport));
   const failures=outcomes.flatMap((result,i)=>result.status==='rejected'?[new Error(viewports[i].width+'px smoke failed',{cause:result.reason})]:[]);
-  if(failures.length)throw new AggregateError(failures,'Parallel viewport smoke failed');
+  if(failures.length){for(const failure of failures)console.error(failure.message, failure.cause?.stack||failure.cause);throw new AggregateError(failures,'Parallel viewport smoke failed')}
  }else for(const viewport of viewports)await runViewport(viewport);
  console.log('Viewport smoke elapsed: '+((Date.now()-smokeStart)/1000).toFixed(2)+'s');
  }finally{if(browser)await browser.close();if(server.listening)server.close()}

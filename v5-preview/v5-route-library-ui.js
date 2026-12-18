@@ -432,7 +432,7 @@ document.addEventListener('click',e=>{
  const u=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
  u.areaDestination={id:r.id,returnMode:dex||prefs().focusMode==='overview'?'overview':'full'};u.areaPending=true;u.wikiDestination=null;u.wikiPending=false;u.mobileFocus=true;u.mode='none';save();go('Adventure','Map atlas');
 });
-const {npcPrerequisitePanel,npcRewardUsePanel,pokemonRewardRequestPanel,collectibleMilestonePanel,battleRewardPanel,nonbattleNPCPanel,trainerRewardPanel,ownedRequestCandidatePanel,registerBattleRewardLinks}=V5RouteRewardUI({A,rs,checks,prefs});
+const {npcRouteButton,npcPrerequisitePanel,npcRewardUsePanel,pokemonRewardRequestPanel,collectibleMilestonePanel,battleRewardPanel,nonbattleNPCPanel,trainerRewardPanel,ownedRequestCandidatePanel,registerBattleRewardLinks}=V5RouteRewardUI({A,rs,checks,prefs});
 function otherFixedInteractionRefs(r,routeChecks={}){
  const cards=A.npcInteractionCards(r,routeChecks),npcIds=new Set(cards.filter(n=>!n.derived).map(n=>n.id)),linkedItems=new Set(cards.flatMap(n=>n.linked.map(i=>i.id)));
  return A.areaNPCs(r,routeChecks).other.filter(x=>!(x.kind==='NPC'&&npcIds.has(x.entry?.id))&&!(x.kind==='Item interaction reference'&&linkedItems.has(x.entry?.id)));
