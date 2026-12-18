@@ -10,6 +10,7 @@
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.
   - `node tools/run-local-tests.cjs --feature dex-matchups --list` previews the exact automated selection.
   - `node tools/run-local-tests.cjs --feature dex-matchups --quiet` runs it with a short result; failures retain a local full log.
+  - For hosted startup regressions, use `--locate hosted-startup` and `--feature hosted-startup --quiet` with the same runner. This selects bundling and beta HTTP checks; the Docker benchmark and real browser smoke remain separate CI checks. If smoke fails, read the nested browser cause before changing app code or timeouts.
 - Use `git status --short`, `git diff --stat`, narrow `git diff -- <path>`, and targeted symbol searches (`rg -n`, bounded line ranges). Do not dump an entire long file, generated catalog, full Git history, or successful test log into the conversation.
 - Record exact head SHA, commands, results, limitations and next steps in PRs. Use full verified CI before integration; focused tests alone do not certify a PR.
 

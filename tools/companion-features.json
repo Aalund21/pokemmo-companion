@@ -136,6 +136,24 @@
       "v5-preview/tests/area-picker-browser.cjs"
     ]
   },
+  "hosted-startup": {
+    "description": "Hosted startup script budget, bundling order, and beta delivery",
+    "sources": [
+      "v5-preview/build-hosted-bundles.cjs",
+      "v5-preview/beta-server.cjs",
+      "v5-preview/Dockerfile",
+      "v5-preview/index.html",
+      ".github/workflows/v5-development-tests.yml"
+    ],
+    "tests": [
+      "v5-preview/tests/hosted-bundles.test.cjs",
+      "v5-preview/tests/beta-server.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/browser-smoke.cjs",
+      "v5-preview/tests/hosted-usage-benchmark.cjs"
+    ]
+  },
   "map-delivery": {
     "description": "Private map HTTP delivery, cache, release reader",
     "sources": [
