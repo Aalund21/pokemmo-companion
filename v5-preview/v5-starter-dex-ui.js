@@ -220,19 +220,14 @@ function speciesMatchups(types,source,compact=false){
  const output=groups.length?[
   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
  ].map(([short,label,mults])=>{
-  const content=mults.map(mult=>{
-   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
-   const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
-   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'"><strong>'+unit+'</strong>'+speciesTypeChips(row.types)+'</span>';
+  const heading='<b aria-label="'+label+'">'+short+'</b>',fallback='<span class="dex-match-none">—</span>';
+  const present=mults.map(mult=>groups.find(g=>g.mult===mult)).filter(row=>row?.types.length);
+  const content=present.map(({mult,types},index)=>{
+   const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult],lead='<strong>'+unit+'</strong>';
+   const chips=compact?'<span class="dex-match-lead">'+(index===0?heading:'')+lead+speciesTypeChips(types.slice(0,1))+'</span>'+speciesTypeChips(types.slice(1)):lead+speciesTypeChips(types);
+   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'">'+chips+'</span>';
   }).join('');
-  const fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(content||fallback)+'</span>';
-  const fullText=mults.map(mult=>{const row=groups.find(g=>g.mult===mult);return row?.types.length?mult+'×: '+row.types.join(', '):'';}).filter(Boolean).join('; ');
-  const heading='<b aria-label="'+label+'">'+(compact?'<span class="dex-match-full">'+short+'</span><span class="dex-match-short" aria-hidden="true">'+short[0]+'</span>':short)+'</b>';
-  const description=label+': '+(fullText||'None listed');
-  if(!compact)return '<span class="dex-match-line">'+heading+units+'</span>';
-  return '<span class="dex-match-line" title="'+esc(description)+'"><span class="dex-match-strip">'+heading+units+'</span>'+
-   (content?'<button type="button" class="dex-match-more" data-dex-match-more hidden aria-haspopup="dialog" aria-label="'+esc('View all '+description)+'"></button>':'')+'</span>';
-
+  return '<span class="dex-match-line">'+(compact&&content?'':heading)+'<span class="dex-match-units">'+(content||fallback)+'</span></span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
@@ -681,7 +676,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-dex-popup-close]')||(backdropDown&&isDexBackdrop(e)))dismissSpecies();
  backdropDown=false;
 });
-const resultArt=x=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),42,{captions:false}):'';
+const resultArt=(x,size=42)=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),size,{captions:false}):'';
 const resultEncounterCache=new WeakMap();
 function resultEncounters(x){
  if(!resultEncounterCache.has(x))resultEncounterCache.set(x,D.resultEncounterAreas(D.displayEncounterRows(x)));
@@ -789,7 +784,7 @@ function shinyTierTag(x,detail=false){
  return '<span class="dex-result-tier" '+(detail?'data-dex-shiny-tier':'data-dex-result-tier')+' title="Shiny Wars 2026 species tier; not encounter odds.">'+(tier?'✦ Shiny Tier '+tier.tier:'Shiny Tier —')+'</span>';
 }
 function resultPreview(x){
- const p=x.imported,ref=V5DexNationalSummary.get(x.id),meta=window.v5DexTrackerMeta(x.id),art=resultArt(x),types=speciesTypeChips(meta.types);
+ const p=x.imported,ref=V5DexNationalSummary.get(x.id),meta=window.v5DexTrackerMeta(x.id),art=resultArt(x,88),types=speciesTypeChips(meta.types);
  const {ratio,groups}=meta,{imported,values}=statData(p,ref);
  const ratioValue=(sex,n)=>'<span>'+v5GenderIcon(sex)+n+'%</span>';
  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);
@@ -822,51 +817,31 @@ function emptySearch(I,u){
 }
 const searchReferenceOptions=D.createSearchReferenceOptions();
 function eggGroupOptions(I){return searchReferenceOptions(I,window.v5DexTrackerMeta).eggGroups;}
-// Batch layout reads separately from writes. Keep the fixed card grid and never
-// squeeze a chip below legible size; the existing species dialog exposes every type.
-let matchupResults=null,matchupWidth=0,matchupFrame=0,matchupObserver=null;
-function fitMatchupRows(root){
- const rows=[...root.querySelectorAll('.dex-matchups-mini .dex-match-line')].filter(row=>row.querySelector('[data-dex-match-more]'));
- for(const row of rows)for(const el of row.querySelectorAll('.dex-match-units,.dex-match-unit,.dex-type-chip'))el.hidden=false;
- const plans=rows.map(row=>{
-  const strip=row.querySelector('.dex-match-strip'),button=row.querySelector('[data-dex-match-more]'),chips=[...strip.querySelectorAll('.dex-type-chip')];
-  const width=row.clientWidth,left=strip.getBoundingClientRect().left;
-  const reserve=parseFloat(getComputedStyle(row).getPropertyValue('--dex-match-more-width'))+2;
-  const visible=strip.getBoundingClientRect().width<=width+.1?chips.length:chips.filter(chip=>chip.getBoundingClientRect().right-left<=width-reserve+.1).length;
-  return {row,button,chips,visible};
- });
- for(const {row,button,chips,visible} of plans){
-  chips.forEach((chip,i)=>chip.hidden=i>=visible);
-  for(const group of row.querySelectorAll('.dex-match-unit'))group.hidden=!group.querySelector('.dex-type-chip:not([hidden])');
-  row.querySelector('.dex-match-units').hidden=visible===0;
-  button.hidden=visible===chips.length;
-  button.textContent='+'+(chips.length-visible);
- }
- root.dataset.dexMatchReady='true';
-}
+let matchRoot=null,matchObserver=null,matchFrame=0;
 function scheduleMatchupFit(){
- if(sub!=='Find Pokémon'||matchupFrame)return;
- matchupFrame=requestAnimationFrame(()=>{
-  matchupFrame=0;
-  const root=document.querySelector('[data-dex-live-results]');
-  if(root!==matchupResults){
-   matchupObserver?.disconnect();
-   matchupResults=root;matchupWidth=root?.clientWidth||0;
+ if(matchFrame)return;
+ matchFrame=requestAnimationFrame(()=>{
+  matchFrame=0;
+  const root=sub==='Find Pokémon'?document.querySelector('[data-dex-live-results]'):null;
+  if(root!==matchRoot){
+   matchObserver?.disconnect();matchRoot=root;
    if(root&&typeof ResizeObserver==='function'){
-    matchupObserver=new ResizeObserver(()=>{
-     if(root.isConnected&&root.clientWidth!==matchupWidth){matchupWidth=root.clientWidth;scheduleMatchupFit()}
-    });
-    matchupObserver.observe(root);
+    // Only width changes affect wrapping; scaling must not trigger a resize loop.
+    let width=root.clientWidth;
+    matchObserver=new ResizeObserver(()=>{const next=root.clientWidth;if(root.isConnected&&next!==width){width=next;scheduleMatchupFit()}});
+    matchObserver.observe(root);
    }
   }
-  if(root)fitMatchupRows(root);
+  if(!root)return;
+  let pending=[...root.querySelectorAll('.dex-matchups-mini')];
+  // Batch writes then reads. Start at the original size and shrink only overflowing cards.
+  for(let step=25;step>=8&&pending.length;step--){
+   for(const el of pending)el.style.setProperty('--dex-match-scale',step/25);
+   pending=pending.filter(el=>el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth);
+  }
+  root.dataset.dexMatchReady='true';
  });
 }
-window.addEventListener('resize',scheduleMatchupFit);
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-dex-match-more]'),id=Number(b?.closest('[data-starter-select]')?.dataset.starterSelect);
- if(b&&Number.isInteger(id)&&id>0)revealSpecies(id,b);
-});
 function resultList(I,u,completion){
  scheduleMatchupFit();
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
@@ -980,7 +955,7 @@ const original=renderers['Official Dex'];renderers['Official Dex']=()=>card('New
 const breedingOriginal=renderers.Breeding;renderers.Breeding=()=>{const g=V().drafts.starterAbilityGoalV5,f=V().drafts.breed;if(!g||g.species!==f?.species||g.ability!==f?.ability)return breedingOriginal();return card('Selected Pokédex ability goal','<p>'+esc(g.species+' · '+g.ability)+'</p><p>'+esc(g.kind==='ordinary'?'Review active ability in daycare and ability-switch options.':'Hidden or unresolved ability slot: check unlock and inheritance separately. The advanced optimizer supports non-Alpha HA access with individually approved parents. Review the target and daycare preview; do not select Alpha just for HA.')+'</p><p>This is a reference goal, not a guaranteed breeding result.</p>')+breedingOriginal()};
 // The app rebuilds content during navigation, data imports, and detail changes.
 function syncPopup(){
- if(sub!=='Find Pokémon'){filterView=null;openSpecies=null;matchupObserver?.disconnect();matchupResults=null;return;}
+ if(sub!=='Find Pokémon'){filterView=null;openSpecies=null;matchObserver?.disconnect();matchRoot=null;return;}
  if(openSpecies?.owner!==state.current){openSpecies=null;return;}
  const popup=document.getElementById('starter-dex-popup');
  if(!popup||popup.open)return;
