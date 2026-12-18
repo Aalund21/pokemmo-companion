@@ -336,3 +336,17 @@ test('Opelucid walkthrough directs players across the bridge and toward Route 10
  const gym=byId.get('unova:opelucid-city').trainers.find(t=>t.gymActivityId==='gym:Unova:7');
  assert.match(gym.note,/one battle.*Legend Badge.*Route 10/);
 });
+
+test('Unova guide explains story Zekrom and the automatic Looker handoff without a new gate', () => {
+ const C=require('../v5-challenge.js');
+ const plan=C.storyReferencePlan('Unova',routes);
+ const byGuideId=new Map(plan.map(row=>[row.id,row]));
+ assert.match(byGuideId.get('opelucid-master-ball').note,/does not allow it on story Zekrom/);
+ assert.match(byGuideId.get('n-castle-story-zekrom').note,/Master Balls cannot be used/);
+ const finale=byGuideId.get('castle-ghetsis-battle');
+ assert.deepEqual(finale.previous.map(row=>row.id),['castle-n-battle']);
+ assert.match(finale.note,/Nuvema Town.*go downstairs.*Looker stops you automatically.*Super Rod/);
+ assert.match(finale.note,/no extra battle.*six-sage hunt afterward is optional/);
+ assert.equal(finale.classification,'unknown');
+ assert.equal(plan.some(row=>row.id.includes('looker')),false);
+});

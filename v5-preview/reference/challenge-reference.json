@@ -322,6 +322,10 @@
     "sinnoh-strength-wiki": {
       "type": "community-wiki",
       "url": "https://pokemmo.fandom.com/wiki/Strength"
+    },
+    "unova-looker-observation": {
+      "type": "firsthand-playthrough",
+      "url": "https://github.com/Aalund21/pokemmo-companion/issues/5#issuecomment-7611643760"
     }
   },
   "objectives": [
@@ -678,7 +682,7 @@
       "sourceIds": [
         "zekrom"
       ],
-      "note": "Mandatory after the Elite Four, then no longer kept. Count the story catch separately from permanent collection, strict wild area-catch and party eligibility; shiny status is not established by this source."
+      "note": "Catch Zekrom in N’s Castle after the Elite Four. Its catch rate is boosted, but Master Balls cannot be used. You cannot keep it after the story, so this does not count toward permanent collection, strict wild area-catch or party eligibility; shiny status is unverified."
     },
     {
       "id": "bill-ticket",
@@ -3499,12 +3503,13 @@
           "master"
         ]
       ],
-      "note": "After the Legend Badge, leave the gym. Juniper gives you the Master Ball before you head northeast to Route 10. Save it for another catch; you do not need it for story Zekrom.",
+      "note": "After the Legend Badge, leave the gym. Juniper gives you the Master Ball before you head northeast to Route 10. Save it for another catch: the game does not allow it on story Zekrom.",
       "proposedClassification": "unknown",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "zekrom"
       ],
       "reviewStatus": "reference-review"
     },
@@ -3588,11 +3593,12 @@
           "npc:unova:n-s-castle:team-plasma-leader-ghetsis"
         ]
       ],
-      "note": "Defeat Ghetsis after N. The last battle does not itself establish the exact completion flag or subsequent forced dialogue.",
+      "note": "Defeat Ghetsis after N and let the ending finish. Back home in Nuvema Town, go downstairs: Looker stops you automatically and gives you the Super Rod. There is no extra battle; the six-sage hunt afterward is optional.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-looker-observation"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
