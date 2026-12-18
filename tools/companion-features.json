@@ -427,5 +427,27 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-click-navigation": {
+    "description": "Map clicks, image tile inspection, mobile route controls, map filters and services",
+    "sources": [
+      "v5-preview/v5-atlas-click-actions.js",
+      "v5-preview/v5-atlas-mobile-actions.js",
+      "v5-preview/v5-atlas-reference-actions.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-route-tools.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-click-navigation.test.cjs",
+      "v5-preview/tests/atlas-image-tile-actions.test.cjs",
+      "v5-preview/tests/atlas-new-tile-sighting.test.cjs",
+      "v5-preview/tests/atlas-map-view-modules.test.cjs",
+      "v5-preview/tests/route-alternatives.test.cjs",
+      "v5-preview/tests/route-tools.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/playthrough-browser.cjs",
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
