@@ -6,6 +6,7 @@
 - Find the smallest relevant code surface before reading large files. From the repository root:
   - `node tools/run-local-tests.cjs --features` lists the feature index.
   - `node tools/run-local-tests.cjs --find "trainer roster"` finds relevant indexed features by name, description, source or test filename without opening implementation files. `--find v5-optimizer-ui.js` reverse-maps a known file.
+  - For a single bundled move correction, start with `node tools/locate-dex-move.cjs 1 "Sludge Wave"`: it shows matching methods, stored values, the one file to edit for each method, and the verification command. Do not open the displayed renderer or another learnset catalog for a data-only correction.
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.
   - `node tools/run-local-tests.cjs --feature dex-matchups --list` previews the exact automated selection.
   - `node tools/run-local-tests.cjs --feature dex-matchups --quiet` runs it with a short result; failures retain a local full log.
