@@ -26,6 +26,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
   a.equal(digest(dataset.matrix),matrixDigest);
   const ids=new Set(),bad=[];
   for(let pageNo=0;pageNo<22;pageNo++){
+   await page.locator('[data-dex-match-ready=true]').waitFor();
    const rows=await page.locator('[data-starter-select]').evaluateAll(cards=>cards.map(card=>{
     const id=Number(card.dataset.starterSelect),box=n=>n.getBoundingClientRect();
     const meta=v5DexTrackerMeta(id),expected=V5DexDetail.defense(meta.types.map(t=>t.toUpperCase()));
@@ -36,26 +37,22 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     if(typing.join('/')!==meta.types.join('/'))issues.push('typing');
     if(observed.length!==3)issues.push('missing matchup rows');
     observed.forEach((row,i)=>{
-     const [mults,label]=groups[i],title=row.querySelector('b'),labels=row.querySelector('.dex-match-labels');
+     const [mults,label]=groups[i],title=row.querySelector('b'),strip=row.querySelector('.dex-match-strip');
      const target=mults.flatMap(m=>expected.find(r=>r.mult===m).types.map(t=>t.toLowerCase())).sort();
-     if(title?.textContent!==label)issues.push(label+' title');
+     if(title?.getAttribute('aria-label')!==({Weak:'Weaknesses',Resist:'Resistances',Immune:'Immunities'})[label])issues.push(label+' title');
      if(!target.length){if(!row.querySelector('.dex-match-none'))issues.push(label+' empty marker');return;}
-     const shown=labels?.firstElementChild;
-     if(!shown||labels.children.length!==1||getComputedStyle(shown).visibility==='hidden'||getComputedStyle(shown).opacity==='0'){
-      issues.push(label+' invisible');return;
-     }
-     const chips=[...shown.querySelectorAll('[data-dex-type]')],bounds=box(labels);
+     if(!strip){issues.push(label+' missing strip');return;}
+     const chips=[...strip.querySelectorAll('[data-dex-type]')],bounds=box(row),more=row.querySelector('[data-dex-match-more]');
+     const visible=chips.filter(n=>!n.hidden),hidden=chips.length-visible.length;
      if(chips.map(n=>n.dataset.dexType).sort().join('/')!==target.join('/'))issues.push(label+' chip identities');
-     if(chips.some(n=>n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<11))issues.push(label+' abbreviated or tiny chip');
-     if(getComputedStyle(labels).overflowX!=='auto'||labels.tabIndex!==0)issues.push(label+' not keyboard scrollable');
+     if(chips.some(n=>n.textContent.toLowerCase()!==n.dataset.dexType)||visible.some(n=>parseFloat(getComputedStyle(n).fontSize)<11))issues.push(label+' abbreviated or tiny chip');
      if(bounds.bottom>box(card.querySelector('.dex-result-heading')).bottom+.5||bounds.top<box(card.querySelector('.dex-result-heading')).top-.5)issues.push(label+' row clipped by heading');
-     if(chips.some(n=>box(n).top<bounds.top-.5||box(n).bottom>bounds.bottom+.5||box(n).width>bounds.width+1))issues.push(label+' chip cannot fit in viewport');
-     // Every chip must be fully reachable even on the most crowded rows.
-     for(const n of chips){
-      labels.scrollLeft+=box(n).right-bounds.right;
-      if(box(n).right>bounds.right+1||box(n).left<bounds.left-1)issues.push(label+' unreachable '+n.dataset.dexType);
-     }
-     labels.scrollLeft=0;
+     const right=hidden&&more?box(more).left:bounds.right;
+     if(visible.some(n=>box(n).top<bounds.top-.5||box(n).bottom>bounds.bottom+.5||box(n).left<bounds.left-.5||box(n).right>right+.5))issues.push(label+' clipped or overlapping chip');
+     if(!more||more.hidden!==(hidden===0)||hidden&&more.textContent!=='+'+hidden)issues.push(label+' inaccurate overflow');
+     if(hidden&&(!more.getAttribute('aria-label')?.includes(row.title)||box(more).left<bounds.left-.5||box(more).right>bounds.right+.5))issues.push(label+' overflow not accessible or clipped');
+     if(row.scrollWidth>row.clientWidth+1)issues.push(label+' horizontal overflow');
+
     });
     const side=card.querySelector('.dex-result-side'),egg=card.querySelector('[data-dex-result-eggs]'),ratios=card.querySelector('[data-dex-result-ratios]');
     const within=(n,container,tolerance=1)=>{if(!n||!container)return false;const r=box(n),c=box(container);return r.left>=c.left-tolerance&&r.right<=c.right+tolerance&&r.top>=c.top-tolerance&&r.bottom<=c.bottom+tolerance;};
@@ -93,6 +90,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
      const expected=V5DexDetail.defense(types.map(t=>t.toUpperCase())).filter(r=>r.mult!==1).flatMap(r=>r.types.map(t=>[r.mult,t.toLowerCase()].join(':'))).sort();
      const actual=rows?[...rows.querySelectorAll('[data-dex-damage-multiplier] [data-dex-type]')].map(n=>[n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier,n.dataset.dexType].join(':')).sort():[];
      if(shown.join('/')!==types.join('/')||actual.join('/')!==expected.join('/'))issues.push({id,reason:'detailed typings or matchups'});
+     if(rows){const bounds=rows.getBoundingClientRect();if([...rows.querySelectorAll('[data-dex-type]')].some(n=>{const r=n.getBoundingClientRect();return n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<11||r.left<bounds.left-.5||r.right>bounds.right+.5;}))issues.push({id,reason:'detailed chip clipped or unreadable'});}
      if(seen.size%10===0)await new Promise(requestAnimationFrame);
     }
     return {count:seen.size,issues};
