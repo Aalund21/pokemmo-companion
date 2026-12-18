@@ -696,7 +696,7 @@ function compactHiddenAbility(x){
 }
 function compactAbilityButton(x){
  const a=compactHiddenAbility(x);
- return a?'<button type="button" class="dex-compact-ability" data-dex-compact-ability="'+x.id+'" aria-haspopup="dialog" aria-label="'+esc('Hidden ability: '+a.name)+'" title="'+esc('Hidden ability: '+a.name)+'"><span aria-hidden="true">HA </span><span>'+esc(a.name)+'</span></button>':'';
+ return a?'<button type="button" class="dex-compact-ability" data-dex-compact-ability="'+x.id+'" aria-haspopup="dialog" aria-label="'+esc('Hidden ability: '+a.name)+'" title="'+esc('Hidden ability: '+a.name)+'"><span aria-hidden="true">Hidden</span><span>'+esc(a.name)+'</span></button>':'';
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-dex-compact-ability]');
@@ -783,24 +783,23 @@ function evolutionChain(x){
   (methodSources.size?'<details class="dex-evolution-sources"><summary>Evolution sources</summary>'+[...methodSources].map((url,i)=>'<p>'+L(url,'PokeMMO reference '+(i+1))+'</p>').join('')+'</details>':'')+'</section>';
 }
 
-function resultEvolution(x,mark){
+function resultEvolution(x){
  const row=evolutionLinks().get(x.id);
  const forms=row.forms.map(e=>e.id&&e.id!==x.id?'<button class="dex-evolution-link" type="button" data-dex-result-evolution-target="'+e.id+'" aria-haspopup="dialog">'+esc(e.name)+'</button>':esc(e.name)).join(' / ');
- return '<span class="dex-result-pair" data-dex-result-evolution><b>'+row.label+'</b><span class="dex-result-value">'+(forms||(row.unresolved?'Names not loaded':'None listed'))+(row.fallback?mark:'')+'</span></span>';
+ return '<span class="dex-result-pair" data-dex-result-evolution'+(row.fallback?' data-dex-national-training title="National evolution reference"':'')+'><b>'+row.label+'</b><span class="dex-result-value">'+(forms||(row.unresolved?'Names not loaded':'None listed'))+'</span></span>';
 }
 function speciesEvYield(x,p,detail=false){
  const ref=V5DexNationalSummary.trainingReference(x.id);
  const yields=dexBaseStats.map(([,k])=>p?.yields?.['ev_'+k]);
  const evImported=yields.some(n=>Number.isInteger(n)&&n>0)||yields.every(n=>Number.isInteger(n)&&n>=0);
  const evList=(evImported?yields:ref?.evs||[]).flatMap((n,i)=>n>0?[{stat:dexBaseStats[i][1],label:dexCompactStats[i]+' +'+n}]:[]);
- const mark='<sup data-dex-national-training aria-label="National reference">*</sup>';
  const ev=evList.length?evList.map(entry=>entry.label).join(' · '):evImported?'None listed':ref?'None':'Not loaded';
  const colored=evList.length?evList.map(({stat,label})=>'<span data-dex-stat="'+stat+'">'+esc(label)+'</span>').join(' · '):esc(ev);
- return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+colored+(!evImported&&ref?mark:'')+'</span></span>';
+ return '<span class="'+(detail?'dex-side dex-side-ev':'dex-result-pair')+'" data-dex-result-ev'+(!evImported&&ref?' data-dex-national-training':'')+' title="'+esc((evImported?'PokeMMO import':'National reference')+' · '+ev)+'"><b>EV yield</b><span class="dex-result-value">'+colored+'</span></span>';
 }
 function resultTraining(x,p,groups,detail=false){
  const places=resultEncounters(x),egg=resultEggOdds(x,groups,places.hasMulti);
- const evolution=resultEvolution(x,'<sup data-dex-national-training aria-label="National reference">*</sup>');
+ const evolution=resultEvolution(x);
  const single=resultLocation('single',places.single,null,detail),multi=resultLocation('multi',places.multi,egg,detail);
  return detail?'<span class="dex-detail-training dex-detail-evolution" data-dex-detail-training>'+single+multi+evolution+'</span>':
   '<span class="dex-result-training">'+speciesEvYield(x,p)+single+evolution+multi+'</span>';
@@ -893,7 +892,7 @@ function resultList(I,u,completion){
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
  const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');
  return '<p class="dex-result-count" role="status">'+page.total+' '+(page.total===1?'result':'results')+(page.pages>1?' · page '+(page.index+1)+' / '+page.pages:'')+'</p>'+
- (rows.includes('data-dex-national-training')?'<small data-dex-training-source>* National reference (not verified PokeMMO EV yields or evolutions).</small>':'')+(rows.includes('data-dex-bst-reference')?'<small data-dex-bst-source>* BST rank uses National stats, not imported stats.</small>':'')+(rows||emptySearch(I,u))+
+ (rows.includes('data-dex-national-training')?'<small data-dex-training-source>Some EV yields and evolutions use National reference data (not verified PokeMMO data).</small>':'')+(rows.includes('data-dex-bst-reference')?'<small data-dex-bst-source>* BST rank uses National stats, not imported stats.</small>':'')+(rows||emptySearch(I,u))+
  '<details data-dex-search-sources><summary>Sources</summary><p>National reference: '+L(V5DexNationalSummary.source,'PokéAPI')+' · default-form stats, EV yields, types, and Gen I–V relationships; not verified PokeMMO values. BST rank compares the six-stat total of all 649 national default forms (ties share rank). Artwork © The Pokémon Company · PokéAPI.</p></details>'+
  (page.pages>1?'<div class="flex"><button type="button" data-starter-page="'+(page.index-1)+'" '+(!page.index?'disabled':'')+'>Previous</button><button type="button" data-starter-page="'+(page.index+1)+'" '+(page.index+1>=page.pages?'disabled':'')+'>Next</button></div>':'');
 }
