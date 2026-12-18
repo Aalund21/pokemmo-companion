@@ -220,15 +220,14 @@ function speciesMatchups(types,source,compact=false){
  const output=groups.length?[
   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
  ].map(([short,label,mults])=>{
-  const content=mults.map(mult=>{
-   const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
-   const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
-   const lead='<strong>'+unit+'</strong>';
-   const chips=compact?'<span class="dex-match-lead">'+lead+speciesTypeChips(row.types.slice(0,1))+'</span>'+speciesTypeChips(row.types.slice(1)):lead+speciesTypeChips(row.types);
+  const heading='<b aria-label="'+label+'">'+short+'</b>',fallback='<span class="dex-match-none">—</span>';
+  const present=mults.map(mult=>groups.find(g=>g.mult===mult)).filter(row=>row?.types.length);
+  const content=present.map(({mult,types},index)=>{
+   const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult],lead='<strong>'+unit+'</strong>';
+   const chips=compact?'<span class="dex-match-lead">'+(index===0?heading:'')+lead+speciesTypeChips(types.slice(0,1))+'</span>'+speciesTypeChips(types.slice(1)):lead+speciesTypeChips(types);
    return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'">'+chips+'</span>';
   }).join('');
-  const fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(content||fallback)+'</span>';
-  return '<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b>'+units+'</span>';
+  return '<span class="dex-match-line">'+(compact&&content?'':heading)+'<span class="dex-match-units">'+(content||fallback)+'</span></span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
@@ -677,7 +676,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-dex-popup-close]')||(backdropDown&&isDexBackdrop(e)))dismissSpecies();
  backdropDown=false;
 });
-const resultArt=x=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),42,{captions:false}):'';
+const resultArt=(x,size=42)=>V().ui.externalArtworkV5!==false?V5ArtworkSources.markup(V5ArtworkSources.officialReference(x.name,names),size,{captions:false}):'';
 const resultEncounterCache=new WeakMap();
 function resultEncounters(x){
  if(!resultEncounterCache.has(x))resultEncounterCache.set(x,D.resultEncounterAreas(D.displayEncounterRows(x)));
@@ -785,7 +784,7 @@ function shinyTierTag(x,detail=false){
  return '<span class="dex-result-tier" '+(detail?'data-dex-shiny-tier':'data-dex-result-tier')+' title="Shiny Wars 2026 species tier; not encounter odds.">'+(tier?'✦ Shiny Tier '+tier.tier:'Shiny Tier —')+'</span>';
 }
 function resultPreview(x){
- const p=x.imported,ref=V5DexNationalSummary.get(x.id),meta=window.v5DexTrackerMeta(x.id),art=resultArt(x),types=speciesTypeChips(meta.types);
+ const p=x.imported,ref=V5DexNationalSummary.get(x.id),meta=window.v5DexTrackerMeta(x.id),art=resultArt(x,88),types=speciesTypeChips(meta.types);
  const {ratio,groups}=meta,{imported,values}=statData(p,ref);
  const ratioValue=(sex,n)=>'<span>'+v5GenderIcon(sex)+n+'%</span>';
  const ratioText=!ratio?'—':ratio.genderless?'Genderless':ratioValue('male',ratio.male)+ratioValue('female',ratio.female);

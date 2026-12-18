@@ -39,6 +39,12 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     if(Math.abs(box(card).height-183)>.5)issues.push('card footprint changed: '+box(card).height);
     if(!scale||scale>1||matchup.scrollHeight>matchup.clientHeight||matchup.scrollWidth>matchup.clientWidth)issues.push('matchups exceeded fixed space at scale '+scale);
     if(typing.join('/')!==meta.types.join('/'))issues.push('typing');
+    const matchChips=[...matchup.querySelectorAll('.dex-type-chip')];
+    if(new Set(matchChips.map(chip=>getComputedStyle(chip).fontSize)).size>1||matchChips.some(chip=>getComputedStyle(chip).justifyContent!=='center'||getComputedStyle(chip).alignItems!=='center'))issues.push('mismatched or off-center bubbles');
+    for(const row of observed){
+     const units=[...row.querySelectorAll('[data-dex-damage-multiplier]')];
+     if(units.some((unit,i)=>i>0&&box(unit).top<box(units[i-1]).bottom-.25))issues.push('multipliers share a row');
+    }
     if(observed.length!==3)issues.push('missing matchup rows');
     observed.forEach((row,i)=>{
      const [mults,label]=groups[i],title=row.querySelector('b');
@@ -56,7 +62,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     });
     const side=card.querySelector('.dex-result-side'),egg=card.querySelector('[data-dex-result-eggs]'),ratios=card.querySelector('[data-dex-result-ratios]');
     const within=(n,container,tolerance=1)=>{if(!n||!container)return false;const r=box(n),c=box(container);return r.left>=c.left-tolerance&&r.right<=c.right+tolerance&&r.top>=c.top-tolerance&&r.bottom<=c.bottom+tolerance;};
-    if(!within(egg,side))issues.push('egg group outside reserved side rail');
+    if(!within(egg,side)||Math.abs(box(card.querySelector('.dex-result-training')).top-box(egg).bottom)>6.5)issues.push('egg group outside the expanded side rail');
     if(!within(ratios,side))issues.push('gender label outside reserved side rail');
     if(egg&&(egg.scrollWidth>egg.clientWidth+1||egg.scrollHeight>egg.clientHeight+1))issues.push('egg group text clipped');
     if(ratios&&[...ratios.querySelectorAll(':scope > span')].some(n=>!within(n,side)))issues.push('gender ratio clipped');
@@ -67,7 +73,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     }
     const rank=card.querySelector('[data-dex-bst-rank]'),match=card.querySelector('[data-dex-type-matchups]');
     const tier=card.querySelector('.dex-result-tier'),heading=card.querySelector('.dex-result-heading');
-    if(!within(rank,heading)||tier&&!within(tier,heading)||!match||box(rank).right>box(match).left+1)issues.push('badges cross their reserved header');
+    if(!within(rank,heading)||tier&&!within(tier,heading)||!match||box(rank).right>box(match).left+1||Math.abs(box(card.querySelector('.dex-result-stats')).top-box(card.querySelector('.dex-result-badges')).bottom)>5)issues.push('badges cross their reserved header');
     return {id,issues};
    }));
    for(const row of rows){a.ok(!ids.has(row.id),'duplicate ID '+row.id);ids.add(row.id);if(row.issues.length)bad.push(row);}
