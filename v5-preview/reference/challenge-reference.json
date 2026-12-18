@@ -2364,9 +2364,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
-      "note": "Reach the summit and witness N's story encounter after the Icirrus gym.",
+      "note": "After Brycen, head north from Icirrus into Dragonspiral Tower. Climb the fallen pillars if you do not have Strength, use the southern ledges to reach the next stairs, and work inward across the ring bridges. Continue past the Plasma Grunts to N’s scene at the summit. Relic Castle is next.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2377,9 +2378,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Reach the story confrontation with Alder and Ghetsis after Dragonspiral Tower.",
+      "note": "From Nimbasa, head south to Route 4 and take the western branch into Desert Resort. Enter Relic Castle and use the stairs and quicksand drops to descend past Team Plasma to Alder and Ghetsis. The fossil choice is a separate pickup. After the scene, return to Nacrene Museum for the story stone.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -3457,11 +3459,12 @@
           "npc:unova:twist-mountain:rival-cheren"
         ]
       ],
-      "note": "Battle Cheren at the Route 7 approach to Twist Mountain; canonical area binding does not establish a tile.",
+      "note": "After earning Skyla’s Jet Badge, re-enter Route 7 from Mistralton. This time take the northeast branch toward Twist Mountain rather than returning to Celestial Tower. Fight Cheren at the stairs before entering the cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3476,11 +3479,12 @@
           "surf"
         ]
       ],
-      "note": "Receive Surf from Alder after the rival battle, before the mountain crossing.",
+      "note": "Alder hands over HM Surf after Cheren. Walk into Twist Mountain and follow the first tunnel outside. In winter, take the snow route north, cross east to the second doorway, and use the east exit to Icirrus. Outside winter, take the south doorway off the east path and work around the quarry through the connected tunnels. The final eastward corridor past Cheren leads to Icirrus. Head north in town to Brycen’s gym for badge 7.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
