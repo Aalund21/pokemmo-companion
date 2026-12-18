@@ -24,6 +24,7 @@ const server=createServer();
   a.ok(rankBox.x>=tierBox.x+tierBox.width&&Math.abs(rankBox.y-tierBox.y)<3,'rank stays beside tier');
   const header=await rank.evaluate(el=>el.closest('.dex-result-heading').firstElementChild.getBoundingClientRect().right);
   a.ok(rankBox.x+rankBox.width<=header+1,'rank fits within header column at '+width+' '+JSON.stringify({tierBox,rankBox,header}));
+  for(const badge of [tier,rank])a.ok(await badge.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=10),'shiny tier and BST rank stay readable');
   a.match(await row(bulb,'single').innerText(),/Single.*Kanto.*Viridian Forest/s);
   const location=await row(bulb,'single').locator('.dex-result-region').evaluate(el=>({right:el.getBoundingClientRect().right,limit:el.closest('.dex-result-location-value').getBoundingClientRect().right}));
   a.ok(location.right<=location.limit,'full region fits within the row');
@@ -51,30 +52,24 @@ const server=createServer();
   a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('magnemite');
   const dense=result(81);
-  await page.locator('[data-dex-match-ready=true]').waitFor();
   const denseLabels=dense.locator('.dex-matchups-mini .dex-match-line');
-  a.ok(await denseLabels.evaluateAll(rows=>rows.every(row=>{
-   const chips=[...row.querySelectorAll('.dex-type-chip')],visible=chips.filter(chip=>!chip.hidden),hidden=chips.length-visible.length,bounds=row.getBoundingClientRect(),more=row.querySelector('[data-dex-match-more]');
-   const right=hidden?more.getBoundingClientRect().left:bounds.right;
-   return row.scrollWidth<=row.clientWidth+1&&(!hidden||more.textContent==='+'+hidden)&&visible.every(chip=>{
+  a.ok(await denseLabels.evaluateAll(rows=>rows.length===3&&rows.every(row=>{
+   const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
+   return row.scrollWidth<=row.clientWidth+1&&chips.every(chip=>{
     const r=chip.getBoundingClientRect();
-    return chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=11;
+    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=11;
    });
-  })),'every visible matchup bubble is readable and completely contained at '+width);
-  const overflow=dense.locator('[data-dex-match-more]:visible').first(),cardSize=await dense.boundingBox();
-  if(width<500)a.ok(await overflow.count(),'dense cards show an explicit overflow count on phones');
-  if(await overflow.count()){
-   const expected=await dense.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort());
-   await overflow.click();
-   const dialog=page.getByRole('dialog',{name:'Magnemite details'});
-   await dialog.waitFor();
-   a.deepEqual(await dialog.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort()),expected);
-   a.equal(await dialog.locator('[data-dex-type-matchups] [data-dex-type]:visible').count(),expected.length);
-   await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
-   a.equal(await overflow.evaluate(el=>document.activeElement===el),true,'restore focus to overflow button');
-   const after=await dense.boundingBox();
-   a.equal(after.width,cardSize.width);a.equal(after.height,cardSize.height);
-  }
+  })),'every matchup chip is readable, visible and contained at '+width);
+  a.equal(await dense.locator('[data-dex-match-more]').count(),0);
+  const expected=await dense.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort());
+  a.ok(expected.length>10,'dense dual-type card includes its long resistance set');
+  const denseOpen=dense.locator('[data-starter-card-open]');
+  await denseOpen.click();
+  const dialog=page.getByRole('dialog',{name:'Magnemite details'});
+  await dialog.waitFor();
+  a.deepEqual(await dialog.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort()),expected);
+  await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
+  a.equal(await denseOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('ivysaur');
   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
   for(const [name,id] of [['Jigglypuff',39],['Wigglytuff',40]]){

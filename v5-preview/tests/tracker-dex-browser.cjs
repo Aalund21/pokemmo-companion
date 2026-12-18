@@ -190,27 +190,22 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('[data-starter-card-open]').evaluate(el=>document.activeElement===el),true);
    await result.scrollIntoViewIfNeeded();
    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
-   await page.locator('[data-dex-match-ready=true]').waitFor();
    const labelFit=await result.evaluate(el=>{
-    const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
-    const before=shape(),rows=[...el.querySelectorAll('.dex-matchups-mini .dex-match-line')];
+    const rows=[...el.querySelectorAll('.dex-matchups-mini .dex-match-line')];
+    const band=el.querySelector('.dex-matchups-mini').getBoundingClientRect();
+    const stats=el.querySelector('[data-dex-result-stats]').getBoundingClientRect(),training=el.querySelector('.dex-result-training').getBoundingClientRect();
     const labels=rows.flatMap(row=>[...row.querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent));
     const noClipping=rows.every(row=>{
-     const box=row.getBoundingClientRect(),heading=el.querySelector('.dex-result-heading').getBoundingClientRect(),more=row.querySelector('[data-dex-match-more]');
-     const chips=[...row.querySelectorAll('.dex-type-chip')],visible=chips.filter(chip=>!chip.hidden),hidden=chips.length-visible.length;
-     const right=hidden?more.getBoundingClientRect().left:box.right;
-     return box.bottom<=heading.bottom+.5&&row.scrollWidth<=row.clientWidth+1&&(!hidden||more.textContent==='+'+hidden)&&visible.every(chip=>{
+     const box=row.getBoundingClientRect(),chips=[...row.querySelectorAll('.dex-type-chip')];
+     return row.scrollWidth<=row.clientWidth+1&&!row.querySelector('[data-dex-match-more]')&&chips.every(chip=>{
       const rect=chip.getBoundingClientRect();
-      return rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&rect.left>=box.left-.5&&rect.right<=right+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType&&parseFloat(getComputedStyle(chip).fontSize)>=11;
+      return !chip.hidden&&rect.width>0&&rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&rect.left>=box.left-.5&&rect.right<=box.right+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType&&parseFloat(getComputedStyle(chip).fontSize)>=11;
      });
     });
-    rows.forEach(row=>row.style.height='13px');
-    const baseline=shape();
-    rows.forEach(row=>row.style.removeProperty('height'));
-    return {before,baseline,labels,noClipping};
+    return {labels,noClipping,between:band.top>=stats.bottom-.5&&band.bottom<=training.top+.5};
    });
-   assert.deepEqual(labelFit.before,labelFit.baseline,'readable badges preserve card size and stat placement');
    assert.equal(labelFit.noClipping,true);
+   assert.equal(labelFit.between,true,'matchups occupy their own band between stats and training');
    assert.ok(labelFit.labels.includes('Fire')&&labelFit.labels.includes('Water'),JSON.stringify(labelFit));
 
    assert.match(await result.locator('[data-dex-result-ratios]').innerText(),/87.5%[\s\S]*12.5%/);
