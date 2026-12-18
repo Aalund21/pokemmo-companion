@@ -263,3 +263,17 @@ test('four final advisory observations preserve exact scopes and distinct Distor
  if(id==='nacrene-dark-stone'){assert.equal(r.items.find(x=>x.id==='light').name,'Dark Stone');assert.match(q.name,/Dark Stone at Nacrene Museum/);assert.equal(q.result,'story-stone-received');}
  }
 });
+
+test('the guide and Lenora card share the Dark Stone name without creating a second pickup',()=>{
+ const C=require('../v5-challenge.js'),T=require('../v5-route-tools.js');
+ const r=require('../routes/unova-nacrene-city.json');
+ const rows=T.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id==='light'));
+ assert.equal(rows.length,1);
+ const card=rows[0];
+ assert.equal(card.name,'Lenora');
+ assert.equal(card.linked.find(i=>i.id==='light').name,'Dark Stone');
+ assert.match(card.location,/Nacrene Museum after the Relic Castle/);
+ assert.match(card.source,/FQnWFZ_UYdY/);
+ assert.equal(T.completion(r,'items',r.items.find(i=>i.id==='light'),{}).done,false);
+ assert.match(C.guideActionOptions(r).find(i=>i.id==='nacrene-dark-stone').name,/Dark Stone/);
+});
