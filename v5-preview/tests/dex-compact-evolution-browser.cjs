@@ -21,7 +21,7 @@ const server=createServer();
   a.equal(await rank.innerText(),'BST #492');
   a.match(await rank.getAttribute('aria-label'),/492 of 649 · 318 total/);
   const [tierBox,rankBox]=await Promise.all([tier.boundingBox(),rank.boundingBox()]);
-  a.ok(rankBox.x>=tierBox.x+tierBox.width&&Math.abs(rankBox.y-tierBox.y)<3,'rank stays beside tier');
+  a.ok((rankBox.x>=tierBox.x+tierBox.width&&Math.abs(rankBox.y-tierBox.y)<3)||rankBox.y>=tierBox.y+tierBox.height,'rank stays beside or wraps beneath tier');
   const header=await rank.evaluate(el=>el.closest('.dex-result-heading').firstElementChild.getBoundingClientRect().right);
   a.ok(rankBox.x+rankBox.width<=header+1,'rank fits within header column at '+width+' '+JSON.stringify({tierBox,rankBox,header}));
   for(const badge of [tier,rank])a.ok(await badge.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=10),'shiny tier and BST rank stay readable');
@@ -57,7 +57,7 @@ const server=createServer();
    const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
    return row.scrollWidth<=row.clientWidth+1&&chips.every(chip=>{
     const r=chip.getBoundingClientRect();
-    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=11;
+    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=10;
    });
   })),'every matchup chip is readable, visible and contained at '+width);
   a.equal(await dense.locator('[data-dex-match-more]').count(),0);

@@ -220,13 +220,17 @@ function speciesMatchups(types,source,compact=false){
  const output=groups.length?[
   ['Weak','Weaknesses',[4,2]],['Resist','Resistances',[.5,.25]],['Immune','Immunities',[0]]
  ].map(([short,label,mults])=>{
+  let chipCount=0;
   const content=mults.map(mult=>{
    const row=groups.find(g=>g.mult===mult);if(!row?.types.length)return '';
    const unit=({4:'4×',2:'2×',.5:'½×',.25:'¼×',0:'0×'})[mult];
-   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'"><strong>'+unit+'</strong>'+speciesTypeChips(row.types)+'</span>';
+   chipCount+=row.types.length;
+   const lead='<strong>'+unit+'</strong>';
+   const chips=compact?'<span class="dex-match-lead">'+lead+speciesTypeChips(row.types.slice(0,1))+'</span>'+speciesTypeChips(row.types.slice(1)):lead+speciesTypeChips(row.types);
+   return '<span class="dex-match-unit" data-dex-damage-multiplier="'+mult+'">'+chips+'</span>';
   }).join('');
   const fallback='<span class="dex-match-none">—</span>',units='<span class="dex-match-units">'+(content||fallback)+'</span>';
-  return '<span class="dex-match-line"><b aria-label="'+label+'">'+short+'</b>'+units+'</span>';
+  return '<span class="dex-match-line"'+(compact&&chipCount>=7?' data-dex-match-dense':'')+'><b aria-label="'+label+'">'+short+'</b>'+units+'</span>';
  }).join(''):'<span class="dex-match-none">Not available for listed types</span>';
  const title=source;
  return '<span class="dex-matchups'+(compact?' dex-matchups-mini':'')+'" data-dex-type-matchups aria-label="Weaknesses, resistances and immunities" title="'+title+' · Type chart only">'+(!compact?'<strong>Type matchups</strong>':'')+output+'</span>';
@@ -793,9 +797,9 @@ function resultPreview(x){
  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
-  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span></span>'+
+  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,meta.typing.label,true)+'</span>'+
   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
-  '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+speciesMatchups(meta.types,meta.typing.label,true)+resultTraining(x,p,groups)+progressMarkup(x,true);
+  '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x,true);
 }
 const tierChoices=['0','1','2','3','4','5','6','7','unlisted'];
 function matchTypes(x,types){return !types.length||types.every(t=>window.v5DexTrackerMeta(x.id).types.includes(t));}
@@ -816,8 +820,6 @@ function emptySearch(I,u){
 }
 const searchReferenceOptions=D.createSearchReferenceOptions();
 function eggGroupOptions(I){return searchReferenceOptions(I,window.v5DexTrackerMeta).eggGroups;}
-// Batch layout reads separately from writes. Keep the fixed card grid and never
-// squeeze a chip below legible size; the existing species dialog exposes every type.
 function resultList(I,u,completion){
  const page=V5Catalog.page(searchMatches(I,u,completion),u.page,30);
  const rows=page.rows.map(y=>'<div class="dex-result-card dex-result-rich" data-starter-select="'+y.id+'"><button type="button" data-starter-card-open="'+y.id+'" aria-haspopup="dialog" aria-label="View '+esc(y.name)+' details" aria-describedby="dex-result-info-'+y.id+'"></button>'+resultPreview(y)+'</div>').join('');

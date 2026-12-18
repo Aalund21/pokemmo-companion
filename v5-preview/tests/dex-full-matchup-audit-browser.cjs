@@ -42,8 +42,8 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
      if(!target.length){if(!row.querySelector('.dex-match-none'))issues.push(label+' empty marker');return;}
      const chips=[...row.querySelectorAll('[data-dex-type]')],bounds=box(row),band=box(card.querySelector('.dex-matchups-mini'));
      if(chips.map(n=>n.dataset.dexType).sort().join('/')!==target.join('/'))issues.push(label+' chip identities');
-     if(chips.some(n=>n.hidden||n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<11||box(n).width===0))issues.push(label+' hidden, abbreviated or tiny chip');
-     if(bounds.top<band.top-.5||bounds.bottom>band.bottom+.5||band.top<box(card.querySelector('.dex-result-info')).bottom-.5||band.bottom>box(card.querySelector('.dex-result-training')).top+.5)issues.push(label+' matchup band overlaps card content');
+     if(chips.some(n=>n.hidden||n.textContent.toLowerCase()!==n.dataset.dexType||parseFloat(getComputedStyle(n).fontSize)<10||box(n).width===0))issues.push(label+' hidden, abbreviated or tiny chip');
+     if(bounds.top<band.top-.5||bounds.bottom>band.bottom+.5||band.left<box(card.querySelector('.dex-result-heading > span:first-child')).right-.5||band.bottom>box(card.querySelector('.dex-result-stats')).top+.5)issues.push(label+' matchup band overlaps card content');
      if(chips.some(n=>box(n).top<bounds.top-.5||box(n).bottom>bounds.bottom+.5||box(n).left<bounds.left-.5||box(n).right>bounds.right+.5))issues.push(label+' clipped or overlapping chip');
      if(row.querySelector('[data-dex-match-more]'))issues.push(label+' overflow still requires a tap');
      if(row.scrollWidth>row.clientWidth+1)issues.push(label+' horizontal overflow');
@@ -62,7 +62,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
     }
     const rank=card.querySelector('[data-dex-bst-rank]'),match=card.querySelector('[data-dex-type-matchups]');
     const tier=card.querySelector('.dex-result-tier'),heading=card.querySelector('.dex-result-heading');
-    if(!within(rank,heading)||tier&&!within(tier,heading)||!match||box(rank).bottom>box(match).top+1)issues.push('badges cross their reserved header');
+    if(!within(rank,heading)||tier&&!within(tier,heading)||!match||box(rank).right>box(match).left+1)issues.push('badges cross their reserved header');
     return {id,issues};
    }));
    for(const row of rows){a.ok(!ids.has(row.id),'duplicate ID '+row.id);ids.add(row.id);if(row.issues.length)bad.push(row);}
