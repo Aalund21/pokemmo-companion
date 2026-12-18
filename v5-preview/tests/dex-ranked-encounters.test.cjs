@@ -1940,3 +1940,18 @@ test('Route 7 and 9 Dark Grass labels only replace corroborated numeric rows',()
   a.ok(match.every(r=>D.publicEncounterSources(r).some(url=>url.startsWith('https://synergymmo.com/'))));
  }
 });
+
+test('one card render shares exact encounter records across filtering, ranking and display',()=>{
+ const water=row('Kanto','Route 4',{type:'Surf',season:'Winter',rarity_night:'15%'});
+ const grass=row('Kanto','Route 4',{type:'Grass',rarity_day:'5%'});
+ const elsewhere=row('Johto','Route 32',{type:'Grass',rarity_day:'10%'});
+ const locations=[water,grass,elsewhere],card=D.encounterCardSnapshot({id:1,locations});
+ a.equal(card.rows,locations);
+ a.deepEqual(card.methods,['Grass','Surf']);
+ a.equal(card.condition(water),card.condition(water),'condition object reused during this render');
+ a.deepEqual(card.condition(water),D.encounterConditionRecord(water));
+ a.deepEqual(card.rank(r=>card.condition(r).method==='Grass','Kanto'),D.rankEncounterAreas([grass,elsewhere],'Kanto'));
+ const refreshed=D.encounterCardSnapshot({id:1,locations:[elsewhere]});
+ a.notEqual(refreshed.condition(elsewhere),card.condition(elsewhere),'no record cache across renders or imports');
+ a.deepEqual(refreshed.methods,['Grass']);
+});
