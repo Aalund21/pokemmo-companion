@@ -231,6 +231,8 @@
     {
       "id": "npc:unova:route-10:rival-cheren",
       "name": "Rival Cheren",
+      "location": "After earning the final badge in Opelucid City, head along Route 10 and defeat Cheren before the Badge Check Gates. Bianca gives two Max Revives afterward, separate from the battle payout. Continue through the gates toward Victory Road.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": "Unfezant",
