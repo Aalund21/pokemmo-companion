@@ -383,5 +383,29 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-terrain-import-forms": {
+    "description": "Terrain recognition, private source review, expanded draft recovery and import preparation",
+    "sources": [
+      "v5-preview/v5-atlas-terrain-actions.js",
+      "v5-preview/v5-atlas-private-review-actions.js",
+      "v5-preview/v5-atlas-expansion-actions.js",
+      "v5-preview/v5-atlas-import-preparation.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas.js",
+      "v5-preview/v5-recognition.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-terrain-import-actions.test.cjs",
+      "v5-preview/tests/visual-exact-terrain.test.cjs",
+      "v5-preview/tests/terrain-review-0308.test.cjs",
+      "v5-preview/tests/private-reconstruction-calibration.test.cjs",
+      "v5-preview/tests/visual-pack-import.test.cjs",
+      "v5-preview/tests/expansion-annotations-0316.test.cjs",
+      "v5-preview/tests/expansion-connection-recovery.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
