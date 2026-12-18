@@ -222,10 +222,13 @@
       "listedReward": 400,
       "rematchListed": false,
       "floor": "Ruins",
-      "teamStatus": "Required early Dreamyard battle; individual team identities unverified.",
+      "teamStatus": "An older PokeMMO guide lists Patrat and Purrloin across these two fights. Which Grunt uses which Pokémon is not confirmed.",
       "rewardStatus": "Listed reward, not verified current payout",
-      "location": "Behind the Cut tree in the Dreamyard ruins, during the first-story encounter with both Plasma Grunts. Both battles are needed before returning to Fennel; the individual trainer-to-team pairing is unverified.",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
+      "location": "After the Striaton Gym, use Cut to reach the ruins and defeat both Grunts to rescue Munna. Then return to Fennel in Striaton City.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+      ]
     },
     {
       "id": "npc:unova:dreamyard:grunt-2",
@@ -239,10 +242,13 @@
       "listedReward": 400,
       "rematchListed": false,
       "floor": "Ruins",
-      "teamStatus": "Required early Dreamyard battle; individual team identities unverified.",
+      "teamStatus": "An older PokeMMO guide lists Patrat and Purrloin across these two fights. Which Grunt uses which Pokémon is not confirmed.",
       "rewardStatus": "Listed reward, not verified current payout",
-      "location": "Behind the Cut tree in the Dreamyard ruins, during the first-story encounter with both Plasma Grunts. Both battles are needed before returning to Fennel; the individual trainer-to-team pairing is unverified.",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html"
+      "location": "After the Striaton Gym, use Cut to reach the ruins and defeat both Grunts to rescue Munna. Then return to Fennel in Striaton City.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "additionalSources": [
+        "https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480302&do=findComment"
+      ]
     },
     {
       "id": "npc:unova:dreamyard:markus",
