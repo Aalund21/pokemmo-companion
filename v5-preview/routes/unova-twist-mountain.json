@@ -553,6 +553,8 @@
     {
       "id": "npc:unova:twist-mountain:rival-cheren",
       "name": "Rival Cheren",
+      "location": "After beating Skyla, follow Route 7 to the stairs outside Twist Mountain and defeat Cheren. Receive HM Surf after the fight, then climb the stairs and enter the cave on foot.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": "Unfezant",
