@@ -198,7 +198,8 @@
       "v5-preview/tests/league-reference-ui.test.cjs",
       "v5-preview/tests/battle-timeline.test.cjs",
       "v5-preview/tests/battle-stages.test.cjs"
-    ]
+    ],
+    "browser": []
   },
   "breeding": {
     "description": "Breeding planning, parent chains and abilities",
