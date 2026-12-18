@@ -471,5 +471,23 @@
     "browser": [
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-ground-forms": {
+    "description": "Ground calibration, recorded passage, review records and navigation form inputs",
+    "sources": [
+      "v5-preview/v5-atlas-ground-calibration-forms.js",
+      "v5-preview/v5-atlas-ground-evidence-forms.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-ground-forms.test.cjs",
+      "v5-preview/tests/atlas-recording-review.test.cjs",
+      "v5-preview/tests/recorded-landmark-candidates.test.cjs",
+      "v5-preview/tests/relic-recorded-object-reference.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
