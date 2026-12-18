@@ -196,6 +196,8 @@
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-3",
       "name": "Team Plasma Grunt",
+      "location": "B1F, down the stairs on the story return after Dragonspiral Tower. Defeat the Grunt before using the quicksand to descend to B2F. The fossil choice upstairs is separate.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": null,
@@ -219,6 +221,8 @@
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-4",
       "name": "Team Plasma Grunt",
+      "location": "B2F during the story return after Dragonspiral Tower. Defeat both Grunts on this floor, then use the southern quicksand to reach B3F. Exact tile and individual order are unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": null,
@@ -238,6 +242,8 @@
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-5",
       "name": "Team Plasma Grunt",
+      "location": "B2F during the story return after Dragonspiral Tower. Defeat both Grunts on this floor, then use the southern quicksand to reach B3F. Exact tile and individual order are unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": null,
@@ -253,6 +259,8 @@
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-6",
       "name": "Team Plasma Grunt",
+      "location": "B3F during the story return after Dragonspiral Tower. Defeat both Grunts on this floor, then use the western quicksand to descend to B4F. Exact tile and individual order are unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": null,
@@ -268,6 +276,8 @@
     {
       "id": "npc:unova:relic-castle:team-plasma-grunt-7",
       "name": "Team Plasma Grunt",
+      "location": "B3F during the story return after Dragonspiral Tower. Defeat both Grunts on this floor, then use the western quicksand to descend to B4F. Exact tile and individual order are unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": null,
