@@ -690,6 +690,31 @@ function resultEggOdds(x,groups,hasMulti){
  if(nationalEvolvedForms.has(x.id))return null;
  return V5ShinyOdds.eggOdds();
 }
+function compactHiddenAbility(x){
+ const rows=Array.isArray(x.imported?.abilities)?V5DexDetail.abilityRows(x.imported):V5DexPublicAbilities.get(x.id)?.rows||[];
+ return rows.find(a=>a.slot==='hidden'&&!a.identityConflict);
+}
+function compactAbilityButton(x){
+ const a=compactHiddenAbility(x);
+ return a?'<button type="button" class="dex-compact-ability" data-dex-compact-ability="'+x.id+'" aria-haspopup="dialog" aria-label="'+esc('Hidden ability: '+a.name)+'" title="'+esc('Hidden ability: '+a.name)+'"><span aria-hidden="true">HA </span><span>'+esc(a.name)+'</span></button>':'';
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-dex-compact-ability]');
+ if(!button)return;
+ const x=index().get(Number(button.dataset.dexCompactAbility)),a=x&&compactHiddenAbility(x);
+ if(!a)return;
+ const d=document.createElement('dialog');
+ d.className='dex-compact-ability-dialog';
+ d.setAttribute('aria-labelledby','dex-compact-ability-title');
+ const effect=V5DexPublicAbilities.effect(a.name);
+ const evidence=Array.isArray(x.imported?.abilities)?'Slot from imported Pokédex.':a.slotSource==='national'?'Hidden slot from National reference.':'Hidden slot from community reference.';
+ d.innerHTML='<header><h3 id="dex-compact-ability-title">'+esc(a.name)+'</h3><form method="dialog"><button aria-label="Close hidden ability" autofocus>Close</button></form></header>'+
+  '<p><strong>'+esc(x.name)+' · Hidden ability</strong></p><p>'+esc(effect||'No effect description is available in the reference.')+'</p>'+
+  '<small>'+esc(evidence)+' A listed ability does not confirm it can be unlocked in PokeMMO. The effect summary does not cover every game-specific rule.</small>';
+ document.body.append(d);
+ d.addEventListener('close',()=>{d.remove();if(button.isConnected)button.focus({preventScroll:true});},{once:true});
+ d.showModal();
+});
 function resultLocation(kind,spot,egg=null,detail=false){
  const label=egg?'Egg Shiny':kind==='single'?'Single':'Multi';
  const name=egg?'1 in '+egg.denominator.toLocaleString('en-US'):spot?.area||'Not listed';
@@ -697,11 +722,12 @@ function resultLocation(kind,spot,egg=null,detail=false){
  const region=regionName&&!egg&&spot?.area?'<span class="dex-result-region" title="'+esc(regionName)+'">'+esc(regionName)+'</span>'+(detail?' · ':' '):'';
  const place=detail&&!egg&&regionName&&spot?.area?encounterMapLink(regionName,spot.area):esc(name);
  const safari=!!spot&&D.isSafariEncounter(spot),formLabel=D.encounterFormLabel(spot?.record),form=formLabel==='Form #0'?'':formLabel;
- const extra=spot?.rate?' · '+spot.rate.percent+'%'+(safari?' spawn':'')+(form?' · '+form:''):[safari?'Safari':'',form].filter(Boolean).map(v=>' · '+v).join('');
+ const suffix=[spot?.rate?spot.rate.percent+'%'+(safari?' spawn':''):safari?'Safari':'',form].filter(Boolean);
+ const extra=suffix.join(detail?' · ':' ');
  const title=egg?'No multi encounter is listed in the loaded references; that is not proof none exists. Baseline per eligible egg from two compatible non-Shiny parents, without boosts. Confirm the actual offspring in daycare.':spot?
   ['Highest listed rate among loaded references, not a confirmed global best',safari?'Safari spawn rate only; capture and flee probabilities are separate':null,form?form+' · Form-specific listed rate; not a combined species probability':null,spot.region,spot.area,spot.rate?(spot.rate.percent+'% · '+spot.rate.time):'Rate unknown',spot.rate?.season??spot.record?.season,spot.rate?.method??spot.record?.method,spot.hordes?.length?spot.hordes.join('× / ')+'× horde':null,...(spot.record?.conditions||[]).filter(({key})=>key!=='condition_form'||formLabel!=='Form #0').map(({key,value})=>key+': '+String(value))].filter(Boolean).join(' · '):
   'No ranked '+kind+' encounter in loaded references. This does not imply absence in game.';
- return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+region+place+'</span>'+(extra?'<span class="dex-result-rate">'+esc(extra)+'</span>':'')+'</span></span>';
+ return '<span class="dex-result-pair" data-dex-result-'+kind+(egg?' data-dex-result-egg-odds':'')+' title="'+esc(title)+'"><b>'+label+'</b><span class="dex-result-value dex-result-location-value"><span class="dex-result-place">'+region+place+'</span>'+(extra?'<span class="dex-result-rate">'+(detail?' · ':' ')+esc(extra)+'</span>':'')+'</span></span>';
 }
 let compactEvolutionIndex=null,compactEvolutions;
 function evolutionLinks(){
@@ -794,7 +820,7 @@ function resultPreview(x){
  const portrait=art||(typeof V5ArtUI!=='undefined'?V5ArtUI.trackerIcon(x.id,x.name):'');
  return '<span class="dex-result-side"><span class="dex-result-ratios" data-dex-result-ratios title="'+(meta.refGender?'National reference':'PokeMMO import')+'">'+ratioText+'</span>'+
   '<span class="dex-result-art">'+portrait+'</span><span class="dex-result-eggs" data-dex-result-eggs title="'+esc((meta.refGroups?'National reference':'PokeMMO import')+' · Egg groups: '+(groups.join(' / ')||'Unknown'))+'">'+(groups.length?dexEgg()+esc(groups.join(' / ')):'—')+'</span></span>'+
-  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span>'+tierTag+'</span>'+speciesMatchups(meta.types,meta.typing.label,true)+'</span>'+
+  '<span class="dex-result-info" id="dex-result-info-'+x.id+'"><span class="dex-result-heading"><span><strong>'+esc(x.name)+' · #'+x.id+'</strong><span class="dex-result-types">'+types+'</span><span class="dex-compact-meta">'+compactAbilityButton(x)+tierTag+'</span></span>'+speciesMatchups(meta.types,meta.typing.label,true)+'</span>'+
   '<span class="dex-result-stats" data-dex-result-stats title="'+(imported?'PokeMMO base stats':'National reference base stats')+'">'+dexCompactStats.map((label,i)=>'<span data-dex-result-stat="'+dexBaseStats[i][1]+'"><small>'+label+'</small><b>'+(values?.[i]??'—')+'</b></span>').join('')+'</span>'+
   '</span><span class="dex-result-arrow" aria-hidden="true">›</span>'+resultTraining(x,p,groups)+progressMarkup(x,true);
 }
@@ -833,12 +859,32 @@ function scheduleMatchupFit(){
    }
   }
   if(!root)return;
-  let pending=[...root.querySelectorAll('.dex-matchups-mini')];
-  // Batch writes then reads. Start at the original size and shrink only overflowing cards.
-  for(let step=25;step>=8&&pending.length;step--){
-   for(const el of pending)el.style.setProperty('--dex-match-scale',step/25);
-   pending=pending.filter(el=>el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth);
-  }
+  const badges=[...root.querySelectorAll('.dex-result-badges')];
+  const badgeWidths=badges.map(el=>{
+   const stats=el.closest('.dex-result-info').querySelector('[data-dex-result-stats]'),left=stats.firstElementChild.getBoundingClientRect().left;
+   const limit=Math.min(el.closest('.dex-compact-meta').getBoundingClientRect().right,stats.children[2].getBoundingClientRect().right);
+   return limit-left;
+  });
+  badges.forEach((el,i)=>el.style.setProperty('--dex-badge-limit',badgeWidths[i]+'px'));
+  const overflowing=el=>el.scrollHeight>el.clientHeight||el.scrollWidth>el.clientWidth;
+  // Batch writes then reads. Normal-sized text stays normal; only overflowing rows shrink.
+  const fit=(start,prop,min,oversize)=>{
+   let pending=start;
+   for(let step=25;step>=min&&pending.length;step--){
+    for(const el of pending)el.style.setProperty(prop,step/25);
+    pending=pending.filter(oversize);
+   }
+  };
+  fit([...root.querySelectorAll('.dex-matchups-mini')],'--dex-match-scale',8,overflowing);
+  fit(badges,'--dex-badge-scale',21,el=>el.scrollWidth>el.clientWidth);
+  // Preserve legible height even on the smallest header. Condense the badge pair
+  // together only after font sizing, and never spill into the matchup column.
+  const squeeze=badges.map((el,i)=>el.scrollWidth>el.clientWidth?Math.min(1,badgeWidths[i]/(el.scrollWidth+1)):1);
+  badges.forEach((el,i)=>el.style.setProperty('--dex-badge-squeeze',squeeze[i]));
+  fit([...root.querySelectorAll('.dex-result-location-value')],'--dex-location-scale',18,el=>{
+   const place=el.firstElementChild;
+   return place.scrollWidth>place.clientWidth||el.scrollWidth>el.clientWidth;
+  });
   root.dataset.dexMatchReady='true';
  });
 }
