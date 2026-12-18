@@ -380,7 +380,7 @@ function rankedEncounterRows(x,f,snapshot){
   '<span role="columnheader"'+(f.sort===id?' aria-sort="'+(f.descending?'descending':'ascending')+'"':'')+'><button type="button" data-dex-encounter-sort="'+id+'">'+label+(f.sort===id?(f.descending?' ↓':' ↑'):'')+'</button></span>').join('')+'<span role="columnheader">Info</span></div>';
  const leads=hints.length?'<h4>Additional lure references · rate not listed</h4>'+hints.map(l=>'<p>'+esc([l.region,l.area,l.sector,l.method,l.level!=null?'Lv '+l.level:'',l.condition].filter(Boolean).join(' · '))+'</p>').join(''):'';
  return (body?'<div class="dex-encounter-table" role="table" aria-label="Wild encounters">'+header+body+'</div>':'')+leads||
-  (activeEncounterFilterCount(f)&&(x.hints.length||available.some(l=>[l?.location_name,l?.location_name_full].some(name=>typeof name==='string'&&name.trim())))
+  (activeEncounterFilterCount(f)&&(x.hints.length||snapshot.rows.some(l=>[l?.location_name,l?.location_name_full].some(name=>typeof name==='string'&&name.trim())))
    ?'<p role="status">No encounters match these filters.</p><button type="button" data-dex-encounter-clear>Clear filters</button>'
    :'<p role="status">No encounter locations loaded. That doesn’t mean the Pokémon is unobtainable.</p>');
 }
