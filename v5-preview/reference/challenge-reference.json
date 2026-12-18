@@ -322,6 +322,10 @@
     "sinnoh-strength-wiki": {
       "type": "community-wiki",
       "url": "https://pokemmo.fandom.com/wiki/Strength"
+    },
+    "unova-looker-observation": {
+      "type": "firsthand-playthrough",
+      "url": "https://github.com/Aalund21/pokemmo-companion/issues/5#issuecomment-7611643760"
     }
   },
   "objectives": [
@@ -621,9 +625,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-guide"
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Both Plasma battles are story objectives after Cut opens access to the ruins."
+      "note": "Use Cut on the small tree to reach the ruins, then defeat both Team Plasma Grunts to rescue Munna. The pre-gym monkey gift is separate and optional."
     },
     {
       "id": "dreamyard-starter-gift",
@@ -678,7 +683,7 @@
       "sourceIds": [
         "zekrom"
       ],
-      "note": "Mandatory after the Elite Four, then no longer kept. Count the story catch separately from permanent collection, strict wild area-catch and party eligibility; shiny status is not established by this source."
+      "note": "Catch Zekrom in N’s Castle after the Elite Four. Its catch rate is boosted, but Master Balls cannot be used. You cannot keep it after the story, so this does not count toward permanent collection, strict wild area-catch or party eligibility; shiny status is unverified."
     },
     {
       "id": "bill-ticket",
@@ -1069,9 +1074,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
       ],
-      "note": "Recover the stolen Dragon Skull. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "After Lenora’s badge and the museum theft, head west from Nacrene into Pinwheel Forest. Follow Burgh into the forest and pursue Team Plasma off the paved road to recover the Dragon Skull. Hand it back to Lenora when she arrives, then take Skyarrow Bridge to Castelia."
     },
     {
       "id": "nacrene-n",
@@ -1088,7 +1094,7 @@
         "playthrough",
         "unova-farm-walkthrough-2022"
       ],
-      "note": "Defeat N before the first gym visit here. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "Go to the museum entrance in northeast Nacrene and battle N. Then head inside to the gym behind the museum exhibits for badge 2."
     },
     {
       "id": "castelia-plasma",
@@ -1103,9 +1109,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
       ],
-      "note": "Clear the story Plasma fight before Burgh’s gym. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "Before fighting Burgh, join the Team Plasma scene in Castelia. Fight the Grunt outside the building across from the gym, then go inside for the Ghetsis scene and Bianca’s stolen Pokémon. Return to the gym afterward for badge 3. The Smoke Ball pickup is separate."
     },
     {
       "id": "celestic-grunt",
@@ -1171,9 +1178,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "unova-farm-walkthrough-2022"
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Defeat N near the Mistralton exit. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "From the Route 6 entrance, use the small movable crystals to open the upper-floor path. Cross the bridge and descend to B1F. Follow the Plasma Grunt corridor, then take the stairs on the east side back up. Battle N near the exit and continue east to Mistralton City. B2F item pickups are a detour."
     },
     {
       "id": "slateport-aqua",
@@ -2331,9 +2339,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "unova-guide"
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Resolve the Plasma occupation inside the storage building; exact required individual grunt bindings remain unconfirmed.",
+      "note": "From Driftveil, head south to Cold Storage and enter the warehouse at the southwest end. Cross the ice to reach the cargo container inside. Defeat the four Team Plasma Grunts there, then head back to Driftveil Gym for Clay. The later visit to Zinzolin is not part of this rescue.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2344,9 +2353,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Speak with Skyla at the summit and ring the bell before her gym challenge.",
+      "note": "Leave Mistralton northeast onto Route 7 and follow it north to Celestial Tower. Take the stairs floor by floor to the roof, speak with Skyla, and ring the bell. Return to Mistralton Gym for badge 6. Fly back if usable, or retrace Route 7.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2357,9 +2367,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
-      "note": "Reach the summit and witness N's story encounter after the Icirrus gym.",
+      "note": "After Brycen, head north from Icirrus into Dragonspiral Tower. Climb the fallen pillars if you do not have Strength, use the southern ledges to reach the next stairs, and work inward across the ring bridges. Continue past the Plasma Grunts to N’s scene at the summit. Relic Castle is next.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2370,9 +2381,10 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Reach the story confrontation with Alder and Ghetsis after Dragonspiral Tower.",
+      "note": "From Nimbasa, head south to Route 4 and take the western branch into Desert Resort. Enter Relic Castle and use the stairs and quicksand drops to descend past Team Plasma to Alder and Ghetsis. The fossil choice is a separate pickup. After the scene, return to Nacrene Museum for the story stone.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2516,9 +2528,11 @@
       "targets": [],
       "sourceIds": [
         "unova-guide",
-        "area-unova-wellspring-cave"
+        "area-unova-wellspring-cave",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Resolve the Plasma stolen Pokémon rescue; exact individual grunt grouping unresolved.",
+      "note": "Meet Cheren at the cave entrance. Go inside and resolve the Team Plasma rescue, then backtrack east to the Route 3 junction and take the south branch toward Nacrene. The deeper cave is not part of this story visit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2535,9 +2549,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-4"
+        "area-unova-route-4",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Win the documented rival encounter.",
+      "note": "Once outside Castelia, follow Route 4 to Cheren’s battle, then continue north to Nimbasa. This is a separate fight from Bianca at the city exit. You can skip the Desert Resort branch on this visit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2549,9 +2564,10 @@
       "targets": [],
       "sourceIds": [
         "unova-guide",
-        "area-unova-opelucid-city"
+        "area-unova-opelucid-city",
+        "playthrough"
       ],
-      "note": "Complete the Drayden house story dialogue before the gym; source-listed area note.",
+      "note": "On arrival, speak with Alder. Follow Iris into Drayden’s house and finish the dialogue, then head northwest to the gym. Win one gym battle for the Legend Badge (badge 8).",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2785,9 +2801,10 @@
       "targets": [],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Choose a starter at home before the rival encounters.",
+      "note": "Open Juniper’s gift box upstairs at home in Nuvema and choose Snivy, Tepig, or Oshawott. Bianca and Cheren battle you there before you leave.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2804,9 +2821,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Initial Bianca encounter listed; verify whether a win is required.",
+      "note": "Battle Bianca upstairs at home, immediately after choosing your starter. Cheren is next.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2823,9 +2841,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Initial Cheren encounter listed; verify whether a win is required.",
+      "note": "Battle Cheren in the same room after Bianca. Then go downstairs and speak with Mom before heading to Juniper’s lab.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2842,9 +2861,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Receive the Pokédex after the initial rival encounters.",
+      "note": "Check in with Bianca at her house, then meet Cheren by Juniper’s lab. Get the Pokédex inside. Leave Nuvema via Route 1 and follow the route north to Accumula.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2942,9 +2962,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-accumula-town"
+        "area-unova-accumula-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "First N encounter is listed; victory requirement not independently reviewed.",
+      "note": "Meet Juniper at the Pokémon Center in Accumula. After leaving, find Cheren by the gathering to the west and battle N. Leave town west onto Route 2.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2961,9 +2982,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-2"
+        "area-unova-route-2",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter on Route 2; verify progression after defeat or loss.",
+      "note": "Follow Route 2 toward the north end and battle Bianca before entering Striaton.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2980,9 +3002,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter; exact required status and story stage need review.",
+      "note": "Speak with Cheren at the Trainers’ School in northwest Striaton to battle him. For badge 1, head east from the Pokémon Center to the gym. Choose the floor panel whose type beats the type shown on the curtain.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2999,9 +3022,11 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Receive Cut from Fennel after the gym.",
+      "note": "After badge 1, meet Fennel upstairs in her house for HM Cut. Bring a Pokémon that can use Cut, then leave Striaton to the northeast for the Dreamyard.",
       "visitStage": {
         "id": "after-gym",
         "label": "After Striaton Gym",
@@ -3023,9 +3048,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "C-Gear gift after Dreamyard rescue is source-listed; actual PokeMMO requirement for Route 3 needs review.",
+      "note": "After the Dreamyard rescue, return upstairs to Fennel before leaving north for Route 3. She gives the C-Gear on the documented route; the guide does not treat it as a confirmed access requirement.",
       "visitStage": {
         "id": "after-dreamyard",
         "label": "After Dreamyard rescue",
@@ -3047,9 +3073,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-3"
+        "area-unova-route-3",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter; verify exact mandatory victory behavior.",
+      "note": "Pass the Day Care on Route 3 and take the western branch to battle Cheren. Follow him farther west to Wellspring Cave.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -3066,9 +3093,11 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-8"
+        "area-unova-route-8",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Listed rival battle; verify mandatory victory and Dark Stone gate separately.",
+      "note": "Battle Bianca on Route 8, then head east across Tubeline Bridge and follow Route 9 to Opelucid City. The Moor of Icirrus and Shopping Mall Nine are detours.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -3297,7 +3326,7 @@
           "npc:unova:castelia-city:rival-bianca"
         ]
       ],
-      "note": "Resolve the rival encounter on departure toward Route 4; precise mandatory victory behavior unverified.",
+      "note": "After Burgh, take Castelia’s northern road toward the Route 4 exit and battle Bianca before leaving the city.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3316,7 +3345,7 @@
           "npc:unova:nimbasa-city:team-plasma-grunt"
         ]
       ],
-      "note": "Resolve the Day-Care man's Plasma encounter before receiving the bicycle.",
+      "note": "At the southern entrance to Nimbasa from Route 4, help the Day-Care man by defeating the Team Plasma Grunt.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3335,7 +3364,7 @@
           "bike"
         ]
       ],
-      "note": "Receive the bicycle after the rescue; acquisition is distinct from winning the battle.",
+      "note": "Talk to the Day-Care man after the rescue to receive the Bicycle. It is his gift, not payment from the battle. Continue east toward the amusement park.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3354,7 +3383,7 @@
           "npc:unova:nimbasa-city:n"
         ]
       ],
-      "note": "Resolve N's amusement park encounter before the gym on the documented route.",
+      "note": "Head to the Ferris wheel in Nimbasa’s eastern amusement park. Go through N’s scene and battle there before taking on Elesa for badge 4. The Battle Subway is separate.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3373,7 +3402,7 @@
           "npc:unova:route-5:rival-cheren"
         ]
       ],
-      "note": "Resolve Cheren's battle on the westward route after Elesa.",
+      "note": "After Elesa, leave Nimbasa by the northwest exit onto Route 5. Battle Cheren, then continue past the Alder scene to the Driftveil Drawbridge. Cross into Driftveil City; Cold Storage is next.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
@@ -3392,11 +3421,12 @@
           "npc:unova:driftveil-city:rival-bianca"
         ]
       ],
-      "note": "Battle Bianca after Clay, before the Route 6 departure.",
+      "note": "After beating Clay, meet and battle Bianca at the northwest end of Driftveil, on the way to Route 6.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3411,11 +3441,12 @@
           "fly"
         ]
       ],
-      "note": "Receive Fly after the rival encounter; actual use and unlocked destinations are separate.",
+      "note": "Bianca gives you HM Fly after the battle. Continue west to Route 6 on foot; you do not need to fly to reach Chargestone Cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3425,11 +3456,12 @@
       "areaId": "unova:route-6",
       "kind": "story-action",
       "targets": [],
-      "note": "Resolve the web obstruction at the Chargestone entrance following Clay's gym. Current exact trigger and tile not established.",
+      "note": "Follow Route 6 northwest to the web at Chargestone Cave. Approach the blocked entrance after earning Clay’s badge so he can clear it. Do not take the Surf detour to Mistralton Cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3444,11 +3476,12 @@
           "npc:unova:twist-mountain:rival-cheren"
         ]
       ],
-      "note": "Battle Cheren at the Route 7 approach to Twist Mountain; canonical area binding does not establish a tile.",
+      "note": "After earning Skyla’s Jet Badge, re-enter Route 7 from Mistralton. This time take the northeast branch toward Twist Mountain rather than returning to Celestial Tower. Fight Cheren at the stairs before entering the cave.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3463,11 +3496,12 @@
           "surf"
         ]
       ],
-      "note": "Receive Surf from Alder after the rival battle, before the mountain crossing.",
+      "note": "Alder hands over HM Surf after Cheren. Walk into Twist Mountain and follow the first tunnel outside. In winter, take the snow route north, cross east to the second doorway, and use the east exit to Icirrus. Outside winter, take the south doorway off the east path and work around the quarry through the connected tunnels. The final eastward corridor past Cheren leads to Icirrus. Head north in town to Brycen’s gym for badge 7.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3496,12 +3530,13 @@
           "master"
         ]
       ],
-      "note": "Juniper's gift after the gym on the documented route; mandatory collection status unverified, not permission to use it on temporary Zekrom.",
+      "note": "After the Legend Badge, leave the gym. Juniper gives you the Master Ball before you head northeast to Route 10. Save it for another catch: the game does not allow it on story Zekrom.",
       "proposedClassification": "unknown",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "zekrom"
       ],
       "reviewStatus": "reference-review"
     },
@@ -3515,11 +3550,12 @@
           "npc:unova:route-10:rival-cheren"
         ]
       ],
-      "note": "Resolve the rival encounter before the badge gates on the documented first-story route.",
+      "note": "Head northeast from Opelucid to Route 10 and beat Cheren before the badge-check gates. Bianca’s two Max Revives are a separate gift. Continue through the eight badge checks to Victory Road. At the ice gate, slide north, east, north, west, then north again.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3546,11 +3582,12 @@
           "npc:unova:pokemon-league:elite-four-caitlin"
         ]
       ],
-      "note": "Win all four initial League battles; no order imposed here. Alder is not part of the initial League clear.",
+      "note": "From Route 10, enter Victory Road and take the first stairs. Leave the cave to the south, slide down once, then take the cave entrance to the east. Climb two stairways and go outside to the far-west cave. Climb again, leave through the east exit, slide south, then climb the last stairs and head north to the League. Skip Surf and Strength item detours on this route. Heal and stock Poké Balls before beating the four initial Elite Four members in any order. Alder is not part of this first clear.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "playthrough"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3584,11 +3621,12 @@
           "npc:unova:n-s-castle:team-plasma-leader-ghetsis"
         ]
       ],
-      "note": "Defeat Ghetsis after N. The last battle does not itself establish the exact completion flag or subsequent forced dialogue.",
+      "note": "Defeat Ghetsis after N and let the ending finish. Back home in Nuvema Town, go downstairs: Looker stops you automatically and gives you the Super Rod. There is no extra battle; the six-sage hunt afterward is optional.",
       "classification": "unknown",
       "sourceIds": [
         "unova-farm-walkthrough-2022",
-        "unova-guide"
+        "unova-guide",
+        "unova-looker-observation"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"

@@ -322,3 +322,93 @@ test('Rusturf rescue targets exactly the initial Aqua Grunt, separate from colle
   assert.deepEqual(objective('rusturf-devon-goods').targets, [['items', 'goods']]);
   assert.equal(T.checkpoint(routes, JSON.stringify(['hoenn:route-116', 'trainers', id])), null);
 });
+
+test('Opelucid walkthrough directs players across the bridge and toward Route 10 without adding a gift gate', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ assert.match(plan.get('route8-bianca').note,/Tubeline Bridge.*Route 9/);
+ assert.match(plan.get('opelucid-dialogue').note,/Alder.*Iris.*Drayden.*Legend Badge/);
+ assert.deepEqual(plan.get('unova-gym7').previous.map(row=>row.id),['opelucid-dialogue']);
+ assert.match(plan.get('opelucid-master-ball').note,/Juniper.*Route 10/);
+ assert.equal(plan.get('opelucid-master-ball').classification,'unknown');
+ assert.deepEqual(plan.get('route10-cheren').previous.map(row=>row.id),['unova-gym7']);
+ assert.match(plan.get('route10-cheren').note,/badge checks to Victory Road/);
+ const gym=byId.get('unova:opelucid-city').trainers.find(t=>t.gymActivityId==='gym:Unova:7');
+ assert.match(gym.note,/one battle.*Legend Badge.*Route 10/);
+});
+
+test('Unova guide explains story Zekrom and the automatic Looker handoff without a new gate', () => {
+ const C=require('../v5-challenge.js');
+ const plan=C.storyReferencePlan('Unova',routes);
+ const byGuideId=new Map(plan.map(row=>[row.id,row]));
+ assert.match(byGuideId.get('opelucid-master-ball').note,/does not allow it on story Zekrom/);
+ assert.match(byGuideId.get('n-castle-story-zekrom').note,/Master Balls cannot be used/);
+ const finale=byGuideId.get('castle-ghetsis-battle');
+ assert.deepEqual(finale.previous.map(row=>row.id),['castle-n-battle']);
+ assert.match(finale.note,/Nuvema Town.*go downstairs.*Looker stops you automatically.*Super Rod/);
+ assert.match(finale.note,/no extra battle.*six-sage hunt afterward is optional/);
+ assert.equal(finale.classification,'unknown');
+ assert.equal(plan.some(row=>row.id.includes('looker')),false);
+});
+
+test('Unova guide bridges the badge gates and Victory Road without adding League objectives', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const league=plan.get('unova-first-elite-four');
+ assert.match(plan.get('route10-cheren').note,/north, east, north, west, then north/);
+ assert.deepEqual(league.previous.map(row=>row.id),['route10-cheren']);
+ assert.match(league.note,/entrance to the east.*far-west cave.*east exit.*head north to the League/);
+ assert.match(league.note,/Skip Surf and Strength item detours/);
+ assert.match(league.note,/four initial Elite Four members in any order.*Alder is not part/);
+ assert.equal(R.storyReviewCandidates.find(row=>row.id===league.id).targets.length,4);
+});
+
+test('Unova midgame guide connects the Cold Storage rescue to Skyla without adding detours as gates', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['cold-storage-plasma','unova-gym4','driftveil-bianca','driftveil-fly','route6-clay-clearance','chargestone-n','celestial-bell','unova-gym5'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('cold-storage-plasma').note,/warehouse.*container.*four Team Plasma Grunts.*Driftveil Gym/);
+ assert.match(plan.get('driftveil-fly').note,/Route 6 on foot/);
+ assert.match(plan.get('route6-clay-clearance').note,/web at Chargestone Cave.*Surf detour to Mistralton Cave/);
+ assert.match(plan.get('chargestone-n').note,/B1F.*Plasma Grunt corridor.*Battle N.*Mistralton City.*B2F/);
+ assert.match(plan.get('celestial-bell').note,/Route 7.*roof.*Skyla.*bell.*Mistralton Gym.*retrace Route 7/);
+ assert.deepEqual(R.storyReviewCandidates.find(row=>row.id==='cold-storage-plasma').targets,[]);
+});
+
+test('Unova guide distinguishes Twist Mountain seasons and carries the story to the museum', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['unova-gym5','twist-cheren','twist-surf','unova-gym6','dragonspiral-n','relic-castle-confrontation','nacrene-dark-stone'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('twist-cheren').note,/Jet Badge.*Route 7.*Cheren at the stairs/);
+ assert.match(plan.get('twist-surf').note,/Alder.*Surf.*winter.*snow.*second doorway.*Outside winter.*quarry.*Brycen/);
+ assert.match(plan.get('dragonspiral-n').note,/pillars if you do not have Strength.*ring bridges.*N’s scene/);
+ assert.match(plan.get('relic-castle-confrontation').note,/Desert Resort.*quicksand.*Alder and Ghetsis.*fossil choice is a separate pickup.*Nacrene Museum/);
+ assert.deepEqual(R.storyReviewCandidates.find(row=>row.id==='relic-castle-confrontation').targets,[]);
+});
+
+test('Unova opening guide follows the starter and Cut handoffs all the way to Nacrene', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['nuvema-starter','nuvema-bianca','nuvema-cheren','nuvema-dex','accumula-n','route2-bianca','striaton-cheren','unova-gym0','striaton-cut','dreamyard-story-grunts','striaton-cgear','route3-cheren','wellspring-rescue','nacrene-n','unova-gym1'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('nuvema-dex').note,/Juniper’s lab.*Pokédex.*Route 1.*Accumula/);
+ assert.match(plan.get('striaton-cut').note,/badge 1.*Fennel.*HM Cut.*Dreamyard/);
+ assert.match(plan.get('dreamyard-story-grunts').note,/both Team Plasma Grunts.*monkey gift.*optional/);
+ assert.equal(plan.get('striaton-cgear').classification,'unknown');
+ assert.match(plan.get('wellspring-rescue').note,/backtrack east.*Route 3 junction.*south branch.*Nacrene/);
+ assert.match(plan.get('nacrene-n').note,/museum entrance.*battle N.*badge 2/);
+});
+
+test('Unova guide follows the museum theft to Driftveil and distinguishes the two Plasma rescues', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['unova-gym1','pinwheel-skull','castelia-plasma','unova-gym2','castelia-bianca','route4-cheren','nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','unova-gym3','route5-cheren','cold-storage-plasma'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('pinwheel-skull').note,/museum theft.*Dragon Skull.*Lenora.*Skyarrow Bridge/);
+ assert.match(plan.get('castelia-plasma').note,/across from the gym.*Ghetsis.*badge 3.*Smoke Ball pickup is separate/);
+ assert.match(plan.get('nimbasa-bicycle').note,/his gift, not payment/);
+ assert.match(plan.get('nimbasa-n').note,/Ferris wheel.*Elesa.*Battle Subway is separate/);
+ assert.match(plan.get('route5-cheren').note,/Alder.*Driftveil Drawbridge.*Cold Storage/);
+});
