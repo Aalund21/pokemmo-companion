@@ -105,5 +105,5 @@ function ownedRequestCandidatePanel(r,i){
  if(q.rows.length>20)body+='<small>First 20 candidates shown.</small>';
  return details('Compare your imported Pokémon',body,'v5-npc-request-owned-'+r.id+'-'+i.id);
 }
-return {npcPrerequisitePanel,npcRewardUsePanel,pokemonRewardRequestPanel,collectibleMilestonePanel,battleRewardPanel,npcTradePanel,ownedTradeCandidatePanel,nonbattleNPCPanel,trainerRewardPanel,ownedRequestCandidatePanel,registerBattleRewardLinks};
+return {npcRouteButton,npcPrerequisitePanel,npcRewardUsePanel,pokemonRewardRequestPanel,collectibleMilestonePanel,battleRewardPanel,npcTradePanel,ownedTradeCandidatePanel,nonbattleNPCPanel,trainerRewardPanel,ownedRequestCandidatePanel,registerBattleRewardLinks};
 };

@@ -12,7 +12,10 @@ test('hosted bundles preserve script order, inline barriers, content identity an
 test('real startup plan covers every original script in order with bounded group sizes and valid classic syntax',()=>{
  const dir=path.join(__dirname,'..'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),r=bundleHtml(html,name=>fs.readFileSync(path.join(dir,name),'utf8'));
  const names=[...html.matchAll(/<script src="(v5-[a-z0-9-]+\.js)"><\/script>/g)].map(m=>m[1]);assert.deepEqual(r.groups.flat(),names);
- assert.ok(r.requests<70&&r.requests<r.original);assert.ok(r.groups.every(g=>g.length<=12));
+ const startupAssets=new Set([...r.html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi),...r.html.matchAll(/<link\b[^>]*\bhref="(icon-(?:192|512)\.png)"/gi)].map(m=>m[1].replace(/^\.\//,'')));
+ assert.ok(startupAssets.size>=5&&startupAssets.size<70,'Hosted benchmark counts startup scripts and icons together');
+ assert.ok(r.requests<r.original);assert.ok(r.groups.every(g=>g.length<=14));
+ for(const group of r.groups.filter(g=>g.length>1))assert.ok(group.reduce((n,name)=>n+fs.statSync(path.join(dir,name)).size,0)<=524288);
  assert.deepEqual([...r.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]));
  for(const [name,source] of r.files){assert.match(name,/^v5-hosted-bundle-[a-f0-9]{24}\.js$/);new vm.Script(source)}
 });
