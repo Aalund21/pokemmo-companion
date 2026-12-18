@@ -40,8 +40,28 @@ async function writeAtlasMaps(records,name,replace=false){
   tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Atlas write aborted'));tx.onerror=e=>reject(failure||e.target?.error||tx.error||Error('Atlas write failed'));
  })}finally{d.close()}return result;
 }
+// Fresh per-owner record plans are synchronous while the transaction is active.
+// No image decoding or user interaction belongs inside this callback.
+async function withFreshAtlasRows(name,plan,{abortMessage='Atlas write aborted',errorMessage='Atlas write failed',exposeFailure=true}={}){
+ const d=await open();let result;
+ try{await new Promise((resolve,reject)=>{
+  const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),q=s.index('owner').getAll(name);let failure;
+  const write=(row,replace=false,allowLegacy=false)=>{
+   if(row.owner!==name)throw Error('Profile mismatch');
+   const encoded=allowLegacy&&!atlasImageBytes.has(row.blob)?row:storedAtlasRecord(row);
+   return replace?s.put(encoded):s.add(encoded);
+  };
+  q.onsuccess=()=>{try{
+   if(!isCurrent(name))throw Error('Profile changed');
+   const rows=q.result.map(hydrateAtlasRecord);
+   result=plan(rows,{add:row=>write(row),putExisting:row=>write(row,true,true)});
+   if(result&&typeof result.then==='function')throw Error('Atlas transaction plan must be synchronous');
+  }catch(e){if(exposeFailure)failure=e;tx.abort()}};
+  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error(abortMessage));tx.onerror=()=>reject(failure||tx.error||Error(errorMessage));
+ })}finally{d.close()}return result;
+}
 async function insertEmptyAtlas(records,name){const d=await open();try{await new Promise((res,rej)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),q=s.index('owner').count(name);q.onsuccess=()=>{if(q.result!==0||!isCurrent(name)){tx.abort();return}for(const m of records)s.add(storedAtlasRecord(m))};tx.oncomplete=res;tx.onabort=()=>rej(tx.error||Error('Atlas restore aborted'));tx.onerror=()=>rej(tx.error||Error('Atlas restore failed'))})}finally{d.close()}}
 async function deleteInsertedAtlas(ids){const d=await open();try{await new Promise((res,rej)=>{const tx=d.transaction('maps','readwrite');for(const id of ids)tx.objectStore('maps').delete(id);tx.oncomplete=res;tx.onabort=()=>rej(tx.error)})}finally{d.close()}}
-return {open,db,prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord,hasPreparedImage:blob=>atlasImageBytes.has(blob),writeAtlasMaps,insertEmptyAtlas,deleteInsertedAtlas};
+return {open,db,prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord,hasPreparedImage:blob=>atlasImageBytes.has(blob),writeAtlasMaps,withFreshAtlasRows,insertEmptyAtlas,deleteInsertedAtlas};
 };
 if(typeof module!=='undefined'&&module.exports)module.exports=V5AtlasLocalStorage;

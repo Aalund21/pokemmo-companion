@@ -3,7 +3,7 @@
 const T=V5TilePath,A=V5Atlas;
 let owner='',maps=[],loading='',loadEpoch=0,imageURL='',imageBlob=null,imageOwner='',imageMap='',busy=false,error='';
 const prefs=()=>V().ui.atlasV5??={layers:{},zoom:100,mode:'marker'};
-const {open,db,prepareAtlasBlob,hydrateAtlasRecord,storedAtlasRecord,hasPreparedImage,writeAtlasMaps,insertEmptyAtlas,deleteInsertedAtlas}=V5AtlasLocalStorage({A,getIndexedDB:()=>indexedDB,isCurrent:name=>state.current===name});
+const {db,prepareAtlasBlob,writeAtlasMaps,withFreshAtlasRows,insertEmptyAtlas,deleteInsertedAtlas}=V5AtlasLocalStorage({A,getIndexedDB:()=>indexedDB,isCurrent:name=>state.current===name});
 async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
@@ -400,7 +400,7 @@ globalThis.V5AtlasLocalImport=async function({name,title,region,floor,source,res
  if(!(blob instanceof Blob)||blob.type!=='image/png'||blob.size>20*1024*1024)throw Error('Invalid reconstructed PNG');
  const [width,height]=await dims(blob);if(width!==m.width||height!==m.height)throw Error('Image and calibrated grid differ');
  await prepareAtlasBlob(blob);if(state.current!==name)throw Error('Profile changed');
- const d=await open();try{await new Promise((resolve,reject)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),q=s.index('owner').getAll(name);q.onsuccess=()=>{try{const rows=q.result.map(hydrateAtlasRecord);if(state.current!==name)throw Error('Profile changed');A.atlasCapacity(rows,[{...m,blob}],name);s.add(storedAtlasRecord({...m,blob}))}catch{tx.abort()}};tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Atlas storage budget exceeded or profile changed'));tx.onerror=()=>reject(tx.error||Error('Atlas import failed'))})}finally{d.close()}
+ await withFreshAtlasRows(name,(rows,{add})=>{if(state.current!==name)throw Error('Profile changed');A.atlasCapacity(rows,[{...m,blob}],name);add({...m,blob})},{abortMessage:'Atlas storage budget exceeded or profile changed',errorMessage:'Atlas import failed',exposeFailure:false});
  if(state.current===name){if(owner===name)maps.push({...m,blob});prefs().selected=m.id;prefs().mode='none';crossResult=null;playResult=null;focusedMarker=null;save()}
  return m.id;
  }finally{busy=false}
@@ -675,43 +675,14 @@ document.addEventListener('click',e=>mappingReview.graphAction(e));
 // Separate local workspace storage: no map/profile mutation or server sync.
 const groundWorkspaceRoute='unova:relic-castle';
 const groundWorkspaceKey=name=>'pokemmo-v5-ground-workspace:'+encodeURIComponent(name)+':'+groundWorkspaceRoute;
-function currentGroundWorkspace(){
- const inputs=groundSectionDrafts.owner===state.current?groundSectionDrafts.inputs:new Map();
- return A.groundWorkspaceRecord(groundWorkspaceRoute,[...inputs].map(([patchId,input])=>({patchId,input})),[...groundGraphLinks().values()],T);
-}
-function restoreGroundWorkspace(raw,name){
- if(state.current!==name)throw Error('Profile changed during workspace restore');
- const q=A.groundWorkspaceValidate(groundWorkspaceRoute,raw,T);
- // Replace only after validation succeeds; clear derived previews and fits.
- groundSectionDrafts={owner:name,inputs:new Map(q.calibrations.map(x=>[x.patchId,x.input]))};
- groundGraphDraft={owner:name,links:new Map(q.links.map(x=>[JSON.stringify([x.firstId,x.secondId].sort()),{firstId:x.firstId,secondId:x.secondId,anchors:x.anchors}]))};
- groundTileResult=null;groundFitResult=null;
-}
-function groundWorkspacePanel(){
- const inputs=groundSectionDrafts.owner===state.current?groundSectionDrafts.inputs:new Map(),links=groundGraphLinks();
- let saved='Not saved in this browser';try{const raw=localStorage.getItem(groundWorkspaceKey(state.current));if(raw){const q=A.groundWorkspaceValidate(groundWorkspaceRoute,JSON.parse(raw),T);saved=q.calibrations.length+' saved calibrations · '+q.links.length+' saved alignment edges';}}catch(err){saved='Saved workspace needs review: '+err.message;}
- return details('Calibration workspace save / restore','<p>Save input evidence and staged alignment edges for this profile on this browser, or export a portable JSON workspace. Restoring recalculates diagnostics and does not import a map, activate routing or change the profile backup. The file contains traced source geometry signatures and no raw images.</p><p>'+esc(inputs.size+' current calibrations · '+links.size+' current edges · '+saved)+'</p><div class="actions"><button type="button" data-ground-workspace-action="save">Save locally</button><button type="button" data-ground-workspace-action="load">Restore saved workspace</button><button type="button" data-ground-workspace-action="export">Export workspace JSON</button></div><form data-ground-workspace-import="1"><label>Workspace JSON file<input type="file" name="workspace" accept=".json,application/json" required></label><label class="check"><input type="checkbox" name="confirmed" required>Replace current calibration and staged alignment drafts only</label><button type="submit">Import workspace</button></form>','v5-ground-workspace');
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ground-workspace-action]');if(!b)return;try{
- const name=state.current,action=b.dataset.groundWorkspaceAction,key=groundWorkspaceKey(name);
- if(action==='save'){const q=currentGroundWorkspace();if(localStorage.getItem(key)&&!confirm('Replace this browser’s saved calibration workspace?'))return;localStorage.setItem(key,JSON.stringify(q));rerender();}
- else if(action==='load'){const raw=localStorage.getItem(key);if(!raw)throw Error('No saved workspace for this profile');if(!confirm('Replace current calibration and alignment drafts with the saved workspace?'))return;restoreGroundWorkspace(JSON.parse(raw),name);rerender();}
- else if(action==='export')downloadText('pokemmo-ground-workspace.json',JSON.stringify(currentGroundWorkspace(),null,2),'application/json');
- }catch(err){alert(err.message);}});
-document.addEventListener('submit',async e=>{if(!e.target.dataset.groundWorkspaceImport)return;e.preventDefault();const name=state.current;try{const file=e.target.elements.workspace.files[0];if(!e.target.elements.confirmed.checked||!file||file.size>1024*1024)throw Error('Confirm replacement and choose a workspace JSON under 1 MB');const raw=JSON.parse(await file.text());restoreGroundWorkspace(raw,name);rerender();}catch(err){alert(err.message);}});
-function groundFullBackup(){
- return A.groundReviewBackupValidate(groundWorkspaceRoute,{format:'pokemmo-v5-ground-review-backup',version:1,routeId:groundWorkspaceRoute,workspace:currentGroundWorkspace(),fields:groundFieldRecords(),objects:groundObjectRecords(),passages:groundPassageRecords(),decisions:groundDecisionRecords(),progress:groundProgressRecords(),itinerary:groundSavedItinerary()},T);
-}
-function groundFullBackupSummary(x){const z=x.summary;return z.calibrations+' calibrations · '+z.alignmentEdges+' staged edges · '+z.fields+' terrain records · '+z.objects+' object observations · '+z.passages+' passages · '+z.decisions+' review decisions · '+z.progress+' progress records · '+(z.itinerary?'itinerary included':'no itinerary')+' · '+(z.staleFields+z.staleObjects+z.staleDecisions+z.stalePassages+z.staleProgress)+' stale evidence records'+(z.graphIssue?' · Graph needs review: '+z.graphIssue:'');}
-function groundFullBackupPanel(){
- let status;try{status=groundFullBackupSummary(groundFullBackup());}catch(err){status='Current backup needs review: '+err.message;}
- return details('Complete mapping review backup','<p>Portable local backup of all current mapping review collections. Restore replaces these collections for the selected profile, not the active atlas, main profile or raw images. A stale itinerary blocks export or restore until corrected or removed. Restore calibration drafts before exporting if they were saved separately.</p><p>'+esc(status)+'</p><button type="button" data-ground-full-export="1">Export complete mapping review backup</button><form data-ground-full-import="1"><label>Complete review backup JSON<input type="file" name="backup" accept=".json,application/json" required></label><label class="check"><input type="checkbox" name="confirmed" required>Replace all mapping review records for this profile</label><button type="submit">Review and restore backup</button></form>','v5-ground-full-backup');
-}
+function currentGroundWorkspace(){return groundWorkspace.currentGroundWorkspace()}
+function groundWorkspacePanel(){return groundWorkspace.groundWorkspacePanel()}
+document.addEventListener('click',e=>groundWorkspace.workspaceAction(e));
+document.addEventListener('submit',e=>groundWorkspace.workspaceImport(e));
+function groundFullBackup(){return groundWorkspace.groundFullBackup()}
+function groundFullBackupPanel(){return groundWorkspace.groundFullBackupPanel()}
 document.addEventListener('click',e=>mappingReview.fullExport(e));
-document.addEventListener('submit',async e=>{if(!e.target.dataset.groundFullImport)return;e.preventDefault();const name=state.current;try{const file=e.target.elements.backup.files[0];if(!file||file.size>16*1024*1024||!e.target.elements.confirmed.checked)throw Error('Confirm replacement and select a JSON backup under 16 MB');const raw=JSON.parse(await file.text());if(name!==state.current)throw Error('Profile changed during import');const x=A.groundReviewBackupValidate(groundWorkspaceRoute,raw,T),b=x.backup;if(!confirm('Replace mapping review records for this profile? '+groundFullBackupSummary(x)))return;
- const entries=[[groundWorkspaceKey(name),b.workspace],[groundFieldKey(name),b.fields],[groundObjectKey(name),b.objects],[groundPassageStorageKey(name),b.passages],[groundDecisionKey(name),b.decisions],[groundProgressKey(name),b.progress],[groundItineraryKey(name),b.itinerary]].map(([k,v])=>[k,JSON.stringify(v)]);
- A.groundReviewStorageReplace(localStorage,entries);restoreGroundWorkspace(b.workspace,name);groundNavPreview=null;groundMultiNavPreview=null;rerender();
- }catch(err){alert(err.message);}});
+document.addEventListener('submit',e=>groundWorkspace.fullImport(e));
 function relicSupplementalPanel(){
  const q=A.relicSupplementalEvidence('unova:relic-castle');if(!q)return '';
  const ready=A.relicSupplementalReadiness('unova:relic-castle',currentGroundWorkspace(),T),refs=new Map(A.relicRecordedObjectReferences(routeRefs().find(r=>r.id==='unova:relic-castle')).map(x=>[x.observationId,x]));
@@ -748,19 +719,13 @@ const expansionZonePrefs=m=>{const u=prefs();if(u.expansionZoneV5?.mapId!==m.id)
 const expansionPlotPrefs=m=>{const u=prefs();if(u.expansionPlotV5?.mapId!==m.id)u.expansionPlotV5={mapId:m.id,page:0};return u.expansionPlotV5};
 const {regionalCapturePanel,reconstructionInventoryPanel,reconstructionBatchPanel,reconstructionPatchPanel,expansionAnnotationPanel,expansionConnectionPanel,expansionPathPanel,expansionZonePanel,expansionPlotPanel,reconstructionCapturePanel,reconstructionQueue,reconstructionOverlay,reconstructionInfo}=V5AtlasReconstructionView({A,T,esc:(...args)=>esc(...args),details:(...args)=>details(...args),fA,grid:(...args)=>grid(...args),field:(...args)=>field(...args),select:(...args)=>select(...args),atlasPageButtons:(...args)=>atlasPageButtons(...args),getMaps:()=>maps,reconstructionInventory,reconstructionInventoryPrefs,getRegions:()=>regions,currentSourceBatch,mapLabel,reconstructionReview,patchSources,currentPatchPreview,currentAlignment,expansionReviewPrefs,expansionConnectionPrefs,expansionZonePrefs,expansionPlotPrefs,getLinks:()=>cross().links,encounterData,farmData,getPlotReview:()=>V5PlotReview,reconstructionPrefs,currentWindow:m=>reconstructionWindow?.map===m&&reconstructionWindow.owner===state.current?reconstructionWindow.window:null});
 async function relocateExpandedPlots(m,keys,confirmed,name){
- const d=await open();let result;try{
- await new Promise((resolve,reject)=>{
-  const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),request=s.index('owner').getAll(name);let failure;
-  request.onsuccess=()=>{try{
-   if(state.current!==name||owner!==name)throw Error('Profile changed');
-   const fresh=request.result.map(hydrateAtlasRecord),selected=fresh.find(x=>x.id===m.id);if(!selected)throw Error('Expanded map missing');
-   const updates=A.applyExpansionPlots(selected,fresh,farmData().plots,keys,confirmed,T,V5PlotReview),by=new Map(updates.map(x=>[x.id,x]));
-   for(const x of updates)s.put(hasPreparedImage(x.blob)?storedAtlasRecord(x):x);
-   result=fresh.map(x=>by.get(x.id)||x);
-  }catch(e){failure=e;tx.abort()}};
-  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Plot relocation aborted'));tx.onerror=()=>reject(failure||tx.error||Error('Plot relocation failed'));
- });
- }finally{d.close()}
+ const result=await withFreshAtlasRows(name,(fresh,{putExisting})=>{
+  if(state.current!==name||owner!==name)throw Error('Profile changed');
+  const selected=fresh.find(x=>x.id===m.id);if(!selected)throw Error('Expanded map missing');
+  const updates=A.applyExpansionPlots(selected,fresh,farmData().plots,keys,confirmed,T,V5PlotReview),by=new Map(updates.map(x=>[x.id,x]));
+  for(const x of updates)putExisting(x);
+  return fresh.map(x=>by.get(x.id)||x);
+ },{abortMessage:'Plot relocation aborted',errorMessage:'Plot relocation failed'});
  if(state.current===name&&owner===name){maps=result;crossResult=null;playResult=null;focusedMarker=null;throughResult=null;const u=prefs();u.layers??={};u.layers['Farm plots']=true;save();rerender()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reconstruction-window],#v5-reconstruction-export');if(!b||owner!==state.current||busy)return;try{const m=selected(),r=reconstructionReview(m);if(!r?.counts)throw Error('Choose a current calibrated reconstruction');if(b.id==='v5-reconstruction-export'){downloadText('private-reconstruction-review.txt',A.reconstructionReviewText(m,r),'text/plain');return}const w=r.windows[Number(b.dataset.reconstructionWindow)];if(!w)throw Error('Unknown review window');reconstructionWindow={owner:state.current,map:m,window:w};const u=prefs();u.layers??={};u.layers['Reconstruction coverage']=true;u.mode='none';u.mobileFocus=false;save();rerender();document.getElementById('v5-map-canvas')?.scrollIntoView({block:'center'})}catch(err){alert(err.message)}});
@@ -827,7 +792,7 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  const z=currentPatchPreview(selected());if(!z?.result.expansion||f.confirmed!==true)throw Error('Calculate and confirm a separate expanded draft');const m=z.result.map,c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').putImageData(new ImageData(z.result.pixels,m.width,m.height),0,0);
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob||blob.size>20*1024*1024||state.current!==name||currentPatchPreview(selected())!==z)throw Error('Draft or profile changed; nothing saved');
  await prepareAtlasBlob(blob);
- const d=await open();try{await new Promise((resolve,reject)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),q=s.index('owner').getAll(name);q.onsuccess=()=>{try{const rows=q.result.map(hydrateAtlasRecord);if(state.current!==name)throw Error('Profile changed');A.atlasCapacity(rows,[{...m,blob}],name);s.add(storedAtlasRecord({...m,blob}))}catch{tx.abort()}};tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Atlas storage budget exceeded or profile changed'));tx.onerror=()=>reject(tx.error||Error('Expanded draft save failed'))})}finally{d.close()}
+ await withFreshAtlasRows(name,(rows,{add})=>{if(state.current!==name)throw Error('Profile changed');A.atlasCapacity(rows,[{...m,blob}],name);add({...m,blob})},{abortMessage:'Atlas storage budget exceeded or profile changed',errorMessage:'Expanded draft save failed',exposeFailure:false});
  reconstructionPatchPreview=null;reconstructionAlignment=null;if(state.current===name&&owner===name){maps.push({...m,blob});u.selected=m.id;u.mode='none';crossResult=null;playResult=null;focusedMarker=null;save();rerender()}return
  }else if(k==='privateCropCreate'){
  const m=selected(),b=privateReviewBinding;if(!m||b?.owner!==name||owner!==name||f.confirmed!==true)throw Error('Check and confirm the exact source image first');
@@ -845,35 +810,37 @@ async function handleForm(e){let k=e.target.dataset.atlasForm;if(!k||busy)return
  if(!chosen.length)throw Error('Choose at least one source panel');
  const blobs=await importPreparation.prepareReviewPanels(chosen);
  if(state.current!==name||owner!==name||privateReviewDraft!==draft)throw Error('Profile changed');
- const d=await open();let result,added=[];
- try{await new Promise((resolve,reject)=>{
-  const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),q=s.index('owner').getAll(name);let failure;
-  q.onsuccess=()=>{try{
-   if(state.current!==name||owner!==name||privateReviewDraft!==draft)throw Error('Profile changed');
-   const rows=q.result.map(hydrateAtlasRecord),latest=privateReviewRows(rows);
-   for(const r of chosen){
-    const now=latest.find(x=>x.ref?.key===r.ref.key);
-    if(now?.status!=='Ready to import')throw Error('Atlas changed; reload the import plan');
-    const m=A.visualPanelRecord(routeRefs(),rows.concat(added),{confirmed:true,id:uid(),owner:name,key:r.ref.key,width:r.panel.width,height:r.panel.height,floor:r.ref.label});
-    added.push({...m,blob:blobs.get(r.ref.key)});
-   }
-   A.atlasCapacity(rows,added,name);for(const m of added)s.add(storedAtlasRecord(m));result=rows.concat(added)
-  }catch(e){failure=e;tx.abort()}};
-  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Private reconstruction import aborted'));tx.onerror=()=>reject(failure||tx.error||Error('Private reconstruction import failed'));
- })}finally{d.close()}
+ const {result,added}=await withFreshAtlasRows(name,(rows,{add})=>{
+  if(state.current!==name||owner!==name||privateReviewDraft!==draft)throw Error('Profile changed');
+  const latest=privateReviewRows(rows),added=[];
+  for(const r of chosen){
+   const now=latest.find(x=>x.ref?.key===r.ref.key);
+   if(now?.status!=='Ready to import')throw Error('Atlas changed; reload the import plan');
+   const m=A.visualPanelRecord(routeRefs(),rows.concat(added),{confirmed:true,id:uid(),owner:name,key:r.ref.key,width:r.panel.width,height:r.panel.height,floor:r.ref.label});
+   added.push({...m,blob:blobs.get(r.ref.key)});
+  }
+  A.atlasCapacity(rows,added,name);for(const m of added)add(m);return {result:rows.concat(added),added};
+ },{abortMessage:'Private reconstruction import aborted',errorMessage:'Private reconstruction import failed'});
  if(state.current===name&&owner===name){maps=result;u.selected=added[0].id;u.mode='none';crossResult=null;playResult=null;focusedMarker=null;privateReviewBinding={owner:name,binding:{id:added[0].id,blob:added[0].blob,panel:chosen[0].panel}};u.layers??={};u.layers['Private reconstruction']=true;save();rerender()}return
  }else if(k==='visualPackScan'){
  const file=e.target.elements.pack.files[0];if(!file||file.size>32*1024*1024)throw Error('Choose a private ZIP up to 32 MiB');visualPackDraft=null;
  const draft=await importPreparation.scanPack(file,name);if(state.current!==name||owner!==name)throw Error('Profile changed');visualPackDraft=draft;rerender();return
  }else if(k==='visualPackApply'){
  const pack=visualPackDraft;if(!pack||pack.owner!==name||owner!==name||f.confirmed!==true)throw Error('Inspect and confirm a current private batch');
- const preview=A.visualPackPlan(routeRefs(),maps,pack.manifest,name),keys=preview.flatMap((x,i)=>f['pick'+i]===true&&x.status==='Ready'?[x.ref.key]:[]),prepared=await importPreparation.preparePackImages(pack);const d=await open();let result,added;
- try{await new Promise((resolve,reject)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),req=s.index('owner').getAll(name);let failure;req.onsuccess=()=>{try{if(state.current!==name||owner!==name||visualPackDraft!==pack)throw Error('Profile changed');const rows=req.result.map(hydrateAtlasRecord);added=A.visualPackRecords(routeRefs(),rows,pack.manifest,name,keys,uid,true).map(x=>({...x.map,blob:prepared.get(x.image)}));A.atlasCapacity(rows,added,name);for(const m of added)s.add(storedAtlasRecord(m));result=rows.concat(added)}catch(e){failure=e;tx.abort()}};tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Batch import aborted'));tx.onerror=()=>reject(failure||tx.error||Error('Batch import failed'))})}finally{d.close()}
+ const preview=A.visualPackPlan(routeRefs(),maps,pack.manifest,name),keys=preview.flatMap((x,i)=>f['pick'+i]===true&&x.status==='Ready'?[x.ref.key]:[]),prepared=await importPreparation.preparePackImages(pack);
+ const {result,added}=await withFreshAtlasRows(name,(rows,{add})=>{
+  if(state.current!==name||owner!==name||visualPackDraft!==pack)throw Error('Profile changed');
+  const added=A.visualPackRecords(routeRefs(),rows,pack.manifest,name,keys,uid,true).map(x=>({...x.map,blob:prepared.get(x.image)}));
+  A.atlasCapacity(rows,added,name);for(const m of added)add(m);return {result:rows.concat(added),added};
+ },{abortMessage:'Batch import aborted',errorMessage:'Batch import failed'});
  if(state.current===name&&owner===name){maps=result;u.selected=added[0].id;u.mode='none';crossResult=null;playResult=null;focusedMarker=null;save();rerender()}return
  }else if(k==='visualPanelImport'){
  const file=e.target.elements.image.files[0];const [width,height]=await importPreparation.preparePanel(file);if(state.current!==name||owner!==name)throw Error('Profile changed');
- const input={id:uid(),owner:name,key:f.key,floor:f.floor,width,height,confirmed:f.confirmed===true},d=await open();let m;
- try{await new Promise((resolve,reject)=>{const tx=d.transaction('maps','readwrite'),s=tx.objectStore('maps'),req=s.index('owner').getAll(name);let failure;req.onsuccess=()=>{try{if(state.current!==name||owner!==name)throw Error('Profile changed');const rows=req.result.map(hydrateAtlasRecord);m={...A.visualPanelRecord(routeRefs(),rows,input),blob:file};A.atlasCapacity(rows,[m],name);s.add(storedAtlasRecord(m))}catch(e){failure=e;tx.abort()}};tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Image import aborted'));tx.onerror=()=>reject(failure||tx.error||Error('Image import failed'))})}finally{d.close()}
+ const input={id:uid(),owner:name,key:f.key,floor:f.floor,width,height,confirmed:f.confirmed===true};
+ const m=await withFreshAtlasRows(name,(rows,{add})=>{
+  if(state.current!==name||owner!==name)throw Error('Profile changed');
+  const m={...A.visualPanelRecord(routeRefs(),rows,input),blob:file};A.atlasCapacity(rows,[m],name);add(m);return m;
+ },{abortMessage:'Image import aborted',errorMessage:'Image import failed'});
  if(state.current===name&&owner===name){maps.push(m);u.selected=m.id;u.mode='none';save();rerender()}return
  }else if(expansionActions.handles(k)){if(!await expansionActions.run(k,{name,u,f}))return}else if(farmAccessActions.handles(k)){if(!await farmAccessActions.run(k,{name,u,f}))return}else if(playActions.handles(k)){if(!await playActions.run(k,{name,u,f}))return}else if(navigationActions.handles(k)){if(!await navigationActions.run(k,{name,u,f}))return}else if(sectionActions.handles(k)){if(!await sectionActions.run(k,{name,u,f}))return}else if(evidenceActions.handles(k)){if(!await evidenceActions.run(k,{name,u,f}))return}else if(mobileActions.handles(k)){if(!mobileActions.run(k,{name,u,f}))return}rerender()}catch(err){alert(err.message)}finally{busy=false}}
 let imageTileSelection=null;
@@ -969,6 +936,7 @@ window.v5OpenFullAtlas=function(){
  const u=prefs();Object.assign(u,{areaDestination:null,areaPending:false,wikiDestination:null,wikiPending:false,mobileFocus:false,mode:'none'});
  wikiFlyRequest=null;save();go('Adventure','Map atlas');return true;
 };
+const groundWorkspace=V5AtlasGroundWorkspace({A,T,getProfile:()=>state.current,getSectionDrafts:()=>groundSectionDrafts,setSectionDrafts:x=>{groundSectionDrafts=x},setGraphDraft:x=>{groundGraphDraft=x},clearTileResult:()=>{groundTileResult=null},clearFitResult:()=>{groundFitResult=null},clearNavPreview:()=>{groundNavPreview=null},clearMultiNavPreview:()=>{groundMultiNavPreview=null},groundGraphLinks,groundWorkspaceRoute,groundWorkspaceKey,groundFieldKey,groundObjectKey,groundPassageStorageKey,groundDecisionKey,groundProgressKey,groundItineraryKey,groundFieldRecords,groundObjectRecords,groundPassageRecords,groundDecisionRecords,groundProgressRecords,groundSavedItinerary,storage:localStorage,esc,details,downloadText,rerender:()=>rerender(),notify:message=>alert(message),confirmChange:message=>confirm(message)});
 const mappingReview=V5AtlasMappingReviewButtons({A,T,getProfile:()=>state.current,getProfileData:()=>V(),getMaps:()=>maps,currentRecordedQueue,recordedDecisions,formData,save:()=>save(),rerender:()=>rerender(),notify:message=>alert(message),confirmChange:message=>confirm(message),downloadText,groundLayerState,groundLayerStore,groundProgressRecords,getGroundTileResult:()=>groundTileResult,getGroundFitResult:()=>groundFitResult,getGroundSectionDrafts:()=>groundSectionDrafts,groundGraphAssembly,groundDecisionRecords,setGroundDecisionPage:x=>{groundDecisionPage=x},groundFieldRecords,groundObjectRecords,getObjectForm:()=>document.querySelector('form[data-ground-object]'),groundCurrentAssemblies,groundPassageRecords,groundNavigationBundle,getGroundMultiNavPreview:()=>groundMultiNavPreview,setGroundMultiNavPreview:x=>{groundMultiNavPreview=x},groundSavedItinerary,saveGroundItinerary:x=>localStorage.setItem(groundItineraryKey(state.current),JSON.stringify(x)),groundMultiNavCalculate,setGroundTerrainRunPage:x=>{groundTerrainRunPage=x},getGroundGraphDraft:()=>groundGraphDraft,setGroundGraphDraft:x=>{groundGraphDraft=x},groundFullBackup});
 const groundCalibration=V5AtlasGroundCalibrationForms({A,T,getProfile:()=>state.current,getProfileData:()=>V(),formData,save:()=>save(),rerender:()=>rerender(),notify:message=>alert(message),confirmChange:message=>confirm(message),groundLayerState,groundLayerStore,groundLayerNames,groundProgressRecords,setGroundFitResult:x=>{groundFitResult=x},setGroundTileResult:x=>{groundTileResult=x},getGroundSectionDrafts:()=>groundSectionDrafts,setGroundSectionDrafts:x=>{groundSectionDrafts=x},setGroundNavPreview:x=>{groundNavPreview=x},setGroundMultiNavPreview:x=>{groundMultiNavPreview=x}});
 const groundRecordKeys={field:groundFieldKey,decision:groundDecisionKey,object:groundObjectKey,passage:groundPassageStorageKey,progress:groundProgressKey,itinerary:groundItineraryKey};
