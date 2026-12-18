@@ -346,5 +346,42 @@
       "v5-preview/tests/playthrough-browser.cjs",
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-navigation-forms": {
+    "description": "Reviewed connections, cross-map routes, grid editing and tile settings",
+    "sources": [
+      "v5-preview/v5-atlas-navigation-actions.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-tile-path.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-navigation-review-actions.test.cjs",
+      "v5-preview/tests/tile-path.test.cjs",
+      "v5-preview/tests/route-alternatives.test.cjs",
+      "v5-preview/tests/reviewed-trajectory-0277.test.cjs",
+      "v5-preview/tests/sand-drop-next-story-0284.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/playthrough-browser.cjs",
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
+  },
+  "atlas-review-forms": {
+    "description": "Reconstruction previews, section ranking and visual calibration form handling",
+    "sources": [
+      "v5-preview/v5-atlas-review-actions.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-navigation-review-actions.test.cjs",
+      "v5-preview/tests/reconstruction-alignment-0314.test.cjs",
+      "v5-preview/tests/reconstruction-patch-0313.test.cjs",
+      "v5-preview/tests/visual-grid-calibration.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
