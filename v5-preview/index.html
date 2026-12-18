@@ -229,19 +229,21 @@ button[data-guided-breed-picker]{display:flex;align-items:center;justify-content
 .dex-result-rich .dex-result-types{flex-wrap:nowrap;overflow:hidden}
 .dex-result-rich .dex-result-info{height:88px;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 .dex-result-rich .dex-result-heading{overflow:hidden;align-self:stretch}
-/* Full-name chips in the existing fixed header. Lift the native scroller above
-   the transparent card-open button; preserve normal vertical page scrolling. */
-.dex-result-rich .dex-match-line{display:flex;gap:3px;line-height:1.2;height:17px;align-items:center;min-width:0}
-.dex-result-rich .dex-match-labels{display:block;flex:1;position:relative;z-index:2;min-width:0;height:17px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
-.dex-result-rich .dex-match-labels::-webkit-scrollbar{display:none}
-.dex-result-rich .dex-match-labels:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
-.dex-result-rich .dex-match-strip{display:flex;width:max-content;height:100%;gap:3px;align-items:center}
-.dex-result-rich .dex-match-strip>b{color:var(--muted);white-space:nowrap;flex:none}
-.dex-result-rich .dex-match-labels .dex-match-units{flex:none;flex-wrap:nowrap}
-.dex-result-rich .dex-match-labels .dex-match-unit{flex:none;flex-wrap:nowrap}
-.dex-result-rich .dex-match-labels :is(strong,.tag){flex:none}
-.dex-result-rich .dex-match-labels .tag{font-size:.72rem;line-height:1.05;padding:1px 4px;border-radius:999px}
-.dex-result-rich .dex-match-labels .dex-match-unit>strong{font-size:.65rem}
+/* Fixed card footprint: show complete chips only, with an explicit overflow
+   control instead of partially clipped, horizontally scrolling type names. */
+.dex-result-rich .dex-matchups-mini{container-type:inline-size;gap:2px}
+.dex-result-rich .dex-match-line{position:relative;display:block;line-height:1.2;height:17px;min-width:0;overflow:hidden;--dex-match-more-width:23px}
+.dex-result-rich .dex-match-strip{display:flex;width:max-content;height:100%;gap:2px;align-items:center;white-space:nowrap}
+.dex-result-rich .dex-match-strip>b{color:var(--muted);flex:none;font-size:.65rem}
+.dex-result-rich .dex-match-short{display:none}
+.dex-result-rich .dex-match-strip .dex-match-units,.dex-result-rich .dex-match-strip .dex-match-unit{flex:none;flex-wrap:nowrap;gap:2px}
+.dex-result-rich .dex-match-strip :is(strong,.tag){flex:none}
+.dex-result-rich .dex-match-strip .tag{font-size:clamp(.70rem,9cqi,.79rem);line-height:1.05;padding:1px 3px;border-radius:999px;white-space:nowrap}
+.dex-result-rich .dex-match-strip .dex-match-unit>strong{font-size:.65rem}
+.dex-result-rich .dex-match-strip [hidden],.dex-result-rich .dex-match-more[hidden]{display:none!important}
+.dex-result-rich .dex-match-more{position:absolute;inset-block:0;right:0;z-index:2;width:var(--dex-match-more-width);min-height:0;margin:0;padding:0;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--accent);font-size:.65rem;line-height:1;white-space:nowrap}
+.dex-result-rich .dex-match-more:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+@container(max-width:124px){.dex-result-rich .dex-match-full{display:none}.dex-result-rich .dex-match-short{display:inline}.dex-result-rich .dex-match-strip [data-dex-damage-multiplier="2"]>strong,.dex-result-rich .dex-match-strip [data-dex-damage-multiplier="0.5"]>strong,.dex-result-rich .dex-match-strip [data-dex-damage-multiplier="0"]>strong{display:none}}
 
 
 .dex-detail-evolution .dex-result-pair{white-space:normal;flex-wrap:wrap}
@@ -307,7 +309,7 @@ button.dex-evolution-stage{color:var(--accent);text-decoration:underline}
 .dex-art-identity[data-dex-combat] .dex-matchups{font-size:.72rem}
 .dex-art-identity[data-dex-combat] .dex-match-line{display:block}
 .dex-art-identity[data-dex-combat] .dex-match-line>b{display:inline-block;margin-right:3px}
-.dex-art-identity[data-dex-combat] .dex-match-unit .tag{font-size:clamp(.57rem,2.4vw,.74rem);padding:0 2px}
+.dex-art-identity[data-dex-combat] .dex-match-unit .tag{flex:none;font-size:clamp(.70rem,2.8vw,.80rem);padding:1px 3px;white-space:nowrap}
 .dex-art-identity[data-dex-combat] [data-dex-center-sprite] img{max-width:100%;height:auto}
 .dex-detail-breeding{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;width:100%;text-align:left}
 .dex-detail-breeding .dex-side{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:2px 4px}

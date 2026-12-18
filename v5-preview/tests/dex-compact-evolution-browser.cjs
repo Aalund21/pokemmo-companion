@@ -51,43 +51,29 @@ const server=createServer();
   a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('magnemite');
   const dense=result(81);
-  const denseLabels=dense.locator('.dex-match-labels');
-  await denseLabels.first().waitFor();
-  a.doesNotMatch(await dense.locator('[data-dex-type-matchups]').innerText(),/\d+ types?/);
+  await page.locator('[data-dex-match-ready=true]').waitFor();
+  const denseLabels=dense.locator('.dex-matchups-mini .dex-match-line');
   a.ok(await denseLabels.evaluateAll(rows=>rows.every(row=>{
-   const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
-   return getComputedStyle(row).overflowX==='auto'&&row.tabIndex===0&&chips.every(chip=>{
+   const chips=[...row.querySelectorAll('.dex-type-chip')],visible=chips.filter(chip=>!chip.hidden),hidden=chips.length-visible.length,bounds=row.getBoundingClientRect(),more=row.querySelector('[data-dex-match-more]');
+   const right=hidden?more.getBoundingClientRect().left:bounds.right;
+   return row.scrollWidth<=row.clientWidth+1&&(!hidden||more.textContent==='+'+hidden)&&visible.every(chip=>{
     const r=chip.getBoundingClientRect();
-    return chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5;
+    return chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=11;
    });
-  })),'every matchup uses full readable names within the row at '+width);
-  const overflow=await denseLabels.evaluateAll(rows=>rows.findIndex(row=>row.scrollWidth>row.clientWidth+1));
-  if(width<500)a.ok(overflow>=0,'dense cards need horizontal scrolling on phones');
-  if(overflow>=0){
-   const row=denseLabels.nth(overflow);
-   await row.scrollIntoViewIfNeeded();
-   a.equal(await row.evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-   }),true,'card-open overlay must not intercept matchup scrolling');
-   await row.focus();
-   await row.evaluate(el=>el.scrollLeft=0);
-   await row.scrollIntoViewIfNeeded();
-   const hit=await row.boundingBox();
-   if(width<500){
-    // Test an actual Chromium touch swipe on the compact mobile viewport.
-    const cdp=await page.context().newCDPSession(page),y=hit.y+hit.height/2;
-    const point=(x)=>({x,y,id:1});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(hit.x+hit.width-4)]});
-    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(hit.x+hit.width-4-i*(hit.width-8)/5)]});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await cdp.detach();
-   }else{
-    await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
-    await page.mouse.wheel(500,0);
-   }
-   await page.waitForFunction(el=>el.scrollLeft>0,await row.elementHandle(),{timeout:4000});
-   a.equal(await page.locator('#starter-dex-popup').count(),0,'scrolling must not open a detail dialog');
+  })),'every visible matchup bubble is readable and completely contained at '+width);
+  const overflow=dense.locator('[data-dex-match-more]:visible').first(),cardSize=await dense.boundingBox();
+  if(width<500)a.ok(await overflow.count(),'dense cards show an explicit overflow count on phones');
+  if(await overflow.count()){
+   const expected=await dense.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort());
+   await overflow.click();
+   const dialog=page.getByRole('dialog',{name:'Magnemite details'});
+   await dialog.waitFor();
+   a.deepEqual(await dialog.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort()),expected);
+   a.equal(await dialog.locator('[data-dex-type-matchups] [data-dex-type]:visible').count(),expected.length);
+   await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
+   a.equal(await overflow.evaluate(el=>document.activeElement===el),true,'restore focus to overflow button');
+   const after=await dense.boundingBox();
+   a.equal(after.width,cardSize.width);a.equal(after.height,cardSize.height);
   }
   await search.fill('ivysaur');
   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
@@ -97,7 +83,7 @@ const server=createServer();
    a.deepEqual(await mon.locator('.dex-result-types .dex-type-chip').allTextContents(),['Normal']);
    a.match(await mon.locator('[data-dex-result-eggs]').innerText(),/Fairy/,'Fairy egg group is unrelated and remains');
    for(const [damage,type] of [['2','fighting'],['0','ghost']]){
-    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]:visible').count(),1);
+    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]').count(),1);
    }
    a.doesNotMatch(await mon.locator('[data-dex-type-matchups]').innerText(),/Not available/);
    await mon.locator('[data-starter-card-open]').click();
