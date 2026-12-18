@@ -625,9 +625,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "unova-guide"
+        "unova-guide",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Both Plasma battles are story objectives after Cut opens access to the ruins."
+      "note": "Use Cut on the small tree to reach the ruins, then defeat both Team Plasma Grunts to rescue Munna. The pre-gym monkey gift is separate and optional."
     },
     {
       "id": "dreamyard-starter-gift",
@@ -1092,7 +1093,7 @@
         "playthrough",
         "unova-farm-walkthrough-2022"
       ],
-      "note": "Defeat N before the first gym visit here. PokeMMO 2022 documented first-story route; current-client access and alternate traversal require separate verification."
+      "note": "Go to the museum entrance in northeast Nacrene and battle N. Then head inside to the gym behind the museum exhibits for badge 2."
     },
     {
       "id": "castelia-plasma",
@@ -2525,9 +2526,11 @@
       "targets": [],
       "sourceIds": [
         "unova-guide",
-        "area-unova-wellspring-cave"
+        "area-unova-wellspring-cave",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Resolve the Plasma stolen Pokémon rescue; exact individual grunt grouping unresolved.",
+      "note": "Meet Cheren at the cave entrance. Go inside and resolve the Team Plasma rescue, then backtrack east to the Route 3 junction and take the south branch toward Nacrene. The deeper cave is not part of this story visit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2795,9 +2798,10 @@
       "targets": [],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Choose a starter at home before the rival encounters.",
+      "note": "Open Juniper’s gift box upstairs at home in Nuvema and choose Snivy, Tepig, or Oshawott. Bianca and Cheren battle you there before you leave.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2814,9 +2818,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Initial Bianca encounter listed; verify whether a win is required.",
+      "note": "Battle Bianca upstairs at home, immediately after choosing your starter. Cheren is next.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2833,9 +2838,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Initial Cheren encounter listed; verify whether a win is required.",
+      "note": "Battle Cheren in the same room after Bianca. Then go downstairs and speak with Mom before heading to Juniper’s lab.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2852,9 +2858,10 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-unova-nuvema-town"
+        "area-unova-nuvema-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Receive the Pokédex after the initial rival encounters.",
+      "note": "Check in with Bianca at her house, then meet Cheren by Juniper’s lab. Get the Pokédex inside. Leave Nuvema via Route 1 and follow the route north to Accumula.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2952,9 +2959,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-accumula-town"
+        "area-unova-accumula-town",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "First N encounter is listed; victory requirement not independently reviewed.",
+      "note": "Meet Juniper at the Pokémon Center in Accumula. After leaving, find Cheren by the gathering to the west and battle N. Leave town west onto Route 2.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2971,9 +2979,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-2"
+        "area-unova-route-2",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter on Route 2; verify progression after defeat or loss.",
+      "note": "Follow Route 2 toward the north end and battle Bianca before entering Striaton.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -2990,9 +2999,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter; exact required status and story stage need review.",
+      "note": "Speak with Cheren at the Trainers’ School in northwest Striaton to battle him. For badge 1, head east from the Pokémon Center to the gym. Choose the floor panel whose type beats the type shown on the curtain.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -3009,9 +3019,11 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022",
+        "playthrough"
       ],
-      "note": "Receive Cut from Fennel after the gym.",
+      "note": "After badge 1, meet Fennel upstairs in her house for HM Cut. Bring a Pokémon that can use Cut, then leave Striaton to the northeast for the Dreamyard.",
       "visitStage": {
         "id": "after-gym",
         "label": "After Striaton Gym",
@@ -3033,9 +3045,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-striaton-city"
+        "area-unova-striaton-city",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "C-Gear gift after Dreamyard rescue is source-listed; actual PokeMMO requirement for Route 3 needs review.",
+      "note": "After the Dreamyard rescue, return upstairs to Fennel before leaving north for Route 3. She gives the C-Gear on the documented route; the guide does not treat it as a confirmed access requirement.",
       "visitStage": {
         "id": "after-dreamyard",
         "label": "After Dreamyard rescue",
@@ -3057,9 +3070,10 @@
       ],
       "sourceIds": [
         "unova-guide",
-        "area-unova-route-3"
+        "area-unova-route-3",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Listed rival encounter; verify exact mandatory victory behavior.",
+      "note": "Pass the Day Care on Route 3 and take the western branch to battle Cheren. Follow him farther west to Wellspring Cave.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },

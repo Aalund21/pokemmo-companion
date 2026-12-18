@@ -387,3 +387,16 @@ test('Unova guide distinguishes Twist Mountain seasons and carries the story to 
  assert.match(plan.get('relic-castle-confrontation').note,/Desert Resort.*quicksand.*Alder and Ghetsis.*fossil choice is a separate pickup.*Nacrene Museum/);
  assert.deepEqual(R.storyReviewCandidates.find(row=>row.id==='relic-castle-confrontation').targets,[]);
 });
+
+test('Unova opening guide follows the starter and Cut handoffs all the way to Nacrene', () => {
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
+ const chain=['nuvema-starter','nuvema-bianca','nuvema-cheren','nuvema-dex','accumula-n','route2-bianca','striaton-cheren','unova-gym0','striaton-cut','dreamyard-story-grunts','striaton-cgear','route3-cheren','wellspring-rescue','nacrene-n','unova-gym1'];
+ for(let i=1;i<chain.length;i++)assert.ok(plan.get(chain[i]).previous.some(row=>row.id===chain[i-1]));
+ assert.match(plan.get('nuvema-dex').note,/Juniper’s lab.*Pokédex.*Route 1.*Accumula/);
+ assert.match(plan.get('striaton-cut').note,/badge 1.*Fennel.*HM Cut.*Dreamyard/);
+ assert.match(plan.get('dreamyard-story-grunts').note,/both Team Plasma Grunts.*monkey gift.*optional/);
+ assert.equal(plan.get('striaton-cgear').classification,'unknown');
+ assert.match(plan.get('wellspring-rescue').note,/backtrack east.*Route 3 junction.*south branch.*Nacrene/);
+ assert.match(plan.get('nacrene-n').note,/museum entrance.*battle N.*badge 2/);
+});
