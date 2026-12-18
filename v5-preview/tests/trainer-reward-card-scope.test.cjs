@@ -18,5 +18,17 @@ test('post-story and conditional opponents do not get fictitious initial payout'
  a.equal(label(t,{id:'rematch:Later',listedReward:100}),'100 Pokéyen listed');
 });
 test('lookup, compact area rows, full roster and preparation use the scoped payout formatter',()=>{
- for(const marker of ['trainerStageRewardLabel(x.trainer,s)','trainerStageRewardLabel(x,{id:',"trainerStageRewardLabel(x,{...s,id:",'trainerStageRewardLabel(t,s)','trainerStageRewardLabel(t,selected)','trainerStageRewardLabel(t,stages.find(x=>x.id===stage))','listed for this condition'])a.ok(ui.includes(marker),marker);
+ for(const marker of ['trainerStageRewardLabel(x.trainer,s)','trainerStageRewardLabel(x,{id:',"trainerStageRewardLabel(x,{...s,id:",'trainerStageRewardLabel(t,s)','trainerStageRewardLabel(t,selected)','listed for this condition'])a.ok(ui.includes(marker),marker);
+});
+
+test('reference-only preparation shares stage controls but skips matchup calculation',()=>{
+ const begin=ui.indexOf('function prepPanel('),end=ui.indexOf('function connectionPanel(',begin),stages=[{id:'initial',stage:'Story'},{id:'rematch:Later',stage:'Later'}],calls=[];
+ const prefs={prepStage:'initial'},deps={A:{battleStages:()=>stages,selectBattleStage:(tr,stage)=>({battleStage:stage,battleFormat:tr.battleFormat}),conditionalStoryRosters:tr=>tr.conditionalStoryRosters||[]},prefs:()=>prefs,v5Data:()=>[],V:()=>({drafts:{}}),selectedStarter:()=>'',V5TeamTools:{trainerPreparation:()=>{calls.push('matchups');return {known:0,unknown:0,teamSize:0,rows:[]}}},esc:String,card:(title,body)=>title+body,initialTrainerLocation:()=>'<location>',select:()=>'<stage>',trainerStageRewardLabel:(_,s)=>s.stage,stageMetadata:s=>s.stage,btn:()=>''};
+ for(const name of ['brycenEvidencePanel','trainerRewardPanel','selectedVariantDetails','historicalRosterDetails','dec03TrainerPanel','rematchRegistration','trainerStoryLinks','rematchGuidePanel','regionalStarterForm','observedGroupPrep','recordedRosterPanel','storyPanel','counterTeamPanel','ownedCounterPanel'])deps[name]=()=> '';
+ const render=new Function(...Object.keys(deps),ui.slice(begin,end)+';return prepPanel;')(...Object.values(deps)),r={region:'Unova',name:'Area'};
+ for(const trainer of [{name:'Conditional',conditionalStoryRosters:[{}]},{name:'Post-story',postStoryOnly:true},{name:'Doubles',battleFormat:'doubles'}]){
+  const h=render(r,trainer);a.match(h,/automatic singles counter predictions are withheld/);a.match(h,/<location>/);a.match(h,/data-library-stage/);a.equal(calls.length,0);
+ }
+ const h=render(r,{name:'Ordinary'});a.match(h,/slots with matchup data/);a.match(h,/data-library-stage/);a.deepEqual(calls,['matchups']);
+ prefs.prepStage='rematch:Later';const later=render(r,{name:'Post-story',postStoryOnly:true});a.match(later,/slots with matchup data/);a.deepEqual(calls,['matchups','matchups']);
 });
