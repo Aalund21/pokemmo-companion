@@ -452,5 +452,24 @@
       "v5-preview/tests/playthrough-browser.cjs",
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
+  },
+  "atlas-recording-review": {
+    "description": "Local video lifecycle, recorded evidence review and ground mapping controls",
+    "sources": [
+      "v5-preview/v5-atlas-video-review.js",
+      "v5-preview/v5-atlas-mapping-review-buttons.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-atlas.js"
+    ],
+    "tests": [
+      "v5-preview/tests/atlas-recording-review.test.cjs",
+      "v5-preview/tests/atlas-ui-lifecycle-0302.test.cjs",
+      "v5-preview/tests/atlas.test.cjs",
+      "v5-preview/tests/recorded-landmark-candidates.test.cjs",
+      "v5-preview/tests/relic-recorded-object-reference.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/atlas-tile-actions-browser.cjs"
+    ]
   }
 }
