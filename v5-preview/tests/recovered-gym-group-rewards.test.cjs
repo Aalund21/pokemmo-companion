@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),A=require('../v5-route-tools.js');
 const root=path.join(__dirname,'..'),rows=JSON.parse(fs.readFileSync(path.join(root,'v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=/,'').replace(/;$/,''));
 const gym=[["kanto:viridian-city","earthquake","Gym leader (identity unrecorded)"],["hoenn:petalburg-city","norman-facade","Leader Norman"],["kanto:pewter-city","brock-tomb","Leader Brock"],["sinnoh:oreburgh-city","roark-stealth","Leader Roark"],["johto:violet-city","falkner-roost","Leader Falkner"],["hoenn:rustboro-city","roxanne-tomb","Leader Roxanne"],["johto:azalea-town","uturn","Leader Bugsy"],["hoenn:mauville-city","shock-wave","Leader Wattson"],["kanto:cerulean-city","water-pulse","Leader Misty"],["sinnoh:eterna-city","grass-knot","Leader Gardenia"],["johto:goldenrod-city","attract","Leader Whitney"],["unova:nimbasa-city","volt","Leader Elesa"],["hoenn:fortree-city","aerial","Leader Winona"],["johto:ecruteak-city","shadow","Leader Morty"],["johto:olivine-city","iron","Leader Jasmine"],["sinnoh:hearthome-city","shadow","Leader Fantina"],["johto:mahogany-town","snow","Leader Pryce"],["hoenn:mossdeep-city","calm","Leaders Tate and Liza"]];
@@ -11,6 +12,6 @@ test('group conditions and unresolved Devon Goods never turn checklist victories
  }
 });
 test('source condition and existing battle links render together',()=>{
- const ui=fs.readFileSync(path.join(root,'v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function battleRewardPanel(r,i)'),end=ui.indexOf('function npcTradePanel',start),panel=new Function('A','checks','esc','L',ui.slice(start,end)+';return battleRewardPanel')(A,()=>({}),String,(u,t)=>t);
+ const panel=rewardFixture({A:A,checks:()=>({}),esc:String,L:(u,t)=>t}).battleRewardPanel;
  const r=rows.find(x=>x.id==='kanto:route-24');a.match(panel(r,{id:'nugget'}),/5 listed battle wins/);a.match(panel(r,{id:'nugget'}),/Bug Catcher Cale/);a.match(panel(rows.find(x=>x.id==='hoenn:slateport-city'),{id:'full-heal'}),/3 consecutive listed battle wins/);a.match(panel(rows.find(x=>x.id==='hoenn:rusturf-tunnel'),{id:'goods'}),/stage is unresolved/);
 });

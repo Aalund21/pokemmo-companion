@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const html=read('index.html'),start=html.indexOf('const regionData='),end=html.indexOf('const walkthrough',start),regions=new Function(html.slice(start,end)+';return regionData;')();
@@ -24,8 +25,8 @@ test('changed source or duplicate area fails closed',()=>{
  a.deepEqual(R.collectibleMilestoneRequirements(rs.map(x=>x===r?{...r,source:{url:'https://example.test'}}:x),r.id,'wally-surf',regions),[]);
 });
 test('panels show badge progress and dex threshold without national or OT substitutions',()=>{
- const ui=read('v5-route-library-ui.js'),s=ui.indexOf('function collectibleMilestonePanel(r,i)'),e=ui.indexOf('function battleRewardPanel(r,i)',s),calls=[];let listener;
- const panel=new Function('A','rs','regionData','p','esc','L','document','sub','prefs','go','region',ui.slice(s,e)+';return collectibleMilestonePanel;')(R,rs,regions,()=>({checks:{'Hoenn:gym4':true}}),String,(u,t)=>t,{addEventListener(_,fn){listener=fn}},'Route library',()=>({id:'hoenn:petalburg-city'}),(...x)=>calls.push(x),'Kanto');
+ const calls=[];let listener;
+ const panel=rewardFixture({A:R,rs:rs,regionData:regions,p:()=>({checks:{'Hoenn:gym4':true}}),esc:String,L:(u,t)=>t,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',prefs:()=>({id:'hoenn:petalburg-city'}),go:(...x)=>calls.push(x),region:'Kanto'}).collectibleMilestonePanel;
  a.ok(panel(rs.find(r=>r.id==='hoenn:petalburg-city'),{id:'wally-surf'}).includes('1 / 1 required gym milestones marked complete'));
  a.ok(panel(rs.find(r=>r.id==='unova:nuvema-town'),{id:'hidden-power'}).includes('115 seen species'));
  a.ok(panel(rs.find(r=>r.id==='kanto:route-2'),{id:'aide-flash'}).includes('not substituted'));

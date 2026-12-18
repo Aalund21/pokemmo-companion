@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const key=(area,id)=>JSON.stringify([area,'items',id]);
@@ -42,9 +43,9 @@ test('exact source identities fail closed and unknown items have no reward',()=>
  a.deepEqual(R.npcRewardUses(routes,area,'unknown'),[]);
 });
 test('reward buttons revalidate item and destination and never open from a stale area',()=>{
- const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
  const r=routes.find(x=>x.id==='kanto:vermilion-city'),calls=[];let listener,area=r.id;
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window',ui.slice(start,end)+';return npcRewardUsePanel;')(R,()=>({}),String,(u,t)=>t,()=>'',{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:area}),{v5OpenAreaCheckpoint:k=>calls.push(k)});
+ const panel=rewardFixture({A:R,checks:()=>({}),esc:String,L:(u,t)=>t,details:()=>'',document:{addEventListener(_,fn){listener=fn}},sub:'Route library',rs:routes,prefs:()=>({id:area}),window:{v5OpenAreaCheckpoint:k=>calls.push(k)}}).npcRewardUsePanel;
  a.ok(panel(r,{id:'bike-voucher'}).includes('Related reward: Bicycle'));a.ok(panel(r,{id:'bike-voucher'}).includes('not proof of possession'));a.equal(panel(r,{id:'unknown'}),'');
  const k=key('kanto:cerulean-city','bicycle'),click=v=>listener({target:{closest:s=>s==='[data-npc-reward-use]'?{dataset:{npcRewardUse:JSON.stringify(v)}}:null}});
  click([r.id,'bike-voucher',k]);click([r.id,'unknown',k]);click([r.id,'bike-voucher','invalid']);area='kanto:pallet-town';click([r.id,'bike-voucher',k]);a.deepEqual(calls,[k]);

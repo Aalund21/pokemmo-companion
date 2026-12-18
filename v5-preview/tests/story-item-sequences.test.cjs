@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const key=(r,i)=>JSON.stringify([r,'items',i]),j='sinnoh:jubilife-city';
@@ -19,8 +20,8 @@ test('missing or stale coupon suppresses entire group in both directions',()=>{
  a.deepEqual(R.npcRewardUses(changed,j,'coupon-1'),[]);
 });
 test('coupon summary and direct collectible navigation preserve actual checklist state',()=>{
- const ui=read('v5-route-library-ui.js'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start),r=rs.find(x=>x.id===j),calls=[];let listener;
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window',ui.slice(start,end)+';return npcPrerequisitePanel;')(R,()=>({[key(j,'coupon-1')]:true}),String,(u,t)=>t,()=>'',{addEventListener(_,fn){listener=fn}},'Route library',rs,()=>({id:j}),{v5OpenAreaCheckpoint:k=>calls.push(k)});
+ const r=rs.find(x=>x.id===j),calls=[];let listener;
+ const panel=rewardFixture({A:R,checks:()=>({[key(j,'coupon-1')]:true}),esc:String,L:(u,t)=>t,details:()=>'',document:{addEventListener(_,fn){listener=fn}},sub:'Route library',rs:rs,prefs:()=>({id:j}),window:{v5OpenAreaCheckpoint:k=>calls.push(k)}}).npcPrerequisitePanel;
  const html=panel(r,{id:'president-poketch'});a.ok(html.includes('1 / 3 required items marked collected'));a.ok(html.includes('not proof of possession or redemption'));
  const click=v=>listener({target:{closest:s=>s==='[data-npc-prerequisite]'?{dataset:{npcPrerequisite:JSON.stringify(v)}}:null}});
  click([j,'president-poketch',key(j,'coupon-2')]);click([j,'president-poketch',key(j,'west-rod')]);a.deepEqual(calls,[key(j,'coupon-2')]);

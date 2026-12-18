@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),D=require('../v5-starter-dex.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const req=(r,i)=>R.pokemonRewardRequests(rs,r,i);
@@ -19,8 +20,8 @@ test('stale source, duplicate or modified item suppresses request',()=>{
  a.deepEqual(R.pokemonRewardRequests(rs.map(x=>x===r?{...r,items:r.items.map(i=>i.id==='leaf-reward'?{...i,location:'changed'}:i)}:x),r.id,'leaf-reward'),[]);
 });
 test('request shortcut validates current area and exact requested species',()=>{
- const ui=read('v5-route-library-ui.js'),s=ui.indexOf('function pokemonRewardRequestPanel'),e=ui.indexOf('function collectibleMilestonePanel',s),r=rs.find(x=>x.id==='unova:route-6'),calls=[];let listener;
- const panel=new Function('A','rs','esc','L','document','sub','prefs','window',ui.slice(s,e)+';return pokemonRewardRequestPanel;')(R,rs,String,(u,t)=>t,{addEventListener(_,fn){listener=fn}},'Route library',()=>({id:r.id}),{v5OpenRequestedSpecies:n=>calls.push(n)});
+ const r=rs.find(x=>x.id==='unova:route-6'),calls=[];let listener;
+ const panel=rewardFixture({A:R,rs:rs,esc:String,L:(u,t)=>t,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',prefs:()=>({id:r.id}),window:{v5OpenRequestedSpecies:n=>calls.push(n)}}).pokemonRewardRequestPanel;
  a.ok(panel(r,{id:'leaf-reward'}).includes('all seasonal Deerling forms'));a.ok(panel(r,{id:'leaf-reward'}).includes('Find Deerling in Pokédex'));
  const click=v=>listener({target:{closest:s=>s==='[data-pokemon-reward-species]'?{dataset:{pokemonRewardSpecies:JSON.stringify(v)}}:null}});
  click([r.id,'leaf-reward','Deerling']);click([r.id,'leaf-reward','Sawsbuck']);click(['sinnoh:pastoria-city','macho-brace','Combee']);a.deepEqual(calls,['Deerling']);

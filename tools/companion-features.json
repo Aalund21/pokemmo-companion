@@ -182,6 +182,36 @@
       "v5-preview/tests/npc-art-review-browser.cjs"
     ]
   },
+  "npc-rewards": {
+    "description": "NPC interaction and reward panels, requests, trade, prerequisite and battle links",
+    "sources": [
+      "v5-preview/v5-route-reward-ui.js",
+      "v5-preview/v5-route-library-ui.js",
+      "v5-preview/v5-route-tools.js",
+      "v5-preview/v5-route-reward-evidence.js",
+      "v5-preview/v5-route-npc-services.js"
+    ],
+    "tests": [
+      "v5-preview/tests/npc-reward-return-links.test.cjs",
+      "v5-preview/tests/npc-interaction-cards.test.cjs",
+      "v5-preview/tests/story-item-sequences.test.cjs",
+      "v5-preview/tests/npc-trade-directory.test.cjs",
+      "v5-preview/tests/npc-reward-prerequisites.test.cjs",
+      "v5-preview/tests/pokemon-request-rewards.test.cjs",
+      "v5-preview/tests/recovered-gym-group-rewards.test.cjs",
+      "v5-preview/tests/recovered-trainer-reward-stages.test.cjs",
+      "v5-preview/tests/owned-npc-trade-candidates.test.cjs",
+      "v5-preview/tests/gym-dex-reward-requirements.test.cjs",
+      "v5-preview/tests/owned-npc-request-candidates.test.cjs",
+      "v5-preview/tests/battle-reward-links.test.cjs",
+      "v5-preview/tests/npc-reward-navigation.test.cjs",
+      "v5-preview/tests/recovered-gift-interaction-coverage.test.cjs",
+      "v5-preview/tests/route-reward-ui.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/npc-art-review-browser.cjs"
+    ]
+  },
   "league-planner": {
     "description": "League planner, roster locks, resources, and confirmed attempts",
     "sources": [

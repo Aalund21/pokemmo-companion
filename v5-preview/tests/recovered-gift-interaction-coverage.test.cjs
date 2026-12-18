@@ -10,6 +10,6 @@ test('Lilycove contest ribbon cards are five facility categories, not 20 NPCs',(
  const r=rows.find(x=>x.id==='hoenn:lilycove-city'),cards=A.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id.startsWith('ribbon-')));a.equal(cards.length,5);a.equal(cards.flatMap(n=>n.linked).length,20);a.ok(cards.every(n=>n.kind==='Facility reward reference'&&n.role.includes('not distinct NPCs')));
 });
 test('quick interaction cards expose current source notes, floors and repeat uncertainty',()=>{
- const ui=fs.readFileSync(path.join(root,'v5-route-library-ui.js'),'utf8');a.ok(ui.includes("[i.floor,i.location,i.status,'Field access: '+i.fieldRequirements,i.note,i.repeat?'Repeat: '+i.repeat+' (timing not established here)':'']"));
+ const ui=fs.readFileSync(path.join(root,'v5-route-reward-ui.js'),'utf8');a.ok(ui.includes("[i.floor,i.location,i.status,'Field access: '+i.fieldRequirements,i.note,i.repeat?'Repeat: '+i.repeat+' (timing not established here)':'']"));
  for(const [area,id,word] of [['hoenn:shoal-cave','focus-band','Low Tide'],['unova:n-s-castle','ultra-ball-3f','not a timer'],['hoenn:lilycove-city','pearl','not a free fixed reward'],['hoenn:lilycove-city','substitute','rooftop'],['unova:route-18','larvesta-egg','availability needs confirmation']]){const r=rows.find(x=>x.id===area),q=A.npcInteractionCards(r).flatMap(n=>n.linked).find(i=>i.id===id);a.ok(q.note.includes(word),area+'/'+id);}
 });

@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const q=id=>R.npcTradeReferences(rs,id)[0];
@@ -22,8 +23,8 @@ test('exact note, NPC and item identities fail closed if stale',()=>{
  }
 });
 test('trade card validates exact side and species before opening Pokédex',()=>{
- const ui=read('v5-route-library-ui.js'),s=ui.indexOf('function npcTradePanel'),e=ui.indexOf('function nonbattleNPCPanel',s),r=rs.find(x=>x.id==='hoenn:rustboro-city'),calls=[];let listener;
- const panel=new Function('A','rs','esc','L','details','document','sub','prefs','window',ui.slice(s,e)+';return npcTradePanel;')(R,rs,String,(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',()=>({id:r.id}),{v5OpenRequestedSpecies:n=>calls.push(n)});
+ const r=rs.find(x=>x.id==='hoenn:rustboro-city'),calls=[];let listener;
+ const panel=rewardFixture({A:R,rs:rs,esc:String,L:(u,t)=>t,details:(t,b)=>t+b,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',prefs:()=>({id:r.id}),window:{v5OpenRequestedSpecies:n=>calls.push(n)}}).npcTradePanel;
  const html=panel(r);a.ok(html.includes('Offer: Ralts'));a.ok(html.includes('Receive: Seedot'));a.ok(html.includes('Chesto Berry'));
  const id=q(r.id).id,click=v=>listener({target:{closest:s=>s==='[data-npc-trade-species]'?{dataset:{npcTradeSpecies:JSON.stringify(v)}}:null}});
  click([r.id,id,'input','Ralts']);click([r.id,id,'output','Seedot']);click([r.id,id,'input','Seedot']);click([r.id,id,'source',q(r.id).source]);a.deepEqual(calls,['Ralts','Seedot']);

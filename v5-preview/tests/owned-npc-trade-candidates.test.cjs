@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../'+p),'utf8'),rs=JSON.parse(read('v5-route-data.js').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 const mon=(id,name,extra={})=>({object_id:id,species_name:name,form_id:0,location:'pc',level:30,gender:0,...extra});
@@ -18,8 +19,8 @@ test('new source-listed offers match only the requested Pokémon',()=>{
  const x=q('unova:driftveil-city',[mon('a','Minccino'),mon('b','Basculin')]);a.equal(x.status,'compared');a.equal(x.rows.length,1);
 });
 test('trade comparison panel renders snapshot timestamp and protected warning only',()=>{
- const ui=read('v5-route-library-ui.js'),start=ui.indexOf('function ownedTradeCandidatePanel'),end=ui.indexOf('function nonbattleNPCPanel',start);
- const view=new Function('A','rs','V','v5Data','V5Optimizer','v5Loaded','timeText','esc','details','v5ReadNotice',ui.slice(start,end)+';return ownedTradeCandidatePanel;')(R,rs,()=>({drafts:{}}),()=>({records:[mon('a','Abra',{shiny:true})]}),{consumedParents:()=>({owned:new Set()}),reservationIndex:()=>({owned:new Set()})},{owned:{importedAt:'2026-12-04'}},String,String,(t,b)=>t+b,()=>'No snapshot');
+ 
+ const view=rewardFixture({A:R,rs:rs,V:()=>({drafts:{}}),v5Data:()=>({records:[mon('a','Abra',{shiny:true})]}),V5Optimizer:{consumedParents:()=>({owned:new Set()}),reservationIndex:()=>({owned:new Set()})},v5Loaded:{owned:{importedAt:'2026-12-04'}},timeText:String,esc:String,details:(t,b)=>t+b,v5ReadNotice:()=>'No snapshot'}).ownedTradeCandidatePanel;
  const html=view(rs.find(r=>r.id==='kanto:route-2'),R.npcTradeReferences(rs,'kanto:route-2')[0]);
  a.ok(html.includes('2026-12-04'));a.ok(html.includes('Protected or reserved'));a.ok(html.includes('Snapshot only'));
 });

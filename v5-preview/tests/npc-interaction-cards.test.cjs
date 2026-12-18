@@ -1,3 +1,4 @@
+const rewardFixture=require('./helpers/route-reward-fixture.cjs');
 const test=require('node:test'),a=require('node:assert/strict'),R=require('../v5-route-tools.js'),fs=require('node:fs'),path=require('node:path');
 const routes=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes\s*=\s*/,'').replace(/;$/,''));
 test('all explicit NPC cards resolve only existing same-area items without new objectives',()=>{
@@ -21,11 +22,11 @@ test('alternative and repeatable gift labels follow the existing completion rule
 });
 
 test('named NPC panel renders gift buttons and validates current-area identity before navigation',()=>{
- const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8'),start=ui.indexOf('function npcPrerequisitePanel(r,i)'),end=ui.indexOf('function areaQuickPanel(r)',start);
- a.ok(start>=0&&end>start);
+ const ui=fs.readFileSync(path.join(__dirname,'../v5-route-library-ui.js'),'utf8');
+
  const r=routes.find(x=>x.id==='unova:nuvema-town'),calls=[];let listener;
  const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),regionStart=indexHtml.indexOf('const regionData='),regionEnd=indexHtml.indexOf('const walkthrough',regionStart),regionalData=new Function(indexHtml.slice(regionStart,regionEnd)+';return regionData;')();
- const panel=new Function('A','checks','esc','L','details','document','sub','rs','prefs','window','regionData','p',ui.slice(start,end)+';return nonbattleNPCPanel;')(R,()=>({}),x=>String(x).replace(/"/g,'&quot;'),(u,t)=>t,(t,b)=>t+b,{addEventListener(_,fn){listener=fn}},'Route library',routes,()=>({id:r.id}),{v5OpenAreaCheckpoint:key=>calls.push(key)},regionalData,()=>({checks:{}}));
+ const panel=rewardFixture({A:R,checks:()=>({}),esc:x=>String(x).replace(/"/g,'&quot;'),L:(u,t)=>t,details:(t,b)=>t+b,document:{addEventListener(_,fn){listener=fn}},sub:'Route library',rs:routes,prefs:()=>({id:r.id}),window:{v5OpenAreaCheckpoint:key=>calls.push(key)},regionData:regionalData,p:()=>({checks:{}})}).nonbattleNPCPanel;
  const markup=panel(r);a.ok(markup.includes('Professor Juniper'));a.ok(markup.includes('25 seen'));a.ok(markup.includes('Open collectible'));
  for(const [id,name,detail] of [['hoenn:slateport-city','Interregional ferry','four badges in your starting region'],['sinnoh:canalave-city','Fullmoon Island boat','permanent Cresselia raid'],['sinnoh:pastoria-city','Pokémon Center Move Relearner and Deleter','different service from the regional Move Master']]){const service=panel(routes.find(x=>x.id===id));a.ok(service.includes(name));a.ok(service.includes(detail));}
  const click=pair=>listener({target:{closest:s=>s==='[data-npc-linked-item]'?({dataset:{npcLinkedItem:JSON.stringify(pair)}}):null}});
