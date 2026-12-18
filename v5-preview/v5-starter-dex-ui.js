@@ -291,8 +291,8 @@ function importedLearnset(p,x){
  const patchNote=documented?.length?'<p><small><b>Documented TM changes:</b> '+esc(documented.join(', '))+'</small></p>':'';
  return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':publicRef.nonLevelReview?esc(publicRef.nonLevelReview.note)+' ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+patchNote+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
-function encounterRequirements(l){
- const record=D.encounterConditionRecord(l),setup=D.huntSetup(record);
+function encounterRequirements(l,record){
+ const setup=D.huntSetup(record);
  const value=v=>Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v);
  const fields=record.conditions.map(({key,value:v})=>[key.replace(/^is_/,'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()),v===true?'Yes':value(v)]);
  const rarity=Object.entries(record.rarity).filter(([,v])=>v!==null).map(([k,v])=>k+': '+value(v));
@@ -310,8 +310,8 @@ function visibleInEncounterSeason(value,season){
 }
 const encounterColumns=[['region','Region'],['area','Area'],['method','Method'],['level','Levels'],['morning','Morning'],['day','Day'],['night','Night']];
 const encounterKinds=[['','Any group'],['single','Singles'],['horde','Any horde'],['3','3× hordes'],['5','5× hordes'],['lure','Lure references'],['special','Special references']];
-function encounterFilterValues(x){
- const u=prefs(),methods=[...new Set(D.displayEncounterRows(x).map(l=>D.encounterConditionRecord(l).method).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function encounterFilterValues(methods){
+ const u=prefs();
  return {region:regions.includes(u.cardEncounterRegion)?u.cardEncounterRegion:'',season:encounterSeasons.includes(u.cardEncounterSeason)?u.cardEncounterSeason:'',
   group:encounterKinds.some(([id])=>id===u.cardEncounterGroup)?u.cardEncounterGroup:'',method:methods.includes(u.cardEncounterMethod)?u.cardEncounterMethod:'',methods,
   sort:encounterColumns.some(([id])=>id===u.cardEncounterSort)?u.cardEncounterSort:'',descending:u.cardEncounterDescending===true};
@@ -340,12 +340,12 @@ document.addEventListener('click',e=>{
  if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||typeof window.v5OpenCompactArea!=='function')return;
  if(window.v5OpenCompactArea(link.dataset.dexAreaReference)===true){e.preventDefault();dismissSpecies();}
 });
-function rankedEncounterRows(x,f){
- const available=D.displayEncounterRows(x),ranked=D.rankEncounterAreas(available.filter(l=>{
-  const r=D.encounterConditionRecord(l);
+function rankedEncounterRows(x,f,snapshot){
+ const ranked=snapshot.rank(l=>{
+  const r=snapshot.condition(l);
   return visibleInEncounterSeason(l.season,f.season)&&(!f.method||r.method===f.method)&&
    D.encounterCardGroupMatches(f.group,r,l);
- }),f.region);
+ },f.region);
  const hints=x.hints.filter(l=>(!f.region||l.region===f.region)&&(!f.method||l.method===f.method)&&(!f.group||f.group==='lure'));
  const floorLabel=(g,l)=>l.floor_name??l.floor??(l.location_name_full&&l.location_name_full!==g.area?l.location_name_full:null);
  const lead=(g,l,record)=>[
@@ -357,7 +357,7 @@ function rankedEncounterRows(x,f){
   ...D.huntSetup(record).requirements
  ].filter(v=>v!==null&&v!==undefined&&v!=='');
  const rows=ranked.flatMap(g=>g.rows.map(({row:l})=>{
-  const record=D.encounterConditionRecord(l),safari=D.isSafariEncounter(l);
+  const record=snapshot.condition(l),safari=D.isSafariEncounter(l);
   const time=Object.fromEntries(Object.entries(record.rarity).map(([k,v])=>[k,encounterPercentText(v)]));
   const region=regions.find(r=>r.toLowerCase()===String(g.region).toLowerCase())||g.region;
   const level=l.min_level==null?null:Number(l.min_level),method=record.method;
@@ -376,7 +376,7 @@ function rankedEncounterRows(x,f){
    '<span role="cell">'+esc(region||'—')+'</span><strong role="cell" data-dex-map-place>'+encounterMapLink(region,g.area,l.floor_name??l.floor??/\b(?:B?\d+F|Floor \d+)\b/i.test(l.location_name_full??''))+'</strong>'+
    '<span role="cell">'+esc(method||'—')+(size?'<small>'+esc(size)+'</small>':'')+'</span><span role="cell">'+esc(levels)+'</span>'+
    ['morning','day','night'].map(k=>'<span role="cell" data-dex-time="'+k+'" title="'+(time[k]?(safari?'Safari spawn rate, not catch rate':'Listed encounter rate'):'Rate not listed')+'">'+esc(time[k]?.text||'—')+'</span>').join('')+
-   '<details class="dex-encounter-more" role="cell"><summary aria-label="Encounter conditions for '+esc(g.area)+'">Info</summary>'+encounterRequirements(l)+
+   '<details class="dex-encounter-more" role="cell"><summary aria-label="Encounter conditions for '+esc(g.area)+'">Info</summary>'+encounterRequirements(l,record)+
    (l.reference_snapshot_date?'<small>'+esc('Reference date: '+l.reference_snapshot_date)+'</small>':'')+
    (sources.length?'<small>'+sources.map((u,i)=>L(u,'Source '+(i+1))).join(' · ')+'</small>':'')+'</details>'+
    (notes.length?'<span class="dex-encounter-notes" role="cell">'+notes.map(v=>'<span class="dex-encounter-chip">'+esc(v)+'</span>').join('')+'</span>':'')+'</div>';
@@ -417,8 +417,8 @@ function specialLegendaryEncounterPanel(x){
   (q.extra?' · '+L(q.extra,'Additional reference'):'')+'</small></section>';
 }
 function encounterAreaPanel(x,hunt,other){
- const f=encounterFilterValues(x),key='dex-encounters-'+x.id,raid=permanentRaidEncounterPanel(x);
- const source=x.locations.length?'Imported encounter rows':D.displayEncounterRows(x).length?'Bundled encounter references':'No encounter rows loaded';
+ const snapshot=D.encounterCardSnapshot(x),f=encounterFilterValues(snapshot.methods),key='dex-encounters-'+x.id,raid=permanentRaidEncounterPanel(x);
+ const source=x.locations.length?'Imported encounter rows':snapshot.rows.length?'Bundled encounter references':'No encounter rows loaded';
  const control=(field,label,options,value)=>'<label class="vfield">'+label+'<select data-dex-encounter-'+field+' aria-label="'+label+'">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
  return '<details data-dex-encounter-locations data-vdetails="'+key+'" '+(V().ui['detail:'+key]?'open':'')+'><summary>Where to find it</summary>'+raid+roamingLegendaryEncounterPanel(x)+specialLegendaryEncounterPanel(x)+
   '<details class="dex-encounter-filter-menu" data-vdetails="dex-encounter-filters"><summary data-dex-encounter-filter-summary>'+encounterFilterSummary(f)+'</summary><div class="dex-encounter-filters">'+
@@ -426,7 +426,7 @@ function encounterAreaPanel(x,hunt,other){
   control('season','Encounter season',[['','All seasons'],...encounterSeasons.map(n=>[n,n])],f.season)+control('group','Encounter group',encounterKinds,f.group)+
   control('method','Encounter method',[['','All methods'],...f.methods.map(n=>[n,n])],f.method)+'</div></details>'+
   '<p class="dex-reference-count" data-dex-encounter-coverage>'+esc(source)+'.</p><small>Tap a column to sort. A dash means no rate is listed. Season filters keep encounters whose season isn’t specified. Safari percentages are spawn rates, not catch rates. Rates from different encounter methods or pools are not directly comparable; coverage may be incomplete.</small>'+
-  '<div data-dex-ranked-results>'+rankedEncounterRows(x,f)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
+  '<div data-dex-ranked-results>'+rankedEncounterRows(x,f,snapshot)+'</div>'+(hunt?'<div class="flex vactions">'+hunt+'</div>':'')+other+'</details>';
 }
 function trackerSpeciesMeta(id,p){
  const N=V5DexNationalSummary,b=N.breedingReference(id);
@@ -544,8 +544,9 @@ document.addEventListener('click',e=>{
  queueMicrotask(()=>{const guide=document.querySelector('[data-ref-ability-guide]');guide?.focus({preventScroll:true});guide?.scrollIntoView({block:'nearest'})});
 });
 function refreshEncounterResults(panel,x,focusKey){
- const results=panel.querySelector('[data-dex-ranked-results]'),f=encounterFilterValues(x);
- if(results)results.innerHTML=rankedEncounterRows(x,f);
+ const snapshot=D.encounterCardSnapshot(x),f=encounterFilterValues(snapshot.methods);
+ const results=panel.querySelector('[data-dex-ranked-results]');
+ if(results)results.innerHTML=rankedEncounterRows(x,f,snapshot);
  const summary=panel.querySelector('[data-dex-encounter-filter-summary]');
  if(summary)summary.textContent=encounterFilterSummary(f);
  if(focusKey)results?.querySelector('[data-dex-encounter-sort="'+focusKey+'"]')?.focus({preventScroll:true});
