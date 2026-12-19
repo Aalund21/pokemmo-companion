@@ -296,14 +296,14 @@
     {
       "id": "interaction:unova:nuvema-town:looker",
       "name": "Looker",
-      "location": "Player's house, bedroom",
+      "location": "Downstairs in the player's house after returning from N's Castle",
       "kind": "Postgame gift",
-      "role": "Super Rod after Ghetsis.",
+      "role": "Looker starts the conversation automatically as you go downstairs. Answer him to receive the Super Rod. This is not a battle; the subsequent six-sage hunt is optional.",
       "itemIds": [
         "super-rod"
       ],
-      "source": "https://pokemmo.shoutwiki.com/wiki/Nuvema_Town",
-      "verification": "Community reference; current gameplay and exact tile unverified"
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
+      "verification": "Automatic dialogue corroborated by gameplay; exact trigger tile unverified"
     },
     {
       "id": "interaction:unova:nuvema-town:bianca-father",

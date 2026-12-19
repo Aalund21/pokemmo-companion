@@ -189,6 +189,8 @@
     {
       "id": "npc:unova:route-8:rival-bianca",
       "name": "Rival Bianca",
+      "location": "After receiving the Dark Stone in Nacrene City, return to Icirrus and take Route 8 east to Bianca near Tubeline Bridge. After the battle, continue east across the bridge toward Route 9.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
       "team": [
         {
           "species": "Stoutland",

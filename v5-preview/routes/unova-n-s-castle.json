@@ -76,6 +76,8 @@
     {
       "id": "npc:unova:n-s-castle:n",
       "name": "N",
+      "location": "After the initial Elite Four and the story capture of Zekrom, battle N in the throne room. Ghetsis is the next fight; beating N alone does not finish the castle.",
+      "source": "https://support.pokemmo.com/knowledgebase/article/catching-zekrom",
       "team": [
         {
           "species": "Reshiram",
@@ -159,6 +161,8 @@
     {
       "id": "npc:unova:n-s-castle:team-plasma-leader-ghetsis",
       "name": "Team Plasma Leader Ghetsis",
+      "location": "After defeating N in the throne room, win the Ghetsis battle and finish the ending scene. Back home in Nuvema Town, head downstairs for Looker's automatic dialogue; there is no extra battle.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648",
       "team": [
         {
           "species": "Eelektross",
