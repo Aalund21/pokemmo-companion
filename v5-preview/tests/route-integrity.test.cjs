@@ -78,3 +78,53 @@ test('the Moor return notes retain per-item Strength and winter conditions',()=>
  assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
  assert.equal(r.map.coordinates,null);
 });
+
+test('Unova Surf collection loop separates transit, Strength pickups and the post-story reward',()=>{
+ const [first,surf,island,lab]=['route-1','route-17','route-18','p2-laboratory'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(x=>x.id===id);
+ for(const [from,to] of [[first,'Route 17'],[surf,'Route 18'],[surf,'P2 Laboratory']]){
+  assert.deepEqual(from.connections.find(c=>c.name===to).requires,['Surf']);
+ }
+ for(const id of ['max-revive','calcium','super-potion']) assert.deepEqual(item(island,id).requires,['Strength']);
+ assert.equal(item(island,'waterfall').requires,null);
+ assert.match(item(island,'double-team').location,/after story/i);
+ assert.match(island.navigationNotes[0],/free party slot.*reported Larvesta Egg/);
+ assert.match(island.navigationNotes[2],/After the main story.*Rood.*Double Team/);
+ assert.match(surf.navigationNotes[0],/middle current.*Revive.*southernmost current/);
+ assert.match(surf.navigationNotes[2],/reverse path.*unverified/);
+ assert.match(lab.navigationNotes[0],/Dubious Disc inside.*Thunderbolt outside/);
+ for(const r of [first,surf,island,lab]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+ }
+});
+
+test('Unova Victory Road collection stays optional and records the ledge TM only once',()=>{
+ const approach=require('../routes/unova-route-10.json');
+ const cave=require('../routes/unova-victory-road.json');
+ const listed=id=>cave.items.find(i=>i.id===id);
+ assert.match(approach.navigationNotes[0],/eastern one is the Super Potion.*other two are Foongus/);
+ assert.equal(approach.items.length,7);
+ assert.equal(cave.items.length,17);
+ for(const id of ['revive-1f-1','rare-candy-1f-2']) assert.deepEqual(listed(id).requires,['Surf']);
+ assert.equal(listed('ultra-ball-2f-5').kind,'hidden');
+ assert.match(listed('tm-taunt-2f-6').note,/Taunt.*Close Combat.*one pickup/);
+ assert.equal(cave.items.filter(i=>i.location==='Outer far east edge').length,1);
+ assert.match(cave.navigationNotes[0],/Neither pickup is required to reach the League/);
+ assert.match(cave.navigationNotes[1],/slides are one-way/);
+ assert.match(cave.navigationNotes[2],/Strength.*not an added League gate/);
+ assert.equal(cave.map.coordinates,null);
+});
+
+test('early Unova return notes separate the first rescue from Surf collection by floor',()=>{
+ const [city,route,cave,forest]=['striaton-city','route-3','wellspring-cave','pinwheel-forest'].map(id=>require('../routes/unova-'+id+'.json'));
+ assert.match(city.navigationNotes[0],/fountain.*hidden Zinc.*Big Pearl/);
+ assert.match(route.navigationNotes[0],/Plasma rescue.*separate Surf visit/);
+ assert.deepEqual(route.items.filter(x=>x.requires.includes('Surf')).map(x=>x.id),['full-heal','ether','hp-up']);
+ assert.match(cave.navigationNotes[0],/Plasma rescue takes place on 1F.*without Surf/);
+ assert.match(cave.navigationNotes[1],/1F.*Ether.*Escape Rope/);
+ assert.match(cave.navigationNotes[2],/B1F.*Focus Blast.*Low Sweep.*Flash.*not a required story gate/);
+ assert.deepEqual(cave.items.filter(x=>x.requires.includes('Surf')).map(x=>[x.id,x.floor]),[['ether','1F'],['escape-rope','1F'],['tm-low-sweep','B1F'],['tm-focus-blast','B1F']]);
+ assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
+ assert.equal(cave.map.coordinates,null);
+});
