@@ -128,3 +128,28 @@ test('early Unova return notes separate the first rescue from Surf collection by
  assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
  assert.equal(cave.map.coordinates,null);
 });
+
+
+test('Unova waterfall detours separate accessible pickups, field gates, and disputed rewards',()=>{
+ const [route,forest,approach,shrine]=['route-16','lostlorn-forest','route-14','abundant-shrine'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(i=>i.id===id);
+ assert.equal(route.connections.find(c=>c.name==='Lostlorn Forest').requires,null);
+ assert.deepEqual(item(route,'rare').requires,['Cut']);
+ for(const id of ['payback','charcoal']) assert.deepEqual(item(route,id).requires,['Strength']);
+ assert.equal(item(forest,'big-mushroom').requires,null);
+ for(const id of ['rare-candy','protein']) assert.deepEqual(item(forest,id).requires,['Surf','Waterfall']);
+ assert.equal(item(forest,'protein').kind,'hidden');
+ assert.deepEqual(item(approach,'max-revive').requires,['Surf']);
+ assert.equal(item(approach,'bulk-up').requirementsUnknown,true);
+ assert.deepEqual(approach.connections.find(c=>c.name==='Abundant Shrine').requires,['Surf','Waterfall']);
+ assert.match(approach.navigationNotes[1],/optional out-and-back/);
+ assert.equal(shrine.items.length,8);
+ assert.equal(shrine.items.filter(i=>i.name==='TinyMushroom'&&i.kind==='hidden').length,2);
+ for(const id of ['big-mushroom-7','tm-power-swap-8']) assert.deepEqual(item(shrine,id).requires,['Surf']);
+ assert.match(item(shrine,'tm-ally-switch-1').note,/Ally Switch versus Flamethrower.*one checklist entry/);
+ for(const r of [route,forest,approach,shrine]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+  assert.ok(r.additionalSources.some(s=>s.url.includes('76529')));
+ }
+});

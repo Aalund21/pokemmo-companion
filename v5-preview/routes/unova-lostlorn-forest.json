@@ -58,10 +58,18 @@
   ],
   "trainers": [],
   "navigationNotes": [
+    "First visit from Route 16: check the stump in the lower section for the Big Mushroom. No Surf or Waterfall is needed for that pickup.",
+    "Return with Surf and Waterfall for the upper Rare Candy and the hidden Protein in the northwest clearing. Keep the upper pickups unchecked until you can climb the falls; exact map tiles are not verified.",
     "Backpacker at trailer; source says original Zoroark event absent and north plains immediately accessible. Tall grass, dark grass, water, fishing, 3x/5x hordes; Zorua horde rate unknown. Ignore unrelated Pewter City template connection."
   ],
   "coverage": {
     "items": "Three listed rows",
     "trainers": "No trainer table"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community playthrough: all items and hidden items",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
+    }
+  ]
 }
