@@ -382,6 +382,9 @@
     }
   ],
   "navigationNotes": [
+    "On the Route 13 coast, check below Artist Zach for the Razor Claw and near the shore west of Benjamin for the separate hidden Pearl and Stardust. These are not the Pearl and Stardust on Undella Bay’s shore.",
+    "Return with Cut for the land-side Ether and Nugget, with Strength for the southwest cliff’s Future Sight, and with Surf for the shallow-water Ether and two separate Heart Scales. Count the visible shore scale and the hidden cliff scale separately.",
+    "Continue south to Undella Town. The western ledge route is southbound; for a return north use the bidirectional eastern grass branch rather than trying to reverse the ledges.",
     "Western northern branch is southbound only and has Cut trees; eastern grass branch is bidirectional. Strength boulder offers a shortcut near Giant Chasm.",
     "Source reports daily treasure hunter and tutor house; Veteran plate gifts and beach item respawns mentioned in prose require PokeMMO verification. Do not schedule these as guaranteed pickups."
   ],
@@ -505,6 +508,16 @@
         }
       ],
       "verified": false
+    }
+  ],
+  "additionalSources": [
+    {
+      "title": "PokeMMO community Unova storyline guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+    },
+    {
+      "title": "PokeMMO community collection walkthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
     }
   ]
 }
