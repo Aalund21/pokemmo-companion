@@ -55,6 +55,20 @@ function place(p,items,minWidth=105,gap=4){
  }
  return {height:lanes.length,items:placed};
 }
+const dateFormats={
+ shortDate:{month:'short',day:'numeric'},clock:{hour:'numeric',minute:'2-digit',hour12:true},
+ dayTitle:{weekday:'short',month:'short',day:'numeric',year:'numeric'},monthTitle:{month:'long',year:'numeric'},
+ tickHour:{hour:'numeric',hour12:true},dayLabel:{weekday:'long',month:'long',day:'numeric'},
+ weekday:{weekday:'short'},dayNumber:{day:'numeric'}
+};
+// Keep the default locale and timezone fresh when the calendar draws again.
+function formatScope(create=options=>new Intl.DateTimeFormat(undefined,options)){
+ const formats=new Map();
+ return (name,at)=>{
+  if(!formats.has(name))formats.set(name,create(dateFormats[name]));
+  return formats.get(name).format(at);
+ };
+}
 function seasonal(history){
  const out=[],forum='https://forums.pokemmo.com/index.php?/topic/';
  for(const e of history){
@@ -68,5 +82,5 @@ function seasonal(history){
  }
  return out;
 }
-return {modes,civil,read,dayFrom,shift,period,position,collect,place,seasonal};
+return {modes,civil,read,dayFrom,shift,period,position,collect,place,formatScope,seasonal};
 });

@@ -332,7 +332,8 @@
     ],
     "browser": [
       "v5-preview/tests/dashboard-timer-grid-browser.cjs",
-      "v5-preview/tests/calendar-timers-browser.cjs"
+      "v5-preview/tests/calendar-timers-browser.cjs",
+      "v5-preview/tests/calendar-timeline-browser.cjs"
     ]
   },
   "berries": {
