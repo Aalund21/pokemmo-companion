@@ -286,12 +286,11 @@ function importedLearnset(p,x){
  const patchNote=documented?.length?'<p><small><b>Documented TM changes:</b> '+esc(documented.join(', '))+'</small></p>':'';
  return start+' ('+entries.length+')</summary>'+(publicRef?'<p><small>'+(publicRef.selectedMethods?'Public PokeMMO reference. Additional methods shown are selected, not a complete compatibility list. ':publicRef.nonLevelReview?esc(publicRef.nonLevelReview.note)+' ':'Public level-up reference only; other methods not loaded. ')+publicRef.sourceURLs.map((url,i)=>L(url,'Source '+(i+1))).join(' · ')+'</small></p>':'<p><small>Imported species learnset. Machine entries are references, not confirmed current compatibility; missing move metadata is not inferred.</small></p>')+patchNote+controls+(sections||'<p>No move entries listed in this export.</p>')+'</details>';
 }
-function encounterRequirements(l,record){
- const setup=D.huntSetup(record);
+function encounterRequirements(l,record,setup,safari){
  const value=v=>Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v);
  const fields=record.conditions.map(({key,value:v})=>[key.replace(/^is_/,'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()),v===true?'Yes':value(v)]);
  const rarity=Object.entries(record.rarity).filter(([,v])=>v!==null).map(([k,v])=>k+': '+value(v));
- const words=[['Method',record.method],['Floor',l.floor_name??l.floor],['Season',record.season],['Level',l.min_level!=null?l.min_level+(l.max_level!=null&&l.min_level!==l.max_level?'–'+l.max_level:''):null],['Horde',record.hordes.length?record.hordes.join('× / ')+'×':null],...fields,[D.isSafariEncounter(l)?'Listed spawn rarity (not capture probability)':'Listed rarity',rarity.length?rarity.join(' · '):null]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
+ const words=[['Method',record.method],['Floor',l.floor_name??l.floor],['Season',record.season],['Level',l.min_level!=null?l.min_level+(l.max_level!=null&&l.min_level!==l.max_level?'–'+l.max_level:''):null],['Horde',record.hordes.length?record.hordes.join('× / ')+'×':null],...fields,[safari?'Listed spawn rarity (not capture probability)':'Listed rarity',rarity.length?rarity.join(' · '):null]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
  const review=setup.review.filter(v=>!v.startsWith('Verify ')||v.startsWith('Verify temporary'));
  return (words.length?'<small>'+esc(words.map(([k,v])=>k+': '+v).join(' · '))+'</small>':'')+
   (setup.requirements.length?'<small><b>Requires:</b> '+esc(setup.requirements.join(', '))+'</small>':'')+
@@ -343,13 +342,13 @@ function rankedEncounterRows(x,f,snapshot){
  },f.region);
  const hints=x.hints.filter(l=>(!f.region||l.region===f.region)&&(!f.method||l.method===f.method)&&(!f.group||f.group==='lure'));
  const floorLabel=(g,l)=>l.floor_name??l.floor??(l.location_name_full&&l.location_name_full!==g.area?l.location_name_full:null);
- const lead=(g,l,record)=>[
+ const lead=(g,l,record,requirements)=>[
   floorLabel(g,l),
   record.season,D.encounterFormLabel(record),
   record.conditions.some(({key})=>key==='condition_special')?'Special reference':null,
   D.isLureEncounter(record)?'Lure reference':null,
   ...record.conditions.flatMap(({key,value})=>!(value===true&&/^(?:condition_|is_)?lure$/i.test(key))&&/weather|lure|swarm|phenomen|time|alpha|event/i.test(key)&&(value===true||typeof value==='string'&&value.length<=42)?[value===true?key.replace(/^(is_|condition_)/,'').replaceAll('_',' '):value]:[]),
-  ...D.huntSetup(record).requirements
+  ...requirements
  ].filter(v=>v!==null&&v!==undefined&&v!=='');
  const rows=ranked.flatMap(g=>g.rows.map(({row:l})=>{
   const record=snapshot.condition(l),safari=D.isSafariEncounter(l);
@@ -364,14 +363,14 @@ function rankedEncounterRows(x,f,snapshot){
   rows.sort((a,b)=>cmp(a.order[f.sort],b.order[f.sort]));
  }
  const body=rows.map(({g,l,record,safari,time,region,level,method})=>{
-  const notes=[...new Set(lead(g,l,record))],sources=D.publicEncounterSources(l);
+  const setup=D.huntSetup(record),notes=[...new Set(lead(g,l,record,setup.requirements))],sources=D.publicEncounterSources(l);
   const size=record.hordes.length?record.hordes.map(n=>n+'×').join(' / ')+' horde':l.is_horde===true&&!/horde/i.test(method||'')?'Horde':null;
   const levels=Number.isFinite(level)?String(level)+(l.max_level!=null&&Number(l.max_level)!==level?'–'+l.max_level:''):'—';
   return '<div class="dex-encounter-line" role="row" data-dex-encounter-row>'+
    '<span role="cell">'+esc(region||'—')+'</span><strong role="cell" data-dex-map-place>'+encounterMapLink(region,g.area,l.floor_name??l.floor??/\b(?:B?\d+F|Floor \d+)\b/i.test(l.location_name_full??''))+'</strong>'+
    '<span role="cell">'+esc(method||'—')+(size?'<small>'+esc(size)+'</small>':'')+'</span><span role="cell">'+esc(levels)+'</span>'+
    ['morning','day','night'].map(k=>'<span role="cell" data-dex-time="'+k+'" title="'+(time[k]?(safari?'Safari spawn rate, not catch rate':'Listed encounter rate'):'Rate not listed')+'">'+esc(time[k]?.text||'—')+'</span>').join('')+
-   '<details class="dex-encounter-more" role="cell"><summary aria-label="Encounter conditions for '+esc(g.area)+'">Info</summary>'+encounterRequirements(l,record)+
+   '<details class="dex-encounter-more" role="cell"><summary aria-label="Encounter conditions for '+esc(g.area)+'">Info</summary>'+encounterRequirements(l,record,setup,safari)+
    (l.reference_snapshot_date?'<small>'+esc('Reference date: '+l.reference_snapshot_date)+'</small>':'')+
    (sources.length?'<small>'+sources.map((u,i)=>L(u,'Source '+(i+1))).join(' · ')+'</small>':'')+'</details>'+
    (notes.length?'<span class="dex-encounter-notes" role="cell">'+notes.map(v=>'<span class="dex-encounter-chip">'+esc(v)+'</span>').join('')+'</span>':'')+'</div>';
