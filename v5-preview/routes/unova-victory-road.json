@@ -84,6 +84,7 @@
       "name": "TM - Taunt",
       "kind": "item",
       "location": "Outer far east edge",
+      "note": "Sources disagree: the area reference lists Taunt and the firsthand walkthrough lists Close Combat. Record this as one pickup; check the move name in game.",
       "quantity": null,
       "requires": null,
       "floor": "2F"
@@ -355,6 +356,10 @@
     }
   ],
   "navigationNotes": [
+    "Optional reach-and-return stops on 1F: Surf into the central cave’s north pool for Revive and the east cave’s north pond for Rare Candy. Neither pickup is required to reach the League. On 2F, check the raised east-cave platform for the hidden Ultra Ball.",
+    "Before sliding down an outdoor slope, check nearby entrances and ledges first: slides are one-way. The listed Nugget is below a slope from the top, so plan it as a descent detour rather than a stop on the direct climb.",
+    "Middle and upper floors: check the 3F middle cave rock for the hidden Hyper Potion, the 4F west cave near the boulder for the hidden Revive, the 4F east exterior for the visible Hyper Potion, and outside the 6F west cave for the Full Heal. Strength is useful for boulder shortcuts; it is not an added League gate.",
+    "The far-east ledge TM is listed as Taunt in the area reference but Close Combat in the firsthand walkthrough. Treat it as one pickup with an unverified current reward, not two. These are source-listed landmarks, not verified map pins: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
     "Six numbered floors with cave and outdoor sectors; slope slides are one-way. Dig and Escape Rope return to the entry side when used in caves per source. Ignore infobox Pewter City link, contradicted by source prose. Cheren postgame battle: after Team Plasma at N's Castle and Route 5 conversation, upper cave near exit; source says once daily, verify before registering timer. Dust cloud gems/stones are random, not fixed completion tasks.",
     "Story passage lead: alternate cave stairs and outdoor slopes; descend slopes only where the next cave entrance can be reached. The final cave stairs lead north toward the league. Historical PokeMMO community walkthrough (indexed excerpt only; current passage, optional bypasses and exact tiles unverified): https://forums.pokemmo.com/index.php?%2Fprofile%2F464630-syhr%2F=&%2Fprofile%2F464630-syhrx%2Fcontent%2F=&change_section=1&type=forums_topic_post"
   ],

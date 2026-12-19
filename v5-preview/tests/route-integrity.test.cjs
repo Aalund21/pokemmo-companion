@@ -78,3 +78,20 @@ test('the Moor return notes retain per-item Strength and winter conditions',()=>
  assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
  assert.equal(r.map.coordinates,null);
 });
+
+test('Unova Victory Road collection stays optional and records the ledge TM only once',()=>{
+ const approach=require('../routes/unova-route-10.json');
+ const cave=require('../routes/unova-victory-road.json');
+ const listed=id=>cave.items.find(i=>i.id===id);
+ assert.match(approach.navigationNotes[0],/eastern one is the Super Potion.*other two are Foongus/);
+ assert.equal(approach.items.length,7);
+ assert.equal(cave.items.length,17);
+ for(const id of ['revive-1f-1','rare-candy-1f-2']) assert.deepEqual(listed(id).requires,['Surf']);
+ assert.equal(listed('ultra-ball-2f-5').kind,'hidden');
+ assert.match(listed('tm-taunt-2f-6').note,/Taunt.*Close Combat.*one pickup/);
+ assert.equal(cave.items.filter(i=>i.location==='Outer far east edge').length,1);
+ assert.match(cave.navigationNotes[0],/Neither pickup is required to reach the League/);
+ assert.match(cave.navigationNotes[1],/slides are one-way/);
+ assert.match(cave.navigationNotes[2],/Strength.*not an added League gate/);
+ assert.equal(cave.map.coordinates,null);
+});
