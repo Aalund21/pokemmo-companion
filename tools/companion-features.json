@@ -1,4 +1,19 @@
 {
+  "development-tooling": {
+    "description": "Targeted test selection, feature index, and move lookup tools",
+    "sources": [
+      "AGENTS.md",
+      "tools/companion-features.json",
+      "tools/run-local-tests.cjs",
+      "tools/locate-dex-move.cjs",
+      ".github/workflows/companion-development-tooling.yml"
+    ],
+    "tests": [
+      "tests/local-test-runner.test.cjs",
+      "tests/dex-move-locator.test.cjs"
+    ],
+    "browser": []
+  },
   "dex-matchups": {
     "description": "Type matchups, strength/weakness bubbles, card layout",
     "sources": [
@@ -70,7 +85,10 @@
     ],
     "browser": [
       "v5-preview/tests/dex-compact-filters-browser.cjs",
-      "v5-preview/tests/dex-compact-evolution-browser.cjs"
+      "v5-preview/tests/dex-compact-evolution-browser.cjs",
+      "v5-preview/tests/dex-detail-coverage-browser.cjs",
+      "v5-preview/tests/dex-acquisition-integration-browser.cjs",
+      "v5-preview/tests/tracker-dex-browser.cjs"
     ]
   },
   "map-interactions": {

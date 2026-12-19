@@ -51,3 +51,28 @@ test('find maps a filename or search terms to relevant feature groups without ru
  assert.deepEqual(findFeatures('TRAINER roster',index).map(x=>x.name),['rosters']);assert.deepEqual(findFeatures('roster.js',index).map(x=>x.name),['rosters']);assert.deepEqual(findFeatures('unknown',index),[]);assert.throws(()=>findFeatures('  ',index),/Enter/);
  for(const [file,feature] of [['v5-optimizer-ui.js','optimizer'],['v5-recognition-ui.js','recognition'],['v5-route-library-ui.js','trainer-rosters'],['v5-story-evidence.js','story-progression'],['v5-hunt-journal.js','hunting']])assert.ok(findFeatures(file).some(x=>x.name===feature));
 });
+
+test('changed-file plan lists exact matches, browser checks, and unmapped paths',()=>fixture(root=>{
+ const {execFileSync}=require('node:child_process');
+ const {changedPlan,parse}=require('../tools/run-local-tests.cjs');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'pipe'});
+ git('init','-q');
+ git('add','-A');
+ git('-c','user.email=fixture@example.test','-c','user.name=Fixture','commit','-qm','fixture');
+ fs.appendFileSync(path.join(root,'v5-preview/tests/z.test.cjs'),'\n');
+ fs.writeFileSync(path.join(root,'staged source.js'),'');
+ git('add','staged source.js');
+ fs.writeFileSync(path.join(root,'unmapped file.txt'),'');
+ const row={sources:['staged source.js'],tests:['v5-preview/tests/z.test.cjs'],browser:['browser.cjs']};
+ const out=[];
+ assert.equal(changedPlan(root,line=>out.push(line),{demo:row}),2);
+ assert.deepEqual(out,['node tools/run-local-tests.cjs --feature demo --quiet','Separate browser checks:','  browser.cjs','No exact test mapping for:','  "unmapped file.txt"','Review these files separately. The index is not a dependency graph.']);
+ assert.deepEqual(parse(['--changed']),{changed:true});
+ assert.throws(()=>parse(['--changed','--quiet']),/Usage/);
+ fs.unlinkSync(path.join(root,'unmapped file.txt'));
+ const tracked={sources:[],tests:['v5-preview/tests/z.test.cjs'],browser:[]};
+ const staged={sources:['staged source.js'],tests:[],browser:[]};
+ const matched=[];
+ assert.equal(changedPlan(root,line=>matched.push(line),{tracked,staged}),0);
+ assert.deepEqual(matched,['node tools/run-local-tests.cjs --feature tracked --quiet','node tools/run-local-tests.cjs --feature staged --quiet']);
+}));
