@@ -127,3 +127,42 @@ test('route directory mapping covers descendants but not similarly named sibling
  assert.ok(!out.includes('  "v5-preview/routes/unova-anville-town.json"'));
  assert.ok(!out.includes('  "v5-preview/v5-route-data.js"'));
 }));
+
+test('changed execution runs shared tests once and stops before running when paths are unmapped',()=>fixture(root=>{
+ const {execFileSync}=require('node:child_process'),{changedPlan,parse}=require('../tools/run-local-tests.cjs');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'pipe'});
+ git('init','-q');git('add','-A');git('-c','user.email=fixture@example.test','-c','user.name=Fixture','commit','-qm','initial');
+ const unit='v5-preview/tests/z.test.cjs',source='tracked-source.js';
+ const index={one:{sources:[source],tests:[unit],browser:['browser-smoke.cjs']},two:{sources:[source],tests:[unit]}};
+ fs.writeFileSync(path.join(root,source),'');
+ const args=[],messages=[],log=line=>messages.push(line),execute=true;
+ const spawn=(cmd,files)=>{args.push(...files);return {status:0}};
+ assert.equal(changedPlan(root,log,index,undefined,{execute,spawn}),0);
+ assert.deepEqual(args.filter(a=>a.endsWith('z.test.cjs')),[path.join(root,unit)]);
+ assert.ok(messages.includes('  browser-smoke.cjs'));
+ assert.ok(!args.includes('browser-smoke.cjs'));
+ fs.writeFileSync(path.join(root,'unmapped.js'),'');
+ args.length=0;
+ assert.equal(changedPlan(root,log,index,undefined,{execute,spawn}),2);
+ assert.deepEqual(args,[]);
+ assert.ok(messages.some(line=>line.startsWith('No tests ran')));
+ assert.deepEqual(parse(['--changed','--run']),{changed:true,execute:true});
+ assert.deepEqual(parse(['--changed-from','HEAD~1','--run']),{'changed-from':'HEAD~1',execute:true});
+ for(const mode of [['--run'],['--features','--run'],['--changed','--run','--quiet']])assert.throws(()=>parse(mode),/Usage/);
+}));
+
+test('committed execution tests the clean branch, not uncommitted code',()=>fixture(root=>{
+ const {execFileSync}=require('node:child_process'),{changedPlan}=require('../tools/run-local-tests.cjs');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'pipe'});
+ const commit=message=>git('-c','user.email=fixture@example.test','-c','user.name=Fixture','commit','-qm',message);
+ git('init','-q');git('add','-A');commit('initial');
+ const unit='tests/a.test.cjs';
+ fs.writeFileSync(path.join(root,unit),"require('node:test')('changed unit',()=>{});");
+ git('add',unit);commit('changed test');
+ const index={sample:{sources:[],tests:[unit]}},messages=[],log=line=>messages.push(line);
+ const execute=true;
+ assert.equal(changedPlan(root,log,index,'HEAD~1',{execute}),0);
+ assert.ok(messages.includes('# pass 1'));
+ fs.appendFileSync(path.join(root,unit),"\nthrow Error('must not run dirty code');\n");
+ assert.throws(()=>changedPlan(root,log,index,'HEAD~1',{execute}),/clean checkout/);
+}));
