@@ -764,10 +764,12 @@
       "v5-preview/tests/farm-build.test.cjs",
       "v5-preview/tests/farm-sustain.test.cjs",
       "v5-preview/tests/farm-care.test.cjs",
-      "v5-preview/tests/farm-patch-economics.test.cjs"
+      "v5-preview/tests/farm-patch-economics.test.cjs",
+      "v5-preview/tests/farm-patch-tracker.test.cjs"
     ],
     "browser": [
-      "v5-preview/tests/farming-mobile-browser.cjs"
+      "v5-preview/tests/farming-mobile-browser.cjs",
+      "v5-preview/tests/farm-patch-tracker-browser.cjs"
     ]
   },
   "rematches": {
