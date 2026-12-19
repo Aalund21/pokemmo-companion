@@ -321,6 +321,16 @@
       "v5-preview/tests/ev-quick-browser.cjs"
     ]
   },
+  "timed-trips": {
+    "description": "Timed itinerary planning, linked activity windows, and source eligibility",
+    "sources": ["v5-preview/v5-timed-trip.js", "v5-preview/v5-timed-trip-ui.js", "v5-preview/v5-timer-sources.js"],
+    "tests": [
+      "v5-preview/tests/timed-trip.test.cjs",
+      "v5-preview/tests/timed-trip-ui.test.cjs",
+      "v5-preview/tests/timer-sources.test.cjs"
+    ],
+    "browser": []
+  },
   "dashboard-timers": {
     "description": "Dashboard, calendar, timers, personal events",
     "sources": [
