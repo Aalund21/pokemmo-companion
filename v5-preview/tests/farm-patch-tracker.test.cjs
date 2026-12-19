@@ -52,6 +52,35 @@ test('last actual harvest ignores malformed totals, missing plot counts and inva
  assert.equal(A.lastPatchHarvest(null,batch.patchKey),null);
 });
 
+test('area history groups rows once and preserves the exact patch lookup rules',()=>{
+ const h={...batch,name:'Oran',plots:12,done:start+100,outcome:'harvested',actual:65};
+ const rows=[h,{...h,name:'Cheri',done:start+100,actual:0,start:start+1},
+  {...batch,patchKey:'other',name:'Pecha'},{...batch,name:'Leppa',growth:2},
+  {...batch,name:'Sitrus',start,done:start+110,outcome:'cleared'},
+  {...batch,name:'Persim',start:start+1,growth:4},
+  {...h,patchKey:'outside',done:start+900}];
+ const keys=[batch.patchKey,'other','missing','other'],beds=keys.map(key=>({key,plots:[{}]}));
+ let iterations=0;
+ const counted={*[Symbol.iterator](){iterations++;yield* rows}};
+ const reader=A.patchHistoryReader(keys,counted),now=start+7200000;
+ for(const key of keys){
+  assert.equal(reader.batch(key),A.patchBatch(rows,key));
+  assert.equal(reader.lastBerry(key),A.lastPatchBerry(rows,key));
+  assert.deepEqual(reader.lastHarvest(key),A.lastPatchHarvest(rows,key));
+ }
+ assert.equal(reader.batch('outside'),null);
+ assert.equal(reader.lastHarvest('outside'),null);
+ assert.equal(reader.batch(batch.patchKey).name,'Leppa','first active row wins');
+ assert.equal(reader.lastBerry(batch.patchKey),'Persim','later row wins when planting time ties');
+ assert.equal(reader.lastHarvest(batch.patchKey).total,0,'valid zero yield wins the harvest tie');
+ assert.deepEqual(reader.summary(beds,now),A.patchAreaSummary(beds,rows,now));
+ assert.deepEqual(reader.attention(now),A.patchAttention(keys,rows,now));
+ assert.equal(iterations,1);
+ const refreshed=A.patchHistoryReader(keys,[{...batch,name:'Rawst'}]);
+ assert.equal(refreshed.batch(batch.patchKey).name,'Rawst');
+ assert.equal(reader.batch(batch.patchKey).name,'Leppa');
+});
+
 test('area summary counts registered patches once, separates untracked from maturity checks',()=>{
  const beds=[{key:batch.patchKey,plots:Array(12).fill({})},{key:'other',plots:Array(2).fill({})},{key:batch.patchKey,plots:[{}]}];
  const growing={...batch,growth:2};

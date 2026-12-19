@@ -102,17 +102,35 @@ function resolvePatchLoadout(row,area,beds,batches,berryNames){
  const choices=eligible.filter(c=>!patchBatch(batches,c.key));
  return {choices,active:eligible.length-choices.length,missing:Math.max(0,(row.crops?.length||0)-eligible.length)};
 }
+// Scope a fresh history lookup to the currently rendered area. The existing
+// single-patch helpers retain their ordering and validation rules.
+function patchHistoryReader(keys,batches){
+ const histories=new Map(keys.map(key=>[key,[]]));
+ for(const batch of batches)histories.get(batch?.patchKey)?.push(batch);
+ const rows=key=>histories.get(key)||[];
+ const active=new Map([...histories].map(([key,history])=>[key,patchBatch(history,key)]));
+ const batch=key=>active.get(key)??null;
+ return {
+  batch,
+  summary:(beds,now)=>summarizePatchArea(beds,batch,now),
+  attention:(now)=>countPatchAttention(keys,batch,now),
+  lastBerry:key=>lastPatchBerry(rows(key),key),
+  lastHarvest:key=>lastPatchHarvest(rows(key),key)
+ };
+}
+const patchMature=(b,now)=>Number.isFinite(b.start)&&b.start>0&&b.start<=now&&Number.isFinite(b.growth)&&b.growth>=1&&b.growth<=168&&now>=b.start+b.growth*H;
 // Counts only the selected registered patches. Maturity is modeled, never confirmed.
-function patchAreaSummary(beds,batches,now=Date.now()){
+function patchAreaSummary(beds,batches,now=Date.now()){return summarizePatchArea(beds,key=>patchBatch(batches,key),now)}
+function summarizePatchArea(beds,active,now){
  const result={patches:0,plots:0,active:0,empty:0,maturityChecks:0};
  const seen=new Set();
  for(const bed of beds){
   if(!bed?.key||seen.has(bed.key)||!Array.isArray(bed.plots)||!bed.plots.length)continue;
   seen.add(bed.key);result.patches++;result.plots+=bed.plots.length;
-  const b=patchBatch(batches,bed.key);
+  const b=active(bed.key);
   if(!b){result.empty++;continue}
   result.active++;
-  if(Number.isFinite(b.start)&&b.start>0&&b.start<=now&&Number.isFinite(b.growth)&&b.growth>=1&&b.growth<=168&&now>=b.start+b.growth*H)result.maturityChecks++;
+  if(patchMature(b,now))result.maturityChecks++;
  }
  return result;
 }
@@ -149,7 +167,7 @@ function inspectDrops(batch,now=Date.now()){
 // Mutually exclusive categories from the existing advice rules, never inferred live soil state.
 function patchCareState(batch,now=Date.now()){
  if(!batch||batch.done)return 'untracked';
- if(Number.isFinite(batch.start)&&batch.start>0&&batch.start<=now&&Number.isFinite(batch.growth)&&batch.growth>=1&&batch.growth<=168&&now>=batch.start+batch.growth*H)return 'maturity';
+ if(patchMature(batch,now))return 'maturity';
  const r=batch.dropReading;
  if(!r||!dropCodes.includes(r.level)||!Number.isFinite(r.at)||r.at>now||now-r.at>=readingMinutes*M)return 'check';
  if(r.level==='mixed')return 'mixed';
@@ -157,9 +175,10 @@ function patchCareState(batch,now=Date.now()){
  if(r.level==='0'||r.level==='1')return 'low';
  return 'leave';
 }
-function patchAttention(keys,batches,now=Date.now()){
+function patchAttention(keys,batches,now=Date.now()){return countPatchAttention(keys,key=>patchBatch(batches,key),now)}
+function countPatchAttention(keys,active,now){
  const counts={maturity:0,check:0,mixed:0,flooded:0,low:0,leave:0,untracked:0};
- for(const key of new Set(keys.filter(Boolean)))counts[patchCareState(patchBatch(batches,key),now)]++;
+ for(const key of new Set(keys.filter(Boolean)))counts[patchCareState(active(key),now)]++;
  return counts;
 }
 // Re-evaluate saved observations; never extrapolate moisture or confirm maturity.
@@ -176,6 +195,6 @@ function harvestPatch(batch,actual,at=Date.now()){
  if(!batch?.patchKey||batch.done||!Number.isSafeInteger(at)||at<Math.max(batch.start,batch.dropReading?.at??0))throw Error('Choose an active patch.');
  return {...batch,done:at,outcome:'harvested',actual:int(actual,0,10000000)};
 }
-return {patchLoadoutName,patchLoadoutsFor,savePatchLoadout,resolvePatchLoadout,patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
+return {patchLoadoutName,patchLoadoutsFor,savePatchLoadout,resolvePatchLoadout,patchCareState,patchAttention,patchAdvice,patchAreaSummary,lastPatchHarvest,lastPatchBerry,patchHistoryReader,harvestPatch,dropCodes,patchBatch,inspectDrops,recordDrops,nextVisit,inspect,rank,observation,harvest,seedSample,evidenceSummary};
 })(typeof module!=='undefined'&&module.exports?require('./v5-berry-schedule.js'):V5BerrySchedule);
 if(typeof module!=='undefined'&&module.exports)module.exports=V5FarmCare;
