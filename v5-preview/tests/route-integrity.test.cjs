@@ -78,3 +78,16 @@ test('the Moor return notes retain per-item Strength and winter conditions',()=>
  assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
  assert.equal(r.map.coordinates,null);
 });
+
+test('early Unova return notes separate the first rescue from Surf collection by floor',()=>{
+ const [city,route,cave,forest]=['striaton-city','route-3','wellspring-cave','pinwheel-forest'].map(id=>require('../routes/unova-'+id+'.json'));
+ assert.match(city.navigationNotes[0],/fountain.*hidden Zinc.*Big Pearl/);
+ assert.match(route.navigationNotes[0],/Plasma rescue.*separate Surf visit/);
+ assert.deepEqual(route.items.filter(x=>x.requires.includes('Surf')).map(x=>x.id),['full-heal','ether','hp-up']);
+ assert.match(cave.navigationNotes[0],/Plasma rescue takes place on 1F.*without Surf/);
+ assert.match(cave.navigationNotes[1],/1F.*Ether.*Escape Rope/);
+ assert.match(cave.navigationNotes[2],/B1F.*Focus Blast.*Low Sweep.*Flash.*not a required story gate/);
+ assert.deepEqual(cave.items.filter(x=>x.requires.includes('Surf')).map(x=>[x.id,x.floor]),[['ether','1F'],['escape-rope','1F'],['tm-low-sweep','B1F'],['tm-focus-blast','B1F']]);
+ assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
+ assert.equal(cave.map.coordinates,null);
+});
