@@ -8,6 +8,8 @@ on:
       - 'AGENTS.md'
       - 'tools/companion-features.json'
       - 'tools/run-local-tests.cjs'
+      - 'tools/locate-dex-move.cjs'
+      - 'tests/dex-move-locator.test.cjs'
       - 'tests/local-test-runner.test.cjs'
       - '.github/workflows/companion-development-tooling.yml'
   workflow_dispatch:
@@ -31,3 +33,8 @@ jobs:
         run: |
           node tools/run-local-tests.cjs --feature dex-matchups --quiet
           node tools/run-local-tests.cjs --feature berries --quiet
+      - name: Targeted maintenance regressions
+        run: |
+          node tools/run-local-tests.cjs --feature dex-learnsets --quiet
+          node tools/run-local-tests.cjs --feature dex-encounters --quiet
+          node tools/run-local-tests.cjs --feature hosted-startup --quiet
