@@ -87,27 +87,29 @@ function remove(journal,index){
   if(!Number.isSafeInteger(index)||!journal.history[index])throw Error('That hunt is no longer in history.');
   return {...journal,history:journal.history.filter((_,i)=>i!==index)};
 }
-function totals(hunt){
-  return hunt.entries.reduce((acc,row)=>{
-    acc.battles+=row.battles;
-    acc.encounters+=row.encounters;
-    if(row.outcome!=='none')acc[row.outcome]++;
-    return acc;
-  },{battles:0,encounters:0,caught:0,fled:0,fainted:0,hatched:0});
+function entryTotals(hunt,{battles=true,targets=true}={}){
+ const n=battles?{battles:0,encounters:0,caught:0,fled:0,fainted:0,hatched:0}:null;
+ const t=targets?{counts:Array(6).fill(0),unknown:0,known:0,targets:0}:null;
+ for(const row of hunt.entries){
+  if(n){
+   n.battles+=row.battles;
+   n.encounters+=row.encounters;
+   if(row.outcome!=='none')n[row.outcome]++;
+  }
+  if(t){
+   const attempts=hunt.method==='egg'?row.encounters:row.battles;
+   // Unknown historical and quick-count entries are not evidence of zero targets.
+   if(!Object.hasOwn(row,'targetCount'))t.unknown+=attempts;
+   else{t.counts[row.targetCount]+=attempts;t.known+=attempts;t.targets+=attempts*row.targetCount;}
+  }
+ }
+ return {battles:n,targets:t};
 }
-// Unknown historical and quick-count entries are not evidence of zero targets.
+function totals(hunt){return entryTotals(hunt,{targets:false}).battles;}
+function targetTotals(hunt){return entryTotals(hunt,{battles:false}).targets;}
 function quickTargetCounts(method){
  if(!Object.hasOwn(methods,method))throw Error('Choose an encounter method.');
  return [1,3,5].filter(k=>k<=methods[method].size);
-}
-function targetTotals(hunt){
- const counts=Array(6).fill(0);let unknown=0,known=0,targets=0;
- for(const row of hunt.entries){
-  const n=hunt.method==='egg'?row.encounters:row.battles;
-  if(!Object.hasOwn(row,'targetCount')){unknown+=n;continue;}
-  counts[row.targetCount]+=n;known+=n;targets+=n*row.targetCount;
- }
- return {counts,unknown,known,targets};
 }
 // A complete paused sample still needs user confirmation of timing coverage and eligibility.
 function comparisonSample(hunt){
@@ -141,20 +143,19 @@ function profileSummary(journal,now){
  const hunts=[...journal.history,...(journal.active?[journal.active]:[])];
  const empty=()=>({hunts:0,battles:0,encounters:0,targets:0,known:0,unknown:0,caught:0,fled:0,fainted:0,hatched:0,timedHunts:0,measuredMs:0});
  const total=empty(),byMethod=new Map(),bySpecies=new Map();
- function add(bucket,h){
-  const n=totals(h),t=targetTotals(h);
-  bucket.hunts++;
-  for(const k of ['battles','encounters','caught','fled','fainted','hatched'])bucket[k]+=n[k];
-  for(const k of ['targets','known','unknown'])bucket[k]+=t[k];
-  if(h.clock){bucket.timedHunts++;bucket.measuredMs+=activeTime(h,now);}
- }
+ const battleFields=['battles','encounters','caught','fled','fainted','hatched'],targetFields=['targets','known','unknown'];
  for(const h of hunts){
-  add(total,h);
+  // Calculate once; each rollup gets the same totals and measured time.
+  const {battles,targets}=entryTotals(h),measured=h.clock?activeTime(h,now):null;
   if(!byMethod.has(h.method))byMethod.set(h.method,empty());
-  add(byMethod.get(h.method),h);
   const key=matchText(h.species);
   if(!bySpecies.has(key))bySpecies.set(key,{species:h.species,...empty()});
-  add(bySpecies.get(key),h);
+  for(const bucket of [total,byMethod.get(h.method),bySpecies.get(key)]){
+   bucket.hunts++;
+   for(const k of battleFields)bucket[k]+=battles[k];
+   for(const k of targetFields)bucket[k]+=targets[k];
+   if(measured!==null){bucket.timedHunts++;bucket.measuredMs+=measured;}
+  }
  }
  return {...total,active:journal.active?1:0,finished:journal.history.filter(h=>h.status==='completed').length,archived:journal.history.filter(h=>h.status==='archived').length,
   byMethod:[...byMethod].map(([method,summary])=>({method,...summary})).sort((a,b)=>b.encounters-a.encounters||a.method.localeCompare(b.method)),
@@ -179,6 +180,6 @@ function load(storage,profile){
   return j;
 }
 function save(storage,profile,journal){storage.setItem(storageKey+profile,JSON.stringify(journal));}
-const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,exactSpecies,profileSummary,load,save};
+const api={methods,outcomes,initial,start,log,undo,finish,resume,remove,totals,entryTotals,quickTargetCounts,targetTotals,clockState,activeTime,startClock,pauseClock,comparisonSample,comparisonCandidates,exactSpecies,profileSummary,load,save};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.V5HuntJournal=api;
 })(globalThis);

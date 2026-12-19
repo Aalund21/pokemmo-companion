@@ -14,7 +14,7 @@ function clockText(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Ma
 function clockPanel(hunt,editable=false){const c=journal.clockState(hunt),running=c.runningSince!==null;return '<div><p>Active hunting time: <b data-hj-clock-elapsed="'+c.elapsedMs+'" data-hj-clock-since="'+(running?c.runningSince:'')+'">'+clockText(journal.activeTime(hunt,Date.now()))+'</b> · '+(running?'Running':hunt.clock?'Paused':'Not measured')+'</p>'+(editable?'<div class="flex vactions">'+buttonJ(running?'clock-pause':'clock-start',running?'Pause timer':hunt.clock?'Resume timer':'Start timer')+'</div><p class="muted">Manual timer continues across reloads and while the page is closed. Pause before breaks or switching activities. No game login detection.</p>':'')+'</div>';}
 setInterval(()=>{for(const el of document.querySelectorAll('[data-hj-clock-since]')){const since=el.dataset.hjClockSince;if(since!=='')el.textContent=clockText(Number(el.dataset.hjClockElapsed)+Math.max(0,Date.now()-Number(since)));}},1000);
 function summary(hunt){
-  const n=journal.totals(hunt),t=journal.targetTotals(hunt);
+  const {battles:n,targets:t}=journal.entryTotals(hunt);
   return '<p><b>'+count(n.battles)+'</b> battles · <b>'+count(n.encounters)+'</b> Pokémon encounters</p>'
     +'<p class="muted">Shiny Pokémon recorded: '+count(n.caught+n.fled+n.fainted+n.hatched)+' · '+count(n.caught)+' caught · '+count(n.fled)+' fled / escaped · '
     +count(n.fainted)+' fainted · '+count(n.hatched)+' hatched</p>'
