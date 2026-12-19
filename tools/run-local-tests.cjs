@@ -26,15 +26,16 @@ function changedPlan(root,log=console.log,index=features){
  if(result.error||result.status!==0)throw Error('Could not read Git status: '+(result.error?.message||result.stderr?.trim()||'unknown error'));
  const files=result.stdout.split('\0').filter(Boolean).map(line=>line.slice(3));
  if(!files.length){log('No uncommitted files.');return 0;}
- const unmapped=new Set(files),browser=new Set();
+ const unmapped=new Set(files),browser=new Set(),selected=[];
  for(const [name,f] of Object.entries(index)){
   const indexed=new Set([...f.sources,...f.tests,...(f.browser||[])]);
   const hits=files.filter(file=>indexed.has(file));
   if(!hits.length)continue;
   for(const file of hits)unmapped.delete(file);
   for(const file of f.browser||[])browser.add(file);
-  log('node tools/run-local-tests.cjs --feature '+name+' --quiet');
+  selected.push(name);
  }
+ if(selected.length)log('node tools/run-local-tests.cjs --feature '+selected.join(',')+' --quiet');
  if(browser.size){log('Separate browser checks:');for(const file of browser)log('  '+file);}
  if(unmapped.size){
   log('No exact test mapping for:');for(const file of unmapped)log('  '+JSON.stringify(file));
@@ -48,8 +49,12 @@ function select(root,{group='all',feature,index=features}={}){
  if(feature&&group!=='all')throw Error('Choose a feature or a test group, not both');
  const groups=discover(root).filter(g=>group==='all'||g.name===group);
  if(!feature)return groups;
- const wanted=new Set(featureEntry(feature,index).tests.map(f=>path.resolve(root,f)));
- if(!wanted.size)throw Error('No tests mapped for '+feature);
+ const wanted=new Set();
+ for(const name of new Set(feature.split(',').map(value=>value.trim()))){
+  const entry=featureEntry(name,index);
+  if(!entry.tests.length)throw Error('No tests mapped for '+name);
+  for(const file of entry.tests)wanted.add(path.resolve(root,file));
+ }
  const selected=groups.map(g=>({...g,files:g.files.filter(f=>wanted.delete(f))})).filter(g=>g.files.length);
  if(wanted.size)throw Error('Mapped test missing from discovery: '+[...wanted].map(p=>path.relative(root,p)).join(', '));
  return selected;
@@ -94,7 +99,7 @@ function run(root,{list=false,group='all',feature,quiet=false,index=features,spa
  }
  return exit;
 }
-const usage='Usage: node tools/run-local-tests.cjs [--features | --changed | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME]]';
+const usage='Usage: node tools/run-local-tests.cjs [--features | --changed | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME[,NAME...]]]';
 function parse(args){
  const opts={};const seen=new Set();
  for(let i=0;i<args.length;i++){
