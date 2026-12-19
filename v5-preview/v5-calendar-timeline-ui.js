@@ -5,8 +5,7 @@ const C=V5CalendarTimeline,HOUR=3600000,labels={sighting:'Reported encounters',r
 const onOverview=()=>currentModule==='Dashboard'&&sub==='Overview';
 const modes={day:'Daily',week:'Weekly',month:'Monthly'},categories=['Personal','Event','Raid','Farming','Breeding','Training'],repeatUnits={hour:'Hourly',day:'Daily',week:'Weekly',month:'Monthly'};
 const history=V5SeasonalCalendar.history,seasonal=C.seasonal(history);
-const cache=new WeakMap(),fmt=(d,o)=>new Intl.DateTimeFormat(undefined,o).format(d);
-const shortDate=d=>fmt(d,{month:'short',day:'numeric'}),hour=d=>fmt(d,{hour:'numeric',minute:'2-digit',hour12:true});
+const cache=new WeakMap();
 const nowDay=()=>C.civil(new Date());
 function prefs(){
  const u=V().ui,p=u.calendarTimelineV5??={};
@@ -68,15 +67,10 @@ function events(p,hidden){
  return [...out,...seasonal.filter(e=>e.meta.start.slice(0,4)===currentYear),...(window.v5CalendarCommunityWindows?.()||[])];
 }
 const nav=(label,attr,value='',className='')=>'<button type="button" class="'+className+'" '+attr+'="'+esc(value)+'">'+esc(label)+'</button>';
-function label(p){
- if(p.mode==='day')return fmt(p.start,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
- if(p.mode==='month')return fmt(p.start,{month:'long',year:'numeric'});
- return shortDate(p.start)+' – '+shortDate(p.end-1)+', '+new Date(p.end-1).getFullYear();
-}
-function tickLabel(p,at){
- if(p.mode==='day')return fmt(at,{hour:'numeric',hour12:true});
- if(p.mode==='month')return fmt(at,{weekday:'short',day:'numeric'});
- return fmt(at,{weekday:'short',month:'short',day:'numeric'});
+function label(p,fmt){
+ if(p.mode==='day')return fmt('dayTitle',p.start);
+ if(p.mode==='month')return fmt('monthTitle',p.start);
+ return fmt('shortDate',p.start)+' – '+fmt('shortDate',p.end-1)+', '+new Date(p.end-1).getFullYear();
 }
 function rangeText(e){
  if(e.kind==='seasonal'){
@@ -87,15 +81,15 @@ function rangeText(e){
 }
 function eventName(e){return e.entries?.length>1?e.entries.length+' cooldown resets':e.name}
 const axisOffset=(p,x)=>(100*x/p.width).toFixed(6)+'%';
-function weekDay(at){
- const d=new Date(at),date=C.civil(d),today=date===nowDay();
- return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(today?' aria-current="date"':'')+'><span>'+esc(fmt(d,{weekday:'short'}))+'</span><b>'+esc(fmt(d,{day:'numeric'}))+'</b></button>';
-}
-function monthDay(at){
+function weekDay(at,fmt,today){
  const d=new Date(at),date=C.civil(d);
- return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'"'+(date===nowDay()?' aria-current="date"':'')+'>'+d.getDate()+'</button>';
+ return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt('dayLabel',d))+'"'+(date===today?' aria-current="date"':'')+'><span>'+esc(fmt('weekday',d))+'</span><b>'+esc(fmt('dayNumber',d))+'</b></button>';
 }
-function lanes(p,rows){
+function monthDay(at,fmt,today){
+ const d=new Date(at),date=C.civil(d);
+ return '<button type="button" data-cal-day="'+date+'" aria-label="'+esc(fmt('dayLabel',d))+'"'+(date===today?' aria-current="date"':'')+'>'+d.getDate()+'</button>';
+}
+function lanes(p,rows,fmt){
  const byKind=Object.keys(labels).map(k=>[k,rows.filter(e=>e.kind===k)]).filter(([,list])=>list.length);
  return byKind.map(([k,list])=>{
   // Size short events proportionally so every view retains a tappable label and fits its container.
@@ -103,8 +97,8 @@ function lanes(p,rows){
   return '<section class="calendar-track" data-cal-track="'+k+'" aria-label="'+labels[k]+'"><h3>'+labels[k]+'</h3><div class="calendar-lane" style="--cal-rows:'+layout.height+'">'+layout.items.map(e=>{
    const {x,width,row,anchor,span}=e.position;
    const sighting=e.kind==='sighting';
-   const badge=sighting?(e.community&&e.current===false?'Last reported':e.category)+' · '+hour(e.at):
-    e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):hour(e.at)+(span>0?' → '+hour(e.until):'');
+   const badge=sighting?(e.community&&e.current===false?'Last reported':e.category)+' · '+fmt('clock',e.at):
+    e.slots?e.slots.length+' times':e.kind==='seasonal'?(e.phase==='Claim only'?'Claim only':'Dated event'):fmt('clock',e.at)+(span>0?' → '+fmt('clock',e.until):'');
    return '<button type="button" class="calendar-block" data-cal-event="'+e.key+'"'+(sighting?' data-cal-sighting="'+sightingKind(e.category)+'"':'')+' style="left:'+axisOffset(p,x)+';width:'+axisOffset(p,width)+';top:'+(row*39)+'px" aria-label="'+esc(eventName(e)+' · '+rangeText(e))+'">'+
     (span===0?'<i class="calendar-point" aria-hidden="true" style="left:'+(100*Math.max(0,Math.min(width-5,anchor-x))/width).toFixed(4)+'%"></i>':'')+
     '<span class="calendar-block-label"><b>'+esc(sighting?(e.report?.species||eventName(e)):eventName(e))+'</b><small>'+esc(badge)+'</small></span></button>';
@@ -123,26 +117,27 @@ function render(){
  const u=prefs(),p=C.period(u.mode,u.day),owner=V();
  const hidden=new Set(u.hiddenEntries.flatMap(x=>Array.isArray(x?.keys)?x.keys:[])),hiddenKinds=new Set(u.hiddenKinds);
  const rows=C.collect(p,events(p,hidden).filter(e=>!hiddenKinds.has(e.kind)&&!hidden.has(visibilityKey(e)))).map((e,key)=>({...e,key}));
- const liveNow=Date.now(),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
+ const fmt=C.formatScope(),liveNow=Date.now(),today=C.civil(new Date(liveNow)),nowMark=liveNow>=p.start&&liveNow<p.end?C.position(p,liveNow):null;
  cache.set(owner,{rows,period:p});
  const daily=p.mode==='day',week=p.mode==='week';
- const endTick=daily?'<div class="calendar-day-end"><span aria-label="'+esc(tickLabel(p,p.end)+' next day')+'">'+esc(tickLabel(p,p.end))+'</span></div>':'';
+ const endLabel=daily?fmt('tickHour',p.end):'';
+ const endTick=daily?'<div class="calendar-day-end"><span aria-label="'+esc(endLabel+' next day')+'">'+esc(endLabel)+'</span></div>':'';
  const ticks=p.ticks.map((t,i)=>{
   const start=daily&&i===0;
   const major=daily?(i%2===0&&p.end-t>=4*HOUR):((i%7===0&&i<p.days-3)||i===p.days-1);
-  const label=week?weekDay(t):daily?(p.end-t>=2*HOUR?'<span>'+esc(tickLabel(p,t))+'</span>':''):monthDay(t);
+  const label=week?weekDay(t,fmt,today):daily?(p.end-t>=2*HOUR?'<span>'+esc(fmt('tickHour',t))+'</span>':''):monthDay(t,fmt,today);
   return '<div class="calendar-tick"'+(start?' data-cal-day-start':'')+(major?' data-cal-major':'')+' style="left:'+axisOffset(p,C.position(p,t))+'">'+label+'</div>';
  }).join('');
  return '<section class="card calendar-timeline" aria-label="Calendar" data-calendar-view="'+p.mode+'"><div class="calendar-toolbar"><div class="calendar-title-row"><h2 tabindex="-1">Calendar</h2>'+roamerHeader(liveNow)+'</div>'+
   '<div class="calendar-tools">'+nav('+ Add event','data-cal-tool','add','primary')+nav('Seasonal dates','data-cal-tool','archive')+nav('Manage','data-cal-tool','manage')+'<button type="button" data-vact="ics" data-value="" aria-label="Export upcoming to calendar">Export</button></div>'+
   '<div role="group" aria-label="Calendar view" class="calendar-views">'+C.modes.map(m=>'<button type="button" data-cal-mode="'+m+'" aria-pressed="'+(u.mode===m)+'">'+modes[m]+'</button>').join('')+'</div>'+
-  '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
+  '<div class="calendar-navigation"><button type="button" data-cal-shift="-1" aria-label="Previous period">‹</button><strong>'+esc(label(p,fmt))+'</strong><button type="button" data-cal-shift="1" aria-label="Next period">›</button>'+
   '<span class="calendar-date-actions">'+nav('Today','data-cal-tool','today')+nav('Jump to date','data-cal-tool','date')+'</span></div></div>'+
   '<small class="calendar-tip">Local time · '+(daily?'midnight to midnight':'tap a date for its day view')+'.</small>'+
   '<div class="calendar-scroll" data-cal-scroll role="group" aria-label="'+modes[p.mode]+' calendar timeline"><div class="calendar-axis" style="--cal-days:'+p.days+'">'+
    '<div class="calendar-ticks">'+ticks+endTick+'</div>'+
    ('<span class="calendar-now"'+(nowMark===null?' hidden':' style="left:'+axisOffset(p,nowMark)+'"')+' aria-hidden="true"></span>')+
-   (lanes(p,rows)||'<p class="calendar-no-items">No visible events in this period.</p>')+
+   (lanes(p,rows,fmt)||'<p class="calendar-no-items">No visible events in this period.</p>')+
   '</div></div></section>';
 }
 function cut(s,n){return String(s||'').slice(0,n)}
@@ -217,7 +212,8 @@ function detail(trigger,e){
  const summary=e.kind==='seasonal'?(e.phase==='Claim only'?'<p>Event gameplay has ended.</p>':'<p>'+esc(meta.activities)+'</p>'+[meta.note,meta.claim,meta.finish].filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'<p><small>Release date and official end are used where listed. Claim periods do not extend gameplay.</small></p>'):
   e.kind==='raid'?'<p>Personal estimate. Check eligibility in game.</p>'+(window.v5RaidWikiLink?.(e.boss)||btn('go','Raid guide in Wiki','Adventure|Raid reference')):
   e.kind==='reset'?'<p>Estimated reset'+(e.entries?.length>1?' times':'')+'; confirm in game.</p>'+(e.entries?.length>1?'<ul>'+e.entries.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>':''):'';
- const times=e.slots?'<p>'+e.slots.length+' occurrences that day: '+e.slots.map(at=>esc(hour(at))).join(', ')+'</p>':'';
+ const fmt=C.formatScope();
+ const times=e.slots?'<p>'+e.slots.length+' occurrences that day: '+e.slots.map(at=>esc(fmt('clock',at))).join(', ')+'</p>':'';
  const links=e.links?.length?'<p class="calendar-event-links">'+e.links.map(([u,n])=>L(u,n)).join(' · ')+'</p>':'';
  const seasonalWiki=e.kind==='seasonal'&&meta?'<div class="calendar-event-links">'+nav('Full event guide in Wiki','data-season-wiki',V5SeasonalCalendar.editionKey(meta))+'</div>':'';
  const win=dialog(trigger,eventName(e),head+summary+times+links+seasonalWiki+actions);

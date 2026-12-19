@@ -64,3 +64,20 @@ test('mounted calendar time marker tracks elapsed time without replacing its nod
   a.doesNotThrow(()=>update(null,p,p.start));
  }
 });
+
+test('one calendar draw reuses time and date formatters without sharing locale state across draws',()=>{
+ const at=Date.parse('2026-11-01T06:30:00Z'),next=at+3600000,builds=[];
+ const clock={hour:'numeric',minute:'2-digit',hour12:true};
+ const day={weekday:'long',month:'long',day:'numeric'};
+ const first=C.formatScope(options=>{
+  builds.push(options);return new Intl.DateTimeFormat('en-US',{...options,timeZone:'America/Chicago'});
+ });
+ for(const date of [at,next]){
+  a.equal(first('clock',date),new Intl.DateTimeFormat('en-US',{...clock,timeZone:'America/Chicago'}).format(date));
+  a.equal(first('dayLabel',date),new Intl.DateTimeFormat('en-US',{...day,timeZone:'America/Chicago'}).format(date));
+ }
+ a.deepEqual(builds,[clock,day]);
+ const second=C.formatScope(options=>new Intl.DateTimeFormat('en-GB',{...options,timeZone:'UTC'}));
+ a.equal(second('clock',next),new Intl.DateTimeFormat('en-GB',{...clock,timeZone:'UTC'}).format(next));
+ a.notEqual(first('clock',next),second('clock',next));
+});
