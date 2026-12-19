@@ -11,7 +11,7 @@ function view(reference,calendar=roaming){
  a.match(ui.slice(declaration,helper),/let encounter(?:MapCatalog|Destination);/);
  a.ok(mapEnd>helper,'encounter map helper ends before the surrounding UI');
  const start=ui.indexOf('function permanentRaidEncounterPanel'),end=ui.indexOf('function trackerSpeciesMeta',start);
- return new Function('V5RaidReference','V5RoamingCalendar','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return encounterAreaPanel;')(reference,calendar,{...dexTools,displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
+ return new Function('V5RaidReference','V5RoamingCalendar','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return (x,hunt,other)=>encounterAreaPanel(x,hunt,other,{rows:[],methods:[]});')(reference,calendar,dexTools,()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
 }
 test('Where to find it shows six permanent raid references even without imported encounters',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s);
