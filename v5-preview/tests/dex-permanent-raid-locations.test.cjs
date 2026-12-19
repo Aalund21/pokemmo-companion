@@ -29,8 +29,9 @@ test('Where to find it shows six permanent raid references even without imported
  a.equal(ids.size,6);
  const entry=ui.match(/^[ \t]*const encounter\s*=\s*encounterAreaPanel\([^;]+\);/m);
  a.ok(entry,'detail renders the shared encounter panel');
- const args=new Function('encounterAreaPanel','encounterEvolutionLead','x','hunt','trade','other',entry[0]+'\nreturn encounter;')((...args)=>args,()=>'<evolution>',{id:1},'<hunt>','<trade>','<other>');
- a.equal(args[0].id,1);a.equal(args[1],'<hunt>');
+ const snapshot={rows:[{location_name:'Fixture'}],methods:['Grass']};
+ const args=new Function('encounterAreaPanel','encounterEvolutionLead','x','hunt','trade','other','encounterSnapshot',entry[0]+'\nreturn encounter;')((...args)=>args,(x,rows)=>{a.equal(rows,snapshot.rows);return '<evolution>';},{id:1},'<hunt>','<trade>','<other>',snapshot);
+ a.equal(args[0].id,1);a.equal(args[1],'<hunt>');a.equal(args[3],snapshot);
  a.ok(args[2].includes('<trade>')&&args[2].includes('<other>'));
  a.ok(h.includes('src="v5-roaming-calendar.js"'));
  a.ok(h.includes('src="v5-raid-reference.js"'));
