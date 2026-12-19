@@ -6,27 +6,42 @@ const {npcRewardPrerequisiteIndex,pokemonRequestIndex,gymRewardIndex,dexRewardIn
 const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function validate(routes){const ids=new Set();for(const r of routes){if(ids.has(r.id)||!r.region||!r.name||!r.source?.url||!r.source?.licenseUrl)throw Error('Invalid route');ids.add(r.id);for(const kind of ['items','trainers']){const seen=new Set();for(const x of r[kind]){if(seen.has(x.id)||!x.name)throw Error('Duplicate checkpoint');seen.add(x.id);if(kind==='items'&&x.quantity!==null&&(!Number.isInteger(x.quantity)||x.quantity<1))throw Error('Invalid quantity');if(kind==='trainers'&&x.listedReward!==null&&(!Number.isInteger(x.listedReward)||x.listedReward<0))throw Error('Invalid reward')}}}return routes}
 function acquisition(routes,itemName){return routes.flatMap(r=>r.items.filter(x=>x.identityUnknown!==true&&norm(x.name)===norm(itemName)).map(x=>({route:r,item:x})))}
-function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){out[k]++;if(checks[JSON.stringify([r.id,k,x.id])]===true)out[k+'Done']++}return out}
+const checkpointKey=(route,kind,id)=>JSON.stringify([route.id,kind,id]);
+const checkpointDone=(route,kind,id,checks)=>checks[checkpointKey(route,kind,id)]===true;
+function summary(routes,checks){let out={items:0,trainers:0,itemsDone:0,trainersDone:0};for(const r of routes)for(const k of ['items','trainers'])for(const x of r[k]){out[k]++;if(checkpointDone(r,k,x.id,checks))out[k+'Done']++}return out}
 function completion(route,kind,entry,checks){
- const key=JSON.stringify([route.id,kind,entry.id]),done=checks[key]===true;
+ const done=checkpointDone(route,kind,entry.id,checks);
  const choices=kind==='items'&&entry.choiceGroup?route.items.filter(x=>x.choiceGroup===entry.choiceGroup):[];
- const selected=choices.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true);
+ const selected=choices.filter(x=>checkpointDone(route,kind,x.id,checks));
  const conflict=selected.length>1,excluded=!done&&selected.length===1;
  return {done,excluded,conflict,repeatable:kind==='items'&&!!entry.repeat,routeAllowed:!done&&!excluded&&!conflict};
 }
 function setCompletion(route,kind,id,checks,value){
  if(!['items','trainers'].includes(kind)||typeof value!=='boolean')throw Error('Invalid checkpoint change');
  const entry=route[kind].find(x=>x.id===id);if(!entry)throw Error('Unknown checkpoint');
- const key=JSON.stringify([route.id,kind,id]),next={...checks};
- if(value&&kind==='items'&&entry.choiceGroup&&route.items.some(x=>x.id!==id&&x.choiceGroup===entry.choiceGroup&&next[JSON.stringify([route.id,kind,x.id])]===true))throw Error('Uncheck the previous alternative first');
+ const key=checkpointKey(route,kind,id),next={...checks};
+ if(value&&kind==='items'&&entry.choiceGroup&&route.items.some(x=>x.id!==id&&x.choiceGroup===entry.choiceGroup&&checkpointDone(route,kind,x.id,next)))throw Error('Uncheck the previous alternative first');
  next[key]=value;return next;
 }
 function completionSummary(routes,checks){
  const totals={itemObjectives:0,itemObjectivesDone:0,choiceGroups:0,choiceConflicts:0,repeatable:0,repeatableCollected:0,trainers:0,trainersDone:0};
- for(const r of routes){const groups=new Map();for(const x of r.items){const z=completion(r,'items',x,checks);if(z.repeatable){totals.repeatable++;if(z.done)totals.repeatableCollected++;continue}
- if(x.choiceGroup){const g=groups.get(x.choiceGroup)||[];g.push(z.done);groups.set(x.choiceGroup,g)}else{totals.itemObjectives++;if(z.done)totals.itemObjectivesDone++}}
- for(const g of groups.values()){totals.choiceGroups++;totals.itemObjectives++;const n=g.filter(Boolean).length;if(n===1)totals.itemObjectivesDone++;if(n>1)totals.choiceConflicts++}
- for(const x of r.trainers){totals.trainers++;if(completion(r,'trainers',x,checks).done)totals.trainersDone++}}
+ for(const r of routes){
+  // Count flags once; per-item exclusion/conflict is only needed by individual cards and routing.
+  const groups=new Map();
+  for(const x of r.items){
+   const done=checkpointDone(r,'items',x.id,checks);
+   if(x.repeat){totals.repeatable++;if(done)totals.repeatableCollected++;continue}
+   if(x.choiceGroup){groups.set(x.choiceGroup,(groups.get(x.choiceGroup)||0)+Number(done));continue}
+   totals.itemObjectives++;if(done)totals.itemObjectivesDone++;
+  }
+  totals.choiceGroups+=groups.size;
+  totals.itemObjectives+=groups.size;
+  for(const count of groups.values()){
+   if(count===1)totals.itemObjectivesDone++;
+   if(count>1)totals.choiceConflicts++;
+  }
+  for(const x of r.trainers){totals.trainers++;if(checkpointDone(r,'trainers',x.id,checks))totals.trainersDone++}
+ }
  return totals;
 }
 function connections(routes){
