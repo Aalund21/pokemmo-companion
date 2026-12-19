@@ -88,3 +88,26 @@ test('combined features retain all unique tests and reject partial plans',()=>fi
  for(const caseName of ['unknown','empty','missing',''])assert.throws(()=>select(root,{feature:'one,'+caseName,index}),/Unknown feature|No tests mapped|Mapped test missing/);
  assert.equal(parse(['--feature','one,two']).feature,'one,two');
 }));
+
+test('committed branch plans exclude target-only and dirty files',()=>fixture(root=>{
+ const {execFileSync}=require('node:child_process');
+ const {changedPlan,parse}=require('../tools/run-local-tests.cjs');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'pipe',encoding:'utf8'}).trim();
+ const commit=message=>git('-c','user.email=fixture@example.test','-c','user.name=Fixture','commit','-qm',message);
+ git('init','-q');git('add','-A');commit('ancestor');
+ git('branch','review-base');git('checkout','-qb','review-head');
+ fs.writeFileSync(path.join(root,'candidate source.js'),'');
+ git('add','candidate source.js');commit('candidate');
+ git('checkout','-q','review-base');
+ fs.writeFileSync(path.join(root,'target only.js'),'');
+ git('add','target only.js');commit('target advances');
+ git('checkout','-q','review-head');
+ fs.writeFileSync(path.join(root,'dirty.js'),'');
+ const messages=[],index={candidate:{sources:['candidate source.js'],tests:[]}};
+ const log=line=>messages.push(line);
+ assert.equal(changedPlan(root,log,index,'review-base'),0);
+ assert.deepEqual(messages,['node tools/run-local-tests.cjs --feature candidate --quiet']);
+ assert.throws(()=>changedPlan(root,log,index,'not-a-local-ref'),/Could not resolve/);
+ assert.deepEqual(parse(['--changed-from','review-base']),{'changed-from':'review-base'});
+ for(const args of [['--changed-from'],['--changed','--changed-from','review-base'],['--changed-from','--help']])assert.throws(()=>parse(args),/Usage/);
+}));
