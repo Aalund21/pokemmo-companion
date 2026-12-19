@@ -66,7 +66,7 @@ test('changed-file plan lists exact matches, browser checks, and unmapped paths'
  const row={sources:['staged source.js'],tests:['v5-preview/tests/z.test.cjs'],browser:['browser.cjs']};
  const out=[];
  assert.equal(changedPlan(root,line=>out.push(line),{demo:row}),2);
- assert.deepEqual(out,['node tools/run-local-tests.cjs --feature demo --quiet','Separate browser checks:','  browser.cjs','No exact test mapping for:','  "unmapped file.txt"','Review these files separately. The index is not a dependency graph.']);
+ assert.deepEqual(out,['node tools/run-local-tests.cjs --feature demo --quiet','Separate browser checks:','  browser.cjs','No indexed test mapping for:','  "unmapped file.txt"','Review these files separately. The index is not a dependency graph.']);
  assert.deepEqual(parse(['--changed']),{changed:true});
  assert.throws(()=>parse(['--changed','--quiet']),/Usage/);
  fs.unlinkSync(path.join(root,'unmapped file.txt'));
@@ -110,4 +110,20 @@ test('committed branch plans exclude target-only and dirty files',()=>fixture(ro
  assert.throws(()=>changedPlan(root,log,index,'not-a-local-ref'),/Could not resolve/);
  assert.deepEqual(parse(['--changed-from','review-base']),{'changed-from':'review-base'});
  for(const args of [['--changed-from'],['--changed','--changed-from','review-base'],['--changed-from','--help']])assert.throws(()=>parse(args),/Usage/);
+}));
+
+test('route directory mapping covers descendants but not similarly named siblings',()=>fixture(root=>{
+ const {execFileSync}=require('node:child_process');
+ const {changedPlan}=require('../tools/run-local-tests.cjs');
+ const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'pipe'});
+ git('init','-q');git('add','-A');
+ git('-c','user.email=fixture@example.test','-c','user.name=Fixture','commit','-qm','fixture');
+ for(const dir of ['v5-preview/routes','v5-preview/routes-archive'])fs.mkdirSync(path.join(root,dir));
+ for(const file of ['routes/unova-anville-town.json','routes-archive/unova-anville-town.json','v5-route-data.js'])fs.writeFileSync(path.join(root,'v5-preview',file),'');
+ const out=[],all=require('../tools/companion-features.json');
+ assert.equal(changedPlan(root,line=>out.push(line),all),2);
+ assert.equal(out[0],'node tools/run-local-tests.cjs --feature map-navigation,npc-trainers --quiet');
+ assert.ok(out.includes('  "v5-preview/routes-archive/unova-anville-town.json"'));
+ assert.ok(!out.includes('  "v5-preview/routes/unova-anville-town.json"'));
+ assert.ok(!out.includes('  "v5-preview/v5-route-data.js"'));
 }));

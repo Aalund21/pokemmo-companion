@@ -43,7 +43,7 @@
 - Preserve browser load order, offline/local imports, saved profile schemas, stable record IDs and private beta compatibility. No speculative refactors that change unrelated behavior.
 
 ## Verification and architecture
-- Feature index: `tools/companion-features.json`. It is an entry-point map, not an exhaustive dependency graph. Update it when moving files or adding key regressions. Run other affected feature tests when a shared dependency changes.
+- Feature index: `tools/companion-features.json`. It is an entry-point map, not an exhaustive dependency graph. Source entries ending in `/` explicitly cover files beneath that directory; other entries match exact paths. Update it when moving files or adding key regressions. Run other affected feature tests when a shared dependency changes.
 - The existing test runner with no arguments retains the full local unit/synthetic scope; `--preview` / `--root` retain their original behavior. Browser scripts are not silently treated as unit tests; run the relevant browser command from the existing workflow or documented environment, then check the applicable GitHub Actions workflows. Never claim physical iPhone testing from browser simulation.
 - Prefer one canonical record/source, small focused modules, existing reusable UI components, and deterministic build steps. Extract data before splitting rendering logic; maintain compatibility adapters during migration. Avoid duplicate helpers, unrelated formatting churn, or speculative rewrites.
 - Delete obsolete code only after verifying no references, tests, or supported flows rely on it. Keep all gates, coverage and source uncertainty intact; do not reduce checks to make CI pass.
