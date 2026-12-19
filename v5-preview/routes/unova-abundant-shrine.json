@@ -34,7 +34,8 @@
       "kind": "item",
       "location": "West of entrance house",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "note": "PokeMMO references disagree on Ally Switch versus Flamethrower here. Keep one checklist entry and verify its in-game label."
     },
     {
       "id": "super-potion-2",
@@ -196,10 +197,22 @@
     }
   ],
   "navigationNotes": [
+    "Approach from Route 14 with Surf and Waterfall. Check beside the entrance house and the paths past Wes, Lurleen, Maki and Lester for the house-side TM, Super Potion, two separate hidden TinyMushrooms, Razor Fang and Rare Candy.",
+    "Use Surf again within the shrine area for the hidden Big Mushroom and Power Swap on the far side. The house-side TM is counted once: PokeMMO references disagree between Ally Switch and Flamethrower, so check the in-game label. No exact pins or legendary event are implied.",
     "Surf and Waterfall are required for approach; two separate hidden TinyMushroom entries. No original-game legendary event inferred."
   ],
   "coverage": {
     "items": "Eight listed pickups",
     "trainers": "Four rematch-listed cards; stages and actual payouts pending"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community playthrough: all items and hidden items",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
+    },
+    {
+      "title": "PokeMMO community Unova storyline guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1631132"
+    }
+  ]
 }
