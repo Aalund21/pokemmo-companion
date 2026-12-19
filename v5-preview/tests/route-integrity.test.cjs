@@ -47,3 +47,34 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
   }
  }
 });
+
+test('Unova Route 9 tracks two optional outdoor pickups without creating verified pins',()=>{
+ const r=require('../routes/unova-route-9.json');
+ const T=require('../v5-route-tools.js');
+ const {items}=r;
+ assert.deepEqual(items.map(x=>[x.id,x.kind]),[['baseball-fling','gift'],['mall-lemonade','hidden']]);
+ assert.deepEqual(T.npcInteractionCards(r).filter(x=>x.linked.some(i=>i.id==='baseball-fling')).map(x=>x.id),['interaction:unova:route-9:baseball-fling-gift']);
+ assert.equal(T.completionSummary([r],{}).itemObjectives,2);
+ assert.equal(T.completionSummary([r],T.setCompletion(r,'items','baseball-fling',{},true)).itemObjectivesDone,1);
+ assert.equal(r.map.coordinates,null);
+ assert.ok(r.navigationNotes.some(n=>n.includes('not verified map pins')));
+});
+
+test('the Moor return notes retain per-item Strength and winter conditions',()=>{
+ const r=require('../routes/unova-moor-of-icirrus.json');
+ const entrance=require('../routes/unova-route-8.json');
+ const T=require('../v5-route-tools.js');
+ const item=id=>r.items.find(x=>x.id===id);
+ assert.equal(r.items.length,8);
+ assert.equal(item('ether').kind,'hidden');
+ assert.match(item('ether').note,/Non-winter only and requires Strength/);
+ assert.match(item('max-revive').note,/Non-winter only.*return via Route 8/);
+ for(const id of ['great-ball','carbos']) {
+  assert.equal(T.requirementStatus(item(id),[]).status,'Listed field access missing');
+  assert.equal(T.requirementStatus(item(id),['Strength']).status,'Listed field access met');
+ }
+ for(const id of ['ether','max-revive']) assert.equal(T.requirementStatus(item(id),['Strength']).status,'Requirements unknown');
+ assert.match(entrance.navigationNotes[0],/north and return to Route 8 for Bianca and Tubeline Bridge/);
+ assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
+ assert.equal(r.map.coordinates,null);
+});

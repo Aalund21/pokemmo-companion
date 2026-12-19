@@ -297,14 +297,15 @@ test('Unova service cards use scoped area references without inferred actor mark
  }
  const lateStory=[
   ['Tubeline Bridge','ghetsis-shadow-triad','not a fight'],
-  ['Route 9','baseball-fling-gift','TM Fling'],
+  ['Route 9','baseball-fling-gift','TM Fling',['baseball-fling']],
   ['Pokémon League','n-first-clear-handoff','not an Alder battle'],
   ['Route 5','cheren-postgame-dialogue','separate from the required Route 5 battle'],
   ['Victory Road','cheren-postgame-battle','Current cooldown, payout, and roster are not verified']
  ];
- for(const [area,id,detail] of lateStory){
+ for(const [area,id,detail,items=[]] of lateStory){
   const ref=read(area,'Unova'),cards=ref.npcs.filter(n=>n.id.endsWith(':'+id));
-  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,[]);assert.deepEqual(ref.roleLinks,{});
+  assert.equal(cards.length,1);assert.ok(cards[0].role.includes(detail));assert.deepEqual(cards[0].itemIds,items);
+  assert.ok(items.every(id=>ref.gifts.filter(g=>g.id===id).length===1));assert.deepEqual(ref.roleLinks,{});
  }
  assert.ok(!read('Victory Road','Kanto').npcs.some(n=>n.id.endsWith(':cheren-postgame-battle')));
  const firstFourBadges=[

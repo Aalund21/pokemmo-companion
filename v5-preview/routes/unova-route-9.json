@@ -39,7 +39,28 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "baseball-fling",
+      "name": "TM Fling",
+      "location": "Baseball player just east of the Tubeline Bridge exit",
+      "quantity": null,
+      "kind": "gift",
+      "requires": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed first-arrival gift, not a mall purchase. Exact interaction tile unverified."
+    },
+    {
+      "id": "mall-lemonade",
+      "name": "Lemonade",
+      "location": "Hidden on the road outside Shopping Mall Nine; check before entering",
+      "quantity": null,
+      "kind": "hidden",
+      "requires": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html",
+      "note": "Source-listed outdoor pickup; exact tile unverified."
+    }
+  ],
   "trainers": [
     {
       "id": "npc:unova:route-9:biker-phillip",
@@ -150,6 +171,7 @@
     }
   ],
   "navigationNotes": [
+    "Optional collection on the first eastbound visit: collect TM Fling at the Tubeline Bridge exit, then check for hidden Lemonade outside Shopping Mall Nine. Neither pickup gates Opelucid. These are landmark references, not verified map pins.",
     "Source reports six trainers, two moving bikers. Names and rewards not retrieved. Cave entrance initially blocked until story completion; verify gate. Item/trainer table access denied on follow-up.",
     "Historical reference lead (current conditions unverified): Main east–west road connects Tubeline Bridge and Opelucid City. Shopping Mall Nine is north of the road; Challenger's Cave is at the southern end. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
     "Historical reference lead (current conditions unverified): Two moving bikers are described in the current wiki overview; exact patrol tiles and avoidability are unverified. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
@@ -157,8 +179,22 @@
     "Historical reference lead (current conditions unverified): Historical walkthrough lists five battle entries including a named pair. Current wiki describes six trainers; exact current roster and grouping need review. Mall battles remain in the separate Shopping Mall Nine record. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9",
     "Historical reference lead (current conditions unverified): Historical walkthrough describes a double battle and other trainers; secondary class table lists two Bikers only. Do not treat the table as a full roster or invent individual identities. Mall pickups belong to Shopping Mall Nine. Sources: https://forums.pokemmo.com/index.php?%2Ftopic%2F73906-unova-storyline-guide%2F=&comment=1480331&do=findComment ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-unova.html ; https://pikammo.fr/Pokemmo/en/locations/unova-route-9"
   ],
+  "npcs": [
+    {
+      "id": "interaction:unova:route-9:baseball-fling-gift",
+      "name": "Baseball player (Fling)",
+      "location": "Route 9 on arrival from Tubeline Bridge",
+      "kind": "Gift",
+      "role": "The baseball player tosses you TM Fling when you first arrive from Tubeline Bridge. This is a route gift, not an item you need to buy at Shopping Mall Nine.",
+      "itemIds": [
+        "baseball-fling"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed interaction; exact actor placement and current behavior not independently verified."
+    }
+  ],
   "coverage": {
-    "items": "Partial source review; fixed item table unavailable",
+    "items": "Partial source review: two outdoor records with walkthrough evidence; other pickups and exact tiles remain unverified.",
     "trainers": "Five historical named battle leads (one paired); current roster, rematches, levels, rewards and mandatory status unverified."
   },
   "additionalSources": [
