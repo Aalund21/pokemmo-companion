@@ -20,12 +20,14 @@ function nativeSuggestions(el,rows,shared){
  return update;
 }
 const numericLabelOrder=new Intl.Collator(undefined,{numeric:true}).compare;
-function matches(rows,q,typos=false){
+// A null result leaves suggestions to the browser when the input already matches a label.
+function matches(rows,q,typos=false,typoOnly=false){
  const query=norm(q),words=query.split(/\s+/).filter(Boolean);if(!words.length)return [];
  const ask=typos?loose(query):'',found=[];
  for(const r of rows){
-  const haystack=norm(r.label+' '+(r.search||''));
-  if(words.every(w=>haystack.includes(w))){
+  const haystack=norm(r.label+' '+(r.search||'')),plain=words.every(w=>haystack.includes(w));
+  if(typoOnly&&(plain||norm(r.value)===query))return null;
+  if(plain){
    const label=norm(r.label),name=norm(r.label.split(' · ').at(-1));
    if(label===query||name===query){found.push({r,rank:0});continue}
    const tokens=haystack.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -66,10 +68,12 @@ function attach(control,rows,onPick,search,render=null,settings={}){
  function hide(){results.hidden=true;search.setAttribute('aria-expanded','false');status.textContent='';if(activeLookup===current)activeLookup=null}
  function update(){
   results.replaceChildren();const q=search.value.trim();if(!q){hide();return}
-  const options=rows(),plain=settings.typoOnly?matches(options,q):null;
-  if((plain?.length??0)>0||(settings.native&&options.some(r=>norm(r.value)===norm(q)||norm(r.label)===norm(q)))){hide();return}
+  const options=rows(),query=norm(q);
+  if(settings.native&&!settings.typoOnly&&options.some(r=>norm(r.value)===query||norm(r.label)===query)){hide();return}
+  const all=matches(options,q,!!settings.native,!!settings.typoOnly);
+  if(all===null){hide();return}
   if(activeLookup&&activeLookup!==current)activeLookup.hide();activeLookup=current;
-  const all=matches(options,q,!!settings.native),found=all.slice(0,settings.native?5:12);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=all.length?all.length+(all.length===1?' matching suggestion':' matching suggestions')+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
+  const found=all.slice(0,settings.native?5:12);results.hidden=false;search.setAttribute('aria-expanded','true');status.textContent=all.length?all.length+(all.length===1?' matching suggestion':' matching suggestions')+(all.length>found.length?' · showing '+found.length+', type more to narrow':''):'No matching suggestions';
   if(!found.length){results.append(make('small','Try another spelling'+(search===control?' or keep your typed value.':'.')));return}
   for(const item of found){const b=make('button',item.label);b.type='button';if(render){const html=render(item);if(html){b.innerHTML=html;b.classList.add('dex-result-card');b.setAttribute('aria-label',item.label)}}b.addEventListener('click',e=>{e.preventDefault();hide();suppressFocus=true;if(search!==control)search.value='';if(e.detail!==0)search.blur();onPick(item);if(e.detail===0&&control.isConnected)search.focus({preventScroll:true});hide();suppressFocus=false});results.append(b)}
  }
@@ -77,7 +81,7 @@ function attach(control,rows,onPick,search,render=null,settings={}){
  search.addEventListener('compositionend',update);
  search.addEventListener('focus',()=>{if(!suppressFocus)update()});
  if(settings.commitExact)search.addEventListener('change',()=>{
-  const exact=rows().filter(r=>(norm(r.value)===norm(search.value)||norm(r.label)===norm(search.value)));
+  const query=norm(search.value),exact=rows().filter(r=>norm(r.value)===query||norm(r.label)===query);
   if(exact.length===1){hide();if(search!==control)search.value='';onPick(exact[0])}
  });
  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();e.stopPropagation();suppressFocus=true;hide();search.focus({preventScroll:true});suppressFocus=false}else if(e.key==='ArrowDown'&&e.target===search&&!results.hidden){const b=results.querySelector('button');if(b){e.preventDefault();b.focus()}}});
