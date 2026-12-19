@@ -74,5 +74,17 @@ test('changed-file plan lists exact matches, browser checks, and unmapped paths'
  const staged={sources:['staged source.js'],tests:[],browser:[]};
  const matched=[];
  assert.equal(changedPlan(root,line=>matched.push(line),{tracked,staged}),0);
- assert.deepEqual(matched,['node tools/run-local-tests.cjs --feature tracked --quiet','node tools/run-local-tests.cjs --feature staged --quiet']);
+ assert.deepEqual(matched,['node tools/run-local-tests.cjs --feature tracked,staged --quiet']);
+}));
+
+test('combined features retain all unique tests and reject partial plans',()=>fixture(root=>{
+ const {select,parse}=require('../tools/run-local-tests.cjs');
+ const shared='v5-preview/tests/z.test.cjs',unique='tests/b.synthetic.mjs';
+ const index={one:{tests:[shared]},two:{tests:[shared,unique]},empty:{tests:[]},missing:{tests:['tests/missing.test.cjs']}};
+ assert.deepEqual(
+  select(root,{feature:'one,two,one',index}).flatMap(g=>g.files.map(f=>path.relative(root,f))),
+  [shared,unique]
+ );
+ for(const caseName of ['unknown','empty','missing',''])assert.throws(()=>select(root,{feature:'one,'+caseName,index}),/Unknown feature|No tests mapped|Mapped test missing/);
+ assert.equal(parse(['--feature','one,two']).feature,'one,two');
 }));
