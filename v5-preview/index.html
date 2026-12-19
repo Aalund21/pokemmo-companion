@@ -777,12 +777,16 @@ function guidedBreedHeld(item){
 function guidedBreedDesc(n,f){
  return (n.gender==='Female'||n.gender==='Male'?v5GenderIcon(n.gender.toLowerCase())+' ':'')+esc(n.gender==='Any'?'Any gender':n.gender)+(n.nature?' · '+esc(f.nature):'');
 }
-function guidedBreedView(r){
+function guidedBreedPlan(r){
  const nodes=new Map(r.nodes.map(n=>[n.id,n])),use=new Map(),produced=new Map();
  r.pairs.forEach((p,i)=>{produced.set(p.id,i);p.parents.forEach((id,j)=>use.set(id,{i,j,item:p.items[j]}))});
  const chart=r.pairs.map(p=>{const item=use.get(p.id)?.item;return {...p,perfect:p.stats,held:V5BreedingChart.heldSignal(item,BR.indexOf(item))}});
+ return {nodes,use,produced,chart};
+}
+function guidedBreedView(r,plan=guidedBreedPlan(r)){
+ const {nodes}=plan;
  const key=n=>String(n||'').normalize('NFC').trim().toLowerCase().replace(/’/g,"'");
- const target=names.findIndex(n=>key(n)===key(r.sp))+1,ref=v5Data('species')||[],canonical=ref.filter(x=>key(x.name)===key(r.sp));
+ const targetKey=key(r.sp),target=names.findIndex(n=>key(n)===targetKey)+1,ref=v5Data('species')||[],canonical=ref.filter(x=>key(x.name)===targetKey);
  let root=target;
  const seen=new Set();
  for(let prev;root>0&&!seen.has(root)&&(prev=V5DexNationalSummary.trainingReference(root)?.previous);root=prev)seen.add(root);
@@ -794,7 +798,7 @@ function guidedBreedView(r){
   const m=manual.find(x=>x.id===n.owned),match=matches.get(n.owned);
   assigned.set(n.id,{manual:m,record:match&&key(match.species_name)===key(m?.species||n.species)?match:null});
  }
- return {nodes,use,produced,chart,groups,assigned,target,root};
+ return {...plan,groups,assigned,target,root};
 }
 function guidedBreedIdentity(n,view,j,offspring=false){
  const owned=view.assigned.get(n.id),record=owned?.record;
@@ -814,8 +818,8 @@ function guidedBreedArt(w,fit){
  const title=w.flexible?'Example species: '+w.species+'; verify egg-group compatibility':local?w.species+' · reviewed local artwork':w.species+' · species reference';
  return '<span class="breed-chart-art'+(fit?'':' breed-flow-art')+'" data-breed-image-slot data-breed-art-kind="'+(local?'import':w.flexible?'example':'species')+'" title="'+esc(title)+'" aria-hidden="true">'+art+'</span>';
 }
-function guidedBreedCard(r,f,i,fit=false){
- const view=guidedBreedView(r),pair=r.pairs[i],next=view.use.get(pair.id);
+function guidedBreedCard(r,f,i,view,fit=false){
+ const pair=r.pairs[i],next=view.use.get(pair.id);
  const itemCost=pair.items.reduce((sum,item)=>sum+(item==='Everstone'?Math.max(0,num(f.stoneCost)):Math.max(0,num(f.braceCost,10000))),0);
  const reference=(step,relation)=>V5BreedingChart.referenceTile(view.chart[step],step,relation);
  const jump=(step,label)=>'<button class="breed-flow-dependency" type="button" data-guided-breed-step="'+step+'">'+label+'</button>';
@@ -874,7 +878,7 @@ function guidedBreedTemplate(r,f){
   '<div data-guided-breed-flow="'+i+'"><button class="quiet" type="button" data-guided-breed-chart>Entire flowchart</button><div class="breed-flow-nav"><button type="button" data-guided-breed-shift="-1" '+(i===0?'disabled':'')+'>Previous</button>'+
   '<button class="breed-flow-picker" type="button" aria-haspopup="dialog" aria-label="Jump to breeding step" data-guided-breed-picker><span data-guided-breed-position aria-live="polite">Step '+(i+1)+' / '+pairs.length+'</span><span aria-hidden="true">▾</span></button>'+
   '<button type="button" data-guided-breed-shift="1" '+(i===pairs.length-1?'disabled':'')+'>Next</button></div>'+
-  '<div data-guided-breed-card>'+guidedBreedCard(r,f,i)+'</div></div>'+parents+
+  '<div data-guided-breed-card>'+guidedBreedCard(r,f,i,view)+'</div></div>'+parents+
   '<details class="breed-flow-assumptions"><summary>Planning assumptions</summary><p>Ordinary mixed-gender same-family template. A ? means no required value, not zero. Parent A must carry the target family; an unassigned starting Parent B is an egg-group-compatible male, not a required exact species. Species art is a reference until the actual parent or hatch is known. Verify the daycare preview. This plan doesn’t verify inventory, ability, egg moves or actual offspring.</p></details>','breed-flow-shell');
 }
 function guidedBreedShopping(r,f,view){
@@ -898,7 +902,7 @@ function guidedBreedSelect(root,i,control){
  root.querySelector('[data-guided-breed-position]').textContent='Step '+(i+1)+' / '+r.pairs.length;
  root.querySelector('[data-guided-breed-shift="-1"]').disabled=i===0;
  root.querySelector('[data-guided-breed-shift="1"]').disabled=i===r.pairs.length-1;
- root.querySelector('[data-guided-breed-card]').innerHTML=guidedBreedCard(r,f,i);
+ root.querySelector('[data-guided-breed-card]').innerHTML=guidedBreedCard(r,f,i,guidedBreedView(r));
  if(control&&!control.isConnected){
   const title=root.querySelector('[data-breed-offspring] h3');title?.setAttribute('tabindex','-1');title?.focus({preventScroll:true});
  }
@@ -907,10 +911,14 @@ document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-guided-breed-chart],[data-guided-breed-picker]'),root=trigger?.closest('[data-guided-breed-flow]');
  if(!root||sub!=='Breeding')return;
  const f=V().drafts.breed,r=breedEstimate(f);
- const view=guidedBreedView(r),nodes=view.chart;
+ const plan=guidedBreedPlan(r),nodes=plan.chart;
  const current=Number(root.dataset.guidedBreedFlow);
  if(trigger.hasAttribute('data-guided-breed-picker'))V5BreedingChart.picker(trigger,{nodes,current,choose:i=>{if(root.isConnected&&sub==='Breeding')guidedBreedSelect(root,i,trigger)}});
- else V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,true),shopping:guidedBreedShopping(r,f,view)});
+ else{
+  // Pairing dependencies are fixed for this dialog; imported identities are resolved on demand.
+  const view=guidedBreedView(r,plan);
+  V5BreedingChart.open(trigger,{nodes,current,card:i=>guidedBreedCard(r,f,i,guidedBreedView(r,plan),true),shopping:guidedBreedShopping(r,f,view)});
+ }
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guided-breed-step],[data-guided-breed-shift]'),root=b?.closest('[data-guided-breed-flow]');

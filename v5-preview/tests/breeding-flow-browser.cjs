@@ -81,11 +81,22 @@ async function assertFits(chart){
   await breeding.locator('[data-breed-offspring] img[src$="/285.png"]').waitFor();
 
   const shopTrigger=breeding.getByRole('button',{name:'Entire flowchart'});
+  await page.evaluate(()=>{
+   const makePlan=guidedBreedPlan;window.guidedBreedPlanBuilds=0;
+   guidedBreedPlan=(...args)=>{window.guidedBreedPlanBuilds++;return makePlan(...args)};
+  });
   await shopTrigger.click();
   const shop=page.locator('dialog.breed-chart-dialog');
   const itemsButton=shop.getByRole('button',{name:'Item shopping list'});
   const parentsButton=shop.getByRole('button',{name:'Starting parent shopping list'});
   const requirements=shop.getByRole('region',{name:'Shopping requirements'});
+  const planBuilds=()=>page.evaluate(()=>window.guidedBreedPlanBuilds);
+  a.equal(await planBuilds(),1,'opening the chart builds the plan once');
+  const nextStep=shop.locator('button[data-breed-chart-step="1"]');
+  await nextStep.evaluate(button=>button.click());
+  a.match(await shop.locator('.breed-chart-detail h3').textContent(),/Step 2/);
+  a.equal(await planBuilds(),1,'changing chart steps reuses the pairing plan');
+  await shop.locator('button[data-breed-chart-step="0"]').evaluate(button=>button.click());
   await itemsButton.click();
   await shop.getByRole('heading',{name:'Item shopping list'}).waitFor();
   a.match(await requirements.innerText(),/62 items required · Total incomplete/);
