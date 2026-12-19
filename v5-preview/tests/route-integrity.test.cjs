@@ -47,3 +47,22 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
   }
  }
 });
+
+test('the Moor return notes retain per-item Strength and winter conditions',()=>{
+ const r=require('../routes/unova-moor-of-icirrus.json');
+ const entrance=require('../routes/unova-route-8.json');
+ const T=require('../v5-route-tools.js');
+ const item=id=>r.items.find(x=>x.id===id);
+ assert.equal(r.items.length,8);
+ assert.equal(item('ether').kind,'hidden');
+ assert.match(item('ether').note,/Non-winter only and requires Strength/);
+ assert.match(item('max-revive').note,/Non-winter only.*return via Route 8/);
+ for(const id of ['great-ball','carbos']) {
+  assert.equal(T.requirementStatus(item(id),[]).status,'Listed field access missing');
+  assert.equal(T.requirementStatus(item(id),['Strength']).status,'Listed field access met');
+ }
+ for(const id of ['ether','max-revive']) assert.equal(T.requirementStatus(item(id),['Strength']).status,'Requirements unknown');
+ assert.match(entrance.navigationNotes[0],/north and return to Route 8 for Bianca and Tubeline Bridge/);
+ assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
+ assert.equal(r.map.coordinates,null);
+});
