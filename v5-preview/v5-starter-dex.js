@@ -604,13 +604,13 @@ function encounterCardGroupMatches(group,record,row){
 }
 // An unadorned export value can be an enum. Rank only percentages explicitly marked as such.
 const listedEncounterPercent=v=>typeof v==='string'&&/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*%\s*$/.test(v)&&parseFloat(v)<=100?parseFloat(v):null;
-function rankEncounterAreas(locations,region=''){
+function rankEncounterAreas(locations,region='',condition=encounterConditionRecord){
  const areas=new Map(),clean=v=>typeof v==='string'?v.trim():'',key=v=>v.toLowerCase();
  for(const row of Array.isArray(locations)?locations:[]){
   if(!row||typeof row!=='object')continue;
   const name=clean(row.location_name)||clean(row.location_name_full),where=clean(row.region_name);
   if(!name||(region&&key(where)!==key(clean(region))))continue;
-  const id=JSON.stringify([key(where),key(name)]),record=encounterConditionRecord(row);
+  const id=JSON.stringify([key(where),key(name)]),record=condition(row);
   const rates=Object.entries(record.rarity).flatMap(([time,value])=>{
    const percent=listedEncounterPercent(value);
    return percent===null?[]:[{percent,time}];
@@ -624,6 +624,13 @@ function rankEncounterAreas(locations,region=''){
  }
  const byRate=(a,b)=>(b.best?.percent??-1)-(a.best?.percent??-1);
  return [...areas.values()].map(a=>({...a,rows:a.rows.sort(byRate)})).sort((a,b)=>byRate(a,b)||a.area.localeCompare(b.area)||a.region.localeCompare(b.region));
+}
+// Reuse one species' source rows and normalized conditions for a single card render.
+function encounterCardSnapshot(species){
+ const rows=displayEncounterRows(species),records=new Map();
+ const condition=row=>{if(!records.has(row))records.set(row,encounterConditionRecord(row));return records.get(row);};
+ const methods=[...new Set(rows.map(row=>condition(row).method).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ return {rows,methods,condition,rank:(predicate,region)=>rankEncounterAreas(rows.filter(predicate),region,condition)};
 }
 // Keep conditional encounter pools separate. A row that advertises a horde is
 // not also proof of a single spawn; never multiply a listed rate by horde size.
@@ -876,5 +883,5 @@ function createEncounterDestinationLookup(routes,loadDirectory,lookupAlias){
  };
 }
 function coverage(index){const rows=[...index.values()];return {national:rows.length,imported:rows.filter(x=>x.imported).length,namedEncounters:rows.filter(x=>x.locations.some(l=>l.location_name_full||l.location_name)||x.hints.length).length,withoutLocalLocations:rows.filter(x=>!x.locations.some(l=>l.location_name_full||l.location_name)&&!x.hints.length).length}}
-return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,isLureEncounter,encounterCardGroupMatches,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
+return {createEncounterDestinationLookup,build,search,uniqueEvolutionLookup,evolutionNames,resultEvolutionLookup,evolutionFamily,evolutionRequirements,displayEncounterRows,encounterCardSnapshot,publicEncounterSources,createDetailReferenceLookup,createReferenceMapLookup,createSearchReferenceOptions,coverage,sourceURL,wiki,norm,evolutionAcquisition,createEvolutionAcquisitionLookup,completionDirectory,createCompletionLookup,completionFilter,acquisitionComparison,acquisitionTravelTargets,acquisitionTravelReview,updateAcquisitionRevisit,regionalCompletionItinerary,encounterConditionRecord,isLureEncounter,encounterCardGroupMatches,encounterFormLabel,isSafariEncounter,rankEncounterAreas,resultEncounterAreas,encounterWindow,huntSetup,itineraryHuntPreparation,itineraryBallBudget,catchingTeamReadiness};
 });

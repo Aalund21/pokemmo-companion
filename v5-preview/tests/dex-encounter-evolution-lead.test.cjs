@@ -8,7 +8,7 @@ function render(parentImport=null,locations=[],hints=[],hasEdge=true){
  const national=i=>i===17?{next:hasEdge?[id]:[]}:i===id?{previous:17}:null;
  const links=D.resultEvolutionLookup(I,new Map(),national);
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;');
- return new Function('D','index','evolutionLinks','evolutionLookup','V5Reference','detailReference','V5DexNationalSummary','esc','L','x',lead+'\nreturn encounterEvolutionLead(x)')(
+ return new Function('D','index','evolutionLinks','evolutionLookup','V5Reference','detailReference','V5DexNationalSummary','esc','L','x',lead+'\nreturn encounterEvolutionLead(x,D.encounterCardSnapshot(x).rows)')(
   D,()=>I,()=>links,()=>new Map(),{evolutionText:()=>''},()=>null,{evolutionLevel:()=>null},esc,(url,label)=>'<a href="'+esc(url)+'">'+label+'</a>',x);
 }
 test('a no-wild detailed card links a reviewed evolution path without claiming exclusivity',()=>{

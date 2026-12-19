@@ -5,10 +5,14 @@
 - Never merge into `main`, close PR #1, force-push shared branches, or deploy without authorization. Do not overwrite concurrent work. Keep private exports, ROMs, sprites, credentials, logs and private map archives out of GitHub; use authorized sources only. Do not interact with the game client, read game memory, or scrape GTL.
 - Find the smallest relevant code surface before reading large files. From the repository root:
   - `node tools/run-local-tests.cjs --features` lists the feature index.
+  - Before committing, use `node tools/run-local-tests.cjs --changed` to list suggested tests for staged, unstaged, and untracked files. Review unmapped paths separately; this does not run tests or replace CI.
+  - For a committed branch review, use `node tools/run-local-tests.cjs --changed-from BASE_REF`. It compares committed files against the common ancestor with that local ref, not uncommitted edits.
   - `node tools/run-local-tests.cjs --find "trainer roster"` finds relevant indexed features by name, description, source or test filename without opening implementation files. `--find v5-optimizer-ui.js` reverse-maps a known file.
+  - For a single bundled move correction, start with `node tools/locate-dex-move.cjs 1 "Sludge Wave"`: it shows matching methods, stored values, the one file to edit for each method, and the verification command. Do not open the displayed renderer or another learnset catalog for a data-only correction.
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.
   - `node tools/run-local-tests.cjs --feature dex-matchups --list` previews the exact automated selection.
-  - `node tools/run-local-tests.cjs --feature dex-matchups --quiet` runs it with a short result; failures retain a local full log.
+  - `node tools/run-local-tests.cjs --feature dex-matchups --quiet` runs it with a short result; failures retain a local full log. Use comma-separated feature names to run shared tests only once.
+  - For hosted startup regressions, use `--locate hosted-startup` and `--feature hosted-startup --quiet` with the same runner. This selects bundling and beta HTTP checks; the Docker benchmark and real browser smoke remain separate CI checks. If smoke fails, read the nested browser cause before changing app code or timeouts.
 - Use `git status --short`, `git diff --stat`, narrow `git diff -- <path>`, and targeted symbol searches (`rg -n`, bounded line ranges). Do not dump an entire long file, generated catalog, full Git history, or successful test log into the conversation.
 - Record exact head SHA, commands, results, limitations and next steps in PRs. Use full verified CI before integration; focused tests alone do not certify a PR.
 
@@ -39,7 +43,7 @@
 - Preserve browser load order, offline/local imports, saved profile schemas, stable record IDs and private beta compatibility. No speculative refactors that change unrelated behavior.
 
 ## Verification and architecture
-- Feature index: `tools/companion-features.json`. It is an entry-point map, not an exhaustive dependency graph. Update it when moving files or adding key regressions. Run other affected feature tests when a shared dependency changes.
+- Feature index: `tools/companion-features.json`. It is an entry-point map, not an exhaustive dependency graph. Source entries ending in `/` explicitly cover files beneath that directory; other entries match exact paths. Update it when moving files or adding key regressions. Run other affected feature tests when a shared dependency changes.
 - The existing test runner with no arguments retains the full local unit/synthetic scope; `--preview` / `--root` retain their original behavior. Browser scripts are not silently treated as unit tests; run the relevant browser command from the existing workflow or documented environment, then check the applicable GitHub Actions workflows. Never claim physical iPhone testing from browser simulation.
 - Prefer one canonical record/source, small focused modules, existing reusable UI components, and deterministic build steps. Extract data before splitting rendering logic; maintain compatibility adapters during migration. Avoid duplicate helpers, unrelated formatting churn, or speculative rewrites.
 - Delete obsolete code only after verifying no references, tests, or supported flows rely on it. Keep all gates, coverage and source uncertainty intact; do not reduce checks to make CI pass.

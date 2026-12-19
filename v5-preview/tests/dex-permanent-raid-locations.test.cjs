@@ -11,7 +11,7 @@ function view(reference,calendar=roaming){
  a.match(ui.slice(declaration,helper),/let encounter(?:MapCatalog|Destination);/);
  a.ok(mapEnd>helper,'encounter map helper ends before the surrounding UI');
  const start=ui.indexOf('function permanentRaidEncounterPanel'),end=ui.indexOf('function trackerSpeciesMeta',start);
- return new Function('V5RaidReference','V5RoamingCalendar','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return encounterAreaPanel;')(reference,calendar,{...dexTools,displayEncounterRows:()=>[]},()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
+ return new Function('V5RaidReference','V5RoamingCalendar','D','V','esc','L','encounterFilterValues','encounterFilterSummary','rankedEncounterRows','regions','encounterSeasons','encounterKinds','V5Routes','window',ui.slice(declaration,mapEnd)+'\n'+ui.slice(start,end)+';return (x,hunt,other)=>encounterAreaPanel(x,hunt,other,{rows:[],methods:[]});')(reference,calendar,dexTools,()=>({ui:{}}),String,(url,label)=>'<a href="'+url+'">'+label+'</a>',()=>({methods:[]}),()=>'',()=>'<p>No wild rows</p>',[],[],[],routes,{});
 }
 test('Where to find it shows six permanent raid references even without imported encounters',()=>{
  const h=read('index.html'),s=h.indexOf('const names='),e=h.indexOf(';',s);
@@ -29,8 +29,9 @@ test('Where to find it shows six permanent raid references even without imported
  a.equal(ids.size,6);
  const entry=ui.match(/^[ \t]*const encounter\s*=\s*encounterAreaPanel\([^;]+\);/m);
  a.ok(entry,'detail renders the shared encounter panel');
- const args=new Function('encounterAreaPanel','encounterEvolutionLead','x','hunt','trade','other',entry[0]+'\nreturn encounter;')((...args)=>args,()=>'<evolution>',{id:1},'<hunt>','<trade>','<other>');
- a.equal(args[0].id,1);a.equal(args[1],'<hunt>');
+ const snapshot={rows:[{location_name:'Fixture'}],methods:['Grass']};
+ const args=new Function('encounterAreaPanel','encounterEvolutionLead','x','hunt','trade','other','encounterSnapshot',entry[0]+'\nreturn encounter;')((...args)=>args,(x,rows)=>{a.equal(rows,snapshot.rows);return '<evolution>';},{id:1},'<hunt>','<trade>','<other>',snapshot);
+ a.equal(args[0].id,1);a.equal(args[1],'<hunt>');a.equal(args[3],snapshot);
  a.ok(args[2].includes('<trade>')&&args[2].includes('<other>'));
  a.ok(h.includes('src="v5-roaming-calendar.js"'));
  a.ok(h.includes('src="v5-raid-reference.js"'));

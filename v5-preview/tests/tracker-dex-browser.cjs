@@ -190,27 +190,24 @@ async function checkGenderAlignment(icons){
    assert.equal(await result.locator('[data-starter-card-open]').evaluate(el=>document.activeElement===el),true);
    await result.scrollIntoViewIfNeeded();
    await checkGenderAlignment(result.locator('.dex-result-ratios .v5-gender-icon'));
-   const chips=result.locator('.dex-match-labels');
-   await chips.first().waitFor();
+   await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
    const labelFit=await result.evaluate(el=>{
-    const shape=()=>[el.offsetWidth,el.offsetHeight,el.querySelector('[data-dex-result-stats]').getBoundingClientRect().top-el.getBoundingClientRect().top];
-    const before=shape(),rows=[...el.querySelectorAll('.dex-match-labels')];
+    const rows=[...el.querySelectorAll('.dex-matchups-mini .dex-match-line')];
+    const band=el.querySelector('.dex-matchups-mini').getBoundingClientRect();
+    const stats=el.querySelector('[data-dex-result-stats]').getBoundingClientRect(),identity=el.querySelector('.dex-result-heading > span:first-child').getBoundingClientRect();
     const labels=rows.flatMap(row=>[...row.querySelectorAll('.dex-type-chip')].map(chip=>chip.textContent));
     const noClipping=rows.every(row=>{
-     const box=row.getBoundingClientRect(),heading=el.querySelector('.dex-result-heading').getBoundingClientRect();
-     return box.bottom<=heading.bottom+.5&&getComputedStyle(row).overflowX==='auto'&&!!row.closest('.dex-match-line').title&&[...row.querySelectorAll('.dex-type-chip')].every(chip=>{
+     const box=row.getBoundingClientRect(),chips=[...row.querySelectorAll('.dex-type-chip')];
+     return row.scrollWidth<=row.clientWidth+1&&!row.querySelector('[data-dex-match-more]')&&chips.every(chip=>{
       const rect=chip.getBoundingClientRect();
-      return rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType;
+      return !chip.hidden&&rect.width>0&&rect.top>=box.top-.5&&rect.bottom<=box.bottom+.5&&rect.left>=box.left-.5&&rect.right<=box.right+.5&&chip.textContent.toLowerCase()===chip.dataset.dexType&&parseFloat(getComputedStyle(chip).fontSize)>=8;
      });
     });
-    // Compare against the former 13px matchup row footprint without touching the card grid.
-    rows.forEach(row=>row.style.height='13px');
-    const baseline=shape();
-    rows.forEach(row=>row.style.removeProperty('height'));
-    return {before,baseline,labels,noClipping};
+    return {labels,noClipping,rightColumn:band.left>=identity.right-.5&&band.bottom<=stats.top+.5,cardHeight:el.getBoundingClientRect().height};
    });
-   assert.deepEqual(labelFit.before,labelFit.baseline,'readable badges preserve card size and stat placement');
    assert.equal(labelFit.noClipping,true);
+   assert.equal(labelFit.rightColumn,true,'matchups stay right of identity and above the stats');
+   assert.equal(labelFit.cardHeight,183,'the tracker keeps its fixed compact card height');
    assert.ok(labelFit.labels.includes('Fire')&&labelFit.labels.includes('Water'),JSON.stringify(labelFit));
 
    assert.match(await result.locator('[data-dex-result-ratios]').innerText(),/87.5%[\s\S]*12.5%/);

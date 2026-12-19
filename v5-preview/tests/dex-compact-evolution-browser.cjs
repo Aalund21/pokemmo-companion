@@ -20,16 +20,23 @@ const server=createServer();
   const bulb=result(1),rank=bulb.locator('[data-dex-bst-rank]'),tier=bulb.locator('[data-dex-result-tier]');
   a.equal(await rank.innerText(),'BST #492');
   a.match(await rank.getAttribute('aria-label'),/492 of 649 · 318 total/);
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
   const [tierBox,rankBox]=await Promise.all([tier.boundingBox(),rank.boundingBox()]);
-  a.ok(rankBox.x>=tierBox.x+tierBox.width&&Math.abs(rankBox.y-tierBox.y)<3,'rank stays beside tier');
+  a.ok(rankBox.x>=tierBox.x+tierBox.width-.5&&Math.abs(rankBox.y+rankBox.height-tierBox.y-tierBox.height)<.75,'Shiny Tier precedes BST with aligned bottom edges');
   const header=await rank.evaluate(el=>el.closest('.dex-result-heading').firstElementChild.getBoundingClientRect().right);
   a.ok(rankBox.x+rankBox.width<=header+1,'rank fits within header column at '+width+' '+JSON.stringify({tierBox,rankBox,header}));
+  const hp=await bulb.locator('[data-dex-result-stat="hp"]').boundingBox(),def=await bulb.locator('[data-dex-result-stat="defense"]').boundingBox();
+  a.ok(tierBox.x>=hp.x-.5&&rankBox.x+rankBox.width<=def.x+def.width+.5,'badges stay between HP and Def edges');
+  for(const badge of [tier,rank])a.ok(await badge.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=8),'shiny tier and BST rank stay readable');
   a.match(await row(bulb,'single').innerText(),/Single.*Kanto.*Viridian Forest/s);
   const location=await row(bulb,'single').locator('.dex-result-region').evaluate(el=>({right:el.getBoundingClientRect().right,limit:el.closest('.dex-result-location-value').getBoundingClientRect().right}));
   a.ok(location.right<=location.limit,'full region fits within the row');
   const statColor=await bulb.locator('[data-dex-result-stat="sp_attack"] b').evaluate(el=>getComputedStyle(el).color);
   const evColor=await row(bulb,'ev').locator('[data-dex-stat="sp_attack"]').evaluate(el=>getComputedStyle(el).color);
   a.equal(evColor,statColor);
+  a.doesNotMatch(await row(bulb,'ev').innerText(),/\*/);
+  a.doesNotMatch(await row(bulb,'evolution').innerText(),/\*/);
+  a.equal(await bulb.locator('[data-dex-national-training]').count(),2,'fallback provenance remains on the rows');
   const eggFit=await bulb.locator('[data-dex-result-eggs] img').evaluate(img=>{
    const a=img.getBoundingClientRect(),b=img.parentElement.getBoundingClientRect();
    return a.bottom<=b.bottom+.5&&a.top>=b.top-.5&&a.left>=b.left-.5&&a.right<=b.right+.5;
@@ -50,45 +57,58 @@ const server=createServer();
   await page.getByRole('button',{name:'Close Pokémon details'}).click();
   a.equal(await charmOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('magnemite');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
   const dense=result(81);
-  const denseLabels=dense.locator('.dex-match-labels');
-  await denseLabels.first().waitFor();
-  a.doesNotMatch(await dense.locator('[data-dex-type-matchups]').innerText(),/\d+ types?/);
-  a.ok(await denseLabels.evaluateAll(rows=>rows.every(row=>{
-   const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
-   return getComputedStyle(row).overflowX==='auto'&&row.tabIndex===0&&chips.every(chip=>{
-    const r=chip.getBoundingClientRect();
-    return chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5;
+  await search.fill('rattata');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
+  const sparse=await result(19).evaluate(el=>[el.getBoundingClientRect().height,+el.querySelector('.dex-matchups-mini').style.getPropertyValue('--dex-match-scale')]);
+  await search.fill('magnemite');
+  await page.locator('[data-dex-live-results][data-dex-match-ready="true"]').waitFor();
+  const packed=await dense.evaluate(el=>[el.getBoundingClientRect().height,+el.querySelector('.dex-matchups-mini').style.getPropertyValue('--dex-match-scale')]);
+  a.deepEqual(sparse,[183,1],'sparse species keeps baseline size and card footprint');
+  a.equal(packed[0],sparse[0],'dense species uses the same card footprint');
+  a.ok(width===1280?packed[1]<=1:packed[1]<sparse[1],'only resize when fit requires it');
+  const ability=dense.getByRole('button',{name:'Hidden ability: Analytic'});
+  a.match(await ability.innerText(),/^Hidden\s+Analytic$/);
+  const [typeBox,abilityBox,shinyBox]=await Promise.all([dense.locator('.dex-result-types').boundingBox(),ability.boundingBox(),dense.locator('[data-dex-result-tier]').boundingBox()]);
+  a.ok(typeBox.y+typeBox.height<=abilityBox.y+.5&&abilityBox.y+abilityBox.height<=shinyBox.y+.5,'HA between types and badges');
+  await ability.click();
+  const effect=page.getByRole('dialog',{name:'Analytic',exact:true});
+  await effect.waitFor();
+  a.match(await effect.innerText(),/powers?|power/);
+  a.match(await effect.innerText(),/30%.*moves last/);
+  a.equal(await page.getByRole('dialog',{name:'Magnemite details'}).count(),0,'HA does not open full card');
+  await page.keyboard.press('Escape');
+  await effect.waitFor({state:'detached'});
+  a.ok(await ability.evaluate(el=>el===document.activeElement),'closing HA restores focus');
+  const locations=await dense.locator('.dex-result-training').evaluate(el=>{
+   const [ev,single,evolution,multi]=el.children;
+   return [single,multi].map((row,i)=>{
+    const cell=row.querySelector('.dex-result-location-value'),place=cell.firstElementChild;
+    const a=row.getBoundingClientRect(),b=(i?evolution:ev).getBoundingClientRect();
+    return {valid:a.left>=b.right&&(!cell.textContent.includes('·'))&&place.clientWidth>0,scale:+cell.style.getPropertyValue('--dex-location-scale')};
    });
-  })),'every matchup uses full readable names within the row at '+width);
-  const overflow=await denseLabels.evaluateAll(rows=>rows.findIndex(row=>row.scrollWidth>row.clientWidth+1));
-  if(width<500)a.ok(overflow>=0,'dense cards need horizontal scrolling on phones');
-  if(overflow>=0){
-   const row=denseLabels.nth(overflow);
-   await row.scrollIntoViewIfNeeded();
-   a.equal(await row.evaluate(el=>{
-    const r=el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-   }),true,'card-open overlay must not intercept matchup scrolling');
-   await row.focus();
-   await row.evaluate(el=>el.scrollLeft=0);
-   await row.scrollIntoViewIfNeeded();
-   const hit=await row.boundingBox();
-   if(width<500){
-    // Test an actual Chromium touch swipe on the compact mobile viewport.
-    const cdp=await page.context().newCDPSession(page),y=hit.y+hit.height/2;
-    const point=(x)=>({x,y,id:1});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(hit.x+hit.width-4)]});
-    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(hit.x+hit.width-4-i*(hit.width-8)/5)]});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await cdp.detach();
-   }else{
-    await page.mouse.move(hit.x+hit.width/2,hit.y+hit.height/2);
-    await page.mouse.wheel(500,0);
-   }
-   await page.waitForFunction(el=>el.scrollLeft>0,await row.elementHandle(),{timeout:4000});
-   a.equal(await page.locator('#starter-dex-popup').count(),0,'scrolling must not open a detail dialog');
-  }
+  });
+  a.ok(locations.every(x=>x.valid&&x.scale>=.72&&x.scale<=1),'adaptive locations stay in their lanes with no dot');
+  if(width===320)a.ok(locations.some(x=>x.scale<1),'long location shrinks at narrow width');
+  const denseLabels=dense.locator('.dex-matchups-mini .dex-match-line');
+  a.ok(await denseLabels.evaluateAll(rows=>rows.length===3&&rows.every(row=>{
+   const chips=[...row.querySelectorAll('.dex-type-chip')],bounds=row.getBoundingClientRect();
+   return row.scrollWidth<=row.clientWidth+1&&chips.every(chip=>{
+    const r=chip.getBoundingClientRect();
+    return !chip.hidden&&r.width>0&&chip.textContent.toLowerCase()===chip.dataset.dexType&&r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&parseFloat(getComputedStyle(chip).fontSize)>=8;
+   });
+  })),'every matchup chip is readable, visible and contained at '+width);
+  a.equal(await dense.locator('[data-dex-match-more]').count(),0);
+  const expected=await dense.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort());
+  a.ok(expected.length>10,'dense dual-type card includes its long resistance set');
+  const denseOpen=dense.locator('[data-starter-card-open]');
+  await denseOpen.click();
+  const dialog=page.getByRole('dialog',{name:'Magnemite details'});
+  await dialog.waitFor();
+  a.deepEqual(await dialog.locator('[data-dex-type-matchups] [data-dex-type]').evaluateAll(chips=>chips.map(n=>n.closest('[data-dex-damage-multiplier]').dataset.dexDamageMultiplier+':'+n.dataset.dexType).sort()),expected);
+  await dialog.getByRole('button',{name:'Close Pokémon details'}).click();
+  a.equal(await denseOpen.evaluate(el=>document.activeElement===el),true);
   await search.fill('ivysaur');
   a.deepEqual(await row(result(2),'ev').locator('[data-dex-stat]').allTextContents(),['SpA +1','SpD +1']);
   for(const [name,id] of [['Jigglypuff',39],['Wigglytuff',40]]){
@@ -97,7 +117,7 @@ const server=createServer();
    a.deepEqual(await mon.locator('.dex-result-types .dex-type-chip').allTextContents(),['Normal']);
    a.match(await mon.locator('[data-dex-result-eggs]').innerText(),/Fairy/,'Fairy egg group is unrelated and remains');
    for(const [damage,type] of [['2','fighting'],['0','ghost']]){
-    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]:visible').count(),1);
+    a.equal(await mon.locator('[data-dex-damage-multiplier="'+damage+'"] [data-dex-type="'+type+'"]').count(),1);
    }
    a.doesNotMatch(await mon.locator('[data-dex-type-matchups]').innerText(),/Not available/);
    await mon.locator('[data-starter-card-open]').click();

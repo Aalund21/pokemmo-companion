@@ -7,7 +7,8 @@ function safe(source){
  const head=source.replace(/^\s*(?:(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*(?:\n|$))\s*)*/,'');
  return !/^(?:['"]use strict['"]|#!)/.test(head)&&!/(?:\bcurrentScript\b|\bimport\s*\(|\bdocument\s*\.\s*write\s*\(|\bsourceMappingURL\b)/.test(source);
 }
-function bundleHtml(html,read,{maxFiles=12,maxBytes=524288}={}){
+// The hosted startup budget includes the icon, not just scripts. Keep the byte ceiling unchanged.
+function bundleHtml(html,read,{maxFiles=14,maxBytes=524288}={}){
  if(!Number.isInteger(maxFiles)||maxFiles<2||maxFiles>24||!Number.isInteger(maxBytes)||maxBytes<1024||maxBytes>1048576)throw Error('Invalid bundle limits');
  const groups=[],files=new Map(),seen=new Set();let pending=[],size=0,out='',cursor=0,original=0;
  function flush(){

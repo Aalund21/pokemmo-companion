@@ -1,4 +1,19 @@
 {
+  "development-tooling": {
+    "description": "Targeted test selection, feature index, and move lookup tools",
+    "sources": [
+      "AGENTS.md",
+      "tools/companion-features.json",
+      "tools/run-local-tests.cjs",
+      "tools/locate-dex-move.cjs",
+      ".github/workflows/companion-development-tooling.yml"
+    ],
+    "tests": [
+      "tests/local-test-runner.test.cjs",
+      "tests/dex-move-locator.test.cjs"
+    ],
+    "browser": []
+  },
   "dex-matchups": {
     "description": "Type matchups, strength/weakness bubbles, card layout",
     "sources": [
@@ -19,6 +34,7 @@
   "dex-learnsets": {
     "description": "Move methods, learnset data and audited builder",
     "sources": [
+      "tools/locate-dex-move.cjs",
       "v5-preview/v5-dex-detail.js",
       "v5-preview/v5-dex-levelup-gen1.js",
       "v5-preview/v5-dex-levelup-gen2.js",
@@ -32,6 +48,7 @@
       "v5-preview/audit-learnsets.cjs"
     ],
     "tests": [
+      "tests/dex-move-locator.test.cjs",
       "v5-preview/tests/dex-utility-learn-methods.test.cjs",
       "v5-preview/tests/compact-learnsets.test.cjs",
       "v5-preview/tests/learnset-audit.test.cjs",
@@ -59,6 +76,8 @@
     "tests": [
       "v5-preview/tests/starter-dex.test.cjs",
       "v5-preview/tests/dex-ranked-encounters.test.cjs",
+      "v5-preview/tests/dex-encounter-evolution-lead.test.cjs",
+      "v5-preview/tests/dex-permanent-raid-locations.test.cjs",
       "v5-preview/tests/dex-special-evolutions.test.cjs",
       "v5-preview/tests/dex-encounter-reference-link.test.cjs",
       "v5-preview/tests/starter-encounter-samples.test.cjs",
@@ -66,7 +85,10 @@
     ],
     "browser": [
       "v5-preview/tests/dex-compact-filters-browser.cjs",
-      "v5-preview/tests/dex-compact-evolution-browser.cjs"
+      "v5-preview/tests/dex-compact-evolution-browser.cjs",
+      "v5-preview/tests/dex-detail-coverage-browser.cjs",
+      "v5-preview/tests/dex-acquisition-integration-browser.cjs",
+      "v5-preview/tests/tracker-dex-browser.cjs"
     ]
   },
   "map-interactions": {
@@ -110,7 +132,8 @@
       "v5-preview/v5-route-npc-services.js",
       "v5-preview/v5-route-reward-evidence.js",
       "v5-preview/v5-route-library-ui.js",
-      "v5-preview/routes",
+      "v5-preview/routes/",
+      "v5-preview/v5-route-data.js",
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-atlas-route-view.js",
       "v5-preview/v5-atlas-reference-view.js",
@@ -132,6 +155,24 @@
     ],
     "browser": [
       "v5-preview/tests/area-picker-browser.cjs"
+    ]
+  },
+  "hosted-startup": {
+    "description": "Hosted startup script budget, bundling order, and beta delivery",
+    "sources": [
+      "v5-preview/build-hosted-bundles.cjs",
+      "v5-preview/beta-server.cjs",
+      "v5-preview/Dockerfile",
+      "v5-preview/index.html",
+      ".github/workflows/v5-development-tests.yml"
+    ],
+    "tests": [
+      "v5-preview/tests/hosted-bundles.test.cjs",
+      "v5-preview/tests/beta-server.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/browser-smoke.cjs",
+      "v5-preview/tests/hosted-usage-benchmark.cjs"
     ]
   },
   "map-delivery": {
@@ -160,7 +201,8 @@
   "npc-trainers": {
     "description": "Trainer cards, quests, gifts and stage-specific rosters",
     "sources": [
-      "v5-preview/routes",
+      "v5-preview/routes/",
+      "v5-preview/v5-route-data.js",
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-route-tools.js",
       "v5-preview/v5-route-npc-leads.js",

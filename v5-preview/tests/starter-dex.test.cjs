@@ -178,7 +178,7 @@ test('Pokédex comparisons do not rank mixed stat sources and visibly identify N
  const V5DexNationalSummary={get:id=>refs.get(id),baseStatRank:id=>({rank:87,count:649,total:528})};
  const index=()=>I,v5DexTrackerMeta=()=>({typing:{types:['water']},types:['water'],groups:[],ratio:null});
  const window={v5DexTrackerMeta},V5DexDetail={types:[],defense:()=>[]};
- const esc=v=>String(v),resultArt=()=>'',speciesTypeChips=()=>'',shinyTierTag=()=>'',speciesMatchups=()=>'',resultTraining=()=>'',progressMarkup=()=>'',v5GenderIcon=()=>'',dexEgg=()=>'';
+ const esc=v=>String(v),resultArt=()=>'',speciesTypeChips=()=>'',shinyTierTag=()=>'',compactAbilityButton=()=>'',speciesMatchups=()=>'',resultTraining=()=>'',progressMarkup=()=>'',v5GenderIcon=()=>'',dexEgg=()=>'';
  return (left,right)=>{
   I.set(1,{id:1,name:'Left',imported:left.imported});I.set(2,{id:2,name:'Right',imported:right.imported});refs.set(1,{stats:left.national});refs.set(2,{stats:right.national});
   const output={},panel={querySelector:q=>q.includes('left')?{value:'Left'}:q.includes('right')?{value:'Right'}:output};
