@@ -78,3 +78,23 @@ test('the Moor return notes retain per-item Strength and winter conditions',()=>
  assert.match(r.navigationNotes[1],/leave the two seasonal pickups unchecked in winter/i);
  assert.equal(r.map.coordinates,null);
 });
+
+test('Unova Surf collection loop separates transit, Strength pickups and the post-story reward',()=>{
+ const [first,surf,island,lab]=['route-1','route-17','route-18','p2-laboratory'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(x=>x.id===id);
+ for(const [from,to] of [[first,'Route 17'],[surf,'Route 18'],[surf,'P2 Laboratory']]){
+  assert.deepEqual(from.connections.find(c=>c.name===to).requires,['Surf']);
+ }
+ for(const id of ['max-revive','calcium','super-potion']) assert.deepEqual(item(island,id).requires,['Strength']);
+ assert.equal(item(island,'waterfall').requires,null);
+ assert.match(item(island,'double-team').location,/after story/i);
+ assert.match(island.navigationNotes[0],/free party slot.*reported Larvesta Egg/);
+ assert.match(island.navigationNotes[2],/After the main story.*Rood.*Double Team/);
+ assert.match(surf.navigationNotes[0],/middle current.*Revive.*southernmost current/);
+ assert.match(surf.navigationNotes[2],/reverse path.*unverified/);
+ assert.match(lab.navigationNotes[0],/Dubious Disc inside.*Thunderbolt outside/);
+ for(const r of [first,surf,island,lab]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+ }
+});
