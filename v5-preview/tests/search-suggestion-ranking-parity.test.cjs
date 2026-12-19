@@ -14,3 +14,17 @@ test('optimized suggestion ranking retains exact, token, prefix, numeric, diacri
  a.ok(fast(rows,'route').length>12);
  a.ok(fast(rows,'pikahcu',true).some(r=>r.value==='Pikachu'));
 });
+
+test('typo-only suggestions hide native matches or return the same typo results in one scan',()=>{
+ const rows=['Pidgey','Pikachu','Pichu','Mr. Mime','Farfetch’d'].map(value=>({value,label:value}));
+ for(const q of ['Pi','Pika','Pikachu','Pikahcu','Pikchu','farfetchd','mr mime','missing']){
+  const expected=legacy(rows,q,false).length?null:JSON.stringify(legacy(rows,q,true));
+  const actual=fast(rows,q,true,true);
+  a.equal(actual===null?null:JSON.stringify(actual),expected,q);
+ }
+ let scans=0;
+ const counted={*[Symbol.iterator](){scans++;yield* rows}};
+ a.equal(fast(counted,'Pikahcu',true,true)[0].value,'Pikachu');
+ a.equal(scans,1);
+ a.equal(fast([{label:'Display name',value:'exact-value'}],'exact-value',true,true),null);
+});

@@ -59,6 +59,15 @@
       "v5-preview/tests/dex-detail-coverage-browser.cjs"
     ]
   },
+  "search-suggestions": {
+    "description": "Native and typo-tolerant suggestions for Pokémon, berries, and form options",
+    "sources": ["v5-preview/v5-searchable-controls-ui.js"],
+    "tests": ["v5-preview/tests/search-suggestion-ranking-parity.test.cjs"],
+    "browser": [
+      "v5-preview/tests/dex-name-suggestions-browser.cjs",
+      "v5-preview/tests/farming-mobile-browser.cjs"
+    ]
+  },
   "dex-encounters": {
     "description": "Pokémon encounter locations, filters, evolutions",
     "sources": [
