@@ -681,9 +681,10 @@
       "kind": "temporary-capture",
       "targets": [],
       "sourceIds": [
-        "zekrom"
+        "zekrom",
+        "unova-farm-walkthrough-2022"
       ],
-      "note": "Catch Zekrom in N’s Castle after the Elite Four. Its catch rate is boosted, but Master Balls cannot be used. You cannot keep it after the story, so this does not count toward permanent collection, strict wild area-catch or party eligibility; shiny status is unverified."
+      "note": "Optional collect-everything sweep before going to the throne room: 2F right room (Hyper Potion); 3F center room (Max Revive), then the grunt in the left room (Ultra Ball if offered); 4F N’s room (Rare Candy), then the center room (Hyper Potion). Collect these now because the castle is reported to close after Ghetsis. These are room references, not verified map pins. Catch Zekrom in N’s Castle after the Elite Four. Its catch rate is boosted, but Master Balls cannot be used. You cannot keep it after the story, so this does not count toward permanent collection, strict wild area-catch or party eligibility; shiny status is unverified."
     },
     {
       "id": "bill-ticket",
