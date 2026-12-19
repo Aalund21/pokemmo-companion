@@ -20,7 +20,7 @@ test('historical cave and route item leads preserve gates without becoming canon
  const iron=leads.filter(x=>x.area==='sinnoh:iron-island');
  a.ok(iron.length>=24);a.ok(iron.filter(x=>x.name==='Star Piece').length>=5);
 });
-test('Route 9 historical item and battle leads remain unverified and cannot create false acquisitions',()=>{
+test('Route 9 promotes only the two sourced pickups; other historical leads remain unverified',()=>{
  const r=get('unova:route-9');A.validate([r]);
  for(const id of ['fling','lemonade','hp-up','full-restore']){
   const q=find(r.id,id);a.ok(q);a.equal(q.requirementsUnknown,true);a.equal(q.status,'historical-review-only');a.equal(r.items.some(i=>i.id===id),false);
@@ -29,7 +29,15 @@ test('Route 9 historical item and battle leads remain unverified and cannot crea
  for(const id of ['biker-phillip','roughneck-reese','hooligans-jim-cas','biker-zeke','roughneck-chance']){
   const t=r.trainers.find(t=>t.id==='npc:unova:route-9:'+id);a.ok(t);a.deepEqual(t.team,[]);a.equal(t.listedReward,null);a.equal(t.rematchListed,null);a.equal(t.stageUnresolved,true);a.match(t.teamStatus,/unverified/);
  }
- a.equal(A.acquisition([r],'TM - Fling').length,0);
+ const acquisitions=(name)=>A.acquisition([r],name).map(({item})=>item.id);
+ a.deepEqual(acquisitions('TM - Fling'),['baseball-fling']);
+ a.deepEqual(acquisitions('Lemonade'),['mall-lemonade']);
+ a.deepEqual(acquisitions('HP Up'),[]);
+ a.deepEqual(acquisitions('Full Restore'),[]);
+ a.equal(r.items.find(i=>i.id==='mall-lemonade').kind,'hidden');
+ a.equal(r.map.coordinates,null);
+ const cards=A.npcInteractionCards(r).filter(n=>n.linked.some(i=>i.id==='baseball-fling'));
+ a.deepEqual(cards.map(n=>n.id),['interaction:unova:route-9:baseball-fling-gift']);
  a.equal(A.acquisition([r],'TM - False Swipe').length,0);
  a.ok(entries.some(x=>x.area===r.id&&x.interaction.id==='interaction:unova:route-9:fling-gift'&&x.interaction.itemIds.includes('fling')));
  a.ok(r.navigationNotes.some(x=>x.includes('exact unlock flag')));

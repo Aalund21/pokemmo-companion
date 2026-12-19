@@ -412,3 +412,18 @@ test('Unova guide follows the museum theft to Driftveil and distinguishes the tw
  assert.match(plan.get('nimbasa-n').note,/Ferris wheel.*Elesa.*Battle Subway is separate/);
  assert.match(plan.get('route5-cheren').note,/Alder.*Driftveil Drawbridge.*Cold Storage/);
 });
+
+test('the castle guide warns about the optional floor sweep before story Zekrom',()=>{
+ const C=require('../v5-challenge.js');
+ const castle=byId.get('unova:n-s-castle');
+ const plan=C.storyReferencePlan('Unova',routes);
+ const step=plan.find(x=>x.id==='n-castle-story-zekrom');
+ assert.equal(step.classification,'mandatory');
+ assert.deepEqual(step.previous.map(x=>x.id),['unova-first-elite-four']);
+ assert.deepEqual(castle.items.map(x=>[x.floor,x.name]),[
+  ['2F','Hyper Potion'],['3F','Max Revive'],['3F','Ultra Ball'],['4F','Rare Candy'],['4F','Hyper Potion']
+ ]);
+ assert.match(step.note,/Optional collect-everything sweep before going to the throne room: 2F right room \(Hyper Potion\); 3F center room \(Max Revive\), then .*Ultra Ball if offered.*4F N’s room \(Rare Candy\), then the center room \(Hyper Potion\)/);
+ assert.match(step.note,/reported to close after Ghetsis.*not verified map pins/);
+ assert.deepEqual(objective("n-castle-story-zekrom").targets,[]);
+});

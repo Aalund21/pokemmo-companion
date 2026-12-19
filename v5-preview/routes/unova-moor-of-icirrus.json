@@ -65,7 +65,7 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true,
-      "note": "Non-winter"
+      "note": "Non-winter only; if the moor is frozen, leave it unchecked and return via Route 8."
     },
     {
       "id": "great-ball",
@@ -81,13 +81,13 @@
       "id": "ether",
       "name": "Ether",
       "kind": "hidden",
-      "location": "Northwest of Mariah",
+      "location": "Northwest of Parasol Lady Mariah",
       "quantity": null,
       "requires": [
         "Strength"
       ],
       "requirementsUnknown": true,
-      "note": "Non-winter"
+      "note": "Non-winter only and requires Strength; return via Route 8 when both apply."
     },
     {
       "id": "carbos",
@@ -183,6 +183,8 @@
     }
   ],
   "navigationNotes": [
+    "Optional collection detour from Route 8: enter the Moor to the north and return to Route 8 afterward. For the northern loop, look for the hidden Revive and Hyper Potion in the northern wetland, then the Elixir northeast of Ranger Harry and hidden Big Mushroom on the ledge southeast of him.",
+    "Use Strength for the western Great Ball and Carbos. In spring, summer, or autumn, also look for the hidden Ether northwest of Mariah if you can use Strength and the Max Revive in the trees north of Damon. Leave the two seasonal pickups unchecked in winter and come back through Route 8 when it thaws. These are source-listed landmarks, not confirmed walking lines or map pins.",
     "Wetland puddles freeze in winter, changing movement; tree stumps interrupt slides. Strength for selected western pickups; two pickups and Mariah unavailable in winter per source. Ignore unrelated Pewter City template link.",
     "2017 storyline guide names a Ranger Harris with Vanillish and Fraxure; existing Ranger Harry record retained without assigning those species until identity is established.",
     "Historical 2017 guide lists Parasol Lady Mariah with two Frillish; seasonal encounter stage and current roster remain unresolved. Do not assign species to battle slots."
