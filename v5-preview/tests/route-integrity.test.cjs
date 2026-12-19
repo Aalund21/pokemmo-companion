@@ -47,3 +47,15 @@ test('walkthrough data keeps stable IDs, valid levels, explicit source attributi
   }
  }
 });
+
+test('Unova Route 9 tracks two optional outdoor pickups without creating verified pins',()=>{
+ const r=require('../routes/unova-route-9.json');
+ const T=require('../v5-route-tools.js');
+ const {items}=r;
+ assert.deepEqual(items.map(x=>[x.id,x.kind]),[['baseball-fling','gift'],['mall-lemonade','hidden']]);
+ assert.deepEqual(T.npcInteractionCards(r).filter(x=>x.linked.some(i=>i.id==='baseball-fling')).map(x=>x.id),['interaction:unova:route-9:baseball-fling-gift']);
+ assert.equal(T.completionSummary([r],{}).itemObjectives,2);
+ assert.equal(T.completionSummary([r],T.setCompletion(r,'items','baseball-fling',{},true)).itemObjectivesDone,1);
+ assert.equal(r.map.coordinates,null);
+ assert.ok(r.navigationNotes.some(n=>n.includes('not verified map pins')));
+});

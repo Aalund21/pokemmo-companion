@@ -46,9 +46,6 @@ const areaInteractions={
  'unova:victory-road':[
   {"id":"interaction:unova:victory-road:cheren-postgame-battle","name":"Cheren (post-story battle)","location":"Victory Road, Unova side near the League","kind":"Optional post-story battle","role":"A PokeMMO player reported battling Cheren here after completing the League. The area guide points to his separate Route 5 conversation first. Current cooldown, payout, and roster are not verified.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/profile/106256-mermeladadeguayava/&type=forums_topic_post&change_section=1"},
  ],
- 'unova:route-9':[
-  {"id":"interaction:unova:route-9:baseball-fling-gift","name":"Baseball player (Fling)","location":"Route 9 on arrival from Tubeline Bridge","kind":"Gift","role":"The baseball player tosses you TM Fling when you first arrive from Tubeline Bridge. This is a route gift, not an item you need to buy at Shopping Mall Nine.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"},
- ],
  'unova:black-city':[
   {"id":"interaction:unova:black-city:evolution-stone-counter","name":"Evolution stone seller","location":"Poké Mart inside the Black City Pokémon Center","kind":"Shop","role":"The PokeMMO item guide lists Fire Stone, Thunder Stone, and Water Stone at this counter. Go to Black City, not White Forest, regardless of the game version you installed. Check the counter for current stock and prices.","itemIds":[],"source":"https://forums.pokemmo.com/index.php?/topic/111967-pokemmo-item-dex-2nd-edition/&do=findComment&comment=1734808"},
  ],
