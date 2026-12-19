@@ -5,6 +5,7 @@
 - Never merge into `main`, close PR #1, force-push shared branches, or deploy without authorization. Do not overwrite concurrent work. Keep private exports, ROMs, sprites, credentials, logs and private map archives out of GitHub; use authorized sources only. Do not interact with the game client, read game memory, or scrape GTL.
 - Find the smallest relevant code surface before reading large files. From the repository root:
   - `node tools/run-local-tests.cjs --features` lists the feature index.
+  - Before committing, use `node tools/run-local-tests.cjs --changed` to list suggested tests for staged, unstaged, and untracked files. Review unmapped paths separately; this does not run tests or replace CI.
   - `node tools/run-local-tests.cjs --find "trainer roster"` finds relevant indexed features by name, description, source or test filename without opening implementation files. `--find v5-optimizer-ui.js` reverse-maps a known file.
   - For a single bundled move correction, start with `node tools/locate-dex-move.cjs 1 "Sludge Wave"`: it shows matching methods, stored values, the one file to edit for each method, and the verification command. Do not open the displayed renderer or another learnset catalog for a data-only correction.
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.
