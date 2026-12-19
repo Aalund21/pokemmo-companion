@@ -39,7 +39,8 @@ function changedPlan(root,log=console.log,index=features,base){
  const unmapped=new Set(files),browser=new Set(),selected=[];
  for(const [name,f] of Object.entries(index)){
   const indexed=new Set([...f.sources,...f.tests,...(f.browser||[])]);
-  const hits=files.filter(file=>indexed.has(file));
+  const directories=f.sources.filter(source=>source.endsWith('/'));
+  const hits=files.filter(file=>indexed.has(file)||directories.some(dir=>file.startsWith(dir)));
   if(!hits.length)continue;
   for(const file of hits)unmapped.delete(file);
   for(const file of f.browser||[])browser.add(file);
@@ -48,7 +49,7 @@ function changedPlan(root,log=console.log,index=features,base){
  if(selected.length)log('node tools/run-local-tests.cjs --feature '+selected.join(',')+' --quiet');
  if(browser.size){log('Separate browser checks:');for(const file of browser)log('  '+file);}
  if(unmapped.size){
-  log('No exact test mapping for:');for(const file of unmapped)log('  '+JSON.stringify(file));
+  log('No indexed test mapping for:');for(const file of unmapped)log('  '+JSON.stringify(file));
   log('Review these files separately. The index is not a dependency graph.');
   return 2;
  }

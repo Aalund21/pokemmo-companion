@@ -132,7 +132,8 @@
       "v5-preview/v5-route-npc-services.js",
       "v5-preview/v5-route-reward-evidence.js",
       "v5-preview/v5-route-library-ui.js",
-      "v5-preview/routes",
+      "v5-preview/routes/",
+      "v5-preview/v5-route-data.js",
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-atlas-route-view.js",
       "v5-preview/v5-atlas-reference-view.js",
@@ -200,7 +201,8 @@
   "npc-trainers": {
     "description": "Trainer cards, quests, gifts and stage-specific rosters",
     "sources": [
-      "v5-preview/routes",
+      "v5-preview/routes/",
+      "v5-preview/v5-route-data.js",
       "v5-preview/rebuild-route-data.cjs",
       "v5-preview/v5-route-tools.js",
       "v5-preview/v5-route-npc-leads.js",
