@@ -128,3 +128,18 @@ test('early Unova return notes separate the first rescue from Surf collection by
  assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
  assert.equal(cave.map.coordinates,null);
 });
+
+test('Route 6 keeps Mistralton’s optional three-floor collection separate from Chargestone',()=>{
+ const route=require('../routes/unova-route-6.json');
+ const cave=require('../routes/unova-mistralton-cave.json');
+ assert.match(route.navigationNotes[0],/story continues northwest.*Chargestone/);
+ assert.match(route.navigationNotes[1],/Optional Surf return.*Bug Buzz.*Silk Scarf.*TinyMushroom/);
+ assert.deepEqual(route.connections.find(c=>c.name==='Mistralton Cave').requires,['Surf']);
+ assert.equal(route.connections.find(c=>c.name==='Chargestone Cave').requires,null);
+ assert.equal(cave.items.length,13);
+ for(const id of ['hyper','super-1']) assert.deepEqual(cave.items.find(i=>i.id===id).requires,['Strength']);
+ assert.match(cave.navigationNotes[0],/Flash improves visibility.*not listed.*condition for entering/);
+ assert.match(cave.navigationNotes[2],/2F.*Rock Blast.*Iron/);
+ assert.match(cave.navigationNotes[3],/Guidance Chamber.*Rare Candy.*hidden Carbos/);
+ assert.equal(cave.map.coordinates,null);
+});
