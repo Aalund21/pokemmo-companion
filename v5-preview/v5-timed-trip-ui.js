@@ -26,19 +26,19 @@ function timerSources(f,now){
  }
  return rows.filter(x=>!x.node||x.node.region===f.region);
 }
-function sourcePanel(f){
+function sourcePanel(f,rows){
  if(typeof V5TimerSources==='undefined')return '';
- const rows=timerSources(f,Date.now()),used=new Set(f.activities.map(a=>a.sourceId).filter(Boolean)),eligible=rows.filter(x=>!x.reason&&x.node&&!used.has(x.sourceId)),blocked=rows.filter(x=>x.reason);
+ const used=new Set(f.activities.map(a=>a.sourceId).filter(Boolean)),eligible=rows.filter(x=>!x.reason&&x.node&&!used.has(x.sourceId)),blocked=rows.filter(x=>x.reason);
  const choices=[['','Choose recorded activity'],...eligible.map(x=>[x.sourceId,x.label+' · '+x.node.area])];
  return details('Add from existing activity timers','<p>Only current local reviewed records with exact area links are eligible. Activity duration and priority remain manual. Source timers are checked again when planning; an estimate is not live game confirmation.</p>'+
  '<form data-timed-trip="source">'+grid(select('sourceId','Recorded activity',choices,'')+nf('duration','Estimated activity duration (minutes)','',0,1440))+'<label class="check"><input type="checkbox" name="required">Required priority</label><button type="submit">Add recorded timer</button></form>'+
  '<p>'+eligible.length+' available to add · '+blocked.length+' blocked or unverified.</p>'+
  (blocked.length?'<details><summary>Why other records are excluded</summary>'+blocked.slice(0,40).map(x=>'<p>'+esc(x.label+' · '+x.reason)+'</p>').join('')+(blocked.length>40?'<p>First 40 exclusions shown.</p>':'')+'</details>':''),'timed-source-import');
 }
-function calculate(f){
+function calculate(f,now,sources){
  const rules=V().drafts.atlasRegionalAccessV5||{},checks=p().checks||{},snap=V5TilePath.regionalAccess(rules.records||[],checks,rules.flyMaps||[]),context={checks,character:typeof state==='undefined'?undefined:state.current,storyReview:V().drafts.storyGateReviewV5,status:snap.status,zones:V().drafts.pathGraphV5?.zones||[],references:V5HMReference.entries,fieldAbilities:V5TilePath.fieldAbilities};
  const fly=V().drafts.flyApproachV5||{},departureAccess=fly.region===f.region&&fly.from===f.origin&&fly.departure==='yes'?true:undefined,landings=(fly.landings||[]).filter(x=>x.state==='yes'&&by.get(x.areaId)?.region===f.region).slice(0,12).map(x=>({areaId:x.areaId,unlocked:true}));
- const now=Date.now(),hasSources=f.activities.some(a=>a.sourceId),resolved=hasSources?V5TimerSources.resolveTimerActivities(f.activities,timerSources(f,now),now):{available:f.activities,excluded:[]};
+ const hasSources=f.activities.some(a=>a.sourceId),resolved=hasSources?V5TimerSources.resolveTimerActivities(f.activities,sources,now):{available:f.activities,excluded:[]};
  const sig=JSON.stringify([f,context.checks,context.status,context.zones,context.character,context.storyReview,departureAccess,landings,resolved,hasSources?now:null]);
  if(cache?.owner===V()&&cache.sig===sig)return cache.result;
  const engine=V5FlyAreaAdapter.buildFlyAreaPlanner({routes:V5Routes,graphApi:V5PathGraph,alternativesApi:V5RouteAlternatives,flyApi:V5FlyApproach,context});
@@ -47,15 +47,16 @@ function calculate(f){
  result.complete=result.skipped.length===0;result.calculatedAt=now;cache={owner:V(),sig,result};return result;
 }
 function panel(){
- const f=draft(),opts=[['','Choose area'],...T.nodes.filter(n=>n.region===f.region).sort((a,b)=>a.area.localeCompare(b.area)).map(n=>[n.id,n.area])];
+ // Reuse a current snapshot for the picker and result; submit still rechecks eligibility.
+ const f=draft(),now=Date.now(),sources=timerSources(f,now),opts=[['','Choose area'],...T.nodes.filter(n=>n.region===f.region).sort((a,b)=>a.area.localeCompare(b.area)).map(n=>[n.id,n.area])];
  let h='<p>All times are minutes after your planned departure, not live timers. Enter your own travel allowance, activity duration, earliest readiness and latest finish. Required activities take precedence over optional ones. No automatic healing, supply changes or game completion.</p>'+
  '<form data-timed-trip="region">'+select('region','Region',regions,f.region)+'<button type="submit">Set region</button></form>'+
  '<form data-timed-trip="add">'+grid(select('area','Exact activity area',opts,'')+field('label','Activity','','text','maxlength="120" required')+nf('duration','Activity duration (minutes)','',0,1440)+nf('ready','Earliest start after departure (minutes)',0,0,10080)+nf('deadline','Latest finish after departure (optional)','','0',10080,false))+'<label class="check"><input type="checkbox" name="required">Required priority</label><button type="submit">Add timed activity</button></form>'+
- sourcePanel(f)+f.activities.map((a,i)=>'<div class="vrow"><div><b>'+esc(a.label+' · '+(by.get(a.areaId)?.area||'Unknown area'))+'</b><small>'+esc((a.required?'Required · ':'Optional · ')+fmt(a.duration)+' duration · '+(a.sourceId?'Linked timer — rechecked when planning':'ready '+fmt(a.ready)+' · deadline '+(a.deadline===null?'None':fmt(a.deadline))))+'</small></div><button type="button" data-timed-remove="'+i+'">Remove</button></div>').join('')+
+ sourcePanel(f,sources)+f.activities.map((a,i)=>'<div class="vrow"><div><b>'+esc(a.label+' · '+(by.get(a.areaId)?.area||'Unknown area'))+'</b><small>'+esc((a.required?'Required · ':'Optional · ')+fmt(a.duration)+' duration · '+(a.sourceId?'Linked timer — rechecked when planning':'ready '+fmt(a.ready)+' · deadline '+(a.deadline===null?'None':fmt(a.deadline))))+'</small></div><button type="button" data-timed-remove="'+i+'">Remove</button></div>').join('')+
  '<form data-timed-trip="plan">'+grid(select('origin','Starting area',opts,f.origin)+nf('minutesPerTransition','Estimated minutes per area transition',f.minutesPerTransition,.1,120)+nf('flyMinutes','Estimated initial Fly overhead (minutes)',f.flyMinutes,0,120))+'<button type="submit">Compare timed itineraries</button></form>'+
  '<p>Travel estimates are manually supplied, not measured. Only initial Fly may be used when separately confirmed in Walking &amp; Fly.</p>'+btn('go','Review Walking & Fly','Adventure|Walking & Fly');
  if(f.planned)try{
- const q=calculate(f);h+='<h3>'+q.visits.length+' scheduled activities · '+q.skipped.length+' not scheduled</h3><p>'+q.requiredIncluded+'/'+q.requiredTotal+' required activities included · modeled finish '+fmt(q.finish)+' after departure.</p>'+ (f.activities.some(a=>a.sourceId)?'<p>Source windows evaluated for departure at '+esc(timeText(q.calculatedAt))+'. Recalculate before leaving; no live readiness guarantee.</p>':'')+'<p>'+esc(q.notice)+'</p>'+
+ const q=calculate(f,now,sources);h+='<h3>'+q.visits.length+' scheduled activities · '+q.skipped.length+' not scheduled</h3><p>'+q.requiredIncluded+'/'+q.requiredTotal+' required activities included · modeled finish '+fmt(q.finish)+' after departure.</p>'+ (f.activities.some(a=>a.sourceId)?'<p>Source windows evaluated for departure at '+esc(timeText(q.calculatedAt))+'. Recalculate before leaving; no live readiness guarantee.</p>':'')+'<p>'+esc(q.notice)+'</p>'+
  q.visits.map((v,i)=>'<details '+(i===0?'open':'')+'><summary>'+esc((i+1)+'. '+v.label+' · '+v.node.area)+'</summary><p>'+esc('Travel '+fmt(v.leg.minutes)+' · arrive '+fmt(v.arrive)+' · wait '+fmt(v.wait)+' · start '+fmt(v.start)+' · finish '+fmt(v.finish))+'</p>'+
  (v.leg.method==='fly'?'<p>Fly to '+esc(v.leg.start.area)+'</p>':'')+
  (v.sourceNotice?'<p>'+esc(v.sourceNotice)+'</p>':'')+v.leg.steps.map(s=>'<p>'+esc((by.get(s.from)?.area||'Unknown')+' → '+(by.get(s.to)?.area||'Unknown')+' · '+s.direction)+'</p>').join('')+'</details>').join('')+
