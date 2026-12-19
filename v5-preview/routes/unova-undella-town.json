@@ -298,6 +298,9 @@
     }
   ],
   "navigationNotes": [
+    "Pick up HM Dive from the girl outside Cynthia’s villa and the Big Nugget behind the hedges east of the Riches mansion. The villa and mansion battles are separate stops, not requirements listed for either pickup.",
+    "The small house’s Cinccino-for-Munchlax trade is reported in summer, with Leftovers on the Munchlax. Treat it as a seasonal trade, not a loose item or a required first-visit stop.",
+    "From the Pokémon Center go east toward Undella Bay for the shore and Surf pickups. Use the south exit separately for Route 14; the bay is not the route to Abundant Shrine.",
     "Cynthia first battle any season; source reports daily spring rematches and a second battle on the same day as first spring win. Summer presence is not battle availability. Riches family advances across days until Miles; after that no further challenges per source. Relic buyer described as not implemented. No generic cooldown inferred."
   ],
   "coverage": {
@@ -329,5 +332,15 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community Unova storyline guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+    },
+    {
+      "title": "PokeMMO community collection walkthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
+    }
+  ]
 }

@@ -128,3 +128,25 @@ test('early Unova return notes separate the first rescue from Surf collection by
  assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
  assert.equal(cave.map.coordinates,null);
 });
+
+
+test('Unova coastal checklist separates shore, Surf, seasonal trade and underwater scope',()=>{
+ const [route,town,bay]=['route-13','undella-town','undella-bay'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(i=>i.id===id);
+ for(const id of ['ether-cut','nugget']) assert.deepEqual(item(route,id).requires,['Cut']);
+ assert.deepEqual(item(route,'future-sight').requires,['Strength']);
+ for(const id of ['ether-water','heart-scale-shore','heart-scale-hidden']) assert.deepEqual(item(route,id).requires,['Surf']);
+ assert.equal(item(route,'heart-scale-hidden').kind,'hidden');
+ assert.match(route.navigationNotes[2],/southbound.*return north.*eastern grass branch/);
+ assert.equal(item(town,'dive').kind,'gift');
+ assert.deepEqual(item(town,'dive').requires,[]);
+ assert.match(town.navigationNotes[1],/Cinccino-for-Munchlax.*summer.*seasonal trade/);
+ assert.equal(town.items.length,2);
+ for(const id of ['pearl','stardust']) for(const r of [route,bay]) assert.equal(item(r,id).kind,'hidden');
+ assert.deepEqual(item(bay,'heart-scale').requires,['Surf']);
+ assert.match(bay.navigationNotes[1],/surface only.*Abyssal Ruins access.*not mapped/);
+ for(const r of [route,town,bay]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+ }
+});
