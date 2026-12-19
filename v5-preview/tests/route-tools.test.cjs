@@ -175,6 +175,30 @@ test('alternative gift choices count once, preserve legacy conflicts and exclude
  const berry=A.setCompletion(r,'items','c',fixed,true);assert.equal(A.completionSummary([r],berry).repeatableCollected,1);assert.equal(A.completion(r,'items',r.items[2],berry).repeatable,true);
 });
 
+test('completion totals keep same-named choices local and read every flag only once',()=>{
+ const assert=require('node:assert/strict');
+ const routes=['one','two','three'].map(id=>({id,items:[
+  {id:'a',choiceGroup:'gift'},{id:'b',choiceGroup:'gift'},{id:'p',choiceGroup:'gift',repeat:'Daily'},
+  {id:'ordinary'}
+ ],trainers:[{id:'a'}]}));
+ const key=(route,kind,id)=>JSON.stringify([route,kind,id]);
+ const flags={
+  [key('one','items','a')]:true,[key('one','items','b')]:true,[key('one','items','p')]:true,
+  [key('one','items','ordinary')]:true,[key('one','trainers','a')]:true,
+  [key('two','items','b')]:true,[key('two','items','p')]:true,[key('two','trainers','a')]:1,
+  [key('three','items','p')]:true,[key('three','items','ordinary')]:'true'
+ };
+ const reads=[];
+ const observed=new Proxy(flags,{get(target,k){reads.push(k);return target[k]}});
+ assert.deepEqual(A.completionSummary(routes,observed),{
+  itemObjectives:6,itemObjectivesDone:2,choiceGroups:3,choiceConflicts:1,
+  repeatable:3,repeatableCollected:3,trainers:3,trainersDone:1
+ });
+ assert.deepEqual(reads,routes.flatMap(r=>[
+  ...r.items.map(x=>key(r.id,'items',x.id)),...r.trainers.map(x=>key(r.id,'trainers',x.id))
+ ]));
+});
+
 test('repeatable gathering permits revisits without clearing progress and excludes unavailable alternatives',()=>{
  const assert=require('node:assert/strict'),r={id:'r',name:'Town',region:'Johto',items:[{id:'a',name:'Apricorn',kind:'item',repeat:'Daily'},{id:'b',name:'Potion',kind:'item'},{id:'c',name:'Seed',kind:'gift',choiceGroup:'gift'},{id:'d',name:'Water',kind:'gift',choiceGroup:'gift'}],trainers:[]},key=id=>JSON.stringify(['r','items',id]),m={id:'m',region:'Johto',title:'Town',markers:r.items.map(x=>({kind:x.kind==='gift'?'NPC':'Item',label:x.name,routeCheckpoint:key(x.id)}))};
  const links=A.mappedObjectives([r],[m],{[key('a')]:true});
