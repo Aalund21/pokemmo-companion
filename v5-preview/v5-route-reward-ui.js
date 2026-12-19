@@ -1,6 +1,15 @@
 'use strict';
 /* Source-scoped NPC reward, service and trade views. Routes and checklists stay with the library; all click destinations are revalidated. */
 const V5RouteRewardUI=function({A,rs,checks,prefs}){
+function rewardLink(button,key,length,areaScoped=true){
+ let value;try{value=JSON.parse(button.dataset[key])}catch{return null}
+ if(!Array.isArray(value)||value.length!==length||!value.every(x=>typeof x==='string'))return null;
+ return !areaScoped||value[0]===prefs().id?value:null;
+}
+function ownedCandidateInputs(){
+ const projects=V().drafts.savedBreedingPlansV5||[],records=v5Data('owned')?.records;
+ return {records,exclusions:{consumedIds:[...V5Optimizer.consumedParents(projects).owned],reservedIds:[...V5Optimizer.reservationIndex(projects).owned]}};
+}
 function npcPrerequisitePanel(r,i){
  const rows=A.npcRewardPrerequisites(rs,r.id,i.id,checks()),groups=[...new Set(rows.map(x=>x.group).filter(Boolean))];
  const summary=groups.map(g=>{const list=rows.filter(x=>x.group===g);return '<p><b>'+esc(list.filter(x=>x.marked).length+' / '+list.length+' required items marked collected')+'</b><small>All listed items in this group are required; checklist status is not proof of possession or redemption.</small></p>'}).join('');
@@ -19,8 +28,7 @@ function pokemonRewardRequestPanel(r,i){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-pokemon-reward-species]');if(!b||sub!=='Route library')return;
- let v;try{v=JSON.parse(b.dataset.pokemonRewardSpecies)}catch{return}
- if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;
+ const v=rewardLink(b,'pokemonRewardSpecies',3);if(!v)return;
  if(A.pokemonRewardRequests(rs,v[0],v[1]).some(q=>q.species.includes(v[2])))window.v5OpenRequestedSpecies?.(v[2]);
 });
 function collectibleMilestonePanel(r,i){
@@ -45,12 +53,11 @@ function npcTradePanel(r,ownedPanel=()=> ''){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-npc-trade-species]');if(!b||sub!=='Route library')return;
- let v;try{v=JSON.parse(b.dataset.npcTradeSpecies)}catch{return}
- if(!Array.isArray(v)||v.length!==4||!v.every(x=>typeof x==='string')||v[0]!==prefs().id||!['input','output'].includes(v[2]))return;
+ const v=rewardLink(b,'npcTradeSpecies',4);if(!v||!['input','output'].includes(v[2]))return;
  const q=A.npcTradeReferences(rs,v[0]).find(x=>x.id===v[1]);if(q&&q[v[2]]===v[3])window.v5OpenRequestedSpecies?.(v[3]);
 });
 function ownedTradeCandidatePanel(r,q){
- const projects=V().drafts.savedBreedingPlansV5||[],data=v5Data('owned'),x=A.npcTradeCandidates(rs,r.id,q.id,data?.records,{consumedIds:[...V5Optimizer.consumedParents(projects).owned],reservedIds:[...V5Optimizer.reservationIndex(projects).owned]});
+ const {records,exclusions}=ownedCandidateInputs(),x=A.npcTradeCandidates(rs,r.id,q.id,records,exclusions);
  let body='<p>'+esc(x.notice)+'</p>';
  if(x.status==='manual-review'||x.status==='no-trade')return '';
  if(x.status==='no-snapshot')return body+v5ReadNotice('owned Pokémon');
@@ -68,12 +75,11 @@ function nonbattleNPCPanel(r){
  return npcTradePanel(r,ownedTradeCandidatePanel)+servicePanel+details('NPC interactions and services ('+rows.length+')','<p>Source-listed dialogue, services, gifts and story actions. Item-derived leads are not verified individual NPC identities. No automatic story unlock, interaction completion or map pin. Item status uses your existing collectible checklist.</p>'+rows.map(n=>'<div class="vrow"><div><b>'+esc(n.name)+'</b><small>'+esc([n.kind,n.location].filter(Boolean).join(' · '))+'</small><p>'+esc(n.role)+'</p><small>'+esc(n.verification)+'</small>'+(n.source?L(n.source,'Source'):'')+n.linked.map(i=>'<div class="vrow"><div><b>'+esc(i.name)+'</b><small>'+esc([i.floor,i.location,i.status,'Field access: '+i.fieldRequirements,i.note,i.repeat?'Repeat: '+i.repeat+' (timing not established here)':''].filter(Boolean).join(' · '))+'</small></div><button type="button" data-npc-linked-item="'+esc(JSON.stringify([n.id,i.id]))+'">Open collectible</button></div>'+npcPrerequisitePanel(r,i)+battleRewardPanel(r,i)+collectibleMilestonePanel(r,i)+pokemonRewardRequestPanel(r,i)).join('')+(n.unresolved.length?'<small>Unresolved linked item references: '+esc(n.unresolved.join(', '))+'</small>':'')+'</div></div>').join(''),'v5-nonbattle-npcs-'+r.id);
 }
 document.addEventListener('click',e=>{
- const use=e.target.closest('[data-npc-reward-use]');if(use&&sub==='Route library'){let v;try{v=JSON.parse(use.dataset.npcRewardUse)}catch{return}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;const hit=A.npcRewardUses(rs,v[0],v[1],checks()).find(x=>x.key===v[2]);if(hit)window.v5OpenAreaCheckpoint(hit.key);return}
- const p=e.target.closest('[data-npc-prerequisite]');if(p&&sub==='Route library'){let v;try{v=JSON.parse(p.dataset.npcPrerequisite)}catch{return}if(!Array.isArray(v)||v.length!==3||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;const r=rs.find(x=>x.id===v[0]);if(!r)return;const hit=A.npcRewardPrerequisites(rs,v[0],v[1],checks()).find(x=>x.key===v[2]);if(hit)window.v5OpenAreaCheckpoint(hit.key);return}
+ const use=e.target.closest('[data-npc-reward-use]');if(use&&sub==='Route library'){const v=rewardLink(use,'npcRewardUse',3);if(!v)return;const hit=A.npcRewardUses(rs,v[0],v[1],checks()).find(x=>x.key===v[2]);if(hit)window.v5OpenAreaCheckpoint(hit.key);return}
+ const p=e.target.closest('[data-npc-prerequisite]');if(p&&sub==='Route library'){const v=rewardLink(p,'npcPrerequisite',3);if(!v)return;const r=rs.find(x=>x.id===v[0]);if(!r)return;const hit=A.npcRewardPrerequisites(rs,v[0],v[1],checks()).find(x=>x.key===v[2]);if(hit)window.v5OpenAreaCheckpoint(hit.key);return}
  const b=e.target.closest('[data-npc-linked-item]');if(!b||sub!=='Route library')return;
  const r=rs.find(x=>x.id===prefs().id);if(!r)return;
- let v;try{v=JSON.parse(b.dataset.npcLinkedItem)}catch{return}
- if(!Array.isArray(v)||v.length!==2||!v.every(x=>typeof x==='string'))return;
+ const v=rewardLink(b,'npcLinkedItem',2,false);if(!v)return;
  const n=A.npcInteractionCards(r,checks()).find(x=>x.id===v[0]),i=n?.linked.find(x=>x.id===v[1]);
  if(i)window.v5OpenAreaCheckpoint(i.key);
 });
@@ -84,8 +90,7 @@ function trainerRewardPanel(r,t){
 function registerBattleRewardLinks(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-battle-reward-link]');if(!b||sub!=='Route library')return;
- let v;try{v=JSON.parse(b.dataset.battleRewardLink)}catch{return}
- if(!Array.isArray(v)||v.length!==4||!v.every(x=>typeof x==='string')||v[0]!==prefs().id)return;
+ const v=rewardLink(b,'battleRewardLink',4);if(!v)return;
  const matches=rs.filter(r=>r.id===v[0]);if(matches.length!==1)return;const r=matches[0];
  const target=v[1]==='items'?A.battleRewardPrerequisites(r,v[2],checks()).some(q=>q.trainers.some(t=>t.key===v[3])):v[1]==='trainers'?A.trainerRewardReferences(r,v[2],checks()).some(q=>q.key===v[3]):v[1]==='rematch-lead'&&A.trainerRematchRewardLeads(r,v[2]).some(q=>q.key===v[3]);
  if(target)window.v5OpenAreaCheckpoint(v[3]);
@@ -93,7 +98,7 @@ document.addEventListener('click',e=>{
 }
 function ownedRequestCandidatePanel(r,i){
  if(!A.pokemonRewardRequests(rs,r.id,i.id).length)return '';
- const projects=V().drafts.savedBreedingPlansV5||[],data=v5Data('owned'),q=A.pokemonRequestCandidates(rs,r.id,i.id,data?.records,v5Data('species')||[],{consumedIds:[...V5Optimizer.consumedParents(projects).owned],reservedIds:[...V5Optimizer.reservationIndex(projects).owned]});
+ const {records,exclusions}=ownedCandidateInputs(),q=A.pokemonRequestCandidates(rs,r.id,i.id,records,v5Data('species')||[],exclusions);
  let body='<p>'+esc(q.notice)+'</p>';
  if(q.status==='manual-review')return body;
  if(q.status==='no-snapshot')return body+v5ReadNotice('owned Pokémon');
