@@ -161,10 +161,18 @@
     }
   ],
   "navigationNotes": [
+    "From Nimbasa City, take the east exit to Route 16 and head north into the grass toward Lostlorn Forest. The forest entrance does not require crossing Marvelous Bridge or moving the boulder.",
+    "Use Cut to reach the Route 16 Rare Candy above Stephen. Save the boulder-side Payback and Charcoal for when you have Strength; they are separate from the forest entrance.",
     "Bridge gate reportedly locked until postgame. Distinguish accessible forest path from Strength-gated dark grass."
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
     "trainers": "Source-listed battles; exact tiles and unresolved species unverified"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community playthrough: all items and hidden items",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
+    }
+  ]
 }
