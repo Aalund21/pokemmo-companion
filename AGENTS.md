@@ -6,6 +6,7 @@
 - Find the smallest relevant code surface before reading large files. From the repository root:
   - `node tools/run-local-tests.cjs --features` lists the feature index.
   - Before committing, use `node tools/run-local-tests.cjs --changed` to list suggested tests for staged, unstaged, and untracked files. Review unmapped paths separately; this does not run tests or replace CI.
+  - For a committed branch review, use `node tools/run-local-tests.cjs --changed-from BASE_REF`. It compares committed files against the common ancestor with that local ref, not uncommitted edits.
   - `node tools/run-local-tests.cjs --find "trainer roster"` finds relevant indexed features by name, description, source or test filename without opening implementation files. `--find v5-optimizer-ui.js` reverse-maps a known file.
   - For a single bundled move correction, start with `node tools/locate-dex-move.cjs 1 "Sludge Wave"`: it shows matching methods, stored values, the one file to edit for each method, and the verification command. Do not open the displayed renderer or another learnset catalog for a data-only correction.
   - `node tools/run-local-tests.cjs --locate dex-matchups` shows the relevant source files, focused tests and browser checks.

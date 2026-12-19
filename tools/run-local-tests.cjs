@@ -21,11 +21,21 @@ function findFeatures(query,index=features){
  const terms=String(query??'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length)throw Error('Enter a feature, filename or search term');
  return Object.entries(index).filter(([name,f])=>{const haystack=[name,f.description,...f.sources,...f.tests,...(f.browser||[])].join(' ').toLowerCase();return terms.every(t=>haystack.includes(t))}).map(([name,f])=>({name,description:f.description}));
 }
-function changedPlan(root,log=console.log,index=features){
- const result=spawnSync('git',['--no-optional-locks','status','--porcelain=v1','-z','--untracked-files=all','--no-renames'],{cwd:root,encoding:'utf8'});
- if(result.error||result.status!==0)throw Error('Could not read Git status: '+(result.error?.message||result.stderr?.trim()||'unknown error'));
- const files=result.stdout.split('\0').filter(Boolean).map(line=>line.slice(3));
- if(!files.length){log('No uncommitted files.');return 0;}
+function changedPlan(root,log=console.log,index=features,base){
+ const git=(args,label)=>{
+  const result=spawnSync('git',['--no-optional-locks',...args],{cwd:root,encoding:'utf8'});
+  if(result.error||result.status!==0)throw Error(label+': '+(result.error?.message||result.stderr?.trim()||'unknown error'));
+  return result.stdout;
+ };
+ const files=base===undefined?
+  git(['status','--porcelain=v1','-z','--untracked-files=all','--no-renames'],'Could not read Git status').split('\0').filter(Boolean).map(line=>line.slice(3)):
+  committedFiles();
+ function committedFiles(){
+  const commit=git(['rev-parse','--verify','--end-of-options',base+'^{commit}'],'Could not resolve the comparison commit').trim();
+  const start=git(['merge-base',commit,'HEAD'],'Could not find a common ancestor (check local history)').trim();
+  return git(['diff','--name-only','-z','--no-renames',start,'HEAD','--'],'Could not compare committed files').split('\0').filter(Boolean);
+ }
+ if(!files.length){log(base===undefined?'No uncommitted files.':'No committed files changed since the common ancestor.');return 0;}
  const unmapped=new Set(files),browser=new Set(),selected=[];
  for(const [name,f] of Object.entries(index)){
   const indexed=new Set([...f.sources,...f.tests,...(f.browser||[])]);
@@ -99,7 +109,7 @@ function run(root,{list=false,group='all',feature,quiet=false,index=features,spa
  }
  return exit;
 }
-const usage='Usage: node tools/run-local-tests.cjs [--features | --changed | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME[,NAME...]]]';
+const usage='Usage: node tools/run-local-tests.cjs [--features | --changed | --changed-from REF | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME[,NAME...]]]';
 function parse(args){
  const opts={};const seen=new Set();
  for(let i=0;i<args.length;i++){
@@ -108,17 +118,17 @@ function parse(args){
   else if(a==='--quiet')opts.quiet=true;
   else if(a==='--features'||a==='--changed')opts[a.slice(2)]=true;
   else if(a==='--preview'||a==='--root'){if(opts.group)throw Error(usage);opts.group=a.slice(2);}
-  else if(a==='--feature'||a==='--locate'||a==='--find'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
+  else if(a==='--feature'||a==='--locate'||a==='--find'||a==='--changed-from'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
   else throw Error(usage);
  }
- if((opts.features||opts.changed||opts.locate||opts.find)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
+ if((opts.features||opts.changed||opts['changed-from']||opts.locate||opts.find)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
  return opts;
 }
 if(require.main===module){
  try{
   const opts=parse(process.argv.slice(2));
   if(opts.features)for(const [name,f] of Object.entries(features))console.log(name+': '+f.description);
-  else if(opts.changed)process.exitCode=changedPlan(path.resolve(__dirname,'..'));
+  else if(opts.changed||opts['changed-from'])process.exitCode=changedPlan(path.resolve(__dirname,'..'),console.log,features,opts['changed-from']);
   else if(opts.locate)locate(opts.locate);
   else if(opts.find){const matches=findFeatures(opts.find);if(!matches.length){console.log('No indexed feature matches. Use --features or a focused filename search.');process.exitCode=1;}else for(const f of matches)console.log(f.name+': '+f.description);}
   else process.exitCode=run(path.resolve(__dirname,'..'),opts);
