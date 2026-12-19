@@ -170,10 +170,22 @@
     }
   ],
   "navigationNotes": [
+    "Check the western shore for the hidden Pearl and Stardust, then take the northern shoreline approach and Surf east for the hidden Heart Scale near Swimmer Tyra. They are three separate checks; none is a Dive pickup.",
+    "This pass covers the bay’s surface only. HM Dive is collected in town; Abyssal Ruins access and floor-by-floor relic locations are not mapped by this guide.",
     "Source lists rock, Surf and fishing encounters, plus special phenomena. Unrelated Pewter City header entry omitted as inconsistent with geography."
   ],
   "coverage": {
     "items": "Source item table reviewed; exact tiles unknown",
     "trainers": "Initial trainer cards reviewed; species and later stages unresolved"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO community Unova storyline guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302"
+    },
+    {
+      "title": "PokeMMO community collection walkthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&do=findComment&comment=2245648"
+    }
+  ]
 }

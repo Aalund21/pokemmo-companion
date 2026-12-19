@@ -128,3 +128,65 @@ test('early Unova return notes separate the first rescue from Surf collection by
  assert.match(forest.navigationNotes[0],/inner forest.*SilverPowder.*west/);
  assert.equal(cave.map.coordinates,null);
 });
+
+test('Route 6 keeps Mistralton’s optional three-floor collection separate from Chargestone',()=>{
+ const route=require('../routes/unova-route-6.json');
+ const cave=require('../routes/unova-mistralton-cave.json');
+ assert.match(route.navigationNotes[0],/story continues northwest.*Chargestone/);
+ assert.match(route.navigationNotes[1],/Optional Surf return.*Bug Buzz.*Silk Scarf.*TinyMushroom/);
+ assert.deepEqual(route.connections.find(c=>c.name==='Mistralton Cave').requires,['Surf']);
+ assert.equal(route.connections.find(c=>c.name==='Chargestone Cave').requires,null);
+ assert.equal(cave.items.length,13);
+ for(const id of ['hyper','super-1']) assert.deepEqual(cave.items.find(i=>i.id===id).requires,['Strength']);
+ assert.match(cave.navigationNotes[0],/Flash improves visibility.*not listed.*condition for entering/);
+ assert.match(cave.navigationNotes[2],/2F.*Rock Blast.*Iron/);
+ assert.match(cave.navigationNotes[3],/Guidance Chamber.*Rare Candy.*hidden Carbos/);
+ assert.equal(cave.map.coordinates,null);
+});
+
+
+test('Unova waterfall detours separate accessible pickups, field gates, and disputed rewards',()=>{
+ const [route,forest,approach,shrine]=['route-16','lostlorn-forest','route-14','abundant-shrine'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(i=>i.id===id);
+ assert.equal(route.connections.find(c=>c.name==='Lostlorn Forest').requires,null);
+ assert.deepEqual(item(route,'rare').requires,['Cut']);
+ for(const id of ['payback','charcoal']) assert.deepEqual(item(route,id).requires,['Strength']);
+ assert.equal(item(forest,'big-mushroom').requires,null);
+ for(const id of ['rare-candy','protein']) assert.deepEqual(item(forest,id).requires,['Surf','Waterfall']);
+ assert.equal(item(forest,'protein').kind,'hidden');
+ assert.deepEqual(item(approach,'max-revive').requires,['Surf']);
+ assert.equal(item(approach,'bulk-up').requirementsUnknown,true);
+ assert.deepEqual(approach.connections.find(c=>c.name==='Abundant Shrine').requires,['Surf','Waterfall']);
+ assert.match(approach.navigationNotes[1],/optional out-and-back/);
+ assert.equal(shrine.items.length,8);
+ assert.equal(shrine.items.filter(i=>i.name==='TinyMushroom'&&i.kind==='hidden').length,2);
+ for(const id of ['big-mushroom-7','tm-power-swap-8']) assert.deepEqual(item(shrine,id).requires,['Surf']);
+ assert.match(item(shrine,'tm-ally-switch-1').note,/Ally Switch versus Flamethrower.*one checklist entry/);
+ for(const r of [route,forest,approach,shrine]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+  assert.ok(r.additionalSources.some(s=>s.url.includes('76529')));
+ }
+});
+
+
+test('Unova coastal checklist separates shore, Surf, seasonal trade and underwater scope',()=>{
+ const [route,town,bay]=['route-13','undella-town','undella-bay'].map(id=>require('../routes/unova-'+id+'.json'));
+ const item=(r,id)=>r.items.find(i=>i.id===id);
+ for(const id of ['ether-cut','nugget']) assert.deepEqual(item(route,id).requires,['Cut']);
+ assert.deepEqual(item(route,'future-sight').requires,['Strength']);
+ for(const id of ['ether-water','heart-scale-shore','heart-scale-hidden']) assert.deepEqual(item(route,id).requires,['Surf']);
+ assert.equal(item(route,'heart-scale-hidden').kind,'hidden');
+ assert.match(route.navigationNotes[2],/southbound.*return north.*eastern grass branch/);
+ assert.equal(item(town,'dive').kind,'gift');
+ assert.deepEqual(item(town,'dive').requires,[]);
+ assert.match(town.navigationNotes[1],/Cinccino-for-Munchlax.*summer.*seasonal trade/);
+ assert.equal(town.items.length,2);
+ for(const id of ['pearl','stardust']) for(const r of [route,bay]) assert.equal(item(r,id).kind,'hidden');
+ assert.deepEqual(item(bay,'heart-scale').requires,['Surf']);
+ assert.match(bay.navigationNotes[1],/surface only.*Abyssal Ruins access.*not mapped/);
+ for(const r of [route,town,bay]){
+  assert.equal(r.map.coordinates,null);
+  assert.deepEqual(bundle.find(x=>x.id===r.id).navigationNotes,r.navigationNotes);
+ }
+});
