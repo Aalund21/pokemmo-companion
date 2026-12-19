@@ -614,14 +614,14 @@ function focusBar(r){
 // Original schematic generated only from the bundled directed reference graph.
 let workspaceGraph;
 function workspaceConnections(r){
- const g=workspaceGraph??=A.connections(rs),out=g.edges.filter(e=>e.from===r.id),incoming=g.edges.filter(e=>e.to===r.id&&e.from!==r.id);
+ const g=workspaceGraph??=A.connectionNeighborhood(rs),{out,incoming}=g.area(r.id);
  const row=(e,arriving)=>{const neighbor=g.byId.get(arriving?e.from:e.to),name=neighbor?neighbor.region+' · '+neighbor.name:e.region+' · '+e.name,req=e.requires===null?'Requirements unknown':e.requires.length?'Listed: '+e.requires.join(', '):'No field move listed';
  return '<div class="vrow"><div><b>'+esc(name)+'</b><small>'+esc((arriving?'Departure direction from that area: ':'Exit direction: ')+e.direction+' · '+req)+'</small></div>'+(neighbor?'<button type="button" data-workspace-neighbor="'+esc(neighbor.id)+'">Open</button>':'<small>'+esc(e.status)+'</small>')+'</div>';};
  return card('Area connection diagram','<p><small>Source-listed connections, not a geographic or tile map. Directions are recorded exit labels, not verified walking directions. Access may be locked.</small></p><div class="v5-area-schematic" data-workspace-connections="'+esc(r.id)+'"><div class="v5-schematic-node"><b>'+esc(r.region+' · '+r.name)+'</b><small>Selected reference area</small></div><div class="v5-schematic-arrow" aria-hidden="true">↓</div><h3>Recorded departures ('+out.length+')</h3><div class="v5-schematic-neighbors">'+(out.map(e=>row(e,false)).join('')||'<p>No outgoing connections listed.</p>')+'</div></div><details><summary>Recorded arrivals ('+incoming.length+')</summary><div class="v5-schematic-neighbors">'+(incoming.map(e=>row(e,true)).join('')||'<p>No incoming connections listed.</p>')+'</div></details><small>Reverse connections are not assumed. Missing records do not prove a passage is absent.</small>');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-neighbor]');if(!b||!['Route library','Map atlas'].includes(sub))return;
- const g=workspaceGraph??=A.connections(rs),id=sub==='Map atlas'?V().ui.atlasV5?.areaDestination?.id:prefs().id,target=b.dataset.workspaceNeighbor;
- if(g.byId.has(target)&&g.edges.some(x=>(x.from===id&&x.to===target)||(x.to===id&&x.from===target))){if(sub==='Map atlas')window.v5OpenAreaWorkspace(target);else if(prefs().focusMode==='overview')openArea(target,{focusMode:'overview',focusItemKey:null})}
+ const g=workspaceGraph??=A.connectionNeighborhood(rs),id=sub==='Map atlas'?V().ui.atlasV5?.areaDestination?.id:prefs().id,target=b.dataset.workspaceNeighbor;
+ if(g.linked(id,target)){if(sub==='Map atlas')window.v5OpenAreaWorkspace(target);else if(prefs().focusMode==='overview')openArea(target,{focusMode:'overview',focusItemKey:null})}
 });
 // Read-only schematic for an exact requested area, including the atlas empty state.
 window.v5AreaConnectionDiagram=function(id){const r=rs.find(x=>x.id===id);return r?workspaceConnections(r):''};

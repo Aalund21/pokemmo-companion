@@ -1139,3 +1139,20 @@ test('Kanto S.S. Anne boarding separates Bill ticket history from current ship a
  a.ok(!g(rows,{...checks,[JSON.stringify([id('s-s-anne'),'items','hm-cut-12'])]:true}).includes(dock));a.ok(A.travelRequirements(rows).includes(dock));
  for(const x of ['vermilion-city','s-s-anne']){const r=rows.find(z=>z.id===id(x));a.equal(JSON.stringify(r),JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'../routes/kanto-'+x+'.json'),'utf8'))));a.equal(r.map.coordinates,null);}
 });
+
+test('workspace neighborhood preserves recorded direction, duplicates, and unresolved exits',()=>{
+ const a=require('node:assert/strict'),routes=[
+  {id:'a',region:'Unova',name:'Area A',connections:[{name:'Area B',direction:'east'},{name:'Area B',direction:'north'},{name:'Unknown'},{name:'Area A'}]},
+  {id:'b',region:'Unova',name:'Area B',connections:[]},
+  {id:'c',region:'Unova',name:'Area C',connections:[]}
+ ];
+ const graph=A.connections(routes),index=A.connectionNeighborhood(routes);
+ for(const {id} of routes){
+  a.deepEqual(index.area(id),{out:graph.edges.filter(e=>e.from===id),incoming:graph.edges.filter(e=>e.to===id&&e.from!==id)});
+ }
+ a.equal(index.area('b').out.length,0);
+ a.deepEqual(index.area('b').incoming.map(e=>e.direction),['east','north']);
+ a.equal(index.linked('b','a'),true,'the arrival row may open its source reference');
+ a.equal(index.linked('a','a'),true,'a recorded self-link stays visible only as an exit');
+ for(const [id,target] of [['a','c'],['a','Unknown'],['stale','b']])a.equal(index.linked(id,target),false);
+});
