@@ -21,21 +21,20 @@ function findFeatures(query,index=features){
  const terms=String(query??'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length)throw Error('Enter a feature, filename or search term');
  return Object.entries(index).filter(([name,f])=>{const haystack=[name,f.description,...f.sources,...f.tests,...(f.browser||[])].join(' ').toLowerCase();return terms.every(t=>haystack.includes(t))}).map(([name,f])=>({name,description:f.description}));
 }
-function changedPlan(root,log=console.log,index=features,base){
+function planChanges(root,index,base,execute){
  const git=(args,label)=>{
   const result=spawnSync('git',['--no-optional-locks',...args],{cwd:root,encoding:'utf8'});
   if(result.error||result.status!==0)throw Error(label+': '+(result.error?.message||result.stderr?.trim()||'unknown error'));
   return result.stdout;
  };
- const files=base===undefined?
-  git(['status','--porcelain=v1','-z','--untracked-files=all','--no-renames'],'Could not read Git status').split('\0').filter(Boolean).map(line=>line.slice(3)):
-  committedFiles();
+ const workingFiles=()=>git(['status','--porcelain=v1','-z','--untracked-files=all','--no-renames'],'Could not read Git status').split('\0').filter(Boolean).map(line=>line.slice(3));
+ if(execute&&base!==undefined&&workingFiles().length)throw Error('Running committed changes requires a clean checkout so the tests run against HEAD. Use --changed to check working files.');
+ const files=base===undefined?workingFiles():committedFiles();
  function committedFiles(){
   const commit=git(['rev-parse','--verify','--end-of-options',base+'^{commit}'],'Could not resolve the comparison commit').trim();
   const start=git(['merge-base',commit,'HEAD'],'Could not find a common ancestor (check local history)').trim();
   return git(['diff','--name-only','-z','--no-renames',start,'HEAD','--'],'Could not compare committed files').split('\0').filter(Boolean);
  }
- if(!files.length){log(base===undefined?'No uncommitted files.':'No committed files changed since the common ancestor.');return 0;}
  const unmapped=new Set(files),browser=new Set(),selected=[];
  for(const [name,f] of Object.entries(index)){
   const indexed=new Set([...f.sources,...f.tests,...(f.browser||[])]);
@@ -46,14 +45,21 @@ function changedPlan(root,log=console.log,index=features,base){
   for(const file of f.browser||[])browser.add(file);
   selected.push(name);
  }
- if(selected.length)log('node tools/run-local-tests.cjs --feature '+selected.join(',')+' --quiet');
+ return {files,selected,browser,unmapped};
+}
+function changedPlan(root,log=console.log,index=features,base,{execute=false,spawn=spawnSync}={}){
+ const {files,selected,browser,unmapped}=planChanges(root,index,base,execute);
+ if(!files.length){log(base===undefined?'No uncommitted files.':'No committed files changed since the common ancestor.');return 0;}
+ const feature=selected.join(',');
+ if(feature&&!execute)log('node tools/run-local-tests.cjs --feature '+feature+' --quiet');
  if(browser.size){log('Separate browser checks:');for(const file of browser)log('  '+file);}
  if(unmapped.size){
   log('No indexed test mapping for:');for(const file of unmapped)log('  '+JSON.stringify(file));
   log('Review these files separately. The index is not a dependency graph.');
+  if(execute)log('No tests ran; resolve unmapped paths or choose an explicit --feature.');
   return 2;
  }
- return 0;
+ return execute?run(root,{feature,quiet:true,index,spawn,log}):0;
 }
 function select(root,{group='all',feature,index=features}={}){
  if(!['all','preview','root'].includes(group))throw Error('Unknown test group');
@@ -110,26 +116,30 @@ function run(root,{list=false,group='all',feature,quiet=false,index=features,spa
  }
  return exit;
 }
-const usage='Usage: node tools/run-local-tests.cjs [--features | --changed | --changed-from REF | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME[,NAME...]]]';
+const usage='Usage: node tools/run-local-tests.cjs [--features | --changed [--run] | --changed-from REF [--run] | --find TERM | --locate NAME | [--list] [--quiet] [--preview|--root|--feature NAME[,NAME...]]]';
 function parse(args){
  const opts={};const seen=new Set();
  for(let i=0;i<args.length;i++){
   const a=args[i];if(seen.has(a))throw Error(usage);seen.add(a);
   if(a==='--list')opts.list=true;
   else if(a==='--quiet')opts.quiet=true;
+  else if(a==='--run')opts.execute=true;
   else if(a==='--features'||a==='--changed')opts[a.slice(2)]=true;
   else if(a==='--preview'||a==='--root'){if(opts.group)throw Error(usage);opts.group=a.slice(2);}
   else if(a==='--feature'||a==='--locate'||a==='--find'||a==='--changed-from'){if(!args[i+1]||args[i+1].startsWith('--'))throw Error(usage);opts[a.slice(2)]=args[++i];}
   else throw Error(usage);
  }
- if((opts.features||opts.changed||opts['changed-from']||opts.locate||opts.find)&&Object.keys(opts).length!==1||opts.group&&opts.feature)throw Error(usage);
+ const modes=[opts.features,opts.changed,opts['changed-from'],opts.locate,opts.find].filter(Boolean);
+ const isChanged=Boolean(opts.changed||opts['changed-from']);
+ if((modes.length&&(modes.length!==1||Object.keys(opts).length!==(opts.execute?2:1)))||
+    (opts.execute&&!isChanged)||(opts.group&&opts.feature))throw Error(usage);
  return opts;
 }
 if(require.main===module){
  try{
   const opts=parse(process.argv.slice(2));
   if(opts.features)for(const [name,f] of Object.entries(features))console.log(name+': '+f.description);
-  else if(opts.changed||opts['changed-from'])process.exitCode=changedPlan(path.resolve(__dirname,'..'),console.log,features,opts['changed-from']);
+  else if(opts.changed||opts['changed-from'])process.exitCode=changedPlan(path.resolve(__dirname,'..'),console.log,features,opts['changed-from'],opts);
   else if(opts.locate)locate(opts.locate);
   else if(opts.find){const matches=findFeatures(opts.find);if(!matches.length){console.log('No indexed feature matches. Use --features or a focused filename search.');process.exitCode=1;}else for(const f of matches)console.log(f.name+': '+f.description);}
   else process.exitCode=run(path.resolve(__dirname,'..'),opts);
