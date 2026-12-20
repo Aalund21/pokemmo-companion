@@ -487,3 +487,18 @@ test('Desert Resort collection separates early items, the story descent, and pos
  const plan=require('../v5-challenge.js').storyReferencePlan('Unova',routes);
  assert.doesNotMatch(plan.find(x=>x.id==='relic-castle-confrontation').note,/Ryoku|PP Max|Flare Blitz/);
 });
+
+test('Driftveil sweep keeps bridge randomness and postgame rewards out of the story',()=>{
+ const g=R.collectionGuides;
+ assert.match(g['unova:driftveil-drawbridge'][0][1],/shared random shadow pool, not seven fixed pickups/);
+ assert.match(g['unova:driftveil-city'][0][1],/Sitrus Berry is held by that Basculin.*Heart Scale gift/);
+ assert.match(g['unova:driftveil-city'][1][1],/hidden Heart Scale.*separate from the requested-move gift/);
+ assert.match(g['unova:driftveil-city'][2][1],/HM Fly.*west on foot.*Water Stone.*Surf/);
+ const [yard,warehouse,container]=g['unova:cold-storage'];
+ assert.match(yard[1],/Rocky Helmet.*hidden Super Potion.*hidden Dive Ball.*Heart Scale/);
+ assert.match(warehouse[1],/Net Ball.*TM Scald.*north, then east, then south.*visible Super Potion/);
+ assert.match(container[1],/NeverMeltIce.*four Plasma Grunts.*Zinzolin.*postgame/);
+ const plan=R.storyReviewCandidates;
+ assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
+ assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
+});

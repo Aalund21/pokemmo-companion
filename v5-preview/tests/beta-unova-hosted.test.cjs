@@ -133,5 +133,14 @@ test('Unova map item references use the exact area and retain floor and requirem
    assert.deepEqual(ref.items.filter(i=>i.requires?.includes('Surf')).map(i=>i.name),['Heart Scale','TM - Embargo']);
   }
  }
+ for(const [area,id] of [['Driftveil Drawbridge','driftveil-drawbridge'],['Driftveil City','driftveil-city'],['Cold Storage','cold-storage']]){
+  const response=await fetch(url+query(area),{headers});
+  assert.equal(response.status,200);
+  const ref=await response.json(),canonical=require('../routes/unova-'+id+'.json');
+  assert.deepEqual(ref.guide,guides['unova:'+id]);
+  assert.deepEqual(ref.items.map(i=>i.name),canonical.items.map(i=>i.name));
+  assert.ok(ref.items.every(i=>!('x' in i)&&!('y' in i)&&!('tile' in i)));
+  if(id==='cold-storage')assert.deepEqual(ref.items.filter(i=>i.name==='Super Potion').map(i=>[i.kind,i.floor]),[['hidden','Exterior'],['item','Storage Building']]);
+ }
  const open=await start(t,{});assert.equal((await fetch(open+query('Route 9'))).status,404);
 });

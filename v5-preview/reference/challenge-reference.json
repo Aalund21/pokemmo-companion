@@ -28,6 +28,19 @@
       ["Story return after Dragonspiral: B2F to B4F", "During the Plasma descent, check B2F for Hyper Potion and the TM listed as Fire Spin, B3F for the second Revive, and the B4F side branch for hidden Super Potion and Sun Stone. Quicksand drops are one-way; use stairs to return to the descent after the side branch. These pickups are optional. After the bottom scene, go to Nacrene Museum for the Dark Stone."],
       ["Postgame: lower chambers and northwest tower", "Return after Ghetsis for Ryoku and the chamber near Volcarona. The 2022 PokeMMO walkthrough reports TM Nasty Plot from Ryoku; older guides list a different TM. Take the northwest tower stairs for hidden PP Max and the TM listed as Flare Blitz near the exit. Do not count those as first-visit pickups."]
     ],
+    "unova:driftveil-drawbridge": [
+      ["On the crossing: no fixed pickup stops", "Cross west toward Driftveil after the Route 5 bridge scene. The area reference lists the seven Wings as a shared random shadow pool, not seven fixed pickups. Don't stop your run waiting for all seven; current drop odds are not verified."]
+    ],
+    "unova:driftveil-city": [
+      ["First visit: center and nearby homes", "Check the Pokémon Center upper floor for the Repeat Ball gift. The southeast house has the Shell Bell reward for seeing enough Pokémon; the same house offers the optional Minccino-for-Basculin trade. The Sitrus Berry is held by that Basculin, not a separate pickup. North of the market, ask which move a Pokémon needs to know for the Heart Scale gift."],
+      ["Market: one visible pickup, one hidden pickup, one gift", "Use the west market entrance to reach the Pearl in the southwest. Check by the sold-out stall for the hidden Heart Scale; it is separate from the requested-move gift. Talk to the man in black for Expert Belt when you have an eligible level 30 or higher Pokémon."],
+      ["After Clay and on a later Surf return", "Pick up Great Ball in the narrow northwest path. Bianca's HM Fly gift follows the required battle near the west exit; go west on foot for Route 6. Leave the Water Stone off the lighthouse for when you can use Surf."]
+    ],
+    "unova:cold-storage": [
+      ["Exterior: yard and alley", "Talk to the worker between the buildings for Rocky Helmet and check the northeast yard for hidden Super Potion. Sweep the eastern shore for Ether, the dark grass for Protein and hidden Dive Ball, and the west side of the warehouse for Heart Scale."],
+      ["Warehouse: before or during the rescue", "For Net Ball, use the stairs near the entrance. To reach TM Scald on the first ice field, start from its west side, slide north, then east, then south. Take the worker route through the warehouse for Ice Heal along the southeast side and the visible Super Potion farther in. The hidden Super Potion is a different pickup outside."],
+      ["Cargo container: after the grunts, then postgame", "Pick up NeverMeltIce in the cargo container after defeating the four Plasma Grunts. Then return to Driftveil for Clay. Zinzolin is a separate postgame return; the area record lists TM Hone Claws, but don't treat it as part of the initial rescue."]
+    ],
     "unova:dragonspiral-tower": [
       ["Outside: story gift and optional detours", "Watch for Cedric Juniper's Old Gateau on the approach from Icirrus. The Nugget on the western entrance slope is winter-only; return in winter if needed. With Surf usable, check the eastern shore for TM Embargo and the nearby outer wall for a hidden Heart Scale. Surf is for those two pickups, not for entering the tower."],
       ["2F–4F: pillars and ledges", "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."],
