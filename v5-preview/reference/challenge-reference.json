@@ -15,6 +15,19 @@
       ["On arrival", "Speak to the Pokémon Center NPC for TM Brick Break. The two hidden balls, Great Ball and Timer Ball, are listed on the eastern cliff by the windmill."],
       ["Winter return", "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."]
     ],
+    "unova:route-4": [
+      ["Optional western detour", "Take the west branch of Route 4 and head north past the doctor for Desert Resort. You can sweep the outdoor pickups and upper castle before Nimbasa or combine them with the later story return. Leave the deep castle for when the story takes you back."]
+    ],
+    "unova:desert-resort": [
+      ["First visit: west and northwest", "From the doctor, check the west side for Fire Stone, the ranger side of the dunes for hidden Stardust, and the southwest rocks for the TM listed as Sand Tomb. Check the northwest corner for Heart Scale before heading toward the castle."],
+      ["First visit: around the castle and east dunes", "Look for hidden Ether near the castle, then check the nearby dunes for Super Potion, Fresh Water near Psychic Cybil, and BlackGlasses near Backpacker Liz. Talk to the man in black for Soft Sand and check the northeast corner for hidden Hyper Potion."],
+      ["Postgame: statues", "On the return after defeating Ghetsis, check with Professor Juniper for the RageCandyBar gift. Using one on a sleeping statue is a separate optional encounter, not part of the desert sweep."]
+    ],
+    "unova:relic-castle": [
+      ["First visit: 1F and B1F", "Walk along the quicksand rims to stay upstairs. Talk to the 1F Backpacker and choose either Cover Fossil or Plume Fossil, not both. Use the first pit for the B1F Revive and check the sand mound for a hidden pickup; guides disagree on whether it is Ether or Elixir. Use the stairs to get back up."],
+      ["Story return after Dragonspiral: B2F to B4F", "During the Plasma descent, check B2F for Hyper Potion and the TM listed as Fire Spin, B3F for the second Revive, and the B4F side branch for hidden Super Potion and Sun Stone. Quicksand drops are one-way; use stairs to return to the descent after the side branch. These pickups are optional. After the bottom scene, go to Nacrene Museum for the Dark Stone."],
+      ["Postgame: lower chambers and northwest tower", "Return after Ghetsis for Ryoku and the chamber near Volcarona. The 2022 PokeMMO walkthrough reports TM Nasty Plot from Ryoku; older guides list a different TM. Take the northwest tower stairs for hidden PP Max and the TM listed as Flare Blitz near the exit. Do not count those as first-visit pickups."]
+    ],
     "unova:dragonspiral-tower": [
       ["Outside: story gift and optional detours", "Watch for Cedric Juniper's Old Gateau on the approach from Icirrus. The Nugget on the western entrance slope is winter-only; return in winter if needed. With Surf usable, check the eastern shore for TM Embargo and the nearby outer wall for a hidden Heart Scale. Surf is for those two pickups, not for entering the tower."],
       ["2F–4F: pillars and ledges", "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."],
