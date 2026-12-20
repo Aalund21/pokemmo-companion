@@ -817,12 +817,14 @@
       "v5-preview/v5-drop-route-ui.js",
       "v5-preview/v5-drop-route.js",
       "v5-preview/v5-drop-route-bridge.js",
-      "v5-preview/v5-drop-catalog.js"
+      "v5-preview/v5-drop-catalog.js",
+      "v5-preview/v5-drop-index.js"
     ],
     "tests": [
       "v5-preview/tests/drop-route.test.cjs",
       "v5-preview/tests/drop-route-bridge.test.cjs",
-      "v5-preview/tests/drop-catalog.test.cjs"
+      "v5-preview/tests/drop-catalog.test.cjs",
+      "v5-preview/tests/drop-index.test.cjs"
     ],
     "browser": []
   },

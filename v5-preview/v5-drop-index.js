@@ -16,8 +16,9 @@
    return {item,species,area};
   }
   function search(filters={}){
-   const species=norm(filters.species);
-   return catalog.search(clean,filters).filter(r=>!filters.species||norm(r.species).includes(species));
+   // Reference search folds width and whitespace; the route form uses literal species text.
+   const {species:query,...catalogFilters}=filters,species=norm(query);
+   return catalog.search(clean,catalogFilters).filter(r=>!query||norm(r.species).includes(species));
   }
   function related(row,field){
    if(!["item","species","area"].includes(field))throw Error("Unsupported reference dimension");
