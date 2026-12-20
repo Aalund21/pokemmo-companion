@@ -1,4 +1,4 @@
-// Run with Playwright Chromium available: node scripts/check-v5-keyboard-navigation.cjs [checkout].
+// Run with Playwright Chromium available: node scripts/assert-v5-keyboard-navigation.cjs [checkout].
 const assert=require("node:assert/strict");
 const path=require("node:path");
 const {chromium}=require("playwright");
@@ -33,13 +33,13 @@ async function inspect(browser,origin,width,height){
   await page.goto(origin);
   await page.locator('#nav button[data-value="Dashboard"].active').waitFor();
   const adventure=await activate('#nav button[data-value="Adventure"]','#nav button[data-value="Adventure"].active');
-  // The Guide keeps playthrough rules in its own context, not a global tool menu.
+  // The Guide opens the Runs menu without going straight into rule setup.
   await page.locator('#vsub [data-value="Adventure|Guide"]').waitFor();
   await page.locator('#vsub button[data-value="Adventure|Playthrough"]').waitFor({state:'visible'});
   const playthrough=await activate('#vsub button[data-value="Adventure|Playthrough"]','#vsub button[data-value="Adventure|Playthrough"].active');
   assert.equal(adventure.focusValue,"Adventure");
   assert.equal(adventure.currentModule,"true");
-  assert.equal(playthrough.activeSection,"Playthrough rules");
+  assert.equal(playthrough.activeSection,"Runs");
   assert.equal(playthrough.focusValue,"Adventure|Playthrough");
   assert.equal(playthrough.currentSection,"page");
   assert.equal(playthrough.currentModule,"true");
@@ -48,6 +48,20 @@ async function inspect(browser,origin,width,height){
   const nextFocus=await page.evaluate(()=>document.activeElement?.id||document.activeElement?.textContent.trim()||document.activeElement?.tagName);
   assert.notEqual(nextFocus,"Guide");
   assert.notEqual(nextFocus,"BODY");
+  const newRun=page.getByRole("button",{name:"New run",exact:true});
+  const continueRun=page.getByRole("button",{name:"Continue run",exact:true});
+  await newRun.waitFor();
+  await continueRun.waitFor();
+  assert.equal(await newRun.isEnabled(),true);
+  assert.equal(await continueRun.isDisabled(),true);
+  const setup='form[data-challenge="new"]';
+  assert.equal(await page.locator(setup).count(),0);
+  await activate('[data-playthrough-menu="new"]',setup);
+  const back=page.locator('[data-playthrough-menu="menu"]');
+  assert.equal(await back.evaluate(el=>el===document.activeElement),true);
+  await activate('[data-playthrough-menu="menu"]','[data-playthrough-menu="new"]');
+  assert.equal(await newRun.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await page.locator(setup).count(),0);
   await page.reload();
   await page.locator('#vsub button[data-value="Adventure|Playthrough"].active').waitFor();
   const reloaded=await env();

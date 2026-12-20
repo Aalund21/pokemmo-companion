@@ -464,9 +464,13 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await open('World','Reference');
    assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Adventure|Reference');
    await open('Settings','Character profile');
-   const shelf=nav.locator('[data-settings-dex-tools]');
-   await shelf.getByText('Pokédex tools',{exact:true}).click();
-   assert.deepEqual(await shelf.locator('button').allTextContents(),['Linked details','Imported reference','Advanced search','Encounter records']);
+   const shelf=nav.locator('[data-settings-tools]');
+   assert.equal(await shelf.evaluate(d=>d.open),false);
+   assert.equal(await nav.locator('details.task-disclosure').count(),1);
+   await shelf.getByText('More tools',{exact:true}).click();
+   const toolLabels=await shelf.locator('button').allTextContents();
+   for(const label of ['Imports','Game exports','Private assets','Backup','Profile transfer','Linked details','Imported reference','Advanced search','Encounter records','Notifications','Sources','Personal tasks'])
+    assert.equal(toolLabels.filter(x=>x===label).length,1,label);
    for(const route of ['Linked reference','Official Dex','Advanced Dex','Encounters']){
     await pick('Settings|'+route);
     assert.equal(await page.evaluate(()=>currentModule+'|'+sub),'Settings|'+route);
