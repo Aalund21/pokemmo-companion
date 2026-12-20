@@ -23,3 +23,15 @@ test('absent or null optional exports do not block area and trainer search',()=>
  assert.equal(R.search(partial,'Kanto Route 1')[0].id,'kanto:route-1');
  assert.equal(R.search(partial,'Surf').length,0);
 });
+
+test('bounded search keeps exact matches, locale ordering and stable ties at the cutoff',()=>{
+ const entries=R.index({items:[
+  {id:7,name:'Zeta Ball'},{id:8,name:'Alpha Ball'},{id:9,name:'Ball Plus'},
+  {id:10,name:'Ball'},{id:11,name:'Ball Plus'},{id:12,name:'Ball Plus'}
+ ]});
+ assert.deepEqual(R.search(entries,'ball',{limit:4}).map(x=>x.id),[10,9,11,12]);
+ assert.deepEqual(R.search(entries,'ball',{limit:3}).map(x=>x.id),[10,9,11]);
+ assert.deepEqual(R.search(entries,'ball',{limit:6}).map(x=>x.id),[10,9,11,12,8,7]);
+ assert.equal(R.search(rows,'00122',{limit:1})[0].id,122);
+ assert.deepEqual(R.search(rows,'route 01',{kind:'area'}).map(x=>x.id),['kanto:route-1','unova:route-1']);
+});
