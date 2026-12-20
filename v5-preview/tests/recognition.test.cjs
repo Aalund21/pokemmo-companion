@@ -187,3 +187,16 @@ test('strict multi-view cleanup discounts repeated origins and preserves uncerta
 });
 
 test('strict terrain recognition requires agreement of two independent source maps',()=>{const a=require('node:assert/strict'),T=require('../v5-tile-path.js'),sig=v=>Array(432).fill(v),e=(mapId,label,v)=>({mapId,id:mapId+label,label,crop:[0,0,1,1],signature:sig(v)}),templates=[e('a','walk',20),e('a','grass',200),e('b','walk',20),e('b','grass',200)],g=T.create(2,1),rect={left:0,top:0,right:1,bottom:0};const r=A.scanIndependentTerrain(g,x=>x?null:sig(20),rect,templates,{targetMapId:'c'});a.equal(r.candidates[0].independentSources,2);a.equal(r.counts.insufficient,1);a.throws(()=>A.scanIndependentTerrain(g,()=>sig(20),rect,templates,{targetMapId:'a'}));const conflict=[...templates.slice(0,2),e('b','grass',20),e('b','walk',200)];a.equal(A.scanIndependentTerrain(g,()=>sig(20),rect,conflict).counts.ambiguous,2);});
+
+test('screenshot and terrain rankings keep stable ties when a label improves and more than three labels tie',()=>{
+ const assert=require('node:assert/strict'),api=A,crop=[0,0,1,1],rgba=new Uint8Array(api.size*api.size*4).fill(255);
+ const query=api.signature(rgba),far=query.map(x=>x-10);
+ const templates=[['first-far','First',far],['second','Second',query],['first-close','First',query],['third','Third',query],['fourth','Fourth',query],['first-tie','First',query]]
+  .map(([id,label,signature])=>({id,label,signature,crop}));
+ const expected={status:'Ambiguous',candidates:[{label:'First',distance:0,templateId:'first-close'},{label:'Second',distance:0,templateId:'second'},{label:'Third',distance:0,templateId:'third'}]};
+ assert.deepEqual(api.classify(query,templates,crop),expected);
+ const classifier=api.terrainClassifier(templates,crop);
+ assert.deepEqual(classifier.classifyTile(query),expected);
+ assert.deepEqual(classifier.classifyTile(query),expected);
+ assert.equal(classifier.stats.reused,1);
+});
