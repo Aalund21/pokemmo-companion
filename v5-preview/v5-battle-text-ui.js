@@ -27,10 +27,10 @@ async function run(f){
  try{
   st.textContent='Opening local recording';await wait(video,'loadeddata',()=>{video.src=url;video.load()});if(!active())return;
   if(!Number.isFinite(video.duration)||start>=video.duration||video.videoWidth*video.videoHeight>16000000)throw Error('Video dimensions or start time outside limits');
-  const detector=new globalThis.TextDetector(),cv=document.createElement('canvas'),[x,y,w,h]=crop,sw=w*video.videoWidth,sh=h*video.videoHeight,scale=Math.min(1,1600/Math.max(sw,sh));cv.width=Math.max(1,Math.round(sw*scale));cv.height=Math.max(1,Math.round(sh*scale));const cx=cv.getContext('2d'),rows=[],reference=moves();
+  const detector=new globalThis.TextDetector(),cv=document.createElement('canvas'),[x,y,w,h]=crop,sw=w*video.videoWidth,sh=h*video.videoHeight,scale=Math.min(1,1600/Math.max(sw,sh));cv.width=Math.max(1,Math.round(sw*scale));cv.height=Math.max(1,Math.round(sh*scale));const cx=cv.getContext('2d'),rows=[],readCandidates=A.createCandidateReader(moves());
   for(let i=0;i<count;i++){const t=start+i*step;if(t>=video.duration||!active())break;st.textContent='Reading sample '+(i+1)+' / '+count;
    if(Math.abs(video.currentTime-t)>.001||video.readyState<2||video.seeking)await wait(video,'seeked',()=>{video.currentTime=t});if(!active())return;
-   let candidates=[];if(video.readyState>=2&&Math.abs(video.currentTime-t)<=.1){cx.drawImage(video,x*video.videoWidth,y*video.videoHeight,sw,sh,0,0,cv.width,cv.height);const text=await detector.detect(cv);if(!active())return;candidates=A.candidates(text.slice(0,100).map(z=>z.rawValue),reference)}
+   let candidates=[];if(video.readyState>=2&&Math.abs(video.currentTime-t)<=.1){cx.drawImage(video,x*video.videoWidth,y*video.videoHeight,sw,sh,0,0,cv.width,cv.height);const text=await detector.detect(cv);if(!active())return;candidates=readCandidates(text.slice(0,100).map(z=>z.rawValue))}
    rows.push({seconds:t,candidates});
   }
   if(active()){scan={owner,form:f,groups:A.groupSamples(rows,step)};show(f,scan);st.textContent=rows.length+' samples · '+scan.groups.length+' candidate message runs. Inspect actual footage before saving.'}
