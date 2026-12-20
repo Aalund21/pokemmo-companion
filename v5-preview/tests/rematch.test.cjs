@@ -173,3 +173,22 @@ test('historical rematch logging cannot replace a newer timer without explicit c
 });
 
 test('league reference opponents never enter ordinary six-hour trainer cooldowns or other-win gates',()=>{const ids=['npc:kanto:indigo-plateau:elite-four-lorelei','npc:johto:indigo-plateau:champion-lance','npc:hoenn:ever-grande-city:elite-four-drake','npc:sinnoh:pokemon-league:champion-cynthia','npc:unova:pokemon-league:champion-alder'];for(const id of ids){assert.equal(r.kind(id),null);assert.throws(()=>r.registration({region:'Hoenn',name:'League'},{id,name:'League opponent',rematchListed:true},[]));}assert.equal(r.kind('npc:unova:undella-town:cynthia'),'trainer');const list=[trainer,...ids.map(id=>({id,region:'Hoenn'}))];assert.deepEqual(r.eligibleOpponentIds(list,{}),[trainer.id]);const records={[trainer.id]:{last:start},...Object.fromEntries(ids.map(id=>[id,{last:start+H}]))};assert.equal(r.evaluate(trainer,records,list.map(x=>x.id),{},start+6*H).gate,5);});
+
+test('fixed-time readiness shares one win history without changing eligibility boundaries',()=>{
+ const now=start+18*H,clock={Unova:true};
+ const records=Object.assign(Object.create({'npc:inherited':{last:start+H}}),log(gym),{
+  [trainer.id]:{last:start,override:now+1},'npc:tie':{last:start},'npc:at-now':{last:now},
+  'npc:future':{last:now+1},'gym:Unova:0':{last:start+H},'npc:bad-date':{last:'unknown'}
+ });
+ const eligible=[...ids,...Object.keys(records),'npc:inherited',others[0]];
+ let scans=0;
+ const counted={*[Symbol.iterator](){scans++;yield* eligible}};
+ const lookup=r.createReadinessReader(records,counted,clock,now);
+ const activities=[gym,trainer,...eligible.filter(id=>r.kind(id)).map(id=>({id,region:'Kanto'}))];
+ for(const activity of activities)assert.deepEqual(lookup(activity),r.evaluate(activity,records,eligible,clock,now));
+ assert.equal(scans,1);
+ assert.equal(lookup(trainer).next,now+1);
+ assert.equal(lookup({id:'npc:at-now',region:'Kanto'}).gate,5);
+ const after={...records,'npc:future':{last:now}};
+ assert.deepEqual(r.createReadinessReader(after,eligible,clock,now)(gym),r.evaluate(gym,after,eligible,clock,now));
+});

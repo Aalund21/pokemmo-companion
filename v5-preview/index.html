@@ -613,10 +613,10 @@ function timerRows(now=Date.now()){
  const rules=typeof V5Rematch==='undefined'?null:V5Rematch;
  const flags=rules?.unlockFlags(rules.regionalUnlocks(regionData,p().checks||{},profile.rematchRegions||{}));
  // Only logged opponents can contribute to a win gate.
- const eligible=rules?.eligibleOpponentIds(all,flags).filter(id=>Number(records[id]?.last)>0&&Number(records[id]?.last)<=now);
+ const matchStatus=rules?.createReadinessReader(records,rules.eligibleOpponentIds(all,flags),flags,now);
  for(const a of all){
   if(['alpha','swarm','phen','legend','trainer','gym','elite'].includes(a.id)||used.has(a.id))continue;used.add(a.id);
-  const s=records[a.id]||{},z=rules?.kind(a.id)&&a.eligible!==false?rules.evaluate(a,records,eligible,flags,now):status(a,s,now),group=timerGroup(a);
+  const s=records[a.id]||{},z=rules?.kind(a.id)&&a.eligible!==false?matchStatus(a):status(a,s,now),group=timerGroup(a);
   // Legacy raid records which lack a timer remain in reference, not as fake clocks.
   if(group==='raids'&&!s.last&&!s.override)continue;
   const boss=group==='raids'&&a.id.startsWith('raid41:')?a.id.slice(7):null;

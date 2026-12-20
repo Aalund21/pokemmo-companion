@@ -5,9 +5,13 @@ const HOUR=3600000;
 const leagueOpponent=id=>typeof id==='string'&&/^npc:(?:kanto|johto|hoenn|sinnoh|unova):(?:indigo-plateau|ever-grande-city|pokemon-league):(?:elite-four|champion)-/.test(id);
 const kind=id=>typeof id==='string'&&id.startsWith('gym:')&&!['gym:Unova:0','gym:Kanto:7'].includes(id)?'gym':typeof id==='string'&&id.startsWith('npc:')&&!leagueOpponent(id)?'trainer':null;
 function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now()){
+ return evaluateWithWins(activity,records,completedRegions,now,last=>[...new Set(eligibleIds)]
+  .filter(id=>id!==activity.id&&kind(id)&&Object.hasOwn(records,id)&&Number(records[id].last)>last&&Number(records[id].last)<=now).length);
+}
+function evaluateWithWins(activity,records,completedRegions,now,countWins){
   const type=kind(activity.id);if(!type)throw Error('Not an individual rematch opponent');
   const s=Object.hasOwn(records,activity.id)?records[activity.id]:{},last=Number(s.last)||0;
-  const wins=last>0&&last<=now?[...new Set(eligibleIds)].filter(id=>id!==activity.id&&kind(id)&&Object.hasOwn(records,id)&&Number(records[id].last)>last&&Number(records[id].last)<=now).length:0;
+  const wins=last>0&&last<=now?countWins(last):0;
   const gate=last>0?Math.max(0,5-wins):null;
   const next=last>0&&last<=now?Math.max(last+(type==='gym'?18:6)*HOUR,Number(s.override)||0):0;
   const locked=type==='gym'&&completedRegions[activity.region]!==true;
@@ -16,6 +20,26 @@ function evaluate(activity, records, eligibleIds, completedRegions, now=Date.now
   if(next>now)return {label:'Cooling down',cl:'waiting',next,gate,ready:false,locked:false};
   if(gate)return {label:'Other wins required',cl:'waiting',next:0,gate,ready:false,locked:false};
   return {label:'Eligible by recorded rules',cl:'ready',next:0,gate:0,ready:true,locked:false};
+}
+// A single read-only view uses the same confirmed win history for every row.
+function createReadinessReader(records,eligibleIds,completedRegions,now=Date.now()){
+ let times;
+ const countWins=last=>{
+  if(!times){
+   times=[];
+   for(const id of new Set(eligibleIds)){
+    if(!kind(id)||!Object.hasOwn(records,id))continue;
+    const at=Number(records[id].last);
+    if(at>0&&at<=now)times.push(at);
+   }
+   times.sort((a,b)=>a-b);
+  }
+  // Strictly later timestamps exclude the current opponent and ties.
+  let lo=0,hi=times.length;
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(times[mid]<=last)lo=mid+1;else hi=mid;}
+  return times.length-lo;
+ };
+ return activity=>evaluateWithWins(activity,records,completedRegions,now,countWins);
 }
 function registration(route,trainer,activities){
  const norm=x=>String(x??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -101,11 +125,11 @@ function opponentReference(activity,routes,tools){
  return {status:area?'Area reference only':'Location or identity needs review',target:null,area};
 }
 function readyOpponents(activities,records,completedRegions,filters={},now=Date.now()){
- const eligible=eligibleOpponentIds(activities,completedRegions),seen=new Set(),rows=[],q=String(filters.query||'').trim().toLowerCase();
+ const lookup=createReadinessReader(records,eligibleOpponentIds(activities,completedRegions),completedRegions,now),seen=new Set(),rows=[],q=String(filters.query||'').trim().toLowerCase();
  for(const a of activities){
   if(!kind(a.id)||a.eligible===false||seen.has(a.id))continue;seen.add(a.id);
   if(filters.region&&a.region!==filters.region||filters.type&&kind(a.id)!==filters.type||q&&!(a.name+' '+(a.location||'')).toLowerCase().includes(q))continue;
-  const z=evaluate(a,records,eligible,completedRegions,now),state=z.locked?'locked':z.ready?'ready':z.gate===null?'unknown':z.next>now?'cooldown':'wins';
+  const z=lookup(a),state=z.locked?'locked':z.ready?'ready':z.gate===null?'unknown':z.next>now?'cooldown':'wins';
   rows.push({activity:a,...z,state});
  }
  const counts={ready:0,unknown:0,cooldown:0,wins:0,locked:0};for(const x of rows)counts[x.state]++;
@@ -240,9 +264,9 @@ function playStart(ids,activities,at=Date.now()){
  return {ids:ids.slice(),startedAt:at,skipped:[]};
 }
 function playReview(session,activities,records,completedRegions,now=Date.now()){
- const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),eligible=eligibleOpponentIds(activities,completedRegions);
- const rows=(session?.ids||[]).map(id=>{const a=by.get(id),last=Number(records[id]?.last)||0,won=!!a&&last>=session.startedAt&&last<=now,skipped=!won&&session.skipped.includes(id);
- return {id,activity:a||null,won,skipped,status:!a?'Reference unavailable':won?'Victory logged during this session':skipped?'Skipped for this session':evaluate(a,records,eligible,completedRegions,now).label,eligibility:a?evaluate(a,records,eligible,completedRegions,now):null}});
+ const by=new Map(activities.filter(a=>kind(a.id)&&a.eligible!==false).map(a=>[a.id,a])),lookup=createReadinessReader(records,eligibleOpponentIds(activities,completedRegions),completedRegions,now);
+ const rows=(session?.ids||[]).map(id=>{const a=by.get(id),last=Number(records[id]?.last)||0,won=!!a&&last>=session.startedAt&&last<=now,skipped=!won&&session.skipped.includes(id),eligibility=a?lookup(a):null;
+ return {id,activity:a||null,won,skipped,status:!a?'Reference unavailable':won?'Victory logged during this session':skipped?'Skipped for this session':eligibility.label,eligibility}});
  return {rows,current:rows.find(x=>!x.won&&!x.skipped)||null,won:rows.filter(x=>x.won).length,skipped:rows.filter(x=>x.skipped).length};
 }
 function playSkip(session,id,restore=false){
@@ -259,5 +283,5 @@ function travelReview(from,to,routes,tools,available=null){
  return checked.status==='Source-listed chain'?{...checked,status:'Source chain with listed field access — verify story gates'}:{...q,status:'No chain with confirmed field access / reviewed transitions'};
 }
 
-const api={leagueOpponent,kind,evaluate,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,earningsContext,areaTravelPlanner,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
+const api={leagueOpponent,kind,evaluate,createReadinessReader,registration,rules,routeReview,recordWin,regionalUnlocks,unlockFlags,eligibleOpponentIds,opponentReference,readyOpponents,earningsContext,areaTravelPlanner,runStart,runBattle,runFinish,runMetrics,runHistory,runProjection,recommendRun,compareRunBonuses,playStart,playReview,playSkip,travelReview};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.V5Rematch=api;
 })(globalThis);
