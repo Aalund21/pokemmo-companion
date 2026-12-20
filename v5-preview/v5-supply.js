@@ -25,9 +25,37 @@ function shopping(stock,requests,items,observed={}){
  return {rows:rows.sort((a,b)=>a.name.localeCompare(b.name)),knownCost,unpriced,total:unpriced?null:knownCost};
 }
 function incenseNeed(t){const allowed=['Sea Incense','Lax Incense','Full Incense','Odd Incense','Rock Incense','Rose Incense','Pure Incense','Luck Incense','Wave Incense'];if(!allowed.includes(t.incenseItem)||t.items.filter(i=>i===-3).length!==1)throw Error('Invalid incense requirement');return t.incenseItem}
-function breedingNeeds(tree){
- const names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;function walk(t){if(++count>63||!t)throw Error('Invalid breeding tree');if(t.kind==='owned'||t.kind==='market')return;if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');for(const i of t.items){if(i===-4){if(t.lightBallMoveId!==344||t.items.filter(x=>x===-4).length!==1)throw Error('Invalid Light Ball requirement');out.push({name:'Light Ball',qty:1})}else if(i===-3)out.push({name:incenseNeed(t),qty:1});else if(i===-2)out.push({name:'Everstone',qty:1});else if(i>=0&&i<6&&Number.isInteger(i))out.push({name:names[i],qty:1});else if(i!==-1)throw Error('Unknown breeding item')}t.parents.forEach(walk)}walk(tree);return out;
+const powerItems=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'];
+function breedingItemName(step,item){
+ if(item===-4){
+  if(step.lightBallMoveId!==344||step.items.filter(x=>x===-4).length!==1)throw Error('Invalid Light Ball requirement');
+  return 'Light Ball';
+ }
+ if(item===-3)return incenseNeed(step);
+ if(item===-2)return 'Everstone';
+ if(item===-1)return null;
+ if(Number.isInteger(item)&&item>=0&&item<powerItems.length)return powerItems[item];
+ throw Error('Unknown breeding item');
 }
+function collectBreedingNeeds(tree,completed=null){
+ const needs=[],steps=new Set();let count=0;
+ function walk(t,id){
+  if(++count>63||!t)throw Error('Invalid breeding tree');
+  if(t.kind==='owned'||t.kind==='market')return;
+  if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');
+  steps.add(id);
+  const outstanding=!completed?.has(id);
+  for(const item of t.items){
+   // Completed steps must still validate; only their purchases are excluded.
+   const name=breedingItemName(t,item);
+   if(outstanding&&name!==null)needs.push({name,qty:1});
+  }
+  t.parents.forEach((p,i)=>walk(p,id+'.'+i));
+ }
+ walk(tree,'root');
+ return {needs,steps};
+}
+function breedingNeeds(tree){return collectBreedingNeeds(tree).needs}
 function availableStock(stock,requests,excludeSource){
  if(!Array.isArray(stock)||!Array.isArray(requests))throw Error('Invalid shared inventory');
  const reserved=new Map();for(const r of requests){if(r.source===excludeSource)continue;for(const n of r.needs){const k=whole(n.id,0,1e9),q=whole(n.qty,0,1e9);reserved.set(k,whole((reserved.get(k)||0)+q,0,1e9))}}
@@ -37,18 +65,9 @@ function availableStock(stock,requests,excludeSource){
 function projectSource(project){if(typeof project?.id!=='string'||!project.id||project.id.length>80)throw Error('Invalid breeding project ID');return 'breeding-project:'+project.id}
 function remainingBreedingNeeds(project){
  if(project.closedForRecoveryV5)return [];
- const completed=new Set((project.completedSteps||[]).map(x=>x.stepId)),names=['Power Weight','Power Bracer','Power Belt','Power Lens','Power Band','Power Anklet'],out=[];let count=0;const steps=new Set();
- function walk(t,id){
-  if(++count>63||!t)throw Error('Invalid breeding tree');
-  if(t.kind==='owned'||t.kind==='market')return;
-  if(t.kind!=='breed'||!Array.isArray(t.parents)||t.parents.length!==2||!Array.isArray(t.items)||t.items.length!==2)throw Error('Invalid breeding step');
-  steps.add(id);
-  for(const i of t.items){if(i===-4){if(t.lightBallMoveId!==344||t.items.filter(x=>x===-4).length!==1)throw Error('Invalid Light Ball requirement');if(!completed.has(id))out.push({name:'Light Ball',qty:1});continue}if(i===-3){const name=incenseNeed(t);if(!completed.has(id))out.push({name,qty:1});continue}if(i!==-2&&i!==-1&&(!Number.isInteger(i)||i<0||i>5))throw Error('Unknown breeding item');if(!completed.has(id)&&i!==-1)out.push({name:i===-2?'Everstone':names[i],qty:1})}
-  t.parents.forEach((p,i)=>walk(p,id+'.'+i));
- }
- walk(project.tree,'root');
+ const completed=new Set((project.completedSteps||[]).map(x=>x.stepId)),{needs,steps}=collectBreedingNeeds(project.tree,completed);
  if(steps.size!==project.steps||completed.size!==(project.completedSteps||[]).length||[...completed].some(id=>!steps.has(id)))throw Error('Invalid breeding project progress');
- return out;
+ return needs;
 }
 function remainingEvolutionNeeds(project){
  if(project.closedForRecoveryV5||!project.evolutionPath||project.evolutionCompletion)return [];
