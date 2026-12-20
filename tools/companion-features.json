@@ -926,6 +926,8 @@
       "v5-preview/tests/challenge-reference.test.cjs",
       "v5-preview/tests/challenge-encounter-floor.test.cjs"
     ],
-    "browser": []
+    "browser": [
+      "v5-preview/tests/playthrough-browser.cjs"
+    ]
   }
 }

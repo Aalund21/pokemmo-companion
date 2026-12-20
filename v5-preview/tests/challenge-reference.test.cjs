@@ -427,3 +427,16 @@ test('the castle guide warns about the optional floor sweep before story Zekrom'
  assert.match(step.note,/reported to close after Ghetsis.*not verified map pins/);
  assert.deepEqual(objective("n-castle-story-zekrom").targets,[]);
 });
+
+test('area guide lookups preserve exact scope, catalog order and source notes', () => {
+  const C = require('../v5-challenge.js');
+  const run = C.newRun({id:'reference-scope',name:'Scope test',at:1},1);
+  const withSources = x => ({...x,sources:x.sourceIds.map(id => R.sources[id]).filter(Boolean)});
+  for (const route of [{id:'not-a-real-area'}, ...routes, ...routes.slice().reverse()]) {
+    const notes = C.sourceNotes(route);
+    assert.deepEqual(notes.objectives,R.objectives.filter(x => x.areaId === route.id).map(withSources),route.id);
+    assert.deepEqual(notes.encounters,R.encounters.filter(x => x.areaId === route.id).map(withSources),route.id);
+    assert.deepEqual(C.storyGuideStatus(run,route,[],2).map(x => x.id),
+      R.storyReviewCandidates.filter(x => x.areaId === route.id).map(x => x.id),route.id);
+  }
+});
