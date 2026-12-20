@@ -66,3 +66,18 @@ test('observed purchase quotes fill only missing prices, without fabricating kno
  eq(x.rows.find(r=>r.id===2).cost,0);eq(x.rows.find(r=>r.id===2).priceSource.source,'manual quote');
  eq(x.total,null);eq(x.knownCost,375);eq(stock.length,1);
 });
+
+test('new and outstanding breeding lists share special-item rules even on completed steps',()=>{
+ const assert=require('node:assert/strict'),leaf={kind:'owned'};
+ const first={kind:'breed',items:[-3,5],incenseItem:'Sea Incense',parents:[leaf,leaf]};
+ const tree={kind:'breed',items:[-4,-2],lightBallMoveId:344,parents:[first,leaf]};
+ const p={steps:2,tree},need=(...names)=>names.map(name=>({name,qty:1}));
+ assert.deepEqual(A.breedingNeeds(tree),need('Light Ball','Everstone','Sea Incense','Power Anklet'));
+ assert.deepEqual(A.remainingBreedingNeeds(p),A.breedingNeeds(tree));
+ assert.deepEqual(A.remainingBreedingNeeds({...p,completedSteps:[{stepId:'root.0'}]}),need('Light Ball','Everstone'));
+ assert.throws(()=>A.remainingBreedingNeeds({...p,tree:{...tree,lightBallMoveId:0},completedSteps:[{stepId:'root.0'},{stepId:'root'}]}),/Invalid Light Ball/);
+ const badIncense={...tree,parents:[{...first,incenseItem:'Unknown'},leaf]};
+ assert.throws(()=>A.breedingNeeds(badIncense),/Invalid incense/);
+ assert.throws(()=>A.remainingBreedingNeeds({...p,tree:badIncense,completedSteps:[{stepId:'root.0'}]}),/Invalid incense/);
+ assert.throws(()=>A.remainingBreedingNeeds({...p,completedSteps:[{stepId:'root.0'},{stepId:'root.0'}]}),/Invalid breeding project progress/);
+});
