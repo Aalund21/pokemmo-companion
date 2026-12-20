@@ -18,14 +18,33 @@ function newRun(input,now=Date.now()){
 function updateRules(run,input){return {...run,rules:rules(input)}}
 
 function referencePack(){return typeof V5ChallengeReference!=='undefined'?V5ChallengeReference:typeof module==='object'&&module.exports&&typeof require==='function'?require('./v5-challenge-reference.js'):null}
-function sourceObjectives(route){return (referencePack()?.objectives||[]).filter(x=>x.areaId===route.id)}
+// The bundled pack is static. Index it lazily so the browser can load it after this module.
+const referenceAreaIndexes=new WeakMap();
+function referenceAreaRows(pack,kind,areaId){
+ if(!pack)return [];
+ let byKind=referenceAreaIndexes.get(pack);
+ if(!byKind){byKind=new Map();referenceAreaIndexes.set(pack,byKind)}
+ let byArea=byKind.get(kind);
+ if(!byArea){
+  byArea=new Map();
+  for(const row of pack[kind]||[]){
+   let rows=byArea.get(row.areaId);
+   if(!rows){rows=[];byArea.set(row.areaId,rows)}
+   rows.push(row);
+  }
+  byKind.set(kind,byArea);
+ }
+ return byArea.get(areaId)||[];
+}
+function sourceObjectives(route){return referenceAreaRows(referencePack(),'objectives',route.id)}
+function storyCandidates(route){return referenceAreaRows(referencePack(),'storyReviewCandidates',route.id)}
 function sourceFor(route,kind,id){return sourceObjectives(route).filter(x=>x.targets.some(t=>t[0]===kind&&t[1]===id))}
 
 // Advisory guide visits are deliberately separate from mandatory completion gates.
 function storyGuideStages(route){
  const by=new Map();
- for(const x of referencePack()?.storyReviewCandidates||[]){
-  const s=x.visitStage;if(x.areaId!==route.id||!s||!label(s.id)||!label(s.label)||!Number.isInteger(s.order)||s.order<1)continue;
+ for(const x of storyCandidates(route)){
+  const s=x.visitStage;if(!s||!label(s.id)||!label(s.label)||!Number.isInteger(s.order)||s.order<1)continue;
   const old=by.get(s.order);if(old&&(old.id!==s.id||old.label!==s.label))return [];
   by.set(s.order,{id:s.id,label:s.label,order:s.order});
  }
@@ -50,9 +69,9 @@ function recordStoryGuideVisit(run,route,input,now=Date.now()){
 }
 // Only exact later-visit bindings can be removed from the current visit's route.
 function storyGuideTarget(run,route,kind,id,now=Date.now()){
- const key=JSON.stringify([route.id,kind,id]),p=referencePack();
+ const key=JSON.stringify([route.id,kind,id]);
  if(sourceFor(route,kind,id).length||(run.classifications||[]).some(x=>x.key===key&&x.confirmed===true))return null;
- const refs=(p?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.targets.some(([k,t])=>k===kind&&t===id));
+ const refs=storyCandidates(route).filter(x=>x.targets.some(([k,t])=>k===kind&&t===id));
  if(!refs.length||refs.some(x=>!x.visitStage))return null;
  const stage=refs[0].visitStage;
  if(refs.some(x=>x.visitStage.id!==stage.id||x.visitStage.order!==stage.order))return {state:'visit-review',label:'Conflicting visit reference'};
@@ -103,7 +122,7 @@ const otherGuideActions={
  'sunyshore-lighthouse-volkner':['dialogue-completed','Complete Volkner lighthouse dialogue']
 };
 function guideActionOptions(route){
- return (referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id&&x.classification==='unknown'&&(x.kind==='story-action'||x.kind==='battle'&&['distortion-cyrus','distortion-giratina'].includes(x.id))&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
+ return storyCandidates(route).filter(x=>x.classification==='unknown'&&(x.kind==='story-action'||x.kind==='battle'&&['distortion-cyrus','distortion-giratina'].includes(x.id))&&x.targets.length===0&&(starterGuideIds.has(x.id)&&!x.visitStage||Object.hasOwn(otherGuideActions,x.id))).map(x=>{
  const starter=starterGuideIds.has(x.id),[result,name]=starter?['starter-selected','Starter selected']:otherGuideActions[x.id];
  return {id:x.id,key:JSON.stringify([route.id,'guide-action',x.id]),scope:JSON.stringify(starter?['starter-selection-v1',route.id,x.id]:['guide-observation-v1',route.id,x.id,result,x.visitStage?.id||null]),name:name+' (walkthrough only)',note:x.note,result,visitStage:x.visitStage||null};
  });
@@ -118,7 +137,7 @@ function guideActionTarget(route,key){
  const hits=guideActionOptions(route).filter(x=>x.key===key);return hits.length===1?hits[0]:null;
 }
 function storyGuideStatus(run,route,history,now=Date.now()){
- const visit=storyGuideVisit(run,route,now),candidates=(referencePack()?.storyReviewCandidates||[]).filter(x=>x.areaId===route.id);
+ const visit=storyGuideVisit(run,route,now),candidates=storyCandidates(route);
  return candidates.map(x=>{
   const stage=x.visitStage,seen=stage&&visit.valid?(run.storyGuideVisits||[]).find(y=>y.areaId===route.id&&y.stageId===stage.id&&y.runId===run.id):null;
   const from=stage?seen?.at:run.startedAt;
@@ -149,13 +168,17 @@ function storyGuideStatus(run,route,history,now=Date.now()){
 function storySequenceEvidence(run,region,routes,history,summary,readiness,now=Date.now()){
  const p=referencePack(),plan=storyReferencePlan(region,routes),areas=new Map(routes.map(r=>[r.id,r])),refs=new Map([...(p?.objectives||[]),...(p?.storyReviewCandidates||[])].map(x=>[x.id,x])),gyms=new Map((summary?.region===region?summary.gyms||[]:[]).map(x=>[x.id,x]));
  const evidence=Array.isArray(history)?history.filter(y=>y&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now&&label(y.evidence)&&['manual-reviewed-observation','reviewed-league-attempt'].includes(y.source)):[];
- const observed=new Map();
+ const observed=new Map(),reviewStatusByArea=new Map();
  for(const row of plan){
   const x=refs.get(row.id),r=areas.get(row.areaId);
   let state='needs-evidence';
   if(!r)state='reference-review';
   else if(row.kind==='gym')state=gyms.get(row.id)?.recorded===true?'character-badge-recorded':'needs-evidence';
-  else if(row.kind==='review')state=storyGuideStatus(run,r,evidence,now).find(y=>y.id===row.id)?.state||'reference-review';
+  else if(row.kind==='review'){
+   let statuses=reviewStatusByArea.get(r.id);
+   if(!statuses){statuses=storyGuideStatus(run,r,evidence,now);reviewStatusByArea.set(r.id,statuses)}
+   state=statuses.find(y=>y.id===row.id)?.state||'reference-review';
+  }
   else if(x?.targets.length){
    const exact=x.targets.every(([k,id])=>r[k]?.filter(t=>t?.id===id).length===1&&r[k].some(t=>t.id===id&&!t.repeat&&!t.stageUnresolved&&!t.identityUnknown));
    if(!exact)state='reference-review';
@@ -297,7 +320,7 @@ function regionalGuideReadiness(region,summary,hmReference,access,travel,travelD
  const destinations=[region.toLowerCase()+':victory-road',...(region==='Unova'?['unova:pokemon-league','unova:n-s-castle']:region==='Kanto'||region==='Johto'?[region.toLowerCase()+':indigo-plateau']:region==='Hoenn'?['hoenn:ever-grande-city']:region==='Sinnoh'?['sinnoh:pokemon-league']:[])];
  return {region,field,port,plan,cap,badgeMismatch:Number.isInteger(capRecord?.badges)&&badgeCount!==null&&capRecord.badges!==badgeCount,firstTravelBadgeThreshold:badgeCount===null?'unknown':badgeCount>=4?'four-recorded':'fewer-than-four-recorded',finale:finale?.region===region?finale:null,destinations};
 }
-function sourceNotes(route){const p=referencePack();return p?{objectives:sourceObjectives(route).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),encounters:p.encounters.filter(x=>x.areaId===route.id).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),shiny:p.shiny.map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)}))}:{objectives:[],encounters:[],shiny:[]}}
+function sourceNotes(route){const p=referencePack();return p?{objectives:sourceObjectives(route).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),encounters:referenceAreaRows(p,'encounters',route.id).map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)})),shiny:p.shiny.map(x=>({...x,sources:x.sourceIds.map(id=>p.sources[id]).filter(Boolean)}))}:{objectives:[],encounters:[],shiny:[]}}
 function chooseObjective(run,route,checks,tools,input){
  const hit=tools.checkpoint([route],input.key),group=hit?.entry?.choiceGroup;
  if(input.confirmed!==true||!hit||!group||hit.route.id!==route.id||!['items','trainers'].includes(hit.kind))throw Error('Choose exact reviewed alternative');
