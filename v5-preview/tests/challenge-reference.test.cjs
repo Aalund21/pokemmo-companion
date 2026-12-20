@@ -473,3 +473,17 @@ test('Dragonspiral Tower notes separate optional Surf and winter detours from th
  assert.match(step.note,/N.*summit/);
  assert.doesNotMatch(step.note,/Embargo|Heart Scale|winter-only/);
 });
+
+test('Desert Resort collection separates early items, the story descent, and postgame rewards',()=>{
+ const guides=R.collectionGuides;
+ assert.match(guides['unova:route-4'][0][1],/before Nimbasa.*Leave the deep castle/);
+ const desert=guides['unova:desert-resort'];
+ assert.doesNotMatch(desert.slice(0,2).flat().join(' '),/RageCandyBar/);
+ assert.match(desert[2][1],/after defeating Ghetsis.*RageCandyBar/);
+ const [early,story,postgame]=guides['unova:relic-castle'];
+ assert.match(early[1],/Cover Fossil or Plume Fossil, not both.*B1F Revive.*Ether or Elixir/);
+ assert.match(story[1],/B2F.*B3F.*second Revive.*B4F.*Nacrene Museum.*Dark Stone/);
+ assert.match(postgame[1],/after Ghetsis.*Ryoku.*Volcarona.*PP Max.*Flare Blitz/);
+ const plan=require('../v5-challenge.js').storyReferencePlan('Unova',routes);
+ assert.doesNotMatch(plan.find(x=>x.id==='relic-castle-confrontation').note,/Ryoku|PP Max|Flare Blitz/);
+});
