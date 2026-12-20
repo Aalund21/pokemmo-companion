@@ -4,7 +4,21 @@ const V5Recognition=(function recognition(){
  function crop(x){let c=['x','y','w','h'].map(k=>Number(x[k]));if(c.some(v=>!Number.isFinite(v)||v<0||v>1)||c[2]<.02||c[3]<.02||c[0]+c[2]>1.00000001||c[1]+c[3]>1.00000001)throw Error('Crop must fit inside frame, at least 2% wide and tall');return c.map(v=>Math.round(v*10000)/10000)}
  function signature(rgba){if(!rgba||rgba.length!==size*size*4)throw Error('Expected 12 × 12 RGBA image');const a=[];for(let i=0;i<rgba.length;i+=4)for(let j=0;j<3;j++){let v=rgba[i+j];if(!Number.isInteger(v)||v<0||v>255)throw Error('Invalid pixel');a.push(v)}return a}
  function distance(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==n||b.length!==n||[...a,...b].some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('Invalid signature');return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/(n*255)}
- function classify(sig,templates,region,maxDistance=.10,minMargin=.025){if(!Array.isArray(templates)||templates.length>240||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');const k=JSON.stringify(region),groups=new Map();for(const t of templates){if(JSON.stringify(t.crop)!==k)continue;if(typeof t.label!=='string'||!t.label.trim())throw Error('Invalid template label');const score=distance(sig,t.signature),old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance),best=ranked[0],second=ranked[1];let status=!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate';return {status,candidates:ranked.slice(0,3)}}
+ // Keep the three visible candidates, with stable first-seen order for exact ties.
+ function rankCandidates(groups,maxDistance,minMargin){
+  const candidates=[];
+  for(const candidate of groups.values()){
+   let i=candidates.length;
+   while(i>0&&candidate.distance<candidates[i-1].distance)i--;
+   if(i===3)continue;
+   candidates.splice(i,0,candidate);
+   if(candidates.length>3)candidates.pop();
+  }
+  const [best,second]=candidates;
+  const status=!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate';
+  return {status,candidates};
+ }
+ function classify(sig,templates,region,maxDistance=.10,minMargin=.025){if(!Array.isArray(templates)||templates.length>240||!Number.isFinite(maxDistance)||maxDistance<0||maxDistance>1||!Number.isFinite(minMargin)||minMargin<0||minMargin>1)throw Error('Invalid recognition settings');const k=JSON.stringify(region),groups=new Map();for(const t of templates){if(JSON.stringify(t.crop)!==k)continue;if(typeof t.label!=='string'||!t.label.trim())throw Error('Invalid template label');const score=distance(sig,t.signature),old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}return rankCandidates(groups,maxDistance,minMargin)}
  function times(duration,start,interval,limit=40){if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(start)||start<0||start>=duration||!Number.isFinite(interval)||interval<.5||!Number.isInteger(limit)||limit<1||limit>60)throw Error('Invalid sample range');return Array.from({length:Math.min(limit,Math.ceil((duration-start)/interval))},(_,i)=>start+i*interval).filter(t=>t<duration)}
 function segments(rows,interval){
  if(!Array.isArray(rows)||!Number.isFinite(interval)||interval<=0)throw Error('Invalid timeline');
@@ -52,7 +66,7 @@ function terrainClassifier(templates,region,maxDistance=.06,minMargin=.025){
  function classifyTile(sig){
   validateSignature(sig);stats.queries++;const key=sig.join(',');if(cache.has(key)){stats.reused++;return cache.get(key)}
   const groups=new Map();for(const t of prepared){const score=validatedDistance(sig,t.signature);stats.comparisons++;const old=groups.get(t.label);if(!old||score<old.distance)groups.set(t.label,{label:t.label,distance:score,templateId:t.id})}
-  const ranked=[...groups.values()].sort((a,b)=>a.distance-b.distance),best=ranked[0],second=ranked[1],result={status:!best?'No compatible template':best.distance>maxDistance?'No close match':second&&second.distance-best.distance<minMargin?'Ambiguous':'Candidate',candidates:ranked.slice(0,3)};
+  const result=rankCandidates(groups,maxDistance,minMargin);
   if(cache.size<400)cache.set(key,result);return result
  }
  return {classifyTile,stats};

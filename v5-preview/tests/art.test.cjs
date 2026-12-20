@@ -250,3 +250,14 @@ test('artwork index cache reuses one snapshot and invalidates on catalog or char
  const other=cache('B',undefined,undefined);a.equal(other.speciesById(2),null);a.equal(other.held({held_item_id:7}),null);
  a.notEqual(cache('A',species,items),first);
 });
+
+test('NPC picker preserves path case rules, deduplication, sorting and page clamping when filtering',()=>{
+ const assert=require('node:assert/strict');
+ const trainer='sprites/trainersprites/2-RED.png',world='sprites/overworldsprites/1/12-red.png',upper='SPRITES/trainersprites/8-red.png';
+ const paths=[world,trainer,'sprites/trainersprites/4-blue.png',trainer,upper,'sprites/monstericons/2-red.png','sprites/trainersprites/nonnumeric-red.png'];
+ assert.deepEqual(A.npcSpriteSearch(paths,{query:' RED ',page:22,pageSize:2}),{paths:[trainer],total:3,page:1,pages:2});
+ assert.deepEqual(A.npcSpriteSearch(paths,{kind:'trainer',query:'red'}),{paths:[trainer],total:1,page:0,pages:1});
+ assert.deepEqual(A.npcSpriteSearch(paths,{kind:'overworld',query:'red'}),{paths:[world],total:1,page:0,pages:1});
+ assert.deepEqual(A.npcSpriteSearch(paths,{query:'absent',page:99}),{paths:[],total:0,page:0,pages:1});
+ assert.throws(()=>A.npcSpriteSearch(paths,{kind:'bad'}),/Invalid sprite class/);
+});
