@@ -73,3 +73,17 @@ test('existing calendar reservations apply to all forecast crops regardless of e
  assert.throws(()=>api.simulate({...base,availability:{...a,blocked:[[start,start]]}},S),/calendar reservations/);
  const ranked=api.compareAllocations({...base,availability:a},S);assert.ok(ranked.rows.some(x=>x.completed>0));
 });
+
+test('allocation scores match detailed ledgers without changing long-run cash history',()=>{
+ const a=require('node:assert/strict'),v=(n=0)=>[n,0,0,0,0,0,0,0,0,0];
+ const crop={name:'Fast crop',plots:2,hours:1,recipe:v(2),berryYield:4,extract:1,seedYield:v(2),berryPrice:100};
+ const input={crops:[crop,{...crop,name:'Slow crop',hours:4,berryPrice:220}],stock:v(6),prices:v(25),horizonHours:70,plotCapacity:4,fee:5,tool:18};
+ for(const {crops,cash,netSeedValue,score,completed,purchases,peak} of api.compareAllocations(input,null,{objective:'stock'}).rows){
+  if(!crops.length)continue;
+  const detail=api.simulate({...input,crops});
+  a.deepEqual({cash,netSeedValue,score,completed,purchases,peak},{cash:detail.cash,netSeedValue:detail.netSeedValue,score:detail.cash+detail.netSeedValue,completed:detail.completed,purchases:detail.purchased.reduce((x,y)=>x+y,0),peak:detail.peak});
+ }
+ const detail=api.simulate({...input,crops:[crop]});
+ a.equal(detail.history.length,100);a.equal(detail.historyTruncated,true);a.equal(detail.cashFlows.length,140);
+ a.equal(detail.cashFlows.reduce((sum,row)=>sum+row.sales-row.seedCost-row.extractionCost,0),detail.cash);
+});

@@ -824,6 +824,20 @@
     ],
     "browser": []
   },
+  "berry-rotation": {
+    "description": "Multi-crop berry rotations, allocation comparisons and cash forecasts",
+    "sources": [
+      "v5-preview/v5-rotation.js",
+      "v5-preview/v5-rotation-ui.js"
+    ],
+    "tests": [
+      "v5-preview/tests/rotation.test.cjs",
+      "v5-preview/tests/rotation-risk-0291.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/farming-mobile-browser.cjs"
+    ]
+  },
   "supply-market": {
     "description": "Manual supply planning and market summary",
     "sources": [

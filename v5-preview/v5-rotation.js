@@ -39,7 +39,7 @@ function scheduledCycles(rows,horizon,settings,S){
  let overlap=0,latest=-Infinity;for(const v of visits){if(v.at<latest)overlap++;latest=Math.max(latest,v.at+v.minutes*M)}
  return {events,visits,overlap,unplanned,exclusive,calendarReservations:external.length,activeMinutes:visits.reduce((n,v)=>n+v.minutes,0)};
 }
- function simulate({crops,stock,prices,horizonHours,fee=0,tool=0,plotCapacity=156,availability=null},scheduler=null){
+ function simulateRotation({crops,stock,prices,horizonHours,fee=0,tool=0,plotCapacity=156,availability=null},scheduler,recordLedger){
   const horizon=int(horizonHours,1,720),capacity=int(plotCapacity,1,100000);fee=num(fee,0,100);tool=num(tool);
   let seeds=vector(stock,x=>int(x,0,1e9)),costs=vector(prices,x=>num(x)),purchased=Array(n).fill(0),spent=Array(n).fill(0),produced=Array(n).fill(0),externalRequired=Array(n).fill(0);
   if(!Array.isArray(crops)||!crops.length||crops.length>20)throw Error('Choose one to twenty crops');
@@ -47,18 +47,20 @@ function scheduledCycles(rows,horizon,settings,S){
   let timed=availability?scheduledCycles(rows,horizon,availability,scheduler):null,events=timed?timed.events:[];if(!timed)for(let i=0;i<rows.length;i++){let r=rows[i];for(let t=r.start;t+r.hours<=horizon;t+=r.hours){events.push({time:t,type:'plant',i},{time:t+r.hours,type:'harvest',i});if(events.length>20000)throw Error('Too many cycles')}}
   events.sort((a,b)=>a.time-b.time||(a.type===b.type?0:a.type==='harvest'?-1:1)||a.i-b.i);
   let active=0,peak=0,cash=0,revenue=0,buyCost=0,toolCost=0,firstShortage=null,history=[],cashFlows=[];
-  for(let e of events){let r=rows[e.i],flow={hour:e.time,at:e.at??null,crop:r.name,type:e.type,sales:0,seedCost:0,extractionCost:0};if(e.type==='harvest'){active-=r.plots;r.cycles++;let berries=Math.floor(r.plots*r.yieldPerPlot);r.harvest+=berries;r.sold+=berries-r.extract;let income=(berries-r.extract)*r.berryPrice*(1-fee/100),cost=r.extract*tool;flow.sales=income;flow.extractionCost=cost;revenue+=income;toolCost+=cost;cash+=income-cost;for(let i=0;i<n;i++){let v=Math.floor(r.seedYield[i]*r.extract);seeds[i]+=v;produced[i]+=v}}
-   else{active+=r.plots;peak=Math.max(peak,active);if(active>capacity)throw Error('Plot capacity exceeded at hour '+e.time);let buy=0;for(let i=0;i<n;i++){let need=r.recipe[i]*r.plots,short=Math.max(0,need-seeds[i]);if(short&&firstShortage===null)firstShortage=e.time;purchased[i]+=short;spent[i]+=need;externalRequired[i]=Math.max(externalRequired[i],spent[i]-produced[i]);seeds[i]+=short-need;buy+=short*costs[i]}flow.seedCost=buy;buyCost+=buy;cash-=buy}
-   cashFlows.push(flow);if(history.length<100)history.push({hour:e.time,crop:r.name,type:e.type,cash,active});
+  for(let e of events){let r=rows[e.i],flow=recordLedger?{hour:e.time,at:e.at??null,crop:r.name,type:e.type,sales:0,seedCost:0,extractionCost:0}:null;if(e.type==='harvest'){active-=r.plots;r.cycles++;let berries=Math.floor(r.plots*r.yieldPerPlot);r.harvest+=berries;r.sold+=berries-r.extract;let income=(berries-r.extract)*r.berryPrice*(1-fee/100),cost=r.extract*tool;if(flow){flow.sales=income;flow.extractionCost=cost;}revenue+=income;toolCost+=cost;cash+=income-cost;for(let i=0;i<n;i++){let v=Math.floor(r.seedYield[i]*r.extract);seeds[i]+=v;produced[i]+=v}}
+   else{active+=r.plots;peak=Math.max(peak,active);if(active>capacity)throw Error('Plot capacity exceeded at hour '+e.time);let buy=0;for(let i=0;i<n;i++){let need=r.recipe[i]*r.plots,short=Math.max(0,need-seeds[i]);if(short&&firstShortage===null)firstShortage=e.time;purchased[i]+=short;spent[i]+=need;externalRequired[i]=Math.max(externalRequired[i],spent[i]-produced[i]);seeds[i]+=short-need;buy+=short*costs[i]}if(flow)flow.seedCost=buy;buyCost+=buy;cash-=buy}
+   if(flow){cashFlows.push(flow);if(history.length<100)history.push({hour:e.time,crop:r.name,type:e.type,cash,active});}
   }
   return {schedule:timed?{visits:timed.visits,overlap:timed.overlap,unplanned:timed.unplanned,exclusive:timed.exclusive,calendarReservations:timed.calendarReservations,activeMinutes:timed.activeMinutes}:null,rows,stockEnd:seeds,purchased,spent,produced,externalRequired,firstShortage,peak,cash,revenue,buyCost,toolCost,netSeedValue:seeds.reduce((s,x,i)=>s+(x-stock[i])*costs[i],0),history,cashFlows,historyTruncated:events.length>100,completed:rows.reduce((s,x)=>s+x.cycles,0),noPurchases:purchased.every(x=>x===0)};
  }
+ // Detailed views and funding calculations still receive the complete ledger.
+ function simulate(input,scheduler=null){return simulateRotation(input,scheduler,true);}
 function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchases=false}={}){
  if(!['cash','stock'].includes(objective))throw Error('Invalid allocation objective');
  const capacity=int(input.plotCapacity??156,1,1000),horizon=int(input.horizonHours,1,720),crops=input.crops;
  if(!Array.isArray(crops)||!crops.length||crops.length>20)throw Error('Choose one to twenty crop candidates');
  // Validate every candidate independently before searching, including candidates that might never be selected.
- for(const c of crops)simulate({...input,availability:null,plotCapacity:capacity,crops:[c]});
+ for(const c of crops)simulateRotation({...input,availability:null,plotCapacity:capacity,crops:[c]},null,false);
  const plans=[],seen=new Set();
  function add(parts){
   const p=parts.filter(x=>x.plots>0).sort((a,b)=>a.index-b.index),key=JSON.stringify(p);
@@ -79,7 +81,7 @@ function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchase
  function evaluate(p,availability){
   if(!p.crops.length)return {...p,cash:0,netSeedValue:0,score:0,completed:0,purchases:0,peak:0,overlap:0};
   try{
-   const r=simulate({...input,availability,crops:p.crops},scheduler);
+   const r=simulateRotation({...input,availability,crops:p.crops},scheduler,false);
    const purchases=r.purchased.reduce((a,b)=>a+b,0),score=r.cash+(objective==='stock'?r.netSeedValue:0);
    if(avoidPurchases&&purchases)return null;
    if(r.schedule?.overlap)return null;
@@ -92,7 +94,8 @@ function compareAllocations(input,scheduler=null,{objective='cash',avoidPurchase
  let ranked=screened,checked=screened.length;
  if(input.availability){
   // Always consider the idle plan, current mix, and all single-crop full-capacity plans, plus six highest screened mixtures.
-  const shortlist=plans.filter(p=>p.parts.length===0||p.parts.length===1&&p.parts[0].plots===capacity||p.key===JSON.stringify(crops.map((c,index)=>({index,plots:Number(c.plots)}))));
+  const currentKey=JSON.stringify(crops.map((c,index)=>({index,plots:Number(c.plots)})));
+  const shortlist=plans.filter(p=>p.parts.length===0||p.parts.length===1&&p.parts[0].plots===capacity||p.key===currentKey);
   const keys=new Set(shortlist.map(p=>p.key));for(const p of screened.filter(p=>p.parts.length>1).slice(0,6))if(!keys.has(p.key)){shortlist.push(p);keys.add(p.key)}
   checked=shortlist.length;ranked=shortlist.map(p=>evaluate(p,input.availability)).filter(Boolean).sort(sort);
  }
