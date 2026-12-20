@@ -40,11 +40,11 @@ function timerStrip(){
  try{
  const now=Date.now(),snap=T.clock(sessions(),run.startedAt,now),running=snap.status==='provisional';
  const status=running?'Running estimate — confirm logout':'Paused — no open session';
- return '<div class="card" data-playthrough-clock-strip><div class="spread"><div><small>'+esc(run.name)+' · '+esc(run.rules.mode)+'</small><div style="font-size:1.65rem;font-variant-numeric:tabular-nums;font-weight:700" data-playthrough-clock="'+snap.confirmedMs+'" data-open-at="'+(snap.openAt??'')+'">'+esc(T.elapsed(snap.estimatedMs))+'</div></div>'+pill(status,running?'waiting':'neutral')+'</div><small>Confirmed: '+esc(T.elapsed(snap.confirmedMs))+' · Offline gaps excluded'+(running?' · Open session time provisional':'')+'</small><div>'+btn('go','Session controls & completion history','Adventure|Playthrough')+'</div></div>';
+ return '<div class="card" data-playthrough-clock-strip><div class="spread"><div><small>'+esc(run.name)+' · '+esc(run.rules.mode)+'</small><div style="font-size:1.65rem;font-variant-numeric:tabular-nums;font-weight:700" data-playthrough-clock="'+snap.confirmedMs+'" data-open-at="'+(snap.openAt??'')+'">'+esc(T.elapsed(snap.estimatedMs))+'</div></div>'+pill(status,running?'waiting':'neutral')+'</div><small>Confirmed: '+esc(T.elapsed(snap.confirmedMs))+' · Offline gaps excluded'+(running?' · Open session time provisional':'')+'</small><div>'+(sub==='Playthrough'?'':'<button type="button" data-playthrough-menu="sessions">Session controls &amp; completion history</button>')+'</div></div>';
  }catch(err){return card('Playthrough timer','<p>'+esc(err.message)+'</p>')}
 }
 const previous=renderers.Playthrough;
-if(typeof previous==='function')renderers.Playthrough=()=>timerStrip()+previous()+splitPanel()+timingPanel();
+if(typeof previous==='function')renderers.Playthrough=()=>{const panel=previous();return window.v5PlaythroughRunOpen?.()?panel+details('Session timing and splits',timerStrip()+splitPanel()+timingPanel(),'v5-run-timing'):panel};
 for(const name of ['Map atlas','Map','Area reference','Route library','Routes','Overview']){
  const renderPage=renderers[name];if(typeof renderPage==='function')renderers[name]=()=>timerStrip()+renderPage()+(name==='Route library'?splitPanel():'');
 }

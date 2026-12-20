@@ -14,7 +14,10 @@ const evidence=()=>field('evidence','Source or non-private verification note',''
 const option=(k,l,opts,v)=>select(k,l,opts,v);
 function rulesPanel(run){
  const f=run?.rules||C.rules();
- return formC(run?'rules':'new',(run?'':field('name','Challenge run name','My playthrough','text','required maxlength="120"')+timestamp())+grid(option('mode','Playthrough style',[['rush','Rush progression'],['story','Story only'],['completion','Full completion'],['collector','Collect everything, required battles'],['battles','Battle everyone, required items'],['custom','Custom']],f.mode)+option('trainers','Custom trainer selection',['required','all'],f.trainers)+option('items','Custom item selection',['required','all'],f.items)+option('catchMode','Catch requirement',[['off','None'],['area','Actual catch in each area during this run'],['global-ot','Global original-trainer Pokédex credit']],f.catchMode)+option('shinyMode','Shiny requirement',[['off','None'],['area','Shiny catch in each area'],['team','Shiny-only team'],['both','Both']],f.shinyMode)+option('progression','Progression policy',[['strict','Strict — finish everything selected before leaving'],['return-later','Return later — verified deferrals only'],['flexible','Flexible — explicit deferrals and exceptions']],run?C.policy(run):'flexible'))+ck('avoid','Custom: avoid recorded trainer sight lines',f.avoid)+ck('starterException','Allow verified starter exception',f.starterException)+ck('allowTrade','Allow traded members',f.allowTrade)+ck('allowEvolution','Allow evolved members',f.allowEvolution),run?'Save rules without resetting progress':'Start challenge run');
+ const mode=option('mode','Playthrough style',[['rush','Rush progression'],['story','Story only'],['completion','Full completion'],['collector','Collect everything, required battles'],['battles','Battle everyone, required items'],['custom','Custom']],f.mode);
+ const options=grid(option('trainers','Custom trainer selection',['required','all'],f.trainers)+option('items','Custom item selection',['required','all'],f.items)+option('catchMode','Catch requirement',[['off','None'],['area','Actual catch in each area during this run'],['global-ot','Global original-trainer Pokédex credit']],f.catchMode)+option('shinyMode','Shiny requirement',[['off','None'],['area','Shiny catch in each area'],['team','Shiny-only team'],['both','Both']],f.shinyMode)+option('progression','Progression policy',[['strict','Strict — finish everything selected before leaving'],['return-later','Return later — verified deferrals only'],['flexible','Flexible — explicit deferrals and exceptions']],run?C.policy(run):'flexible'))+ck('avoid','Custom: avoid recorded trainer sight lines',f.avoid)+ck('starterException','Allow verified starter exception',f.starterException)+ck('allowTrade','Allow traded members',f.allowTrade)+ck('allowEvolution','Allow evolved members',f.allowEvolution);
+ const basics=run?'':field('name','Run name','My playthrough','text','required maxlength="120"');
+ return formC(run?'rules':'new',basics+mode+(run?options:details('More rules and start time',timestamp()+options,'v5-run-create-options')),run?'Save rules without resetting progress':'Start challenge run');
 }
 
 function partyPanel(run){
@@ -80,11 +83,24 @@ function storyReferencePanel(r,run){
  const entry=x=>'<div class="vrow"><div><b>'+esc(gymNames.get(x.id)?.name||x.id.replace(/-/g,' '))+'</b><small>'+esc(x.area+' · '+(x.kind==='review'?'Needs requirement review':x.kind==='gym'?'Badge reference':'Existing sourced checkpoint')+(x.sequenceStatus==='unsequenced'?' · Order not documented':x.sequenceStatus==='order-review'?' · Guide order needs review':'')+(x.missing?' · '+x.missing+' unresolved targets':'')+(x.evidenceState?' · '+labels[x.evidenceState]:''))+'</small><p>'+esc(x.note)+'</p>'+(x.visitStage?'<small>'+esc('Later visit: '+x.visitStage.label)+'</small>':'')+(x.previous.length?'<small>'+esc('Earlier guide references: '+x.previous.map(y=>y.id.replace(/-/g,' ')+': '+labels[y.state]).join(' · '))+'</small>':'')+(x.requirementStates.length?'<small>'+esc(x.requirementStates.map(y=>y.note+' — '+(y.state==='recorded'?'Prerequisite evidence recorded':'Prerequisite needs review')).join(' · '))+'</small>':'')+'<small>'+x.sources.map(y=>L(y.url,y.type)).join(' · ')+'</small></div>'+(x.available&&x.areaId!==r.id?'<button type="button" data-challenge-area-open="'+esc(x.areaId)+'">Open area</button>':'')+'</div>';
  return details('Regional story guide — '+r.region,'<p>'+rows.length+' references · '+rows.filter(x=>x.kind==='review').length+' awaiting requirement review. Linked milestones are displayed in guide order, with unsequenced references last. Independent branches may have alternate orders. Guide order and candidate requirements are advisory only; no additional completion or access credit is granted.</p>' +regionalCard+regionalReadinessCard(r,readiness)+visitCard+(local.length?local.map(entry).join(''):'<p>No additional guide records for this area.</p>')+'<details><summary>Other regional milestones ('+other.length+')</summary>'+other.map(entry).join('')+'</details>','v5challenge-story-guide');
 }
+let menuProfile=null,runView='menu';
+function view(){
+ if(menuProfile!==p()){menuProfile=p();runView='menu'}
+ return runView;
+}
+const action=(key,label,attrs='')=>'<button type="button" data-playthrough-menu="'+key+'" '+attrs+'>'+label+'</button>';
 function panel(){
- const d=store(),run=d.run,r=route();let body=section('Playthrough challenge','Local advisory rules. The companion never blocks or controls PokeMMO.')+card('Playthrough settings',rulesPanel(run));
- if(!run)return body;
+ const run=store().run,stage=view();
+ if(stage==='separate'&&run)return section('New run','Your saved run stays with '+esc(state.current)+'. Start another run under a new trainer.')+
+  '<div class="flex vactions">'+action('trainer','Create trainer','class="primary"')+action('menu','Back')+'</div>';
+ if(stage==='create'&&!run)return section('New run','Pick a style to get started.')+rulesPanel(null)+action('menu','Back');
+ if(stage!=='active'||!run)return section('Playthrough runs',run?'Saved: '+esc(run.name):'No saved run for '+esc(state.current)+'.')+
+  '<div class="flex vactions">'+action('new','New run',run?'':'class="primary"')+action('continue','Continue run',run?'class="primary"':'disabled')+'</div>';
+ const d=store(),r=route();
+ let body=section(esc(run.name),r?'Current area: '+esc(r.name):'Choose an area to start tracking progress.')+action('menu','Run menu');
  body+=card('Active run',esc(run.name)+' · '+run.catches.length+' reviewed catches · '+run.exceptions.length+' explicit exceptions.<p>'+esc(run.rules.mode)+' · trainers '+esc(run.rules.trainers)+' · items '+esc(run.rules.items)+'</p>'+formC('area',option('area','Area',[['','Choose exact area'],...V5Routes.map(r=>[r.id,r.region+' · '+r.name])],d.area),'Open area challenge'));
  if(['team','both'].includes(run.rules.shinyMode))body+=partyPanel(run);
+ body+=details('Run rules',rulesPanel(run),'v5-run-rules');
  if(!r)return body;
  const collect=collectionReader(),ctx=reviewed(run,r),q=collect(r),o=C.areaObjectives(ctx.run,r,ctx.checks,R,access()),g=C.areaGate(ctx.run,r,q,p().dex||{}),entries=o.rows.filter(x=>x.state!=='done'&&x.state!=='alternative-excluded'),species=q.pokemon.filter(x=>Number.isInteger(x.id)),opts=species.map(x=>[String(x.id),x.name]),methodOpts=[...new Set(species.flatMap(x=>x.rows.map(r=>r.method).filter(x=>typeof x==='string'&&x)))];
  const progress=C.progressSummary(run,o,g);
@@ -99,6 +115,29 @@ function panel(){
  body+=(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
  return body;
 }
+window.v5PlaythroughRunOpen=()=>view()==='active'&&!!store().run;
+document.addEventListener('click',e=>{
+ const key=e.target.closest('[data-playthrough-menu]')?.dataset.playthroughMenu;
+ if(!key)return;
+ const active=store().run;
+ view();
+ if(key==='sessions'&&active){
+  runView='active';V().ui['detail:v5-run-timing']=true;V().ui['detail:v5playthrough-timing']=true;go('Adventure','Playthrough');
+  document.querySelector('[data-vdetails="v5playthrough-timing"] > summary')?.focus();return;
+ }
+ if(currentModule!=='Adventure'||sub!=='Playthrough')return;
+ if(key==='trainer'&&active&&runView==='separate'){
+  const old=p();document.getElementById('newProfile')?.click();
+  if(p()===old)return;
+  view();runView='create';go('Adventure','Playthrough');return;
+ }
+ if(key==='new')runView=active?'separate':'create';
+ else if(key==='continue'&&active)runView='active';
+ else if(key==='menu')runView='menu';
+ else return;
+ rerender();
+ document.querySelector('[data-playthrough-menu]')?.focus({preventScroll:true});
+});
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
 window.v5ChallengeContext=()=>{const d=store(),r=route();return d.run&&r?{...reviewed(d.run,r),route:r,collection:collection(r),leagueNav:typeof V5StoryEvidence!=='undefined'?V5StoryEvidence.leagueNavigation(V().drafts.leagueAttemptsV5||[],d.run,r):null}:null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-area-open]');if(b&&!window.v5OpenAreaReference?.(b.dataset.challengeAreaOpen))alert('Area reference unavailable')});
@@ -106,7 +145,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-revisit]');if(!b)return;try{const [area,key]=JSON.parse(b.dataset.challengeRevisit),d=store();if(!d.run||(d.run.deferrals||[]).filter(x=>x.routeId===area&&x.key===key).length!==1||!V5Routes.some(r=>r.id===area))throw Error('Return-later reference changed');d.run=C.revisitObjective(d.run,area,key);d.area=area;save();rerender()}catch(err){alert(err.message)}});
 document.addEventListener('submit',e=>{const k=e.target.dataset.challenge;if(!k)return;e.preventDefault();try{
  const f=formData(e.target),d=store(),r=route(),run=d.run;
- if(k==='new'){if(run)throw Error('Run already exists');d.run=C.newRun({...f,id:uid()})}
+ if(k==='new'){if(run)throw Error('Run already exists');d.run=C.newRun({...f,id:uid()});runView='active'}
  else if(k==='rules'){d.run=C.updateRules(run,f);window.v5CommunityRulesChanged?.()}
  else if(k==='area'){if(!V5Routes.some(r=>r.id===f.area))throw Error('Choose exact area');d.area=f.area}
  else if(k==='party'){if(!run)throw Error('Choose active run');const members=Array.from({length:6},(_,i)=>({speciesId:f['species'+i],variant:f['variant'+i],origin:f['origin'+i],stage:f['stage'+i]})).filter(m=>m.speciesId);d.run=C.reviewParty(run,{...f,members},names)}

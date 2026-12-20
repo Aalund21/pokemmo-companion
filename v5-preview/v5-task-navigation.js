@@ -7,7 +7,7 @@ const legacyMapRoutes=new Set(window.v5LegacyMapResearchRoutes||[]);
 const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive'],['Raid reference','Raid guides']]];
 const groups={
  Adventure:[
-  ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Playthrough rules']]],
+  ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Runs']]],
   ['Pokédex','Pokédex',[['Find Pokémon','Pokédex']]],
   wikiGroup,
   ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
@@ -65,12 +65,17 @@ function grouped(m,active){
  const subNav=current?.[3]&&menu?'<details class="task-disclosure" '+(active!==current[0]&&!(dex&&active==='Find Pokémon')?'open':'')+'><summary>'+esc(current[1])+' tools</summary>'+menu+'</details>':menu;
  const settingsDex=m==='Settings'?dexTools.filter(([id])=>pages.includes(id)):[];
  settingsDex.forEach(([id])=>handled.add(id));
- const toolShelf=settingsDex.length?'<details class="task-disclosure" data-settings-dex-tools '+(settingsDex.some(([id])=>id===active)?'open':'')+'><summary>Pokédex tools</summary><div class="vsub-extra" aria-label="Pokédex tools">'+settingsDex.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div></details>':'';
  const other=pages.filter(r=>!handled.has(r)&&(m!=='Adventure'||!legacyMapRoutes.has(r)||r===active));
  const rest=other.length?'<details class="task-disclosure" '+(other.includes(active)?'open':'')+'><summary>'+esc({Workshop:'Workshop reference',World:'World reference',Settings:'Advanced settings'}[m]||'Additional Adventure views')+'</summary><div class="vsub-extra">'+other.map(r=>navButton(m,r,r,active)).join('')+'</div></details>':'';
  const moved=m==='Adventure'&&moves[active];
  const migrated=moved?'<div class="vsub-extra">'+navButton(moved[0],moved[1],moved[0]+' → '+moved[1],null)+navButton(m,active,active,active)+'</div>':'';
- return primary+subNav+migrated+toolShelf+rest;
+ if(m==='Settings'){
+  const setup=available.find(([id])=>id==='Profile setup')?.[2].filter(([id,,hidden])=>!hidden&&pages.includes(id))||[];
+  const tools=[...setup,...settingsDex,...other.map(id=>[id,id])];
+  const shelf=tools.length?'<details class="task-disclosure" data-settings-tools '+(tools.some(([id])=>active===id)?'open':'')+'><summary>More tools</summary><div class="vsub-extra" aria-label="Settings tools">'+tools.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div></details>':'';
+  return primary+(current?.[0]==='Character profile'?subNav:'')+shelf;
+ }
+ return primary+subNav+migrated+rest;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-task-hunt-species]');

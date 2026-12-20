@@ -3,6 +3,19 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 
+async function enterRun(page){
+ const next=page.getByRole('button',{name:'Continue run',exact:true});
+ if(await next.count()&&await next.isEnabled())await next.click();
+}
+async function openNewRun(page){
+ await page.getByRole('button',{name:'New run',exact:true}).click();
+ await page.getByText('More rules and start time',{exact:true}).click();
+}
+async function openRules(page){
+ const form=page.locator('form[data-challenge=rules]');
+ if(!await form.isVisible())await page.getByText('Run rules',{exact:true}).click();
+}
+
 async function workflow(page,origin){
  const problems=[];
  page.on('pageerror',e=>problems.push(e.message));
@@ -21,6 +34,10 @@ async function workflow(page,origin){
   assert.equal(await form('area').locator('[name=area]').inputValue(),id);
  };
  await open('Playthrough');
+ assert.equal(await form('new').count(),0);
+ assert.equal(await page.getByRole('button',{name:'Continue run',exact:true}).isEnabled(),false);
+ assert.equal(await page.locator('[data-playthrough-timing]').count(),0);
+ await openNewRun(page);
  await form('new').locator('[name=catchMode]').selectOption('area');
  await form('new').locator('[name=at]').fill('2025-01-01T00:00');
  await submit('new');
@@ -79,6 +96,7 @@ async function workflow(page,origin){
  await visible('Encounter progression pending');
  assert.equal(await page.getByText('Exception: coverage · Synthetic waiver on Kanto Route 1',{exact:true}).count(),0);
  await chooseArea('kanto:route-1');
+ await openRules(page);
  await form('rules').locator('[name=mode]').selectOption('collector');
  await form('rules').locator('[name=shinyMode]').selectOption('team');
  await submit('rules');
@@ -107,17 +125,30 @@ async function workflow(page,origin){
  await page.getByRole('button',{name:'+ Trainer',exact:true}).click();
  assert.notEqual(await profile.inputValue(),original);
  await open('Playthrough');
- await form('new').waitFor();
+ await page.getByRole('button',{name:'New run',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Continue run',exact:true}).isEnabled(),false);
  await settings();await profile.selectOption(original);
  await open('Playthrough');
+ await enterRun(page);
  await visible('Exception: coverage · Synthetic waiver on Kanto Route 1');
+ await openRules(page);
  assert.equal(await form('rules').locator('[name=mode]').inputValue(),'collector');
 
  await page.reload();
  await open('Playthrough');
+ await enterRun(page);
  await visible('Exception: coverage · Synthetic waiver on Kanto Route 1');
+ await openRules(page);
  assert.equal(await form('rules').locator('[name=mode]').inputValue(),'collector');
  await visible('Slot 1 · Pikachu · Eligible');
+ const snapshot=await page.evaluate(()=>JSON.stringify(V().drafts.challengeV5));
+ await page.getByRole('button',{name:'Run menu',exact:true}).click();
+ assert.equal(await form('area').count(),0);
+ await page.getByRole('button',{name:'New run',exact:true}).click();
+ assert.match(await page.locator('body').innerText(),/Your saved run stays with/);
+ await page.getByRole('button',{name:'Back',exact:true}).click();
+ await enterRun(page);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().drafts.challengeV5)),snapshot);
  assert.deepEqual(problems,[]);
 }
 
@@ -132,6 +163,7 @@ async function storyEvidenceScopeWorkflow(page,origin){
  go('Adventure','Playthrough');
  });
  await open();
+ await openNewRun(page);
  const newForm=page.locator('form[data-challenge=new]');
  await newForm.locator('[name=at]').fill('2025-01-01T00:00');
  await newForm.locator('button[type=submit]').click();
@@ -154,14 +186,14 @@ async function storyEvidenceScopeWorkflow(page,origin){
  const history=()=>page.evaluate(()=>V().drafts.storyEvidenceV5);
  await submit('Synthetic grunt victory','2025-01-02T00:00');
  let [initial]=await history(); assert.equal(typeof initial.scope,'string'); assert.deepEqual(dialogs,[]);
- await page.reload(); await open(); assert.deepEqual(await history(),[initial]);
+ await page.reload(); await open();await enterRun(page); assert.deepEqual(await history(),[initial]);
  assert.equal(await form.locator('[name=objective] option').evaluateAll((ns,k)=>ns.some(n=>n.value===k),key),false);
  await page.evaluate(()=>{delete V().drafts.storyEvidenceV5[0].scope;save();rerender()});
  await submit('Synthetic legacy re-review','2025-01-02T00:01');
  assert.match(dialogs.at(-1),/Re-review this exact story action/);assert.equal((await history())[0].scope,undefined);
  dialogMode='accept';await submit('Synthetic accepted re-review','2025-01-02T00:01');
  const h=await history();assert.equal(h.length,1);assert.equal(h[0].scope,initial.scope);assert.match(h[0].evidence,/accepted/);
- await page.reload();await open();assert.deepEqual(await history(),h); assert.deepEqual(errors,[]);
+ await page.reload();await open();await enterRun(page);assert.deepEqual(await history(),h); assert.deepEqual(errors,[]);
  console.log('Dreamyard story evidence save, reload, legacy cancel, confirm, and reload passed at '+page.viewportSize().width+' px');
  
 }
@@ -265,6 +297,7 @@ async function leagueLossWorkflow(page,origin){
  await page.goto(origin,{waitUntil:'load'});
  const open=()=>page.evaluate(()=>go('Adventure','Playthrough'));
  await open();
+ await openNewRun(page);
  const form=page.locator('form[data-challenge=new]');
  await form.locator('[name=at]').fill('2025-01-01T00:00');
  await form.locator('button[type=submit]').click();
@@ -302,7 +335,7 @@ async function leagueLossWorkflow(page,origin){
  await credit(0);
  await page.getByText('Restart required',{exact:true}).waitFor();
  assert.equal(await event('victory').count(),0);
- await page.reload();await open();
+ await page.reload();await open();await enterRun(page);
  await credit(0);
  assert.equal((await state()).attempts[0].status,'failed');
  assert.equal((await state()).attempts[0].wins.length,1);
@@ -315,7 +348,7 @@ async function leagueLossWorkflow(page,origin){
  assert.equal(done.evidence.filter(x=>x.kind==='league-attempt').length,1);
  await page.getByText('Regional finale evidence pending',{exact:true}).waitFor();
  assert.equal(await page.locator('form[data-v5-regional-finale]').count(),0);
- await page.reload();await open();
+ await page.reload();await open();await enterRun(page);
  await credit(4);
  assert.deepEqual(await state(),done);
  assert.deepEqual(problems,[]);
