@@ -440,3 +440,14 @@ test('area guide lookups preserve exact scope, catalog order and source notes', 
       R.storyReviewCandidates.filter(x => x.areaId === route.id).map(x => x.id),route.id);
   }
 });
+
+test('Mistralton-area collection guidance does not turn pickups into story gates or map pins',()=>{
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(x=>[x.id,x]));
+ const cave=plan.get('chargestone-n'),tower=plan.get('celestial-bell');
+ assert.match(cave.note,/B1F.*two Nuggets.*west stairs.*1F hidden HP Up.*optional B2F stairs.*BrightPowder.*postgame six-sage hunt.*not verified map pins/);
+ assert.match(tower.note,/Route 7.*Ether.*2F.*Will-O-Wisp.*count it once.*3F.*Spell Tag.*4F.*Shadow Claw.*HM Defog.*None of these pickups is required.*not verified map pins/);
+ assert.deepEqual(objective(cave.id).targets,[['trainers','npc:unova:chargestone-cave:n-fourth']]);
+ assert.deepEqual(R.storyReviewCandidates.find(x=>x.id===tower.id).targets,[]);
+ assert.deepEqual(tower.previous.map(x=>x.id),[cave.id]);
+});
