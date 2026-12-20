@@ -35,10 +35,25 @@
   if(input.unitPrice!==null)num(input.unitPrice,"unit price");num(input.saleFeeRate,"sale fee",0,1);
   return net;
  }
+ function bestHealingStop(stops,net,from,to,time,due){
+  let best=null;
+  for(const c of stops){
+   const inbound=net.path(from,c.node),outbound=net.path(c.node,to);
+   if(!inbound||!outbound)continue;
+   const seconds=inbound.seconds+c.seconds+outbound.seconds;
+   const visitAt=Math.max(due,time+seconds),expense=inbound.cost+c.cost+outbound.cost;
+   // Arrive first, then prefer cheaper and shorter detours. Keep the first exact tie.
+   if(!best||(visitAt-best.visitAt||expense-best.expense||seconds-best.seconds)<0){
+    best={c,inbound,seconds,visitAt,expense};
+   }
+  }
+  return best;
+ }
  function simulate(input,order,net=validate(input)){
   if(!Array.isArray(order)||order.length!==input.sites.length||new Set(order).size!==order.length||order.some(id=>!input.sites.some(s=>s.id===id)))throw Error("Order must include every selected site once");
   let at=input.start,time=0,cost=0,items=0,known=true,budget=input.healing.initial;
   const steps=[],ready=new Map(input.sites.map(s=>[s.id,s.readyAfter])),h=input.healing;
+  let stops;
   const fail=(reason,site)=>({status:"unresolved",reason,site,order:[...order],steps,totalSeconds:time,cost});
   function travel(to,p){if(p===null)return false;if(p.steps.length){steps.push({kind:"travel",from:at,to,start:time,end:time+p.seconds,cost:p.cost,edges:p.steps.map(edgeKey)});time+=p.seconds;cost+=p.cost;}at=to;return true;}
   for(let cycle=0;cycle<input.cycles;cycle++)for(const id of order){
@@ -49,11 +64,10 @@
     if(h.mode==="none")return fail("Insufficient remaining healing capacity",id);
     if(h.mode==="items"){steps.push({kind:"heal-items",node:at,start:time,end:time+h.seconds,cost:h.cost});time+=h.seconds;cost+=h.cost;budget=h.capacity;}
     else {
-     const stops=[...h.centers.map(c=>({...c,kind:"heal-center",cost:0})),...(h.mode==="field"?h.fieldStops.map(c=>({...c,kind:"heal-field"})):[])];
+     stops??=[...h.centers.map(c=>({...c,kind:"heal-center",cost:0})),...(h.mode==="field"?h.fieldStops.map(c=>({...c,kind:"heal-field"})):[])];
      // A healing detour that fits inside a known cooldown wait costs no additional farming time.
-     const candidates=stops.map(c=>({c,in:net.path(at,c.node),out:net.path(c.node,s.node)})).filter(x=>x.in&&x.out).map(x=>{const seconds=x.in.seconds+x.c.seconds+x.out.seconds;return {...x,seconds,visitAt:Math.max(due,time+seconds),expense:x.in.cost+x.c.cost+x.out.cost}}).sort((a,b)=>a.visitAt-b.visitAt||a.expense-b.expense||a.seconds-b.seconds);
-     const x=candidates[0];if(!x)return fail(h.mode==="field"?"No reachable reviewed and timed healing detour":"No reachable reviewed and timed Pokémon Center detour",id);
-     travel(x.c.node,x.in);steps.push({kind:x.c.kind,node:at,start:time,end:time+x.c.seconds,cost:x.c.cost,...(x.c.kind==="heal-field"?{healerId:x.c.id,label:x.c.label}:{})});time+=x.c.seconds;cost+=x.c.cost;budget=h.capacity;
+     const x=bestHealingStop(stops,net,at,s.node,time,due);if(!x)return fail(h.mode==="field"?"No reachable reviewed and timed healing detour":"No reachable reviewed and timed Pokémon Center detour",id);
+     travel(x.c.node,x.inbound);steps.push({kind:x.c.kind,node:at,start:time,end:time+x.c.seconds,cost:x.c.cost,...(x.c.kind==="heal-field"?{healerId:x.c.id,label:x.c.label}:{})});time+=x.c.seconds;cost+=x.c.cost;budget=h.capacity;
     }
    }
    if(!travel(s.node,net.path(at,s.node)))return fail("No reviewed, unlocked and timed path",id);

@@ -810,6 +810,20 @@
     ],
     "browser": []
   },
+  "drop-route": {
+    "description": "Item farming routes, reviewed travel gates, cooldowns and healing stops",
+    "sources": [
+      "v5-preview/drop-route-planner.html",
+      "v5-preview/v5-drop-route-ui.js",
+      "v5-preview/v5-drop-route.js",
+      "v5-preview/v5-drop-route-bridge.js"
+    ],
+    "tests": [
+      "v5-preview/tests/drop-route.test.cjs",
+      "v5-preview/tests/drop-route-bridge.test.cjs"
+    ],
+    "browser": []
+  },
   "supply-market": {
     "description": "Manual supply planning and market summary",
     "sources": [

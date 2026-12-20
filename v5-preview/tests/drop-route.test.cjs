@@ -23,6 +23,16 @@ const test=require('node:test'),assert=require('node:assert/strict');
   assert.equal(r.totalSeconds,110);assert.equal(r.cost,4);assert.equal(r.steps.filter(x=>x.kind==="heal-center").length,1);assert.equal(r.netProfit,96);
   const noWait=api.simulate({...config,healing},["a","b"]);assert.equal(noWait.totalSeconds,32);assert.equal(noWait.cost,24);assert.equal(noWait.steps.filter(x=>x.kind==="heal-field").length,1);
  });
+ test("equal-cost healing detours prefer shorter duration and keep first exact tie",()=>{
+  const sites=[config.sites[0],{...config.sites[1],readyAfter:100}];
+  const field=id=>({id,label:id,node:A,reviewed:true,seconds:2,cost:0});
+  const healing={mode:"field",capacity:1,initial:1,centers:[{node:C,reviewed:true,seconds:5}],fieldStops:[field("first"),field("second")]};
+  const r=api.simulate({...config,sites,healing},["a","b"]);
+  assert.equal(r.totalSeconds,110);
+  assert.equal(r.steps.find(x=>x.kind==="heal-field").healerId,"first");
+  const exact={...healing,centers:[{node:A,reviewed:true,seconds:2}]};
+  assert.equal(api.simulate({...config,sites,healing:exact},["a","b"]).steps.find(x=>x.kind.startsWith("heal-")).kind,"heal-center");
+ });
  test("locked or untimed recovery remains excluded even during long wait",()=>{
   const sites=[config.sites[0],{...config.sites[1],readyAfter:100}],healing={mode:"field",capacity:1,initial:1,centers:[{node:C,reviewed:true,seconds:5}],fieldStops:[{id:"paid",label:"Paid recovery",node:A,reviewed:true,seconds:2,cost:20}]};
   const r=api.simulate({...config,sites,healing,timings:timings.filter(t=>t.seconds===10)},["a","b"]);assert.equal(r.totalSeconds,110);assert.equal(r.cost,24);assert.equal(r.steps.filter(x=>x.kind==="heal-field").length,1);
