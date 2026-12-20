@@ -361,3 +361,20 @@ test('replay audit separates versions and discrepancy direction, excluding confl
  const plan=A.battleControlPlan(a.context,'attacker item');assert.ok(plan.steps.some(x=>x.includes('no held item')));assert.throws(()=>A.battleControlPlan(a.context,'invalid'));
 
 });
+
+test('Advanced Dex computes stat totals only when requested and preserves stable ties and missing stats',()=>{
+ const assert=require('node:assert/strict');
+ let summaries=0;
+ const six={hp:10,attack:10,defense:10,sp_attack:10,sp_defense:10,speed:10};
+ const row=(id,name,stats)=>({id,name,stats,get yields(){summaries++;return null}});
+ const rows=[row(4,'Target High',{...six,hp:30}),row(3,'Target Tie',six),row(1,'Target Tie',six),
+  row(2,'Target Unknown',{speed:10}),row(5,'Excluded',{...six,hp:40})];
+ assert.deepEqual(A.search(rows,{q:'target'}).map(x=>x.id),[1,2,3,4]);
+ assert.equal(summaries,0);
+ assert.deepEqual(A.search(rows,{q:'target',stat:'speed',sort:'stat',min:10}).map(x=>x.id),[1,2,3,4]);
+ assert.equal(summaries,0);
+ assert.deepEqual(A.search(rows,{q:' TARGET ',stat:'total',sort:'stat',min:60}).map(x=>x.id),[4,1,3]);
+ // Six yield reads per summary, once per name match, including the incomplete row.
+ assert.equal(summaries,24);
+ assert.deepEqual(A.search(rows,{q:'1',stat:'total',sort:'stat'}).map(x=>x.id),[1]);
+});
