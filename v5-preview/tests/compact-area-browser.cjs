@@ -14,6 +14,7 @@ const server=createServer();
   await p.goto(origin);
   await p.waitForFunction(()=>v5ReadState.status==='ready');
   await p.evaluate(()=>go('Adventure','Guide'));
+  await p.getByText('Guide tools',{exact:true}).click();
   await p.getByRole('button',{name:'Routes & areas',exact:true}).click();
   const root=p.locator('[data-area-browser]');
   a.match(await root.locator('[data-ab-orientation="search"]').innerText(),/open its map, trainers, Pokémon, items and exits/);

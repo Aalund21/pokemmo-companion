@@ -7,7 +7,7 @@ const legacyMapRoutes=new Set(window.v5LegacyMapResearchRoutes||[]);
 const wikiGroup=['Companion wiki','Wiki',[['Find items & moves','Items & moves'],['Reference','Reference library'],['Seasonal event archive','Event archive'],['Raid reference','Raid guides']]];
 const groups={
  Adventure:[
-  ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Runs']]],
+  ['Guide','Guide',[['Area browser','Routes & areas'],['Regions','Regional progress'],['Playthrough','Guide',true],['Walkthrough reference','Walkthrough reference']]],
   ['Pokédex','Pokédex',[['Find Pokémon','Pokédex']]],
   wikiGroup,
   ['Map','Map',[['Map atlas','Atlas'],['Locations','Area search'],['Location atlas','Location index'],['Walking & Fly','Plan a route'],['Map connections','Connections'],['Regional travel','Region travel'],['Multi-stop trips','Multi-stop'],['Timed trips','Timed trips'],['Interior layouts','Interiors'],['Town terrain evidence','Map review']],true],
@@ -58,7 +58,8 @@ function grouped(m,active){
  const handled=new Set(available.flatMap(([route,,children])=>[route,...children.map(([id])=>id)]));
  if(m==='Adventure')for(const route of Object.keys(moves))handled.add(route);
  const current=available.find(([id,,children])=>id===active||children.some(([r])=>r===active));
- const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
+ const primary='<div class="vsub-primary" data-task-nav="'+esc(m)+'">'+available.map(([id,label])=>navButton(m,id,label,id==='Guide'&&current?.[0]==='Guide'?'Guide':id==='Pokédex'&&active==='Find Pokémon'?'Pokédex':active)).join('')+'</div>';
+ if(m==='Adventure'&&active==='Playthrough')return primary;
  const dex=current?.[0]==='Pokédex';
  const children=current?.[2].filter(([id,,hidden])=>pages.includes(id)&&!hidden&&(!dex||id!=='Find Pokémon')&&(m!=='Adventure'||!legacyMapRoutes.has(id)||id===active))||[];
  const menu=children.length?'<div class="vsub-extra" data-task-children aria-label="'+esc(current[1]==='Character profile'?'Character views':current[1]+' views')+'">'+children.map(([id,label])=>navButton(m,id,label,active)).join('')+'</div>':'';
