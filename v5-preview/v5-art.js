@@ -2,7 +2,7 @@
 const V5Art=(function art(){
  const validId=v=>Number.isSafeInteger(v);
  function itemPath(item){return validId(item?.icon_id)?'sprites/itemicons/'+item.icon_id+'.png':null}
- function speciesPaths(paths,id){if(!validId(id)||id<0)return [];return paths.filter(p=>typeof p==='string'&&new RegExp('^sprites/(?:monstericons|battlesprites)/'+id+'-[a-z0-9-]+\\.png$','i').test(p)).sort()}
+ function speciesPaths(paths,id){if(!validId(id)||id<0)return [];const pattern=new RegExp('^sprites/(?:monstericons|battlesprites)/'+id+'-[a-z0-9-]+\\.png$','i');return paths.filter(p=>typeof p==='string'&&pattern.test(p)).sort()}
  function index(paths){const bySpecies=new Map();for(const path of paths){if(typeof path!=='string')continue;const m=/^sprites\/(monstericons|battlesprites)\/(\d+)(?:-[a-z0-9-]+)?\.png$/i.exec(path);if(!m)continue;const id=Number(m[2]);if(!validId(id))continue;let row=bySpecies.get(id);if(!row)bySpecies.set(id,row=[]);row.push(path)}for(const row of bySpecies.values())row.sort();return bySpecies}
  function coverage(species,items,paths){const idx=index(paths),keys=new Set(paths);return {species:species.map(p=>({id:p.id,name:p.name,candidates:(idx.get(p.id)||[]).length})),items:items.map(p=>({id:p.id,name:p.name,available:keys.has(itemPath(p))}))}}
  function formCoverage(species,paths,links={}){
@@ -12,25 +12,27 @@ const V5Art=(function art(){
   if(!validId(p?.id)||p.id<0)continue;
   const candidates=[...new Set(idx.get(p.id)||[])],forms=[...new Set((Array.isArray(p.forms)?p.forms:[]).map(f=>f?.form_id).filter(validId))];
   if(!forms.length){missingMetadata.push({id:p.id,name:p.name});continue}
+  const iconCandidates=candidates.filter(x=>/^sprites\/monstericons\//i.test(x)).length,battleCandidates=candidates.length-iconCandidates;
   for(const form of forms)for(const variant of ['normal','shiny']){
    const k=key(p.id,form,variant),path=reviewedSpeciesPath(p,form,variant,links),status=path?(available.has(path)?'reviewed':'missing-file'):Object.prototype.hasOwnProperty.call(links||{},k)?'invalid-link':candidates.length?'needs-review':'no-candidates';
    counts[status]++;
-   rows.push({id:p.id,name:p.name,form,variant,status,iconCandidates:candidates.filter(x=>/^sprites\/monstericons\//i.test(x)).length,battleCandidates:candidates.filter(x=>/^sprites\/battlesprites\//i.test(x)).length});
+   rows.push({id:p.id,name:p.name,form,variant,status,iconCandidates,battleCandidates});
   }
  }
  return {counts,rows,missingMetadata};
 }
 function mapping(species,form,variant,path,keys){if(!species||!validId(species.id)||!validId(form)||!Array.isArray(species.forms)||species.forms.filter(x=>x?.form_id===form).length!==1||!['normal','shiny'].includes(variant)||!(index(keys).get(species.id)||[]).includes(path))throw Error('Choose a listed form and existing species artwork');return {speciesId:species.id,form,variant,path,verification:'Manually selected'}}
  function key(id,form,variant){return [id,form,variant].join(':')}
- function npcSpritePaths(paths,kind='all'){
+ function filterNpcSpritePaths(paths,kind,needle=''){
  if(!['all','trainer','overworld'].includes(kind))throw Error('Invalid sprite class');
- return paths.filter(p=>typeof p==='string'&&/^sprites\/(?:trainersprites|overworldsprites)\/(?:-?\d+\/)?-?\d+(?:-[a-z0-9]+)*\.png$/i.test(p)&&(kind==='all'||p.startsWith('sprites/'+(kind==='trainer'?'trainersprites':'overworldsprites')+'/'))).sort();
+ return paths.filter(p=>typeof p==='string'&&/^sprites\/(?:trainersprites|overworldsprites)\/(?:-?\d+\/)?-?\d+(?:-[a-z0-9]+)*\.png$/i.test(p)&&(kind==='all'||p.startsWith('sprites/'+(kind==='trainer'?'trainersprites':'overworldsprites')+'/'))&&(!needle||p.toLowerCase().includes(needle)));
 }
+function npcSpritePaths(paths,kind='all'){return filterNpcSpritePaths(paths,kind).sort()}
 function npcSpriteSearch(paths,{kind='all',query='',page=0,pageSize=24}={}){
  if(!Array.isArray(paths)||!Number.isSafeInteger(page)||page<0||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>48)throw Error('Invalid sprite search page');
  const needle=String(query??'').trim().toLowerCase();
  if(needle.length>200)throw Error('Sprite filter is too long');
- const matches=[...new Set(npcSpritePaths(paths,kind))].filter(path=>path.toLowerCase().includes(needle));
+ const matches=[...new Set(filterNpcSpritePaths(paths,kind,needle))].sort();
  const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.min(page,pages-1);
  return {paths:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,page:current,pages};
 }
