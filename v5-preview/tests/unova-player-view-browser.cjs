@@ -140,7 +140,7 @@ const boot=html.slice(start,end);
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
     if(u.pathname==='/api/unova-map/collectibles'){
      assert.equal(u.searchParams.get('area'),'Anville Town');
-     return route.fulfill({json:{area:'Anville Town',requestedArea:'Anville Town',items:[
+     return route.fulfill({json:{area:'Anville Town',requestedArea:'Anville Town',guide:[['Winter visit','Fixture season guidance']],items:[
       {name:'Rare Candy',kind:'gift',location:'Southeastern house',quantity:1,requires:null,floor:'1F'},
       {name:'Fixture Herb',kind:'hidden',location:'Fixture shelf',quantity:2,requires:['Surf'],floor:'B1F'},
       {name:'Fixture Note',kind:'item',location:'Unplaced reference',quantity:1,requires:null}
@@ -295,10 +295,15 @@ const boot=html.slice(start,end);
    const floorFilter=collection.getByLabel('Filter by listed floor');
    assert.equal(await floorFilter.inputValue(),'','Unlabeled map sections do not determine a floor');
    assert.match(await collection.innerText(),/3 of 3 listed entries/);
+   const guide=collection.locator('details').filter({hasText:'Optional collection route'});
+   assert.equal(await guide.getByText('Fixture season guidance').isVisible(),false);
+   await guide.locator('summary').click();
+   assert.equal(await guide.getByText('Fixture season guidance').isVisible(),true);
    await floorFilter.selectOption({label:'B1F'});
    assert.match(await collection.innerText(),/1 of 3 listed entries[\s\S]+Fixture Herb ×2[\s\S]+Field moves: Surf/);
    assert.equal(await collection.getByText('Rare Candy',{exact:true}).count(),0);
    assert.equal(await collection.getByText('Fixture Note',{exact:true}).count(),0);
+   assert.equal(await guide.getByText('Fixture season guidance').isVisible(),true);
    await floorFilter.selectOption({label:'Floor not listed'});
    assert.equal(await collection.getByText('Fixture Note',{exact:true}).count(),1);
    assert.equal(await collection.getByText('Fixture Herb ×2',{exact:true}).count(),0);

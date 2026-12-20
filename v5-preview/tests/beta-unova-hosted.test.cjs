@@ -120,5 +120,14 @@ test('Unova map item references use the exact area and retain floor and requirem
  const road=await (await fetch(url+query('Route 9'),{headers})).json();
  assert.equal(road.items.filter(i=>i.name==='TM Fling'&&i.kind==='gift').length,1);
  assert.equal(road.items.filter(i=>i.name==='Lemonade'&&i.kind==='hidden').length,1);
+ const guides=require('../reference/challenge-reference.json').collectionGuides;
+ for(const [area,id] of [['Route 7','route-7'],['Twist Mountain','twist-mountain'],['Icirrus City','icirrus-city']]){
+  const response=await fetch(url+query(area),{headers});
+  assert.equal(response.status,200);
+  const ref=await response.json(),canonical=require('../routes/unova-'+id+'.json');
+  assert.deepEqual(ref.guide,guides['unova:'+id]);
+  assert.deepEqual(ref.items.map(i=>i.name),canonical.items.map(i=>i.name),'guidance must not create or duplicate pickup rows');
+  assert.ok(ref.items.every(i=>!('x' in i)&&!('y' in i)&&!('tile' in i)));
+ }
  const open=await start(t,{});assert.equal((await fetch(open+query('Route 9'))).status,404);
 });

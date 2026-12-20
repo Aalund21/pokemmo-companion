@@ -1,6 +1,21 @@
 {
   "schemaVersion": 1,
   "reviewed": "2026-12-04",
+  "collectionGuides": {
+    "unova:route-7": [
+      ["On the way to Twist Mountain", "After Skyla, look for TM X-Scissor beyond the raised eastern path. The hidden Ultra Ball in the approach puddle is listed once under Twist Mountain; references disagree on the area boundary."]
+    ],
+    "unova:twist-mountain": [
+      ["Before Doctor Hank", "Check the main area north for Revive and south for Full Heal. The upper eastern tunnel has hidden Stardust and Moon Stone near Worker Heath. Check both sides of the middle tier for Hyper Potion and Ether. In the western tunnel, look for Nugget, the rock with hidden Revive, hidden Ether in the southwest, and PP Up in the northwest."],
+      ["Both seasons: Ice Rock", "TM Flash Cannon is one pickup east of the Ice Rock. From Doctor Hank, the walkthrough takes the southeast doorway in winter or the north doorway outside winter. The seasonal routes meet at the same Ice Rock room."],
+      ["Outside winter: Teppei", "On the north branch, check northwest of Black Belt Teppei for Great Ball and the dirt pile nearby for hidden Protein. In winter, leave both for a return visit."],
+      ["Winter return", "Look for hidden Iron in the northeast of the main area. Outside winter, leave it for a return visit. The TM west of Ace Trainer Jordan is one disputed pickup: sources say Spikes or Substitute. The eastern chamber reward and Darrell's hidden Super Potion are also unresolved; don't rely on them for this sweep."]
+    ],
+    "unova:icirrus-city": [
+      ["On arrival", "Speak to the Pokémon Center NPC for TM Brick Break. The two hidden balls, Great Ball and Timer Ball, are listed on the eastern cliff by the windmill."],
+      ["Winter return", "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."]
+    ]
+  },
   "sources": {
     "playthrough": {
       "type": "firsthand-playthrough",

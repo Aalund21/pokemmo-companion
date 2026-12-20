@@ -451,3 +451,15 @@ test('Mistralton-area collection guidance does not turn pickups into story gates
  assert.deepEqual(R.storyReviewCandidates.find(x=>x.id===tower.id).targets,[]);
  assert.deepEqual(tower.previous.map(x=>x.id),[cave.id]);
 });
+
+test('Route 7 and Twist Mountain notes preserve one pickup across different approaches',()=>{
+ const guides=R.collectionGuides;
+ const rows=Object.values(guides).flat();
+ assert.equal(rows.filter(([,note])=>note.includes('TM Flash Cannon')).length,1);
+ assert.match(guides['unova:route-7'][0][1],/Ultra Ball.*listed once under Twist Mountain/);
+ assert.match(guides['unova:twist-mountain'][1][1],/southeast doorway in winter.*north doorway outside winter.*same Ice Rock room/);
+ assert.match(guides['unova:twist-mountain'][2][1],/Great Ball.*hidden Protein.*In winter.*return visit/);
+ assert.match(guides['unova:twist-mountain'][3][1],/one disputed pickup.*Spikes or Substitute/);
+ assert.match(guides['unova:icirrus-city'][1][1],/second TinyMushroom.*not confirmed/);
+ assert.deepEqual(R.storyReviewCandidates.find(x=>x.id==='twist-surf').targets,[['items','surf']]);
+});

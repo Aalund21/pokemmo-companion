@@ -1,6 +1,7 @@
 'use strict';
 // Read only the bundled factual reference data. The original ROM is never read by the hosted service.
 const links=require('./beta-npc-native-links.cjs');
+const {collectionGuides}=require('./v5-challenge-reference.js');
  // Local ROM evidence: native actor key + exact script. Gift/trade item arguments were decoded from
  // script banks 700, 836 and 842, checked against item bank 54 and dialogue banks 382/457/460.
  // Shop counter positions/roles from bank 700 and map 535, corroborated by the original-game
@@ -392,7 +393,8 @@ function createReferenceIndex(source){
  npcReferences.collectibles=name=>{
   const route=lookup(name);if(!route)return null;
   const items=(route.items||[]).map(({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup})=>({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup}));
-  return {area:route.name,requestedArea:name,items};
+  const guide=collectionGuides[route.id];
+  return {area:route.name,requestedArea:name,items,...(guide?{guide}:{})};
  };
  return npcReferences;
 }
