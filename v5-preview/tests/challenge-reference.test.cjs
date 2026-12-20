@@ -502,3 +502,32 @@ test('Nimbasa guides separate side trips and field moves from the regional story
  assert.ok(plan.some(x=>x.id==='route5-cheren'));
  assert.ok(!plan.some(x=>x.areaId==='unova:anville-town'));
 });
+
+test('Castelia and Nacrene collection notes separate floors, choice gifts, and later story rewards',()=>{
+ const g=R.collectionGuides;
+ const [pier,battle,studio,plaza]=g['unova:castelia-city'];
+ assert.match(pier[1],/one evolution stone.*distinct outside Trainer IDs.*not first-visit requirements/);
+ assert.match(battle[1],/47F.*Scope Lens.*Revive.*55F.*Super Potion.*Geoff.*Exp\. Share/);
+ assert.match(studio[1],/11F.*one berry choice per day, not five/);
+ assert.match(plaza[1],/Amulet Coin.*all three battles.*Eviolite.*25 seen.*Smoke Ball.*after the rescue/);
+ const [visit,trade,story]=g['unova:nacrene-city'];
+ assert.match(visit[1],/one choice.*Miracle Seed.*Mystic Water.*Charcoal.*Wednesday-only Soda Pop/);
+ assert.match(trade[1],/held by the traded Petilil.*Cover Fossil becomes Tirtouga.*Plume Fossil becomes Archen/);
+ assert.match(story[1],/Basic Badge.*later Relic Castle story scene.*Dark Stone.*does not mean there is a second pickup/);
+ assert.deepEqual(R.storyReviewCandidates.find(x=>x.id==='nacrene-dark-stone').targets,[]);
+});
+
+test('Driftveil sweep keeps bridge randomness and postgame rewards out of the story',()=>{
+ const g=R.collectionGuides;
+ assert.match(g['unova:driftveil-drawbridge'][0][1],/shared random shadow pool, not seven fixed pickups/);
+ assert.match(g['unova:driftveil-city'][0][1],/Sitrus Berry is held by that Basculin.*Heart Scale gift/);
+ assert.match(g['unova:driftveil-city'][1][1],/hidden Heart Scale.*separate from the requested-move gift/);
+ assert.match(g['unova:driftveil-city'][2][1],/HM Fly.*west on foot.*Water Stone.*Surf/);
+ const [yard,warehouse,container]=g['unova:cold-storage'];
+ assert.match(yard[1],/Rocky Helmet.*hidden Super Potion.*hidden Dive Ball.*Heart Scale/);
+ assert.match(warehouse[1],/Net Ball.*TM Scald.*north, then east, then south.*visible Super Potion/);
+ assert.match(container[1],/NeverMeltIce.*four Plasma Grunts.*Zinzolin.*postgame/);
+ const plan=R.storyReviewCandidates;
+ assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
+ assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
+});
