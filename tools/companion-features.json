@@ -163,7 +163,8 @@
       "v5-preview/tests/atlas-marker-encounter-views.test.cjs"
     ],
     "browser": [
-      "v5-preview/tests/area-picker-browser.cjs"
+      "v5-preview/tests/area-picker-browser.cjs",
+      "v5-preview/tests/route-library-filters-browser.cjs"
     ]
   },
   "hosted-startup": {

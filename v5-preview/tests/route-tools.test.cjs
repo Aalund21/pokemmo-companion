@@ -1156,3 +1156,25 @@ test('workspace neighborhood preserves recorded direction, duplicates, and unres
  a.equal(index.linked('a','a'),true,'a recorded self-link stays visible only as an exit');
  for(const [id,target] of [['a','c'],['a','Unknown'],['stale','b']])a.equal(index.linked(id,target),false);
 });
+
+test('item access evaluates one field snapshot per search and preserves unknowns and alternatives',()=>{
+ const assert=require('node:assert/strict'),api=require('../v5-route-tools.js');
+ const routes=[{id:'u:synthetic',name:'Synthetic route',region:'Unova',items:[
+  {id:'a',name:'Alpha item',location:'North',requires:[],alternativeRequires:[['Surf'],['Bike']]},
+  {id:'b',name:'Beta item',location:'South',requires:['Surf']},
+  {id:'c',name:'Gamma item',location:'South',requires:['Bike'],requirementsUnknown:true}
+ ]}];
+ let reads=0;const available=[' Bicycle '];
+ available.map=function(fn){reads++;return Array.prototype.map.call(this,fn)};
+ const rows=api.accessItems(routes,available);
+ assert.equal(reads,1);
+ assert.deepEqual(rows.map(x=>x.access.status),['Listed field access met','Listed field access missing','Requirements unknown']);
+ assert.deepEqual(rows[0].access.missing,[['Surf'],[]]);
+ assert.deepEqual(api.accessItems(routes,available,{filter:'unknown',query:'gamma'}).map(x=>x.item.id),['c']);
+ assert.equal(reads,1);
+ available[0]='Surf';
+ assert.deepEqual(api.accessItems(routes,available,{filter:'met'}).map(x=>x.item.id),['a','b']);
+ assert.equal(reads,2);
+ assert.deepEqual(api.accessItems(routes,{}, {query:'not found'}),[]);
+ assert.throws(()=>api.accessItems(routes,{}, {query:'gamma'}),/Invalid field access list/);
+});
