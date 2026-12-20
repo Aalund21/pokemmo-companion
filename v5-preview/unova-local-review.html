@@ -486,22 +486,41 @@ function renderHostedCatalog(catalog,id,restore=null){
    const result=await readHostedCatalog(response);
    if(!current())return;
    if(result.requestedArea!==name||typeof result.area!=='string'||!Array.isArray(result.items)||result.items.length>300)throw Error('Unexpected area references');
-   message.textContent=result.items.length?'Area-wide reference, not exact map pins. These entries do not change saved progress.':'No items or gifts are listed for this area yet.';
+   if(!result.items.length){message.textContent='No items or gifts are listed for this area yet.';return}
+   message.textContent='Area-wide reference, not exact map pins. These entries do not change saved progress.';
    const groups=new Map();
    for(const item of result.items){const floor=item.floor||'Floor not listed';if(!groups.has(floor))groups.set(floor,[]);groups.get(floor).push(item)}
-   for(const [floor,items] of groups){
-    if(groups.size>1||floor!=='Floor not listed')el('h3',floor,collectionBody);
-    const list=el('ul','',collectionBody);list.style.cssText='padding-left:20px';
-    for(const item of items){
-     const row=el('li','',list);row.style.marginBottom='12px';
-     el('strong',item.name+(Number.isInteger(item.quantity)&&item.quantity>1?' ×'+item.quantity:''),row);
-     const method=item.kind==='hidden'?'Hidden pickup':item.kind==='gift'?'Gift':item.kind==='item'?'Pickup':item.kind;
-     el('div',[method,item.location].filter(Boolean).join(' · '),row);
-     const conditions=[item.requires?.length?'Field moves: '+item.requires.join(', '):'',item.requirementsUnknown||item.requires==null?'Requirements not fully verified':'',item.repeat,item.choiceGroup?'Alternative reward; choose one':''].filter(Boolean);
-     if(conditions.length)el('div',conditions.join(' · '),row);
-     if(item.note)el('div',item.note,row);
-    }
+   let floorFilter=null;
+   if(groups.size>1){
+    const label=el('label','Filter by listed floor ',collectionBody);
+    floorFilter=el('select','',label);floorFilter.style.cssText='max-width:100%;font:inherit';
+    el('option','All floors',floorFilter).value='';
+    for(const [index,floor] of [...groups.keys()].entries())el('option',floor,floorFilter).value=String(index);
    }
+   const count=el('p','',collectionBody);count.setAttribute('role','status');
+   const results=el('div','',collectionBody);
+   const renderItems=()=>{
+    results.replaceChildren();
+    const selectedFloor=floorFilter?.value??'';
+    const visibleGroups=[...groups].filter((_,i)=>selectedFloor===''||selectedFloor===String(i));
+    const visibleCount=visibleGroups.reduce((n,[,items])=>n+items.length,0);
+    count.textContent=visibleCount+' of '+result.items.length+' listed '+(result.items.length===1?'entry':'entries');
+    for(const [floor,items] of visibleGroups){
+     if(groups.size>1||floor!=='Floor not listed')el('h3',floor,results);
+     const list=el('ul','',results);list.style.cssText='padding-left:20px';
+     for(const item of items){
+      const row=el('li','',list);row.style.marginBottom='12px';
+      el('strong',item.name+(Number.isInteger(item.quantity)&&item.quantity>1?' ×'+item.quantity:''),row);
+      const method=item.kind==='hidden'?'Hidden pickup':item.kind==='gift'?'Gift':item.kind==='item'?'Pickup':item.kind;
+      el('div',[method,item.location].filter(Boolean).join(' · '),row);
+      const conditions=[item.requires?.length?'Field moves: '+item.requires.join(', '):'',item.requirementsUnknown||item.requires==null?'Requirements not fully verified':'',item.repeat,item.choiceGroup?'Alternative reward; choose one':''].filter(Boolean);
+      if(conditions.length)el('div',conditions.join(' · '),row);
+      if(item.note)el('div',item.note,row);
+     }
+    }
+   };
+   if(floorFilter)floorFilter.onchange=renderItems;
+   renderItems();
   }catch(error){if(current())message.textContent='Item references could not load. Close and try again.'}
  };
  const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
