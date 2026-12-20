@@ -463,3 +463,13 @@ test('Route 7 and Twist Mountain notes preserve one pickup across different appr
  assert.match(guides['unova:icirrus-city'][1][1],/second TinyMushroom.*not confirmed/);
  assert.deepEqual(R.storyReviewCandidates.find(x=>x.id==='twist-surf').targets,[['items','surf']]);
 });
+
+test('Dragonspiral Tower notes separate optional Surf and winter detours from the summit story',()=>{
+ const rows=R.collectionGuides['unova:dragonspiral-tower'];
+ assert.match(rows[0][1],/Old Gateau.*Nugget.*winter-only.*Surf.*TM Embargo.*hidden Heart Scale.*not for entering/);
+ assert.match(rows[1][1],/2F.*Super Potion.*Stardust.*3F.*Shiny Stone.*one-way.*4F.*Dragon Fang/);
+ assert.match(rows[2][1],/5F.*two separate Stardust.*one Revive.*6F.*Elixir.*None.*N's summit scene/);
+ const step=require('../v5-challenge.js').storyReferencePlan('Unova',routes).find(x=>x.id==='dragonspiral-n');
+ assert.match(step.note,/N.*summit/);
+ assert.doesNotMatch(step.note,/Embargo|Heart Scale|winter-only/);
+});

@@ -14,6 +14,11 @@
     "unova:icirrus-city": [
       ["On arrival", "Speak to the Pokémon Center NPC for TM Brick Break. The two hidden balls, Great Ball and Timer Ball, are listed on the eastern cliff by the windmill."],
       ["Winter return", "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."]
+    ],
+    "unova:dragonspiral-tower": [
+      ["Outside: story gift and optional detours", "Watch for Cedric Juniper's Old Gateau on the approach from Icirrus. The Nugget on the western entrance slope is winter-only; return in winter if needed. With Surf usable, check the eastern shore for TM Embargo and the nearby outer wall for a hidden Heart Scale. Surf is for those two pickups, not for entering the tower."],
+      ["2F–4F: pillars and ledges", "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."],
+      ["5F–6F: rings and final stairs", "On 5F check the ring bridges for two separate Stardust pickups and one Revive. Recorded play confirms the two Stardust pickups, but not which source-labeled rings they were on. On 6F check the northeast platform for Elixir before taking the final stairs. None of the optional pickups is needed for N's summit scene."]
     ]
   },
   "sources": {
