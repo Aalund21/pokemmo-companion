@@ -54,3 +54,23 @@ test('Brycen: candidate matching binds the exact Icirrus leader and separates th
 
 
 test('historical gym expansion retains pinned variants and is always partial',()=>{const mirror=require('../v5-gym-roster-seed.js');a.deepEqual(mirror,seed);a.equal(seed.gyms.length,37);a.equal(seed.gyms.reduce((n,g)=>n+g.variants.length,0),181);a.ok(seed.gyms.every(g=>g.coverage==='partial'));a.ok(!seed.gyms.some(g=>['unova:striaton-city','unova:opelucid-city','kanto:viridian-city'].includes(g.areaId)));for(const g of seed.gyms.slice(3)){a.ok(g.sourceScopeNote.includes('unverified'));a.ok(g.variants.every(v=>v.species.length===6));const q=match(seed,g,g.variants[0].species);a.ok(q.candidateIds.includes(g.variants[0].id));a.equal(q.canAutoSelect,false);}});
+
+test('fixed-catalog matcher validates once while isolating scopes and returned arrays',()=>{
+ const {createMatcher}=require('../v5-gym-roster-match');
+ let catalogReads=0;
+ const fixed=createMatcher({schemaVersion:1,get gyms(){catalogReads++;return seed.gyms;}});
+ a.equal(catalogReads,0);
+ const first=fixed(scope,['Aerodactyl']);
+ const built=catalogReads;
+ a.ok(built>0);
+ first.candidateIds.length=0;
+ first.rosters[0].species[0]='Not real';
+ first.nextSpecies.length=0;
+ a.deepEqual(fixed(scope,['Aerodactyl']),match(seed,scope,['Aerodactyl']));
+ for(const g of seed.gyms){
+  a.deepEqual(fixed(g,[g.variants[0].species[0]]),match(seed,g,[g.variants[0].species[0]]));
+ }
+ a.equal(catalogReads,built);
+ a.throws(()=>fixed(scope,null),/Expected observed/);
+ a.throws(()=>fixed({...scope,stage:'story'},[]),/Exact gym rematch/);
+});

@@ -626,9 +626,13 @@
       "v5-preview/tests/observed-roster-groups.test.cjs",
       "v5-preview/tests/team-tools.test.cjs",
       "v5-preview/tests/gym-story-conditional-rosters.test.cjs",
-      "v5-preview/tests/gym-rematch-rosters-batch1.test.cjs"
+      "v5-preview/tests/gym-rematch-rosters-batch1.test.cjs",
+      "v5-preview/tests/gym-roster-match.test.cjs",
+      "v5-preview/tests/gym-roster-ui-contract.test.cjs"
     ],
-    "browser": []
+    "browser": [
+      "v5-preview/tests/browser-smoke.cjs"
+    ]
   },
   "story-progression": {
     "description": "Story gates, dialogue, required battles, timing, sequence and evidence",
