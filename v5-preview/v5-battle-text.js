@@ -7,12 +7,12 @@ function moveIndex(moves){
  if(!Array.isArray(moves)||moves.length>20000)throw Error('Invalid move reference');
  const out=new Map();for(const m of moves){if(!Number.isInteger(m?.id)||typeof m.name!=='string'||!normalize(m.name))continue;const k=norm(m.name),list=out.get(k)||[];if(!list.some(x=>x.id===m.id))list.push({id:m.id,name:m.name});out.set(k,list)}return out;
 }
-function parse(line,moves){
+function parseWithMoves(line,lookup){
  if(typeof line!=='string'||line.length>500)throw Error('Enter a single reviewed battle message up to 500 characters');
  const text=normalize(line);if(!text)return null;
  // Alpha battle wording reviewed from visible gameplay. These are candidates only.
  const wild=/^The wild Alpha (.{1,80}?) used (.{1,120}?)!$/i.exec(text);
- if(wild){const hits=moveIndex(moves).get(norm(wild[2]))||[];return {kind:'move',text,actor:'The wild Alpha '+wild[1],wildAlphaSpecies:wild[1],moveText:wild[2],move:hits.length===1?hits[0]:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Explicit wild Alpha actor; still link to the reviewed encounter.'}}
+ if(wild){const hits=lookup(wild[2]);return {kind:'move',text,actor:'The wild Alpha '+wild[1],wildAlphaSpecies:wild[1],moveText:wild[2],move:hits.length===1?{...hits[0]}:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Explicit wild Alpha actor; still link to the reviewed encounter.'}}
  const might=/^The Alpha (.{1,80}?) is filled with wild might!$/i.exec(text);
  if(might)return {kind:'alpha-wild-might',text,wildAlphaSpecies:might[1],status:'candidate'};
  const boost=/^The wild Alpha (.{1,80}?)'s Attack, Defense, Sp\. Attack, Sp\. Defense, and Speed rose!$/i.exec(text);
@@ -23,7 +23,7 @@ function parse(line,moves){
  if(turn&&Number(turn[1])>0)return {kind:'turn-start',text,turn:Number(turn[1]),status:'candidate'};
  if(norm(text)==="oh, no! the pokémon broke free!")return {kind:'capture-break-free',text,status:'candidate'};
  const used=/^(.{1,100}?) used (.{1,120}?)!$/i.exec(text);
- if(used){const hits=moveIndex(moves).get(norm(used[2]))||[];return {kind:'move',text,actor:used[1],moveText:used[2],move:hits.length===1?hits[0]:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Actor label may be a nickname or opponent prefix; no individual or damage attribution inferred.'}}
+ if(used){const hits=lookup(used[2]);return {kind:'move',text,actor:used[1],moveText:used[2],move:hits.length===1?{...hits[0]}:null,status:hits.length===1?'candidate':hits.length?'ambiguous':'unmatched',notice:'Actor label may be a nickname or opponent prefix; no individual or damage attribution inferred.'}}
  const exact={"a critical hit!":'critical',"critical hit!":'critical',"it's super effective!":'super-effective',"it's not very effective…":'not-very-effective',"it's not very effective...":'not-very-effective',"it's not very effective!":'not-very-effective',"but it failed!":'failed',"but nothing happened!":'failed'};
  if(Object.hasOwn(exact,norm(text)))return {kind:exact[norm(text)],text,status:'candidate'};
  const patterns=[
@@ -40,13 +40,24 @@ function parse(line,moves){
  for(const [kind,re] of patterns){const m=re.exec(text);if(m)return {kind,text,actor:m[1],stat:m[2]??null,wording:m[3]??null,status:'candidate'}}
  return {kind:'unknown',text,status:'unmatched'};
 }
-function candidates(lines,moves){
+function moveLookup(moves){
+ let index;
+ return name=>(index??=moveIndex(moves)).get(norm(name))||[];
+}
+function parse(line,moves){return parseWithMoves(line,moveLookup(moves))}
+function candidatesWithMoves(lines,lookup){
  if(!Array.isArray(lines)||lines.length>100)throw Error('Invalid sampled text');
  const raw=lines.filter(x=>typeof x==='string'&&x.length<=500).map(normalize).filter(Boolean),out=new Map();
  // Keep line-level candidates; adjacent fragments may form a wrapped move message. No arbitrary substring matches.
- for(let i=0;i<raw.length;i++){for(const text of [raw[i],i+1<raw.length&&!/[!.?…]$/.test(raw[i])&&parse(raw[i+1],moves)?.kind==='unknown'?raw[i]+' '+raw[i+1]:null]){if(!text||text.length>500)continue;const q=parse(text,moves);if(q&&q.kind!=='unknown')out.set(q.text,q)}}
+ for(let i=0;i<raw.length;i++){for(const text of [raw[i],i+1<raw.length&&!/[!.?…]$/.test(raw[i])&&parseWithMoves(raw[i+1],lookup)?.kind==='unknown'?raw[i]+' '+raw[i+1]:null]){if(!text||text.length>500)continue;const q=parseWithMoves(text,lookup);if(q&&q.kind!=='unknown')out.set(q.text,q)}}
  return [...out.values()];
 }
+// A review scan uses one imported reference snapshot; do not retain it globally.
+function createCandidateReader(moves){
+ const lookup=moveLookup(moves);
+ return lines=>candidatesWithMoves(lines,lookup);
+}
+function candidates(lines,moves){return createCandidateReader(moves)(lines)}
 function groupSamples(rows,step){
  if(!Array.isArray(rows)||rows.length>120||!Number.isFinite(step)||step<=0)throw Error('Invalid text sample timeline');
  const groups=[];let last=-1,active=new Map();
@@ -100,6 +111,6 @@ function alphaEncounterCandidate(line,speciesName,characterName,moves){
  }
  return {kind:q.kind,clockSeconds:row.clockSeconds,confirmed:false};
 }
-return {parse,candidates,groupSamples,confirmEvent,visibleBattleLine,alphaEncounterCandidate};
+return {parse,candidates,createCandidateReader,groupSamples,confirmEvent,visibleBattleLine,alphaEncounterCandidate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=V5BattleText;
