@@ -21,9 +21,24 @@ const V5ReferenceFinder=(()=>{
  function search(rows,value,{kind='all',limit=14}={}){
   const q=norm(String(value??'').slice(0,120));if(!q)return [];
   if(!Number.isInteger(limit)||limit<1||limit>100)throw Error('Invalid result limit');
-  const terms=q.split(' '),numeric=/^\d+$/.test(q),rank=x=>x.key===q||x.qualified===q?0:numeric&&x.kind==='species'&&x.id===Number(q)?0:x.key.startsWith(q)?1:x.key.includes(q)?2:3;
-  return rows.filter(x=>(kind==='all'||x.kind===kind)&&(terms.every(t=>/^\d+$/.test(t)?x.words.includes(String(Number(t))):x.search.includes(t))||(numeric&&x.kind==='species'&&x.id===Number(q))))
-   .sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name)||a.context.localeCompare(b.context)||a.kind.localeCompare(b.kind)).slice(0,limit);
+  const terms=q.split(' ').map(t=>/^\d+$/.test(t)?{word:String(Number(t))}:{text:t});
+  const dexId=/^\d+$/.test(q)?Number(q):null;
+  const compare=(a,b)=>a.rank-b.rank||a.row.name.localeCompare(b.row.name)||a.row.context.localeCompare(b.row.context)||a.row.kind.localeCompare(b.row.kind);
+  const best=[];
+  rows.forEach(row=>{
+   if(kind!=='all'&&row.kind!==kind)return;
+   const dexMatch=dexId!==null&&row.kind==='species'&&row.id===dexId;
+   if(!dexMatch&&!terms.every(t=>t.word!==undefined?row.words.includes(t.word):row.search.includes(t.text)))return;
+   const rank=row.key===q||row.qualified===q||dexMatch?0:row.key.startsWith(q)?1:row.key.includes(q)?2:3;
+   const candidate={rank,row};
+   if(best.length===limit&&compare(candidate,best[limit-1])>=0)return;
+   // Insert after ties so the capped result keeps the original source order.
+   let lo=0,hi=best.length;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(compare(candidate,best[mid])<0)hi=mid;else lo=mid+1;}
+   best.splice(lo,0,candidate);
+   if(best.length>limit)best.pop();
+  });
+  return best.map(x=>x.row);
  }
  return {index,search,types};
 })();
