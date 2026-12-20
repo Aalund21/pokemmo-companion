@@ -138,6 +138,13 @@ const boot=html.slice(start,end);
     if(u.pathname==='/api/private-region-pack/v69'&&hostedFixture)return route.fulfill({contentType:'application/octet-stream',body:pack});
     if(u.pathname==='/v5-unova-map-refresh.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../v5-unova-map-refresh.js'),'utf8')});
     if(u.pathname==='/v5-map-npc-card.js')return route.fulfill({contentType:'text/javascript',body:require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-map-npc-card.js'),'utf8')});
+    if(u.pathname==='/api/unova-map/collectibles'){
+     assert.equal(u.searchParams.get('area'),'Anville Town');
+     return route.fulfill({json:{area:'Anville Town',requestedArea:'Anville Town',items:[
+      {name:'Rare Candy',kind:'gift',location:'Southeastern house',quantity:1,requires:null,floor:'1F'},
+      {name:'Fixture Herb',kind:'hidden',location:'Fixture shelf',quantity:2,requires:['Surf'],floor:'B1F'}
+     ]}});
+    }
     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Unova',requestedArea:'Anville Town',area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
 
     if(u.pathname==='/api/map-npc-references'){assert.deepEqual([...u.searchParams],[['region','Kanto'],['area','Route 3']]);return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Kanto',area:'Route 3',trainers:[{id:'fixture-lass',name:'Lass Janice',team:[{species:null,level:9}]}],gifts:[{name:'Fixture gift'}],shops:[{name:'Fixture shop'}],trades:[{name:'Fixture trade'}],npcs:[{name:'Fixture NPC'}]})})}
@@ -279,6 +286,17 @@ const boot=html.slice(start,end);
    assert.equal(requests.filter(x=>x.includes('/image/2')).length,1);
    assert.equal(await hosted.getByText('Map landmarks (2)',{exact:true}).count(),1);
    assert.equal(requests.filter(x=>x.endsWith('/npc-references')).length,0);
+   assert.equal(requests.filter(x=>x.endsWith('/collectibles')).length,0);
+   await hosted.getByRole('button',{name:'Items & gifts',exact:true}).click();
+   const collection=page.getByRole('dialog',{name:'Area items and gifts'});
+   await collection.getByText('Rare Candy',{exact:true}).waitFor();
+   assert.match(await collection.innerText(),/not exact map pins[\s\S]+1F[\s\S]+Rare Candy[\s\S]+Requirements not fully verified[\s\S]+B1F[\s\S]+Fixture Herb ×2[\s\S]+Field moves: Surf/);
+   const collectionBox=await collection.boundingBox();
+   assert.ok(collectionBox.x>=0&&collectionBox.x+collectionBox.width<=width);
+   await collection.getByRole('button',{name:'Close items and gifts'}).click();
+   assert.equal(await collection.isVisible(),false);
+   assert.equal(await hosted.getByLabel('Map section').inputValue(),'1');
+   assert.equal(requests.filter(x=>x.endsWith('/collectibles')).length,1);
    await hosted.getByLabel('Fit map').click();
    await areaCanvas.click({position:await areaCanvas.evaluate(c=>({x:(26.5/64)*c.clientWidth,y:(38.5/64)*c.clientHeight-7}))});
    const npc=page.getByRole('dialog',{name:'NPC card'});

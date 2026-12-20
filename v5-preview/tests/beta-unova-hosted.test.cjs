@@ -100,3 +100,25 @@ test('regional map NPC endpoint enforces authentication, methods and exact regio
  }
  const open=await start(t,{});assert.equal((await fetch(open+endpoint+'?region=Kanto&area=Route%203')).status,404);
 });
+
+test('Unova map item references use the exact area and retain floor and requirements without tile claims',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth},endpoint='/api/unova-map/collectibles';
+ const query=area=>endpoint+'?'+new URLSearchParams({area});
+ assert.equal((await fetch(url+query('Mistralton Cave'))).status,401);
+ assert.equal((await fetch(url+query('Mistralton Cave'),{method:'POST',headers})).status,405);
+ assert.equal((await fetch(url+query('Mistralton'),{headers})).status,404);
+ assert.equal((await fetch(url+query('Route 202'),{headers})).status,404);
+ const caveResponse=await fetch(url+query('Mistralton Cave'),{headers});
+ assert.equal(caveResponse.status,200);assert.equal(caveResponse.headers.get('cache-control'),'private, no-store');
+ const cave=await caveResponse.json();
+ assert.deepEqual(Object.keys(cave),['area','requestedArea','items']);
+ assert.equal(cave.items.length,13);
+ const hyper=cave.items.find(i=>i.name==='Hyper Potion');
+ assert.deepEqual(hyper.requires,['Strength']);assert.equal(hyper.floor,'1F');
+ assert.equal(cave.items.find(i=>i.name==='Super Repel').requires,null);
+ assert.ok(cave.items.every(i=>!('x' in i)&&!('y' in i)&&!('tile' in i)));
+ const road=await (await fetch(url+query('Route 9'),{headers})).json();
+ assert.equal(road.items.filter(i=>i.name==='TM Fling'&&i.kind==='gift').length,1);
+ assert.equal(road.items.filter(i=>i.name==='Lemonade'&&i.kind==='hidden').length,1);
+ const open=await start(t,{});assert.equal((await fetch(open+query('Route 9'))).status,404);
+});
