@@ -1,7 +1,7 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.V5DropCatalog=factory();})(globalThis,function catalogFactory(){
  const norm=x=>typeof x==="string"?x.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," "):"";
  const aliases={"grn apricorn":"green apricorn","blk apricorn":"black apricorn","pnk apricorn":"pink apricorn","wht apricorn":"white apricorn","blu apricorn":"blue apricorn","ylw apricorn":"yellow apricorn"};
- const itemKey=x=>aliases[norm(x)]||norm(x);
+ const itemKey=x=>{const key=norm(x);return aliases[key]||key;};
  const apricornRule=Object.freeze({
   cadence:"1 in-game day between harvests",
   eligibility:"Visit a healing center before harvesting. An elapsed day alone does not confirm harvest eligibility.",
@@ -38,7 +38,15 @@
   for(const l of leads){if(!l.item||!l.source||!l.region||!l.area)continue;const a=areaIndex.get(node(l.region,l.area));const base=a||{areaId:null,region:l.region,area:l.area,node:null,probability:null,cooldown:null,readyAfter:null,itemsPerSuccess:null};add({...base,source:l.source,resourceId:JSON.stringify([a?.areaId??[l.region,l.area],"lead",l.method,l.species||""]),item:l.item,method:l.method,species:l.species||"",unit:l.unit||null,cadence:"Unknown",requires:null,reportedRate:null,status:a?"community-lead":"unlinked-lead",location:"",note:l.note||"Community-listed acquisition lead; verify current conditions."});}
   return result.sort((a,b)=>a.region.localeCompare(b.region)||a.area.localeCompare(b.area)||a.method.localeCompare(b.method)||a.item.localeCompare(b.item));
  }
- function search(rows,filters={}){return rows.filter(r=>(!filters.region||r.region===filters.region)&&(!filters.item||itemKey(r.item).includes(itemKey(filters.item)))&&(!filters.area||norm(r.area).includes(norm(filters.area)))&&(!filters.method||norm(r.method).includes(norm(filters.method)))).map(r=>({...r,requires:r.requires&&[...r.requires]}));}
+ function search(rows,{region,item,area,method,species=""}={}){
+  const itemQuery=itemKey(item),areaQuery=norm(area),methodQuery=norm(method),speciesQuery=species.toLowerCase();
+  return rows.filter(row=>(!region||row.region===region)
+   &&(!item||itemKey(row.item).includes(itemQuery))
+   &&(!area||norm(row.area).includes(areaQuery))
+   &&(!method||norm(row.method).includes(methodQuery))
+   &&(!speciesQuery||String(row.species||"").toLowerCase().includes(speciesQuery)))
+   .map(row=>({...row,requires:row.requires&&[...row.requires]}));
+ }
  function canDraft(row){return Boolean(row?.node&&row.status!=="exchange-only"&&!/\b(?:event|raid|phenomenon|mission)\b/i.test(String(row.method||""))&&!/\b(?:event|raid|phenomenon|mission)\b/i.test(String(row.cadence||"")));}
  function draft(row,target,selected=[]){
   if(!row||row.status==="exchange-only")throw Error("Exchange costs and eligibility require a separate plan");
