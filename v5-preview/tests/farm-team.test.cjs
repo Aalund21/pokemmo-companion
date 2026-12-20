@@ -17,3 +17,25 @@ test('restoration purchases count only shortage',()=>{const q=F.budget({...input
 test('missing assumption rejected',()=>bad(()=>F.budget({...input,initialPP:''},R)));
 
 test('single role candidate list rejects duplicate eligible identities',()=>assert.throws(()=>F.candidates(idx,[owned[0],owned[0]],'held'),/Duplicate owned Pokémon identity/));
+
+test('candidate filters skip inspecting excluded species without skipping owned identity validation',()=>{
+ let reads=0;
+ const excluded={id:99,name:'Other species',get moves(){reads++;return [];}};
+ const fixture={sp:new Map([...idx.sp,[99,excluded]]),mv:idx.mv};
+ assert.equal(F.candidates(fixture,owned,'held',{query:'candidate a'}).rows[0].id,1);
+ assert.equal(F.candidates(fixture,owned,'held',{ownedOnly:true}).rows.length,2);
+ assert.equal(reads,0);
+ assert.throws(()=>F.candidates(fixture,[owned[0],owned[0]],'held',{query:'not present',ownedOnly:true}),/Duplicate owned Pokémon identity/);
+});
+
+test('combined roles load each eligible species learnset once and retain the first tied individual',()=>{
+ let reads=0;
+ const species={id:42,name:'Role fixture',get moves(){reads++;return [{id:10}];}};
+ const fixture={sp:new Map([[42,species]]),mv:idx.mv};
+ const rows=['first','second'].map(object_id=>({object_id,species_id:42,ability_name:'Frisk',moves:[{move_id:10}]}));
+ const plan=F.combine(fixture,rows,['frisk','held']);
+ assert.equal(reads,1);
+ assert.ok(plan.complete);
+ assert.deepEqual(plan.team.map(x=>x.id),['first']);
+ assert.deepEqual(plan.team[0].moves,[{id:10,name:'Thief',known:true}]);
+});
