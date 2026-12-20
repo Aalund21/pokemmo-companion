@@ -2,15 +2,34 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.V5MarketSummary=api})(globalThis,function(){
 'use strict';
 const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+const quote=row=>({row,prices:new Set([row.price])});
 function group(rows,query='',now=Date.now()){
  const q=norm(query),groups=new Map();
  for(const row of rows||[]){
-  if(!row||typeof row.name!=='string'||!norm(row.name)||!Number.isFinite(row.price)||row.price<0||!Number.isFinite(row.at)||row.at<=0||row.at>now)continue;
+  if(!row||typeof row.name!=='string'||!Number.isFinite(row.price)||row.price<0||!Number.isFinite(row.at)||row.at<=0||row.at>now)continue;
   const name=norm(row.name),note=norm(row.note);
-  if(q&&!(name+' '+note).includes(q))continue;
-  const key=JSON.stringify([name,note]),g=groups.get(key)||{key,rows:[]};g.rows.push(row);groups.set(key,g);
+  if(!name||(q&&!(name+' '+note).includes(q)))continue;
+  const key=JSON.stringify([name,note]);
+  let g=groups.get(key);
+  if(!g){g={key,count:0,last:null,prior:null};groups.set(key,g);}
+  g.count++;
+  // Keep only the two newest distinct timestamps. A tie retains its first row.
+  if(!g.last||row.at>g.last.row.at){
+   g.prior=g.last;
+   g.last=quote(row);
+  }else if(row.at===g.last.row.at){
+   g.last.prices.add(row.price);
+  }else if(!g.prior||row.at>g.prior.row.at){
+   g.prior=quote(row);
+  }else if(row.at===g.prior.row.at){
+   g.prior.prices.add(row.price);
+  }
  }
- return [...groups.values()].map(g=>{const sorted=g.rows.slice().sort((a,b)=>b.at-a.at),last=sorted[0],prior=sorted.find(x=>x.at<last.at),latestPrices=[...new Set(sorted.filter(x=>x.at===last.at).map(x=>x.price))],priorPrices=prior?[...new Set(sorted.filter(x=>x.at===prior.at).map(x=>x.price))]:[];return {key:g.key,name:last.name,note:last.note||'',last,prior:prior||null,count:sorted.length,latestPrices,change:prior&&latestPrices.length===1&&priorPrices.length===1?last.price-prior.price:null}}).sort((a,b)=>b.last.at-a.last.at||a.name.localeCompare(b.name));
+ return [...groups.values()].map(({key,count,last:latest,prior:previous})=>{
+  const last=latest.row,prior=previous?.row??null;
+  const change=previous&&latest.prices.size===1&&previous.prices.size===1?last.price-prior.price:null;
+  return {key,name:last.name,note:last.note||'',last,prior,count,latestPrices:[...latest.prices],change};
+ }).sort((a,b)=>b.last.at-a.last.at||a.name.localeCompare(b.name));
 }
 return {group};
 });

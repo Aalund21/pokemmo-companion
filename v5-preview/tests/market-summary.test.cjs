@@ -14,3 +14,24 @@ test('conflicting simultaneous quotes do not imply a price or price change',()=>
  const [p]=M.group([...rows,{name:'Leppa',price:130,at:30}],'',100);a.equal(p.change,null);a.deepEqual(p.latestPrices,[130]);
  a.equal(M.group([{name:'Leppa',price:-1,at:1},{name:'Leppa',price:1,at:0}],'',100).length,0);
 });
+
+test('out-of-order observations retain the first tied quote and only compare distinct timestamps',()=>{
+ const quote=(name,note,at,price)=>Object.freeze({name,note,at,price});
+ const first=quote('Ｌｅｐｐａ',' Stack ',30,0);
+ const prior=quote('Leppa','stack',20,7);
+ const rows=Object.freeze([
+  quote('Leppa','stack',10,5),first,prior,quote('Leppa','stack',11,99),
+  quote('Leppa','stack',20,7),quote('Leppa','stack',30,0),
+  quote('Leppa','stack',40,1),quote('Leppa','stack',40,2),
+  quote('Leppa','stack',21,9),quote('Leppa','stack',100,4),
+  quote('Leppa','single',40,6),quote('   ','stack',10,2)
+ ]);
+ const [group]=M.group(rows,'stack',40);
+ a.equal(group.count,9);a.equal(group.last,rows[6]);a.equal(group.prior,first);
+ a.deepEqual(group.latestPrices,[1,2]);a.equal(group.change,null);
+ const [older]=M.group(rows,'stack',30);
+ a.equal(older.last,first);a.equal(older.prior,rows[8]);
+ a.deepEqual(older.latestPrices,[0]);a.equal(older.change,-9);
+ const [earlier]=M.group(rows,'stack',20);
+ a.equal(earlier.last,prior);a.deepEqual(earlier.latestPrices,[7]);a.equal(earlier.change,-92);
+});
