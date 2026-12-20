@@ -444,7 +444,10 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await content.locator('#guideImport').count(),0);
    assert.equal(await content.getByRole('button',{name:'Set up the walkthrough',exact:true}).count(),0);
    await content.getByText('Guide tools',{exact:true}).click();
-   await content.getByRole('button',{name:'Walkthrough reference',exact:true}).click();
+   assert.equal(await content.getByRole('button',{name:'Walkthrough reference',exact:true}).count(),0);
+   assert.equal(await nav.getByRole('button',{name:'Route library',exact:true}).count(),0);
+   await open('Adventure','Companion wiki');
+   await nav.getByRole('button',{name:'Walkthrough reference',exact:true}).click();
    assert.equal(await content.getByRole('button',{name:'Set up the walkthrough',exact:true}).count(),1);
    await open('Workshop','Farming');
    await nav.getByText('Farming tools',{exact:true}).click();

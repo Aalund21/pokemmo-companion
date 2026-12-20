@@ -101,7 +101,7 @@ function guideTools(){
   const saved=profile.v4.drafts.challengeV5,r=V5Routes.find(r=>r.id===saved.area);
   return '<button type="button" data-playthrough-save="'+esc(name)+'">'+esc(name+' · '+(r?.name||saved.run.name))+'</button>';
  }).join(''):'';
- return details('Guide tools','<div class="flex vactions">'+btn('go','Routes & areas','Adventure|Area browser')+btn('go','Regional progress','Adventure|Regions')+btn('go','Walkthrough reference','Adventure|Walkthrough reference')+action('advanced','Advanced run setup')+'</div>'+saves,'v5-guide-tools');
+ return details('Guide tools','<div class="flex vactions">'+btn('go','Regional progress','Adventure|Regions')+action('advanced','Advanced run setup')+'</div>'+saves,'v5-guide-tools');
 }
 function startQuick(region){
  const home=Object.hasOwn(homeAreas,region)&&V5Routes.find(r=>r.id===homeAreas[region]&&r.region===region);
