@@ -462,8 +462,48 @@ function renderHostedCatalog(catalog,id,restore=null){
  const connectionHistory=[],previousMap=el('button','← Previous map',section);previousMap.hidden=true;previousMap.title='Return to the previous viewed section, not an in-game return path';
  function updateHistory(){previousMap.hidden=!connectionHistory.length;const prior=connectionHistory.at(-1);if(prior)previousMap.setAttribute('aria-label','Previous map: '+prior.area.name);else previousMap.removeAttribute('aria-label')}
  previousMap.onclick=()=>{const prior=connectionHistory.pop();if(!prior)return;areaPointers.clear();pinch=null;choose(prior.area,null,null,prior.index,prior);updateHistory()};
- function backToRegion(){npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;if(stage.mode()==='region')stage.refresh();else stage.openRegion()}
+ function backToRegion(){closeCollection();npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;if(stage.mode()==='region')stage.refresh();else stage.openRegion()}
  const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
+ const collect=el('button','Items & gifts',section);collect.type='button';
+ const collection=el('dialog','',p);collection.setAttribute('aria-label','Area items and gifts');
+ collection.style.cssText='width:min(560px,calc(100% - 24px));max-height:78dvh;overflow:auto;border:1px solid #486473;border-radius:12px;padding:14px;background:#10212d;color:#edf5f8;overflow-wrap:anywhere';
+ const collectionClose=el('button','Close items and gifts',collection);collectionClose.type='button';collectionClose.onclick=()=>collection.close();
+ const collectionTitle=el('h2','',collection),collectionBody=el('div','',collection);
+ let collectionRequest=null;
+ function closeCollection(){collectionRequest?.abort();collectionRequest=null;if(collection.open)collection.close()}
+ collection.onclose=()=>{if(!collection.open)closeCollection()};
+ collection.onclick=e=>{if(e.target!==collection)return;const r=collection.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)collection.close()};
+ collect.onclick=async()=>{
+  if(!area||collection.open)return;
+  const name=area.name,request=new AbortController();collectionRequest=request;
+  collectionTitle.textContent=name+' · Items & gifts';collectionBody.replaceChildren();
+  const message=el('p','Loading area references…',collectionBody);message.setAttribute('role','status');collection.showModal();
+  const current=()=>collectionRequest===request&&!request.signal.aborted&&collection.open&&id===sequence&&area?.name===name;
+  try{
+   const response=await fetch('/api/unova-map/collectibles?'+new URLSearchParams({area:name}),{signal:request.signal,credentials:'same-origin'});
+   if(response.status===404){if(current())message.textContent='No companion item reference for this exact area yet.';return}
+   if(!response.ok)throw Error('Item references unavailable');
+   const result=await readHostedCatalog(response);
+   if(!current())return;
+   if(result.requestedArea!==name||typeof result.area!=='string'||!Array.isArray(result.items)||result.items.length>300)throw Error('Unexpected area references');
+   message.textContent=result.items.length?'Area-wide reference, not exact map pins. These entries do not change saved progress.':'No items or gifts are listed for this area yet.';
+   const groups=new Map();
+   for(const item of result.items){const floor=item.floor||'Floor not listed';if(!groups.has(floor))groups.set(floor,[]);groups.get(floor).push(item)}
+   for(const [floor,items] of groups){
+    if(groups.size>1||floor!=='Floor not listed')el('h3',floor,collectionBody);
+    const list=el('ul','',collectionBody);list.style.cssText='padding-left:20px';
+    for(const item of items){
+     const row=el('li','',list);row.style.marginBottom='12px';
+     el('strong',item.name+(Number.isInteger(item.quantity)&&item.quantity>1?' ×'+item.quantity:''),row);
+     const method=item.kind==='hidden'?'Hidden pickup':item.kind==='gift'?'Gift':item.kind==='item'?'Pickup':item.kind;
+     el('div',[method,item.location].filter(Boolean).join(' · '),row);
+     const conditions=[item.requires?.length?'Field moves: '+item.requires.join(', '):'',item.requirementsUnknown||item.requires==null?'Requirements not fully verified':'',item.repeat,item.choiceGroup?'Alternative reward; choose one':''].filter(Boolean);
+     if(conditions.length)el('div',conditions.join(' · '),row);
+     if(item.note)el('div',item.note,row);
+    }
+   }
+  }catch(error){if(current())message.textContent='Item references could not load. Close and try again.'}
+ };
  const select=el('select','',section);select.setAttribute('aria-label','Map section');select.style.cssText='max-width:100%;font:inherit';
  const tools=el('div','',section);tools.className='file';tools.style.margin='8px 0';
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
@@ -489,7 +529,7 @@ function renderHostedCatalog(catalog,id,restore=null){
 
  let area=null,zoom=1,drawId=0;
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const o=el('option',v.label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
+ function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const o=el('option',v.label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
  function fitScale(){return Math.min(1,Math.max(1,viewport.clientWidth-2)/Math.max(1,canvas.width),Math.max(1,viewport.clientHeight-2)/Math.max(1,canvas.height))}
  function scale(){const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';native.setAttribute('aria-pressed',String(zoom===1));minus.title=factor<=fitScale()*1.01?'Zoom out to region':'Zoom out';plus.disabled=factor>=2;layoutExits()}
  function resolveConnection(m){
@@ -613,7 +653,7 @@ function renderHostedCatalog(catalog,id,restore=null){
    else stage.openRegion();
   }else if(restore.mode==='region')stage.openRegion();
  }
- return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
+ return {selection(){const v=!section.hidden&&area?.views[Number(select.value)];return {mode:stage.mode(),area:v?{name:area.name,zone:v.zone,matrix:v.matrix??null}:null}},dispose(){drawId++;closeCollection();npcCard?.close();stage.dispose();areaObserver?.disconnect()}};
 }
 // Proxies and HTTP compression may omit Content-Length. Bound decoded bytes, not headers.
 async function readHostedCatalog(response){

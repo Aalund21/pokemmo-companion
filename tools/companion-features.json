@@ -189,6 +189,7 @@
     "description": "Private map HTTP delivery, cache, release reader",
     "sources": [
       "v5-preview/beta-server.cjs",
+      "v5-preview/unova-local-review.html",
       "v5-preview/beta-unova-map-active.cjs",
       "v5-preview/beta-incremental-map-active.cjs",
       "v5-preview/beta-incremental-map-api.cjs",
@@ -198,6 +199,7 @@
     ],
     "tests": [
       "v5-preview/tests/beta-unova-map-active.test.cjs",
+      "v5-preview/tests/beta-unova-hosted.test.cjs",
       "v5-preview/tests/beta-map-archive.test.cjs",
       "v5-preview/tests/beta-map-storage.test.cjs",
       "v5-preview/tests/beta-incremental-map-active.test.cjs",
@@ -205,7 +207,8 @@
       "v5-preview/tests/beta-incremental-map-reader.test.cjs"
     ],
     "browser": [
-      "v5-preview/tests/incremental-map-refresh-browser.cjs"
+      "v5-preview/tests/incremental-map-refresh-browser.cjs",
+      "v5-preview/tests/unova-player-view-browser.cjs"
     ]
   },
   "npc-trainers": {
