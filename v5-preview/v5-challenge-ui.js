@@ -116,7 +116,18 @@ function panel(){
  return body;
 }
 window.v5PlaythroughRunOpen=()=>view()==='active'&&!!store().run;
+function openRunArea(id){
+ const d=store();
+ if(!d.run||!V5Routes.some(r=>r.id===id))return false;
+ view();runView='active';
+ if(d.area!==id){d.area=id;save()}
+ go('Adventure','Playthrough');
+ return true;
+}
+window.v5OpenRunArea=openRunArea;
 document.addEventListener('click',e=>{
+ const areaLink=e.target.closest('[data-playthrough-open-area]');
+ if(areaLink){openRunArea(areaLink.dataset.playthroughOpenArea);return}
  const key=e.target.closest('[data-playthrough-menu]')?.dataset.playthroughMenu;
  if(!key)return;
  const active=store().run;

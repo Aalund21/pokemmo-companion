@@ -46,6 +46,7 @@ async function workflow(page,origin){
  assert.equal(await form('exception').locator('option[value=coverage]').textContent(),'Encounter coverage');
 
  // The atlas must not fabricate an exit route just because one was requested.
+ await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await open('Map atlas');
  const imp=page.locator('form[data-atlas-form="import"]');
  const png=await page.evaluate(()=>{
@@ -82,7 +83,10 @@ async function workflow(page,origin){
  await finder.locator('[name=ordered]').uncheck();
  await finder.getByRole('button',{name:'Calculate next objective or exit'}).click();
  assert.equal(await preview.count(),0);
- await open('Playthrough');
+ const objectivesLink=page.getByRole('button',{name:'Review challenge objectives',exact:true});
+ await objectivesLink.evaluate(b=>{for(let d=b.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await objectivesLink.click();
+ await visible('Area objectives — Route 1');
 
  await form('exception').locator('[name=key]').selectOption('coverage');
  await form('exception').locator('[name=reason]').fill('Synthetic waiver on Kanto Route 1');
@@ -228,6 +232,7 @@ async function progressionWorkflow(page,origin){
  });
  await text('Imported: species');
  await page.evaluate(()=>go('Adventure','Playthrough'));
+ await openNewRun(page);
  await set('new','progression','return-later');
  await set('new','catchMode','area');
  await time('new',1);
