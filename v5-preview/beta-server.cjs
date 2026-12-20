@@ -107,7 +107,8 @@ function createServer({password='',username='beta',precompressed=false,assetCach
  const denied=limits?quota(limits.unauthorizedPerMinute,60000,now):null,requests=limits?quota(limits.requestsPerMinute,60000,now):null,egress=limits?quota(limits.bytesPerHour,3600000,now):null;
  return http.createServer(async(req,res)=>{
  const appPage=['/','/index.html','/api/discord-world-feed','/unova-local-review.html'].includes(String(req.url||'').split('?')[0]);
- const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"connect-src "+(discordFeed||expected&&appPage?"'self'":"'none'")+"; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
+ const guideMap=String(req.url||'').split('?')[0]==='/unova-local-review.html'&&new URLSearchParams(String(req.url||'').split('?')[1]).get('guide')==='1';
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':guideMap?'SAMEORIGIN':'DENY','Content-Security-Policy':"connect-src "+(discordFeed||expected&&appPage?"'self'":"'none'")+"; object-src 'none'; base-uri 'none'; frame-ancestors "+(guideMap?"'self'":"'none'")+"; form-action 'none'"};
  const send=(code,body='',extra={})=>{res.writeHead(code,{...headers,'Content-Type':'text/plain; charset=utf-8',...extra});res.end(req.method==='HEAD'?undefined:body)};
  const limited=q=>send(429,'Beta request budget reached. Try again later.',{'Retry-After':String(q.retryAfter)});
  try{

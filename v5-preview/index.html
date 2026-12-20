@@ -436,6 +436,17 @@ button.dex-evolution-stage{color:var(--accent);text-decoration:underline}
 /* Leave room for fixed navigation when the first-map pilot scrolls controls into view. */
 html:has([data-map-embedded-area="unova:anville-town"]){scroll-padding-block:16px 100px}
 [data-map-embedded-area="unova:anville-town"] :is(button,select,summary){scroll-margin-block:12px;touch-action:manipulation}
+
+.guide-play{display:grid;gap:6px;color:var(--text,#edf5f8);padding:0 0 8px}
+.guide-play>header,.guide-pages{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.guide-play h2{font-size:1.25rem;margin:0}.guide-play small{display:block;color:#aec4d1}
+.guide-map-frame{height:clamp(155px,31svh,360px);position:relative;overflow:hidden;border:1px solid #355969;border-radius:12px;background:#0b1721}
+.guide-map-frame iframe,.guide-map-frame svg{display:block;width:100%;height:100%;border:0}
+.guide-next,.guide-step{background:#10212d;border-radius:8px;padding:6px 9px}
+.guide-step p{font-size:.88rem;line-height:1.3;margin:3px 0 0}.guide-step small{display:inline}
+.guide-pages button,.guide-play header button{margin:0;padding:7px 8px;min-height:36px}.guide-pages span{font-size:.78rem}
+@media(max-width:600px){body:has(.guide-play) #v5AppClock,body:has(.guide-play) #vsub{display:none}
+.guide-map-frame{height:clamp(145px,29svh,250px)}}
 </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div id="v5OverviewCalendar" hidden></div><section id="v5-startup-warning" class="card" role="alert" hidden><h2>Companion did not load completely</h2><p>One or more app scripts could not load. Some screens may be missing. Avoid changing progress until the app loads completely. Retry when your connection or hosting limit allows; this reload does not clear local data.</p><button type="button" id="v5-startup-retry">Retry loading</button></section><script>
 (function(){
  const notice=document.getElementById('v5-startup-warning'),retry=document.getElementById('v5-startup-retry');

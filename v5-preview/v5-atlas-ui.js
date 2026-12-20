@@ -4,7 +4,7 @@ const T=V5TilePath,A=V5Atlas;
 let owner='',maps=[],loading='',loadEpoch=0,imageURL='',imageBlob=null,imageOwner='',imageMap='',busy=false,error='';
 const prefs=()=>V().ui.atlasV5??={layers:{},zoom:100,mode:'marker'};
 const {db,prepareAtlasBlob,writeAtlasMaps,withFreshAtlasRows,insertEmptyAtlas,deleteInsertedAtlas}=V5AtlasLocalStorage({A,getIndexedDB:()=>indexedDB,isCurrent:name=>state.current===name});
-async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
+async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Playthrough'&&rows.some(m=>m.tileGrid&&m.markers?.some(k=>k.routeCheckpoint))&&window.v5PlaythroughRunOpen?.())rerender();else if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
 function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
@@ -39,6 +39,29 @@ const regionAccessPrefs=()=>V().drafts.atlasRegionalAccessV5??={enabled:false,re
 const accessSnapshot=()=>T.regionalAccess(regionAccessPrefs().records,p().checks||{},regionAccessPrefs().flyMaps);
 const accessForRoute=(fallback=cross().unlocked)=>regionAccessPrefs().enabled?accessSnapshot():fallback;
 const localAccess=m=>regionAccessPrefs().enabled?(accessSnapshot().byRegion[m.region]||[]):cross().unlocked;
+// The Guide uses only exact checkpoint links and calibrated, owned grids.
+window.v5GuideReviewedLeg=function(r,target,prior,ctx){
+ const name=state.current;
+ if(owner!==name){queueMicrotask(()=>load(name));return null}
+ if((ctx.blockedObjectives||[]).some(x=>x.key===target))return null;
+ const candidates=gridMaps().filter(m=>m.owner===name&&m.blob instanceof Blob&&Number.isFinite(m.width)&&m.width>0&&Number.isFinite(m.height)&&m.height>0);
+ const R=V5RouteTools,links=R.mappedObjectives([r],candidates,ctx.checks);
+ const end=links.find(x=>x.key===target&&x.valid&&x.routeAllowed);
+ if(!end||!R.objectiveAccess(end,accessForRoute()).allowed)return null;
+ const m=candidates.find(x=>x.id===end.mapId);
+ const areaIds=[m.candidateEvidence?.routeId,m.visualReference?.routeId].filter(Boolean);
+ if(m.region!==r.region||(areaIds.length?areaIds.some(id=>id!==r.id):m.title.trim().toLowerCase()!==r.name.trim().toLowerCase()))return null;
+ const point=(x)=>({...T.cellAt(m.tileGrid,m.markers[x.index]),mapId:m.id});
+ try{
+  const to=point(end),z=T.center(m.tileGrid,to),priorLinks=links.filter(x=>prior.includes(x.key)&&x.valid&&x.done);
+  const from=priorLinks.length===1&&priorLinks[0].mapId===m.id?point(priorLinks[0]):null;
+  const result=from?T.multiFind([m],[],from,to,accessForRoute(),ctx.run.rules.avoid===true,prefs().avoidEncounters===true,Date.now()):null;
+  const path=result?.status==='Connected'&&result.steps.length>1?result.steps.map(p=>{const q=T.center(m.tileGrid,p);return q.x*m.width+','+q.y*m.height}).join(' '):'';
+  const radius=Math.max(2,Math.min(m.width,m.height)*.025);
+  const line=path?'<polyline points="'+path+'" fill="none" stroke="#183136" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><polyline points="'+path+'" fill="none" stroke="#85f7cc" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>':'';
+  return {note:(m.floor||m.title)+' • '+(path?'Reviewed path from the last completed step':'Exact checkpoint marked; walking path not verified'),markup:'<svg role="img" aria-label="'+esc(r.name+' map with next checkpoint')+'" viewBox="0 0 '+m.width+' '+m.height+'"><image width="'+m.width+'" height="'+m.height+'" href="'+esc(mapImageSource(m,name))+'"/>'+line+'<circle cx="'+z.x*m.width+'" cy="'+z.y*m.height+'" r="'+radius+'" fill="#ffe288" stroke="#112333" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'};
+ }catch{return null}
+};
 const accessRequirements=()=>[...new Set([...T.fieldAbilities,...cross().links.flatMap(x=>x.requires),...(typeof V5RouteTools==='undefined'||typeof V5Routes==='undefined'?[]:V5RouteTools.objectiveFieldRequirements(V5Routes))])].sort((a,b)=>a.localeCompare(b));
 const gridMaps=()=>maps.filter(m=>m.tileGrid&&T.sourceGridEligible(m));
 const mapLabel=m=>m.region+' · '+m.title+(m.floor?' · '+m.floor:'')+(m.reconstruction?.expansion?' · Expanded draft':'');
