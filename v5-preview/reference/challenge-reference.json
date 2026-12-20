@@ -16,7 +16,23 @@
       ["Winter return", "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."]
     ],
     "unova:route-4": [
+      ["Castelia side: sand and steps", "Look northwest of the south entrance for X Accuracy. On the western sand branch, use the trainers as landmarks: Poké Ball and Super Potion near Parasol Lady April, hidden Great Ball near the rest house, hidden Burn Heal by Gus, and TM Torment plus a hidden Super Potion near Shelby. Check the sand around Waylon for the hidden pickup listed as Hyper Potion."],
+      ["Nimbasa side: finish at the north gate", "Check near Keane for Burn Heal, west of Anna for Ether, and north of Jill for Potion. Speak to Juniper at the gate for the stack of ten Ultra Balls. A walkthrough also mentions a hidden Super Potion at a sign; its match to the existing records is unresolved."],
       ["Optional western detour", "Take the west branch of Route 4 and head north past the doctor for Desert Resort. You can sweep the outdoor pickups and upper castle before Nimbasa or combine them with the later story return. Leave the deep castle for when the story takes you back."]
+    ],
+    "unova:nimbasa-city": [
+      ["Station, houses and gates", "Watch for the Vs. Recorder near the Battle Subway entrance. Pick up Sun Stone upstairs in the house north of the Pokémon Center. The house west of it has HM Strength downstairs and the Soothe Bell upstairs; bring a Pokémon with high friendship for the bell. Check with the baseball player in the east gate for Macho Brace."],
+      ["Musical and amusement park", "Stop at the Musical for Bianca's Prop Case and ask the theater employee to the right about TM Echoed Voice. At the Ferris wheel, check below it for X Attack and southeast of it for the hidden Super Repel. The Bicycle, N battle, and Elesa's badge route remain separate story steps."],
+      ["Optional train detour", "Take the Anville Town train from the Battle Subway station for two source-listed pickups. Return on the train; you don't need to clear the Battle Subway or visit Anville for the story."]
+    ],
+    "unova:anville-town": [
+      ["From the station", "Look for the Depot Agent in the southeast house; a PokeMMO walkthrough shows a Rare Candy conversation, but the current gift conditions aren't confirmed. Check the grass north of that house for the hidden Ultra Ball. Take the train back to Nimbasa when done."]
+    ],
+    "unova:route-16": [
+      ["East gate detour: Cut now, Strength later if needed", "Check north of Backpacker Stephen for Rare Candy behind a Cut tree. The area records put TM Payback beyond the Strength boulder and Charcoal inside the fenced ground northwest of the bridge gate. If you can't use Strength in the field yet, leave those two for the return. This detour does not require crossing Marvelous Bridge."]
+    ],
+    "unova:route-5": [
+      ["West after Elesa", "After Cheren, check east of Lois for the hidden Poké Ball, the dark grass above the bridge approach for Zinc, and southwest of Michael for Revive. Look by the fence on the south side for the potion; the area record says Hyper Potion, but a PokeMMO walkthrough reports Super Potion. Treat it as one stop, not two."]
     ],
     "unova:desert-resort": [
       ["First visit: west and northwest", "From the doctor, check the west side for Fire Stone, the ranger side of the dunes for hidden Stardust, and the southwest rocks for the TM listed as Sand Tomb. Check the northwest corner for Heart Scale before heading toward the castle."],
