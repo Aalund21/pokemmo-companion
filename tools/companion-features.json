@@ -746,6 +746,7 @@
     ],
     "tests": [
       "v5-preview/tests/hunt-journal.test.cjs",
+      "v5-preview/tests/hunter-profile.test.cjs",
       "v5-preview/tests/hunt-history-analysis.test.cjs",
       "v5-preview/tests/hunt-personal-sync.test.cjs",
       "v5-preview/tests/hunt-resources.test.cjs",
