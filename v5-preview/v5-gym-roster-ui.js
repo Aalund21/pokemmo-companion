@@ -3,12 +3,12 @@
 'use strict';
 const key='gymRosterNotesExactV5',detail='v5-gym-roster-exact';
 const scopeId=g=>JSON.stringify([g.region,g.areaId,g.trainerId,g.stage]);
-const groups=V5GymRosterSeed.gyms;
+const groups=V5GymRosterSeed.gyms,matchRoster=V5GymRosterMatch.createMatcher(V5GymRosterSeed);
 const getGroup=id=>groups.find(g=>scopeId(g)===id);
 const read=()=>{const raw=V().ui[key];return {group:getGroup(raw?.scope)||groups[0],raw}};
 const states={'no-observations':'No observations yet','ambiguous':'Multiple documented matches','only-documented-match':'Only documented match — coverage incomplete','unique-reviewed-match':'Unique reviewed match','no-known-match':'No known match — reference may be incomplete','no-reference':'No reference'};
 function panel(){
- const {group,raw}=read(),scope=scopeId(group),draft=V5GymRosterDraft.recover(raw?.scope===scope?raw.names:null),q=V5GymRosterMatch.match(V5GymRosterSeed,group,draft.names);
+ const {group,raw}=read(),scope=scopeId(group),draft=V5GymRosterDraft.recover(raw?.scope===scope?raw.names:null),q=matchRoster(group,draft.names);
  const options=[['','Choose observed Pokémon'],...Array.from(new Set(group.variants.flatMap(v=>v.species))).sort().map(s=>[s,s])];
  const notes=draft.names.map((s,i)=>'<button type="button" data-roster-exact-remove="'+i+'" aria-label="Remove observation: '+esc(s)+'">'+esc(s)+' ×</button>').join(' ');
  const rows=q.rosters.map(v=>'<div class="vrow"><div><b>'+esc(v.id)+'</b><small>'+esc(v.species.join(' · '))+'</small><small>'+esc(q.candidateIds.includes(v.id)?'Compatible with observations':'Not compatible with observations')+'</small>'+L(v.source,'Source')+'</div></div>').join('');
@@ -20,7 +20,7 @@ document.addEventListener('submit',e=>{const action=e.target.dataset.rosterExact
  if(action==='scope'){const next=getGroup(f.scope);if(!next)return;write(next,[]);return}
  if(action!=='add'&&action!=='other')return;
  const next=V5GymRosterDraft.add(raw?.scope===scopeId(group)?raw.names:null,f.species);if(!next.ok)throw Error(next.reason);
- V5GymRosterMatch.match(V5GymRosterSeed,group,next.names);write(group,next.names);
+ matchRoster(group,next.names);write(group,next.names);
  }catch(err){alert(err.message)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-roster-exact-remove],[data-roster-exact-reset]');if(!b)return;const {group,raw}=read();if(b.dataset.rosterExactReset){write(group,[]);return}
  const i=b.dataset.rosterExactRemove;if(!/^[0-5]$/.test(i))return;const next=V5GymRosterDraft.remove(raw?.scope===scopeId(group)?raw.names:null,Number(i));if(next.ok)write(group,next.names);

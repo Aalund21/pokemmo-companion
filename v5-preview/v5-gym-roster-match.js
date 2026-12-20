@@ -28,11 +28,11 @@
   }
   return out;
  }
- function match(catalog,scope,observed=[]){
+ function matchFrom(lookup,scope,observed=[]){
   if(!Array.isArray(observed)||observed.length>100)throw Error('Expected observed opponent species in this battle only');
   // Repeated switch-ins do not count as new evidence. Treat all names as exact.
   const names=[...new Set(observed.map(norm).filter(Boolean))];
-  const bucket=index(catalog).get(scopeKey(scope));
+  const bucket=lookup().get(scopeKey(scope));
   if(!bucket)return {state:'no-reference',candidateIds:[],nextSpecies:[],rosters:[],canAutoSelect:false};
   const matching=bucket.variants.filter(v=>names.every(n=>v.names.has(n)));
   const candidates=ns=>ns.map(v=>({id:v.id,source:v.source,species:v.species.slice()}));
@@ -46,5 +46,12 @@
   const state=!names.length?'no-observations':matching.length===0?'no-known-match':matching.length>1?'ambiguous':bucket.coverage==='complete-reviewed'?'unique-reviewed-match':'only-documented-match';
   return {state,coverage:bucket.coverage,candidateIds:matching.map(v=>v.id),rosters:candidates(bucket.variants),nextSpecies,canAutoSelect:state==='unique-reviewed-match'};
  }
- return {match};
+ function match(catalog,scope,observed){return matchFrom(()=>index(catalog),scope,observed);}
+ // Use only for a fixed reference catalog. Observations and results remain per lookup.
+ function createMatcher(catalog){
+  let indexed;
+  const lookup=()=>indexed??=index(catalog);
+  return (scope,observed)=>matchFrom(lookup,scope,observed);
+ }
+ return {match,createMatcher};
 });
