@@ -33,3 +33,16 @@ test('23 known Johto trees show generation-independent PokeMMO harvest rules wit
  assert.ok(trees.some(r=>r.areaId==='johto:violet-city'&&r.item==='Ylw Apricorn'));
  assert.ok(!trees.some(r=>r.areaId==='johto:route-26'||/box/i.test(r.item)));
 });
+
+test('combined species search keeps order, exact region, alias matching and detached requirements',()=>{
+ const catalog=require('../v5-drop-catalog.js');
+ const match={region:"Johto",item:"Grn Apricorn",method:"Rock Smash",area:"Dark Cave",species:"Geodude",requires:["Rock Smash"]};
+ const source=[{...match,species:"Corsola"},match,{...match,species:"Alolan Geodude"},{...match,species:undefined},{...match,region:"Kanto"}];
+ const filters={region:"Johto",item:" Ｇｒｅｅｎ Apricorn ",area:" dark   cave ",method:"Smash"};
+ const results=catalog.search(source,{...filters,species:"GEoD"});
+ assert.deepEqual(results.map(r=>r.species),["Geodude","Alolan Geodude"]);
+ results[0].requires.push("Surf");
+ assert.deepEqual(match.requires,["Rock Smash"]);
+ assert.equal(catalog.search(source,{...filters,species:""}).length,4);
+ assert.equal(catalog.search(source,{...filters,species:" geodude "}).length,0);
+});
