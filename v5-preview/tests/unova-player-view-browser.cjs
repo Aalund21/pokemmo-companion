@@ -142,7 +142,8 @@ const boot=html.slice(start,end);
      assert.equal(u.searchParams.get('area'),'Anville Town');
      return route.fulfill({json:{area:'Anville Town',requestedArea:'Anville Town',items:[
       {name:'Rare Candy',kind:'gift',location:'Southeastern house',quantity:1,requires:null,floor:'1F'},
-      {name:'Fixture Herb',kind:'hidden',location:'Fixture shelf',quantity:2,requires:['Surf'],floor:'B1F'}
+      {name:'Fixture Herb',kind:'hidden',location:'Fixture shelf',quantity:2,requires:['Surf'],floor:'B1F'},
+      {name:'Fixture Note',kind:'item',location:'Unplaced reference',quantity:1,requires:null}
      ]}});
     }
     if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({contentType:'application/json',body:JSON.stringify({region:'Unova',requestedArea:'Anville Town',area:'Anville Town',routeId:'fixture',scriptLinks:{3097:'fixture-trainer'},trainers:[{id:'fixture-trainer',name:'Fixture Trainer',listedReward:500,rematchListed:true,team:[{species:'Lillipup',level:10}],rematchStages:[{stage:'Badge scaling',scaling:'Source-listed range',team:[{species:'Herdier',levelRange:{min:30,max:50},moves:['Crunch']}]}]}],npcs:[{name:'Gift giver',role:'Show a Pokémon',itemIds:['gift']}],gifts:[{id:'gift',name:'Rare Candy',location:'Show a Pokémon'}],shops:[{name:'Fixture shop',items:['Potion']}],trades:[{name:'Revive',input:'2 Escape Ropes'}],randomRewards:[]})});
@@ -291,6 +292,18 @@ const boot=html.slice(start,end);
    const collection=page.getByRole('dialog',{name:'Area items and gifts'});
    await collection.getByText('Rare Candy',{exact:true}).waitFor();
    assert.match(await collection.innerText(),/not exact map pins[\s\S]+1F[\s\S]+Rare Candy[\s\S]+Requirements not fully verified[\s\S]+B1F[\s\S]+Fixture Herb ×2[\s\S]+Field moves: Surf/);
+   const floorFilter=collection.getByLabel('Filter by listed floor');
+   assert.equal(await floorFilter.inputValue(),'','Unlabeled map sections do not determine a floor');
+   assert.match(await collection.innerText(),/3 of 3 listed entries/);
+   await floorFilter.selectOption({label:'B1F'});
+   assert.match(await collection.innerText(),/1 of 3 listed entries[\s\S]+Fixture Herb ×2[\s\S]+Field moves: Surf/);
+   assert.equal(await collection.getByText('Rare Candy',{exact:true}).count(),0);
+   assert.equal(await collection.getByText('Fixture Note',{exact:true}).count(),0);
+   await floorFilter.selectOption({label:'Floor not listed'});
+   assert.equal(await collection.getByText('Fixture Note',{exact:true}).count(),1);
+   assert.equal(await collection.getByText('Fixture Herb ×2',{exact:true}).count(),0);
+   await floorFilter.selectOption({label:'All floors'});
+   assert.equal(await collection.getByText('Rare Candy',{exact:true}).count(),1);
    const collectionBox=await collection.boundingBox();
    assert.ok(collectionBox.x>=0&&collectionBox.x+collectionBox.width<=width);
    await collection.getByRole('button',{name:'Close items and gifts'}).click();
