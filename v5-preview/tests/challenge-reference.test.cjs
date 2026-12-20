@@ -476,7 +476,7 @@ test('Dragonspiral Tower notes separate optional Surf and winter detours from th
 
 test('Desert Resort collection separates early items, the story descent, and postgame rewards',()=>{
  const guides=R.collectionGuides;
- assert.match(guides['unova:route-4'][0][1],/before Nimbasa.*Leave the deep castle/);
+ assert.match(guides['unova:route-4'].find(([title])=>title==='Optional western detour')[1],/before Nimbasa.*Leave the deep castle/);
  const desert=guides['unova:desert-resort'];
  assert.doesNotMatch(desert.slice(0,2).flat().join(' '),/RageCandyBar/);
  assert.match(desert[2][1],/after defeating Ghetsis.*RageCandyBar/);
@@ -486,4 +486,19 @@ test('Desert Resort collection separates early items, the story descent, and pos
  assert.match(postgame[1],/after Ghetsis.*Ryoku.*Volcarona.*PP Max.*Flare Blitz/);
  const plan=require('../v5-challenge.js').storyReferencePlan('Unova',routes);
  assert.doesNotMatch(plan.find(x=>x.id==='relic-castle-confrontation').note,/Ryoku|PP Max|Flare Blitz/);
+});
+
+test('Nimbasa guides separate side trips and field moves from the regional story',()=>{
+ const g=R.collectionGuides;
+ assert.match(g['unova:route-4'][0][1],/X Accuracy.*TM Torment/);
+ assert.match(g['unova:route-4'][1][1],/ten Ultra Balls.*unresolved/);
+ assert.match(g['unova:route-4'][2][1],/Desert Resort/);
+ assert.match(g['unova:nimbasa-city'][0][1],/Sun Stone.*HM Strength.*Soothe Bell.*friendship.*Macho Brace/);
+ assert.match(g['unova:nimbasa-city'][2][1],/Anville Town.*don't need.*for the story/);
+ assert.match(g['unova:anville-town'][0][1],/Rare Candy.*aren't confirmed.*hidden Ultra Ball/);
+ assert.match(g['unova:route-16'][0][1],/Rare Candy.*Cut tree.*TM Payback.*Strength.*Charcoal.*two for the return/);
+ assert.match(g['unova:route-5'][0][1],/Hyper Potion.*Super Potion.*one stop, not two/);
+ const plan=require('../v5-challenge.js').storyReferencePlan('Unova',routes);
+ assert.ok(plan.some(x=>x.id==='route5-cheren'));
+ assert.ok(!plan.some(x=>x.areaId==='unova:anville-town'));
 });

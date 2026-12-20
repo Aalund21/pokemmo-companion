@@ -121,7 +121,7 @@ test('Unova map item references use the exact area and retain floor and requirem
  assert.equal(road.items.filter(i=>i.name==='TM Fling'&&i.kind==='gift').length,1);
  assert.equal(road.items.filter(i=>i.name==='Lemonade'&&i.kind==='hidden').length,1);
  const guides=require('../reference/challenge-reference.json').collectionGuides;
- for(const [area,id] of [['Route 7','route-7'],['Twist Mountain','twist-mountain'],['Icirrus City','icirrus-city'],['Dragonspiral Tower','dragonspiral-tower'],['Route 4','route-4'],['Desert Resort','desert-resort'],['Relic Castle','relic-castle']]){
+ for(const [area,id] of [['Route 7','route-7'],['Twist Mountain','twist-mountain'],['Icirrus City','icirrus-city'],['Dragonspiral Tower','dragonspiral-tower'],['Route 4','route-4'],['Desert Resort','desert-resort'],['Relic Castle','relic-castle'],['Nimbasa City','nimbasa-city'],['Anville Town','anville-town'],['Route 16','route-16'],['Route 5','route-5']]){
   const response=await fetch(url+query(area),{headers});
   assert.equal(response.status,200);
   const ref=await response.json(),canonical=require('../routes/unova-'+id+'.json');
