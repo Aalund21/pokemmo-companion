@@ -25,7 +25,7 @@ function profileSetup(){
  return section('Profile setup','Imports and backups for this browser.')+
   card('Selected character','<p><b>'+esc(state.current)+'</b></p><p class="muted">Personal progress and snapshots stay with the selected character. Files are not uploaded.</p>')+
   setupCard('Import game exports','Open the existing importer for official resource ZIPs or JSON, owned Pokémon, and encounter snapshots.','Game exports')+
-  card('Private walkthrough',privateGuide?'<p>Walkthrough imported on this browser.</p>'+availableLink('Open Guide','Adventure','Guide'):'<p>Optional. Choose your private walkthrough JSON. It stays in this browser.</p><label>Choose private walkthrough file<input id="guideImport" type="file" accept=".json,application/json" style="width:100%;margin-top:10px"></label>')+
+  card('Private walkthrough',privateGuide?'<p>Walkthrough imported on this browser.</p>'+availableLink('Open walkthrough reference','Adventure','Walkthrough reference'):'<p>Optional. Choose your private walkthrough JSON. It stays in this browser.</p><label>Choose private walkthrough file<input id="guideImport" type="file" accept=".json,application/json" style="width:100%;margin-top:10px"></label>')+
   setupCard('Import private assets','Add local sprite and story resources without publishing your files.','Private assets')+
   setupCard('Back up or restore progress','Save or transfer companion progress with the existing backup tools.','Backup')+
   setupCard('Check artwork coverage','Check which artwork is available in this browser.','Artwork coverage');

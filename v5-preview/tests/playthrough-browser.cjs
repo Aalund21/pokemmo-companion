@@ -4,11 +4,12 @@ const {chromium}=require('playwright');
 const {createServer}=require('../beta-server.cjs');
 
 async function enterRun(page){
- const next=page.getByRole('button',{name:'Continue run',exact:true});
+ const next=page.getByRole('button',{name:'Continue',exact:true});
  if(await next.count()&&await next.isEnabled())await next.click();
 }
 async function openNewRun(page){
- await page.getByRole('button',{name:'New run',exact:true}).click();
+ await page.getByText('Guide tools',{exact:true}).click();
+ await page.getByRole('button',{name:'Advanced run setup',exact:true}).click();
  await page.getByText('More rules and start time',{exact:true}).click();
 }
 async function openRules(page){
@@ -35,7 +36,7 @@ async function workflow(page,origin){
  };
  await open('Playthrough');
  assert.equal(await form('new').count(),0);
- assert.equal(await page.getByRole('button',{name:'Continue run',exact:true}).isEnabled(),false);
+ assert.equal(await page.getByRole('button',{name:'Continue',exact:true}).isEnabled(),false);
  assert.equal(await page.locator('[data-playthrough-timing]').count(),0);
  await openNewRun(page);
  await form('new').locator('[name=catchMode]').selectOption('area');
@@ -129,8 +130,8 @@ async function workflow(page,origin){
  await page.getByRole('button',{name:'+ Trainer',exact:true}).click();
  assert.notEqual(await profile.inputValue(),original);
  await open('Playthrough');
- await page.getByRole('button',{name:'New run',exact:true}).waitFor();
- assert.equal(await page.getByRole('button',{name:'Continue run',exact:true}).isEnabled(),false);
+ await page.getByRole('button',{name:'New Game',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Continue',exact:true}).isEnabled(),false);
  await settings();await profile.selectOption(original);
  await open('Playthrough');
  await enterRun(page);
@@ -148,8 +149,8 @@ async function workflow(page,origin){
  const snapshot=await page.evaluate(()=>JSON.stringify(V().drafts.challengeV5));
  await page.getByRole('button',{name:'Run menu',exact:true}).click();
  assert.equal(await form('area').count(),0);
- await page.getByRole('button',{name:'New run',exact:true}).click();
- assert.match(await page.locator('body').innerText(),/Your saved run stays with/);
+ await page.getByRole('button',{name:'New Game',exact:true}).click();
+ assert.match(await page.locator('body').innerText(),/Choose your starting region/);
  await page.getByRole('button',{name:'Back',exact:true}).click();
  await enterRun(page);
  assert.equal(await page.evaluate(()=>JSON.stringify(V().drafts.challengeV5)),snapshot);
@@ -410,6 +411,46 @@ async function mappedOrderWorkflow(page,origin){
  console.log('Mapped order browser regression passed at '+page.viewportSize().width+' px');
 }
 
+async function simpleGameWorkflow(page,origin){
+ await page.goto(origin);
+ const guide=page.locator('#vsub').getByRole('button',{name:'Guide',exact:true});
+ await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
+ assert.equal(await guide.getAttribute('aria-current'),'page');
+ const newGame=page.getByRole('button',{name:'New Game',exact:true});
+ const resume=page.getByRole('button',{name:'Continue',exact:true});
+ const main=page.locator('#content');
+ assert.equal(await resume.isDisabled(),true);
+ assert.equal(await main.locator('input,select').count(),0);
+ assert.equal(await main.getByRole('heading',{name:'Full regional walkthrough'}).count(),0);
+ assert.equal(await page.locator('#vsub [data-task-children]').count(),0);
+ for(const [region,id,name] of [['Kanto','kanto:pallet-town','Pallet Town'],['Johto','johto:new-bark-town','New Bark Town'],['Hoenn','hoenn:littleroot-town','Littleroot Town'],['Sinnoh','sinnoh:twinleaf-town','Twinleaf Town'],['Unova','unova:nuvema-town','Nuvema Town']]){
+  await newGame.click();
+  assert.equal(await main.locator('input,select').count(),0);
+  assert.equal(await main.locator('[data-playthrough-region]').count(),5);
+  const button=main.getByRole('button',{name:region,exact:true});
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await main.getByText('Current area: '+name,{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.area),id);
+  assert.equal(await main.getByRole('combobox',{name:'Area',exact:true}).isVisible(),false);
+  await page.getByRole('button',{name:'Run menu',exact:true}).click();
+ }
+ await resume.click();
+ await main.getByText('Current area: Nuvema Town',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>Object.keys(state.profiles).length),5);
+ await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
+ await main.getByText('Current area: Route 1',{exact:true}).waitFor();
+ await page.reload();
+ await resume.click();
+ await main.getByText('Current area: Route 1',{exact:true}).waitFor();
+ await guide.click();
+ await main.getByText('Guide tools',{exact:true}).click();
+ await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
+ await main.getByText('Current area: Pallet Town',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>Object.values(state.profiles).find(x=>x.v4?.drafts?.challengeV5?.run?.name==='Unova playthrough').v4.drafts.challengeV5.area),'unova:route-1');
+ console.log('Guide New Game, five hometowns, isolated saves and Continue passed at '+page.viewportSize().width+' px');
+}
+
 const server=createServer();
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -417,6 +458,13 @@ const server=createServer();
  const browser=await chromium.launch({headless:true});
  try {
   for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+   const simple=await browser.newPage({viewport});
+   simple.setDefaultTimeout(10000);
+   try{
+    await simple.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await simpleGameWorkflow(simple,origin);
+   }finally{await simple.close()}
+
    const page=await browser.newPage({viewport});
    page.setDefaultTimeout(10000);
    try{await workflow(page,origin);console.log('Playthrough browser regression passed at '+viewport.width+' × '+viewport.height)}

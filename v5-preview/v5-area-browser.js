@@ -672,7 +672,7 @@ window.v5ReturnCompactSearch=function(id){
 };
 renderers[route]=panel;moduleTabs.Adventure.push(route);v5ReadPanels.add(route);
 const fullLibrary=renderers['Route library'];
-if(typeof fullLibrary==='function')renderers['Route library']=()=>'<p>'+btn('go','Routes & areas','Adventure|Area browser')+'</p>'+fullLibrary();
+if(typeof fullLibrary==='function')renderers['Route library']=()=>'<p><button type="button" data-wiki-area-search>Find another area</button></p>'+fullLibrary();
 const style=document.createElement('style');style.textContent=`
 .ab{--ab-ink:#edf5fd;--ab-muted:#a9c0d2;--ab-accent:#9debd4;--ab-panel:#152739;--ab-edge:#30485d;--ab-wash:#1b3044;--ab-chip:#30485c;max-width:660px;margin:12px auto;color:var(--ab-ink)}
 [data-theme=light] .ab{--ab-ink:#172b39;--ab-muted:#4c6474;--ab-accent:#155e48;--ab-panel:#fff;--ab-edge:#c1d0da;--ab-wash:#edf3f7;--ab-chip:#dbe6ed}

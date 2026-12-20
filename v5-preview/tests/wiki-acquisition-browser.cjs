@@ -19,8 +19,9 @@ async function flow(page,origin){
  await main.getByText('Shopping Mall Nine · Unova',{exact:true}).waitFor();
  await main.getByRole('button',{name:'TM - False Swipe',exact:true}).waitFor();
  await page.reload();await main.getByText('Shopping Mall Nine · Unova',{exact:true}).waitFor();
- await main.getByRole('button',{name:'Open in Route library',exact:true}).click();
- assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'unova:shopping-mall-nine');
+ await main.getByRole('button',{name:'Open area reference',exact:true}).click();
+ await main.getByRole('heading',{name:'Shopping Mall Nine',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>V().ui.compactAreasV5.id),'unova:shopping-mall-nine');
  await page.evaluate(()=>go('Adventure','Find items & moves'));
  await main.getByText('Shopping Mall Nine · Unova',{exact:true}).waitFor();
  for(let i=0;i<2;i++)await main.getByRole('button',{name:'Back to previous entry',exact:true}).click();

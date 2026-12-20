@@ -16,7 +16,7 @@ function hostedMap(){
 function mapLanding(){
  const embedded=window.v5EmbeddedAreaMapPanel?.();if(embedded)return embedded;
  return section('Map','Open a regional map, find an area, or plan a route.')+hostedMap()
-  +card('Find an area',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Route library')+'</div>'))
+  +card('Find an area',(window.v5MapAreaSearch?.()||'<div class="flex">'+shortcut('Find an area or interior','Area browser')+'</div>'))
   +card('Plan your next trip','<div class="flex">'+shortcut('Plan a route',walkingTab,'primary')+'</div>')
   +'<div class="flex">'+researchLink()+'</div>';
 }

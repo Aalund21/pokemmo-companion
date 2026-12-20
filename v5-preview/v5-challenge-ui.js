@@ -88,30 +88,62 @@ function storyReferencePanel(r,run){
  const entry=x=>'<div class="vrow"><div><b>'+esc(gymNames.get(x.id)?.name||x.id.replace(/-/g,' '))+'</b><small>'+esc(x.area+' · '+(x.kind==='review'?'Needs requirement review':x.kind==='gym'?'Badge reference':'Existing sourced checkpoint')+(x.sequenceStatus==='unsequenced'?' · Order not documented':x.sequenceStatus==='order-review'?' · Guide order needs review':'')+(x.missing?' · '+x.missing+' unresolved targets':'')+(x.evidenceState?' · '+labels[x.evidenceState]:''))+'</small><p>'+esc(x.note)+'</p>'+(x.visitStage?'<small>'+esc('Later visit: '+x.visitStage.label)+'</small>':'')+(x.previous.length?'<small>'+esc('Earlier guide references: '+x.previous.map(y=>y.id.replace(/-/g,' ')+': '+labels[y.state]).join(' · '))+'</small>':'')+(x.requirementStates.length?'<small>'+esc(x.requirementStates.map(y=>y.note+' — '+(y.state==='recorded'?'Prerequisite evidence recorded':'Prerequisite needs review')).join(' · '))+'</small>':'')+'<small>'+x.sources.map(y=>L(y.url,y.type)).join(' · ')+'</small></div>'+(x.available&&x.areaId!==r.id?'<button type="button" data-challenge-area-open="'+esc(x.areaId)+'">Open area</button>':'')+'</div>';
  return details('Regional story guide — '+r.region,'<p>'+rows.length+' references · '+rows.filter(x=>x.kind==='review').length+' awaiting requirement review. Linked milestones are displayed in guide order, with unsequenced references last. Independent branches may have alternate orders. Guide order and candidate requirements are advisory only; no additional completion or access credit is granted.</p>' +regionalCard+regionalReadinessCard(r,readiness)+visitCard+(local.length?local.map(entry).join(''):'<p>No additional guide records for this area.</p>')+'<details><summary>Other regional milestones ('+other.length+')</summary>'+other.map(entry).join('')+'</details>','v5challenge-story-guide');
 }
+const homeAreas={Kanto:'kanto:pallet-town',Johto:'johto:new-bark-town',Hoenn:'hoenn:littleroot-town',Sinnoh:'sinnoh:twinleaf-town',Unova:'unova:nuvema-town'};
 let menuProfile=null,runView='menu';
 function view(){
  if(menuProfile!==p()){menuProfile=p();runView='menu'}
  return runView;
 }
 const action=(key,label,attrs='')=>'<button type="button" data-playthrough-menu="'+key+'" '+attrs+'>'+label+'</button>';
+function guideTools(){
+ const other=Object.entries(state.profiles).filter(([name,profile])=>name!==state.current&&profile.v4?.drafts?.challengeV5?.run);
+ const saves=other.length?'<h3>Other saved games</h3>'+other.map(([name,profile])=>{
+  const saved=profile.v4.drafts.challengeV5,r=V5Routes.find(r=>r.id===saved.area);
+  return '<button type="button" data-playthrough-save="'+esc(name)+'">'+esc(name+' · '+(r?.name||saved.run.name))+'</button>';
+ }).join(''):'';
+ return details('Guide tools','<div class="flex vactions">'+btn('go','Regional progress','Adventure|Regions')+action('advanced','Advanced run setup')+'</div>'+saves,'v5-guide-tools');
+}
+function startQuick(region){
+ const home=Object.hasOwn(homeAreas,region)&&V5Routes.find(r=>r.id===homeAreas[region]&&r.region===region);
+ if(!home)return;
+ const next=C.newRun({id:uid(),name:region+' playthrough',at:Date.now()});
+ if(store().run){
+  const label=region+' run';
+  let name=label,n=2;
+  while(Object.hasOwn(state.profiles,name))name=label+' '+n++;
+  state.profiles[name]=blank();
+  state.current=name;
+  Object.assign(V().ui,{currentModule:'Adventure',sub:'Playthrough',tab:'V4'});
+ }
+ view();
+ Object.assign(store(),{run:next,area:home.id,quickStart:true});
+ runView='active';
+ save();rerender();
+ document.querySelector('[data-playthrough-menu="menu"]')?.focus({preventScroll:true});
+}
 function panel(){
  const run=store().run,stage=view();
+ if(stage==='region')return section('New Game','Choose your starting region.')+
+  '<div class="flex vactions">'+Object.keys(homeAreas).map(region=>'<button type="button" data-playthrough-region="'+region+'">'+region+'</button>').join('')+'</div>'+action('menu','Back');
  if(stage==='separate'&&run)return section('New run','Your saved run stays with '+esc(state.current)+'. Start another run under a new trainer.')+
   '<div class="flex vactions">'+action('trainer','Create trainer','class="primary"')+action('menu','Back')+'</div>';
  if(stage==='create'&&!run)return section('New run','Pick a style to get started.')+rulesPanel(null)+action('menu','Back');
- if(stage!=='active'||!run)return section('Playthrough runs',run?'Saved: '+esc(run.name):'No saved run for '+esc(state.current)+'.')+
-  '<div class="flex vactions">'+action('new','New run',run?'':'class="primary"')+action('continue','Continue run',run?'class="primary"':'disabled')+'</div>';
+ if(stage!=='active'||!run)return section('Adventure Guide',run?'Saved: '+esc(route()?.name||run.name):'')+
+  '<div class="flex vactions">'+action('new','New Game',run?'':'class="primary"')+action('continue','Continue',run?'class="primary"':'disabled')+'</div>'+guideTools();
  const d=store(),r=route();
  let body=section(esc(run.name),r?'Current area: '+esc(r.name):'Choose an area to start tracking progress.')+action('menu','Run menu');
- body+=card('Active run',esc(run.name)+' · '+run.catches.length+' reviewed catches · '+run.exceptions.length+' explicit exceptions.<p>'+esc(run.rules.mode)+' · trainers '+esc(run.rules.trainers)+' · items '+esc(run.rules.items)+'</p>'+formC('area',option('area','Area',[['','Choose exact area'],...V5Routes.map(r=>[r.id,r.region+' · '+r.name])],d.area),'Open area challenge'));
+ const areaPicker=formC('area',option('area','Area',[['','Choose exact area'],...V5Routes.map(r=>[r.id,r.region+' · '+r.name])],d.area),'Open area challenge');
+ body+=d.quickStart&&r?details('Jump to an area',areaPicker,'v5-guide-area-picker'):card('Active run',esc(run.name)+' · '+run.catches.length+' reviewed catches · '+run.exceptions.length+' explicit exceptions.<p>'+esc(run.rules.mode)+' · trainers '+esc(run.rules.trainers)+' · items '+esc(run.rules.items)+'</p>'+areaPicker);
  if(['team','both'].includes(run.rules.shinyMode))body+=partyPanel(run);
  body+=details('Run rules',rulesPanel(run),'v5-run-rules');
  if(!r)return body;
  const collect=collectionReader(),ctx=reviewed(run,r),q=collect(r),o=C.areaObjectives(ctx.run,r,ctx.checks,R,access()),g=C.areaGate(ctx.run,r,q,p().dex||{}),entries=o.rows.filter(x=>x.state!=='done'&&x.state!=='alternative-excluded'),species=q.pokemon.filter(x=>Number.isInteger(x.id)),opts=species.map(x=>[String(x.id),x.name]),methodOpts=[...new Set(species.flatMap(x=>x.rows.map(r=>r.method).filter(x=>typeof x==='string'&&x)))];
  const progress=C.progressSummary(run,o,g);
  body+=card('Challenge completion','<p><b>'+esc(progress.percent===null?'No selected requirements':progress.percent+'% completed')+'</b> · '+progress.done+'/'+progress.total+' actual requirements complete.</p><p>'+progress.deferred+' return later · '+progress.exceptions+' explicit exceptions · '+progress.review+' require review. This is current-visit progress, not full area or game completion. Later visits remain separate.</p>'+(ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+(typeof V5StoryEvidence!=='undefined'?'<p>Trainer and item credit uses this run’s reviewed evidence, not prior character-wide checkmarks. Record actual outcomes in Reviewed story progression below.</p>':'')+'');
- body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+(x.state==='future-stage'?'Later visit':x.state)+' · '+(x.visit||x.access))+'</small></span></div>').join('')+formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.filter(x=>['items','trainers'].includes(x.kind)&&x.state!=='future-stage').map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification')+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
- body+=card('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
+ const classification=formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.filter(x=>['items','trainers'].includes(x.kind)&&x.state!=='future-stage').map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification');
+ body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+(x.state==='future-stage'?'Later visit':x.state)+' · '+(x.visit||x.access))+'</small></span></div>').join('')+(d.quickStart?details('Review objective classifications',classification,'v5-guide-objective-review'):classification)+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
+ const encounterPanel=(d.quickStart&&run.rules.catchMode==='off'&&run.rules.shinyMode==='off')?((title,body)=>details(title,body,'v5-guide-encounters')):card;
+ body+=encounterPanel('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
  (!q.imported?'<p>Import official species references first.</p>':formC('coverage',evidence(),'Confirm area encounter coverage'))+
  (opts.length?formC('availability',grid(option('speciesId','Species',[['','Choose species'],...opts],'')+option('status','Actual availability',['available','deferred','unobtainable','unknown'],'unknown'))+evidence(),'Record availability')+formC('catch',grid(option('speciesId','Actually caught species',[['','Choose species'],...opts],'')+option('method','Exact listed encounter method',[['','Choose method'],...methodOpts],'')+timestamp())+ck('shiny','Verified actual shiny catch')+ck('ot','Verified original-trainer credit')+ck('confirmed','I caught this exact species here during this run'),'Record actual catch'):'<p>No resolved species in this area reference.</p>')+
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
@@ -120,6 +152,7 @@ function panel(){
  body+=optionalCollectionGuide(r,run)+(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
  return body;
 }
+window.v5ResetGuideMenu=()=>{view();runView='menu'};
 window.v5PlaythroughRunOpen=()=>view()==='active'&&!!store().run;
 function openRunArea(id){
  const d=store();
@@ -131,6 +164,15 @@ function openRunArea(id){
 }
 window.v5OpenRunArea=openRunArea;
 document.addEventListener('click',e=>{
+ if(currentModule==='Adventure'&&sub==='Playthrough'){
+  const region=e.target.closest('[data-playthrough-region]')?.dataset.playthroughRegion;
+  if(region&&view()==='region'){startQuick(region);return}
+  const name=e.target.closest('[data-playthrough-save]')?.dataset.playthroughSave;
+  if(name&&view()==='menu'&&Object.hasOwn(state.profiles,name)&&state.profiles[name].v4?.drafts?.challengeV5?.run){
+   state.current=name;Object.assign(V().ui,{currentModule:'Adventure',sub:'Playthrough',tab:'V4'});
+   view();runView='active';rerender();return;
+  }
+ }
  const areaLink=e.target.closest('[data-playthrough-open-area]');
  if(areaLink){openRunArea(areaLink.dataset.playthroughOpenArea);return}
  const key=e.target.closest('[data-playthrough-menu]')?.dataset.playthroughMenu;
@@ -147,14 +189,16 @@ document.addEventListener('click',e=>{
   if(p()===old)return;
   view();runView='create';go('Adventure','Playthrough');return;
  }
- if(key==='new')runView=active?'separate':'create';
+ if(key==='new')runView='region';
+ else if(key==='advanced')runView=active?'separate':'create';
  else if(key==='continue'&&active)runView='active';
  else if(key==='menu')runView='menu';
  else return;
  rerender();
- document.querySelector('[data-playthrough-menu]')?.focus({preventScroll:true});
+ document.querySelector('[data-playthrough-region],[data-playthrough-menu]')?.focus({preventScroll:true});
 });
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
+if(!moduleTabs.Adventure.includes('Walkthrough reference'))moduleTabs.Adventure.push('Walkthrough reference');
 window.v5ChallengeContext=()=>{const d=store(),r=route();return d.run&&r?{...reviewed(d.run,r),route:r,collection:collection(r),leagueNav:typeof V5StoryEvidence!=='undefined'?V5StoryEvidence.leagueNavigation(V().drafts.leagueAttemptsV5||[],d.run,r):null}:null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-area-open]');if(b&&!window.v5OpenAreaReference?.(b.dataset.challengeAreaOpen))alert('Area reference unavailable')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-challenge-return-open]');if(!b)return;const d=store(),id=b.dataset.challengeReturnOpen;if(!d.run||(d.run.deferrals||[]).every(x=>x.routeId!==id)||!V5Routes.some(r=>r.id===id))return;d.area=id;save();rerender()});

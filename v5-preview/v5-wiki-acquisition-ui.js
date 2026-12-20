@@ -31,7 +31,7 @@
    return head+card(d.name,'<button type="button" data-wiki-acquisition-back>Back to '+(s.stack.length>1?'previous entry':'search results')+'</button>'+
     title(d.name+(d.kind==='area'?' · '+d.region:' · '+d.kind))+
     (d.related.length?'<p>Related: '+d.related.map(x=>link(x.id,x.name)).join(' ')+'</p>':'')+
-    (d.kind==='area'?'<p>Acquisition sources at this location. These do not mark items collected or confirm a route.</p><button type="button" data-wiki-acquisition-route="'+esc(d.routeId)+'">Open in Route library</button>':'')+
+    (d.kind==='area'?'<p>Acquisition sources at this location. These do not mark items collected or confirm a route.</p><button type="button" data-wiki-acquisition-route="'+esc(d.routeId)+'">Open area reference</button>':'')+
     (d.kind==='area'?approach(destination(d.routeId,''))+navButtons(destination(d.routeId,'')):'')+body+(d.edges.length>n?'<p>'+n+' of '+d.edges.length+' entries shown. Search for an exact item or move to narrow the list.</p>':''));
   }
   const q=idx.search(s.query,s.kind);
@@ -68,8 +68,8 @@
   }
   const route=index().detail(s.stack.at(-1));
   if(route?.kind!=='area'||route.routeId!==b.dataset.wikiAcquisitionRoute)return;
-  V().ui.routeLibraryV5={...(V().ui.routeLibraryV5||{}),region:route.region,q:'',id:route.routeId};
-  save();go('Adventure','Route library');
+  if(window.v5OpenCompactArea?.(route.routeId))return;
+  window.v5OpenAreaWorkspace?.(route.routeId);
  });
  moduleTabs.Adventure.push(tab);renderers[tab]=panel;
 })();

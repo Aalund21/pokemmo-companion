@@ -21,7 +21,7 @@ function panel(r){
 }
 for(const name of ['Playthrough','Route library']){
  const prev=renderers[name];if(typeof prev!=='function')continue;
- renderers[name]=()=>{const output=prev();return output+panel(currentArea(name))};
+ renderers[name]=()=>{const output=prev();return output+(name!=='Playthrough'||globalThis.v5PlaythroughRunOpen?.()?panel(currentArea(name)):'')};
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-league-reference-link]');if(!b||!['Route library','Playthrough'].includes(sub))return;
