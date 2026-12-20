@@ -488,6 +488,11 @@ function renderHostedCatalog(catalog,id,restore=null){
    if(result.requestedArea!==name||typeof result.area!=='string'||!Array.isArray(result.items)||result.items.length>300)throw Error('Unexpected area references');
    if(!result.items.length){message.textContent='No items or gifts are listed for this area yet.';return}
    message.textContent='Area-wide reference, not exact map pins. These entries do not change saved progress.';
+   if(Array.isArray(result.guide)&&result.guide.length){
+    const guide=el('details','',collectionBody);
+    el('summary','Optional collection route',guide);
+    for(const [label,note] of result.guide){el('h3',label,guide);el('p',note,guide)}
+   }
    const groups=new Map();
    for(const item of result.items){const floor=item.floor||'Floor not listed';if(!groups.has(floor))groups.set(floor,[]);groups.get(floor).push(item)}
    let floorFilter=null;

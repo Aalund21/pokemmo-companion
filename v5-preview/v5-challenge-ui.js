@@ -70,6 +70,11 @@ function regionalReadinessCard(r,q){
  const destinations=q.destinations.map(id=>V5Routes.find(a=>a.id===id&&a.region===r.region)).filter(Boolean);
  return details('Field moves, travel and finale readiness','<h3>Field moves</h3>'+fields+'<p>Badge ownership and acquisition references alone do not confirm field use. Review regional access in the atlas.</p>'+btn('go','Map atlas','Adventure|Map atlas')+'<h3>Travel</h3><p>'+esc(q.port||'Port reference unavailable')+' · '+esc(q.firstTravelBadgeThreshold==='four-recorded'?'Four or more badges recorded':q.firstTravelBadgeThreshold==='unknown'?'Badge count unknown':'Fewer than four badges recorded')+'. The four-badge threshold applies to first travel only.</p>'+(q.plan?'<p>Saved travel plan: '+esc(q.plan.state+' · '+(q.plan.method||'No confirmed method'))+'</p>'+q.plan.steps.map(x=>'<p>'+esc(x)+'</p>').join(''):'<p>No saved travel plan for this region.</p>')+(q.cap?'<p>Obedience cap: '+esc(q.cap.cap===null?q.cap.source:'Lv '+q.cap.cap+' · '+q.cap.source)+'</p>':'')+(q.badgeMismatch?'<p>Saved cap badge count differs from the character checklist. Review both records.</p>':'')+btn('go','Regional travel','Adventure|Regional travel')+'<h3>Regional finale</h3>'+(q.finale?q.finale.rows.map(x=>'<p>'+esc(x.name+' · '+x.state)+'</p>').join(''):'<p>Run-scoped finale evidence requires review.</p>')+'<p>Eight badges do not establish League completion. Use the reviewed finale workflow.</p>'+destinations.map(a=>'<button type="button" data-challenge-area-open="'+esc(a.id)+'">'+esc(a.name)+'</button>').join(' '),'v5challenge-readiness');
 }
+function optionalCollectionGuide(r,run){
+ const notes=run.rules.items==='all'&&V5ChallengeReference.collectionGuides?.[r.id];
+ if(!notes?.length)return '';
+ return details('Optional collection route','<p>Source-listed landmarks, not verified map pins. These notes do not add required objectives.</p>'+notes.map(([label,note])=>'<h3>'+esc(label)+'</h3><p>'+esc(note)+'</p>').join(''),'v5challenge-collection');
+}
 function storyReferencePanel(r,run){
  const h=V().drafts.storyEvidenceV5||[],visit=C.storyGuideVisit(run,r),summary=C.regionalGuideProgress(run,r.region,V5Routes,h,regionData[r.region],p().checks||{}),readiness=regionalReadiness(r,run,h,summary);
  const rows=C.storySequenceEvidence(run,r.region,V5Routes,h,summary,readiness),local=rows.filter(x=>x.areaId===r.id),other=rows.filter(x=>x.areaId!==r.id);
@@ -96,7 +101,7 @@ function panel(){
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
- body+=(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
+ body+=optionalCollectionGuide(r,run)+(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
  return body;
 }
 if(!moduleTabs.Adventure.includes('Playthrough'))moduleTabs.Adventure.push('Playthrough');renderers.Playthrough=panel;
