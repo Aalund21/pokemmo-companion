@@ -487,3 +487,17 @@ test('Desert Resort collection separates early items, the story descent, and pos
  const plan=require('../v5-challenge.js').storyReferencePlan('Unova',routes);
  assert.doesNotMatch(plan.find(x=>x.id==='relic-castle-confrontation').note,/Ryoku|PP Max|Flare Blitz/);
 });
+
+test('Castelia and Nacrene collection notes separate floors, choice gifts, and later story rewards',()=>{
+ const g=R.collectionGuides;
+ const [pier,battle,studio,plaza]=g['unova:castelia-city'];
+ assert.match(pier[1],/one evolution stone.*distinct outside Trainer IDs.*not first-visit requirements/);
+ assert.match(battle[1],/47F.*Scope Lens.*Revive.*55F.*Super Potion.*Geoff.*Exp\. Share/);
+ assert.match(studio[1],/11F.*one berry choice per day, not five/);
+ assert.match(plaza[1],/Amulet Coin.*all three battles.*Eviolite.*25 seen.*Smoke Ball.*after the rescue/);
+ const [visit,trade,story]=g['unova:nacrene-city'];
+ assert.match(visit[1],/one choice.*Miracle Seed.*Mystic Water.*Charcoal.*Wednesday-only Soda Pop/);
+ assert.match(trade[1],/held by the traded Petilil.*Cover Fossil becomes Tirtouga.*Plume Fossil becomes Archen/);
+ assert.match(story[1],/Basic Badge.*later Relic Castle story scene.*Dark Stone.*does not mean there is a second pickup/);
+ assert.deepEqual(R.storyReviewCandidates.find(x=>x.id==='nacrene-dark-stone').targets,[]);
+});

@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "reviewed": "2026-12-04",
   "collectionGuides": {
+    "unova:castelia-city": [
+      ["Piers and Pokémon Center", "Ask the scientist on Thumb Pier for one evolution stone: Leaf, Fire, or Water. Check with the Pokémon Center NPC about gifts for Pokémon from distinct outside Trainer IDs. These are separate trade-collection milestones, not first-visit requirements; confirm the current offer with the NPC."],
+      ["Battle Company: 47F then 55F", "On 47F, talk to the clerk for the Quick Ball and Timer Ball gifts, find the scientist for Scope Lens, and check the southwest for Revive. On 55F, check the middle of the office for Super Potion and defeat Geoff for Exp. Share. This is an optional trainer battle, not a story gate."],
+      ["Streets and studio", "For TM Rest, take the lift to 11F in the west building on Castelia Street. The Studio asks to see a Pokémon of a particular type and offers one berry choice per day, not five daily rewards. On Narrow Street, speak to the person by the dumpster for Flash."],
+      ["Plaza and north exit", "For Amulet Coin, start at the fountain dancer, find and battle the other dancers on a dock and in the alley, then return to the fountain after all three battles. Before Route 4, check the southeast building's 47F for TM Attract and the northeast building for the scientist's Eviolite offer at 25 seen. Back at the Plasma hideout, Smoke Ball is an optional pickup after the rescue; the rescue itself is a story step."]
+    ],
+    "unova:nacrene-city": [
+      ["First visit: houses and café", "Check the railway fence for hidden Revive and the café musician's area for hidden Ultra Ball. The western house offers one choice: Miracle Seed for the Snivy answer, Mystic Water for Oshawott, or Charcoal for Tepig. Check at the café for the Wednesday-only Soda Pop special; return on Wednesday if you miss it."],
+      ["Trade and fossil return", "The Cheri Berry is held by the traded Petilil, not a loose pickup. If you took a fossil in Relic Castle, bring it to the museum to revive it: Cover Fossil becomes Tirtouga and Plume Fossil becomes Archen. Reviving it is optional and separate from the museum story."],
+      ["Story gifts happen on different visits", "Cheren gives the Chesto Berry on arrival and Bianca gives the Dowsing MCHN after the Basic Badge. After the later Relic Castle story scene, return to Lenora at the museum for the Dark Stone. A Light Stone label in older tables does not mean there is a second pickup."]
+    ],
     "unova:route-7": [
       ["On the way to Twist Mountain", "After Skyla, look for TM X-Scissor beyond the raised eastern path. The hidden Ultra Ball in the approach puddle is listed once under Twist Mountain; references disagree on the area boundary."]
     ],
