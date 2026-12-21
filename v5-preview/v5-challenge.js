@@ -430,6 +430,18 @@ function areaObjectives(run,route,checks,tools,access=null){
  rows.push(...unboundStory(run,route));
  return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review','visit-review','visit-evidence-review'].includes(x.state))};
 }
+// Full-completion pages are current-visit, run-scoped, one-time checkpoints.
+function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=new Set()){
+ if(run.rules.mode!=='completion')return [];
+ return objectives.rows.flatMap(x=>{
+  if(!['items','trainers'].includes(x.kind)||!x.wanted||used.has(x.key)||!['done','selected'].includes(x.state))return [];
+  const hit=tools.checkpoint([route],x.key),entry=hit?.entry;
+  if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.choiceGroup)return [];
+  const done=x.state==='done',action=!done&&!blocked.has(x.key)?{kind:x.kind,key:x.key}:null;
+  return [{title:x.name,note:[entry.floor,entry.location,entry.note].filter(Boolean).join(' · ')||'Exact landmark not yet reviewed.',done,action,keys:[x.key]}];
+ });
+}
+
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
  if(input.confirmed!==true||at<run.startedAt||!Number.isInteger(id)||id<1||id>649||p.length!==1||!p[0].rows.length||p[0].obtainable===false||!label(input.method)||!p[0].rows.some(r=>r.method===input.method))throw Error('Confirm a real catch during this run, exact species, area and listed method');
@@ -680,5 +692,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

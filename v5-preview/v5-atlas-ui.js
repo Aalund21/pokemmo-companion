@@ -47,14 +47,18 @@ window.v5GuideReviewedLeg=function(r,target,prior,ctx){
  const candidates=gridMaps().filter(m=>m.owner===name&&m.blob instanceof Blob&&Number.isFinite(m.width)&&m.width>0&&Number.isFinite(m.height)&&m.height>0);
  const R=V5RouteTools,links=R.mappedObjectives([r],candidates,ctx.checks);
  const end=links.find(x=>x.key===target&&x.valid&&x.routeAllowed);
- if(!end||!R.objectiveAccess(end,accessForRoute()).allowed)return null;
+ if(!end)return null;
  const m=candidates.find(x=>x.id===end.mapId);
  const areaIds=[m.candidateEvidence?.routeId,m.visualReference?.routeId].filter(Boolean);
  if(m.region!==r.region||(areaIds.length?areaIds.some(id=>id!==r.id):m.title.trim().toLowerCase()!==r.name.trim().toLowerCase()))return null;
  const point=(x)=>({...T.cellAt(m.tileGrid,m.markers[x.index]),mapId:m.id});
  try{
-  const to=point(end),z=T.center(m.tileGrid,to),priorLinks=links.filter(x=>prior.includes(x.key)&&x.valid&&x.done);
-  const from=priorLinks.length===1&&priorLinks[0].mapId===m.id?point(priorLinks[0]):null;
+  const patrol=V().drafts.trainerPatrolV5,to=point(end);
+  if(R.guidePatrolTarget(r,m,end,to,patrol))return {moving:true,note:'This trainer moves. Check the surrounding area rather than a fixed tile.'};
+  if(!R.objectiveAccess(end,accessForRoute()).allowed)return null;
+  const z=T.center(m.tileGrid,to),priorLinks=links.filter(x=>prior.includes(x.key)&&x.valid&&x.done);
+  const previous=priorLinks.length===1&&priorLinks[0].mapId===m.id?point(priorLinks[0]):null;
+  const from=previous&&!R.guidePatrolTarget(r,m,priorLinks[0],previous,patrol)?previous:null;
   const result=from?T.multiFind([m],[],from,to,accessForRoute(),ctx.run.rules.avoid===true,prefs().avoidEncounters===true,Date.now()):null;
   const path=result?.status==='Connected'&&result.steps.length>1?result.steps.map(p=>{const q=T.center(m.tileGrid,p);return q.x*m.width+','+q.y*m.height}).join(' '):'';
   const radius=Math.max(2,Math.min(m.width,m.height)*.025);
