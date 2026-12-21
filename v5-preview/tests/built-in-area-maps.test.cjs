@@ -212,7 +212,7 @@ test('second-gym Kanto and Johto corridors keep unresolved cave sections distinc
 });
 
 test('Hoenn Sinnoh Unova second-gym reference corridors retain known directions and unplaced sections',()=>{
- for(const [file,count,selected] of [["hoenn-route-116",2,"starter-grass"],["hoenn-rusturf-tunnel",0,"starter-rustboro"],["hoenn-dewford-town",2,"starter-boat"],["hoenn-route-106",3,"starter-beach"],["hoenn-granite-cave",0,"starter-entrance"],["sinnoh-route-204",2,"starter-cave"],["sinnoh-ravaged-path",0,"starter-south-mouth"],["sinnoh-floaroma-town",3,"starter-shop"],["sinnoh-floaroma-meadow",2,"starter-key"],["sinnoh-valley-windworks",1,"starter-plant"],["sinnoh-route-205",3,"starter-forest"],["sinnoh-eterna-forest",2,"starter-gates"],["sinnoh-eterna-city",3,"starter-gym"],["unova-dreamyard",1,"starter-gift"],["unova-route-3",3,"starter-rival"],["unova-wellspring-cave",0,"starter-entrance"],["unova-nacrene-city",2,"starter-gym"]]){
+ for(const [file,count,selected] of [["hoenn-route-116",2,"starter-grass"],["hoenn-rusturf-tunnel",0,"starter-rustboro"],["hoenn-dewford-town",2,"starter-boat"],["hoenn-route-106",3,"starter-beach"],["hoenn-granite-cave",0,"starter-entrance"],["sinnoh-route-204",2,"starter-cave"],["sinnoh-ravaged-path",0,"starter-south-mouth"],["sinnoh-floaroma-town",2,"starter-shop"],["sinnoh-floaroma-meadow",2,"starter-key"],["sinnoh-valley-windworks",1,"starter-plant"],["sinnoh-route-205",3,"starter-forest"],["sinnoh-eterna-forest",2,"starter-gates"],["sinnoh-eterna-city",3,"starter-gym"],["unova-dreamyard",1,"starter-gift"],["unova-route-3",3,"starter-rival"],["unova-wellspring-cave",0,"starter-entrance"],["unova-nacrene-city",2,"starter-gym"]]){
  const route=require('../routes/'+file+'.json'),id=route.id; a.equal(M.available(id,Atlas,route),true);const h=M.render(id,{selected},Atlas,route);a.equal((h.match(/data-starter-landmark=/g)||[]).length,count);a.ok(h.includes('data-builtin-room="'+selected+'" aria-pressed="true"'));a.match(h,/Not to scale/);if(!count){a.match(h,/data-starter-unplaced/);a.doesNotMatch(h,/data-starter-map/);}const v=M.room(id,selected,Atlas,route);if(v.x===null)a.ok(!h.includes('data-starter-landmark="'+selected+'"'));
  }
 });
@@ -482,7 +482,7 @@ test('Every directional sketch has readable source-backed selectable landmarks w
   for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const p=bounds[i],q=bounds[j];a.ok(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y,r.id);}
   a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/data-starter-map-select/);
  }
- a.equal(sketches,242);a.equal(markers,545);
+ a.equal(sketches,242);a.equal(markers,544);
 });
 
 test('Map reference scope filters derive floor choices from exact records across the catalog',()=>{
@@ -550,7 +550,7 @@ test('Map exit references preserve every source-listed direction and access requ
   for(const e of edges){a.ok(h.includes(e.direction),r.id);a.ok(h.includes(e.status),r.id);if(e.requires===null)a.match(h,/Requirements unknown/);else if(e.requires.length)a.ok(h.includes(e.requires.join(', ')),r.id);}
   if(edges.length)areas++;total+=edges.length;linked+=edges.filter(e=>e.to).length;missing+=edges.filter(e=>!e.to).length;
  }
- a.deepEqual([areas,total,linked,missing],[369,787,771,16]);
+ a.deepEqual([areas,total,linked,missing],[370,789,773,16]);
 });
 
 test('Route library map exits inspect all resolved neighbors without changing progress or accepting unrelated targets',()=>{
@@ -565,7 +565,7 @@ test('Route library map exits inspect all resolved neighbors without changing pr
  const graph=A.connections(rows);let n=0;
  for(const e of graph.edges){u.id=e.from;if(e.to){a.deepEqual(click(e.to),[e.to,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
  for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
- a.equal(n,771);a.equal(focused,n);
+ a.equal(n,773);a.equal(focused,n);
 });
 
 test('Directional sketch viewport controls cover every positioned starter diagram and never create section geometry',()=>{
@@ -583,7 +583,7 @@ test('Directional sketch viewport controls cover every positioned starter diagra
   a.deepEqual(M.starterViewport(pan,'reset'),{zoom:1,x:150,y:122.5});
   a.equal((M.render(r.id,{starterViewport:zoom,landmarks:false},Atlas,r).match(/data-starter-landmark=/g)||[]).length,0);
  }
- a.equal(count,242);a.equal(markers,545);
+ a.equal(count,242);a.equal(markers,544);
  for(const zoom of [1,1.5,2,3])for(const action of ['in','out','left','right','up','down','reset']){
   const v=M.starterViewport({zoom,x:-1000,y:1000},action);
   a.ok(v.x>=150/v.zoom&&v.x<=300-150/v.zoom);a.ok(v.y>=122.5/v.zoom&&v.y<=245-122.5/v.zoom);
@@ -606,7 +606,7 @@ test('Zoomed directional sketches show an accurate overview window without addin
   a.deepEqual([...z.matchAll(/data-starter-overview-landmark="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)].map(m=>[m[1],Number(m[2]),Number(m[3])]),expected);
   const hidden=M.render(r.id,{starterViewport:vp,landmarks:false},Atlas,r);a.match(hidden,/data-starter-overview-window/);a.doesNotMatch(hidden,/data-starter-overview-landmark=/);
  }
- a.equal(count,242);a.equal(markers,545);
+ a.equal(count,242);a.equal(markers,544);
 });
 
 test('Center selected landmark keeps every positioned marker in the zoomed viewport and never locates an unknown section',()=>{
@@ -627,7 +627,7 @@ test('Center selected landmark keeps every positioned marker in the zoomed viewp
    }
   }
  }
- a.equal(count,545);
+ a.equal(count,544);
  const vp=M.starterViewport({zoom:2,x:100,y:90});a.deepEqual(M.starterViewportCenter(vp,{x:null,y:null}),vp);
 });
 

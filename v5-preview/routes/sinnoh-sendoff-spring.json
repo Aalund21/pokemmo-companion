@@ -34,6 +34,7 @@
   "items": [],
   "trainers": [],
   "navigationNotes": [
+    "The Distortion World story portal drops you at Sendoff Spring after Giratina. From here, use Fly if you have Sandgem Town unlocked and speak to Rowan in his lab before continuing toward Sunyshore. This step does not require entering Turnback Cave, and Fly is not a direct map exit.",
     "Located east of Route 214 via Spring Path. Source describes Turnback Cave becoming accessible after Hall of Fame; verify PokeMMO-specific story gate. Grass, surf, fishing and horde sectors; official local import primary. Ignore erroneous Pewter City link.",
     "Complete owner PDF confirms Surf and Rock Climb source labels and post-Hall-of-Fame cave access claim. Central lake and raised terrain visible. No fixed pickup table; Griseous Orb prose not a confirmed PokeMMO item objective.",
     "The conventional approach from Sendoff Spring to Turnback Cave uses Rock Climb twice. Keep the Spring Path approach, lake Surf activities, cave interior and post-League story availability separate; reverse traversal and exact tiles are not established by this source. PokeMMO walkthrough: https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/#elComment_1506905 ."
@@ -68,5 +69,13 @@
         "portalsStatus": "unverified"
       }
     ]
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO single-team storyline guide — post-portal Rowan visit",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
+    }
+  ]
 }

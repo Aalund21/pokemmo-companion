@@ -1,0 +1,31 @@
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const A=require('../v5-route-tools.js');
+const routes=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8')+'\nV5Routes;');
+const {byId,edges}=A.connections(routes);
+const id=name=>'sinnoh:'+name,edge=(from,to)=>edges.find(e=>e.from===id(from)&&e.to===id(to));
+const route=(from,to,available)=>A.referencePath(routes,id(from),id(to),{available});
+const entry='Spear Pillar commanders defeated',exit='Distortion World Giratina defeated',guard='Valley Windworks exterior guard defeated';
+test('Sinnoh story portal is directed and requires both distinct story gates',()=>{
+ a.equal(route('spear-pillar','sendoff-spring',[]).status,'No sourced chain');
+ a.equal(route('spear-pillar','sendoff-spring',[entry]).status,'No sourced chain');
+ a.equal(route('spear-pillar','sendoff-spring',[exit]).status,'No sourced chain');
+ const passed=route('spear-pillar','sendoff-spring',[entry,exit]);
+ a.equal(passed.status,'Source-listed chain');
+ a.equal(Array.from(passed.steps,e=>e.to).join(','),[id('distortion-world'),id('sendoff-spring')].join(','));
+ a.equal(edge('distortion-world','spear-pillar'),undefined);
+ a.equal(edge('sendoff-spring','distortion-world'),undefined);
+ a.equal(edge('sendoff-spring','sandgem-town'),undefined);
+ a.equal(edge('distortion-world','turnback-cave'),undefined);
+ a.equal(edge('turnback-cave','distortion-world'),undefined);
+ a.deepEqual(Array.from(edge('sendoff-spring','turnback-cave').requires),['Rock Climb']);
+ a.equal(byId.get(id('distortion-world')).map.coordinates,null);
+});
+test('Town-side Meadow entrance is gated and the separate surface journey is not a Works Key shortcut',()=>{
+ const meadow=edge('floaroma-town','floaroma-meadow');
+ a.match(meadow.direction,/northwest/);a.deepEqual(Array.from(meadow.requires),[guard]);
+ a.equal(route('floaroma-town','floaroma-meadow',[]).status,'No sourced chain');
+ a.equal(route('floaroma-town','floaroma-meadow',[guard]).steps[0].to,id('floaroma-meadow'));
+ a.equal(edge('floaroma-meadow','valley-windworks'),undefined);
+ a.equal(byId.get(id('floaroma-meadow')).items.filter(i=>i.id==='works-key').length,1);
+ a.ok(!A.recordedTravelRequirements(routes,{}).some(x=>[entry,exit,guard].includes(x)));
+});

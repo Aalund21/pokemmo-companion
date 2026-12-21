@@ -30,8 +30,10 @@
     },
     {
       "name": "Floaroma Meadow",
-      "direction": "northeast",
-      "requires": null
+      "direction": "northwest entrance after the Windworks guard",
+      "requires": [
+        "Valley Windworks exterior guard defeated"
+      ]
     }
   ],
   "items": [
@@ -51,7 +53,8 @@
     "Meadow initially gated by Galactic storyline; verify before routing.",
     "Partial source; item and trainer tables inaccessible.",
     "Historical reference lead (current conditions unverified): Flower-shop berry gift reported as random by historical guide; keep alternatives in one pool. Oran and Cheri Berry soil references are not separate fixed pickups until planting state is established. Secondary source lists one Poké Kid without a name; no synthetic trainer added. Sources: https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-    "Historical town-side approach (current conditions unverified): south from Floaroma reaches northern Route 204 and the north entrance of Ravaged Path. Entering the cave is not the same as crossing to the Jubilife side; the full crossing is listed as requiring Rock Smash. This visit does not establish a full north-to-south traversal, first-visit access or exact return tiles."
+    "Historical town-side approach (current conditions unverified): south from Floaroma reaches northern Route 204 and the north entrance of Ravaged Path. Entering the cave is not the same as crossing to the Jubilife side; the full crossing is listed as requiring Rock Smash. This visit does not establish a full north-to-south traversal, first-visit access or exact return tiles.",
+    "First visit: defeat the Galactic guard outside Valley Windworks, then return through Route 205 to Floaroma Town. The northwestern Meadow entrance leads to the grunts and Works Key; the locked Windworks door is a separate stop."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
@@ -69,6 +72,12 @@
       "title": "Historical 2022 Sinnoh item walkthrough",
       "reviewed": "2026-12-06",
       "authority": "Community reference"
+    },
+    {
+      "title": "PokeMMO complete storyline walkthrough — Floaroma and Windworks",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
     }
   ],
   "randomRewardPools": [

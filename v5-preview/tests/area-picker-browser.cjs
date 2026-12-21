@@ -52,6 +52,22 @@ const server=createServer();
     assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),city);
     assert.equal(await progress(),before);
    }
+   // Visit the one-way Sinnoh story connections in the actual area workspace.
+   const departure=(source,target)=>page.locator('[data-workspace-connections="'+source+'"] [data-workspace-neighbor="'+target+'"]');
+   for(const [source,target,gate] of [
+    ['sinnoh:floaroma-town','sinnoh:floaroma-meadow','Valley Windworks exterior guard defeated'],
+    ['sinnoh:spear-pillar','sinnoh:distortion-world','Spear Pillar commanders defeated'],
+    ['sinnoh:distortion-world','sinnoh:sendoff-spring','Distortion World Giratina defeated']
+   ]){
+    assert.equal(await page.evaluate(id=>window.v5OpenAreaWorkspace(id),source),true);
+    const link=departure(source,target);
+    assert.ok((await link.locator('..').innerText()).includes(gate));
+    await link.click();
+    assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),target);
+    assert.equal(await progress(),before);
+    if(source!=='sinnoh:floaroma-town')assert.equal(await departure(target,source).count(),0);
+   }
+   assert.equal(await departure('sinnoh:sendoff-spring','sinnoh:sandgem-town').count(),0,'Fly is not a direct departure');
    assert.deepEqual(errors,[]);
    console.log(viewport.width+'px: search, explicit navigation, focus mode, story building connections and checklist preservation passed');
    await context.close();
