@@ -600,3 +600,26 @@ test('five Kanto Gym destinations resolve with unchanged entry gates and no dupl
   assert.deepEqual(gym.items,[]);assert.deepEqual(gym.trainers,[]);assert.equal(gym.map.coordinates,null);
  }
 });
+
+test('opening Kanto guide covers nine areas and separates first visits and field returns',()=>{
+ const g=R.collectionGuides;
+ const stretch=['pallet-town','route-1','viridian-city','route-2','viridian-forest','pewter-city','route-3','mt-moon','route-4'].map(id=>'kanto:'+id);
+ for(const id of stretch){assert.ok(byId.has(id),id);assert.ok(g[id]?.length,id);}
+ assert.match(g[stretch[0]][1][1],/Parcel.*Pokédex.*Daisy.*separate gift/);
+ assert.match(g[stretch[2]][0][1],/Poké Mart.*Return to Pallet via Route 1/);
+ assert.match(g[stretch[2]][1][1],/Route 22 is not required/);
+ assert.match(g[stretch[3]][0][1],/western approach.*north gate.*Pewter/);
+ assert.doesNotMatch(g[stretch[3]][0][1],/Sharp Beak|Flash/);
+ assert.match(g[stretch[3]][1][1],/field Cut.*Sharp Beak.*10 owned/);
+ assert.match(g[stretch[4]][1][1],/hidden Potion.*separate stop.*north gate/);
+ assert.match(g[stretch[5]][1][0],/return with Cut/);
+ assert.match(g[stretch[7]][2][1],/Dome or Helix, not both/);
+ assert.match(g[stretch[8]][1][1],/toward Cerulean.*Great Ball.*Mega Punch and Mega Kick.*Razz Berry.*Mega Drain/);
+ assert.doesNotMatch(g[stretch[8]][0][1],/Mega Punch|Mega Kick|Mega Drain/);
+ const plan=require('../v5-challenge.js').storyReferencePlan('Kanto',routes);
+ const note=id=>plan.find(x=>x.id===id)?.note;
+ assert.match(note('pallet-starter'),/north edge.*Oak.*lab/);
+ assert.match(note('pallet-first-rival'),/Route 1 north to Viridian.*victory is required has not been verified/);
+ assert.match(note('pallet-dex'),/laboratory in southeast Pallet.*western approach.*Viridian Forest/);
+ assert.doesNotMatch(note('pallet-dex'),/Town Map|Cut|Sharp Beak/);
+});
