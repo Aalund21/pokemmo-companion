@@ -128,14 +128,17 @@ function guideSteps(r,run,o,ctx,q,g){
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
+ const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
+ const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
+  !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
-  if(storyOnly&&((r.id==='unova:dreamyard'&&row.classification==='optional')||row.id==='striaton-cgear'))continue;
+  if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
-   const ready=!row.previous.some(q=>q.areaId===r.id&&q.state!=='observed');
+   const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
@@ -146,7 +149,7 @@ function guideSteps(r,run,o,ctx,q,g){
   const pending=keys.filter(k=>objectives.get(k)?.state!=='done');
   const key=guide?.key??(pending.length===1?pending[0]:null),item=objectives.get(key);
   const done=row.evidenceState==='observed';
-  const action=done||blocked.has(key)||row.previous.some(q=>q.areaId===r.id&&q.state!=='observed')?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
+  const action=done||blocked.has(key)||localPrerequisiteMissing(row)?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
   steps.push({title:named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note,done,action,keys});
  }
