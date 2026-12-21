@@ -41,8 +41,19 @@ const server=createServer();
     assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),'johto:route-30');
     assert.equal(await progress(),before);
    }
+   // Visit the newly connected building references through the area workspace.
+   for(const [city,interior] of [["johto:blackthorn-city","johto:blackthorn-gym"],["kanto:route-25","kanto:sea-cottage"],["sinnoh:canalave-city","sinnoh:canalave-gym"],["sinnoh:canalave-city","sinnoh:canalave-library"],["sinnoh:pastoria-city","sinnoh:pastoria-gym"],["sinnoh:snowpoint-city","sinnoh:snowpoint-gym"],["sinnoh:veilstone-city","sinnoh:veilstone-gym"]]){
+    assert.equal(await page.evaluate(id=>window.v5OpenAreaWorkspace(id),city),true);
+    const go=(source,target)=>page.locator('[data-workspace-connections="'+source+'"] [data-workspace-neighbor="'+target+'"]');
+    await go(city,interior).click();
+    assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),interior);
+    assert.equal(await progress(),before);
+    await go(interior,city).click();
+    assert.equal(await page.evaluate(()=>V().ui.routeLibraryV5.id),city);
+    assert.equal(await progress(),before);
+   }
    assert.deepEqual(errors,[]);
-   console.log(viewport.width+'px: search, explicit navigation, focus mode and checklist preservation passed');
+   console.log(viewport.width+'px: search, explicit navigation, focus mode, story building connections and checklist preservation passed');
    await context.close();
   }
  }finally{if(browser)await browser.close();server.close()}

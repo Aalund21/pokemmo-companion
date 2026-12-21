@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:canalave-library",
+  "region": "Sinnoh",
+  "name": "Canalave Library",
+  "source": {
+    "title": "Sinnoh Canalave City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Canalave_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Canalave_City&oldid=66044",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing parent-area reference cross-checked against a PokeMMO player walkthrough. Independent factual notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Canalave City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "After beating Byron, meet your rival outside the library, go up two flights of stairs, and speak to Professor Rowan. The building reference does not mark the briefing complete."
+  ],
+  "coverage": {
+    "items": "Not inventoried in building reference",
+    "trainers": "No additional battle records added"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Complete All Regions with a Single Team guide",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "reviewed": "2026-12-21",
+      "authority": "Player walkthrough; no calibrated tiles"
+    }
+  ]
+}
