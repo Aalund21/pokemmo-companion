@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:celadon-gym",
+  "region": "Kanto",
+  "name": "Celadon Gym",
+  "source": {
+    "title": "Kanto Celadon City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Celadon_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing city Gym access reference, with player walkthrough corroboration. Independent text only.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=3025s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Celadon City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "The first approach to Erika’s Gym uses Cut. The Rainbow Badge revisit shortcut is not a first-visit substitute.",
+    "The existing city Gym battle remains in the story tracker. This reference does not confirm exact puzzle tiles, a rematch, or any completion."
+  ],
+  "coverage": {
+    "items": "Not inventoried in this building reference",
+    "trainers": "Battle tracked under the existing city record"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Kanto Storyline Guide — Celadon Gym",
+      "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=3025s",
+      "reviewed": "2026-12-20",
+      "authority": "Player walkthrough; no calibrated location"
+    }
+  ]
+}

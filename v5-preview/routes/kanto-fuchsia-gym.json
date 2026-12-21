@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:fuchsia-gym",
+  "region": "Kanto",
+  "name": "Fuchsia Gym",
+  "source": {
+    "title": "Kanto Fuchsia City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing city Gym access reference, with player walkthrough corroboration. Independent text only.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=4262s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Fuchsia City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Koga’s Gym uses invisible walls on the first visit. Those walls open on a revisit after the Soul Badge. The Safari Zone is a separate destination.",
+    "The existing city Gym battle remains in the story tracker. This reference does not confirm exact puzzle tiles, a rematch, or any completion."
+  ],
+  "coverage": {
+    "items": "Not inventoried in this building reference",
+    "trainers": "Battle tracked under the existing city record"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Kanto Storyline Guide — Fuchsia Gym",
+      "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=4262s",
+      "reviewed": "2026-12-20",
+      "authority": "Player walkthrough; no calibrated location"
+    }
+  ]
+}

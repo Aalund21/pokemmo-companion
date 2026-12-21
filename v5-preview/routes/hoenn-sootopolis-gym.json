@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:sootopolis-gym",
+  "region": "Hoenn",
+  "name": "Sootopolis Gym",
+  "source": {
+    "title": "Sootopolis City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_City",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Sootopolis_City&oldid=65896",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing parent-area reference cross-checked against a PokeMMO player walkthrough. Independent factual notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5470s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Sootopolis City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "The Gym and Cave of Origin are separate destinations. Reach the Gym story step after resolving the regional crisis; opening the reference does not skip it.",
+    "The first-visit ice puzzle and Rain Badge revisit shortcut are different. No puzzle steps or floor tiles are inferred."
+  ],
+  "coverage": {
+    "items": "Not inventoried in building reference",
+    "trainers": "Existing battle records kept separate"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Hoenn Storyline Guide — Sootopolis Gym",
+      "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5470s",
+      "reviewed": "2026-12-20",
+      "authority": "Recorded player walkthrough; no calibrated tiles"
+    }
+  ]
+}

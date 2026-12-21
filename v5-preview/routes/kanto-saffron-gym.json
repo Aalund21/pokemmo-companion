@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:saffron-gym",
+  "region": "Kanto",
+  "name": "Saffron Gym",
+  "source": {
+    "title": "Kanto Saffron City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Saffron_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing city Gym access reference, with player walkthrough corroboration. Independent text only.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=4848s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Saffron City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Clear Giovanni at Silph Co. before entering Sabrina’s Gym. Entering Saffron with Tea or defeating the Game Corner Giovanni does not satisfy the Gym guard.",
+    "The existing city Gym battle remains in the story tracker. This reference does not confirm exact puzzle tiles, a rematch, or any completion."
+  ],
+  "coverage": {
+    "items": "Not inventoried in this building reference",
+    "trainers": "Battle tracked under the existing city record"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Kanto Storyline Guide — Saffron Gym",
+      "url": "https://www.youtube.com/watch?v=s2VcUkxajoI&t=4848s",
+      "reviewed": "2026-12-20",
+      "authority": "Player walkthrough; no calibrated location"
+    }
+  ]
+}
