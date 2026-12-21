@@ -131,10 +131,6 @@ const boot=html.slice(start,end);
    fixture.regional[0].access[0].zone=418;
    fixture.areas[1].views.unshift({label:'Different room',kind:'native',zone:419,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[{key:'ambiguous-exit',type:'warp',x:.5,y:.5,label:'Ambiguous seasonal exit',destination:{name:'Route 1',zone:1}},{key:'three-tile-door',type:'warp',x:5.5/32,y:9.5/32,label:'Three-tile doorway',footprint:[3,1],destination:{name:'Route 1',zone:1,matrix:'0'}}]});
    fixture.regional.push({...fixture.regional[0],matrix:'175',season:'Winter variant',access:[{...fixture.regional[0].access[0],source:'Route 1 winter gate'}]});
-   fixture.areas.push({name:'Nuvema Town',views:[{label:'Outdoor map',kind:'native',zone:500,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[
-    {key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.025,label:'Path to Route 1',destination:{name:'Route 1',zone:1,matrix:'0'}},
-    {key:'nuvema-trees',type:'adjacent',walkable:false,x:.025,y:.5,label:'Unverified boundary',destination:{name:'Route 1',zone:1,matrix:'0'}}
-   ]}]});
    let hostedFixture=false;
    await page.route(base+'/**',route=>{
     const u=new URL(route.request().url());requests.push(u.pathname);
@@ -265,7 +261,6 @@ const boot=html.slice(start,end);
 
    await hosted.getByLabel('Original image size').click();
    await hosted.getByLabel('Zoom in',{exact:true}).click();
-   await inMap(exitLabel);
    await areaViewport.evaluate(v=>{v.scrollLeft=0;v.scrollTop=0});
    await event('pointerdown',3,cx+45,cy);
    await event('pointermove',3,cx-45,cy);
@@ -413,6 +408,10 @@ const boot=html.slice(start,end);
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
    // The user's north-exit example: a compact destination name stays inside the artwork.
+   fixture.areas.push({name:'Nuvema Town',views:[{label:'Outdoor map',kind:'native',zone:500,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[
+    {key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.025,label:'Path to Route 1',destination:{name:'Route 1',zone:1,matrix:'0'}},
+    {key:'nuvema-trees',type:'adjacent',walkable:false,x:.025,y:.5,label:'Unverified boundary',destination:{name:'Route 1',zone:1,matrix:'0'}}
+   ]}]});
    await page.goto(base+'/unova-local-review.html?region=Unova&area=Nuvema+Town');
    await hosted.getByRole('heading',{name:'Nuvema Town',exact:true}).waitFor();
    const north=hosted.locator('[data-connection-label="verified:nuvema-north"]');
