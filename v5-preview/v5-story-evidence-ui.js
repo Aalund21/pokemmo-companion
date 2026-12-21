@@ -107,6 +107,20 @@ function commitEvidence(r,active,input,now,quick=false){
  V().drafts.storyEvidenceV5=next;V().drafts.challengeV5.run=nextRun;V().routeChecksV5=nextChecks;save();if(quick)window.v5GuideShowNext?.();rerender();
 }
 document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-guide-undo]');if(!b||sub!=='Playthrough')return;
+ try{
+  const [id,area,key,at]=JSON.parse(b.dataset.guideUndo),active=run(),r=route();
+  if(!active||active.id!==id||r?.id!==area||!window.v5PlaythroughRunOpen?.())throw Error('This is not the current run and area.');
+  const old=history(),mark=A.manualMark(old,active,r,key);
+  if(!mark||mark.at!==at)throw Error('This completion changed. Review the current Guide step.');
+  if(!confirm('Undo “'+mark.name+'” in this run? Other steps and the character checklist stay unchanged.'))return;
+  if(run()!==active||route()?.id!==area||history()!==old)return;
+  V().drafts.storyEvidenceV5=A.undoMark(old,active,r,key,at);
+  save();window.v5GuideShowNext?.();rerender();
+  document.querySelector('.guide-pages [data-guide-confirm], .guide-pages [data-guide-page]:not([disabled])')?.focus({preventScroll:true});
+ }catch(err){alert(err.message)}
+});
+document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guide-confirm]');if(!b||sub!=='Playthrough')return;
  try{
   const [id,area,type,key]=JSON.parse(b.dataset.guideConfirm),r=route(),active=run(),now=Date.now();
