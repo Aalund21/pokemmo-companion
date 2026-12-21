@@ -352,7 +352,6 @@ const boot=html.slice(start,end);
    const exit=hosted.locator('[data-connection-pin="route-exit"]'),exitLabel=hosted.locator('[data-connection-label="route-exit"]');
    await exit.waitFor({state:'visible'});
    assert.equal(await exit.textContent(),'');assert.equal(await exit.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.equal(await hosted.locator('[data-connection-pin="false-edge"], [data-connection-label="false-edge"]').count(),0);
-   assert.equal(await exitLabel.innerText(),'Anville Town');
    // ResizeObserver can replace overlay children after Playwright resolves an element
    // handle. Resolve the active node and read its geometry in one browser callback.
    const connectionBox=async (key,kind='label')=>{
@@ -373,7 +372,7 @@ const boot=html.slice(start,end);
     assert.equal(metrics.pointer,'none');
     return metrics;
    };
-   await inMap('route-exit');
+   assert.equal((await inMap('route-exit')).text,'Anville Town');
    await hosted.getByText('Map layers',{exact:true}).evaluate(e=>e.parentElement.open=true);
    await hosted.getByLabel('Exits',{exact:true}).uncheck();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
