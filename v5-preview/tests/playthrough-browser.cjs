@@ -542,54 +542,81 @@ async function simpleGameWorkflow(page,origin){
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/north exit/);
- const observedCount=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
- await nextArea('Accumula Town').click();
- await main.getByRole('heading',{name:'Current area: Accumula Town',exact:true}).waitFor();
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),observedCount);
- assert.match(await status.innerText(),/Next: N/);
- assert.equal(await nextArea('Route 2').count(),0);
- await mark(); // N
- await nextArea('Route 2').click();
- await main.getByRole('heading',{name:'Current area: Route 2',exact:true}).waitFor();
- assert.match(await status.innerText(),/Bianca/);
- assert.equal(await nextArea('Striaton City').count(),0);
- await mark();
- await nextArea('Striaton City').click();
- await main.getByRole('heading',{name:'Current area: Striaton City',exact:true}).waitFor();
- assert.match(await status.innerText(),/Cheren/);
+ // Switch through the real rules form; keep the same Guide run and its prior story evidence.
+ const savedRun=await page.evaluate(()=>V().drafts.challengeV5.run.id);
+ const runTools=main.locator('[data-vdetails="v5-guide-run-tools"]');
+ await runTools.locator('summary').first().click();
+ const rulesForm=runTools.locator('form[data-challenge="rules"]');
+ await rulesForm.evaluate(el=>{for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await rulesForm.locator('[name="mode"]').selectOption('completion');
+ await rulesForm.getByRole('button',{name:'Save rules without resetting progress'}).click();
+ assert.deepEqual(await page.evaluate(()=>[V().drafts.challengeV5.run.id,V().drafts.challengeV5.run.rules.mode]),[savedRun,'completion']);
+ const currentStep=main.getByRole('region',{name:'Current step'});
+ const findPage=async predicate=>{
+  if(await predicate())return;
+  const prev=steps.getByRole('button',{name:'Previous',exact:true}),next=steps.getByRole('button',{name:'Next',exact:true});
+  for(let i=0;i<80&&await prev.isEnabled();i++)await prev.click();
+  for(let i=0;i<80;i++){
+   if(await predicate())return;
+   if(!(await next.isEnabled()))break;
+   await next.click();
+  }
+  assert.fail('Expected Guide page not found: '+await currentStep.innerText());
+ };
+ const markStep=async text=>{
+  await findPage(async()=>text.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+  await mark();
+ };
+ const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5,V().routeChecksV5]));
  const openNext=async(name)=>{
-  const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+  const before=await snapshot();
+  await findPage(()=>nextArea(name).isVisible());
   await nextArea(name).click();
   await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
-  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),count);
+  assert.equal(await snapshot(),before);
  };
- assert.equal(await nextArea('Dreamyard').count(),0);
- await mark(); // Trainer School Cheren
- await steps.getByRole('button',{name:'Confirm badge',exact:true}).waitFor();
- page.once('dialog',d=>d.dismiss());
- await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
- assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),0);
- page.once('dialog',d=>d.accept());
- await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
- assert.match(await status.innerText(),/Cut/i);
- await mark();
- await openNext('Dreamyard');
- assert.match(await status.innerText(),/Grunt 1/);
+ // One optional pickup is explicitly completed; another remains pending while the route continues.
+ await page.evaluate(()=>{
+  V5Routes.find(r=>r.id==='unova:route-1').items.push(
+   {id:'test-guide-finished',name:'Synthetic completed pickup',requires:[],location:'At the gate'},
+   {id:'test-guide-pending',name:'Synthetic pending pickup',requires:[],location:'By the tree'});
+  window.v5GuideShowNext();rerender();
+ });
+ await markStep(/Synthetic completed pickup/);
+ await findPage(async()=>/Synthetic pending pickup.*By the tree/s.test(await currentStep.innerText()));
+ assert.equal(await nextArea('Accumula Town').count(),0);
+ await openNext('Accumula Town');
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective.includes('test-guide-pending'))),false);
+ assert.equal(await nextArea('Route 2').count(),0);
+ await markStep(/^N\b/);
+ await openNext('Route 2');
  assert.equal(await nextArea('Striaton City').count(),0);
- await mark();
- assert.match(await status.innerText(),/Grunt 2/);
- assert.equal(await nextArea('Striaton City').count(),0);
- await mark();
+ await markStep(/Bianca/);
  await openNext('Striaton City');
  assert.equal(await nextArea('Dreamyard').count(),0);
- assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/C-Gear/);
+ await markStep(/Cheren/);
+ const badge=steps.getByRole('button',{name:'Confirm badge',exact:true});
+ await findPage(()=>badge.isVisible());
+ page.once('dialog',d=>d.dismiss());
+ await badge.click();
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),0);
+ page.once('dialog',d=>d.accept());
+ await badge.click();
+ await markStep(/Cut/i);
+ await openNext('Dreamyard');
+ assert.equal(await nextArea('Striaton City').count(),0);
+ await markStep(/Grunt 1/);
+ assert.equal(await nextArea('Striaton City').count(),0);
+ await markStep(/Grunt 2/);
+ await openNext('Striaton City');
+ assert.equal(await nextArea('Dreamyard').count(),0);
+ await findPage(()=>nextArea('Route 3').isVisible());
+ assert.match(await currentStep.innerText(),/C-Gear/);
  await openNext('Route 3');
- assert.match(await status.innerText(),/Cheren/);
- await mark();
+ await markStep(/Cheren/);
  assert.equal(await nextArea('Nacrene City').count(),0);
  await openNext('Wellspring Cave');
- assert.match(await status.innerText(),/Wellspring/);
- await mark();
+ await markStep(/Wellspring/);
  await openNext('Route 3');
  await openNext('Nacrene City');
  assert.match(await status.innerText(),/Next: N/);
