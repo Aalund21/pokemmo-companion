@@ -42,7 +42,7 @@ const server=createServer();
     assert.equal(await progress(),before);
    }
    // Visit the newly connected building references through the area workspace.
-   for(const [city,interior] of [["johto:blackthorn-city","johto:blackthorn-gym"],["sinnoh:canalave-city","sinnoh:canalave-gym"],["sinnoh:canalave-city","sinnoh:canalave-library"],["sinnoh:pastoria-city","sinnoh:pastoria-gym"],["sinnoh:snowpoint-city","sinnoh:snowpoint-gym"],["sinnoh:veilstone-city","sinnoh:veilstone-gym"]]){
+   for(const [city,interior] of [["johto:blackthorn-city","johto:blackthorn-gym"],["kanto:route-25","kanto:sea-cottage"],["sinnoh:canalave-city","sinnoh:canalave-gym"],["sinnoh:canalave-city","sinnoh:canalave-library"],["sinnoh:pastoria-city","sinnoh:pastoria-gym"],["sinnoh:snowpoint-city","sinnoh:snowpoint-gym"],["sinnoh:veilstone-city","sinnoh:veilstone-gym"]]){
     assert.equal(await page.evaluate(id=>window.v5OpenAreaWorkspace(id),city),true);
     const go=(source,target)=>page.locator('[data-workspace-connections="'+source+'"] [data-workspace-neighbor="'+target+'"]');
     await go(city,interior).click();
