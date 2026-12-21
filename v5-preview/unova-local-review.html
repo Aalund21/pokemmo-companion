@@ -3,7 +3,7 @@
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0b1721;color:#edf5f8;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{line-height:1.45;margin:9px 0}.muted{color:#9cb3c0;font-size:14px}button,input{font:inherit;max-width:100%}button{border:1px solid #486473;background:#213743;color:inherit;border-radius:8px;padding:9px;cursor:pointer}.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}iframe{border:1px solid #29404e;border-radius:10px;width:100%;height:calc(100dvh - 110px);min-height:420px;background:#111827;margin-top:12px}a{color:#78dfb5}[hidden]{display:none!important}
 body.guide-embed{padding:0}body.guide-embed>main>header,body.guide-embed #mapOptions,body.guide-embed [data-guide-hide]{display:none!important}
 body.guide-embed #hostedAreaViewport{min-height:0!important;height:calc(100dvh - 38px)!important;display:grid;place-items:center}
-body.guide-embed #hostedAreaViewport[data-interior-fit]{display:block}
+body.guide-embed #hostedAreaViewport[data-interior-fit]{display:block;overflow-anchor:none}
 body.guide-embed #mapGuideFloor[hidden]~#hostedAreaViewport{height:100dvh!important}
 body.guide-embed #hostedAreaViewport[hidden]{display:none}
 body.guide-embed:has(#hostedAreaViewport:not([hidden])) #status,body.guide-embed:has(#hostedAreaViewport:not([hidden])) #guideMapFallback{display:none}
@@ -599,7 +599,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   const c=interiorFit,k=canvas.clientWidth/Math.max(1,canvas.width);
   const w=c?Math.ceil(c.w*k):0,h=c?Math.ceil(c.h*k):0;
   surface.style.width=c?w+'px':'max-content';surface.style.height=c?h+'px':'';
-  surface.style.overflow=c?'hidden':'';surface.style.margin=c?Math.max(0,(viewport.clientHeight-h)/2)+'px 0 0 '+Math.max(0,(viewport.clientWidth-w)/2)+'px':'';
+  surface.style.overflow=c?'hidden':'';surface.style.margin=c?Math.max(0,(viewport.clientHeight-h)/2)+'px auto 0':'';
   art.style.width=canvas.style.width;art.style.left=c?-c.x*k+'px':'';art.style.top=c?-c.y*k+'px':'';
   reset.textContent=zoom?'Fit ('+Math.round(factor*100)+'%)':'Fit';
   native.setAttribute('aria-pressed',String(zoom===1));minus.title=factor<=fitScale()*1.01?'Fit map':'Zoom out';plus.disabled=factor>=(c?4:2);layoutExits();
