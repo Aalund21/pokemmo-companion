@@ -497,6 +497,7 @@ async function simpleGameWorkflow(page,origin){
  await centered();
  // Knowing the floor is not evidence of either exact route endpoint.
  assert.match(await status.innerText(),/Exact walking path not verified/);
+ assert.equal(await child.locator('#guideNextMapPin').count(),0);
  assert.equal(await child.locator('main > header').isVisible(),false);
  assert.match(await status.innerText(),/Starter selected/);
  const original=await areaMap.elementHandle(),frame=await original.contentFrame();
@@ -527,6 +528,17 @@ async function simpleGameWorkflow(page,origin){
  await mark(); // Cheren
  assert.match(await status.innerText(),/Pokédex/);
  await mark();
+ // The exact exit is marked on the outdoor section, not the last indoor floor.
+ const exitPin=child.getByRole('img',{name:'Next exit: Route 1',exact:true});
+ await exitPin.waitFor();
+ assert.equal(await section.inputValue(),'3');
+ const pinBox=await exitPin.boundingBox(),outdoorBox=await canvas.boundingBox();
+ assert.ok(Math.abs((pinBox.x+pinBox.width/2-outdoorBox.x)/outdoorBox.width-.65)<.01,JSON.stringify({pinBox,outdoorBox}));
+ assert.ok(Math.abs((pinBox.y+pinBox.height/2-outdoorBox.y)/outdoorBox.height-.08)<.01,JSON.stringify({pinBox,outdoorBox}));
+ await section.selectOption({label:'Player’s room · 2F'});
+ await exitPin.waitFor({state:'detached'});
+ await section.selectOption({label:'Town'});
+ await exitPin.waitFor();
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/north exit/);
@@ -624,7 +636,10 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
     const view=(id,zone,label='Section '+zone,markers=[],matrix)=>({label,kind:'native',zone,w:1,h:1,cells:[{id,x:0,y:0,size:1}],markers,matrix});
     const bounds=[[8,8,210,168],[290,240,184,194],[180,20,308,190],[0,0,512,512]];
     const stairs={key:'stairs',type:'warp',x:170/512,y:125/512,label:'Stairs',destination:{name:'Nuvema Town',zone:391}};
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[stairs]),view(1,391),view(2,392),view(3,1,'Town',[],'0')]}]}}));
+    const route1={name:'Route 1',zone:2,matrix:'0'};
+    const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.08,label:'Path to Route 1',destination:route1};
+    const neighbor={key:'unverified-neighbor',type:'adjacent',walkable:false,x:.2,y:.7,label:'Unverified boundary',destination:route1};
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[stairs]),view(1,391,undefined,[neighbor]),view(2,392),view(3,1,'Town',[neighbor,north],'0')]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
     await simple.route(/\/api\/unova-map\/v122\/image\/[0-3]$/,r=>{
      const [x,y,w,h]=bounds[Number(r.request().url().at(-1))];
      return r.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ba8844"/></svg>`});

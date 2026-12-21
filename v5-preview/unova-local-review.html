@@ -9,6 +9,11 @@ body.guide-embed #hostedAreaViewport[hidden]{display:none}
 body.guide-embed:has(#hostedAreaViewport:not([hidden])) #status,body.guide-embed:has(#hostedAreaViewport:not([hidden])) #guideMapFallback{display:none}
 body.guide-embed #status,body.guide-embed #guideMapFallback{margin:8px;font-size:13px}
 body.guide-embed #mapGuideFloor[hidden]{display:none}
+#guideNextMapPin{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
+#guideNextMapLabel{display:block;position:absolute;top:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:145px;padding:3px 6px;border-radius:5px;background:#172b39;color:#fff2c8;font:bold 12px system-ui;text-align:center}
+#guideNextMapPin[data-edge="left"] #guideNextMapLabel{left:0;transform:none}
+#guideNextMapPin[data-edge="right"] #guideNextMapLabel{left:auto;right:0;transform:none}
+#guideNextMapPin[data-low] #guideNextMapLabel{top:auto;bottom:15px}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
 </style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
@@ -554,6 +559,9 @@ function renderHostedCatalog(catalog,id,restore=null){
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit');
+ const guideLayer=guideTo&&guideFrom&&guideTo.length<=100?el('div','',art):null;
+ if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
  let shownMarkers=[],selected=null,suppressClickUntil=0,exitMarkers=[],exitLayoutKey='',arrival=null;
@@ -615,6 +623,33 @@ function renderHostedCatalog(catalog,id,restore=null){
   areaPointers.clear();pinch=null;choose(a,d,null,target.index);return true;
  }
  function inspectLandmark(m){details.open=true;markerDetail.replaceChildren();el('p',m.label,markerDetail);const note=m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':m.type==='warp'||m.type==='adjacent'?'Destination map unavailable or ambiguous; PokeMMO activation unverified.':'Original map / placement reference; PokeMMO activation unverified.';el('p',note,markerDetail);info.textContent=m.label+' · '+note}
+ // Only a unique, non-conditional exit in this source area can carry an
+ // instruction pin. Neighboring chunks alone are not walkability evidence.
+ function guideExitMarks(a,v){
+  if(!guideLayer||a?.name!==guideFrom||v?.kind!=='native')return [];
+  return (v.markers||[]).filter(m=>!m.conditional&&m.destination?.name===guideTo&&
+   (m.type==='warp'||(m.type==='adjacent'&&m.walkable===true))&&resolveConnection(m)&&
+   Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h);
+ }
+ function guideEntryIndex(a){
+  const indices=a.views.map((v,i)=>guideExitMarks(a,v).length===1?i:-1).filter(i=>i>=0);
+  if(indices.length===1)return indices[0];
+  if(indices.length<2)return null;
+  const seasonal=indices.filter(i=>catalog.regional?.some(m=>String(m.matrix)===String(a.views[i].matrix)&&m.season===stage.season()));
+  return seasonal.length===1?seasonal[0]:null;
+ }
+ function drawGuideExit(v,failures){
+  if(!guideLayer)return;
+  guideLayer.replaceChildren();
+  const hits=failures?[]:guideExitMarks(area,v);
+  if(hits.length!==1)return;
+  const m=hits[0],pin=el('div','',guideLayer);pin.id='guideNextMapPin';
+  pin.setAttribute('role','img');pin.setAttribute('aria-label','Next exit: '+guideTo);
+  const x=m.x/v.w,y=m.y/v.h;pin.style.left=x*100+'%';pin.style.top=y*100+'%';
+  if(x<.32||x>.68)pin.dataset.edge=x<.32?'left':'right';
+  if(y>.7)pin.dataset.low='';
+  const label=el('span','Next: '+guideTo,pin);label.id='guideNextMapLabel';label.setAttribute('aria-hidden','true');
+ }
  function layoutExits(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||section.hidden)return;
   const key=w+','+h;if(key===exitLayoutKey)return;exitLayoutKey=key;exitLayer.replaceChildren();
@@ -679,7 +714,7 @@ function renderHostedCatalog(catalog,id,restore=null){
 
  async function draw(preserveCamera=false,restoredCamera=null){
   const savedCamera=restoredCamera??(preserveCamera?[viewport.scrollLeft,viewport.scrollTop]:[0,0]);
-  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;exitMarkers=[];exitLayoutKey='';exitLayer.replaceChildren();markerDetail.replaceChildren();records.replaceChildren();
+  const token=++drawId,v=area?.views[Number(select.value)||0];viewport.hidden=!v;tools.hidden=!v;layers.hidden=!v;details.hidden=!v;shownMarkers=[];selected=null;exitMarkers=[];exitLayoutKey='';exitLayer.replaceChildren();guideLayer?.replaceChildren();markerDetail.replaceChildren();records.replaceChildren();
   interiorFit=null;viewport.removeAttribute('data-interior-fit');
   if(!v){info.textContent='No reviewed terrain available.';return}
   seams.parentElement.hidden=!v.cells?.some(c=>Number.isInteger(c.previewId));
@@ -706,6 +741,7 @@ function renderHostedCatalog(catalog,id,restore=null){
    else if(!['warp','adjacent'].includes(m.type)){ctx.fillStyle=m.type==='actor'?'#f4ce64':m.type==='interactable'?'#d19af6':(m.type==='warp'||m.type==='adjacent')?'#64d9ec':m.type==='footage-registration'?'#f9a65a':'#a6b1bd';ctx.strokeStyle='#17202a';ctx.lineWidth=Math.max(1,tile*.13);ctx.beginPath();ctx.arc(x,y,Math.max(2,tile*.36),0,Math.PI*2);ctx.fill();ctx.stroke()}
    ctx.restore();shownMarkers.push({...m,cx:x,cy:y,hit});
   }
+  drawGuideExit(v,failures);
   exitMarkers=shownMarkers.filter(m=>resolveConnection(m));
   if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;if(!preserveCamera&&!interiorFit){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
   exitLayoutKey='';layoutExits();
@@ -717,7 +753,7 @@ function renderHostedCatalog(catalog,id,restore=null){
  status.textContent='Unova ready · '+catalog.areas.length+' named areas';input.disabled=false;hosted.disabled=false;
  if(restore?.entry){
   const hits=catalog.areas.filter(a=>a.name===restore.entry);
-  if(hits.length===1)choose(hits[0]);
+  if(hits.length===1)choose(hits[0],null,null,guideEntryIndex(hits[0]));
   else{stage.openRegion();search.value=restore.entry;names();find.click();status.textContent='Choose a matching Unova area or change your search.'}
  }else if(restore){
   if(restore.area){
