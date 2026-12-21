@@ -4,7 +4,7 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 
 Follow-up map batch #1304 adds 12 section references with no public encounter rows: 391 searchable entries, 311 with public encounter rows and 80 without. These additions are unverified, not certified encounter-free.
 
-Follow-up storyline connection batch #1316 adds seven section references with no public encounter rows: 398 searchable entries, 311 with public encounter rows and 87 without. No additional absence claims.
+Follow-up storyline connection batch #1316 adds seven section references with no public encounter rows: 398 searchable entries, 311 with public encounter rows and 87 without. Each added area is a text-only section; no artwork or additional absence claims.
 
 - unverified: 33
 - source-no-wild: 41
