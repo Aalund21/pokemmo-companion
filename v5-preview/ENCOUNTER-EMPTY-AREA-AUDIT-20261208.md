@@ -4,7 +4,9 @@ Base audit: PR #718; follow-ups #720 and historical town review. Original direct
 
 Follow-up map batch #1304 adds 12 section references with no public encounter rows: 391 searchable entries, 311 with public encounter rows and 80 without. These additions are unverified, not certified encounter-free.
 
-- unverified: 26
+Follow-up storyline connection batch #1316 adds seven section references with no public encounter rows: 398 searchable entries, 311 with public encounter rows and 87 without. No additional absence claims.
+
+- unverified: 33
 - source-no-wild: 41
 - story-or-special-review: 9
 - source-unavailable: 4
@@ -162,3 +164,10 @@ Prioritize location-specific PokeMMO encounter listings, current public evidence
 | Kanto | Fuchsia Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=4262s) |
 | Kanto | Saffron Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=4848s) |
 | Kanto | Viridian Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=5776s) |
+| Johto | Blackthorn Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
+| Sinnoh | Canalave Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
+| Sinnoh | Canalave Library | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/) |
+| Sinnoh | Pastoria Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
+| Sinnoh | Snowpoint Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
+| Sinnoh | Veilstone Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
+| Kanto | Sea Cottage | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/) |
