@@ -641,6 +641,26 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Route 3');
  await openNext('Nacrene City');
  assert.match(await status.innerText(),/Next: N/);
+ // Continue on the same Full Completion run through the next two badges.
+ assert.equal(await nextArea('Pinwheel Forest').count(),0);
+ await markStep(/^N\b/);
+ await markStep(/Basic Badge/);
+ await openNext('Pinwheel Forest');
+ assert.equal(await nextArea('Skyarrow Bridge').count(),0);
+ await markStep(/Dragon Skull/);
+ await openNext('Skyarrow Bridge');
+ await findPage(()=>nextArea('Castelia City').isVisible());
+ assert.equal(new URL(await main.locator('iframe[title="Skyarrow Bridge area map"]').getAttribute('src'),origin).searchParams.has('nextExit'),false);
+ await openNext('Castelia City');
+ assert.equal(await nextArea('Route 4').count(),0);
+ await markStep(/Team Plasma Grunt/);
+ await markStep(/Insect Badge/);
+ await markStep(/Bianca/);
+ await openNext('Route 4');
+ assert.equal(await nextArea('Nimbasa City').count(),0);
+ await markStep(/Cheren/);
+ await openNext('Nimbasa City');
+ assert.match(await status.innerText(),/Team Plasma Grunt/);
  await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  await page.reload();
