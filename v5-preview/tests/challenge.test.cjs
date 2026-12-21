@@ -670,3 +670,33 @@ test('Unova second and third badge handoffs require run observations, never gues
   assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
  }
 });
+
+test('Unova middle story follows the drawbridge and Cold Storage before Clay and Route 6',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [nb,r5,dd,dc,cs,r6,cc,mc]=['nimbasa-city','route-5','driftveil-drawbridge','driftveil-city','cold-storage','route-6','chargestone-cave','mistralton-city'].map(area);
+ const routes=[nb,r5,dd,dc,cs,r6,cc,mc],run=make('completion');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ const day=['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n'];
+ assert.equal(go(nb,...day),null);
+ assert.equal(go(nb,...day,'nimbasa-bolt-badge').area.id,r5.id);
+ assert.equal(go(r5,'route5-cheren'),null);
+ assert.equal(go(r5,'route5-cheren','route5-drawbridge-open').area.id,dd.id);
+ assert.equal(go(dd,'route5-drawbridge-open').area.id,dc.id);
+ assert.equal(go(dc,'route5-drawbridge-open').area.id,cs.id);
+ assert.equal(go(cs),null);
+ assert.equal(go(cs,'cold-storage-plasma').area.id,dc.id);
+ assert.equal(go(dc,'route5-drawbridge-open','cold-storage-plasma'),null);
+ const clay=['cold-storage-plasma','driftveil-quake-badge','driftveil-bianca'];
+ assert.equal(go(dc,...clay),null);
+ assert.equal(go(dc,...clay,'driftveil-fly').area.id,r6.id);
+ assert.equal(go(r6,'driftveil-quake-badge'),null);
+ assert.equal(go(r6,'driftveil-quake-badge','route6-clay-clearance').area.id,cc.id);
+ assert.equal(go(cc,'chargestone-n').area.id,mc.id);
+ for(const [r,id] of [[nb,'nimbasa-bolt-badge'],[r5,'route5-drawbridge-open'],[dc,'driftveil-quake-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
