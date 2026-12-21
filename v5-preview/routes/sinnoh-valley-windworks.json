@@ -155,10 +155,19 @@
     }
   ],
   "navigationNotes": [
-    "Locked power plant story access and Galactic occupation need separate states. Friday Drifloon claim is not assumed because ordinary encounter table also lists it. Incorrect Pewter infobox link omitted."
+    "Locked power plant story access and Galactic occupation need separate states. Friday Drifloon claim is not assumed because ordinary encounter table also lists it. Incorrect Pewter infobox link omitted.",
+    "For the first visit, beat the guard outdoors and backtrack to Floaroma Meadow for the Works Key. Return through Route 205 and use the key at the plant entrance before taking on Mars. Do not treat the area’s outdoor map as proof that the door is unlocked."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
     "trainers": "Source-listed battles; exact positions unverified"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO complete storyline walkthrough — Floaroma and Windworks",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
+    }
+  ]
 }
