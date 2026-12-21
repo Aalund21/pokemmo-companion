@@ -3,6 +3,11 @@
 'use strict';
 /* Original directional sketches from the area wiki prose. Positions are diagram symbols, not measured tiles. */
 const starterSketches={
+ "hoenn:dewford-gym":[["entry","Dewford Town entrance",null,null,"Inspect Brawly’s Gym; this is not a Flash gate."],["gym","Gym battle",null,null,"Existing Dewford story battle stays in its current tracker."]],
+ "hoenn:mossdeep-space-center":[["entry","Mossdeep City entrance",null,null,"Separate from the Gym."],["story","Space Center story",null,null,"Dive acquisition follows this story sequence."]],
+ "hoenn:sootopolis-gym":[["entry","Sootopolis City entrance",null,null,"Separate from Cave of Origin; story access is reviewed independently."],["ice","First-visit ice puzzle",null,null,"Do not confuse the puzzle with the Rain Badge revisit shortcut."]],
+ "hoenn:pokemon-league":[["arrival","Northern Ever Grande City",null,null,"First arrival from the sea requires crossing Victory Road."],["check","League entrance",null,null,"Eight Hoenn badges for the Elite Four; see the existing League run."]],
+
  'kanto:pallet-town':[
   ['north','Route 1',150,20,'Northbound exit toward Viridian City.'],
   ['lab',"Oak's lab",230,175,'Southeast of town; starter selection and parcel return.'],

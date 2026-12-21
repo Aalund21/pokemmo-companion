@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:dewford-gym",
+  "region": "Hoenn",
+  "name": "Dewford Gym",
+  "source": {
+    "title": "Hoenn Dewford Town — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Dewford_Town",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing parent-area reference cross-checked against a PokeMMO player walkthrough. Independent factual notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=1410s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Dewford Town",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Enter from Dewford Town for Brawly’s Fighting-type Gym. Trainer battles help light the room; no Flash requirement is inferred for this Gym.",
+    "The Gym battle is already tracked in Dewford Town. Opening this reference does not mark it complete."
+  ],
+  "coverage": {
+    "items": "Not inventoried in building reference",
+    "trainers": "Existing battle records kept separate"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Hoenn Storyline Guide — Dewford Gym",
+      "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=1410s",
+      "reviewed": "2026-12-20",
+      "authority": "Recorded player walkthrough; no calibrated tiles"
+    }
+  ]
+}
