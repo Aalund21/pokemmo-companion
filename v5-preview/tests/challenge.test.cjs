@@ -524,3 +524,28 @@ test('historical Fighting Dojo is optional and its two rewards are mutually excl
  assert.equal(trainers.filter(t=>t.team.some(p=>p.species===null)).length,4);
  assert.equal(R.npcInteractionCards(r).filter(x=>x.linked.some(y=>y.key===JSON.stringify([r.id,'items','psychic']))).length,1);
 });
+
+test('early Unova collect-all reserves deeper cave and postgame ruins for reviewed returns',()=>{
+ const rt=require('../v5-route-tools.js');
+ for(const [name,stage,early,returns,access] of [
+  ['wellspring-cave','surf-return',['tm-detect','full-heal'],['ether','escape-rope','hyper-potion','tm-low-sweep','super-potion','dive-ball','mystic-water','revive','tm-focus-blast'],['Surf']],
+  ['dreamyard','postgame-return',['early-monkey-gift','east-defend'],['south-revive','gorm-swords','south-super','crate-awake-n','crate-awake-w','sw-spoon','nw-dream'],['Cut']]
+ ]){
+  const area=require('../routes/unova-'+name+'.json');
+  const run=make('completion');
+  const state=(x,id,abilities)=>C.areaObjectives(x,area,{},rt,abilities).rows.find(r=>r.key===JSON.stringify([area.id,'items',id]))?.state;
+  for(const id of early)assert.equal(state(run,id,[]),'selected',id);
+  for(const id of returns)assert.equal(state(run,id,access),'future-stage',id);
+  const v=C.recordStoryGuideVisit(run,area,{stage,at:now,confirmed:true,evidence:'Synthetic confirmed return'},now);
+  for(const id of returns)assert.equal(state(v,id,access),'selected',id);
+  for(const id of returns)assert.equal(state({...v,id:'different-run'},id,access),'visit-review',id);
+  if(name==='wellspring-cave'){
+   assert.equal(state(v,'tm-low-sweep',[]),'access-review');
+   for(const id of ['hyper-potion','super-potion','dive-ball','mystic-water','revive'])assert.deepEqual(area.items.find(x=>x.id===id).requires,[],id);
+  }else{
+   const crate=C.areaObjectives(v,area,{},rt,access).selected.filter(x=>x.name==='Awakening');
+   assert.equal(new Set(crate.map(x=>x.key)).size,2);
+   assert.equal(C.objectiveClass(area,'items',area.items.find(x=>x.id==='early-monkey-gift')),'optional');
+  }
+ }
+});
