@@ -447,7 +447,7 @@ html:has([data-map-embedded-area="unova:anville-town"]){scroll-padding-block:16p
 .guide-pages button,.guide-play header button{margin:0;padding:7px 8px;min-height:36px}.guide-pages span{font-size:.78rem}
 body:has(.guide-play) #vsub{display:none}
 @media(max-width:600px){
-.guide-map-frame{height:clamp(145px,29svh,250px)}}
+.guide-map-frame{width:100vw;max-width:none;margin-inline:calc((100% - 100vw)/2);height:clamp(250px,45svh,420px);border-radius:0;border-inline:0}}
 </style></head><body><main><header id="v5AppClock" class="hero" aria-label="Game and local time"></header><div id="v5OverviewCalendar" hidden></div><section id="v5-startup-warning" class="card" role="alert" hidden><h2>Companion did not load completely</h2><p>One or more app scripts could not load. Some screens may be missing. Avoid changing progress until the app loads completely. Retry when your connection or hosting limit allows; this reload does not clear local data.</p><button type="button" id="v5-startup-retry">Retry loading</button></section><script>
 (function(){
  const notice=document.getElementById('v5-startup-warning'),retry=document.getElementById('v5-startup-retry');
