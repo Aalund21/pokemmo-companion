@@ -84,6 +84,8 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'nacrene-basic-badge':['guide-battle-won','Win Lenora’s Basic Badge'],
+ 'castelia-insect-badge':['guide-battle-won','Win Burgh’s Insect Badge'],
  'veilstone-hq-resolution':['sequence-completed','Complete the entire Galactic HQ sequence and release the captive Pokémon'],
  'distortion-cyrus':['guide-battle-won','Defeat Cyrus in Distortion World'],
  'distortion-giratina':['guide-battle-won','Defeat Giratina in the Distortion World story encounter'],
@@ -222,7 +224,12 @@ const unovaHandoffs={
   ['unova:nacrene-city','west',['route3-cheren','wellspring-rescue'],['initial'],'Back at the Route 3 junction, take the branch toward Nacrene City.'],
   ['unova:wellspring-cave','northwest',['route3-cheren'],['initial'],'Follow the cave branch at the Route 3 junction to meet Cheren.']
  ],
- 'unova:wellspring-cave':[['unova:route-3','entrance',['wellspring-rescue'],['initial'],'Leave by the cave entrance and return to the Route 3 junction. Save the deeper cave for a Surf return.']]
+ 'unova:wellspring-cave':[['unova:route-3','entrance',['wellspring-rescue'],['initial'],'Leave by the cave entrance and return to the Route 3 junction. Save the deeper cave for a Surf return.']],
+ 'unova:nacrene-city':[['unova:pinwheel-forest','west',['nacrene-n','nacrene-basic-badge'],['initial'],'After the theft scene, leave west for Pinwheel Forest.']],
+ 'unova:pinwheel-forest':[['unova:skyarrow-bridge','bridge side',['pinwheel-skull'],['initial'],'Return the Dragon Skull to Lenora, then take the gate toward Skyarrow Bridge.']],
+ 'unova:skyarrow-bridge':[['unova:castelia-city','city gate',['pinwheel-skull'],['initial'],'Cross the bridge and leave through the Castelia gate.',true]],
+ 'unova:castelia-city':[['unova:route-4','north',['castelia-plasma','castelia-insect-badge','castelia-bianca'],['initial'],'After Bianca, use the north exit to Route 4.',true]],
+ 'unova:route-4':[['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]]
 };
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
@@ -232,15 +239,18 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial']])=>stages.includes(visit.current.id)&&after.every(x=>observed.has(x)));
  if(!next)return null;
- const [id,direction,,,note]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
+ const [id,direction,,,note,referenceOnly]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)===route.region)??[];
  if(edges.length!==1||edges[0].direction!==direction)return null;
  // Nuvema’s north exit is player-confirmed and has an exact verified map
  // marker; the older route record deliberately keeps its field list unknown.
  const confirmedOpeningExit=route.id==='unova:nuvema-town'&&id==='unova:route-1'&&direction==='north'&&edges[0].requires===null;
- if(!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
- return {area:dest,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+ // These individually sourced handoffs may open a reference map, even
+ // when field requirements are unknown. Never use them to place a pin.
+ const advisory=referenceOnly===true&&edges[0].requires===null;
+ if(!advisory&&!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
+ return {area:dest,advisory,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
 }
 function guideStriatonGymVisit(run,route,plan,now=Date.now()){
  if(route.id!=='unova:striaton-city'||!supportsUnovaGuideHandoffs(run))return null;

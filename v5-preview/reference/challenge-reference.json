@@ -4117,6 +4117,34 @@
       },
       "proposedClassification": "optional",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nacrene-basic-badge",
+      "areaId": "unova:nacrene-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Use the library’s bookshelf clues to uncover the stairs. Defeat Lenora below the library and wait for the museum theft scene before following Team Plasma toward Pinwheel Forest.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castelia-insect-badge",
+      "areaId": "unova:castelia-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Finish the hideout scene across from the gym, then return to Burgh. Use the switches to open the gym’s honey walls and defeat Burgh. Head north for Bianca afterward.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -6625,6 +6653,46 @@
       ],
       "status": "guide-order",
       "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "nacrene-n",
+      "after": "nacrene-basic-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "nacrene-basic-badge",
+      "after": "pinwheel-skull",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "castelia-plasma",
+      "after": "castelia-insect-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "castelia-insect-badge",
+      "after": "castelia-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
     }
   ],
   "storyRequirements": [

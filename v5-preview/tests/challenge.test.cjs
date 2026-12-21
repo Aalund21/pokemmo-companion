@@ -642,3 +642,31 @@ test('early Unova handoffs advance on run evidence and prefer the correct return
  const later=C.recordStoryGuideVisit(run,well,{stage:'surf-return',at:now,confirmed:true,evidence:'Returned with Surf'},now);
  assert.equal(to(later,well,rescue),undefined);
 });
+
+test('Unova second and third badge handoffs require run observations, never guess unknown field access',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [nc,pf,sb,cc,r4,nb]=['nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','nimbasa-city'].map(area);
+ const routes=[nc,pf,sb,cc,r4,nb],run=make('completion');
+ const obs=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const go=(r,plan,block=null)=>C.guideStoryHandoff(run,r,routes,plan,block,now);
+ assert.equal(go(nc,obs('nacrene-n')),null);
+ assert.equal(go(nc,obs('nacrene-n','nacrene-basic-badge')).area.id,pf.id);
+ assert.equal(go(pf,[]),null);
+ assert.equal(go(pf,obs('pinwheel-skull')).area.id,sb.id);
+ assert.equal(go(sb,[]),null);
+ assert.equal(go(sb,obs('pinwheel-skull')).advisory,true);
+ assert.equal(go(sb,obs('pinwheel-skull'),'exit blocked'),null);
+ const required={...sb,connections:sb.connections.map(x=>x.name===cc.name?{...x,requires:['Surf']}:x)};
+ assert.equal(go(required,obs('pinwheel-skull')),null);
+ assert.equal(go(cc,obs('castelia-plasma','castelia-bianca')),null);
+ assert.equal(go(cc,obs('castelia-plasma','castelia-bianca','castelia-insect-badge')).area.id,r4.id);
+ assert.equal(go(r4,obs('route4-cheren')),null);
+ assert.equal(go(r4,obs('route4-cheren','castelia-insect-badge')).area.id,nb.id);
+ for(const [r,id] of [[nc,'nacrene-basic-badge'],[cc,'castelia-insect-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Won in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
