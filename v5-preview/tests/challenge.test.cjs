@@ -524,3 +524,22 @@ test('historical Fighting Dojo is optional and its two rewards are mutually excl
  assert.equal(trainers.filter(t=>t.team.some(p=>p.species===null)).length,4);
  assert.equal(R.npcInteractionCards(r).filter(x=>x.linked.some(y=>y.key===JSON.stringify([r.id,'items','psychic']))).length,1);
 });
+
+test('the Guide adds missing catch and shiny pages only for the selected run goals',()=>{
+ const q={imported:true,pokemon:[{id:16,name:'Pidgey',obtainable:true,rows:[{location:'North grass',method:'Grass',season:'Winter',conditions:[{key:'time',value:'Day'}]}]},{id:19,name:'Rattata',obtainable:false,rows:[{method:'Grass',location:'Do not route here'}]}]};
+ assert.deepEqual(C.guideEncounterSteps(q,C.areaGate(make(),route,q)),[]);
+ const run=make('story',{catchMode:'global-ot',shinyMode:'area'});
+ const g=C.areaGate(run,route,q,{16:{ot:true}});
+ const steps=C.guideEncounterSteps(q,g);
+ assert.deepEqual(steps.map(x=>x.title),['Encounter coverage','Pidgey','Rattata','Qualifying shiny caught in this area']);
+ assert.match(steps[1].note,/North grass · Grass · Winter · Day/);
+ assert.equal(steps[1].done,true);
+ assert.equal(steps[1].review,false);
+ assert.match(steps[2].note,/No confirmed way/);
+ assert.doesNotMatch(steps[2].note,/Do not route/);
+ assert.ok(steps.every(x=>x.action===null&&x.keys.length===0));
+ assert.equal(g.allowed,false);
+ assert.deepEqual(C.guideEncounterSteps(q,{rows:[{key:'species:16',state:'deferred'},{key:'shiny',state:'exception'}]}),[]);
+ const empty={imported:false,pokemon:[]};
+ assert.match(C.guideEncounterSteps(empty,C.areaGate(run,route,empty))[0].note,/Import your Pokédex/);
+});
