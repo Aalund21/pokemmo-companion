@@ -14,6 +14,7 @@ body.guide-embed #mapGuideFloor[hidden]{display:none}
 #guideNextMapPin[data-edge="left"] #guideNextMapLabel{left:0;transform:none}
 #guideNextMapPin[data-edge="right"] #guideNextMapLabel{left:auto;right:0;transform:none}
 #guideNextMapPin[data-low] #guideNextMapLabel{top:auto;bottom:15px}
+[data-connection-label]{position:absolute;left:0;top:0;width:max-content;max-width:145px;padding:2px 8px;border:2px solid #a4c6cf;border-radius:999px;background:#102531;color:#f7fcff;font:700 12px/1.2 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
 </style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
@@ -655,6 +656,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   const key=w+','+h;if(key===exitLayoutKey)return;exitLayoutKey=key;exitLayer.replaceChildren();
   if(!warps.checked)return;
   const v=area?.views[Number(select.value)];if(!v)return;
+  const labels=[];
   for(const m of exitMarkers){
    const target=resolveConnection(m);if(!target)continue;
    const x=m.cx/canvas.width*w,y=m.cy/canvas.height*h,tile=w/v.w/32;
@@ -672,6 +674,27 @@ function renderHostedCatalog(catalog,id,restore=null){
    const pin=el('button','',exitLayer);pin.type='button';pin.setAttribute('aria-label','Open '+m.destination.name+' · '+target.area.views[target.index].label);pin.dataset.connectionPin=m.key;
    pin.title=m.connectionLabel||m.label;pin.style.cssText='position:absolute;left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px;min-height:0;padding:0;border:0;border-radius:3px;background:transparent;box-shadow:none;pointer-events:auto;cursor:pointer';
    pin.onclick=()=>{if(Date.now()>=suppressClickUntil)openConnection(m)};
+   // Same-area stairs keep their original invisible hitboxes. The Guide already
+   // has its own next-exit pin; show destination labels in the area viewer.
+   if(!guideEmbed&&!m.conditional&&v.kind==='native'&&target.area!==area){
+    const label=el('span',target.area.name,exitLayer);
+    label.dataset.connectionLabel=m.key;label.setAttribute('aria-hidden','true');
+    labels.push({label,x:left+width/2,y:top+height/2,left,top,width,height});
+   }
+  }
+  const placed=[],gap=4,clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+  const measured=labels.map(r=>({...r,lw:r.label.offsetWidth,lh:r.label.offsetHeight}));
+  for(const {label,x,y,left,top,width,height,lw,lh} of measured){
+   if(lw+2*gap>w||lh+2*gap>h){label.remove();continue}
+   const cx=x-lw/2,cy=y-lh/2;
+   // At an edge, choose the inside position rather than clipping the pill.
+   const vertical=y<h/2?[[cx,top+height+gap],[cx,top-lh-gap]]:[[cx,top-lh-gap],[cx,top+height+gap]];
+   const horizontal=x<w/2?[[left+width+gap,cy],[left-lw-gap,cy]]:[[left-lw-gap,cy],[left+width+gap,cy]];
+   const candidates=y<height+gap||h-y<height+gap?[...vertical,...horizontal]:x<width+gap||w-x<width+gap?[...horizontal,...vertical]:[...vertical,...horizontal];
+   const pos=candidates.map(([l,t])=>[clamp(l,gap,w-lw-gap),clamp(t,gap,h-lh-gap)]).find(([l,t])=>
+    !placed.some(([a,b,c,d])=>l<a+c+gap&&l+lw+gap>a&&t<b+d+gap&&t+lh+gap>b));
+   if(!pos){label.remove();continue}
+   const [l,t]=pos;placed.push([l,t,lw,lh]);label.style.left=l+'px';label.style.top=t+'px';
   }
  }
  viewport.addEventListener('scroll',layoutExits,{passive:true});
