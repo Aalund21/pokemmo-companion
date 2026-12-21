@@ -564,3 +564,19 @@ test('Johto Reception Gate separates Victory Road from the Route 28 postgame hal
  assert.equal(B.referenceKind(id,null,gate),'section');
  for(const k of [road,west,victory])assert.equal(g.edges.some(e=>e.from===k&&e.to===id),true);
 });
+
+test('Hoenn story building references resolve without duplicating rosters or bypassing Victory Road',()=>{
+ const B=require('../v5-built-in-area-maps.js');
+ const buildings=[['dewford-gym','dewford-town'],['mossdeep-space-center','mossdeep-city'],['sootopolis-gym','sootopolis-city'],['pokemon-league','ever-grande-city']];
+ for(const [building,parent] of buildings){
+  const id='hoenn:'+building,host='hoenn:'+parent,r=byId.get(id),area=byId.get(host),g=T.connections([r,area]);
+  assert.ok(g.edges.some(e=>e.to===id&&e.from===host));
+  assert.equal(B.referenceKind(id,null,r),'section');
+  assert.equal(r.trainers.length,0);assert.equal(r.items.length,0);assert.equal(r.map.coordinates,null);
+ }
+ const ids=['hoenn:route-128','hoenn:ever-grande-city','hoenn:victory-road','hoenn:pokemon-league'];
+ const g=T.connections(ids.map(x=>byId.get(x))),q=T.referencePathFromConnections(g,ids[0],ids[3]);
+ assert.deepEqual(q.steps.map(e=>e.to),ids.slice(1));
+ assert.equal(g.edges.some(e=>e.from===ids[0]&&e.to===ids[3]),false);
+ assert.equal(T.referencePathFromConnections(g,ids[0],ids[3],{available:['Surf']}).status,'No sourced chain');
+});
