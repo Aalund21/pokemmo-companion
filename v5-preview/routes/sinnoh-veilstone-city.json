@@ -35,12 +35,14 @@
     },
     {
       "name": "Team Galactic HQ",
-      "direction": "interior",
-      "requires": null
+      "direction": "secured HQ entrance",
+      "requires": [
+        "Galactic Key"
+      ]
     },
     {
       "name": "Galactic Warehouse",
-      "direction": "interior",
+      "direction": "warehouse entrance",
       "requires": null
     },
     {
@@ -632,7 +634,8 @@
     }
   ],
   "navigationNotes": [
-    "After gym, source describes helping Dawn/Lucas recover Pokédex. Warehouse/HQ locked doors require Storage Key/Galactic Key; Fly and Dusk Stone are reported in warehouse, Master Ball from Cyrus in HQ, not duplicated in outdoor items. Daily massage service, Porygon gift, four Deoxys meteorites, Hidden Power type NPC and department store described; actual PokeMMO availability pending."
+    "After gym, source describes helping Dawn/Lucas recover Pokédex. Warehouse/HQ locked doors require Storage Key/Galactic Key; Fly and Dusk Stone are reported in warehouse, Master Ball from Cyrus in HQ, not duplicated in outdoor items. Daily massage service, Porygon gift, four Deoxys meteorites, Hidden Power type NPC and department store described; actual PokeMMO availability pending.",
+    "The early warehouse visit and later Storage Key basement sequence are different. Get the Galactic Key in the basement before attempting the separate secured HQ entrance."
   ],
   "coverage": {
     "items": "Eight outdoor table rows reviewed; interior items separate",

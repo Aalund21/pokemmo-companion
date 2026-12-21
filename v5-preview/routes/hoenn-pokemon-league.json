@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:pokemon-league",
+  "region": "Hoenn",
+  "name": "Pokémon League",
+  "source": {
+    "title": "Ever Grande City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Ever_Grande_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing parent-area reference cross-checked against a PokeMMO player walkthrough. Independent factual notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5730s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Ever Grande City",
+      "direction": "northern city approach",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "For first arrival from the southern Pokémon Center, traverse Victory Road before reaching the northern League building. The sea approach does not skip the cave.",
+    "Eight Hoenn badges are required for the Elite Four. Exact entry tiles, Fly access and battle completion are not inferred. The existing Hoenn League roster and run tracker remain the source for battles."
+  ],
+  "coverage": {
+    "items": "Not inventoried in building reference",
+    "trainers": "Existing battle records kept separate"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Hoenn Storyline Guide — Pokémon League",
+      "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5730s",
+      "reviewed": "2026-12-20",
+      "authority": "Recorded player walkthrough; no calibrated tiles"
+    }
+  ]
+}

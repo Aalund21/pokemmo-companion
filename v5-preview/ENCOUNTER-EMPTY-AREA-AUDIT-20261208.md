@@ -2,7 +2,9 @@
 
 Base audit: PR #718; follow-ups #720 and historical town review. Original directory audit covered 379 searchable entries, no user import. Updated count from #720: 311 locations contain public encounter rows; 68 do not. Subsequent town and scoped-special follow-ups change classifications, not encounter records. This is an audit of existing source records, not a live game verification. No area is certified encounter-free solely because its table is empty. Story/special encounters and unavailable features require independent review; no mandatory catch objective is added.
 
-- unverified: 14
+Follow-up map batch #1304 adds 12 section references with no public encounter rows: 391 searchable entries, 311 with public encounter rows and 80 without. These additions are unverified, not certified encounter-free.
+
+- unverified: 26
 - source-no-wild: 41
 - story-or-special-review: 9
 - source-unavailable: 4
@@ -143,3 +145,20 @@ Prioritize location-specific PokeMMO encounter listings, current public evidence
 | Unova | Pokémon League | Check league-specific entries; distinguish story battles at N's Castle. |
 | Unova | Skyarrow Bridge | Check bridge-specific entries and accessible terrain independently of adjacent routes. |
 | Unova | Tubeline Bridge | Separate ordinary encounters from the reported biker trainer event and adjacent routes. |
+
+## Added section references, 2026-12-20
+
+| Region | Area | Classification | Existing area source |
+|---|---|---|---|
+| Johto | Pokémon League Reception Gate | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&comment=2245648&do=findComment) |
+| Sinnoh | Galactic Warehouse | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/) |
+| Sinnoh | Team Galactic HQ | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/) |
+| Hoenn | Dewford Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=1410s) |
+| Hoenn | Mossdeep Space Center | unverified | [Map reference only](https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=4804s) |
+| Hoenn | Pokémon League | unverified | [Map reference only](https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5730s) |
+| Hoenn | Sootopolis Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=5470s) |
+| Kanto | Celadon Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=3025s) |
+| Kanto | Cinnabar Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=5508s) |
+| Kanto | Fuchsia Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=4262s) |
+| Kanto | Saffron Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=4848s) |
+| Kanto | Viridian Gym | unverified | [Map reference only](https://www.youtube.com/watch?v=s2VcUkxajoI&t=5776s) |

@@ -531,3 +531,72 @@ test('Driftveil sweep keeps bridge randomness and postgame rewards out of the st
  assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
  assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
 });
+
+test('Veilstone’s map opens separate Galactic references and does not swap the locks',()=>{
+ const ids=['sinnoh:veilstone-city','sinnoh:galactic-warehouse','sinnoh:team-galactic-hq'];
+ const [city,warehouse,hq]=ids.map(x=>byId.get(x)),g=T.connections([city,warehouse,hq]);
+ const path=(from,to,available)=>T.referencePathFromConnections(g,from,to,{available});
+ assert.deepEqual(path(city.id,warehouse.id,null).steps.map(x=>x.to),[warehouse.id]);
+ assert.equal(path(city.id,warehouse.id,null).unknownRequirements,true);
+ assert.equal(path(city.id,hq.id,['Storage Key']).status,'No sourced chain');
+ assert.deepEqual(path(city.id,hq.id,['Galactic Key']).required,['Galactic Key']);
+ assert.deepEqual(warehouse.items.find(x=>x.id==='galactic-key').requires,['Storage Key']);
+ assert.deepEqual(g.edges.filter(x=>x.from===warehouse.id).map(x=>x.to),[city.id]);
+ const B=require('../v5-built-in-area-maps.js');
+ for(const r of [warehouse,hq]){assert.equal(B.referenceKind(r.id,null,r),'section');assert.equal(r.map.coordinates,null);}
+
+});
+test('Johto Reception Gate separates Victory Road from the Route 28 postgame hall',()=>{
+ const id='johto:pokemon-league-reception-gate',road='johto:route-26',victory='johto:victory-road',west='johto:route-28';
+ const g=T.connections([id,road,victory,west].map(x=>byId.get(x)));
+ const steps=(from,to,o)=>T.referencePathFromConnections(g,from,to,o);
+ assert.deepEqual(steps(road,victory).steps.map(x=>x.to),[id,victory]);
+ assert.deepEqual(steps(road,victory).required,['Johto eight badges']);
+ assert.deepEqual(steps(id,victory,{available:['Johto eight badges']}).steps.map(x=>x.to),[victory]);
+ const unlock=['All five Elite Four clears','National OT Pokédex complete'];
+ for(const available of [[],['Johto eight badges'],[unlock[0]],[unlock[1]]]){
+  assert.equal(steps(id,west,{available}).status,'No sourced chain');
+ }
+ assert.deepEqual(steps(id,west,{available:unlock}).required,unlock);
+ assert.equal(g.edges.some(e=>e.from===id&&e.to?.startsWith('kanto:')),false);
+ const gate=byId.get(id),B=require('../v5-built-in-area-maps.js');
+ assert.equal(gate.map.coordinates,null);
+ assert.equal(B.referenceKind(id,null,gate),'section');
+ for(const k of [road,west,victory])assert.equal(g.edges.some(e=>e.from===k&&e.to===id),true);
+});
+
+test('Hoenn story building references resolve without duplicating rosters or bypassing Victory Road',()=>{
+ const B=require('../v5-built-in-area-maps.js');
+ const buildings=[['dewford-gym','dewford-town'],['mossdeep-space-center','mossdeep-city'],['sootopolis-gym','sootopolis-city'],['pokemon-league','ever-grande-city']];
+ for(const [building,parent] of buildings){
+  const id='hoenn:'+building,host='hoenn:'+parent,r=byId.get(id),area=byId.get(host),g=T.connections([r,area]);
+  assert.ok(g.edges.some(e=>e.to===id&&e.from===host));
+  assert.equal(B.referenceKind(id,null,r),'section');
+  assert.equal(r.trainers.length,0);assert.equal(r.items.length,0);assert.equal(r.map.coordinates,null);
+ }
+ const ids=['hoenn:route-128','hoenn:ever-grande-city','hoenn:victory-road','hoenn:pokemon-league'];
+ const g=T.connections(ids.map(x=>byId.get(x))),q=T.referencePathFromConnections(g,ids[0],ids[3]);
+ assert.deepEqual(q.steps.map(e=>e.to),ids.slice(1));
+ assert.equal(g.edges.some(e=>e.from===ids[0]&&e.to===ids[3]),false);
+ assert.equal(T.referencePathFromConnections(g,ids[0],ids[3],{available:['Surf']}).status,'No sourced chain');
+});
+
+test('five Kanto Gym destinations resolve with unchanged entry gates and no duplicate battles',()=>{
+ const rows=[
+  ['celadon-city','celadon-gym',['Cut']],
+  ['fuchsia-city','fuchsia-gym',null],
+  ['saffron-city','saffron-gym',['Silph Co. Giovanni defeated']],
+  ['cinnabar-island','cinnabar-gym',['Secret Key acquired']],
+  ['viridian-city','viridian-gym',['Kanto first seven badges']]
+ ];
+ const B=require('../v5-built-in-area-maps.js');
+ for(const [source,target,requires] of rows){
+  const city=byId.get('kanto:'+source),gym=byId.get('kanto:'+target);
+  const g=T.connections([city,gym]),edge=g.edges.find(e=>e.from===city.id&&e.to===gym.id);
+  assert.deepEqual(edge.requires,requires);
+  assert.equal(T.referencePathFromConnections(g,city.id,gym.id,{available:[]}).status,'No sourced chain');
+  if(requires)assert.deepEqual(T.referencePathFromConnections(g,city.id,gym.id,{available:requires}).required,requires);
+  assert.equal(B.referenceKind(gym.id,null,gym),'section');
+  assert.deepEqual(gym.items,[]);assert.deepEqual(gym.trainers,[]);assert.equal(gym.map.coordinates,null);
+ }
+});
