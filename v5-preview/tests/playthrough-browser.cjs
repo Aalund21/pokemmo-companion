@@ -516,6 +516,20 @@ async function simpleGameWorkflow(page,origin){
  await page.reload();
  await resume.click();
  assert.match(await status.innerText(),/Bianca/);
+ await steps.getByRole('button',{name:'Previous',exact:true}).click();
+ const undo=steps.getByRole('button',{name:'Undo done',exact:true});
+ await undo.waitFor();
+ page.once('dialog',d=>d.dismiss());
+ await undo.click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),1);
+ page.once('dialog',d=>d.accept());
+ await undo.click();
+ assert.match(await status.innerText(),/Starter selected/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),0);
+ await steps.getByRole('button',{name:'Mark done',exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ assert.match(await status.innerText(),/Bianca/);
  // Area handoffs require actual evidence from this run, not page review or a saved character check.
  const nextArea=name=>steps.getByRole('button',{name:'Open '+name,exact:true});
  const mark=async()=>{
@@ -582,6 +596,13 @@ async function simpleGameWorkflow(page,origin){
    {id:'test-guide-pending',name:'Synthetic pending pickup',requires:[],location:'By the tree'});
   window.v5GuideShowNext();rerender();
  });
+ await markStep(/Synthetic completed pickup/);
+ await findPage(async()=>/Synthetic completed pickup/.test(await currentStep.innerText())&&await undo.isVisible());
+ const characterChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5));
+ page.once('dialog',d=>d.accept());
+ await undo.click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective.includes('test-guide-finished'))),false);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5)),characterChecks);
  await markStep(/Synthetic completed pickup/);
  await findPage(async()=>/Synthetic pending pickup.*By the tree/s.test(await currentStep.innerText()));
  assert.equal(await nextArea('Accumula Town').count(),0);
