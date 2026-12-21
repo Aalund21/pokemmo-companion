@@ -130,9 +130,11 @@ function guideSteps(r,run,o,ctx,q,g){
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
-  !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1));
+  !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
+  !(row.id==='castelia-bianca'&&q.id==='unova-gym2'&&plan.some(x=>x.id==='castelia-insect-badge'&&x.evidenceState==='observed')));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
+  if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
   if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
@@ -166,7 +168,7 @@ function guideSteps(r,run,o,ctx,q,g){
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
- if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area});
+ if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area,advisoryHandoff:next.advisory});
  return steps;
 }
 function activeGuide(r,run,o,ctx,q,g){
@@ -182,7 +184,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
  const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
  const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
- if(r.region==='Unova'&&target?.handoff)mapQuery.set('nextExit',target.handoff.name);
+ if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff)mapQuery.set('nextExit',target.handoff.name);
  const url='./unova-local-review.html?'+mapQuery;
  const map=leg?.markup||'<iframe title="'+esc(r.name+' area map')+'" src="'+esc(url)+'"></iframe>';
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
@@ -192,7 +194,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const button=step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
- return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
+ return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
