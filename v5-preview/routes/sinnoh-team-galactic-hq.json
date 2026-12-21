@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:team-galactic-hq",
+  "region": "Sinnoh",
+  "name": "Team Galactic HQ",
+  "source": {
+    "title": "Sinnoh Veilstone City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "City building references cross-checked with player walkthroughs; independent factual notes, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Veilstone City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "This is the secured HQ story interior, not the outdoor grunt or warehouse entrance.",
+    "Bring the Galactic Key from the warehouse basement to the main HQ door; the Storage Key alone does not open it.",
+    "The story route continues through Cyrus and the captive Pokémon. Exact portals, floors, battles and unlock tiles are not asserted by this section reference."
+  ],
+  "coverage": {
+    "items": "Not inventoried",
+    "trainers": "Not inventoried"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO player walkthrough — Veilstone Galactic buildings",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "reviewed": "2026-12-20",
+      "authority": "Player-documented route; not calibrated map tiles"
+    },
+    {
+      "title": "PokeMMO community walkthrough — Sinnoh Galactic Warehouse and Galactic Veilstone Building",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "reviewed": "2026-12-20",
+      "authority": "Player-documented route; not calibrated map tiles"
+    }
+  ]
+}
