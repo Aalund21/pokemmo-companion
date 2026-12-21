@@ -531,3 +531,18 @@ test('Driftveil sweep keeps bridge randomness and postgame rewards out of the st
  assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
  assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
 });
+
+test('Veilstone’s map opens separate Galactic references and does not swap the locks',()=>{
+ const ids=['sinnoh:veilstone-city','sinnoh:galactic-warehouse','sinnoh:team-galactic-hq'];
+ const [city,warehouse,hq]=ids.map(x=>byId.get(x)),g=T.connections([city,warehouse,hq]);
+ const path=(from,to,available)=>T.referencePathFromConnections(g,from,to,{available});
+ assert.deepEqual(path(city.id,warehouse.id,null).steps.map(x=>x.to),[warehouse.id]);
+ assert.equal(path(city.id,warehouse.id,null).unknownRequirements,true);
+ assert.equal(path(city.id,hq.id,['Storage Key']).status,'No sourced chain');
+ assert.deepEqual(path(city.id,hq.id,['Galactic Key']).required,['Galactic Key']);
+ assert.deepEqual(warehouse.items.find(x=>x.id==='galactic-key').requires,['Storage Key']);
+ assert.deepEqual(g.edges.filter(x=>x.from===warehouse.id).map(x=>x.to),[city.id]);
+ const B=require('../v5-built-in-area-maps.js');
+ for(const r of [warehouse,hq]){assert.equal(B.referenceKind(r.id,null,r),'section');assert.equal(r.map.coordinates,null);}
+
+});
