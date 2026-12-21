@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "sinnoh:galactic-warehouse",
+  "region": "Sinnoh",
+  "name": "Galactic Warehouse",
+  "source": {
+    "title": "Sinnoh Veilstone City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Veilstone_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "City building references cross-checked with player walkthroughs; independent factual notes, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Veilstone City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "galactic-key",
+      "name": "Galactic Key",
+      "kind": "item",
+      "location": "Warehouse basement route, west of the grunt after the stairs",
+      "quantity": 1,
+      "requires": [
+        "Storage Key"
+      ]
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "The warehouse entrance and the secured storage door are not the same. The post-gym Pokédex rescue and the early Fly pickup do not mean the basement is unlocked.",
+    "For the later Galactic story visit, get the Storage Key through the Veilstone HQ exterior story sequence. Use it at the secured warehouse door and follow the basement route to the Galactic Key.",
+    "Return to the city to approach the separate Galactic HQ entrance. No direct basement-to-HQ shortcut is included."
+  ],
+  "coverage": {
+    "items": "Single sourced key pickup; not complete",
+    "trainers": "Not inventoried"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO player walkthrough — Veilstone Galactic buildings",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "reviewed": "2026-12-20",
+      "authority": "Player-documented route; not calibrated map tiles"
+    },
+    {
+      "title": "PokeMMO community walkthrough — Sinnoh Galactic Warehouse and Galactic Veilstone Building",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "reviewed": "2026-12-20",
+      "authority": "Player-documented route; not calibrated map tiles"
+    }
+  ]
+}
