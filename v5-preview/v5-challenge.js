@@ -224,8 +224,9 @@ const unovaHandoffs={
  ],
  'unova:wellspring-cave':[['unova:route-3','entrance',['wellspring-rescue'],['initial'],'Leave by the cave entrance and return to the Route 3 junction. Save the deeper cave for a Surf return.']]
 };
+const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(route.region!=='Unova'||!['story','rush'].includes(run.rules.mode)||policy(run)!=='flexible'||exitBlock)return null;
+ if(route.region!=='Unova'||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
@@ -242,7 +243,7 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  return {area:dest,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
 }
 function guideStriatonGymVisit(run,route,plan,now=Date.now()){
- if(route.id!=='unova:striaton-city'||!['story','rush'].includes(run.rules.mode))return null;
+ if(route.id!=='unova:striaton-city'||!supportsUnovaGuideHandoffs(run))return null;
  const v=storyGuideVisit(run,route,now);
  return v.valid&&v.next?.id==='after-gym'&&plan.some(x=>x.id==='striaton-cheren'&&x.evidenceState==='observed')?v.next:null;
 }

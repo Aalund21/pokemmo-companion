@@ -623,6 +623,15 @@ test('early Unova handoffs advance on run evidence and prefer the correct return
  assert.equal(to(run,unknown,cheren),undefined);
  assert.equal(to(run,well,rescue),'unova:route-3');
  assert.equal(to(run,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ const completion=make('completion');
+ assert.equal(C.guideStriatonGymVisit(completion,str,obs('striaton-cheren'),now)?.id,'after-gym');
+ assert.equal(to(completion,home,dex),'unova:route-1');
+ assert.equal(to(completion,r3,cheren),'unova:wellspring-cave');
+ assert.equal(to(completion,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ assert.equal(to(completion,r3,[],null),undefined);
+ assert.equal(to(completion,r3,cheren,'exit blocked'),undefined);
+ assert.equal(to(make('completion',{progression:'strict'}),r3,cheren),undefined);
+ assert.equal(to(make('completion',{progression:'return-later'}),r3,cheren),undefined);
  assert.equal(to(make('collector'),r3,cheren),undefined);
  assert.equal(to(make('story',{progression:'strict'}),r3,cheren),undefined);
  assert.equal(to(run,r3,cheren,'exit blocked'),undefined);
