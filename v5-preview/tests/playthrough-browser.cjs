@@ -25,6 +25,7 @@ async function workflow(page,origin){
   else {problems.push(d.message());await d.dismiss()}
  });
  await page.goto(origin,{waitUntil:'load'});
+ await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=tab=>page.evaluate(tab=>go('Adventure',tab),tab);
  const form=key=>page.locator('form[data-challenge="'+key+'"]');
  const submit=key=>form(key).locator('button[type=submit]').click();
@@ -163,6 +164,7 @@ async function storyEvidenceScopeWorkflow(page,origin){
  page.on('pageerror', e=>errors.push(e.message));
  page.on('dialog',async d=>{dialogs.push(d.message());await d[dialogMode]()});
  await page.goto(origin,{waitUntil:'load'});
+ await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=()=>page.evaluate(()=>{
  const r=V5Routes.find(x=>x.id==='unova:dreamyard');r.trainers=r.trainers.filter(t=>t.id!=='npc:unova:dreamyard:grunt-2');
  go('Adventure','Playthrough');
@@ -210,6 +212,7 @@ async function progressionWorkflow(page,origin){
   else {problems.push(d.message());await d.dismiss()}
  });
  await page.goto(origin,{waitUntil:'load'});
+ await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const form=key=>page.locator('form[data-challenge="'+key+'"]');
  const submit=async key=>{await form(key).evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});await form(key).locator('button[type=submit]').click()};
  const text=value=>page.getByText(value,{exact:true}).waitFor();
@@ -301,6 +304,7 @@ async function leagueLossWorkflow(page,origin){
  page.on('pageerror',e=>problems.push(e.message));
  page.on('dialog',async d=>{problems.push(d.message());await d.dismiss()});
  await page.goto(origin,{waitUntil:'load'});
+ await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  const open=()=>page.evaluate(()=>go('Adventure','Playthrough'));
  await open();
  await openNewRun(page);
@@ -365,6 +369,7 @@ async function leagueLossWorkflow(page,origin){
 async function mappedOrderWorkflow(page,origin){
  const errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss()});
  await page.goto(origin,{waitUntil:'load'});
+ await page.evaluate(()=>{V().ui['detail:v5-guide-run-tools']=true;V().ui['detail:v5-guide-story-tools']=true});
  await page.waitForFunction(()=>v5ReadState.status==='ready');
  await page.evaluate(async()=>{
   const c=document.createElement('canvas');c.width=160;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#a8b59c';ctx.fillRect(0,0,c.width,c.height);
@@ -387,6 +392,19 @@ async function mappedOrderWorkflow(page,origin){
   go('Adventure','Map atlas');
  });
  await page.locator('#v5-map-image').waitFor();
+ const leg=await page.evaluate(()=>{
+  const r=V5Routes.find(x=>x.id==='kanto:route-1'),run=V().drafts.challengeV5.run,key=id=>JSON.stringify([r.id,'items',id]);
+  const checks=V5RouteTools.setCompletion(r,'items','synthetic-order-second',{},true);
+  return {leg:window.v5GuideReviewedLeg(r,key('mart-potion'),[key('synthetic-order-second')],{run,checks}),
+   noStart:window.v5GuideReviewedLeg(r,key('mart-potion'),[],{run,checks}),
+   blocked:window.v5GuideReviewedLeg(r,key('mart-potion'),[key('synthetic-order-second')],{run,checks,blockedObjectives:[{key:key('mart-potion')}]})};
+ });
+ assert.match(leg.leg.note,/Reviewed path from the last completed step/);
+ const points=leg.leg.markup.match(/polyline points="([^"]+)"/)[1].split(' ');
+ assert.deepEqual([points[0],points.at(-1)],['16,80','80,16']);
+ assert.ok(!points.includes('48,16'),'must not draw through blocked tile');
+ assert.doesNotMatch(leg.noStart.markup,/polyline/);
+ assert.equal(leg.blocked,null);
  const finder=page.locator('form[data-atlas-form="challengeFind"]'),preview=page.locator('[data-area-ordered-preview]');
  const open=()=>finder.evaluate(f=>{for(let d=f.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
  const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5,V().routeChecksV5,V().drafts.manualNavigationV5]));
@@ -430,39 +448,68 @@ async function simpleGameWorkflow(page,origin){
   const button=main.getByRole('button',{name:region,exact:true});
   await button.focus();
   await page.keyboard.press('Enter');
-  await main.getByText('Current area: '+name,{exact:true}).waitFor();
+  await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>V().drafts.challengeV5.area),id);
   assert.equal(await main.getByRole('combobox',{name:'Area',exact:true}).isVisible(),false);
   await page.getByRole('button',{name:'Run menu',exact:true}).click();
  }
  await resume.click();
- await main.getByText('Current area: Nuvema Town',{exact:true}).waitFor();
+ await main.getByRole('heading',{name:'Current area: Nuvema Town',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>Object.keys(state.profiles).length),5);
- await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
- await main.getByText('Current area: Route 1',{exact:true}).waitFor();
+ const areaMap=main.locator('.guide-map-frame iframe');
+ const steps=main.getByRole('navigation',{name:'Walkthrough pages'});
+ const status=main.locator('.guide-next');
+ await areaMap.waitFor();
+ assert.match(await areaMap.getAttribute('src'),/region=Unova&area=Nuvema\+Town&guide=1/);
+ const child=page.frameLocator('.guide-map-frame iframe');
+ await child.locator('#hostedAreaViewport canvas').waitFor();
+ assert.equal(await child.locator('main > header').isVisible(),false);
+ assert.match(await status.innerText(),/Starter selected/);
+ const original=await areaMap.elementHandle(),frame=await original.contentFrame();
+ await steps.getByRole('button',{name:'Next',exact:true}).click();
+ assert.match(await steps.innerText(),/Step 2/);
+ assert.equal(await (await areaMap.elementHandle()).contentFrame(),frame);
+ assert.match(await status.innerText(),/Starter selected/);
+ await steps.getByRole('button',{name:'Previous',exact:true}).click();
+ const footer=await steps.boundingBox();
+ assert.ok(footer.y+footer.height<page.viewportSize().height-50,JSON.stringify(footer));
+ assert.equal(await main.locator('[data-vdetails="v5-guide-run-tools"]').getAttribute('open'),null);
+ page.once('dialog',d=>d.accept());
+ await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ assert.match(await status.innerText(),/Bianca/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),1);
  await page.reload();
  await resume.click();
- await main.getByText('Current area: Route 1',{exact:true}).waitFor();
- await guide.click();
+ assert.match(await status.innerText(),/Bianca/);
+ await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
+ await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ await page.reload();
+ await resume.click();
+ await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await main.getByText('Guide tools',{exact:true}).click();
  await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
- await main.getByText('Current area: Pallet Town',{exact:true}).waitFor();
+ await main.getByRole('heading',{name:'Current area: Pallet Town',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>Object.values(state.profiles).find(x=>x.v4?.drafts?.challengeV5?.run?.name==='Unova playthrough').v4.drafts.challengeV5.area),'unova:route-1');
  console.log('Guide New Game, five hometowns, isolated saves and Continue passed at '+page.viewportSize().width+' px');
 }
 
-const server=createServer();
+const server=createServer(), mapPassword='synthetic-guide-password-123', mapServer=createServer({password:mapPassword});
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
  const origin='http://127.0.0.1:'+server.address().port;
+ await new Promise((res,rej)=>{mapServer.once('error',rej);mapServer.listen(0,'127.0.0.1',res)});
+ const mapOrigin='http://127.0.0.1:'+mapServer.address().port;
  const browser=await chromium.launch({headless:true});
  try {
   for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
-   const simple=await browser.newPage({viewport});
+   const simple=await browser.newPage({viewport,httpCredentials:{username:'beta',password:mapPassword}});
    simple.setDefaultTimeout(10000);
    try{
-    await simple.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-    await simpleGameWorkflow(simple,origin);
+    await simple.route('**/*',r=>r.request().url().startsWith(mapOrigin+'/')?r.continue():r.abort());
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[{label:'Town',zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]}]}]}}));
+    await simple.route('**/api/unova-map/v122/image/0',r=>r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2QAAAAASUVORK5CYII=','base64')}));
+    await simpleGameWorkflow(simple,mapOrigin);
    }finally{await simple.close()}
 
    const page=await browser.newPage({viewport});
@@ -490,5 +537,5 @@ const server=createServer();
     await leagueLossWorkflow(leaguePage,origin);
    }finally{await leaguePage.close()}
   }
- } finally {await browser.close()}
+ } finally {await browser.close();mapServer.closeAllConnections();mapServer.close()}
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>server.close());

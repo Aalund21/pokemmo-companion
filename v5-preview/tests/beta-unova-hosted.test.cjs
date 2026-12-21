@@ -36,6 +36,16 @@ test('Unova route is private, allowlisted, read-only and fails closed when unpro
  assert.equal((await get('/unova_overview_v122.zip',{headers:{Authorization:auth}})).status,404);
  const open=await start(t,{});assert.equal((await fetch(open+'/api/unova-checkpoint/v122')).status,404);
 });
+test('only the authenticated Guide map view permits same-origin framing',async t=>{
+ const url=await start(t,{password}),headers={Authorization:auth};
+ for(const [path,xfo,csp] of [['/','DENY',"'none'"],['/unova-local-review.html','DENY',"'none'"],['/unova-local-review.html?guide=1','SAMEORIGIN',"'self'"]]){
+  const r=await fetch(url+path,{headers});
+  assert.equal(r.status,200);
+  assert.equal(r.headers.get('x-frame-options'),xfo);
+  assert.ok(r.headers.get('content-security-policy').includes('frame-ancestors '+csp));
+ }
+ assert.equal((await fetch(url+'/unova-local-review.html?guide=1')).status,401);
+});
 test('Docker explicitly ships the standalone viewer, not the private archive',async()=>{
  const docker=await fs.readFile(path.join(__dirname,'../Dockerfile'),'utf8');
  assert.match(docker,/COPY[^\n]* unova-local-review\.html \.\//);
