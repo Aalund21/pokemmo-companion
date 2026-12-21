@@ -373,7 +373,7 @@ function openNpcPicker(button){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-browse]');if(b)openNpcPicker(b)});
 // Reuse the owner’s explicitly reviewed overworld association, not a
 // name-matched portrait or a public download.
-window.v5GuideNpcAppearance=function(route,trainer){
+if(typeof window!=='undefined')window.v5GuideNpcAppearance=function(route,trainer){
  const path=A.reviewedNpcPath(route,trainer,npcLinks());
  return path&&A.npcSpritePaths([path],'overworld').length?compact(path):'';
 };
