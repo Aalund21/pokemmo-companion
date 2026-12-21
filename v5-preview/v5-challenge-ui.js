@@ -89,9 +89,9 @@ function storyReferencePanel(r,run){
  return details('Regional story guide — '+r.region,'<p>'+rows.length+' references · '+rows.filter(x=>x.kind==='review').length+' awaiting requirement review. Linked milestones are displayed in guide order, with unsequenced references last. Independent branches may have alternate orders. Guide order and candidate requirements are advisory only; no additional completion or access credit is granted.</p>' +regionalCard+regionalReadinessCard(r,readiness)+visitCard+(local.length?local.map(entry).join(''):'<p>No additional guide records for this area.</p>')+'<details><summary>Other regional milestones ('+other.length+')</summary>'+other.map(entry).join('')+'</details>','v5challenge-story-guide');
 }
 const homeAreas={Kanto:'kanto:pallet-town',Johto:'johto:new-bark-town',Hoenn:'hoenn:littleroot-town',Sinnoh:'sinnoh:twinleaf-town',Unova:'unova:nuvema-town'};
-let menuProfile=null,runView='menu';
+let menuProfile=null,runView='menu',objectiveContext=null;
 function view(){
- if(menuProfile!==p()){menuProfile=p();runView='menu'}
+ if(menuProfile!==p()){menuProfile=p();runView='menu';objectiveContext=null}
  return runView;
 }
 const action=(key,label,attrs='')=>'<button type="button" data-playthrough-menu="'+key+'" '+attrs+'>'+label+'</button>';
@@ -197,7 +197,7 @@ function panel(){
  const progress=C.progressSummary(run,o,g);
  body+=card('Challenge completion','<p><b>'+esc(progress.percent===null?'No selected requirements':progress.percent+'% completed')+'</b> · '+progress.done+'/'+progress.total+' actual requirements complete.</p><p>'+progress.deferred+' return later · '+progress.exceptions+' explicit exceptions · '+progress.review+' require review. This is current-visit progress, not full area or game completion. Later visits remain separate.</p>'+(ctx.exitBlock?'<p>'+esc(ctx.exitBlock)+'</p>':'')+(typeof V5StoryEvidence!=='undefined'?'<p>Trainer and item credit uses this run’s reviewed evidence, not prior character-wide checkmarks. Record actual outcomes in Reviewed story progression below.</p>':'')+'');
  const classification=formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.filter(x=>['items','trainers'].includes(x.kind)&&x.state!=='future-stage').map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification');
- body+=card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+(x.state==='future-stage'?'Later visit':x.state)+' · '+(x.visit||x.access))+'</small></span></div>').join('')+(d.quickStart?details('Review objective classifications',classification,'v5-guide-objective-review'):classification)+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'));
+ body+='<section data-guide-objectives tabindex="-1">'+card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+(x.state==='future-stage'?'Later visit':x.state)+' · '+(x.visit||x.access))+'</small></span></div>').join('')+(d.quickStart?details('Review objective classifications',classification,'v5-guide-objective-review'):classification)+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'))+'</section>';
  const encounterPanel=(d.quickStart&&run.rules.catchMode==='off'&&run.rules.shinyMode==='off')?((title,body)=>details(title,body,'v5-guide-encounters')):card;
  body+=encounterPanel('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
  (!q.imported?'<p>Import official species references first.</p>':formC('coverage',evidence(),'Confirm area encounter coverage'))+
@@ -206,16 +206,19 @@ function panel(){
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
  body+=optionalCollectionGuide(r,run)+(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
- return activeGuide(r,run,o,ctx)+details('Run tools',body,'v5-guide-run-tools');
+ const showObjectives=objectiveContext?.run===run.id&&objectiveContext?.area===r.id;
+ const tools=showObjectives?'<details class="card" data-guide-context-tools open><summary>Run tools</summary><div class="detailbody">'+body+'</div></details>':details('Run tools',body,'v5-guide-run-tools');
+ return activeGuide(r,run,o,ctx)+tools;
 }
-window.v5ResetGuideMenu=()=>{view();runView='menu'};
+window.v5ResetGuideMenu=()=>{view();runView='menu';objectiveContext=null};
 window.v5PlaythroughRunOpen=()=>view()==='active'&&!!store().run;
-function openRunArea(id){
+function openRunArea(id,{objectives=false}={}){
  const d=store();
  if(!d.run||!V5Routes.some(r=>r.id===id))return false;
- view();runView='active';
+ view();runView='active';objectiveContext=objectives?{run:d.run.id,area:id}:null;
  if(d.area!==id){d.area=id;save()}
  go('Adventure','Playthrough');
+ if(objectives)document.querySelector('[data-guide-context-tools] [data-guide-objectives]')?.focus();
  return true;
 }
 window.v5OpenRunArea=openRunArea;
@@ -230,7 +233,7 @@ document.addEventListener('click',e=>{
   }
  }
  const areaLink=e.target.closest('[data-playthrough-open-area]');
- if(areaLink){openRunArea(areaLink.dataset.playthroughOpenArea);return}
+ if(areaLink){openRunArea(areaLink.dataset.playthroughOpenArea,{objectives:areaLink.hasAttribute('data-playthrough-objectives')});return}
  const key=e.target.closest('[data-playthrough-menu]')?.dataset.playthroughMenu;
  if(!key)return;
  const active=store().run;
@@ -248,7 +251,7 @@ document.addEventListener('click',e=>{
  if(key==='new')runView='region';
  else if(key==='advanced')runView=active?'separate':'create';
  else if(key==='continue'&&active)runView='active';
- else if(key==='menu')runView='menu';
+ else if(key==='menu'){runView='menu';objectiveContext=null}
  else return;
  rerender();
  document.querySelector('[data-playthrough-region],[data-playthrough-menu]')?.focus({preventScroll:true});

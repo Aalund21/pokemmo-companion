@@ -261,6 +261,13 @@ const server=createServer();
   await runPanel.getByRole('button',{name:'Open playthrough for this area',exact:true}).click();
   await p.getByText('Area objectives — Mt. Moon',{exact:true}).waitFor();
   a.equal(await p.evaluate(()=>V().drafts.challengeV5.area),'kanto:mt-moon');
+  a.equal(await p.evaluate(()=>document.activeElement.matches('[data-guide-objectives]')),true);
+  a.equal(await p.locator('[data-guide-context-tools]').getAttribute('open'),'');
+  await p.getByRole('button',{name:'Run menu',exact:true}).click();
+  await p.getByRole('button',{name:'Continue',exact:true}).click();
+  a.equal(await p.locator('[data-guide-context-tools]').count(),0);
+  a.equal(await p.locator('[data-vdetails="v5-guide-run-tools"]').getAttribute('open'),null);
+  await p.locator('.guide-map-frame').waitFor();
   // Use the existing run objective, not a duplicate form or manual area check.
   const priorRun=await p.evaluate(()=>structuredClone(V().drafts.challengeV5));
   await p.evaluate(()=>{V().drafts.challengeV5={run:V5Challenge.newRun({id:'puzzle-fixture-run',name:'Synthetic puzzle run',at:Date.now()-60000,mode:'completion'}),area:''};window.v5OpenCompactArea('sinnoh:solaceon-ruins')});

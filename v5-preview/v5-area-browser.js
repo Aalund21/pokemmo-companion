@@ -614,7 +614,7 @@ document.addEventListener('click',e=>{
   V().ui['detail:v5atlas-challenge']=true;
   save();go('Adventure','Map atlas');return;
  }
- if(k==='playthrough'){window.v5OpenRunArea?.(byId.get(u.id)?.id);return;}
+ if(k==='playthrough'){window.v5OpenRunArea?.(byId.get(u.id)?.id,{objectives:true});return;}
  if(k==='fly-plan'){const r=byId.get(u.id);if(!r||!V5WikiNavigation.destination(rs,r.id))return;
   const atlas=V().ui.atlasV5??={layers:{},zoom:100,mode:'none'};
   Object.assign(atlas,{areaDestination:{id:r.id,returnMode:'compact',flyCompare:true},areaPending:true,wikiDestination:null,wikiPending:false,mobileFocus:true,mode:'none'});

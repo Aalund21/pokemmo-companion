@@ -131,13 +131,14 @@ test('Unova map item references use the exact area and retain floor and requirem
  assert.equal(road.items.filter(i=>i.name==='TM Fling'&&i.kind==='gift').length,1);
  assert.equal(road.items.filter(i=>i.name==='Lemonade'&&i.kind==='hidden').length,1);
  const guides=require('../reference/challenge-reference.json').collectionGuides;
- for(const [area,id] of [['Route 7','route-7'],['Twist Mountain','twist-mountain'],['Icirrus City','icirrus-city'],['Dragonspiral Tower','dragonspiral-tower'],['Route 4','route-4'],['Desert Resort','desert-resort'],['Relic Castle','relic-castle'],['Nimbasa City','nimbasa-city'],['Anville Town','anville-town'],['Route 16','route-16'],['Route 5','route-5']]){
+ for(const [area,id] of [['Route 7','route-7'],['Twist Mountain','twist-mountain'],['Icirrus City','icirrus-city'],['Dragonspiral Tower','dragonspiral-tower'],['Route 4','route-4'],['Desert Resort','desert-resort'],['Relic Castle','relic-castle'],['Nimbasa City','nimbasa-city'],['Anville Town','anville-town'],['Route 16','route-16'],['Route 5','route-5'],['Castelia City','castelia-city'],['Nacrene City','nacrene-city'],['Driftveil Drawbridge','driftveil-drawbridge'],['Driftveil City','driftveil-city'],['Cold Storage','cold-storage']]){
   const response=await fetch(url+query(area),{headers});
   assert.equal(response.status,200);
   const ref=await response.json(),canonical=require('../routes/unova-'+id+'.json');
   assert.deepEqual(ref.guide,guides['unova:'+id]);
   assert.deepEqual(ref.items.map(i=>i.name),canonical.items.map(i=>i.name),'guidance must not create or duplicate pickup rows');
   assert.ok(ref.items.every(i=>!('x' in i)&&!('y' in i)&&!('tile' in i)));
+  if(id==='cold-storage')assert.deepEqual(ref.items.filter(i=>i.name==='Super Potion').map(i=>[i.kind,i.floor]),[['hidden','Exterior'],['item','Storage Building']]);
   if(id==='dragonspiral-tower'){
    assert.equal(ref.items.filter(i=>i.floor==='5F'&&i.name==='Stardust').length,2);
    assert.deepEqual(ref.items.filter(i=>i.requires?.includes('Surf')).map(i=>i.name),['Heart Scale','TM - Embargo']);
