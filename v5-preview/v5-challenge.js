@@ -84,6 +84,9 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'nimbasa-bolt-badge':['guide-battle-won','Win Elesa’s Bolt Badge'],
+ 'route5-drawbridge-open':['scene-completed','See the Driftveil Drawbridge lower'],
+ 'driftveil-quake-badge':['guide-battle-won','Win Clay’s Quake Badge'],
  'nacrene-basic-badge':['guide-battle-won','Win Lenora’s Basic Badge'],
  'castelia-insect-badge':['guide-battle-won','Win Burgh’s Insect Badge'],
  'veilstone-hq-resolution':['sequence-completed','Complete the entire Galactic HQ sequence and release the captive Pokémon'],
@@ -229,7 +232,17 @@ const unovaHandoffs={
  'unova:pinwheel-forest':[['unova:skyarrow-bridge','bridge side',['pinwheel-skull'],['initial'],'Return the Dragon Skull to Lenora, then take the gate toward Skyarrow Bridge.']],
  'unova:skyarrow-bridge':[['unova:castelia-city','city gate',['pinwheel-skull'],['initial'],'Cross the bridge and leave through the Castelia gate.',true]],
  'unova:castelia-city':[['unova:route-4','north',['castelia-plasma','castelia-insect-badge','castelia-bianca'],['initial'],'After Bianca, use the north exit to Route 4.',true]],
- 'unova:route-4':[['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]]
+ 'unova:route-4':[['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]],
+ 'unova:nimbasa-city':[['unova:route-5','west',['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','nimbasa-bolt-badge'],['initial'],'After Elesa, leave Nimbasa through the northwest gate toward Route 5.',true]],
+ 'unova:route-5':[['unova:driftveil-drawbridge','west',['route5-cheren','route5-drawbridge-open'],['initial'],'When Elesa has arranged the crossing and the bridge is down, leave Route 5 to the west.',true]],
+ 'unova:driftveil-drawbridge':[['unova:driftveil-city','west side',['route5-drawbridge-open'],['initial'],'Cross west into Driftveil City and continue through Clay’s arrival dialogue.',true]],
+ 'unova:driftveil-city':[
+  ['unova:route-6','west',['cold-storage-plasma','driftveil-quake-badge','driftveil-bianca','driftveil-fly'],['initial'],'After Bianca gives you Fly, take the northwest road out onto Route 6 on foot.',true],
+  ['unova:cold-storage','south',['route5-drawbridge-open'],['initial'],'After meeting Clay, take the south exit to Cold Storage to find Team Plasma.',true,'cold-storage-plasma']
+ ],
+ 'unova:cold-storage':[['unova:driftveil-city','north approach',['cold-storage-plasma'],['initial'],'After the cargo-container rescue, leave the warehouse and return north to Driftveil Gym.',true]],
+ 'unova:route-6':[['unova:chargestone-cave','northwest',['driftveil-quake-badge','route6-clay-clearance'],['initial'],'Enter Chargestone Cave after Clay clears the web. The Surf branch to Mistralton Cave is separate.',true]],
+ 'unova:chargestone-cave':[['unova:mistralton-city','north',['chargestone-n'],['initial'],'After beating N, leave by the cave exit toward Mistralton City.',true]]
 };
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
@@ -237,7 +250,7 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
- const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial']])=>stages.includes(visit.current.id)&&after.every(x=>observed.has(x)));
+ const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial'], , , until])=>stages.includes(visit.current.id)&&(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(!next)return null;
  const [id,direction,,,note,referenceOnly]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
  if(!dest)return null;

@@ -129,9 +129,11 @@ function guideSteps(r,run,o,ctx,q,g){
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
+ const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
   !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
-  !(row.id==='castelia-bianca'&&q.id==='unova-gym2'&&plan.some(x=>x.id==='castelia-insect-badge'&&x.evidenceState==='observed')));
+  !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
+    (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
   if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
@@ -139,6 +141,8 @@ function guideSteps(r,run,o,ctx,q,g){
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  // The first Driftveil visit points to Cold Storage, not the return-visit gym.
+  if(r.id==='unova:driftveil-city'&&['driftveil-quake-badge','driftveil-bianca','driftveil-fly'].includes(row.id)&&!observed.has('cold-storage-plasma'))continue;
   if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){

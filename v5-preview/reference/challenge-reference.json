@@ -4145,6 +4145,48 @@
       "classification": "unknown",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nimbasa-bolt-badge",
+      "areaId": "unova:nimbasa-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After the Ferris wheel battle, enter the roller-coaster Gym in the amusement park. Ride the cars and use the switches to reach Elesa and win the Bolt Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route5-drawbridge-open",
+      "areaId": "unova:route-5",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After Cheren, follow Elesa west. Finish the Alder scene and any battles the game prompts. Confirm only after the drawbridge has actually lowered.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "driftveil-quake-badge",
+      "areaId": "unova:driftveil-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After clearing the Cold Storage cargo container, return to Driftveil Gym. Take the mine lifts to reach Clay and win the Quake Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -6693,6 +6735,66 @@
       ],
       "status": "guide-order",
       "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "nimbasa-n",
+      "after": "nimbasa-bolt-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "nimbasa-bolt-badge",
+      "after": "route5-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "route5-cheren",
+      "after": "route5-drawbridge-open",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "route5-drawbridge-open",
+      "after": "cold-storage-plasma",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "cold-storage-plasma",
+      "after": "driftveil-quake-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "driftveil-quake-badge",
+      "after": "driftveil-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
     }
   ],
   "storyRequirements": [
