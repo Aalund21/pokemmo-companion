@@ -550,7 +550,7 @@ test('Map exit references preserve every source-listed direction and access requ
   for(const e of edges){a.ok(h.includes(e.direction),r.id);a.ok(h.includes(e.status),r.id);if(e.requires===null)a.match(h,/Requirements unknown/);else if(e.requires.length)a.ok(h.includes(e.requires.join(', ')),r.id);}
   if(edges.length)areas++;total+=edges.length;linked+=edges.filter(e=>e.to).length;missing+=edges.filter(e=>!e.to).length;
  }
- a.deepEqual([areas,total,linked,missing],[349,764,726,38]);
+ a.deepEqual([areas,total,linked,missing],[350,766,728,38]);
 });
 
 test('Route library map exits inspect all resolved neighbors without changing progress or accepting unrelated targets',()=>{
@@ -565,7 +565,7 @@ test('Route library map exits inspect all resolved neighbors without changing pr
  const graph=A.connections(rows);let n=0;
  for(const e of graph.edges){u.id=e.from;if(e.to){a.deepEqual(click(e.to),[e.to,{focusMode:'map'}]);n++;}else a.equal(click('not-a-real-area'),null);}
  for(const r of rows){u.id=r.id;a.equal(click(r.id),null);a.equal(click('not-a-real-area'),null);const unrelated=rows.find(x=>x.id!==r.id&&!graph.edges.some(e=>e.from===r.id&&e.to===x.id));if(unrelated)a.equal(click(unrelated.id),null);a.equal(click(r.id,'data-map-embedded-back'),null);}
- a.equal(n,726);a.equal(focused,n);
+ a.equal(n,728);a.equal(focused,n);
 });
 
 test('Directional sketch viewport controls cover every positioned starter diagram and never create section geometry',()=>{

@@ -17,7 +17,18 @@
     "url": "https://pokemmo.shoutwiki.com/wiki/Charm",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Route 117",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Rusturf Tunnel",
+      "direction": "northwest cave entrance",
+      "requires": null
+    }
+  ],
   "items": [
     {
       "id": "charm",
@@ -30,11 +41,9 @@
   ],
   "trainers": [],
   "navigationNotes": [
-    "Location confirmed by move acquisition page; town page unavailable. Additional rewards, trainers and outbound routes not reviewed.",
-    "Historical reference lead (current conditions unverified): Route 117 and Rusturf Tunnel reciprocal records support the two outbound connections; internal tunnel rocks remain a separate progression gate. Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-    "Historical outbound connection lead: Route 117 (east); field access and directed path unverified.  Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-    "Historical outbound connection lead: Rusturf Tunnel (northwest cave entrance); field access and directed path unverified.  Sources: https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-    "Historical town-side approach (current conditions unverified): the entrance leads into Rusturf Tunnel. A nearby branch exits onto an isolated Route 116 ledge, not the main road toward Rustboro. The full tunnel crossing to the Rustboro side requires Rock Smash. Exact directed access and tiles remain unverified."
+    "Town-side routes are source-listed directions, not measured map tiles or confirmed field access.",
+    "Leave east to Route 117 toward Mauville, or head to the northwest cave mouth to enter Rusturf Tunnel on the Verdanturf side.",
+    "Entering the Verdanturf mouth and crossing Rusturf Tunnel are separate. Rock Smash is required to cross the interior barrier toward the main Route 116 road. The isolated Route 116 ledge is not a bypass (current conditions unverified)."
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
@@ -46,6 +55,12 @@
       "url": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
       "reviewed": "2026-12-06",
       "authority": "Historical community guide"
+    },
+    {
+      "title": "PokeMMO player walkthrough — Verdanturf and Rusturf Tunnel",
+      "url": "https://forums.pokemmo.com/index.php?/topic/53244-storyline-guide-hoenn-complete-walkthrough-hidden-item-guide-obsolete-outdated/&do=findComment&comment=1043870",
+      "reviewed": "2026-12-20",
+      "authority": "Historical first-person directions; not current access verification"
     }
   ]
 }
