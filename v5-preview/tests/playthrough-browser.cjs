@@ -469,14 +469,32 @@ async function simpleGameWorkflow(page,origin){
  assert.ok(clock&&mapBox.y>=clock.y+clock.height&&mapBox.y-clock.y-clock.height<28,JSON.stringify({clock,mapBox}));
  assert.ok((await page.getByRole('button',{name:'Quick search',exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
  assert.ok((await main.getByText('Report a problem',{exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
- assert.equal(await viewport.getAttribute('data-interior-fit'),'');
- const bedroom=await canvas.boundingBox(), box=await viewport.boundingBox();
- assert.ok(bedroom.width*.46>=box.width*.55||bedroom.height*.36>=box.height*.8,JSON.stringify({bedroom,box}));
- await child.getByRole('combobox',{name:'Map section'}).selectOption({label:'Town'});
- assert.equal(await viewport.getAttribute('data-interior-fit'),null);
+ if(page.viewportSize().width<600){
+  assert.ok(mapBox.x<=1&&mapBox.x+mapBox.width>=page.viewportSize().width-1,JSON.stringify(mapBox));
+  assert.ok(mapBox.height>=page.viewportSize().height*.44,JSON.stringify(mapBox));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),page.viewportSize().width);
+ }
+ const section=child.getByRole('combobox',{name:'Map section'});
+ async function centered(){
+  const surface=viewport.locator(':scope[data-interior-fit] > div').first();
+  await surface.waitFor();
+  const room=await surface.boundingBox(),box=await viewport.boundingBox();
+  assert.ok(Math.abs(room.x+room.width/2-box.x-box.width/2)<4,JSON.stringify({room,box}));
+  assert.ok(Math.abs(room.y+room.height/2-box.y-box.height/2)<4,JSON.stringify({room,box}));
+  assert.ok(room.width<=box.width+1&&room.height<=box.height+1,JSON.stringify({room,box}));
+  assert.ok(room.width>=box.width*.85||room.height>=box.height*.85,JSON.stringify({room,box}));
+ }
+ await centered();
+ await child.getByRole('button',{name:'Open Nuvema Town · Section 391',exact:true}).click();
+ assert.equal(await section.inputValue(),'1');
+ await centered();
+ await section.selectOption({label:'Section 392'});
+ await centered();
+ await section.selectOption({label:'Town'});
+ await child.locator('#hostedAreaViewport:not([data-interior-fit]) canvas').waitFor();
  assert.ok((await canvas.boundingBox()).width<(await viewport.boundingBox()).width+1);
- await child.getByRole('combobox',{name:'Map section'}).selectOption({label:'Player’s room · 2F'});
- assert.equal(await viewport.getAttribute('data-interior-fit'),'');
+ await section.selectOption({label:'Player’s room · 2F'});
+ await centered();
  // Knowing the floor is not evidence of either exact route endpoint.
  assert.match(await status.innerText(),/Exact walking path not verified/);
  assert.equal(await child.locator('main > header').isVisible(),false);
@@ -523,8 +541,14 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    simple.setDefaultTimeout(10000);
    try{
     await simple.route('**/*',r=>r.request().url().startsWith(mapOrigin+'/')?r.continue():r.abort());
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[{label:'Section 390',zone:390,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]},{label:'Town',zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]}]}]}}));
-    await simple.route('**/api/unova-map/v122/image/0',r=>r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2QAAAAASUVORK5CYII=','base64')}));
+    const view=(id,zone,label='Section '+zone,markers=[],matrix)=>({label,kind:'native',zone,w:1,h:1,cells:[{id,x:0,y:0,size:1}],markers,matrix});
+    const bounds=[[8,8,210,168],[290,240,184,194],[180,20,308,190],[0,0,512,512]];
+    const stairs={key:'stairs',type:'warp',x:170/512,y:125/512,label:'Stairs',destination:{name:'Nuvema Town',zone:391}};
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[stairs]),view(1,391),view(2,392),view(3,1,'Town',[],'0')]}]}}));
+    await simple.route(/\/api\/unova-map\/v122\/image\/[0-3]$/,r=>{
+     const [x,y,w,h]=bounds[Number(r.request().url().at(-1))];
+     return r.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ba8844"/></svg>`});
+    });
     await simpleGameWorkflow(simple,mapOrigin);
    }finally{await simple.close()}
 
