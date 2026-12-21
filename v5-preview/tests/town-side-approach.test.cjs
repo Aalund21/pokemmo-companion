@@ -6,6 +6,10 @@ test('town-side approach notes distinguish entrance, isolated ledge and full gat
   a.deepEqual(r,canonical);a.equal(r.map.coordinates,null);
   const note=r.navigationNotes.find(x=>x.includes(phrase));a.ok(note);a.match(note,/Rock Smash/);a.match(note,/current conditions unverified/);
   a.ok(r.additionalSources.some(x=>x.url.includes('walkthrough-'+source)));
-  a.ok(r.connections.every(x=>x.requires===null));
+  // This remains a cave-entrance check: Floaroma's separately reviewed Meadow
+  // gate does not change the Route 204 or Route 205 approaches.
+  const approaches=id==='sinnoh:floaroma-town'?r.connections.filter(x=>['Route 204','Route 205'].includes(x.name)):r.connections;
+  a.equal(approaches.length,2);
+  a.ok(approaches.every(x=>x.requires===null));
  }
 });

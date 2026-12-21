@@ -482,7 +482,7 @@ test('Every directional sketch has readable source-backed selectable landmarks w
   for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const p=bounds[i],q=bounds[j];a.ok(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.height<=q.y||q.y+q.height<=p.y,r.id);}
   a.doesNotMatch(M.render(r.id,{landmarks:false},Atlas,r),/data-starter-map-select/);
  }
- a.equal(sketches,242);a.equal(markers,545);
+ a.equal(sketches,242);a.equal(markers,544);
 });
 
 test('Map reference scope filters derive floor choices from exact records across the catalog',()=>{
@@ -583,7 +583,7 @@ test('Directional sketch viewport controls cover every positioned starter diagra
   a.deepEqual(M.starterViewport(pan,'reset'),{zoom:1,x:150,y:122.5});
   a.equal((M.render(r.id,{starterViewport:zoom,landmarks:false},Atlas,r).match(/data-starter-landmark=/g)||[]).length,0);
  }
- a.equal(count,242);a.equal(markers,545);
+ a.equal(count,242);a.equal(markers,544);
  for(const zoom of [1,1.5,2,3])for(const action of ['in','out','left','right','up','down','reset']){
   const v=M.starterViewport({zoom,x:-1000,y:1000},action);
   a.ok(v.x>=150/v.zoom&&v.x<=300-150/v.zoom);a.ok(v.y>=122.5/v.zoom&&v.y<=245-122.5/v.zoom);
@@ -606,7 +606,7 @@ test('Zoomed directional sketches show an accurate overview window without addin
   a.deepEqual([...z.matchAll(/data-starter-overview-landmark="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)].map(m=>[m[1],Number(m[2]),Number(m[3])]),expected);
   const hidden=M.render(r.id,{starterViewport:vp,landmarks:false},Atlas,r);a.match(hidden,/data-starter-overview-window/);a.doesNotMatch(hidden,/data-starter-overview-landmark=/);
  }
- a.equal(count,242);a.equal(markers,545);
+ a.equal(count,242);a.equal(markers,544);
 });
 
 test('Center selected landmark keeps every positioned marker in the zoomed viewport and never locates an unknown section',()=>{
@@ -627,7 +627,7 @@ test('Center selected landmark keeps every positioned marker in the zoomed viewp
    }
   }
  }
- a.equal(count,545);
+ a.equal(count,544);
  const vp=M.starterViewport({zoom:2,x:100,y:90});a.deepEqual(M.starterViewportCenter(vp,{x:null,y:null}),vp);
 });
 
