@@ -207,6 +207,46 @@ function storySequenceEvidence(run,region,routes,history,summary,readiness,now=D
  return plan.map(row=>({...row,evidenceState:observed.get(row.id),previous:row.previous.map(x=>({...x,state:observed.get(x.id)||'reference-review'})),requirementStates:(p?.storyRequirements||[]).filter(x=>x.objectiveId===row.id).map(requirement)}));
 }
 
+// Map handoffs are advisory; they neither record progress nor grant access.
+const unovaHandoffs={
+ 'unova:nuvema-town':[['unova:route-1','north',['nuvema-dex']]],
+ 'unova:route-1':[['unova:accumula-town','north',['nuvema-dex']]],
+ 'unova:accumula-town':[['unova:route-2','west',['accumula-n']]],
+ 'unova:route-2':[['unova:striaton-city','north',['route2-bianca']]],
+ 'unova:striaton-city':[
+  ['unova:route-3','northwest',['striaton-cut','dreamyard-story-grunts'],['after-gym','after-dreamyard'],'If you haven’t visited Fennel since the rescue, stop at her house for the C-Gear. Then take the Route 3 exit.'],
+  ['unova:dreamyard','east',['striaton-cut'],['after-gym'],'Bring a Pokémon that can use Cut and take the Dreamyard exit.']
+ ],
+ 'unova:dreamyard':[['unova:striaton-city','west',['dreamyard-story-grunts'],['initial'],'Return to Striaton and check in with Fennel upstairs.']],
+ 'unova:route-3':[
+  ['unova:nacrene-city','west',['route3-cheren','wellspring-rescue'],['initial'],'Back at the Route 3 junction, take the branch toward Nacrene City.'],
+  ['unova:wellspring-cave','northwest',['route3-cheren'],['initial'],'Follow the cave branch at the Route 3 junction to meet Cheren.']
+ ],
+ 'unova:wellspring-cave':[['unova:route-3','entrance',['wellspring-rescue'],['initial'],'Leave by the cave entrance and return to the Route 3 junction. Save the deeper cave for a Surf return.']]
+};
+function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
+ if(route.region!=='Unova'||!['story','rush'].includes(run.rules.mode)||policy(run)!=='flexible'||exitBlock)return null;
+ const visit=storyGuideVisit(run,route,now);
+ if(!visit.valid)return null;
+ const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
+ const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial']])=>stages.includes(visit.current.id)&&after.every(x=>observed.has(x)));
+ if(!next)return null;
+ const [id,direction,,,note]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
+ if(!dest)return null;
+ const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)===route.region)??[];
+ if(edges.length!==1||edges[0].direction!==direction)return null;
+ // Nuvema’s north exit is player-confirmed and has an exact verified map
+ // marker; the older route record deliberately keeps its field list unknown.
+ const confirmedOpeningExit=route.id==='unova:nuvema-town'&&id==='unova:route-1'&&direction==='north'&&edges[0].requires===null;
+ if(!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
+ return {area:dest,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+}
+function guideStriatonGymVisit(run,route,plan,now=Date.now()){
+ if(route.id!=='unova:striaton-city'||!['story','rush'].includes(run.rules.mode))return null;
+ const v=storyGuideVisit(run,route,now);
+ return v.valid&&v.next?.id==='after-gym'&&plan.some(x=>x.id==='striaton-cheren'&&x.evidenceState==='observed')?v.next:null;
+}
+
 function storyReferencePlan(region,routes){
  const p=referencePack(),key=String(region||'').toLowerCase(),areas=new Map(routes.map(r=>[r.id,r])),rows=new Map();
  for(const [kind,entries] of [['existing',p?.objectives||[]],['review',p?.storyReviewCandidates||[]],['gym',p?.gymMilestones||[]]])for(const x of entries){
@@ -652,5 +692,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

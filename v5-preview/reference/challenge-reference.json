@@ -4013,6 +4013,110 @@
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "wellspring-surf-return",
+      "areaId": "unova:wellspring-cave",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "ether"
+        ],
+        [
+          "items",
+          "escape-rope"
+        ],
+        [
+          "items",
+          "hyper-potion"
+        ],
+        [
+          "items",
+          "tm-low-sweep"
+        ],
+        [
+          "items",
+          "super-potion"
+        ],
+        [
+          "items",
+          "dive-ball"
+        ],
+        [
+          "items",
+          "mystic-water"
+        ],
+        [
+          "items",
+          "revive"
+        ],
+        [
+          "items",
+          "tm-focus-blast"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "area-unova-wellspring-cave"
+      ],
+      "note": "Keep the documented 1F Surf detours and deeper B1F sweep on a return visit. The rescue, Detect and the hidden Full Heal stay on the first visit. The visit grouping does not assert a separate Surf requirement for every item.",
+      "visitStage": {
+        "id": "surf-return",
+        "label": "Return to Wellspring Cave with Surf",
+        "order": 1
+      },
+      "proposedClassification": "optional",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dreamyard-postgame-return",
+      "areaId": "unova:dreamyard",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "south-revive"
+        ],
+        [
+          "items",
+          "gorm-swords"
+        ],
+        [
+          "items",
+          "south-super"
+        ],
+        [
+          "items",
+          "crate-awake-n"
+        ],
+        [
+          "items",
+          "crate-awake-w"
+        ],
+        [
+          "items",
+          "sw-spoon"
+        ],
+        [
+          "items",
+          "nw-dream"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Group the basement and postgame exit pickups separately from the early ruins and the optional pre-Cut elemental monkey gift. The two Awakening crates remain separate.",
+      "visitStage": {
+        "id": "postgame-return",
+        "label": "Return to the Dreamyard in postgame",
+        "order": 1
+      },
+      "proposedClassification": "optional",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [

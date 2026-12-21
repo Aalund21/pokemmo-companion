@@ -122,27 +122,34 @@ function startQuick(region){
  document.querySelector('[data-playthrough-menu="menu"]')?.focus({preventScroll:true});
 }
 let guidePage=null,guideScope='';
-const openingUnovaHandoffs=Object.freeze({
- 'unova:nuvema-town':['unova:route-1','north','nuvema-dex'],
- 'unova:route-1':['unova:accumula-town','north','nuvema-dex'],
- 'unova:accumula-town':['unova:route-2','west','accumula-n'],
- 'unova:route-2':['unova:striaton-city','north','route2-bianca']
-});
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
- const used=new Set(),steps=[];
+ const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
+ const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
+ const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
+  !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
+  if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
+   const ready=!localPrerequisiteMissing(row);
+   for(const [i,key] of keys.entries()){
+    const trainer=objectives.get(key),done=trainer.state==='done';
+    const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
+    steps.push({title:'Team Plasma Grunt '+(i+1),note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+   }
+   continue;
+  }
   const pending=keys.filter(k=>objectives.get(k)?.state!=='done');
   const key=guide?.key??(pending.length===1?pending[0]:null),item=objectives.get(key);
   const done=row.evidenceState==='observed';
-  const action=done||blocked.has(key)||row.previous.some(q=>q.areaId===r.id&&q.state!=='observed')?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
+  const action=done||blocked.has(key)||localPrerequisiteMissing(row)?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
   steps.push({title:named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note,done,action,keys});
  }
@@ -155,15 +162,11 @@ function guideSteps(r,run,o,ctx,q,g){
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
+ const stage=C.guideStriatonGymVisit(run,r,plan);
+ if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
- // This is the next *Guide page*, not a field-access decision or a completion award.
- const handoff=openingUnovaHandoffs[r.id],visit=C.storyGuideVisit(run,r);
- if(handoff&&['story','rush'].includes(run.rules.mode)&&C.policy(run)==='flexible'&&!ctx.exitBlock&&visit.valid&&visit.current.order===visit.stages[0]?.order){
-  const [id,direction,after]=handoff,dest=V5Routes.find(x=>x.id===id&&x.region===r.region);
-  const edges=dest?r.connections?.filter(x=>x.name===dest.name&&(x.region||r.region)===r.region):[];
-  if(edges?.length===1&&edges[0].direction===direction&&plan.some(x=>x.id===after&&x.evidenceState==='observed'))
-   steps.push({title:'Go to '+dest.name,note:'Take the '+direction+' exit to '+dest.name+'. Open the next map when you get there.',done:false,action:null,keys:[],handoff:dest});
- }
+ const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area});
  return steps;
 }
 function activeGuide(r,run,o,ctx,q,g){
@@ -184,11 +187,24 @@ function activeGuide(r,run,o,ctx,q,g){
  const map=leg?.markup||'<iframe title="'+esc(r.name+' area map')+'" src="'+esc(url)+'"></iframe>';
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  const nextArea=step?.handoff&&step===target?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
- const button=step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const badge=e.target.closest('[data-guide-gym-visit]');
+ if(badge&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;
+  if(!run||badge.dataset.guideGymVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null);
+  const stage=C.guideStriatonGymVisit(run,r,plan);
+  if(stage&&confirm('Did you win the Striaton Gym badge in this run?')&&store().run===run&&route()?.id===r.id){
+   const at=Date.now();
+   d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed the gym badge in the area walkthrough.'},at);
+   guidePage=null;save();rerender();
+  }
+  return;
+ }
  if(e.target.closest('[data-guide-encounters-open]')){
   const tools=content.querySelector('[data-vdetails="v5-guide-run-tools"],[data-guide-context-tools]');
   const encounter=tools?.querySelector('[data-guide-encounter-review]');
