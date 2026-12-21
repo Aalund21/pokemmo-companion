@@ -486,6 +486,20 @@ async function simpleGameWorkflow(page,origin){
  await page.reload();
  await resume.click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ // The Guide offers challenge actions from a page, not only in tool forms.
+ await page.evaluate(()=>{const d=V().drafts.challengeV5;d.run=V5Challenge.updateRules(d.run,{mode:'collector',catchMode:'area'});window.v5GuideShowNext();save();rerender()});
+ const quickEncounter=steps.getByRole('button',{name:'Encounter tools',exact:true});
+ for(let i=0;i<60&&!(await quickEncounter.isVisible());i++){
+  const next=steps.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await next.isEnabled(),true);
+  await next.click();
+ }
+ await quickEncounter.waitFor();
+ const beforeCatch=await page.evaluate(()=>V().drafts.challengeV5.run.catches.length);
+ await quickEncounter.click();
+ await main.getByRole('heading',{name:'Encounter challenge gate',exact:true}).waitFor();
+ assert.equal(await main.locator('[data-guide-encounter-review]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),beforeCatch);
  await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await main.getByText('Guide tools',{exact:true}).click();
  await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
