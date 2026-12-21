@@ -146,7 +146,11 @@ function guideSteps(r,run,o,ctx,q,g){
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
   steps.push({title:named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note,done,action,keys});
  }
- for(const x of o.selected){
+ if(run.rules.mode==='completion'){
+  const available=access()??[];
+  const actionable=C.areaObjectives(ctx.run,r,ctx.checks,R,available);
+  steps.push(...C.guideCompletionSteps(run,r,actionable,R,used,blocked));
+ }else for(const x of o.selected){
   if(used.has(x.key)||!['items','trainers'].includes(x.kind))continue;
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
@@ -171,6 +175,9 @@ function activeGuide(r,run,o,ctx,q,g){
  const completedKeys=new Set(steps.filter(x=>x.done).flatMap(x=>x.keys));
  const last=(V().drafts.storyEvidenceV5||[]).reduce((a,x)=>x?.runId===run.id&&x.areaId===r.id&&completedKeys.has(x.objective)&&Number.isSafeInteger(x.at)&&(!a||x.at>=a.at)?x:a,null);
  const leg=target?.keys.length===1?window.v5GuideReviewedLeg?.(r,target.keys[0],last?[last.objective]:[],ctx):null;
+ const subject=step?.keys.length===1?R.checkpoint([r],step.keys[0]):null;
+ const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
+ const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
  const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
  if(r.region==='Unova'&&target?.handoff)mapQuery.set('nextExit',target.handoff.name);
  const url='./unova-local-review.html?'+mapQuery;
@@ -178,7 +185,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  const nextArea=step?.handoff&&step===target?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
  const button=step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
- return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>':'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+nextArea+'</div></section>';
+ return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{

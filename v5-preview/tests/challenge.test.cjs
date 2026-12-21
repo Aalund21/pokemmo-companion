@@ -543,3 +543,31 @@ test('the Guide adds missing catch and shiny pages only for the selected run goa
  const empty={imported:false,pokemon:[]};
  assert.match(C.guideEncounterSteps(empty,C.areaGate(run,route,empty))[0].note,/Import your Pokédex/);
 });
+
+test('full-completion pages keep exact current-visit pickups and battles across all regions',()=>{
+ const R=require('../v5-route-tools.js');
+ for(const region of ['Kanto','Johto','Hoenn','Sinnoh','Unova']){
+  const r={id:region.toLowerCase()+':fixture',region,name:'Fixture',items:[{id:'a',name:'Potion',requires:[],floor:'1F',location:'By the stairs'},{id:'b',name:'Surf pickup',requires:['Surf']},{id:'c',name:'Gift',choiceGroup:'one',requires:[]},{id:'d',name:'Repeat',repeat:'Daily',requires:[]}],trainers:[{id:'x',name:'First battle',requires:[]},{id:'y',name:'Unknown floor',requires:null},{id:'z',name:'Second battle',requires:[]}]};
+  const run=make('completion'),q=(kind,id)=>JSON.stringify([r.id,kind,id]);
+  const observed={[q('items','a')]:true},blocked=new Set([q('trainers','x')]),used=new Set([q('trainers','z')]);
+  const rows=C.areaObjectives(run,r,observed,R,[]);
+  const steps=C.guideCompletionSteps(run,r,rows,R,used,blocked);
+  assert.deepEqual(steps.map(x=>[x.title,x.done,x.action]),[['First battle',false,null],['Potion',true,null]]);
+  assert.equal(steps[1].note,'1F · By the stairs');
+  assert.deepEqual(C.guideCompletionSteps(run,r,rows,R,used)[0].action,{kind:'trainers',key:q('trainers','x')});
+  assert.deepEqual(C.guideCompletionSteps(make('story'),r,rows,R),[]);
+ }
+});
+
+test('a reviewed patrol suppresses fixed-target directions only for the exact NPC and map revision',()=>{
+ const R=require('../v5-route-tools.js'),r={id:'unova:route-3',trainers:[{id:'t',name:'School Kid Al'}]},m={id:'floor',tileGrid:{cols:6,rows:6,revision:'rev1'}},anchor={col:2,row:2};
+ const link={key:JSON.stringify([r.id,'trainers','t']),entry:r.trainers[0],mapId:m.id,valid:true};
+ const e={mapId:m.id,name:'School Kid Al',revision:'rev1',session:'reviewed-session',poses:[anchor,{col:3,row:2}]};
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[e]),true);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,poses:[anchor,anchor]}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,poses:[{col:3,row:3},{col:4,row:3}]}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,revision:'old'}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,mapId:'another-floor'}]),false);
+ assert.equal(R.guidePatrolTarget({...r,trainers:[...r.trainers,{...r.trainers[0],id:'other'}]},m,link,anchor,[e]),false);
+ assert.equal(R.guidePatrolTarget(r,m,{...link,key:JSON.stringify([r.id,'items','t'])},anchor,[e]),false);
+});
