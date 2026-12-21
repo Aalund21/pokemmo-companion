@@ -429,6 +429,21 @@ function areaGate(run,route,collection,dex={}){
  if(shinyActive)add('shiny','Qualifying shiny caught in this area',catches.some(x=>x.shiny===true&&x.ot===true)?'done':'missing','Requires reviewed actual shiny and OT credit; no inferred shiny eligibility');
  return {allowed:required.every(x=>['done','exception','deferred'].includes(x.state)),rows:required,missing:required.filter(x=>!['done','exception','deferred'].includes(x.state)).length};
 }
+// Display-only steps for goals already selected by areaGate. Never unlock exits,
+ // infer catches, or turn public reference rows into confirmed encounter coverage.
+function guideEncounterSteps(collection,gate){
+ const species=new Map(collection.pokemon.filter(x=>x.id!==null).map(x=>['species:'+x.id,x]));
+ return gate.rows.filter(x=>!['deferred','exception'].includes(x.state)).flatMap(x=>{
+  const done=x.state==='done';
+  const step=(note)=>({title:x.name,note,done,action:null,keys:[],review:!done});
+  if(x.key==='coverage')return done?[]:[step(collection.imported?'Check which encounters are available on this visit, then confirm the area list in Encounter tools.':'Import your Pokédex encounter data in Settings before checking which catches you can complete here.')];
+  if(x.key==='shiny')return [step('Choose an encounter with confirmed shiny eligibility in Encounter tools. Record the actual OT shiny catch here when it happens.')];
+  const target=species.get(x.key);
+  if(!target||target.obtainable===false)return [step('No confirmed way to catch this species on this visit. Check availability in Encounter tools before treating it as obtainable here.')];
+  const locations=[...new Set(target.rows.map(r=>[r.location,r.method,r.season,...(r.conditions||[]).map(c=>typeof c.value==='string'?c.value:null)].filter(Boolean).join(' · ')).filter(Boolean))];
+  return [step(locations.length?'Check the listed encounter: '+locations.slice(0,2).join('; ')+(locations.length>2?'. More methods in Encounter tools.':'.'):'No exact encounter spot is listed. Check availability in Encounter tools.')];
+ });
+}
 function teamGate(run,members){
  if(!['team','both'].includes(run.rules.shinyMode))return {allowed:true,rows:[]};
  const rows=members.map(x=>{const eligible=x.confirmed===true&&x.origin!=='unknown'&&x.stage!=='unknown'&&x.variant!=='unknown'&&(x.shiny===true||run.rules.starterException&&x.starter===true)&&(!x.trade||run.rules.allowTrade)&&(!x.evolution||run.rules.allowEvolution);return {id:x.id,eligible}});
@@ -625,5 +640,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

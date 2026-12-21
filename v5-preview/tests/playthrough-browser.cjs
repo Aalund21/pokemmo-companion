@@ -515,11 +515,55 @@ async function simpleGameWorkflow(page,origin){
  await page.reload();
  await resume.click();
  assert.match(await status.innerText(),/Bianca/);
+ // Area handoffs require actual evidence from this run, not page review or a saved character check.
+ const nextArea=name=>steps.getByRole('button',{name:'Open '+name,exact:true});
+ const mark=async()=>{
+  page.once('dialog',d=>d.accept());
+  await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ };
+ assert.equal(await nextArea('Route 1').count(),0);
+ await mark(); // Bianca
+ assert.match(await status.innerText(),/Cheren/);
+ await mark(); // Cheren
+ assert.match(await status.innerText(),/Pokédex/);
+ await mark();
+ await nextArea('Route 1').click();
+ await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/north exit/);
+ const observedCount=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+ await nextArea('Accumula Town').click();
+ await main.getByRole('heading',{name:'Current area: Accumula Town',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),observedCount);
+ assert.match(await status.innerText(),/Next: N/);
+ assert.equal(await nextArea('Route 2').count(),0);
+ await mark(); // N
+ await nextArea('Route 2').click();
+ await main.getByRole('heading',{name:'Current area: Route 2',exact:true}).waitFor();
+ assert.match(await status.innerText(),/Bianca/);
+ assert.equal(await nextArea('Striaton City').count(),0);
+ await mark();
+ await nextArea('Striaton City').click();
+ await main.getByRole('heading',{name:'Current area: Striaton City',exact:true}).waitFor();
+ assert.match(await status.innerText(),/Cheren/);
  await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  await page.reload();
  await resume.click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ // The Guide offers challenge actions from a page, not only in tool forms.
+ await page.evaluate(()=>{const d=V().drafts.challengeV5;d.run=V5Challenge.updateRules(d.run,{mode:'collector',catchMode:'area'});window.v5GuideShowNext();save();rerender()});
+ const quickEncounter=steps.getByRole('button',{name:'Encounter tools',exact:true});
+ for(let i=0;i<60&&!(await quickEncounter.isVisible());i++){
+  const next=steps.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await next.isEnabled(),true);
+  await next.click();
+ }
+ await quickEncounter.waitFor();
+ const beforeCatch=await page.evaluate(()=>V().drafts.challengeV5.run.catches.length);
+ await quickEncounter.click();
+ await main.getByRole('heading',{name:'Encounter challenge gate',exact:true}).waitFor();
+ assert.equal(await main.locator('[data-guide-encounter-review]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),beforeCatch);
  await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await main.getByText('Guide tools',{exact:true}).click();
  await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
