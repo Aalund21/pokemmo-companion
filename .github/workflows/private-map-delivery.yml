@@ -74,6 +74,7 @@ on:
       - 'v5-preview/tests/*map*.test.cjs'
       - 'v5-preview/tests/incremental-map-refresh-browser.cjs'
       - 'v5-preview/tests/unova-map-refresh-browser.cjs'
+      - 'v5-preview/tests/unova-player-view-browser.cjs'
       - '.github/workflows/private-map-delivery.yml'
   workflow_dispatch:
 permissions:
