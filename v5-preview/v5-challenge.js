@@ -234,7 +234,11 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const [id,direction,,,note]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)===route.region)??[];
- if(edges.length!==1||edges[0].direction!==direction||!Array.isArray(edges[0].requires)||edges[0].requires.length)return null;
+ if(edges.length!==1||edges[0].direction!==direction)return null;
+ // Nuvema’s north exit is player-confirmed and has an exact verified map
+ // marker; the older route record deliberately keeps its field list unknown.
+ const confirmedOpeningExit=route.id==='unova:nuvema-town'&&id==='unova:route-1'&&direction==='north'&&edges[0].requires===null;
+ if(!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
 }
 function guideStriatonGymVisit(run,route,plan,now=Date.now()){

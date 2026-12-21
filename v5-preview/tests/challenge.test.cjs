@@ -588,6 +588,11 @@ test('early Unova handoffs advance on run evidence and prefer the correct return
  assert.equal(to(run,dy,grunts),'unova:striaton-city');
  assert.equal(to(run,r3,[]),undefined);
  assert.equal(to(run,r3,cheren),'unova:wellspring-cave');
+ const home=area('nuvema-town'),dex=obs('nuvema-dex');
+ assert.equal(home.connections[0].requires,null);
+ assert.equal(to(run,home,dex),'unova:route-1');
+ const unknown={...r3,connections:r3.connections.map(x=>x.name==='Wellspring Cave'?{...x,requires:null}:x)};
+ assert.equal(to(run,unknown,cheren),undefined);
  assert.equal(to(run,well,rescue),'unova:route-3');
  assert.equal(to(run,r3,[...cheren,...rescue]),'unova:nacrene-city');
  assert.equal(to(make('collector'),r3,cheren),undefined);
