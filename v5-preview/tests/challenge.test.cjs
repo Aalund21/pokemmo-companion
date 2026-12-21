@@ -543,3 +543,60 @@ test('the Guide adds missing catch and shiny pages only for the selected run goa
  const empty={imported:false,pokemon:[]};
  assert.match(C.guideEncounterSteps(empty,C.areaGate(run,route,empty))[0].note,/Import your Pokédex/);
 });
+
+test('early Unova collect-all reserves deeper cave and postgame ruins for reviewed returns',()=>{
+ const rt=require('../v5-route-tools.js');
+ for(const [name,stage,early,returns,access] of [
+  ['wellspring-cave','surf-return',['tm-detect','full-heal'],['ether','escape-rope','hyper-potion','tm-low-sweep','super-potion','dive-ball','mystic-water','revive','tm-focus-blast'],['Surf']],
+  ['dreamyard','postgame-return',['early-monkey-gift','east-defend'],['south-revive','gorm-swords','south-super','crate-awake-n','crate-awake-w','sw-spoon','nw-dream'],['Cut']]
+ ]){
+  const area=require('../routes/unova-'+name+'.json');
+  const run=make('completion');
+  const state=(x,id,abilities)=>C.areaObjectives(x,area,{},rt,abilities).rows.find(r=>r.key===JSON.stringify([area.id,'items',id]))?.state;
+  for(const id of early)assert.equal(state(run,id,[]),'selected',id);
+  for(const id of returns)assert.equal(state(run,id,access),'future-stage',id);
+  const v=C.recordStoryGuideVisit(run,area,{stage,at:now,confirmed:true,evidence:'Synthetic confirmed return'},now);
+  for(const id of returns)assert.equal(state(v,id,access),'selected',id);
+  for(const id of returns)assert.equal(state({...v,id:'different-run'},id,access),'visit-review',id);
+  if(name==='wellspring-cave'){
+   assert.equal(state(v,'tm-low-sweep',[]),'access-review');
+   for(const id of ['hyper-potion','super-potion','dive-ball','mystic-water','revive'])assert.deepEqual(area.items.find(x=>x.id===id).requires,[],id);
+  }else{
+   const crate=C.areaObjectives(v,area,{},rt,access).selected.filter(x=>x.name==='Awakening');
+   assert.equal(new Set(crate.map(x=>x.key)).size,2);
+   assert.equal(C.objectiveClass(area,'items',area.items.find(x=>x.id==='early-monkey-gift')),'optional');
+  }
+ }
+});
+
+test('early Unova handoffs advance on run evidence and prefer the correct return exit',()=>{
+ const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city'].map(n=>require('../routes/unova-'+n+'.json'));
+ const area=n=>routes.find(x=>x.id==='unova:'+n);
+ const [str,dy,r3,well]=['striaton-city','dreamyard','route-3','wellspring-cave'].map(area),run=make('story');
+ const obs=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const to=(r,x,rows,block=null)=>C.guideStoryHandoff(r,x,routes,rows,block,now)?.area.id;
+ const cut=obs('striaton-cut'),grunts=obs('dreamyard-story-grunts'),rescue=obs('wellspring-rescue'),cheren=obs('route3-cheren');
+ assert.equal(C.guideStriatonGymVisit(run,str,[],now),null);
+ assert.equal(C.guideStriatonGymVisit(run,str,obs('striaton-cheren'),now).id,'after-gym');
+ const gym=C.recordStoryGuideVisit(run,str,{stage:'after-gym',at:now,evidence:'Gym won',confirmed:true},now);
+ assert.equal(to(run,str,cut),undefined);
+ assert.equal(to(gym,str,[]),undefined);
+ assert.equal(to(gym,str,cut),'unova:dreamyard');
+ assert.equal(to(gym,str,[...cut,...grunts]),'unova:route-3');
+ assert.match(C.guideStoryHandoff(gym,str,routes,[...cut,...grunts],null,now).note,/C-Gear/);
+ assert.equal(to(run,dy,[{id:'dreamyard-story-grunts',evidenceState:'partly-observed'}]),undefined);
+ assert.equal(to(run,dy,grunts),'unova:striaton-city');
+ assert.equal(to(run,r3,[]),undefined);
+ assert.equal(to(run,r3,cheren),'unova:wellspring-cave');
+ assert.equal(to(run,well,rescue),'unova:route-3');
+ assert.equal(to(run,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ assert.equal(to(make('collector'),r3,cheren),undefined);
+ assert.equal(to(make('story',{progression:'strict'}),r3,cheren),undefined);
+ assert.equal(to(run,r3,cheren,'exit blocked'),undefined);
+ const locked={...r3,connections:r3.connections.map(x=>x.name==='Wellspring Cave'?{...x,requires:['Surf']}:x)};
+ assert.equal(to(run,locked,cheren),undefined);
+ const wrong={...gym,id:'another-run'};
+ assert.equal(to(wrong,str,[...cut,...grunts]),undefined);
+ const later=C.recordStoryGuideVisit(run,well,{stage:'surf-return',at:now,confirmed:true,evidence:'Returned with Surf'},now);
+ assert.equal(to(later,well,rescue),undefined);
+});
