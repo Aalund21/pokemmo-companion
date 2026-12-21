@@ -462,7 +462,23 @@ async function simpleGameWorkflow(page,origin){
  await areaMap.waitFor();
  assert.match(await areaMap.getAttribute('src'),/region=Unova&area=Nuvema\+Town&guide=1/);
  const child=page.frameLocator('.guide-map-frame iframe');
- await child.locator('#hostedAreaViewport canvas').waitFor();
+ const canvas=child.locator('#hostedAreaViewport canvas');
+ const viewport=child.locator('#hostedAreaViewport');
+ await canvas.waitFor();
+ const clock=await page.locator('#v5AppClock').boundingBox(), mapBox=await areaMap.boundingBox();
+ assert.ok(clock&&mapBox.y>=clock.y+clock.height&&mapBox.y-clock.y-clock.height<28,JSON.stringify({clock,mapBox}));
+ assert.ok((await page.getByRole('button',{name:'Quick search',exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
+ assert.ok((await main.getByText('Report a problem',{exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
+ assert.equal(await viewport.getAttribute('data-interior-fit'),'');
+ const bedroom=await canvas.boundingBox(), box=await viewport.boundingBox();
+ assert.ok(bedroom.width*.46>=box.width*.55||bedroom.height*.36>=box.height*.8,JSON.stringify({bedroom,box}));
+ await child.getByRole('combobox',{name:'Map section'}).selectOption({label:'Town'});
+ assert.equal(await viewport.getAttribute('data-interior-fit'),null);
+ assert.ok((await canvas.boundingBox()).width<(await viewport.boundingBox()).width+1);
+ await child.getByRole('combobox',{name:'Map section'}).selectOption({label:'Player’s room · 2F'});
+ assert.equal(await viewport.getAttribute('data-interior-fit'),'');
+ // Knowing the floor is not evidence of either exact route endpoint.
+ assert.match(await status.innerText(),/Exact walking path not verified/);
  assert.equal(await child.locator('main > header').isVisible(),false);
  assert.match(await status.innerText(),/Starter selected/);
  const original=await areaMap.elementHandle(),frame=await original.contentFrame();
@@ -507,7 +523,7 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    simple.setDefaultTimeout(10000);
    try{
     await simple.route('**/*',r=>r.request().url().startsWith(mapOrigin+'/')?r.continue():r.abort());
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[{label:'Town',zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]}]}]}}));
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[{label:'Section 390',zone:390,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]},{label:'Town',zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]}]}]}}));
     await simple.route('**/api/unova-map/v122/image/0',r=>r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2QAAAAASUVORK5CYII=','base64')}));
     await simpleGameWorkflow(simple,mapOrigin);
    }finally{await simple.close()}
