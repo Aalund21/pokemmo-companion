@@ -349,13 +349,20 @@ const boot=html.slice(start,end);
    await hosted.getByRole('button',{name:'↑ Region map',exact:true}).click();
    await world.getByRole('button',{name:'Route 1',exact:true}).locator('[data-map-label-box]').click();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
-   const exit=hosted.locator('[data-connection-pin="route-exit"]');
+   const exit=hosted.locator('[data-connection-pin="route-exit"]'),exitLabel=hosted.locator('[data-connection-label="route-exit"]');
    await exit.waitFor({state:'visible'});
-   assert.equal(await exit.textContent(),'');assert.equal(await exit.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.equal(await hosted.locator('[data-connection-pin="false-edge"], [data-connection-label]').count(),0);
+   assert.equal(await exit.textContent(),'');assert.equal(await exit.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.equal(await hosted.locator('[data-connection-pin="false-edge"], [data-connection-label="false-edge"]').count(),0);
+   assert.equal(await exitLabel.innerText(),'Anville Town');
+   const inMap=async label=>{
+    const metrics=await label.evaluate(e=>{const c=e.parentElement.previousElementSibling.getBoundingClientRect(),b=e.getBoundingClientRect();return {x:b.left-c.left,y:b.top-c.top,right:c.right-b.right,bottom:c.bottom-b.bottom,pointer:getComputedStyle(e).pointerEvents}});
+    assert.ok(['x','y','right','bottom'].every(k=>metrics[k]>=3),JSON.stringify(metrics));
+    assert.equal(metrics.pointer,'none');
+   };
+   await inMap(exitLabel);
    await hosted.getByText('Map layers',{exact:true}).evaluate(e=>e.parentElement.open=true);
    await hosted.getByLabel('Exits',{exact:true}).uncheck();
    await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
-   assert.equal(await exit.count(),0);
+   assert.equal(await exit.count(),0);assert.equal(await exitLabel.count(),0);
    await hosted.getByLabel('Exits',{exact:true}).check();
    await exit.waitFor({state:'visible'});
    await exit.click();
@@ -372,6 +379,7 @@ const boot=html.slice(start,end);
    assert.equal(await hosted.getByLabel('Map section').inputValue(),winterShown?'1':'0');assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
    await hosted.getByLabel('Original image size').click();
    await hosted.getByLabel('Zoom in',{exact:true}).click();
+   await inMap(exitLabel);
    await areaViewport.evaluate(v=>{v.scrollLeft=120;v.scrollTop=50});
    const previousCamera=await areaViewport.evaluate(v=>[v.scrollLeft,v.scrollTop,v.querySelector('canvas').clientWidth]);
    assert.ok(previousCamera[0]>0,'Fixture must have a nonzero horizontal camera offset');
@@ -387,6 +395,8 @@ const boot=html.slice(start,end);
    await hosted.getByLabel('Map section').selectOption('0');await hosted.getByText(/Original-ROM terrain with restored/).waitFor();
    const ambiguous=hosted.locator('[data-connection-pin="ambiguous-exit"]');
    assert.equal(await ambiguous.count(),0,'Ambiguous exits must not create clickable targets');
+   assert.equal(await hosted.locator('[data-connection-label="ambiguous-exit"]').count(),0);
+   assert.equal(await hosted.locator('[data-connection-label="three-tile-door"]').innerText(),'Route 1');
    assert.equal(await hosted.getByRole('heading',{name:'Anville Town',exact:true}).isVisible(),true);
    assert.equal(await hosted.getByLabel('Map section').inputValue(),'0');
    assert.equal(await hosted.getByText('← Previous map',{exact:true}).isVisible(),false);
@@ -397,6 +407,25 @@ const boot=html.slice(start,end);
    await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();
    assert.equal(requests.some(x=>x.startsWith('/api/unova-checkpoint/')),false);
    assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth-document.scrollingElement.clientWidth),0);
+   // The user's north-exit example: a compact destination name stays inside the artwork.
+   fixture.areas.push({name:'Nuvema Town',views:[{label:'Outdoor map',kind:'native',zone:500,w:1,h:1,cells:[{x:0,y:0,id:0,size:1}],markers:[
+    {key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.025,label:'Path to Route 1',destination:{name:'Route 1',zone:1,matrix:'0'}},
+    {key:'nuvema-trees',type:'adjacent',walkable:false,x:.025,y:.5,label:'Unverified boundary',destination:{name:'Route 1',zone:1,matrix:'0'}}
+   ]}]});
+   await page.goto(base+'/unova-local-review.html?region=Unova&area=Nuvema+Town');
+   await hosted.getByRole('heading',{name:'Nuvema Town',exact:true}).waitFor();
+   const north=hosted.locator('[data-connection-label="verified:nuvema-north"]');
+   await north.waitFor();
+   assert.equal(await north.innerText(),'Route 1');
+   await inMap(north);
+   const northPosition=await north.evaluate(e=>{
+    const c=e.parentElement.previousElementSibling.getBoundingClientRect(),b=e.getBoundingClientRect();
+    return [(b.left+b.width/2-c.left)/c.width,b.top-c.top,b.height];
+   });
+   assert.ok(Math.abs(northPosition[0]-.65)<.04&&northPosition[1]<30&&northPosition[2]<30,JSON.stringify(northPosition));
+   assert.equal(await hosted.locator('[data-connection-label="nuvema-trees"]').count(),0);
+   await hosted.locator('[data-connection-pin="verified:nuvema-north"]').click();
+   await hosted.getByRole('heading',{name:'Route 1',exact:true}).waitFor();
    // All four regions open from the authenticated hosted fixture without file selection.
    hostedFixture=true;
    await page.goto(base+'/unova-local-review.html');await page.locator('[data-map-mode="world"]').waitFor();
