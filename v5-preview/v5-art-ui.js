@@ -371,6 +371,13 @@ function openNpcPicker(button){
  read(s=>s.getAllKeys()).then(keys=>{if(!active())return;paths=keys;loaded=true;render()},()=>{if(active())status.textContent='Private sprite library unavailable'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-npc-art-browse]');if(b)openNpcPicker(b)});
+// Reuse the owner’s explicitly reviewed overworld association, not a
+// name-matched portrait or a public download.
+window.v5GuideNpcAppearance=function(route,trainer){
+ const path=A.reviewedNpcPath(route,trainer,npcLinks());
+ return path&&A.npcSpritePaths([path],'overworld').length?compact(path):'';
+};
+
 function npcAppearance(r,t){const k=npcKey(r,t),m=npcLinks()[k],path=A.reviewedNpcPath(r,t,npcLinks());return details('Local trainer appearance','<p>Appearance only. Shared sprites do not identify an individual NPC or establish location, roster or battle stage.</p>'+(m?(path?compact(path)+'<p>'+esc(path+' · '+m.evidence)+'</p>':'<p>Saved association is invalid or stale; review again.</p>')+'<button type="button" data-npc-art-remove="'+esc(k)+'">Remove appearance link</button>':'')+'<form data-npc-art="1"><input type="hidden" name="key" value="'+esc(k)+'">'+field('path','Exact imported trainer / overworld sprite path',m?.path||'','text','required maxlength="200"')+'<button type="button" data-npc-art-browse aria-expanded="false">Browse local sprites</button><div data-npc-art-picker hidden></div>'+field('evidence','Observed appearance evidence',m?.evidence||'','text','required maxlength="300"')+'<label class="check"><input name="confirmed" type="checkbox" required> I reviewed the actual sprite and NPC appearance.</label><button type="submit">Save appearance association</button></form>'+btn('go','Browse imported sprite files','Settings|Private assets'),'v5-npc-art-'+k)}
 document.addEventListener('input',e=>{
  const field=e.target,form=field.closest?.('form[data-npc-art]');

@@ -564,6 +564,22 @@ async function simpleGameWorkflow(page,origin){
  await main.getByRole('heading',{name:'Encounter challenge gate',exact:true}).waitFor();
  assert.equal(await main.locator('[data-guide-encounter-review]').evaluate(el=>el===document.activeElement),true);
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),beforeCatch);
+ // Full-completion mode keeps reviewed optional pickups in the main pages.
+ await page.evaluate(()=>{
+  const d=V().drafts.challengeV5;
+  V5Routes.find(r=>r.id==='unova:route-1').items.push({id:'test-guide-optional',name:'Synthetic optional pickup',requires:[],location:'By the tree'});
+  d.run=V5Challenge.updateRules(d.run,{mode:'completion'});
+  window.v5GuideShowNext();save();rerender();
+ });
+ const current=main.getByRole('region',{name:'Current step'});
+ for(let i=0;i<60&&!(await current.innerText()).includes('Synthetic optional pickup');i++){
+  const next=steps.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await next.isEnabled(),true);
+  await next.click();
+ }
+ assert.match(await current.innerText(),/Synthetic optional pickup.*By the tree/s);
+ await mark();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.objective.includes('test-guide-optional')).length),1);
  await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await main.getByText('Guide tools',{exact:true}).click();
  await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
