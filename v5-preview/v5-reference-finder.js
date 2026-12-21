@@ -48,6 +48,13 @@ else (()=>{
  const launcher=document.createElement('button');
  launcher.id='v5-open-reference-finder';launcher.type='button';launcher.textContent='Quick search';launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-keyshortcuts','Control+K Meta+K');
  anchor.before(launcher);
+ const renderPage=render;
+ render=function(){
+  renderPage();
+  const activeGuide=content.querySelector(".guide-play");
+  if(activeGuide)activeGuide.after(launcher);
+  else if(launcher.nextElementSibling!==anchor)anchor.before(launcher);
+ };
  const style=document.createElement('style');
  style.textContent='#v5-reference-finder{max-width:min(38rem,calc(100% - 24px));width:100%;max-height:82dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}#v5-reference-finder::backdrop{background:rgba(0,0,0,.65)}#v5-reference-finder input,#v5-reference-finder select,#v5-reference-finder li button{width:100%;min-height:44px}#v5-reference-finder ul{list-style:none;padding:0}#v5-reference-finder li button{text-align:left;margin:3px 0}#v5-open-reference-finder{min-height:44px;margin-top:8px}';
  document.head.append(style);
