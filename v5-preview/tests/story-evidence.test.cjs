@@ -277,3 +277,24 @@ test('the guide and Lenora card share the Dark Stone name without creating a sec
  assert.equal(T.completion(r,'items',r.items.find(i=>i.id==='light'),{}).done,false);
  assert.match(C.guideActionOptions(r).find(i=>i.id==='nacrene-dark-stone').name,/Dark Stone/);
 });
+
+test('Undo removes only the exact manual mark in the current run and leaves it markable again',()=>{
+ const h=A.record([],run,route,tools,C,input,now);
+ const picked=A.record(h,run,route,tools,C,{...input,kind:'item-collected',objective:item,actionCompleted:true},now);
+ const marked=A.record(picked,run,route,tools,C,{...input,kind:'story-action',objective:story,actionCompleted:true},now);
+ const other={...run,id:'other'};
+ const history=A.record(marked,other,route,tools,C,input,now);
+ assert.equal(A.manualMark(history,run,route,trainer).at,input.at);
+ for(const [kind,objective] of [['trainer-victory',trainer],['item-collected',item],['story-action',story]]){
+  const undone=A.undoMark(history,run,route,objective,input.at);
+  assert.equal(undone.length,history.length-1);
+  assert.equal(A.manualMark(undone,run,route,objective),null);
+  assert.equal(undone.some(x=>x.runId===other.id&&x.objective===trainer),true);
+  assert.equal(A.record(undone,run,route,tools,C,{...input,kind,objective,actionCompleted:true},now).length,history.length);
+ }
+ assert.throws(()=>A.undoMark(history,run,route,trainer,input.at+1),/completion changed/);
+ assert.throws(()=>A.undoMark(history,run,{...route,id:'kanto:other'},trainer,input.at),/completion changed/);
+ assert.throws(()=>A.undoMark([...history,history[0]],run,route,trainer,input.at),/completion changed/);
+ assert.throws(()=>A.undoMark([{...history[0],source:'reviewed-league-attempt'}],run,route,trainer,input.at),/completion changed/);
+ assert.equal(A.checks(history,run)[trainer],true);
+});

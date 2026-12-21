@@ -5,6 +5,22 @@ const label=v=>typeof v==='string'&&v.trim()&&v.length<=240&&!/[\x00-\x1f\x7f]/.
 const date=(v,now)=>{const n=typeof v==='number'?v:Date.parse(v);if(!Number.isSafeInteger(n)||n<=0||n>now)throw Error('Confirm actual observation time');return n};
 function rows(history,run){if(!Array.isArray(history)||!label(run?.id))throw Error('Select a challenge run');return history.filter(x=>x.runId===run.id)}
 function checks(history,run){return Object.fromEntries(rows(history,run).filter(x=>['trainer-victory','item-collected'].includes(x.kind)).map(x=>[x.objective,true]))}
+// Only exact manual marks in this run can be undone here. League attempts,
+// character-wide checklists, and other runs have their own review flows.
+function manualMark(history,run,route,key){
+ const matches=rows(history,run).filter(x=>x.areaId===route.id&&x.objective===key);
+ const mark=matches.length===1?matches[0]:null;
+ if(!mark||mark.source!=='manual-reviewed-observation'||!Number.isSafeInteger(mark.at)||mark.at<run.startedAt||leagueCheckpoint(route,key))return null;
+ let fields;try{fields=JSON.parse(key)}catch{return null}
+ if(!Array.isArray(fields)||fields.length!==3||fields[0]!==route.id||!label(fields[2])||JSON.stringify(fields)!==key)return null;
+ const kind={items:'item-collected',trainers:'trainer-victory',story:'story-action','guide-action':'story-action'}[fields[1]];
+ return kind&&mark.kind===kind?mark:null;
+}
+function undoMark(history,run,route,key,at){
+ const mark=manualMark(history,run,route,key);
+ if(!mark||mark.at!==at)throw Error('This completion changed. Review the current Guide step.');
+ return history.filter(x=>x!==mark);
+}
 function storyKind(C,route,key){return C.sourceNotes?.(route)?.objectives?.find(x=>JSON.stringify([route.id,'story',x.id])===key)?.kind||'story-action'}
 function league(){return typeof V5LeagueAttempts!=='undefined'?V5LeagueAttempts:typeof module==='object'&&module.exports?require('./v5-league-attempts.js'):null}
 function leagueCheckpoint(route,key){
@@ -139,5 +155,5 @@ function completionCandidate(history,run,route,collection,dex,tools,C,access,inp
  if(!q.ready)throw Error('Listed run requirements are not all complete');
  return {kind:'area',targetId:route.id,at,confirmed:true,confirmOpen:input.confirmOpen===true,evidence:input.evidence.trim()};
 }
-return {rows,checks,record,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion,routingContext,leagueNavigation,leaguePath};
+return {rows,checks,record,manualMark,undoMark,reviewedRun,readiness,completionCandidate,storyKind,leagueCheckpoint,recordLeagueCompletion,routingContext,leagueNavigation,leaguePath};
 });
