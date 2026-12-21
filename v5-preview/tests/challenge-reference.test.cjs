@@ -614,7 +614,8 @@ test('opening Kanto guide covers nine areas and separates first visits and field
  assert.match(g[stretch[4]][1][1],/hidden Potion.*separate stop.*north gate/);
  assert.match(g[stretch[5]][1][0],/return with Cut/);
  assert.match(g[stretch[7]][2][1],/Dome or Helix, not both/);
- assert.match(g[stretch[8]][1][1],/After|Cerulean/);
+ assert.match(g[stretch[8]][1][1],/toward Cerulean.*Great Ball.*Mega Punch and Mega Kick.*Razz Berry.*Mega Drain/);
+ assert.doesNotMatch(g[stretch[8]][0][1],/Mega Punch|Mega Kick|Mega Drain/);
  const plan=require('../v5-challenge.js').storyReferencePlan('Kanto',routes);
  const note=id=>plan.find(x=>x.id===id)?.note;
  assert.match(note('pallet-starter'),/north edge.*Oak.*lab/);
