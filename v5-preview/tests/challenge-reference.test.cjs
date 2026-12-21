@@ -531,3 +531,22 @@ test('Driftveil sweep keeps bridge randomness and postgame rewards out of the st
  assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
  assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
 });
+
+test('Johto Reception Gate separates Victory Road from the Route 28 postgame hall',()=>{
+ const id='johto:pokemon-league-reception-gate',road='johto:route-26',victory='johto:victory-road',west='johto:route-28';
+ const g=T.connections([id,road,victory,west].map(x=>byId.get(x)));
+ const steps=(from,to,o)=>T.referencePathFromConnections(g,from,to,o);
+ assert.deepEqual(steps(road,victory).steps.map(x=>x.to),[id,victory]);
+ assert.deepEqual(steps(road,victory).required,['Johto eight badges']);
+ assert.deepEqual(steps(id,victory,{available:['Johto eight badges']}).steps.map(x=>x.to),[victory]);
+ const unlock=['All five Elite Four clears','National OT Pokédex complete'];
+ for(const available of [[],['Johto eight badges'],[unlock[0]],[unlock[1]]]){
+  assert.equal(steps(id,west,{available}).status,'No sourced chain');
+ }
+ assert.deepEqual(steps(id,west,{available:unlock}).required,unlock);
+ assert.equal(g.edges.some(e=>e.from===id&&e.to?.startsWith('kanto:')),false);
+ const gate=byId.get(id),B=require('../v5-built-in-area-maps.js');
+ assert.equal(gate.map.coordinates,null);
+ assert.equal(B.referenceKind(id,null,gate),'section');
+ for(const k of [road,west,victory])assert.equal(g.edges.some(e=>e.from===k&&e.to===id),true);
+});
