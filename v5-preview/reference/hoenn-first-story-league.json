@@ -8,8 +8,8 @@
     "label": "Pokémon League (Hoenn)",
     "approachAreaId": "hoenn:ever-grande-city",
     "throughAreaId": "hoenn:victory-road",
-    "canonicalLeagueAreaId": null,
-    "status": "building-supported; separate canonical route record missing",
+    "canonicalLeagueAreaId": "hoenn:pokemon-league",
+    "status": "building-supported; reference area only, walking access unverified",
     "sourceIds": [
       "league-wiki",
       "player-run"

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "johto:pokemon-league-reception-gate",
+  "region": "Johto",
+  "name": "Pokémon League Reception Gate",
+  "source": {
+    "title": "Johto Route 26 — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Johto_Route_26",
+    "revision": "https://pokemmo.shoutwiki.com/w/index.php?title=Johto_Route_26&oldid=66812",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing approach reference cross-checked with PokeMMO player directions and official access requirements; independent factual text, no images.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&comment=2245648&do=findComment",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Route 26",
+      "direction": "south approach",
+      "requires": null
+    },
+    {
+      "name": "Victory Road",
+      "direction": "north",
+      "requires": [
+        "Johto eight badges"
+      ]
+    },
+    {
+      "name": "Route 28",
+      "direction": "northwest postgame hall",
+      "requires": [
+        "All five Elite Four clears",
+        "National OT Pokédex complete"
+      ]
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "From Route 26, enter the building at the north end. Use the north hall for Johto Victory Road after the eight Johto badges. This route does not require the optional Mt. Silver unlock.",
+    "The northwest hall leads to Route 28 and Mt. Silver. Treat it as a postgame branch: every region’s Elite Four and the National OT Pokédex must be complete. This is not the next story stop.",
+    "The hall positions are landmarks, not exact tiles. No Route 22 or Kanto crossing is inferred from the original games."
+  ],
+  "coverage": {
+    "items": "Not reviewed",
+    "trainers": "Not reviewed"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO player walkthrough — Johto League gate and Route 28",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/&comment=2245648&do=findComment",
+      "reviewed": "2026-12-20",
+      "authority": "First-person directions; not exact tiles"
+    },
+    {
+      "title": "PokeMMO Johto release announcement — Mt. Silver access requirements",
+      "url": "https://forums.pokemmo.com/index.php?/topic/159797-pokemmo-heartgoldsoulsilver-12082023/",
+      "reviewed": "2026-12-20",
+      "authority": "Official PokeMMO update"
+    }
+  ]
+}
