@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "hoenn:mossdeep-space-center",
+  "region": "Hoenn",
+  "name": "Mossdeep Space Center",
+  "source": {
+    "title": "Mossdeep City — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Mossdeep_City",
+    "reviewed": "2026-11-30",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Existing parent-area reference cross-checked against a PokeMMO player walkthrough. Independent factual notes; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=4804s",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Mossdeep City",
+      "direction": "outside",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "Enter the Space Center from Mossdeep City for the Team Magma story visit. This is separate from Tate and Liza at the Gym.",
+    "Resolve the Space Center story before following the Dive acquisition step; entering the building is not evidence of either completion."
+  ],
+  "coverage": {
+    "items": "Not inventoried in building reference",
+    "trainers": "Existing battle records kept separate"
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO Hoenn Storyline Guide — Mossdeep Space Center",
+      "url": "https://www.youtube.com/watch?v=Z7Yy1oA_iqw&t=4804s",
+      "reviewed": "2026-12-20",
+      "authority": "Recorded player walkthrough; no calibrated tiles"
+    }
+  ]
+}

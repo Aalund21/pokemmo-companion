@@ -531,3 +531,95 @@ test('Driftveil sweep keeps bridge randomness and postgame rewards out of the st
  assert.deepEqual(plan.find(x=>x.id==='cold-storage-plasma').targets,[]);
  assert.deepEqual(plan.find(x=>x.id==='driftveil-fly').targets,[['items','fly']]);
 });
+
+test('Veilstone’s map opens separate Galactic references and does not swap the locks',()=>{
+ const ids=['sinnoh:veilstone-city','sinnoh:galactic-warehouse','sinnoh:team-galactic-hq'];
+ const [city,warehouse,hq]=ids.map(x=>byId.get(x)),g=T.connections([city,warehouse,hq]);
+ const path=(from,to,available)=>T.referencePathFromConnections(g,from,to,{available});
+ assert.deepEqual(path(city.id,warehouse.id,null).steps.map(x=>x.to),[warehouse.id]);
+ assert.equal(path(city.id,warehouse.id,null).unknownRequirements,true);
+ assert.equal(path(city.id,hq.id,['Storage Key']).status,'No sourced chain');
+ assert.deepEqual(path(city.id,hq.id,['Galactic Key']).required,['Galactic Key']);
+ assert.deepEqual(warehouse.items.find(x=>x.id==='galactic-key').requires,['Storage Key']);
+ assert.deepEqual(g.edges.filter(x=>x.from===warehouse.id).map(x=>x.to),[city.id]);
+ const B=require('../v5-built-in-area-maps.js');
+ for(const r of [warehouse,hq]){assert.equal(B.referenceKind(r.id,null,r),'section');assert.equal(r.map.coordinates,null);}
+
+});
+test('Johto Reception Gate separates Victory Road from the Route 28 postgame hall',()=>{
+ const id='johto:pokemon-league-reception-gate',road='johto:route-26',victory='johto:victory-road',west='johto:route-28';
+ const g=T.connections([id,road,victory,west].map(x=>byId.get(x)));
+ const steps=(from,to,o)=>T.referencePathFromConnections(g,from,to,o);
+ assert.deepEqual(steps(road,victory).steps.map(x=>x.to),[id,victory]);
+ assert.deepEqual(steps(road,victory).required,['Johto eight badges']);
+ assert.deepEqual(steps(id,victory,{available:['Johto eight badges']}).steps.map(x=>x.to),[victory]);
+ const unlock=['All five Elite Four clears','National OT Pokédex complete'];
+ for(const available of [[],['Johto eight badges'],[unlock[0]],[unlock[1]]]){
+  assert.equal(steps(id,west,{available}).status,'No sourced chain');
+ }
+ assert.deepEqual(steps(id,west,{available:unlock}).required,unlock);
+ assert.equal(g.edges.some(e=>e.from===id&&e.to?.startsWith('kanto:')),false);
+ const gate=byId.get(id),B=require('../v5-built-in-area-maps.js');
+ assert.equal(gate.map.coordinates,null);
+ assert.equal(B.referenceKind(id,null,gate),'section');
+ for(const k of [road,west,victory])assert.equal(g.edges.some(e=>e.from===k&&e.to===id),true);
+});
+
+test('Hoenn story building references resolve without duplicating rosters or bypassing Victory Road',()=>{
+ const B=require('../v5-built-in-area-maps.js');
+ const buildings=[['dewford-gym','dewford-town'],['mossdeep-space-center','mossdeep-city'],['sootopolis-gym','sootopolis-city'],['pokemon-league','ever-grande-city']];
+ for(const [building,parent] of buildings){
+  const id='hoenn:'+building,host='hoenn:'+parent,r=byId.get(id),area=byId.get(host),g=T.connections([r,area]);
+  assert.ok(g.edges.some(e=>e.to===id&&e.from===host));
+  assert.equal(B.referenceKind(id,null,r),'section');
+  assert.equal(r.trainers.length,0);assert.equal(r.items.length,0);assert.equal(r.map.coordinates,null);
+ }
+ const ids=['hoenn:route-128','hoenn:ever-grande-city','hoenn:victory-road','hoenn:pokemon-league'];
+ const g=T.connections(ids.map(x=>byId.get(x))),q=T.referencePathFromConnections(g,ids[0],ids[3]);
+ assert.deepEqual(q.steps.map(e=>e.to),ids.slice(1));
+ assert.equal(g.edges.some(e=>e.from===ids[0]&&e.to===ids[3]),false);
+ assert.equal(T.referencePathFromConnections(g,ids[0],ids[3],{available:['Surf']}).status,'No sourced chain');
+});
+
+test('five Kanto Gym destinations resolve with unchanged entry gates and no duplicate battles',()=>{
+ const rows=[
+  ['celadon-city','celadon-gym',['Cut']],
+  ['fuchsia-city','fuchsia-gym',null],
+  ['saffron-city','saffron-gym',['Silph Co. Giovanni defeated']],
+  ['cinnabar-island','cinnabar-gym',['Secret Key acquired']],
+  ['viridian-city','viridian-gym',['Kanto first seven badges']]
+ ];
+ const B=require('../v5-built-in-area-maps.js');
+ for(const [source,target,requires] of rows){
+  const city=byId.get('kanto:'+source),gym=byId.get('kanto:'+target);
+  const g=T.connections([city,gym]),edge=g.edges.find(e=>e.from===city.id&&e.to===gym.id);
+  assert.deepEqual(edge.requires,requires);
+  assert.equal(T.referencePathFromConnections(g,city.id,gym.id,{available:[]}).status,'No sourced chain');
+  if(requires)assert.deepEqual(T.referencePathFromConnections(g,city.id,gym.id,{available:requires}).required,requires);
+  assert.equal(B.referenceKind(gym.id,null,gym),'section');
+  assert.deepEqual(gym.items,[]);assert.deepEqual(gym.trainers,[]);assert.equal(gym.map.coordinates,null);
+ }
+});
+
+test('opening Kanto guide covers nine areas and separates first visits and field returns',()=>{
+ const g=R.collectionGuides;
+ const stretch=['pallet-town','route-1','viridian-city','route-2','viridian-forest','pewter-city','route-3','mt-moon','route-4'].map(id=>'kanto:'+id);
+ for(const id of stretch){assert.ok(byId.has(id),id);assert.ok(g[id]?.length,id);}
+ assert.match(g[stretch[0]][1][1],/Parcel.*Pokédex.*Daisy.*separate gift/);
+ assert.match(g[stretch[2]][0][1],/Poké Mart.*Return to Pallet via Route 1/);
+ assert.match(g[stretch[2]][1][1],/Route 22 is not required/);
+ assert.match(g[stretch[3]][0][1],/western approach.*north gate.*Pewter/);
+ assert.doesNotMatch(g[stretch[3]][0][1],/Sharp Beak|Flash/);
+ assert.match(g[stretch[3]][1][1],/field Cut.*Sharp Beak.*10 owned/);
+ assert.match(g[stretch[4]][1][1],/hidden Potion.*separate stop.*north gate/);
+ assert.match(g[stretch[5]][1][0],/return with Cut/);
+ assert.match(g[stretch[7]][2][1],/Dome or Helix, not both/);
+ assert.match(g[stretch[8]][1][1],/toward Cerulean.*Great Ball.*Mega Punch and Mega Kick.*Razz Berry.*Mega Drain/);
+ assert.doesNotMatch(g[stretch[8]][0][1],/Mega Punch|Mega Kick|Mega Drain/);
+ const plan=require('../v5-challenge.js').storyReferencePlan('Kanto',routes);
+ const note=id=>plan.find(x=>x.id===id)?.note;
+ assert.match(note('pallet-starter'),/north edge.*Oak.*lab/);
+ assert.match(note('pallet-first-rival'),/Route 1 north to Viridian.*victory is required has not been verified/);
+ assert.match(note('pallet-dex'),/laboratory in southeast Pallet.*western approach.*Viridian Forest/);
+ assert.doesNotMatch(note('pallet-dex'),/Town Map|Cut|Sharp Beak/);
+});

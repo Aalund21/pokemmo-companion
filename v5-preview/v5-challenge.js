@@ -84,6 +84,15 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'opelucid-legend-badge':['guide-battle-won','Win the Legend Badge'],
+ 'victory-road-ascent':['sequence-completed','Reach Victory Road’s upper exit'],
+ 'mistralton-jet-badge':['guide-battle-won','Win Skyla’s Jet Badge'],
+ 'icirrus-freeze-badge':['guide-battle-won','Win Brycen’s Freeze Badge'],
+ 'nimbasa-bolt-badge':['guide-battle-won','Win Elesa’s Bolt Badge'],
+ 'route5-drawbridge-open':['scene-completed','See the Driftveil Drawbridge lower'],
+ 'driftveil-quake-badge':['guide-battle-won','Win Clay’s Quake Badge'],
+ 'nacrene-basic-badge':['guide-battle-won','Win Lenora’s Basic Badge'],
+ 'castelia-insect-badge':['guide-battle-won','Win Burgh’s Insect Badge'],
  'veilstone-hq-resolution':['sequence-completed','Complete the entire Galactic HQ sequence and release the captive Pokémon'],
  'distortion-cyrus':['guide-battle-won','Defeat Cyrus in Distortion World'],
  'distortion-giratina':['guide-battle-won','Defeat Giratina in the Distortion World story encounter'],
@@ -205,6 +214,111 @@ function storySequenceEvidence(run,region,routes,history,summary,readiness,now=D
   return {kind:q.kind,value:q.value,note:q.note,state:recorded?'recorded':'review-needed'};
  };
  return plan.map(row=>({...row,evidenceState:observed.get(row.id),previous:row.previous.map(x=>({...x,state:observed.get(x.id)||'reference-review'})),requirementStates:(p?.storyRequirements||[]).filter(x=>x.objectiveId===row.id).map(requirement)}));
+}
+
+// Map handoffs are advisory; they neither record progress nor grant access.
+const unovaHandoffs={
+ 'unova:nuvema-town':[['unova:route-1','north',['nuvema-dex']]],
+ 'unova:route-1':[['unova:accumula-town','north',['nuvema-dex']]],
+ 'unova:accumula-town':[['unova:route-2','west',['accumula-n']]],
+ 'unova:route-2':[['unova:striaton-city','north',['route2-bianca']]],
+ 'unova:striaton-city':[
+  ['unova:route-3','northwest',['striaton-cut','dreamyard-story-grunts'],['after-gym','after-dreamyard'],'If you haven’t visited Fennel since the rescue, stop at her house for the C-Gear. Then take the Route 3 exit.'],
+  ['unova:dreamyard','east',['striaton-cut'],['after-gym'],'Bring a Pokémon that can use Cut and take the Dreamyard exit.']
+ ],
+ 'unova:dreamyard':[['unova:striaton-city','west',['dreamyard-story-grunts'],['initial'],'Return to Striaton and check in with Fennel upstairs.']],
+ 'unova:route-3':[
+  ['unova:nacrene-city','west',['route3-cheren','wellspring-rescue'],['initial'],'Back at the Route 3 junction, take the branch toward Nacrene City.'],
+  ['unova:wellspring-cave','northwest',['route3-cheren'],['initial'],'Follow the cave branch at the Route 3 junction to meet Cheren.']
+ ],
+ 'unova:wellspring-cave':[['unova:route-3','entrance',['wellspring-rescue'],['initial'],'Leave by the cave entrance and return to the Route 3 junction. Save the deeper cave for a Surf return.']],
+ 'unova:nacrene-city':[['unova:pinwheel-forest','west',['nacrene-n','nacrene-basic-badge'],['initial'],'After the theft scene, leave west for Pinwheel Forest.']],
+ 'unova:pinwheel-forest':[['unova:skyarrow-bridge','bridge side',['pinwheel-skull'],['initial'],'Return the Dragon Skull to Lenora, then take the gate toward Skyarrow Bridge.']],
+ 'unova:skyarrow-bridge':[['unova:castelia-city','city gate',['pinwheel-skull'],['initial'],'Cross the bridge and leave through the Castelia gate.',true]],
+ 'unova:castelia-city':[['unova:route-4','north',['castelia-plasma','castelia-insect-badge','castelia-bianca'],['initial'],'After Bianca, use the north exit to Route 4.',true]],
+ 'unova:route-4':[
+  ['unova:desert-resort','west',['dragonspiral-n'],['initial'],'Follow the western branch of Route 4 into Desert Resort.',true,'relic-castle-confrontation'],
+  ['unova:nimbasa-city','north',['relic-castle-confrontation'],['initial'],'Leave the desert and return north to Nimbasa for onward travel to Nacrene.',true,'nacrene-dark-stone'],
+  ['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]],
+ 'unova:nimbasa-city':[
+  ['unova:route-4','south',['dragonspiral-n'],['initial'],'Head south to Route 4 and the Desert Resort junction.',true,'relic-castle-confrontation'],
+  ['unova:route-5','west',['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','nimbasa-bolt-badge'],['initial'],'After Elesa, leave Nimbasa through the northwest gate toward Route 5.',true]],
+ 'unova:route-5':[['unova:driftveil-drawbridge','west',['route5-cheren','route5-drawbridge-open'],['initial'],'When Elesa has arranged the crossing and the bridge is down, leave Route 5 to the west.',true]],
+ 'unova:driftveil-drawbridge':[['unova:driftveil-city','west side',['route5-drawbridge-open'],['initial'],'Cross west into Driftveil City and continue through Clay’s arrival dialogue.',true]],
+ 'unova:driftveil-city':[
+  ['unova:route-6','west',['cold-storage-plasma','driftveil-quake-badge','driftveil-bianca','driftveil-fly'],['initial'],'After Bianca gives you Fly, take the northwest road out onto Route 6 on foot.',true],
+  ['unova:cold-storage','south',['route5-drawbridge-open'],['initial'],'After meeting Clay, take the south exit to Cold Storage to find Team Plasma.',true,'cold-storage-plasma']
+ ],
+ 'unova:cold-storage':[['unova:driftveil-city','north approach',['cold-storage-plasma'],['initial'],'After the cargo-container rescue, leave the warehouse and return north to Driftveil Gym.',true]],
+ 'unova:route-6':[['unova:chargestone-cave','northwest',['driftveil-quake-badge','route6-clay-clearance'],['initial'],'Enter Chargestone Cave after Clay clears the web. The Surf branch to Mistralton Cave is separate.',true]],
+ 'unova:chargestone-cave':[['unova:mistralton-city','north',['chargestone-n'],['initial'],'After beating N, leave by the cave exit toward Mistralton City.',true]],
+ 'unova:mistralton-city':[
+  ['unova:route-7','north',['mistralton-jet-badge'],['initial'],'After Skyla, head northeast from the Pokémon Center toward Route 7 again.',true],
+  ['unova:route-7','north',['chargestone-n'],['initial'],'Meet Juniper and Skyla in town, then head northeast to Route 7 toward Celestial Tower.',true,'celestial-bell']
+ ],
+ 'unova:route-7':[
+  ['unova:twist-mountain','northeast',['mistralton-jet-badge'],['initial'],'Take the northeast branch toward Twist Mountain, not the tower.',true],
+  ['unova:mistralton-city','south',['celestial-bell'],['initial'],'Return south to Mistralton City for Skyla’s gym.',true,'mistralton-jet-badge'],
+  ['unova:celestial-tower','northwest',['chargestone-n'],['initial'],'Follow Route 7 north to the tower entrance.',true,'celestial-bell']
+ ],
+ 'unova:celestial-tower':[['unova:route-7','tower entrance',['celestial-bell'],['initial'],'Walk down from the summit and leave the tower for Route 7. Fly to Mistralton is an alternative if available.',true]],
+ 'unova:twist-mountain':[['unova:icirrus-city','eastern exit',['twist-cheren','twist-surf'],['initial'],'Follow the traversable quarry tunnels to the eastern exit. Seasonal paths differ; the next map opens when you reach Icirrus.',true]],
+ 'unova:icirrus-city':[
+  ['unova:route-8','east',['nacrene-dark-stone'],['initial'],'With the Dark Stone received, leave Icirrus east onto Route 8.',true],
+  ['unova:dragonspiral-tower','north',['icirrus-freeze-badge'],['initial'],'After Brycen, head north to Dragonspiral Tower for the Plasma story.',true,'dragonspiral-n']],
+ 'unova:dragonspiral-tower':[['unova:icirrus-city','south entrance',['dragonspiral-n'],['initial'],'After N’s scene, leave the tower for Icirrus. Relic Castle in the Desert Resort is the next story destination; return by available travel routes.',true]],
+ 'unova:desert-resort':[
+  ['unova:route-4','SE entrance',['relic-castle-confrontation'],['initial'],'Leave the desert toward Route 4. Return to Nimbasa for travel to Nacrene.'],
+  ['unova:relic-castle','north entrances and exit tower',['dragonspiral-n'],['initial'],'Head north through the desert to Relic Castle’s main entrance.',true,'relic-castle-confrontation']
+ ],
+ 'unova:relic-castle':[['unova:desert-resort','entrance',['relic-castle-confrontation'],['initial'],'Ascend from the confrontation and leave through the castle entrance.',true]],
+ 'unova:route-8':[['unova:tubeline-bridge','east',['nacrene-dark-stone','route8-bianca'],['initial'],'After Bianca, continue east to Tubeline Bridge.',true]],
+ 'unova:tubeline-bridge':[['unova:route-9','east',['route8-bianca'],['initial'],'Cross the bridge east to Route 9.',true]],
+ 'unova:route-9':[['unova:opelucid-city','east',['route8-bianca'],['initial'],'Continue east to Opelucid. The mall and cave are separate detours.',true]],
+ 'unova:opelucid-city':[['unova:route-10','north',['opelucid-dialogue','opelucid-legend-badge','opelucid-master-ball'],['initial'],'After the gym and Juniper’s gift, take the north road to Route 10.',true]],
+ 'unova:route-10':[['unova:victory-road','north; Badge Check Gates',['opelucid-legend-badge','route10-cheren'],['initial'],'After Cheren, continue through the eight badge checks toward Victory Road.',true]],
+ 'unova:victory-road':[['unova:pokemon-league','upper exit',['route10-cheren','victory-road-ascent'],['initial'],'Leave through the upper exit toward the Pokémon League.',true]]
+};
+// Long-distance travel opens a reference map only. It is not a direct exit
+// or a walking line. A recorded Fly gift is not proof of field availability.
+const unovaStoryTransfers={
+ 'unova:icirrus-city':[['unova:nimbasa-city',['dragonspiral-n','driftveil-fly'],'relic-castle-confrontation','Travel to Nimbasa (Fly if usable, otherwise retrace the accessible route). Then head south toward Desert Resort.']],
+ 'unova:nimbasa-city':[['unova:nacrene-city',['relic-castle-confrontation','driftveil-fly'],'nacrene-dark-stone','Travel to Nacrene (Fly if usable, otherwise use accessible roads and bridges). Go to the Museum for the Dark Stone.']],
+ 'unova:nacrene-city':[['unova:icirrus-city',['nacrene-dark-stone','driftveil-fly'],'route8-bianca','Travel back to Icirrus (Fly if usable, otherwise retrace the accessible route). Route 8 is next.']]
+};
+const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
+function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
+ if(route.region!=='Unova'||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
+ const visit=storyGuideVisit(run,route,now);
+ if(!visit.valid)return null;
+ const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
+ const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
+ if(transfer){
+  const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
+  return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;
+ }
+ // Do not return to an earlier story exit on a later visit.
+ if((route.id==='unova:nacrene-city'||route.id==='unova:nimbasa-city')&&observed.has('relic-castle-confrontation'))return null;
+ if(route.id==='unova:route-4'&&observed.has('nacrene-dark-stone'))return null;
+ const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial'], , , until])=>stages.includes(visit.current.id)&&(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
+ if(!next)return null;
+ const [id,direction,,,note,referenceOnly]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
+ if(!dest)return null;
+ const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)===route.region)??[];
+ if(edges.length!==1||edges[0].direction!==direction)return null;
+ // Nuvema’s north exit is player-confirmed and has an exact verified map
+ // marker; the older route record deliberately keeps its field list unknown.
+ const confirmedOpeningExit=route.id==='unova:nuvema-town'&&id==='unova:route-1'&&direction==='north'&&edges[0].requires===null;
+ // These individually sourced handoffs may open a reference map, even
+ // when field requirements are unknown. Never use them to place a pin.
+ const advisory=referenceOnly===true&&edges[0].requires===null;
+ if(!advisory&&!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
+ return {area:dest,advisory,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+}
+function guideStriatonGymVisit(run,route,plan,now=Date.now()){
+ if(route.id!=='unova:striaton-city'||!supportsUnovaGuideHandoffs(run))return null;
+ const v=storyGuideVisit(run,route,now);
+ return v.valid&&v.next?.id==='after-gym'&&plan.some(x=>x.id==='striaton-cheren'&&x.evidenceState==='observed')?v.next:null;
 }
 
 function storyReferencePlan(region,routes){
@@ -390,6 +504,18 @@ function areaObjectives(run,route,checks,tools,access=null){
  rows.push(...unboundStory(run,route));
  return {rows,selected:rows.filter(x=>x.state==='selected'),unresolved:rows.filter(x=>['classification-review','identity-review','choice-review','choice-conflict','access-review','story-review','visit-review','visit-evidence-review'].includes(x.state))};
 }
+// Full-completion pages are current-visit, run-scoped, one-time checkpoints.
+function guideCompletionSteps(run,route,objectives,tools,used=new Set(),blocked=new Set()){
+ if(run.rules.mode!=='completion')return [];
+ return objectives.rows.flatMap(x=>{
+  if(!['items','trainers'].includes(x.kind)||!x.wanted||used.has(x.key)||!['done','selected'].includes(x.state))return [];
+  const hit=tools.checkpoint([route],x.key),entry=hit?.entry;
+  if(!entry||entry.repeat||entry.identityUnknown||entry.stageUnresolved||entry.choiceGroup)return [];
+  const done=x.state==='done',action=!done&&!blocked.has(x.key)?{kind:x.kind,key:x.key}:null;
+  return [{title:x.name,note:[entry.floor,entry.location,entry.note].filter(Boolean).join(' · ')||'Exact landmark not yet reviewed.',done,action,keys:[x.key]}];
+ });
+}
+
 function recordCatch(run,route,collection,input,now=Date.now()){
  const id=Number(input.speciesId),at=time(input.at,now),p=collection.pokemon.filter(x=>x.id===id);
  if(input.confirmed!==true||at<run.startedAt||!Number.isInteger(id)||id<1||id>649||p.length!==1||!p[0].rows.length||p[0].obtainable===false||!label(input.method)||!p[0].rows.some(r=>r.method===input.method))throw Error('Confirm a real catch during this run, exact species, area and listed method');
@@ -428,6 +554,21 @@ function areaGate(run,route,collection,dex={}){
  }}
  if(shinyActive)add('shiny','Qualifying shiny caught in this area',catches.some(x=>x.shiny===true&&x.ot===true)?'done':'missing','Requires reviewed actual shiny and OT credit; no inferred shiny eligibility');
  return {allowed:required.every(x=>['done','exception','deferred'].includes(x.state)),rows:required,missing:required.filter(x=>!['done','exception','deferred'].includes(x.state)).length};
+}
+// Display-only steps for goals already selected by areaGate. Never unlock exits,
+ // infer catches, or turn public reference rows into confirmed encounter coverage.
+function guideEncounterSteps(collection,gate){
+ const species=new Map(collection.pokemon.filter(x=>x.id!==null).map(x=>['species:'+x.id,x]));
+ return gate.rows.filter(x=>!['deferred','exception'].includes(x.state)).flatMap(x=>{
+  const done=x.state==='done';
+  const step=(note)=>({title:x.name,note,done,action:null,keys:[],review:!done});
+  if(x.key==='coverage')return done?[]:[step(collection.imported?'Check which encounters are available on this visit, then confirm the area list in Encounter tools.':'Import your Pokédex encounter data in Settings before checking which catches you can complete here.')];
+  if(x.key==='shiny')return [step('Choose an encounter with confirmed shiny eligibility in Encounter tools. Record the actual OT shiny catch here when it happens.')];
+  const target=species.get(x.key);
+  if(!target||target.obtainable===false)return [step('No confirmed way to catch this species on this visit. Check availability in Encounter tools before treating it as obtainable here.')];
+  const locations=[...new Set(target.rows.map(r=>[r.location,r.method,r.season,...(r.conditions||[]).map(c=>typeof c.value==='string'?c.value:null)].filter(Boolean).join(' · ')).filter(Boolean))];
+  return [step(locations.length?'Check the listed encounter: '+locations.slice(0,2).join('; ')+(locations.length>2?'. More methods in Encounter tools.':'.'):'No exact encounter spot is listed. Check availability in Encounter tools.')];
+ });
 }
 function teamGate(run,members){
  if(!['team','both'].includes(run.rules.shinyMode))return {allowed:true,rows:[]};
@@ -625,5 +766,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

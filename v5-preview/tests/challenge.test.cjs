@@ -524,3 +524,258 @@ test('historical Fighting Dojo is optional and its two rewards are mutually excl
  assert.equal(trainers.filter(t=>t.team.some(p=>p.species===null)).length,4);
  assert.equal(R.npcInteractionCards(r).filter(x=>x.linked.some(y=>y.key===JSON.stringify([r.id,'items','psychic']))).length,1);
 });
+
+test('the Guide adds missing catch and shiny pages only for the selected run goals',()=>{
+ const q={imported:true,pokemon:[{id:16,name:'Pidgey',obtainable:true,rows:[{location:'North grass',method:'Grass',season:'Winter',conditions:[{key:'time',value:'Day'}]}]},{id:19,name:'Rattata',obtainable:false,rows:[{method:'Grass',location:'Do not route here'}]}]};
+ assert.deepEqual(C.guideEncounterSteps(q,C.areaGate(make(),route,q)),[]);
+ const run=make('story',{catchMode:'global-ot',shinyMode:'area'});
+ const g=C.areaGate(run,route,q,{16:{ot:true}});
+ const steps=C.guideEncounterSteps(q,g);
+ assert.deepEqual(steps.map(x=>x.title),['Encounter coverage','Pidgey','Rattata','Qualifying shiny caught in this area']);
+ assert.match(steps[1].note,/North grass · Grass · Winter · Day/);
+ assert.equal(steps[1].done,true);
+ assert.equal(steps[1].review,false);
+ assert.match(steps[2].note,/No confirmed way/);
+ assert.doesNotMatch(steps[2].note,/Do not route/);
+ assert.ok(steps.every(x=>x.action===null&&x.keys.length===0));
+ assert.equal(g.allowed,false);
+ assert.deepEqual(C.guideEncounterSteps(q,{rows:[{key:'species:16',state:'deferred'},{key:'shiny',state:'exception'}]}),[]);
+ const empty={imported:false,pokemon:[]};
+ assert.match(C.guideEncounterSteps(empty,C.areaGate(run,route,empty))[0].note,/Import your Pokédex/);
+});
+
+test('full-completion pages keep exact current-visit pickups and battles across all regions',()=>{
+ const R=require('../v5-route-tools.js');
+ for(const region of ['Kanto','Johto','Hoenn','Sinnoh','Unova']){
+  const r={id:region.toLowerCase()+':fixture',region,name:'Fixture',items:[{id:'a',name:'Potion',requires:[],floor:'1F',location:'By the stairs'},{id:'b',name:'Surf pickup',requires:['Surf']},{id:'c',name:'Gift',choiceGroup:'one',requires:[]},{id:'d',name:'Repeat',repeat:'Daily',requires:[]}],trainers:[{id:'x',name:'First battle',requires:[]},{id:'y',name:'Unknown floor',requires:null},{id:'z',name:'Second battle',requires:[]}]};
+  const run=make('completion'),q=(kind,id)=>JSON.stringify([r.id,kind,id]);
+  const observed={[q('items','a')]:true},blocked=new Set([q('trainers','x')]),used=new Set([q('trainers','z')]);
+  const rows=C.areaObjectives(run,r,observed,R,[]);
+  const steps=C.guideCompletionSteps(run,r,rows,R,used,blocked);
+  assert.deepEqual(steps.map(x=>[x.title,x.done,x.action]),[['First battle',false,null],['Potion',true,null]]);
+  assert.equal(steps[1].note,'1F · By the stairs');
+  assert.deepEqual(C.guideCompletionSteps(run,r,rows,R,used)[0].action,{kind:'trainers',key:q('trainers','x')});
+  assert.deepEqual(C.guideCompletionSteps(make('story'),r,rows,R),[]);
+ }
+});
+
+test('a reviewed patrol suppresses fixed-target directions only for the exact NPC and map revision',()=>{
+ const R=require('../v5-route-tools.js'),r={id:'unova:route-3',trainers:[{id:'t',name:'School Kid Al'}]},m={id:'floor',tileGrid:{cols:6,rows:6,revision:'rev1'}},anchor={col:2,row:2};
+ const link={key:JSON.stringify([r.id,'trainers','t']),entry:r.trainers[0],mapId:m.id,valid:true};
+ const e={mapId:m.id,name:'School Kid Al',revision:'rev1',session:'reviewed-session',poses:[anchor,{col:3,row:2}]};
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[e]),true);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,poses:[anchor,anchor]}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,poses:[{col:3,row:3},{col:4,row:3}]}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,revision:'old'}]),false);
+ assert.equal(R.guidePatrolTarget(r,m,link,anchor,[{...e,mapId:'another-floor'}]),false);
+ assert.equal(R.guidePatrolTarget({...r,trainers:[...r.trainers,{...r.trainers[0],id:'other'}]},m,link,anchor,[e]),false);
+ assert.equal(R.guidePatrolTarget(r,m,{...link,key:JSON.stringify([r.id,'items','t'])},anchor,[e]),false);
+});
+
+test('early Unova collect-all reserves deeper cave and postgame ruins for reviewed returns',()=>{
+ const rt=require('../v5-route-tools.js');
+ for(const [name,stage,early,returns,access] of [
+  ['wellspring-cave','surf-return',['tm-detect','full-heal'],['ether','escape-rope','hyper-potion','tm-low-sweep','super-potion','dive-ball','mystic-water','revive','tm-focus-blast'],['Surf']],
+  ['dreamyard','postgame-return',['early-monkey-gift','east-defend'],['south-revive','gorm-swords','south-super','crate-awake-n','crate-awake-w','sw-spoon','nw-dream'],['Cut']]
+ ]){
+  const area=require('../routes/unova-'+name+'.json');
+  const run=make('completion');
+  const state=(x,id,abilities)=>C.areaObjectives(x,area,{},rt,abilities).rows.find(r=>r.key===JSON.stringify([area.id,'items',id]))?.state;
+  for(const id of early)assert.equal(state(run,id,[]),'selected',id);
+  for(const id of returns)assert.equal(state(run,id,access),'future-stage',id);
+  const v=C.recordStoryGuideVisit(run,area,{stage,at:now,confirmed:true,evidence:'Synthetic confirmed return'},now);
+  for(const id of returns)assert.equal(state(v,id,access),'selected',id);
+  for(const id of returns)assert.equal(state({...v,id:'different-run'},id,access),'visit-review',id);
+  if(name==='wellspring-cave'){
+   assert.equal(state(v,'tm-low-sweep',[]),'access-review');
+   for(const id of ['hyper-potion','super-potion','dive-ball','mystic-water','revive'])assert.deepEqual(area.items.find(x=>x.id===id).requires,[],id);
+  }else{
+   const crate=C.areaObjectives(v,area,{},rt,access).selected.filter(x=>x.name==='Awakening');
+   assert.equal(new Set(crate.map(x=>x.key)).size,2);
+   assert.equal(C.objectiveClass(area,'items',area.items.find(x=>x.id==='early-monkey-gift')),'optional');
+  }
+ }
+});
+
+test('early Unova handoffs advance on run evidence and prefer the correct return exit',()=>{
+ const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city'].map(n=>require('../routes/unova-'+n+'.json'));
+ const area=n=>routes.find(x=>x.id==='unova:'+n);
+ const [str,dy,r3,well]=['striaton-city','dreamyard','route-3','wellspring-cave'].map(area),run=make('story');
+ const obs=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const to=(r,x,rows,block=null)=>C.guideStoryHandoff(r,x,routes,rows,block,now)?.area.id;
+ const cut=obs('striaton-cut'),grunts=obs('dreamyard-story-grunts'),rescue=obs('wellspring-rescue'),cheren=obs('route3-cheren');
+ assert.equal(C.guideStriatonGymVisit(run,str,[],now),null);
+ assert.equal(C.guideStriatonGymVisit(run,str,obs('striaton-cheren'),now).id,'after-gym');
+ const gym=C.recordStoryGuideVisit(run,str,{stage:'after-gym',at:now,evidence:'Gym won',confirmed:true},now);
+ assert.equal(to(run,str,cut),undefined);
+ assert.equal(to(gym,str,[]),undefined);
+ assert.equal(to(gym,str,cut),'unova:dreamyard');
+ assert.equal(to(gym,str,[...cut,...grunts]),'unova:route-3');
+ assert.match(C.guideStoryHandoff(gym,str,routes,[...cut,...grunts],null,now).note,/C-Gear/);
+ assert.equal(to(run,dy,[{id:'dreamyard-story-grunts',evidenceState:'partly-observed'}]),undefined);
+ assert.equal(to(run,dy,grunts),'unova:striaton-city');
+ assert.equal(to(run,r3,[]),undefined);
+ assert.equal(to(run,r3,cheren),'unova:wellspring-cave');
+ const home=area('nuvema-town'),dex=obs('nuvema-dex');
+ assert.equal(home.connections[0].requires,null);
+ assert.equal(to(run,home,dex),'unova:route-1');
+ const unknown={...r3,connections:r3.connections.map(x=>x.name==='Wellspring Cave'?{...x,requires:null}:x)};
+ assert.equal(to(run,unknown,cheren),undefined);
+ assert.equal(to(run,well,rescue),'unova:route-3');
+ assert.equal(to(run,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ const completion=make('completion');
+ assert.equal(C.guideStriatonGymVisit(completion,str,obs('striaton-cheren'),now)?.id,'after-gym');
+ assert.equal(to(completion,home,dex),'unova:route-1');
+ assert.equal(to(completion,r3,cheren),'unova:wellspring-cave');
+ assert.equal(to(completion,r3,[...cheren,...rescue]),'unova:nacrene-city');
+ assert.equal(to(completion,r3,[],null),undefined);
+ assert.equal(to(completion,r3,cheren,'exit blocked'),undefined);
+ assert.equal(to(make('completion',{progression:'strict'}),r3,cheren),undefined);
+ assert.equal(to(make('completion',{progression:'return-later'}),r3,cheren),undefined);
+ assert.equal(to(make('collector'),r3,cheren),undefined);
+ assert.equal(to(make('story',{progression:'strict'}),r3,cheren),undefined);
+ assert.equal(to(run,r3,cheren,'exit blocked'),undefined);
+ const locked={...r3,connections:r3.connections.map(x=>x.name==='Wellspring Cave'?{...x,requires:['Surf']}:x)};
+ assert.equal(to(run,locked,cheren),undefined);
+ const wrong={...gym,id:'another-run'};
+ assert.equal(to(wrong,str,[...cut,...grunts]),undefined);
+ const later=C.recordStoryGuideVisit(run,well,{stage:'surf-return',at:now,confirmed:true,evidence:'Returned with Surf'},now);
+ assert.equal(to(later,well,rescue),undefined);
+});
+
+test('Unova second and third badge handoffs require run observations, never guess unknown field access',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [nc,pf,sb,cc,r4,nb]=['nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','nimbasa-city'].map(area);
+ const routes=[nc,pf,sb,cc,r4,nb],run=make('completion');
+ const obs=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const go=(r,plan,block=null)=>C.guideStoryHandoff(run,r,routes,plan,block,now);
+ assert.equal(go(nc,obs('nacrene-n')),null);
+ assert.equal(go(nc,obs('nacrene-n','nacrene-basic-badge')).area.id,pf.id);
+ assert.equal(go(pf,[]),null);
+ assert.equal(go(pf,obs('pinwheel-skull')).area.id,sb.id);
+ assert.equal(go(sb,[]),null);
+ assert.equal(go(sb,obs('pinwheel-skull')).advisory,true);
+ assert.equal(go(sb,obs('pinwheel-skull'),'exit blocked'),null);
+ const required={...sb,connections:sb.connections.map(x=>x.name===cc.name?{...x,requires:['Surf']}:x)};
+ assert.equal(go(required,obs('pinwheel-skull')),null);
+ assert.equal(go(cc,obs('castelia-plasma','castelia-bianca')),null);
+ assert.equal(go(cc,obs('castelia-plasma','castelia-bianca','castelia-insect-badge')).area.id,r4.id);
+ assert.equal(go(r4,obs('route4-cheren')),null);
+ assert.equal(go(r4,obs('route4-cheren','castelia-insect-badge')).area.id,nb.id);
+ for(const [r,id] of [[nc,'nacrene-basic-badge'],[cc,'castelia-insect-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Won in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
+
+test('Unova middle story follows the drawbridge and Cold Storage before Clay and Route 6',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [nb,r5,dd,dc,cs,r6,cc,mc]=['nimbasa-city','route-5','driftveil-drawbridge','driftveil-city','cold-storage','route-6','chargestone-cave','mistralton-city'].map(area);
+ const routes=[nb,r5,dd,dc,cs,r6,cc,mc],run=make('completion');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ const day=['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n'];
+ assert.equal(go(nb,...day),null);
+ assert.equal(go(nb,...day,'nimbasa-bolt-badge').area.id,r5.id);
+ assert.equal(go(r5,'route5-cheren'),null);
+ assert.equal(go(r5,'route5-cheren','route5-drawbridge-open').area.id,dd.id);
+ assert.equal(go(dd,'route5-drawbridge-open').area.id,dc.id);
+ assert.equal(go(dc,'route5-drawbridge-open').area.id,cs.id);
+ assert.equal(go(cs),null);
+ assert.equal(go(cs,'cold-storage-plasma').area.id,dc.id);
+ assert.equal(go(dc,'route5-drawbridge-open','cold-storage-plasma'),null);
+ const clay=['cold-storage-plasma','driftveil-quake-badge','driftveil-bianca'];
+ assert.equal(go(dc,...clay),null);
+ assert.equal(go(dc,...clay,'driftveil-fly').area.id,r6.id);
+ assert.equal(go(r6,'driftveil-quake-badge'),null);
+ assert.equal(go(r6,'driftveil-quake-badge','route6-clay-clearance').area.id,cc.id);
+ assert.equal(go(cc,'chargestone-n').area.id,mc.id);
+ for(const [r,id] of [[nb,'nimbasa-bolt-badge'],[r5,'route5-drawbridge-open'],[dc,'driftveil-quake-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
+
+test('Unova guide branches through Celestial Tower and returns for Skyla before Twist Mountain',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [mc,r7,ct,tm,ic,dt]=['mistralton-city','route-7','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower'].map(area);
+ const routes=[mc,r7,ct,tm,ic,dt],run=make('completion');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ const n=['chargestone-n'];
+ assert.equal(go(mc,...n).area.id,r7.id);
+ assert.equal(go(r7,...n).area.id,ct.id);
+ assert.equal(go(ct,...n),null);
+ assert.equal(go(ct,...n,'celestial-bell').area.id,r7.id);
+ assert.equal(go(r7,...n,'celestial-bell').area.id,mc.id);
+ assert.equal(go(mc,...n,'celestial-bell'),null);
+ assert.equal(go(mc,...n,'celestial-bell','mistralton-jet-badge').area.id,r7.id);
+ assert.equal(go(r7,...n,'celestial-bell','mistralton-jet-badge').area.id,tm.id);
+ assert.equal(go(tm,'twist-cheren'),null);
+ assert.equal(go(tm,'twist-cheren','twist-surf').area.id,ic.id);
+ assert.equal(go(ic,'twist-surf'),null);
+ assert.equal(go(ic,'twist-surf','icirrus-freeze-badge').area.id,dt.id);
+ assert.equal(go(dt,'icirrus-freeze-badge','dragonspiral-n').area.id,ic.id);
+ assert.equal(go(ic,'icirrus-freeze-badge','dragonspiral-n'),null);
+ for(const [r,id] of [[mc,'mistralton-jet-badge'],[ic,'icirrus-freeze-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
+
+test('Unova late story travels to the castle and museum before Route 8 and guides Victory Road',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [ic,nb,r4,dr,rc,nc,r8,tb,r9,op,r10,vr,pl]=['icirrus-city','nimbasa-city','route-4','desert-resort','relic-castle','nacrene-city','route-8','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','pokemon-league'].map(area);
+ const routes=[ic,nb,r4,dr,rc,nc,r8,tb,r9,op,r10,vr,pl],run=make('completion');
+ const plan=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,plan(...ids),null,now);
+ const tower=['dragonspiral-n','driftveil-fly'];
+ const castle=[...tower,'relic-castle-confrontation'];
+ const stone=[...castle,'nacrene-dark-stone'];
+ const bianca=[...stone,'route8-bianca'];
+ const badge=[...bianca,'opelucid-dialogue','opelucid-legend-badge'];
+ const cheren=[...badge,'opelucid-master-ball','route10-cheren'];
+ assert.equal(go(ic,'dragonspiral-n'),null);
+ assert.equal(go(ic,...tower).area.id,nb.id);
+ assert.equal(go(ic,...tower).advisory,true);
+ assert.equal(go(ic,...tower).travel,true);
+ assert.equal(go(nb,...tower).area.id,r4.id);
+ assert.equal(go(r4,...tower).area.id,dr.id);
+ assert.equal(go(dr,...tower).area.id,rc.id);
+ assert.equal(go(rc,...tower),null);
+ assert.equal(go(rc,...castle).area.id,dr.id);
+ assert.equal(go(dr,...castle).area.id,r4.id);
+ assert.equal(go(r4,...castle).area.id,nb.id);
+ assert.equal(go(nb,...castle).area.id,nc.id);
+ assert.equal(go(nb,...castle).travel,true);
+ assert.equal(go(nc,...castle,'nacrene-n','nacrene-basic-badge'),null);
+ assert.equal(go(nc,...stone).area.id,ic.id);
+ assert.equal(go(nc,...stone).advisory,true);
+ assert.equal(go(nc,...bianca,'nacrene-n','nacrene-basic-badge'),null);
+ assert.equal(go(ic,...stone).area.id,r8.id);
+ assert.equal(go(r8,...stone),null);
+ assert.equal(go(r8,...bianca).area.id,tb.id);
+ assert.equal(go(tb,...bianca).area.id,r9.id);
+ assert.equal(go(r9,...bianca).area.id,op.id);
+ assert.equal(go(op,...badge),null);
+ assert.equal(go(op,...badge,'opelucid-master-ball').area.id,r10.id);
+ assert.equal(go(r10,...badge),null);
+ assert.equal(go(r10,...cheren).area.id,vr.id);
+ assert.equal(go(vr,...cheren),null);
+ assert.equal(go(vr,...cheren,'victory-road-ascent').area.id,pl.id);
+ assert.equal(C.guideStoryHandoff(run,ic,routes,plan(...tower),{blocked:true},now),null);
+ for(const [r,id] of [[op,'opelucid-legend-badge'],[vr,'victory-road-ascent']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.ok(action);
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});

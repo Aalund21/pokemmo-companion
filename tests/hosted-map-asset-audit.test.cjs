@@ -2,8 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const A=require('../scripts/audit-v5-hosted-map-assets.cjs');
 test('cover hosted-source area references without counting them as distributable images',()=>{
  const x=A.audit(path.join(__dirname,'../v5-preview'));
- assert.equal(x.total.areas,358);
- assert.equal(x.total.externalMapReferences,358);
+ assert.equal(x.total.areas,377);
+ assert.equal(x.total.externalMapReferences,377);
  assert.equal(x.total.coordinateRecords,0);
  assert.ok(x.total.sourcePanelRecords>0);
  assert.equal(x.total.explicitUnpublishedPanelRecords,x.total.sourcePanelRecords);

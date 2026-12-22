@@ -2,6 +2,96 @@
   "schemaVersion": 1,
   "reviewed": "2026-12-04",
   "collectionGuides": {
+    "kanto:pallet-town": [
+      [
+        "First visit: starter and rival",
+        "Leave home and approach the grass at the north edge of town to trigger Oak. Choose one starter in his lab, resolve the rival battle there, then head north to Route 1."
+      ],
+      [
+        "Return from Viridian: Oak, then Daisy",
+        "Bring Oak’s Parcel to the lab in southeast Pallet. Oak gives the Pokédex and Poké Balls. Before going north again, stop at the rival’s house for Daisy’s Town Map. The Town Map is a separate gift, not part of parcel delivery."
+      ]
+    ],
+    "kanto:route-1": [
+      [
+        "Northbound: Potion on the way to Viridian",
+        "Speak to the Poké Mart employee in the clearing for the gift Potion. Continue north to Viridian. After collecting the parcel, retrace Route 1 south to Pallet; there is no second Potion stop on the return."
+      ]
+    ],
+    "kanto:viridian-city": [
+      [
+        "First visit: parcel, then back south",
+        "Enter the Poké Mart in the northeast for Oak’s Parcel. Return to Pallet via Route 1 and hand it to Oak before following the northbound badge route."
+      ],
+      [
+        "After Oak: head for Route 2",
+        "Check the northern path for the city’s loose Potion, separate from the Route 1 gift. Leave north for Route 2 and Viridian Forest. The rival detour west on Route 22 is not required for Brock."
+      ],
+      [
+        "Later returns",
+        "Leave the southwest Dream Eater stop until you have field access around the tree or water. Earthquake is a Gym reward on a later visit. The Macho Brace is an Itemfinder stop on the former leader’s tile, not an early pickup."
+      ]
+    ],
+    "kanto:route-2": [
+      [
+        "Through Viridian Forest",
+        "From Viridian, take the western approach into the forest. After leaving the forest’s north gate, continue north on the other stretch of Route 2 to Pewter. The eastern Cut branch is not a first-visit shortcut."
+      ],
+      [
+        "Return to the east side",
+        "Once you have field Cut, look for Parlyz Heal and Sharp Beak along the eastern path. For Flash, visit Oak’s aide in the gate building with 10 owned Pokédex species."
+      ]
+    ],
+    "kanto:viridian-forest": [
+      [
+        "Starting at the south gate",
+        "Check the large tree near the entrance for hidden Antidote. Sweep the western grass spur for Poké Ball and return to the opening fork. Then check the southeast branch for Super Potion."
+      ],
+      [
+        "Follow the main trail to the north gate",
+        "Look for the visible Antidote northwest of Bug Catcher Doug, and check the moss-rock clearing for Potion. The hidden Potion by Sammy is a separate stop in the westernmost grass. Continue through the north gate to Route 2 and Pewter."
+      ]
+    ],
+    "kanto:pewter-city": [
+      [
+        "First visit: northwest sweep and Brock",
+        "Check the northwest corner for a hidden Poké Ball. Visit the Gym for Brock and Rock Tomb, then head east and speak to the NPC with glasses for Running Shoes before Route 3."
+      ],
+      [
+        "Museum return with Cut",
+        "Use the rear entrance to speak to the scientist about Old Amber. A separate NPC offers Seismic Toss, but the reference disagrees on tutor versus TM; confirm the actual offer rather than counting two rewards."
+      ]
+    ],
+    "kanto:route-3": [
+      [
+        "East toward Mt. Moon",
+        "Check the marked berry spot below Bug Catcher Calvin’s ledge for Oran Berry. Follow the eastbound trail to the Route 4 Pokémon Center before entering Mt. Moon."
+      ]
+    ],
+    "kanto:mt-moon": [
+      [
+        "First floor and first ladder branch",
+        "Sweep the entrance floor for Parlyz Heal, Potion, Rare Candy and Escape Rope. Take the first ladder branch for Silk Scarf and check the rocks for two hidden TinyMushrooms and one Big Mushroom. Return up the same branch to keep exploring."
+      ],
+      [
+        "Second branch, then main descent",
+        "The second ladder branch has Assurance, a hidden TinyMushroom and an Ether in the isolated rock. Back upstairs, check the northwest for a Moon Stone. Take the third branch, check its rock for Big Mushroom and pick up Revive before following the Rocket trail."
+      ],
+      [
+        "Fossils and east exit",
+        "Check the east wall rock for the second Moon Stone. After the fossil battle, choose Dome or Helix, not both. Check west of the exit ladder for Antidote and the northeast rock on the upper exit branch for another TinyMushroom, then take the stairs out to Route 4."
+      ]
+    ],
+    "kanto:route-4": [
+      [
+        "West approach before the cave",
+        "Check the marked ground west of the Pokémon Center for Persim Berry. Buying a Magikarp from the seller inside is optional, not a field pickup or a story requirement."
+      ],
+      [
+        "East approach after the cave",
+        "Before heading east off the ledges toward Cerulean, check the plateau northwest of the cave exit for hidden Great Ball. Speak to both fighters for their separate Mega Punch and Mega Kick offers. Check below the eastern ledge for Razz Berry and beyond the fighters for Mega Drain."
+      ]
+    ],
     "unova:castelia-city": [
       ["Piers and Pokémon Center", "Ask the scientist on Thumb Pier for one evolution stone: Leaf, Fire, or Water. Check with the Pokémon Center NPC about gifts for Pokémon from distinct outside Trainer IDs. These are separate trade-collection milestones, not first-visit requirements; confirm the current offer with the NPC."],
       ["Battle Company: 47F then 55F", "On 47F, talk to the clerk for the Quick Ball and Timer Ball gifts, find the scientist for Scope Lens, and check the southwest for Revive. On 55F, check the middle of the office for Super Potion and defeat Geoff for Exp. Share. This is an optional trainer battle, not a story gate."],
@@ -2477,7 +2567,7 @@
         "playthrough",
         "area-kanto-pallet-town"
       ],
-      "note": "Obtain the Pokédex after the early parcel errand.",
+      "note": "With Oak’s Parcel in hand, return to the laboratory in southeast Pallet and talk to Professor Oak for the Pokédex. Afterward head north through Route 1 and Viridian City, then take the western approach from Route 2 into Viridian Forest.",
       "visitStage": {
         "id": "parcel-return",
         "label": "Return with Oak's Parcel",
@@ -2655,7 +2745,7 @@
         "playthrough",
         "area-kanto-pallet-town"
       ],
-      "note": "Choose the actual starter; do not count starter gifts as wild catches.",
+      "note": "Leave home and head to the grass at the north edge of Pallet to meet Oak. Follow him to his lab and choose Bulbasaur, Charmander, or Squirtle.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -2674,7 +2764,7 @@
         "playthrough",
         "area-kanto-pallet-town"
       ],
-      "note": "Initial rival encounter is listed; whether victory rather than encounter resolution is required needs review.",
+      "note": "Resolve the rival encounter in Oak’s lab after choosing a starter. Then take the north exit from Pallet, follow Route 1 north to Viridian City, and enter the Poké Mart in the northeast for Oak’s Parcel. Whether victory is required has not been verified.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -3351,7 +3441,7 @@
       "areaId": "sinnoh:veilstone-city",
       "kind": "story-action",
       "targets": [],
-      "note": "Complete the documented Galactic warehouse and headquarters sequence, obtain the access key, defeat the leaders and release the captive Pokémon. Headquarters subareas lack canonical records; no exact trainer, item or map binding asserted.",
+      "note": "Complete the documented Galactic warehouse and headquarters sequence, obtain the access key, defeat the leaders and release the captive Pokémon. Open the separate warehouse and HQ section references from Veilstone. This story summary does not confirm the battles, exact portals, or walkthrough completion.",
       "classification": "unknown",
       "sourceIds": [
         "sinnoh-farm-walkthrough-2022"
@@ -3921,6 +4011,236 @@
         "playthrough",
         "area-sinnoh-first-league"
       ],
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "wellspring-surf-return",
+      "areaId": "unova:wellspring-cave",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "ether"
+        ],
+        [
+          "items",
+          "escape-rope"
+        ],
+        [
+          "items",
+          "hyper-potion"
+        ],
+        [
+          "items",
+          "tm-low-sweep"
+        ],
+        [
+          "items",
+          "super-potion"
+        ],
+        [
+          "items",
+          "dive-ball"
+        ],
+        [
+          "items",
+          "mystic-water"
+        ],
+        [
+          "items",
+          "revive"
+        ],
+        [
+          "items",
+          "tm-focus-blast"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "area-unova-wellspring-cave"
+      ],
+      "note": "Keep the documented 1F Surf detours and deeper B1F sweep on a return visit. The rescue, Detect and the hidden Full Heal stay on the first visit. The visit grouping does not assert a separate Surf requirement for every item.",
+      "visitStage": {
+        "id": "surf-return",
+        "label": "Return to Wellspring Cave with Surf",
+        "order": 1
+      },
+      "proposedClassification": "optional",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "dreamyard-postgame-return",
+      "areaId": "unova:dreamyard",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "south-revive"
+        ],
+        [
+          "items",
+          "gorm-swords"
+        ],
+        [
+          "items",
+          "south-super"
+        ],
+        [
+          "items",
+          "crate-awake-n"
+        ],
+        [
+          "items",
+          "crate-awake-w"
+        ],
+        [
+          "items",
+          "sw-spoon"
+        ],
+        [
+          "items",
+          "nw-dream"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Group the basement and postgame exit pickups separately from the early ruins and the optional pre-Cut elemental monkey gift. The two Awakening crates remain separate.",
+      "visitStage": {
+        "id": "postgame-return",
+        "label": "Return to the Dreamyard in postgame",
+        "order": 1
+      },
+      "proposedClassification": "optional",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nacrene-basic-badge",
+      "areaId": "unova:nacrene-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Use the library’s bookshelf clues to uncover the stairs. Defeat Lenora below the library and wait for the museum theft scene before following Team Plasma toward Pinwheel Forest.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "castelia-insect-badge",
+      "areaId": "unova:castelia-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Finish the hideout scene across from the gym, then return to Burgh. Use the switches to open the gym’s honey walls and defeat Burgh. Head north for Bianca afterward.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nimbasa-bolt-badge",
+      "areaId": "unova:nimbasa-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After the Ferris wheel battle, enter the roller-coaster Gym in the amusement park. Ride the cars and use the switches to reach Elesa and win the Bolt Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route5-drawbridge-open",
+      "areaId": "unova:route-5",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After Cheren, follow Elesa west. Finish the Alder scene and any battles the game prompts. Confirm only after the drawbridge has actually lowered.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "driftveil-quake-badge",
+      "areaId": "unova:driftveil-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After clearing the Cold Storage cargo container, return to Driftveil Gym. Take the mine lifts to reach Clay and win the Quake Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mistralton-jet-badge",
+      "areaId": "unova:mistralton-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After ringing the Celestial Tower bell, return to the airport gym. Work through the cannons to reach Skyla and win the Jet Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "icirrus-freeze-badge",
+      "areaId": "unova:icirrus-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After crossing Twist Mountain, head north in Icirrus to the gym. Use the ice paths and switches to reach Brycen and win the Freeze Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "opelucid-legend-badge",
+      "areaId": "unova:opelucid-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After finishing the dialogue in Drayden’s house, go to the northwestern gym and win the Legend Badge. Follow the gym’s dragon walkways and switches to the leader.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "victory-road-ascent",
+      "areaId": "unova:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "From Route 10, take the first stairs. Leave south, slide down once, then enter the eastern cave. Climb two stairways; go outside to the far-west cave. Climb again, leave through the east exit, slide south, then climb the last stairs and head north to the League. Optional Surf and Strength detours are separate.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     }
@@ -6431,6 +6751,186 @@
       ],
       "status": "guide-order",
       "note": "Advisory first-story League sequence; no new access or completion gate."
+    },
+    {
+      "before": "nacrene-n",
+      "after": "nacrene-basic-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "nacrene-basic-badge",
+      "after": "pinwheel-skull",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "castelia-plasma",
+      "after": "castelia-insect-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "castelia-insect-badge",
+      "after": "castelia-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Recorded here as a player-confirmed Guide step; does not update the character badge checklist or assert an access rule."
+    },
+    {
+      "before": "nimbasa-n",
+      "after": "nimbasa-bolt-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "nimbasa-bolt-badge",
+      "after": "route5-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "route5-cheren",
+      "after": "route5-drawbridge-open",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "route5-drawbridge-open",
+      "after": "cold-storage-plasma",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "cold-storage-plasma",
+      "after": "driftveil-quake-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "driftveil-quake-badge",
+      "after": "driftveil-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "celestial-bell",
+      "after": "mistralton-jet-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "mistralton-jet-badge",
+      "after": "twist-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "twist-surf",
+      "after": "icirrus-freeze-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "icirrus-freeze-badge",
+      "after": "dragonspiral-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "opelucid-dialogue",
+      "after": "opelucid-legend-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory walkthrough order; not an automatic character badge or access grant."
+    },
+    {
+      "before": "opelucid-legend-badge",
+      "after": "opelucid-master-ball",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory walkthrough order; not an automatic character badge or access grant."
+    },
+    {
+      "before": "route10-cheren",
+      "after": "victory-road-ascent",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory walkthrough order; not an automatic character badge or access grant."
+    },
+    {
+      "before": "victory-road-ascent",
+      "after": "unova-first-elite-four",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Advisory walkthrough order; not an automatic character badge or access grant."
     }
   ],
   "storyRequirements": [

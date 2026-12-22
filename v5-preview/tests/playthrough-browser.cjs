@@ -462,7 +462,42 @@ async function simpleGameWorkflow(page,origin){
  await areaMap.waitFor();
  assert.match(await areaMap.getAttribute('src'),/region=Unova&area=Nuvema\+Town&guide=1/);
  const child=page.frameLocator('.guide-map-frame iframe');
- await child.locator('#hostedAreaViewport canvas').waitFor();
+ const canvas=child.locator('#hostedAreaViewport canvas');
+ const viewport=child.locator('#hostedAreaViewport');
+ await canvas.waitFor();
+ const clock=await page.locator('#v5AppClock').boundingBox(), mapBox=await areaMap.boundingBox();
+ assert.ok(clock&&mapBox.y>=clock.y+clock.height&&mapBox.y-clock.y-clock.height<28,JSON.stringify({clock,mapBox}));
+ assert.ok((await page.getByRole('button',{name:'Quick search',exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
+ assert.ok((await main.getByText('Report a problem',{exact:true}).boundingBox()).y>mapBox.y+mapBox.height);
+ if(page.viewportSize().width<600){
+  assert.ok(mapBox.x<=1&&mapBox.x+mapBox.width>=page.viewportSize().width-1,JSON.stringify(mapBox));
+  assert.ok(mapBox.height>=page.viewportSize().height*.44,JSON.stringify(mapBox));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),page.viewportSize().width);
+ }
+ const section=child.getByRole('combobox',{name:'Map section'});
+ async function centered(){
+  const surface=viewport.locator(':scope[data-interior-fit] > div').first();
+  await surface.waitFor();
+  const room=await surface.boundingBox(),box=await viewport.boundingBox();
+  assert.ok(Math.abs(room.x+room.width/2-box.x-box.width/2)<4,JSON.stringify({room,box}));
+  assert.ok(Math.abs(room.y+room.height/2-box.y-box.height/2)<4,JSON.stringify({room,box}));
+  assert.ok(room.width<=box.width+1&&room.height<=box.height+1,JSON.stringify({room,box}));
+  assert.ok(room.width>=box.width*.85||room.height>=box.height*.85,JSON.stringify({room,box}));
+ }
+ await centered();
+ await child.getByRole('button',{name:'Open Nuvema Town · Section 391',exact:true}).click();
+ assert.equal(await section.inputValue(),'1');
+ await centered();
+ await section.selectOption({label:'Section 392'});
+ await centered();
+ await section.selectOption({label:'Town'});
+ await child.locator('#hostedAreaViewport:not([data-interior-fit]) canvas').waitFor();
+ assert.ok((await canvas.boundingBox()).width<(await viewport.boundingBox()).width+1);
+ await section.selectOption({label:'Player’s room · 2F'});
+ await centered();
+ // Knowing the floor is not evidence of either exact route endpoint.
+ assert.match(await status.innerText(),/Exact walking path not verified/);
+ assert.equal(await child.locator('#guideNextMapPin').count(),0);
  assert.equal(await child.locator('main > header').isVisible(),false);
  assert.match(await status.innerText(),/Starter selected/);
  const original=await areaMap.elementHandle(),frame=await original.contentFrame();
@@ -481,6 +516,20 @@ async function simpleGameWorkflow(page,origin){
  await page.reload();
  await resume.click();
  assert.match(await status.innerText(),/Bianca/);
+ await steps.getByRole('button',{name:'Previous',exact:true}).click();
+ const undo=steps.getByRole('button',{name:'Undo done',exact:true});
+ await undo.waitFor();
+ page.once('dialog',d=>d.dismiss());
+ await undo.click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),1);
+ page.once('dialog',d=>d.accept());
+ await undo.click();
+ assert.match(await status.innerText(),/Starter selected/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.kind==='story-action').length),0);
+ await steps.getByRole('button',{name:'Mark done',exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ assert.match(await status.innerText(),/Bianca/);
  // Area handoffs require actual evidence from this run, not page review or a saved character check.
  const nextArea=name=>steps.getByRole('button',{name:'Open '+name,exact:true});
  const mark=async()=>{
@@ -493,29 +542,232 @@ async function simpleGameWorkflow(page,origin){
  await mark(); // Cheren
  assert.match(await status.innerText(),/Pokédex/);
  await mark();
+ // The exact exit is marked on the outdoor section, not the last indoor floor.
+ const exitPin=child.getByRole('img',{name:'Next exit: Route 1',exact:true});
+ await exitPin.waitFor();
+ assert.equal(await section.inputValue(),'3');
+ const pinBox=await exitPin.boundingBox(),outdoorBox=await canvas.boundingBox();
+ assert.ok(Math.abs((pinBox.x+pinBox.width/2-outdoorBox.x)/outdoorBox.width-.65)<.01,JSON.stringify({pinBox,outdoorBox}));
+ assert.ok(Math.abs((pinBox.y+pinBox.height/2-outdoorBox.y)/outdoorBox.height-.08)<.01,JSON.stringify({pinBox,outdoorBox}));
+ await section.selectOption({label:'Player’s room · 2F'});
+ await exitPin.waitFor({state:'detached'});
+ await section.selectOption({label:'Town'});
+ await exitPin.waitFor();
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/north exit/);
- const observedCount=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
- await nextArea('Accumula Town').click();
- await main.getByRole('heading',{name:'Current area: Accumula Town',exact:true}).waitFor();
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),observedCount);
- assert.match(await status.innerText(),/Next: N/);
+ // Switch through the real rules form; keep the same Guide run and its prior story evidence.
+ const savedRun=await page.evaluate(()=>V().drafts.challengeV5.run.id);
+ const runTools=main.locator('[data-vdetails="v5-guide-run-tools"]');
+ await runTools.locator('summary').first().click();
+ const rulesForm=runTools.locator('form[data-challenge="rules"]');
+ await rulesForm.evaluate(el=>{for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true});
+ await rulesForm.locator('[name="mode"]').selectOption('completion');
+ await rulesForm.getByRole('button',{name:'Save rules without resetting progress'}).click();
+ assert.deepEqual(await page.evaluate(()=>[V().drafts.challengeV5.run.id,V().drafts.challengeV5.run.rules.mode]),[savedRun,'completion']);
+ const currentStep=main.getByRole('region',{name:'Current step'});
+ const findPage=async predicate=>{
+  if(await predicate())return;
+  const prev=steps.getByRole('button',{name:'Previous',exact:true}),next=steps.getByRole('button',{name:'Next',exact:true});
+  for(let i=0;i<80&&await prev.isEnabled();i++)await prev.click();
+  for(let i=0;i<80;i++){
+   if(await predicate())return;
+   if(!(await next.isEnabled()))break;
+   await next.click();
+  }
+  assert.fail('Expected Guide page not found: '+await currentStep.innerText());
+ };
+ const markStep=async text=>{
+  await findPage(async()=>text.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Mark done',exact:true}).isVisible());
+  await mark();
+ };
+ const snapshot=()=>page.evaluate(()=>JSON.stringify([V().drafts.challengeV5.run,V().drafts.storyEvidenceV5,V().routeChecksV5]));
+ const openNext=async(name)=>{
+  const before=await snapshot();
+  await findPage(()=>nextArea(name).isVisible());
+  await nextArea(name).click();
+  await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
+  assert.equal(await snapshot(),before);
+ };
+ // One optional pickup is explicitly completed; another remains pending while the route continues.
+ await page.evaluate(()=>{
+  V5Routes.find(r=>r.id==='unova:route-1').items.push(
+   {id:'test-guide-finished',name:'Synthetic completed pickup',requires:[],location:'At the gate'},
+   {id:'test-guide-pending',name:'Synthetic pending pickup',requires:[],location:'By the tree'});
+  window.v5GuideShowNext();rerender();
+ });
+ await markStep(/Synthetic completed pickup/);
+ await findPage(async()=>/Synthetic completed pickup/.test(await currentStep.innerText())&&await undo.isVisible());
+ const characterChecks=await page.evaluate(()=>JSON.stringify(V().routeChecksV5));
+ page.once('dialog',d=>d.accept());
+ await undo.click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective.includes('test-guide-finished'))),false);
+ assert.equal(await page.evaluate(()=>JSON.stringify(V().routeChecksV5)),characterChecks);
+ await markStep(/Synthetic completed pickup/);
+ await findPage(async()=>/Synthetic pending pickup.*By the tree/s.test(await currentStep.innerText()));
+ assert.equal(await nextArea('Accumula Town').count(),0);
+ await openNext('Accumula Town');
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.some(x=>x.objective.includes('test-guide-pending'))),false);
  assert.equal(await nextArea('Route 2').count(),0);
- await mark(); // N
- await nextArea('Route 2').click();
- await main.getByRole('heading',{name:'Current area: Route 2',exact:true}).waitFor();
- assert.match(await status.innerText(),/Bianca/);
+ await markStep(/^N\b/);
+ await openNext('Route 2');
  assert.equal(await nextArea('Striaton City').count(),0);
- await mark();
- await nextArea('Striaton City').click();
- await main.getByRole('heading',{name:'Current area: Striaton City',exact:true}).waitFor();
- assert.match(await status.innerText(),/Cheren/);
+ await markStep(/Bianca/);
+ await openNext('Striaton City');
+ assert.equal(await nextArea('Dreamyard').count(),0);
+ await markStep(/Cheren/);
+ const badge=steps.getByRole('button',{name:'Confirm badge',exact:true});
+ await findPage(()=>badge.isVisible());
+ page.once('dialog',d=>d.dismiss());
+ await badge.click();
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),0);
+ page.once('dialog',d=>d.accept());
+ await badge.click();
+ await markStep(/Cut/i);
+ await openNext('Dreamyard');
+ assert.equal(await nextArea('Striaton City').count(),0);
+ await markStep(/Grunt 1/);
+ assert.equal(await nextArea('Striaton City').count(),0);
+ await markStep(/Grunt 2/);
+ await openNext('Striaton City');
+ assert.equal(await nextArea('Dreamyard').count(),0);
+ await findPage(()=>nextArea('Route 3').isVisible());
+ assert.match(await currentStep.innerText(),/C-Gear/);
+ await openNext('Route 3');
+ await markStep(/Cheren/);
+ assert.equal(await nextArea('Nacrene City').count(),0);
+ await openNext('Wellspring Cave');
+ await markStep(/Wellspring/);
+ await openNext('Route 3');
+ await openNext('Nacrene City');
+ assert.match(await status.innerText(),/Next: N/);
+ // Continue on the same Full Completion run through the next two badges.
+ assert.equal(await nextArea('Pinwheel Forest').count(),0);
+ await markStep(/^N\b/);
+ await markStep(/Basic Badge/);
+ await openNext('Pinwheel Forest');
+ assert.equal(await nextArea('Skyarrow Bridge').count(),0);
+ await markStep(/Dragon Skull/);
+ await openNext('Skyarrow Bridge');
+ await findPage(()=>nextArea('Castelia City').isVisible());
+ assert.equal(new URL(await main.locator('iframe[title="Skyarrow Bridge area map"]').getAttribute('src'),origin).searchParams.has('nextExit'),false);
+ await openNext('Castelia City');
+ assert.equal(await nextArea('Route 4').count(),0);
+ await markStep(/Team Plasma Grunt/);
+ await markStep(/Insect Badge/);
+ await markStep(/Bianca/);
+ await openNext('Route 4');
+ assert.equal(await nextArea('Nimbasa City').count(),0);
+ await markStep(/Cheren/);
+ await openNext('Nimbasa City');
+ assert.match(await status.innerText(),/Team Plasma Grunt/);
+ await markStep(/^Team Plasma Grunt/);
+ await markStep(/^Bicycle/);
+ await markStep(/^N\b/);
+ assert.equal(await nextArea('Route 5').count(),0);
+ await markStep(/Bolt Badge/);
+ await openNext('Route 5');
+ await markStep(/^Rival Cheren/);
+ assert.equal(await nextArea('Driftveil Drawbridge').count(),0);
+ await markStep(/Driftveil Drawbridge lower/);
+ await openNext('Driftveil Drawbridge');
+ await openNext('Driftveil City');
+ assert.equal(await nextArea('Route 6').count(),0);
+ await openNext('Cold Storage');
+ await markStep(/Cold Storage Plasma/);
+ await openNext('Driftveil City');
+ assert.equal(await nextArea('Cold Storage').count(),0);
+ await markStep(/Quake Badge/);
+ await markStep(/^Rival Bianca/);
+ await markStep(/^HM - Fly/);
+ await openNext('Route 6');
+ await markStep(/Chargestone entrance web/);
+ await openNext('Chargestone Cave');
+ await markStep(/^N\b/);
+ await openNext('Mistralton City');
+ await openNext('Route 7');
+ await openNext('Celestial Tower');
+ await markStep(/summit bell/);
+ await openNext('Route 7');
+ await openNext('Mistralton City');
+ await markStep(/Jet Badge/);
+ await openNext('Route 7');
+ await openNext('Twist Mountain');
+ await markStep(/^Rival Cheren/);
+ await markStep(/^HM - Surf/);
+ await openNext('Icirrus City');
+ await markStep(/Freeze Badge/);
+ await openNext('Dragonspiral Tower');
+ await markStep(/summit N scene/);
+ await openNext('Icirrus City');
+ await findPage(()=>nextArea('Nimbasa City').isVisible());
+ assert.match(await currentStep.innerText(),/Fly if usable/);
+ const lateTravelMap=main.locator('iframe[title="Icirrus City area map"]');
+ if(await lateTravelMap.count())assert.equal(new URL(await lateTravelMap.getAttribute('src'),origin).searchParams.has('nextExit'),false);
+ await openNext('Nimbasa City');
+ await openNext('Route 4');
+ await openNext('Desert Resort');
+ await openNext('Relic Castle');
+ await markStep(/Relic Castle Alder/);
+ await openNext('Desert Resort');
+ await openNext('Route 4');
+ await openNext('Nimbasa City');
+ await openNext('Nacrene City');
+ await markStep(/Dark Stone/);
+ await findPage(async()=>/Dark Stone/.test(await currentStep.innerText())&&await undo.isVisible());
+ page.once('dialog',d=>d.accept());
+ await undo.click();
+ assert.equal(await page.evaluate(()=>{const r=V5Routes.find(x=>x.id==='unova:nacrene-city'),run=V().drafts.challengeV5.run,plan=V5Challenge.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5,null,null);return V5Challenge.guideStoryHandoff(run,r,V5Routes,plan,null)}),null);
+ await markStep(/Dark Stone/);
+ await openNext('Icirrus City');
+ await openNext('Route 8');
+ await markStep(/Bianca/);
+ await openNext('Tubeline Bridge');
+ await openNext('Route 9');
+ await openNext('Opelucid City');
+ await markStep(/Drayden house/);
+ await markStep(/Legend Badge/);
+ await markStep(/Master Ball/);
+ await openNext('Route 10');
+ await markStep(/Cheren/);
+ await openNext('Victory Road');
+ await markStep(/upper exit/);
+ await openNext('Pokémon League');
  await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  await page.reload();
  await resume.click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
+ // The Guide offers challenge actions from a page, not only in tool forms.
+ await page.evaluate(()=>{const d=V().drafts.challengeV5;d.run=V5Challenge.updateRules(d.run,{mode:'collector',catchMode:'area'});window.v5GuideShowNext();save();rerender()});
+ const quickEncounter=steps.getByRole('button',{name:'Encounter tools',exact:true});
+ for(let i=0;i<60&&!(await quickEncounter.isVisible());i++){
+  const next=steps.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await next.isEnabled(),true);
+  await next.click();
+ }
+ await quickEncounter.waitFor();
+ const beforeCatch=await page.evaluate(()=>V().drafts.challengeV5.run.catches.length);
+ await quickEncounter.click();
+ await main.getByRole('heading',{name:'Encounter challenge gate',exact:true}).waitFor();
+ assert.equal(await main.locator('[data-guide-encounter-review]').evaluate(el=>el===document.activeElement),true);
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),beforeCatch);
+ // Full-completion mode keeps reviewed optional pickups in the main pages.
+ await page.evaluate(()=>{
+  const d=V().drafts.challengeV5;
+  V5Routes.find(r=>r.id==='unova:route-1').items.push({id:'test-guide-optional',name:'Synthetic optional pickup',requires:[],location:'By the tree'});
+  d.run=V5Challenge.updateRules(d.run,{mode:'completion'});
+  window.v5GuideShowNext();save();rerender();
+ });
+ const current=main.getByRole('region',{name:'Current step'});
+ for(let i=0;i<60&&!(await current.innerText()).includes('Synthetic optional pickup');i++){
+  const next=steps.getByRole('button',{name:'Next',exact:true});
+  assert.equal(await next.isEnabled(),true);
+  await next.click();
+ }
+ assert.match(await current.innerText(),/Synthetic optional pickup.*By the tree/s);
+ await mark();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.filter(x=>x.objective.includes('test-guide-optional')).length),1);
  await page.getByRole('button',{name:'Run menu',exact:true}).click();
  await main.getByText('Guide tools',{exact:true}).click();
  await main.getByRole('button',{name:'Trainer 1 · Pallet Town',exact:true}).click();
@@ -537,8 +789,17 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    simple.setDefaultTimeout(10000);
    try{
     await simple.route('**/*',r=>r.request().url().startsWith(mapOrigin+'/')?r.continue():r.abort());
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[{label:'Town',zone:1,w:1,h:1,cells:[{id:0,x:0,y:0,size:1}],markers:[]}]}]}}));
-    await simple.route('**/api/unova-map/v122/image/0',r=>r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2QAAAAASUVORK5CYII=','base64')}));
+    const view=(id,zone,label='Section '+zone,markers=[],matrix)=>({label,kind:'native',zone,w:1,h:1,cells:[{id,x:0,y:0,size:1}],markers,matrix});
+    const bounds=[[8,8,210,168],[290,240,184,194],[180,20,308,190],[0,0,512,512]];
+    const stairs={key:'stairs',type:'warp',x:170/512,y:125/512,label:'Stairs',destination:{name:'Nuvema Town',zone:391}};
+    const route1={name:'Route 1',zone:2,matrix:'0'};
+    const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.08,label:'Path to Route 1',destination:route1};
+    const neighbor={key:'unverified-neighbor',type:'adjacent',walkable:false,x:.2,y:.7,label:'Unverified boundary',destination:route1};
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[stairs]),view(1,391,undefined,[neighbor]),view(2,392),view(3,1,'Town',[neighbor,north],'0')]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
+    await simple.route(/\/api\/unova-map\/v122\/image\/[0-3]$/,r=>{
+     const [x,y,w,h]=bounds[Number(r.request().url().at(-1))];
+     return r.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ba8844"/></svg>`});
+    });
     await simpleGameWorkflow(simple,mapOrigin);
    }finally{await simple.close()}
 

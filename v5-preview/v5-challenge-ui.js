@@ -122,63 +122,110 @@ function startQuick(region){
  document.querySelector('[data-playthrough-menu="menu"]')?.focus({preventScroll:true});
 }
 let guidePage=null,guideScope='';
-const openingUnovaHandoffs=Object.freeze({
- 'unova:nuvema-town':['unova:route-1','north','nuvema-dex'],
- 'unova:route-1':['unova:accumula-town','north','nuvema-dex'],
- 'unova:accumula-town':['unova:route-2','west','accumula-n'],
- 'unova:route-2':['unova:striaton-city','north','route2-bianca']
-});
-function guideSteps(r,run,o,ctx){
+function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
- const used=new Set(),steps=[];
+ const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
+ const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
+ const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
+ const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
+  !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
+  !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
+    (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))||
+    (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
+  if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
+  if(row.id==='mistralton-jet-badge'&&!observed.has('celestial-bell'))continue;
+  if(row.id==='opelucid-legend-badge'&&!observed.has('opelucid-dialogue'))continue;
+  if(row.id==='opelucid-master-ball'&&!observed.has('opelucid-legend-badge'))continue;
+  if(row.id==='icirrus-freeze-badge'&&!observed.has('twist-surf'))continue;
+  if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  // The first Driftveil visit points to Cold Storage, not the return-visit gym.
+  if(r.id==='unova:driftveil-city'&&['driftveil-quake-badge','driftveil-bianca','driftveil-fly'].includes(row.id)&&!observed.has('cold-storage-plasma'))continue;
+  if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
+   const ready=!localPrerequisiteMissing(row);
+   for(const [i,key] of keys.entries()){
+    const trainer=objectives.get(key),done=trainer.state==='done';
+    const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
+    steps.push({title:'Team Plasma Grunt '+(i+1),note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+   }
+   continue;
+  }
   const pending=keys.filter(k=>objectives.get(k)?.state!=='done');
   const key=guide?.key??(pending.length===1?pending[0]:null),item=objectives.get(key);
   const done=row.evidenceState==='observed';
-  const action=done||blocked.has(key)||row.previous.some(q=>q.areaId===r.id&&q.state!=='observed')?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
+  const action=done||blocked.has(key)||localPrerequisiteMissing(row)?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
   steps.push({title:named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note,done,action,keys});
  }
- for(const x of o.selected){
+ if(run.rules.mode==='completion'){
+  const available=access()??[];
+  const actionable=C.areaObjectives(ctx.run,r,ctx.checks,R,available);
+  steps.push(...C.guideCompletionSteps(run,r,actionable,R,used,blocked));
+ }else for(const x of o.selected){
   if(used.has(x.key)||!['items','trainers'].includes(x.kind))continue;
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
- // This is the next *Guide page*, not a field-access decision or a completion award.
- const handoff=openingUnovaHandoffs[r.id],visit=C.storyGuideVisit(run,r);
- if(handoff&&['story','rush'].includes(run.rules.mode)&&C.policy(run)==='flexible'&&!ctx.exitBlock&&visit.valid&&visit.current.order===visit.stages[0]?.order){
-  const [id,direction,after]=handoff,dest=V5Routes.find(x=>x.id===id&&x.region===r.region);
-  const edges=dest?r.connections?.filter(x=>x.name===dest.name&&(x.region||r.region)===r.region):[];
-  if(edges?.length===1&&edges[0].direction===direction&&plan.some(x=>x.id===after&&x.evidenceState==='observed'))
-   steps.push({title:'Go to '+dest.name,note:'Take the '+direction+' exit to '+dest.name+'. Open the next map when you get there.',done:false,action:null,keys:[],handoff:dest});
- }
+ const stage=C.guideStriatonGymVisit(run,r,plan);
+ if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
+ steps.push(...C.guideEncounterSteps(q,g));
+ const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area,advisoryHandoff:next.advisory,travelHandoff:next.travel});
  return steps;
 }
-function activeGuide(r,run,o,ctx){
+function activeGuide(r,run,o,ctx,q,g){
  const scope=JSON.stringify([state.current,run.id,r.id]);
  if(guideScope!==scope){guideScope=scope;guidePage=null}
- const steps=guideSteps(r,run,o,ctx),first=steps.findIndex(x=>!x.done);
+ const steps=guideSteps(r,run,o,ctx,q,g),first=steps.findIndex(x=>!x.done);
  const page=Math.min(Math.max(0,steps.length-1),guidePage??(first<0?Math.max(0,steps.length-1):first)),step=steps[page];
  const target=first>=0?steps[first]:null;
  const completedKeys=new Set(steps.filter(x=>x.done).flatMap(x=>x.keys));
  const last=(V().drafts.storyEvidenceV5||[]).reduce((a,x)=>x?.runId===run.id&&x.areaId===r.id&&completedKeys.has(x.objective)&&Number.isSafeInteger(x.at)&&(!a||x.at>=a.at)?x:a,null);
  const leg=target?.keys.length===1?window.v5GuideReviewedLeg?.(r,target.keys[0],last?[last.objective]:[],ctx):null;
- const url='./unova-local-review.html?'+new URLSearchParams({region:r.region,area:r.name,guide:'1'});
+ const subject=step?.keys.length===1?R.checkpoint([r],step.keys[0]):null;
+ const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
+ const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
+ const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
+ if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff)mapQuery.set('nextExit',target.handoff.name);
+ const url='./unova-local-review.html?'+mapQuery;
  const map=leg?.markup||'<iframe title="'+esc(r.name+' area map')+'" src="'+esc(url)+'"></iframe>';
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
- const nextArea=step?.handoff&&step===target?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
- const button=step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
- return '<section class="guide-play" aria-label="Active playthrough"><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-map-frame">'+map+'</div><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target&&!target.handoff?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>':'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+nextArea+'</div></section>';
+ // A flexible Full Completion run can page past an unfinished optional stop.
+ // Opening a map does not clear any objective or change the highlighted target.
+ const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion')?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
+ const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
+ const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
+ const button=step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const badge=e.target.closest('[data-guide-gym-visit]');
+ if(badge&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;
+  if(!run||badge.dataset.guideGymVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null);
+  const stage=C.guideStriatonGymVisit(run,r,plan);
+  if(stage&&confirm('Did you win the Striaton Gym badge in this run?')&&store().run===run&&route()?.id===r.id){
+   const at=Date.now();
+   d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed the gym badge in the area walkthrough.'},at);
+   guidePage=null;save();rerender();
+  }
+  return;
+ }
+ if(e.target.closest('[data-guide-encounters-open]')){
+  const tools=content.querySelector('[data-vdetails="v5-guide-run-tools"],[data-guide-context-tools]');
+  const encounter=tools?.querySelector('[data-guide-encounter-review]');
+  if(encounter){tools.open=true;encounter.focus();encounter.scrollIntoView({block:'start'});}
+  return;
+ }
  const b=e.target.closest('[data-guide-page]');
  if(!b||currentModule!=='Adventure'||sub!=='Playthrough'||!window.v5PlaythroughRunOpen?.())return;
  const page=Number(b.dataset.guidePage);if(!Number.isInteger(page)||page<0)return;
@@ -186,8 +233,8 @@ document.addEventListener('click',e=>{
  guidePage=page;
  // Keep the live map and its camera mounted when browsing reference pages.
  const old=document.querySelector('.guide-play'),r=route(),run=store().run,ctx=reviewed(run,r);
- const next=document.createElement('template');
- next.innerHTML=activeGuide(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,access()),ctx);
+ const next=document.createElement('template'),q=collection(r),g=C.areaGate(ctx.run,r,q,p().dex||{});
+ next.innerHTML=activeGuide(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,access()),ctx,q,g);
  for(const selector of ['.guide-step','.guide-pages'])old.querySelector(selector).replaceWith(next.content.querySelector(selector));
  const buttons=old.querySelectorAll('[data-guide-page]');
  (buttons[focus].disabled?buttons[1-focus]:buttons[focus]).focus({preventScroll:true});
@@ -214,16 +261,17 @@ function panel(){
  const classification=formC('classify',grid(option('key','Exact objective',[['','Choose objective'],...o.rows.filter(x=>['items','trainers'].includes(x.kind)&&x.state!=='future-stage').map(x=>[x.key,x.kind+' · '+x.name])],'')+option('status','Verified story requirement',['required','optional'],'required'))+evidence(),'Record classification');
  body+='<section data-guide-objectives tabindex="-1">'+card('Area objectives — '+esc(r.name),'<p>'+o.selected.length+' selected · '+o.unresolved.length+' unresolved. Unknown classifications are never assumed optional. Mutually exclusive gifts need a choice. Access is based on confirmed regional settings.</p>'+entries.slice(0,100).map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.classification+' · '+(x.state==='future-stage'?'Later visit':x.state)+' · '+(x.visit||x.access))+'</small></span></div>').join('')+(d.quickStart?details('Review objective classifications',classification,'v5-guide-objective-review'):classification)+'<button type="button" data-challenge-area-open="'+esc(r.id)+'">Open complete area reference</button> '+btn('go','Map atlas','Adventure|Map atlas'))+'</section>';
  const encounterPanel=(d.quickStart&&run.rules.catchMode==='off'&&run.rules.shinyMode==='off')?((title,body)=>details(title,body,'v5-guide-encounters')):card;
- body+=encounterPanel('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
+ body+='<section data-guide-encounter-review tabindex="-1">'+encounterPanel('Encounter challenge gate','<p><b>'+esc(g.allowed?'Encounter rules satisfied':'Encounter progression pending')+'</b> · '+g.missing+' unresolved requirements. This is not a complete story/exit check.</p>'+g.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><span>'+esc(x.state)+'</span></div>').join('')+
  (!q.imported?'<p>Import official species references first.</p>':formC('coverage',evidence(),'Confirm area encounter coverage'))+
  (opts.length?formC('availability',grid(option('speciesId','Species',[['','Choose species'],...opts],'')+option('status','Actual availability',['available','deferred','unobtainable','unknown'],'unknown'))+evidence(),'Record availability')+formC('catch',grid(option('speciesId','Actually caught species',[['','Choose species'],...opts],'')+option('method','Exact listed encounter method',[['','Choose method'],...methodOpts],'')+timestamp())+ck('shiny','Verified actual shiny catch')+ck('ot','Verified original-trainer credit')+ck('confirmed','I caught this exact species here during this run'),'Record actual catch'):'<p>No resolved species in this area reference.</p>')+
  (C.policy(run)==='flexible'&&g.rows.some(x=>!['done','exception'].includes(x.state))?formC('exception',option('key','Specific pending requirement',[['','Choose requirement'],...g.rows.filter(x=>!['done','exception'].includes(x.state)).map(x=>[x.key,x.name])],'')+field('reason','Explicit exception reason','','text','required maxlength="240"')+timestamp()+ck('confirmed','I explicitly waive this requirement for this area and run'),'Record exception'):'')+
  run.exceptions.filter(x=>x.routeId===r.id).map(x=>'<p>'+esc('Exception: '+x.key+' · '+x.reason+(C.policy(run)==='flexible'?'':' · Not permitted by current policy'))+'</p>').join(''));
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
+ body+='</section>';
  body+=optionalCollectionGuide(r,run)+(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
  const showObjectives=objectiveContext?.run===run.id&&objectiveContext?.area===r.id;
  const tools=showObjectives?'<details class="card" data-guide-context-tools open><summary>Run tools</summary><div class="detailbody">'+body+'</div></details>':details('Run tools',body,'v5-guide-run-tools');
- return activeGuide(r,run,o,ctx)+tools;
+ return activeGuide(r,run,o,ctx,q,g)+tools;
 }
 window.v5ResetGuideMenu=()=>{view();runView='menu';objectiveContext=null};
 window.v5PlaythroughRunOpen=()=>view()==='active'&&!!store().run;

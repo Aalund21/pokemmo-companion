@@ -17,14 +17,43 @@
     "url": "https://pokemmo.shoutwiki.com/wiki/Distortion_World",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Sendoff Spring",
+      "direction": "one-way story exit portal after Giratina",
+      "requires": [
+        "Distortion World Giratina defeated"
+      ]
+    }
+  ],
   "items": [],
   "trainers": [],
   "navigationNotes": [
-    "Complete source stub describes Giratina's home; no sourced entrance, route graph, capture availability or trainer table. Story implementation and exact entry/exit need gameplay evidence."
+    "Enter with Cynthia at Spear Pillar after defeating the Galactic commanders. Follow the platforms and lake guardian puzzle, then beat Cyrus and defeat the story Giratina. Use the exit portal to arrive at Sendoff Spring.",
+    "Do not treat the story Giratina as a catch objective or use Turnback Cave as a reverse link for the story route. Exact platforms, portal tiles, and landing coordinates are not calibrated."
   ],
   "coverage": {
     "items": "No table in complete source stub",
     "trainers": "No table in complete source stub"
-  }
+  },
+  "additionalSources": [
+    {
+      "title": "PokeMMO complete storyline walkthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
+    },
+    {
+      "title": "PokeMMO single-team storyline guide — Sendoff Spring exit",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&comment=2243945&do=findComment",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
+    },
+    {
+      "title": "SEVII Champions PokeMMO Sinnoh walkthrough — portal arrival",
+      "url": "https://seviichamp.blogspot.com/2019/08/guia-pokemmo-detonado-pokemon-platinum-sinnoh.html",
+      "reviewed": "2026-12-21",
+      "authority": "Firsthand PokeMMO walkthrough; no verified tile placement"
+    }
+  ]
 }
