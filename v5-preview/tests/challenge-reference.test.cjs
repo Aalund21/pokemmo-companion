@@ -356,7 +356,12 @@ test('Unova guide bridges the badge gates and Victory Road without adding League
  const plan=new Map(C.storyReferencePlan('Unova',routes).map(row=>[row.id,row]));
  const league=plan.get('unova-first-elite-four');
  assert.match(plan.get('route10-cheren').note,/north, east, north, west, then north/);
- assert.deepEqual(league.previous.map(row=>row.id),['route10-cheren']);
+ assert.deepEqual(league.previous.map(row=>row.id),['route10-cheren','victory-road-ascent']);
+ const ascent=plan.get('victory-road-ascent');
+ assert.equal(ascent.areaId,'unova:victory-road');
+ assert.deepEqual(ascent.previous.map(row=>row.id),['route10-cheren']);
+ assert.match(ascent.note,/far-west cave.*east exit.*head north to the League/);
+ assert.deepEqual(R.storyReviewCandidates.find(row=>row.id===ascent.id).targets,[]);
  assert.match(league.note,/entrance to the east.*far-west cave.*east exit.*head north to the League/);
  assert.match(league.note,/Skip Surf and Strength item detours/);
  assert.match(league.note,/four initial Elite Four members in any order.*Alder is not part/);
