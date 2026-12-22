@@ -779,3 +779,20 @@ test('Unova late story travels to the castle and museum before Route 8 and guide
   assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
  }
 });
+
+
+test('Unova story advice reaches the castle and returns home only after the story battles',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [league,castle,home]=['pokemon-league','n-s-castle','nuvema-town'].map(area);
+ const routes=[league,castle,home],run=make('story');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ assert.equal(go(league),null);
+ const next=go(league,'unova-first-elite-four');
+ assert.equal(next.area.id,castle.id);assert.equal(next.advisory,true);
+ const capture=['unova-first-elite-four','n-castle-story-zekrom','castle-n-battle'];
+ assert.equal(go(castle,...capture),null);
+ const end=[...capture,'castle-ghetsis-battle'];
+ assert.equal(go(castle,...end).area.id,home.id);assert.equal(go(castle,...end).travel,true);
+ assert.equal(go(castle,...end,'nuvema-looker-dialogue'),null);
+ assert.equal(go(home,...end,'nuvema-dex'),null);
+});

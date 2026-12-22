@@ -733,6 +733,28 @@ async function simpleGameWorkflow(page,origin){
  await openNext('Victory Road');
  await markStep(/upper exit/);
  await openNext('Pokémon League');
+ const leagueStart=steps.getByRole('button',{name:'Start attempt',exact:true});
+ await findPage(()=>leagueStart.isVisible());
+ page.once('dialog',d=>d.accept());await leagueStart.click();
+ await findPage(async()=>/Shauntal/i.test(await currentStep.innerText())&&await steps.getByRole('button',{name:'Record loss',exact:true}).isVisible());
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
+ await findPage(()=>leagueStart.isVisible());
+ page.once('dialog',d=>d.accept());await leagueStart.click();
+ for(const name of [/Caitlin/i,/Shauntal/i,/Grimsley/i,/Marshal/i]){
+  assert.equal(await nextArea("N's Castle").count(),0);
+  await markStep(name);
+ }
+ await openNext("N's Castle");
+ // The story-only capture must not create a permanent Pokédex catch.
+ const catches=await page.evaluate(()=>V().drafts.challengeV5.run.catches.length);
+ await markStep(/Catch Zekrom/);
+ assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.catches.length),catches);
+ await markStep(/(^|\n)N(\n| ·)/);
+ await markStep(/Ghetsis/);
+ await openNext('Nuvema Town');
+ assert.equal(await nextArea('Route 1').count(),0);
+ await markStep(/Looker.*Super Rod|Super Rod.*Looker/s);
+ await findPage(async()=>/Unova storyline complete/.test(await currentStep.innerText()));
  await page.evaluate(()=>window.v5OpenRunArea('unova:route-1'));
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  await page.reload();

@@ -2,16 +2,21 @@ const test=require('node:test'),assert=require('node:assert/strict'),F=require('
 const now=100000,run={id:'run',startedAt:1000},id='unova:pokemon-league',castle='unova:n-s-castle';
 const league={id,region:'Unova',trainers:['shauntal-1','marshal-2','grimsley-3','caitlin'].map(x=>({id:'npc:'+id+':elite-four-'+x,name:x}))};
 const castleRoute={id:castle,region:'Unova',trainers:['n','team-plasma-leader-ghetsis'].map(x=>({id:'npc:'+castle+':'+x,name:x}))};
-const routes=[league,castleRoute];
+const home={id:'unova:nuvema-town',region:'Unova',items:[{id:'super-rod',name:'Super Rod'}]};
+const routes=[league,castleRoute,home];
 function completed(){let h=[],at=2000;for(const [kind,opponent] of [['start',null],...L.definition(league).elite.map(x=>['victory',x])])h=L.apply(h,run,league,{kind,opponent,at,eventId:'e'+at++,note:'Reviewed',confirmed:true,rosterConfirmed:true},now);return h}
-const evidence=F.castleObjectives.map((objective,i)=>({runId:run.id,areaId:castle,objective,kind:i===0?'story-action':'trainer-victory',at:3000+i}));
+const castleEvidence=F.castleObjectives.map((objective,i)=>({runId:run.id,areaId:castle,objective,kind:i===0?'story-action':'trainer-victory',at:3000+i}));
+const looker={runId:run.id,areaId:home.id,objective:F.lookerObjective,kind:'item-collected',source:'manual-reviewed-observation',at:3500};
+const evidence=[...castleEvidence,looker];
 const finish={at:4000,confirmed:true,storyComplete:true,evidence:'Reviewed regional story end'};
 test('Unova Elite Four alone never qualifies for regional finale',()=>{
  const h=completed();
  assert.equal(F.status([],h,run,routes,'Unova',L,now).ready,false);
- for(let i=0;i<3;i++)assert.equal(F.status(evidence.filter((x,j)=>j!==i),h,run,routes,'Unova',L,now).ready,false);
+ for(let i=0;i<4;i++)assert.equal(F.status(evidence.filter((x,j)=>j!==i),h,run,routes,'Unova',L,now).ready,false);
  assert.throws(()=>F.candidate([],h,run,routes,'Unova',L,finish,now),/pending/);
+ assert.equal(F.status(castleEvidence,h,run,routes,'Unova',L,now).ready,false);
  assert.equal(F.status(evidence,h,run,routes,'Unova',L,now).ready,true);
+ for(const patch of [{runId:'other'},{at:2999},{at:now+1},{source:'imported'}])assert.equal(F.status([...castleEvidence,{...looker,...patch}],h,run,routes,'Unova',L,now).ready,false);
  assert.deepEqual(F.candidate(evidence,h,run,routes,'Unova',L,finish,now),{kind:'region',targetId:'Unova',at:4000,confirmed:true,confirmOpen:false,evidence:finish.evidence});
 });
 test('wrong-run, early, ambiguous or missing finale evidence stays pending',()=>{
@@ -26,8 +31,8 @@ test('wrong-run, early, ambiguous or missing finale evidence stays pending',()=>
 
 test('Ghetsis must follow both temporary capture and N in the same run',()=>{
  const h=completed();
- for(const [times,expected] of [[[3000,3100,3200],true],[[3100,3000,3200],true],[[3000,3200,3100],false],[[3200,3000,3100],false],[[3200,3100,3000],false],[[3000,3100,1999],false],[[3000,3200,3200],false]]){
- const events=evidence.map((e,i)=>({...e,at:times[i]}));
+ for(const [times,expected] of [[[3000,3100,3200],true],[[3100,3000,3200],false],[[3000,3200,3100],false],[[3200,3000,3100],false],[[3200,3100,3000],false],[[3000,3100,1999],false],[[3000,3200,3200],false]]){
+ const events=[...castleEvidence.map((e,i)=>({...e,at:times[i]})),looker];
  assert.equal(F.status(events,h,run,routes,'Unova',L,now).ready,expected);
  if(!expected)assert.throws(()=>F.candidate(events,h,run,routes,'Unova',L,finish,now),/pending/);
  }

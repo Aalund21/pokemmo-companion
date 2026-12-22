@@ -277,14 +277,16 @@ const unovaHandoffs={
  'unova:route-9':[['unova:opelucid-city','east',['route8-bianca'],['initial'],'Continue east to Opelucid. The mall and cave are separate detours.',true]],
  'unova:opelucid-city':[['unova:route-10','north',['opelucid-dialogue','opelucid-legend-badge','opelucid-master-ball'],['initial'],'After the gym and Juniper’s gift, take the north road to Route 10.',true]],
  'unova:route-10':[['unova:victory-road','north; Badge Check Gates',['opelucid-legend-badge','route10-cheren'],['initial'],'After Cheren, continue through the eight badge checks toward Victory Road.',true]],
- 'unova:victory-road':[['unova:pokemon-league','upper exit',['route10-cheren','victory-road-ascent'],['initial'],'Leave through the upper exit toward the Pokémon League.',true]]
+ 'unova:victory-road':[['unova:pokemon-league','upper exit',['route10-cheren','victory-road-ascent'],['initial'],'Leave through the upper exit toward the Pokémon League.',true]],
+ 'unova:pokemon-league':[['unova:n-s-castle','story access',['unova-first-elite-four'],['initial'],'After the four consecutive wins, follow the story scene into N’s Castle, not a Champion rematch. If you left or lost in the castle, the Team Plasma Grunt in the League Pokémon Center can arrange a return. Review your actual progress before continuing.',true]]
 };
 // Long-distance travel opens a reference map only. It is not a direct exit
 // or a walking line. A recorded Fly gift is not proof of field availability.
 const unovaStoryTransfers={
  'unova:icirrus-city':[['unova:nimbasa-city',['dragonspiral-n','driftveil-fly'],'relic-castle-confrontation','Travel to Nimbasa (Fly if usable, otherwise retrace the accessible route). Then head south toward Desert Resort.']],
  'unova:nimbasa-city':[['unova:nacrene-city',['relic-castle-confrontation','driftveil-fly'],'nacrene-dark-stone','Travel to Nacrene (Fly if usable, otherwise use accessible roads and bridges). Go to the Museum for the Dark Stone.']],
- 'unova:nacrene-city':[['unova:icirrus-city',['nacrene-dark-stone','driftveil-fly'],'route8-bianca','Travel back to Icirrus (Fly if usable, otherwise retrace the accessible route). Route 8 is next.']]
+ 'unova:nacrene-city':[['unova:icirrus-city',['nacrene-dark-stone','driftveil-fly'],'route8-bianca','Travel back to Icirrus (Fly if usable, otherwise retrace the accessible route). Route 8 is next.']],
+ 'unova:n-s-castle':[['unova:nuvema-town',['unova-first-elite-four','n-castle-story-zekrom','castle-n-battle','castle-ghetsis-battle'],'nuvema-looker-dialogue','Let the ending play. When the game returns you to your room at home in Nuvema, go downstairs.']]
 };
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
@@ -298,6 +300,7 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
   return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;
  }
  // Do not return to an earlier story exit on a later visit.
+ if(route.id==='unova:nuvema-town'&&observed.has('castle-ghetsis-battle'))return null;
  if((route.id==='unova:nacrene-city'||route.id==='unova:nimbasa-city')&&observed.has('relic-castle-confrontation'))return null;
  if(route.id==='unova:route-4'&&observed.has('nacrene-dark-stone'))return null;
  const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial'], , , until])=>stages.includes(visit.current.id)&&(!until||!observed.has(until))&&after.every(x=>observed.has(x)));

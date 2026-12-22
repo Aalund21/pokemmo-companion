@@ -122,12 +122,26 @@ function startQuick(region){
  document.querySelector('[data-playthrough-menu="menu"]')?.focus({preventScroll:true});
 }
 let guidePage=null,guideScope='';
+function guideUnovaLeagueSteps(r,run){
+ const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
+ const note='First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.';
+ if(!summary||['reference-review','history-review'].includes(summary.state))return [{title:'Review the Elite Four reference',note,done:false,keys:[]}];
+ if(['not-started','restart-required'].includes(summary.state))return [{title:'Start Elite Four attempt',note:note+(summary.state==='restart-required'?' Earlier failed-attempt wins do not carry over.':''),done:false,keys:[],leagueEvent:{kind:'start',opponent:null}}];
+ return summary.rows.map(x=>({title:x.name,note:note+' · '+summary.done+'/'+summary.total+' wins in the current attempt.',done:x.state==='won',keys:[JSON.stringify([r.id,'trainers',x.id])],leagueEvent:x.state==='next'?{kind:'victory',opponent:x.id}:null}));
+}
+function guideLeagueButtons(step,r,run){
+ if(!step?.leagueEvent)return '';
+ const {kind,opponent}=step.leagueEvent,button=(action,label,primary=false)=>'<button type="button" '+(primary?'class="primary" ':'')+'data-guide-league-event="'+esc(JSON.stringify([run.id,r.id,action,action==='abandon'?null:opponent]))+'">'+esc(label)+'</button>';
+ return button(kind,kind==='start'?'Start attempt':'Mark done',true)+(kind==='victory'?button('loss','Record loss'):'');
+}
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
+ const finale=r.region==='Unova'&&['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,'Unova',V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
+ if(r.id==='unova:pokemon-league')used.add(JSON.stringify([r.id,'trainers','npc:unova:pokemon-league:champion-alder']));
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
@@ -146,6 +160,24 @@ function guideSteps(r,run,o,ctx,q,g){
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'){
+   steps.push(...guideUnovaLeagueSteps(r,run));continue;
+  }
+  if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
+  if(row.id==='n-castle-story-zekrom'){
+   // Before the story capture, show the time-limited optional sweep in
+   // Full Completion mode. Each pickup is still an exact manual mark.
+   if(run.rules.mode==='completion'&&finale?.rows[1]?.state!=='done'){
+    for(const item of r.items||[]){
+     const k=JSON.stringify([r.id,'items',item.id]),entry=objectives.get(k);if(!entry||item.repeat||item.identityUnknown||item.stageUnresolved)continue;
+     used.add(k);const done=entry.state==='done';
+     steps.push({title:item.name,note:[item.floor,item.location,item.note].filter(Boolean).join(' · '),done,action:done||blocked.has(k)?null:{key:k,kind:'items'},keys:[k]});
+    }
+   }
+   const done=finale?.rows[1]?.state==='done';
+   steps.push({title:'Catch Zekrom (temporary story capture)',note:row.note+' If you run out of Poké Balls, finish the encounter to return to the Pokémon Center and speak to the Plasma Grunt for the documented return option. Do not assume earlier battle credit survives a reset.',done,action:!done&&finale?.rows[0]?.state==='done'?{key:keys[0],kind:'story-capture'}:null,keys});continue;
+  }
+  if(row.id==='castle-n-battle'&&finale?.rows[1]?.state!=='done'||row.id==='castle-ghetsis-battle'&&finale?.rows[2]?.state!=='done')continue;
   // The first Driftveil visit points to Cold Storage, not the return-visit gym.
   if(r.id==='unova:driftveil-city'&&['driftveil-quake-badge','driftveil-bianca','driftveil-fly'].includes(row.id)&&!observed.has('cold-storage-plasma'))continue;
   if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
@@ -159,10 +191,10 @@ function guideSteps(r,run,o,ctx,q,g){
   }
   const pending=keys.filter(k=>objectives.get(k)?.state!=='done');
   const key=guide?.key??(pending.length===1?pending[0]:null),item=objectives.get(key);
-  const done=row.evidenceState==='observed';
+  const done=row.id==='nuvema-looker-dialogue'?finale?.rows[4]?.state==='done':row.evidenceState==='observed';
   const action=done||blocked.has(key)||localPrerequisiteMissing(row)?null:guide&&row.evidenceState==='awaiting-observation'?{key,kind:'guide'}:item&&['awaiting-observation','partly-observed','needs-evidence'].includes(row.evidenceState)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review'].includes(item.state)&&['items','trainers'].includes(item.kind)&&!V5StoryEvidence.leagueCheckpoint(r,key)&&!item.choiceGroup?{key,kind:item.kind}:null;
   const named=item??(keys.length===1?objectives.get(keys[0]):null);
-  steps.push({title:named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note,done,action,keys});
+  steps.push({title:row.id==='nuvema-looker-dialogue'?'Looker · Super Rod':named?.name||guide?.name.replace(/ \(walkthrough only\)$/,'')||row.id.replace(/-/g,' '),note:row.note+(row.id==='nuvema-looker-dialogue'&&!done&&row.evidenceState==='observed'?' This gift was recorded before the finale. Undo that mark and confirm it here.':''),done,action,keys});
  }
  if(run.rules.mode==='completion'){
   const available=access()??[];
@@ -177,6 +209,10 @@ function guideSteps(r,run,o,ctx,q,g){
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(r.id==='unova:nuvema-town'&&finale?.ready)steps.push({title:'Unova storyline complete',note:'The first Elite Four, Zekrom, N, Ghetsis, and Looker dialogue are confirmed in this run. Optional postgame, catch and collection goals are separate.',done:true,keys:[]});
+ // These finale transitions must also pass the actual reviewed attempt and
+ // chronological evidence, not merely the advisory reference sequence.
+ if(r.id==='unova:pokemon-league'&&finale?.rows[0]?.state!=='done'||r.id==='unova:n-s-castle'&&finale?.rows[3]?.state!=='done')return steps;
  if(next)steps.push({title:'Go to '+next.area.name,note:next.note,done:false,action:null,keys:[],handoff:next.area,advisoryHandoff:next.advisory,travelHandoff:next.travel});
  return steps;
 }
@@ -202,7 +238,7 @@ function activeGuide(r,run,o,ctx,q,g){
  const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion')?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
- const button=step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};

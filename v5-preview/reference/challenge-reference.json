@@ -4243,6 +4243,25 @@
       "note": "From Route 10, take the first stairs. Leave south, slide down once, then enter the eastern cave. Climb two stairways; go outside to the far-west cave. Climb again, leave through the east exit, slide south, then climb the last stairs and head north to the League. Optional Surf and Strength detours are separate.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nuvema-looker-dialogue",
+      "areaId": "unova:nuvema-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "super-rod"
+        ]
+      ],
+      "sourceIds": [
+        "unova-looker-observation",
+        "unova-guide"
+      ],
+      "note": "After Ghetsis and the ending, you wake at home in Nuvema Town. Go downstairs. Looker automatically initiates required dialogue and gives you the Super Rod. No additional battle is required. Hunting the six sages afterward is optional postgame.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -6931,6 +6950,16 @@
       ],
       "status": "guide-order",
       "note": "Advisory walkthrough order; not an automatic character badge or access grant."
+    },
+    {
+      "before": "castle-ghetsis-battle",
+      "after": "nuvema-looker-dialogue",
+      "sourceIds": [
+        "unova-looker-observation",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Observed final story dialogue; not an automatic access grant."
     }
   ],
   "storyRequirements": [
