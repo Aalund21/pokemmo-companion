@@ -121,6 +121,30 @@ function startQuick(region){
  save();rerender();
  document.querySelector('[data-playthrough-menu="menu"]')?.focus({preventScroll:true});
 }
+// Review files contain only tile bindings and rules. Keep them session-local
+// and scoped to the profile, run and area that opened the file chooser.
+let walkingReview=null;
+const reviewScope=(r,run)=>JSON.stringify([state.current,run.id,run.startedAt,r.id]);
+function walkReviewTools(r,run){
+ const loaded=walkingReview?.scope===reviewScope(r,run);
+ return details('Reviewed walking routes','<p>Uses your calibrated Map atlas floors, linked checkpoints and recorded position. Optional area reviews last until reload.</p>'+
+  (loaded?'<button type="button" data-guide-clear-review>Clear walking review</button>':'<label>Load local area review <input type="file" accept=".json" data-guide-review></label>'),'v5-guide-walk-tools');
+}
+document.addEventListener('change',async e=>{
+ if(!e.target.matches?.('[data-guide-review]'))return;
+ const file=e.target.files?.[0],r=route(),run=store().run;
+ if(!file||!r||!run)return;
+ const scope=reviewScope(r,run);
+ try{
+  if(file.size>1024*1024)throw Error('Area review exceeds 1 MB.');
+  const data=V5GuideWalk.readReview(JSON.parse(await file.text()),r);
+  if(!route()||!store().run||reviewScope(route(),store().run)!==scope||!e.target.isConnected)return;
+  walkingReview={scope,data};rerender();
+ }catch{e.target.value='';alert('Check the area ID, reviewed tiles and passage rules in this file.')}
+});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-guide-clear-review]')){walkingReview=null;rerender()}
+});
 let guidePage=null,guideScope='';
 function guideUnovaLeagueSteps(r,run){
  const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
@@ -223,12 +247,23 @@ function activeGuide(r,run,o,ctx,q,g){
  const page=Math.min(Math.max(0,steps.length-1),guidePage??(first<0?Math.max(0,steps.length-1):first)),step=steps[page];
  const target=first>=0?steps[first]:null;
  const completedKeys=new Set(steps.filter(x=>x.done).flatMap(x=>x.keys));
- const last=(V().drafts.storyEvidenceV5||[]).reduce((a,x)=>x?.runId===run.id&&x.areaId===r.id&&completedKeys.has(x.objective)&&Number.isSafeInteger(x.at)&&(!a||x.at>=a.at)?x:a,null);
- const leg=target?.keys.length===1?window.v5GuideReviewedLeg?.(r,target.keys[0],last?[last.objective]:[],ctx):null;
+ const history=(V().drafts.storyEvidenceV5||[]).filter(x=>x?.runId===run.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=Date.now());
+ const latest=history.reduce((t,x)=>Math.max(t,x.at),0),last=history.filter(x=>x.at===latest);
+ const prior=last.length===1&&last[0].areaId===r.id&&completedKeys.has(last[0].objective)?[last[0].objective]:[];
+ const walkTarget=target?.keys.length===1?target.keys[0]:target?.handoff&&!target.advisoryHandoff&&!target.travelHandoff?{exit:target.handoff.id}:null;
+ const review=walkingReview?.scope===reviewScope(r,run)?walkingReview.data:null;
+ const leg=walkTarget?window.v5GuideReviewedLeg?.(r,walkTarget,prior,{...ctx,walkPosition:V().drafts.manualNavigationV5?.position},review):null;
  const subject=step?.keys.length===1?R.checkpoint([r],step.keys[0]):null;
  const look=(subject?.kind==='trainers'&&(step!==target||!leg?.markup)&&(!step.done))?window.v5GuideNpcAppearance?.(r,subject.entry):'';
  const appearance=look?'<div class="flex" aria-label="Reviewed overworld appearance">'+look+'<small>'+esc(leg?.moving&&step===target?'Look for '+subject.entry.name:subject.entry.name+' · Overworld appearance')+'</small></div>':'';
  const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
+ // Room hints locate the event without asserting a player position or a walk.
+ if(r.id==='unova:nuvema-town'&&typeof walkTarget==='string'){
+  const event=C.guideActionTarget(r,walkTarget)||V5ChallengeReference.storyReviewCandidates.find(x=>
+   x.areaId===r.id&&x.targets.some(([kind,id])=>JSON.stringify([r.id,kind,id])===walkTarget));
+  if(['nuvema-starter','nuvema-bianca','nuvema-cheren'].includes(event?.id))mapQuery.set('room','bedroom');
+  if(event?.id==='nuvema-looker-dialogue')mapQuery.set('room','downstairs');
+ }
  if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff)mapQuery.set('nextExit',target.handoff.name);
  const url='./unova-local-review.html?'+mapQuery;
  const map=leg?.markup||'<iframe title="'+esc(r.name+' area map')+'" src="'+esc(url)+'"></iframe>';
@@ -305,6 +340,7 @@ function panel(){
  if(run.rules.catchMode!=='off'||['area','both'].includes(run.rules.shinyMode))body+=methodPanel(q)+catchEvidencePanel(run,r,q);
  body+='</section>';
  body+=optionalCollectionGuide(r,run)+(window.v5AreaNonwildPanel?.(r)||'')+sourcedPanel(run,r,o)+storyReferencePanel(r,run)+returnPanel(run,r,q,o,g,collect);
+ body+=walkReviewTools(r,run);
  const showObjectives=objectiveContext?.run===run.id&&objectiveContext?.area===r.id;
  const tools=showObjectives?'<details class="card" data-guide-context-tools open><summary>Run tools</summary><div class="detailbody">'+body+'</div></details>':details('Run tools',body,'v5-guide-run-tools');
  return activeGuide(r,run,o,ctx,q,g)+tools;
