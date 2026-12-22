@@ -84,6 +84,8 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'mistralton-jet-badge':['guide-battle-won','Win Skyla’s Jet Badge'],
+ 'icirrus-freeze-badge':['guide-battle-won','Win Brycen’s Freeze Badge'],
  'nimbasa-bolt-badge':['guide-battle-won','Win Elesa’s Bolt Badge'],
  'route5-drawbridge-open':['scene-completed','See the Driftveil Drawbridge lower'],
  'driftveil-quake-badge':['guide-battle-won','Win Clay’s Quake Badge'],
@@ -242,7 +244,20 @@ const unovaHandoffs={
  ],
  'unova:cold-storage':[['unova:driftveil-city','north approach',['cold-storage-plasma'],['initial'],'After the cargo-container rescue, leave the warehouse and return north to Driftveil Gym.',true]],
  'unova:route-6':[['unova:chargestone-cave','northwest',['driftveil-quake-badge','route6-clay-clearance'],['initial'],'Enter Chargestone Cave after Clay clears the web. The Surf branch to Mistralton Cave is separate.',true]],
- 'unova:chargestone-cave':[['unova:mistralton-city','north',['chargestone-n'],['initial'],'After beating N, leave by the cave exit toward Mistralton City.',true]]
+ 'unova:chargestone-cave':[['unova:mistralton-city','north',['chargestone-n'],['initial'],'After beating N, leave by the cave exit toward Mistralton City.',true]],
+ 'unova:mistralton-city':[
+  ['unova:route-7','north',['mistralton-jet-badge'],['initial'],'After Skyla, head northeast from the Pokémon Center toward Route 7 again.',true],
+  ['unova:route-7','north',['chargestone-n'],['initial'],'Meet Juniper and Skyla in town, then head northeast to Route 7 toward Celestial Tower.',true,'celestial-bell']
+ ],
+ 'unova:route-7':[
+  ['unova:twist-mountain','northeast',['mistralton-jet-badge'],['initial'],'Take the northeast branch toward Twist Mountain, not the tower.',true],
+  ['unova:mistralton-city','south',['celestial-bell'],['initial'],'Return south to Mistralton City for Skyla’s gym.',true,'mistralton-jet-badge'],
+  ['unova:celestial-tower','northwest',['chargestone-n'],['initial'],'Follow Route 7 north to the tower entrance.',true,'celestial-bell']
+ ],
+ 'unova:celestial-tower':[['unova:route-7','tower entrance',['celestial-bell'],['initial'],'Walk down from the summit and leave the tower for Route 7. Fly to Mistralton is an alternative if available.',true]],
+ 'unova:twist-mountain':[['unova:icirrus-city','eastern exit',['twist-cheren','twist-surf'],['initial'],'Follow the traversable quarry tunnels to the eastern exit. Seasonal paths differ; the next map opens when you reach Icirrus.',true]],
+ 'unova:icirrus-city':[['unova:dragonspiral-tower','north',['icirrus-freeze-badge'],['initial'],'After Brycen, head north to Dragonspiral Tower for the Plasma story.',true,'dragonspiral-n']],
+ 'unova:dragonspiral-tower':[['unova:icirrus-city','south entrance',['dragonspiral-n'],['initial'],'After N’s scene, leave the tower for Icirrus. Relic Castle in the Desert Resort is the next story destination; return by available travel routes.',true]]
 };
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){

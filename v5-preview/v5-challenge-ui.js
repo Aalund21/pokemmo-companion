@@ -137,6 +137,8 @@ function guideSteps(r,run,o,ctx,q,g){
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
   if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
+  if(row.id==='mistralton-jet-badge'&&!observed.has('celestial-bell'))continue;
+  if(row.id==='icirrus-freeze-badge'&&!observed.has('twist-surf'))continue;
   if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
