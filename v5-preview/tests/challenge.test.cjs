@@ -729,3 +729,70 @@ test('Unova guide branches through Celestial Tower and returns for Skyla before 
   assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
  }
 });
+
+test('Unova late story travels to the castle and museum before Route 8 and guides Victory Road',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [ic,nb,r4,dr,rc,nc,r8,tb,r9,op,r10,vr,pl]=['icirrus-city','nimbasa-city','route-4','desert-resort','relic-castle','nacrene-city','route-8','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','pokemon-league'].map(area);
+ const routes=[ic,nb,r4,dr,rc,nc,r8,tb,r9,op,r10,vr,pl],run=make('completion');
+ const plan=(...ids)=>ids.map(id=>({id,evidenceState:'observed'}));
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,plan(...ids),null,now);
+ const tower=['dragonspiral-n','driftveil-fly'];
+ const castle=[...tower,'relic-castle-confrontation'];
+ const stone=[...castle,'nacrene-dark-stone'];
+ const bianca=[...stone,'route8-bianca'];
+ const badge=[...bianca,'opelucid-dialogue','opelucid-legend-badge'];
+ const cheren=[...badge,'opelucid-master-ball','route10-cheren'];
+ assert.equal(go(ic,'dragonspiral-n'),null);
+ assert.equal(go(ic,...tower).area.id,nb.id);
+ assert.equal(go(ic,...tower).advisory,true);
+ assert.equal(go(ic,...tower).travel,true);
+ assert.equal(go(nb,...tower).area.id,r4.id);
+ assert.equal(go(r4,...tower).area.id,dr.id);
+ assert.equal(go(dr,...tower).area.id,rc.id);
+ assert.equal(go(rc,...tower),null);
+ assert.equal(go(rc,...castle).area.id,dr.id);
+ assert.equal(go(dr,...castle).area.id,r4.id);
+ assert.equal(go(r4,...castle).area.id,nb.id);
+ assert.equal(go(nb,...castle).area.id,nc.id);
+ assert.equal(go(nb,...castle).travel,true);
+ assert.equal(go(nc,...castle,'nacrene-n','nacrene-basic-badge'),null);
+ assert.equal(go(nc,...stone).area.id,ic.id);
+ assert.equal(go(nc,...stone).advisory,true);
+ assert.equal(go(nc,...bianca,'nacrene-n','nacrene-basic-badge'),null);
+ assert.equal(go(ic,...stone).area.id,r8.id);
+ assert.equal(go(r8,...stone),null);
+ assert.equal(go(r8,...bianca).area.id,tb.id);
+ assert.equal(go(tb,...bianca).area.id,r9.id);
+ assert.equal(go(r9,...bianca).area.id,op.id);
+ assert.equal(go(op,...badge),null);
+ assert.equal(go(op,...badge,'opelucid-master-ball').area.id,r10.id);
+ assert.equal(go(r10,...badge),null);
+ assert.equal(go(r10,...cheren).area.id,vr.id);
+ assert.equal(go(vr,...cheren),null);
+ assert.equal(go(vr,...cheren,'victory-road-ascent').area.id,pl.id);
+ assert.equal(C.guideStoryHandoff(run,ic,routes,plan(...tower),{blocked:true},now),null);
+ for(const [r,id] of [[op,'opelucid-legend-badge'],[vr,'victory-road-ascent']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.ok(action);
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
+
+
+test('Unova story advice reaches the castle and returns home only after the story battles',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [league,castle,home]=['pokemon-league','n-s-castle','nuvema-town'].map(area);
+ const routes=[league,castle,home],run=make('story');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ assert.equal(go(league),null);
+ const next=go(league,'unova-first-elite-four');
+ assert.equal(next.area.id,castle.id);assert.equal(next.advisory,true);
+ const capture=['unova-first-elite-four','n-castle-story-zekrom','castle-n-battle'];
+ assert.equal(go(castle,...capture),null);
+ const end=[...capture,'castle-ghetsis-battle'];
+ assert.equal(go(castle,...end).area.id,home.id);assert.equal(go(castle,...end).travel,true);
+ assert.equal(go(castle,...end,'nuvema-looker-dialogue'),null);
+ assert.equal(go(home,...end,'nuvema-dex'),null);
+});

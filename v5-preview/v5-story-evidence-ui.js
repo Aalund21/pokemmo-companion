@@ -27,8 +27,9 @@ function leaguePanel(r,active){
  return card('Consecutive League attempt',body);
 }
 function regionalPanel(r,active){
- const F=V5RegionalFinale;if(!F.leagueAreas[r.region]||![F.leagueAreas[r.region],'unova:n-s-castle'].includes(r.id))return '';
+ const F=V5RegionalFinale;if(!F.leagueAreas[r.region]||![F.leagueAreas[r.region],'unova:n-s-castle',...(r.region==='Unova'?['unova:nuvema-town']:[])].includes(r.id))return '';
  const q=F.status(history(),leagueHistory(),active,V5Routes,r.region,V5LeagueAttempts),T=typeof V5PlaythroughTiming!=='undefined'?V5PlaythroughTiming:null;
+ if(r.id==='unova:nuvema-town'&&q.rows[3]?.state!=='done')return '';
  const saved=(V().drafts.playthroughSplitsV5||[]).find(x=>x.runId===active.id&&x.kind==='region'&&x.targetId===r.region);
  let body='<p>'+esc(q.ready?'Finale evidence ready for regional completion review':'Regional finale evidence pending')+'</p>'+q.rows.map(x=>'<div class="vrow"><span>'+esc(x.name)+'</span><small>'+esc(x.state)+'</small></div>').join('');
  body+='<small>Finale readiness is not proof of all optional area, catch or challenge objectives. Review the actual end of the storyline before recording.</small>';
@@ -126,12 +127,15 @@ document.addEventListener('click',e=>{
   const [id,area,type,key]=JSON.parse(b.dataset.guideConfirm),r=route(),active=run(),now=Date.now();
   if(!active||active.id!==id||!r||r.id!==area||!window.v5PlaythroughRunOpen?.())throw Error('This is not the current run and area.');
   const guide=type==='guide'?C.guideActionTarget(r,key):null;
+  const capture=type==='story-capture'&&r.id==='unova:n-s-castle'&&key===V5RegionalFinale.castleObjectives[0];
+  const finale=r.region==='Unova'&&['unova:n-s-castle','unova:nuvema-town'].includes(r.id)?V5RegionalFinale.status(history(),leagueHistory(),active,V5Routes,'Unova',V5LeagueAttempts,now):null;
+  if((capture&&finale?.rows[0]?.state!=='done')||key===V5RegionalFinale.castleObjectives[1]&&finale?.rows[1].state!=='done'||key===V5RegionalFinale.castleObjectives[2]&&finale?.rows[2].state!=='done'||key===V5RegionalFinale.lookerObjective&&finale?.rows[3].state!=='done')throw Error('Complete the preceding story action in this run first.');
   const hit=type==='items'||type==='trainers'?R.checkpoint([r],key):null;
-  if((!guide&&!hit)||hit?.entry?.choiceGroup||A.routingContext(history(),active,r).blockedObjectives.some(x=>x.key===key))throw Error('Open run tools to review this step before marking it done.');
-  if(!confirm('Did you just '+(type==='trainers'?'win this story battle: ':type==='items'?'collect ': 'complete this action: ')+(guide?.name||hit.entry.name)+'?'))return;
+  if((!guide&&!hit&&!capture)||hit?.entry?.choiceGroup||A.routingContext(history(),active,r).blockedObjectives.some(x=>x.key===key))throw Error('Open run tools to review this step before marking it done.');
+  if(!confirm('Did you just '+(type==='trainers'?'win this story battle: ':type==='items'?'collect ': 'complete this action: ')+(guide?.name||(capture?'Catch Zekrom for the story (temporary)':hit.entry.name))+'?'))return;
   if(run()!==active||route()?.id!==r.id)return;
   const at=Date.now();
-  commitEvidence(r,active,{objective:key,at,confirmed:true,evidence:'Player confirmed completion in the area walkthrough.',kind:guide?'story-action':type==='trainers'?'trainer-victory':'item-collected',result:guide?.result||(type==='trainers'?'victory':null),stage:type==='trainers'?'story':null,actionCompleted:true},at,true);
+  commitEvidence(r,active,{objective:key,at,confirmed:true,evidence:'Player confirmed completion in the area walkthrough.',kind:guide||capture?'story-action':type==='trainers'?'trainer-victory':'item-collected',result:guide?.result||(capture?'capture':type==='trainers'?'victory':null),stage:type==='trainers'?'story':null,actionCompleted:true},at,true);
  }catch(err){alert(err.message)}
 });
 document.addEventListener('submit',e=>{
@@ -152,14 +156,29 @@ document.addEventListener('submit',e=>{
  V().drafts.playthroughSplitsV5=next;save();rerender();
  }catch(err){alert(err.message)}
 });
+function commitLeagueEvent(r,active,f,now,quick=false){
+ const L=V5LeagueAttempts,old=leagueHistory(),eventId=crypto.randomUUID?crypto.randomUUID():String(now)+'-'+Math.random().toString(36).slice(2);
+ const next=L.apply(old,active,r,{...f,eventId},now);let evidence=history(),nextChecks=V().routeChecksV5||{};
+ const completed=L.completed(next,active,r,now);
+ if(completed){evidence=A.recordLeagueCompletion(evidence,next,active,r,now);for(const w of completed.wins)nextChecks=R.setCompletion(r,'trainers',w.id,nextChecks,true)}
+ V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;save();if(quick)window.v5GuideShowNext?.();rerender();
+}
 document.addEventListener('submit',e=>{
  const kind=e.target.dataset.v5LeagueEvent;if(!kind)return;e.preventDefault();try{
  const r=route(),active=run(),now=Date.now();if(!r||r.id!==e.target.dataset.area||!active)throw Error('Choose the same area and run');
- const f=formData(e.target),L=V5LeagueAttempts,old=leagueHistory(),eventId=crypto.randomUUID?crypto.randomUUID():String(now)+'-'+Math.random().toString(36).slice(2);
- const next=L.apply(old,active,r,{...f,kind,eventId},now);let evidence=history(),nextChecks=V().routeChecksV5||{};
- const completed=L.completed(next,active,r,now);
- if(completed){evidence=A.recordLeagueCompletion(evidence,next,active,r,now);for(const w of completed.wins)nextChecks=R.setCompletion(r,'trainers',w.id,nextChecks,true)}
- V().drafts.leagueAttemptsV5=next;V().drafts.storyEvidenceV5=evidence;V().routeChecksV5=nextChecks;save();rerender();
+ commitLeagueEvent(r,active,{...formData(e.target),kind},now);
+ }catch(err){alert(err.message)}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-guide-league-event]');if(!b||sub!=='Playthrough')return;
+ try{
+  const [id,area,kind,opponent]=JSON.parse(b.dataset.guideLeagueEvent),r=route(),active=run();
+  if(!active||active.id!==id||r?.id!==area||area!=='unova:pokemon-league'||!window.v5PlaythroughRunOpen?.())throw Error('Choose the current Unova League run.');
+  const name=r.trainers.find(x=>x.id===opponent)?.name;
+  const question=kind==='start'?'Start a first-story Elite Four attempt? Confirm you reviewed the four opponents and the reset-on-loss rule.':kind==='victory'?'Confirm you defeated '+name+' in this attempt?':kind==='loss'?'Confirm you lost to '+name+'? This attempt ends and the next starts at zero.':'Confirm you abandoned this attempt? The next starts at zero.';
+  if(!confirm(question)||run()!==active||route()?.id!==area)return;
+  const at=Date.now();
+  commitLeagueEvent(r,active,{kind,opponent,at,note:'Player confirmed actual Elite Four event in the Guide.',confirmed:true,rosterConfirmed:kind==='start'},at,true);
  }catch(err){alert(err.message)}
 });
 document.addEventListener('submit',e=>{

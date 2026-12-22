@@ -84,6 +84,8 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'opelucid-legend-badge':['guide-battle-won','Win the Legend Badge'],
+ 'victory-road-ascent':['sequence-completed','Reach Victory Road’s upper exit'],
  'mistralton-jet-badge':['guide-battle-won','Win Skyla’s Jet Badge'],
  'icirrus-freeze-badge':['guide-battle-won','Win Brycen’s Freeze Badge'],
  'nimbasa-bolt-badge':['guide-battle-won','Win Elesa’s Bolt Badge'],
@@ -234,8 +236,13 @@ const unovaHandoffs={
  'unova:pinwheel-forest':[['unova:skyarrow-bridge','bridge side',['pinwheel-skull'],['initial'],'Return the Dragon Skull to Lenora, then take the gate toward Skyarrow Bridge.']],
  'unova:skyarrow-bridge':[['unova:castelia-city','city gate',['pinwheel-skull'],['initial'],'Cross the bridge and leave through the Castelia gate.',true]],
  'unova:castelia-city':[['unova:route-4','north',['castelia-plasma','castelia-insect-badge','castelia-bianca'],['initial'],'After Bianca, use the north exit to Route 4.',true]],
- 'unova:route-4':[['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]],
- 'unova:nimbasa-city':[['unova:route-5','west',['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','nimbasa-bolt-badge'],['initial'],'After Elesa, leave Nimbasa through the northwest gate toward Route 5.',true]],
+ 'unova:route-4':[
+  ['unova:desert-resort','west',['dragonspiral-n'],['initial'],'Follow the western branch of Route 4 into Desert Resort.',true,'relic-castle-confrontation'],
+  ['unova:nimbasa-city','north',['relic-castle-confrontation'],['initial'],'Leave the desert and return north to Nimbasa for onward travel to Nacrene.',true,'nacrene-dark-stone'],
+  ['unova:nimbasa-city','north',['castelia-insect-badge','route4-cheren'],['initial'],'Stay on the northbound route toward Nimbasa after Cheren. Desert Resort is a detour.',true]],
+ 'unova:nimbasa-city':[
+  ['unova:route-4','south',['dragonspiral-n'],['initial'],'Head south to Route 4 and the Desert Resort junction.',true,'relic-castle-confrontation'],
+  ['unova:route-5','west',['nimbasa-plasma-rescue','nimbasa-bicycle','nimbasa-n','nimbasa-bolt-badge'],['initial'],'After Elesa, leave Nimbasa through the northwest gate toward Route 5.',true]],
  'unova:route-5':[['unova:driftveil-drawbridge','west',['route5-cheren','route5-drawbridge-open'],['initial'],'When Elesa has arranged the crossing and the bridge is down, leave Route 5 to the west.',true]],
  'unova:driftveil-drawbridge':[['unova:driftveil-city','west side',['route5-drawbridge-open'],['initial'],'Cross west into Driftveil City and continue through Clay’s arrival dialogue.',true]],
  'unova:driftveil-city':[
@@ -256,8 +263,30 @@ const unovaHandoffs={
  ],
  'unova:celestial-tower':[['unova:route-7','tower entrance',['celestial-bell'],['initial'],'Walk down from the summit and leave the tower for Route 7. Fly to Mistralton is an alternative if available.',true]],
  'unova:twist-mountain':[['unova:icirrus-city','eastern exit',['twist-cheren','twist-surf'],['initial'],'Follow the traversable quarry tunnels to the eastern exit. Seasonal paths differ; the next map opens when you reach Icirrus.',true]],
- 'unova:icirrus-city':[['unova:dragonspiral-tower','north',['icirrus-freeze-badge'],['initial'],'After Brycen, head north to Dragonspiral Tower for the Plasma story.',true,'dragonspiral-n']],
- 'unova:dragonspiral-tower':[['unova:icirrus-city','south entrance',['dragonspiral-n'],['initial'],'After N’s scene, leave the tower for Icirrus. Relic Castle in the Desert Resort is the next story destination; return by available travel routes.',true]]
+ 'unova:icirrus-city':[
+  ['unova:route-8','east',['nacrene-dark-stone'],['initial'],'With the Dark Stone received, leave Icirrus east onto Route 8.',true],
+  ['unova:dragonspiral-tower','north',['icirrus-freeze-badge'],['initial'],'After Brycen, head north to Dragonspiral Tower for the Plasma story.',true,'dragonspiral-n']],
+ 'unova:dragonspiral-tower':[['unova:icirrus-city','south entrance',['dragonspiral-n'],['initial'],'After N’s scene, leave the tower for Icirrus. Relic Castle in the Desert Resort is the next story destination; return by available travel routes.',true]],
+ 'unova:desert-resort':[
+  ['unova:route-4','SE entrance',['relic-castle-confrontation'],['initial'],'Leave the desert toward Route 4. Return to Nimbasa for travel to Nacrene.'],
+  ['unova:relic-castle','north entrances and exit tower',['dragonspiral-n'],['initial'],'Head north through the desert to Relic Castle’s main entrance.',true,'relic-castle-confrontation']
+ ],
+ 'unova:relic-castle':[['unova:desert-resort','entrance',['relic-castle-confrontation'],['initial'],'Ascend from the confrontation and leave through the castle entrance.',true]],
+ 'unova:route-8':[['unova:tubeline-bridge','east',['nacrene-dark-stone','route8-bianca'],['initial'],'After Bianca, continue east to Tubeline Bridge.',true]],
+ 'unova:tubeline-bridge':[['unova:route-9','east',['route8-bianca'],['initial'],'Cross the bridge east to Route 9.',true]],
+ 'unova:route-9':[['unova:opelucid-city','east',['route8-bianca'],['initial'],'Continue east to Opelucid. The mall and cave are separate detours.',true]],
+ 'unova:opelucid-city':[['unova:route-10','north',['opelucid-dialogue','opelucid-legend-badge','opelucid-master-ball'],['initial'],'After the gym and Juniper’s gift, take the north road to Route 10.',true]],
+ 'unova:route-10':[['unova:victory-road','north; Badge Check Gates',['opelucid-legend-badge','route10-cheren'],['initial'],'After Cheren, continue through the eight badge checks toward Victory Road.',true]],
+ 'unova:victory-road':[['unova:pokemon-league','upper exit',['route10-cheren','victory-road-ascent'],['initial'],'Leave through the upper exit toward the Pokémon League.',true]],
+ 'unova:pokemon-league':[['unova:n-s-castle','story access',['unova-first-elite-four'],['initial'],'After the four consecutive wins, follow the story scene into N’s Castle, not a Champion rematch. If you left or lost in the castle, the Team Plasma Grunt in the League Pokémon Center can arrange a return. Review your actual progress before continuing.',true]]
+};
+// Long-distance travel opens a reference map only. It is not a direct exit
+// or a walking line. A recorded Fly gift is not proof of field availability.
+const unovaStoryTransfers={
+ 'unova:icirrus-city':[['unova:nimbasa-city',['dragonspiral-n','driftveil-fly'],'relic-castle-confrontation','Travel to Nimbasa (Fly if usable, otherwise retrace the accessible route). Then head south toward Desert Resort.']],
+ 'unova:nimbasa-city':[['unova:nacrene-city',['relic-castle-confrontation','driftveil-fly'],'nacrene-dark-stone','Travel to Nacrene (Fly if usable, otherwise use accessible roads and bridges). Go to the Museum for the Dark Stone.']],
+ 'unova:nacrene-city':[['unova:icirrus-city',['nacrene-dark-stone','driftveil-fly'],'route8-bianca','Travel back to Icirrus (Fly if usable, otherwise retrace the accessible route). Route 8 is next.']],
+ 'unova:n-s-castle':[['unova:nuvema-town',['unova-first-elite-four','n-castle-story-zekrom','castle-n-battle','castle-ghetsis-battle'],'nuvema-looker-dialogue','Let the ending play. When the game returns you to your room at home in Nuvema, go downstairs.']]
 };
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
@@ -265,6 +294,15 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
+ const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
+ if(transfer){
+  const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
+  return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;
+ }
+ // Do not return to an earlier story exit on a later visit.
+ if(route.id==='unova:nuvema-town'&&observed.has('castle-ghetsis-battle'))return null;
+ if((route.id==='unova:nacrene-city'||route.id==='unova:nimbasa-city')&&observed.has('relic-castle-confrontation'))return null;
+ if(route.id==='unova:route-4'&&observed.has('nacrene-dark-stone'))return null;
  const next=unovaHandoffs[route.id]?.find(([, , after, stages=['initial'], , , until])=>stages.includes(visit.current.id)&&(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(!next)return null;
  const [id,direction,,,note,referenceOnly]=next,dest=routes.find(x=>x.id===id&&x.region===route.region);
