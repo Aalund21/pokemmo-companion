@@ -601,7 +601,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   return {x,y,w:Math.min(w,r+12)-x,h:Math.min(h,b+12)-y};
  }
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideEmbed&&a.name==='Nuvema Town'&&v.zone===390?'Player’s room · 2F':v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
+ function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideRoom(a,v)||v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
  function fitScale(){return Math.min(interiorFit?4:1,Math.max(1,viewport.clientWidth-6)/Math.max(1,interiorFit?.w??canvas.width),Math.max(1,viewport.clientHeight-6)/Math.max(1,interiorFit?.h??canvas.height))}
  function scale(){
   const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';
@@ -632,7 +632,17 @@ function renderHostedCatalog(catalog,id,restore=null){
    (m.type==='warp'||(m.type==='adjacent'&&m.walkable===true))&&resolveConnection(m)&&
    Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h);
  }
+ // v122 has the outside door on 390. The bedroom is the other end of its stairs.
+ function guideRoom(a,v){
+  if(!guideEmbed||catalog.version!=='v122'||a.name!=='Nuvema Town'||v.kind!=='native'||v.matrix!=null)return null;
+  return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':null;
+ }
  function guideEntryIndex(a){
+  const room=guideQuery?.get('room');
+  if(!guideTo&&['bedroom','downstairs'].includes(room)){
+   const matches=a.views.flatMap((v,i)=>guideRoom(a,v)&&v.zone===(room==='bedroom'?391:390)?[i]:[]);
+   if(matches.length===1)return matches[0];
+  }
   const indices=a.views.map((v,i)=>guideExitMarks(a,v).length===1?i:-1).filter(i=>i>=0);
   if(indices.length===1)return indices[0];
   if(indices.length<2)return null;

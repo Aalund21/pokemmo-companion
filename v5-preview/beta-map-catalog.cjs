@@ -3,12 +3,16 @@
 const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
-async function buildCatalog(index){
+async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
  const html=new TextDecoder('utf-8',{fatal:true}).decode(raw),start=html.indexOf('const D=')+8,end=html.indexOf(';const $=id=>document.getElementById(id);',start);
  if(start<8||end<start)throw Error('Unsupported viewer data');
  const d=JSON.parse(html.slice(start,end));if(!Array.isArray(d.zoneDirectory)||!d.matrices)throw Error('Missing area data');
+ return d;
+}
+async function buildCatalog(index){
+ const d=await readViewer(index);
  const areas=new Map(),idFor=n=>typeof n==='string'&&Object.hasOwn(index.manifest,n)?index.manifest[n]:null;
  const winterByChunk=new Map((d.seasonReview?.records||[]).filter(r=>r.key&&idFor(r.winter)!==null).map(r=>[r.key,idFor(r.winter)]));
  function seasonCell(c,matrix){if(!c)return c;const winterId=winterByChunk.get(matrix+'_'+c.x+'_'+c.y);if(Number.isInteger(winterId))c.winterId=winterId;return c}
@@ -139,4 +143,4 @@ async function buildCatalog(index){
  return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader};
+module.exports={buildCatalog,createCatalogReader,readViewer};

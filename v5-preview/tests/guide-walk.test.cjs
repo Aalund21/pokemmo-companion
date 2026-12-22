@@ -1,0 +1,149 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const W=require('../v5-guide-walk.js'),T=require('../v5-tile-path.js'),R=require('../v5-route-tools.js'),C=require('../v5-challenge.js');
+const home=require('../routes/unova-nuvema-town.json'),one=require('../routes/unova-route-1.json');
+// Synthetic walk surfaces only. No test coordinates may be used as gameplay observations.
+const key=(kind,id)=>JSON.stringify([home.id,kind,id]);
+const starter=key('guide-action','nuvema-starter');
+const point=(m,col,row=1)=>({mapId:m.id,revision:m.tileGrid.revision,col,row});
+const evidence={reviewed:true,source:'synthetic review',after:[],requires:[]};
+function map(id,floor,title=home.name){
+ const g={...T.create(5,3),revision:'test-'+id};
+ g.cells.fill('walk');
+ return {id,region:home.region,owner:'one',title,floor,markers:[],tileGrid:g};
+}
+function port(m,col,kind,row=1){
+ const p=point(m,col,row);
+ m.tileGrid=T.edit(m.tileGrid,p,kind,'test '+m.id+' '+kind);
+ return T.portalRef(m,p);
+}
+function fixture(){
+ const up=map('up','2F'),down=map('down','1F'),town=map('town','outside');
+ const stair=port(up,4,'Stairs'),landing=port(down,0,'Stairs');
+ const stairs=T.reviewedPassage(up,down,stair,landing,{confirmed:true,stateIndependent:true,requires:[],type:'Stairs down',source:'test',first:1,last:3,note:'Synthetic stairs'});
+ const door=port(down,4,'Exit'),outside=port(town,0,'Entrance');
+ const exit=T.reviewedPassage(down,town,door,outside,{confirmed:true,stateIndependent:true,requires:[],type:'Exit building',source:'test',first:4,last:5,note:'Synthetic doorway'});
+ const run=C.newRun({id:'run',name:'test',at:500},1000);
+ const stop={...evidence,key:starter,mode:'stand',point:point(up,3)};
+ const input={route:home,routes:[home,one],target:starter,ctx:{run,checks:{}},owner:'one',maps:[up,down,town],links:[stairs,exit],
+  position:R.manualNavigationPoint(up,point(up,0),T,800),review:{version:1,areaId:home.id,stops:[stop],passages:[]},now:1000};
+ return {input,up,down,town,stairs,exit,stop};
+}
+test('Nuvema opening uses the starter action key and a current recorded start, never a floor hint',()=>{
+ const {input,up}=fixture(),before=JSON.stringify(input);
+ assert.equal(C.guideActionOptions(home)[0].key,starter);
+ assert.equal(W.plan(input).result.steps.length,4);
+ assert.equal(JSON.stringify(input),before);
+ for(const position of [null,{...input.position,at:100},{...input.position,at:2000},{...input.position,revision:'old'}]){
+  const p=W.plan({...input,position});assert.equal(p.reason,'start');assert.equal(p.result,null);
+ }
+ up.tileGrid.revision='other';assert.equal(W.plan(input).reason,'stale-objective');
+});
+test('Nuvema synthetic two floors and door produce three separate polylines and stop beside a fixed NPC',()=>{
+ const {input,up,down,town,stop}=fixture();
+ const id='reviewed-test-npc',k=key('trainers',id);
+ input.route={...home,trainers:[...home.trainers,{id,name:'test npc',requires:[]}]};
+ input.target=k;input.review.stops=[];
+ town.markers.push({kind:'Trainer',routeCheckpoint:k,...T.center(town.tileGrid,point(town,4))});
+ up.tileGrid.cells[7]='blocked';
+ down.markers.push({kind:'NPC',...T.center(down.tileGrid,point(down,2))});
+ const plan=W.plan(input);
+ assert.deepEqual(plan.result?.segments.map(s=>s.mapId),['up','down','town'],plan.reason);
+ assert.deepEqual(plan.result.crossings.map(c=>c.kind),['Stairs down','Exit building']);
+ assert.equal(plan.facing,'east');assert.equal(plan.result.steps.at(-1).col,3);
+ assert.ok(!plan.result.steps.some(p=>p.col===2&&p.row===1&&p.mapId!=='town'));
+ assert.deepEqual(input.ctx.checks,{});
+ input.patrol=[{mapId:'town',revision:town.tileGrid.revision,name:'test npc',session:'test',poses:[point(town,4),point(town,3)]}];
+ assert.equal(W.plan(input).reason,'moving');
+});
+test('Nuvema missing stairs, reverse direction, stale portal, unrelated owners and unknown terrain fail closed',()=>{
+ const {input,up,down,town,stairs,exit,stop}=fixture();
+ stop.point=point(town,4);
+ assert.ok(W.plan(input).result);
+ for(const links of [[exit],[stairs],[{...stairs,passage:undefined},exit],[{...stairs,from:{...stairs.from,revision:'old'}},exit],[stairs,exit,exit]]){
+  assert.equal(W.plan({...input,links}).result,null);
+ }
+ const reverse={...input,position:R.manualNavigationPoint(town,point(town,3),T,800)};
+ stop.point=point(up,1);assert.equal(W.plan(reverse).result,null);
+ stop.point=point(town,4);
+ down.owner='two';assert.equal(W.plan(input).result,null);down.owner='one';
+ for(const i of [2,7,12])down.tileGrid.cells[i]='unknown';
+ assert.equal(W.plan(input).result,null);
+});
+function starterMark(input){
+ const s=C.guideActionOptions(home)[0];
+ return {areaId:home.id,runId:input.ctx.run.id,objective:s.key,kind:'story-action',source:'manual-reviewed-observation',scope:s.scope,evidence:'synthetic',at:700};
+}
+test('Nuvema story gate shadows the same unconditional link and rechecks evidence on undo, visit, run and HM change',()=>{
+ const {input,stairs,stop,town}=fixture();
+ stop.point=point(town,2);stop.key=key('items','test');input.target=stop.key;
+ input.route={...home,items:[...home.items,{id:'test',name:'test',requires:[]}]};
+ input.review.passages=[{...evidence,from:stairs.from,to:stairs.to,type:'Stairs down',after:['nuvema-starter'],requires:['Cut']}];
+ input.access={byRegion:{Unova:['Cut']}};
+ const mark=starterMark(input);
+ for(const history of [[],[{...mark,runId:'other'}],[{...mark,scope:'unknown'}],[{...mark,at:2000}],[mark,mark]])assert.equal(W.plan({...input,history}).result,null);
+ input.history=[mark];
+ assert.ok(W.plan(input).result);
+ assert.equal(W.plan({...input,access:{byRegion:{Kanto:['Cut']}}}).result,null);
+ input.review.passages[0].visit='return';assert.equal(W.plan(input).result,null);
+ delete input.review.passages[0].visit;
+ input.history=[];assert.equal(W.plan(input).result,null);
+});
+test('Nuvema closed doors cannot be walked through, obstacles expire, NPC occupancy wins over timed clearances',()=>{
+ const {input,up,stop}=fixture();stop.point=point(up,3);
+ for(const i of [2,12])up.tileGrid.cells[i]='blocked';
+ up.tileGrid.cells[7]='blocked';
+ up.tileGrid=T.obstacleEdit(up.tileGrid,point(up,2),{mode:'timed',minutes:1,note:'test'},900);
+ assert.equal(W.plan(input).result?.validUntil,60900);
+ assert.equal(W.plan({...input,now:60900}).result,null);
+ up.markers.push({kind:'NPC',...T.center(up.tileGrid,point(up,2))});
+ assert.equal(W.plan(input).result,null);
+ up.markers=[];port(up,2,'Exit');assert.equal(W.plan(input).result,null);
+});
+test('Nuvema north uses a separately reviewed exit and landing, all four marks and the Guide handoff',()=>{
+ const {input,town}=fixture(),road=map('road','outside','Route 1');
+ input.maps.push(road);
+ input.target={exit:one.id};
+ const after=['nuvema-starter','nuvema-bianca','nuvema-cheren','nuvema-dex'];
+ const cross={...evidence,after,type:'Exit',from:port(town,4,'Exit'),to:port(road,0,'Entrance'),destination:one.id,nativeExit:'verified:nuvema-north'};
+ input.review.passages=[cross];
+ const record=(id,kind,at)=>({runId:'run',areaId:home.id,objective:key(kind,id),kind:kind==='items'?'item-collected':'trainer-victory',at,evidence:'test',source:'manual-reviewed-observation'});
+ const h=[starterMark(input),record('npc:unova:nuvema-town:bianca-first','trainers',710),record('npc:unova:nuvema-town:cheren-first','trainers',720),record('dex','items',730)];
+ const ok=W.plan({...input,history:h});
+ assert.deepEqual(ok.result?.segments.map(s=>s.mapId),['up','down','town','road'],ok.reason);
+ assert.equal(ok.result.crossings.at(-1).kind,'Exit');
+ for(const history of [[],[h[3]],h.slice(0,3),[...h.slice(0,2),{...h[2],at:705},h[3]]])assert.equal(W.plan({...input,history}).result,null);
+ assert.equal(W.plan({...input,history:h,ctx:{...input.ctx,exitBlock:'locked'}}).result,null);
+ for(const change of [{nativeExit:'west'},{to:{...cross.to,revision:'old'}},{after:['nuvema-dex']},{until:'nuvema-dex'}]){
+  input.review.passages=[{...cross,...change}];assert.equal(W.plan({...input,history:h}).result,null);
+ }
+});
+test('unreviewed, incomplete, duplicated and off-grid bindings do not produce a walk',()=>{
+ const {input,stop}=fixture();
+ for(const change of [{source:''},{reviewed:false},{requires:null},{after:['unknown']},{mode:'guessed'},{point:{...stop.point,col:-1}},{point:{...stop.point,row:50}}]){
+  const review={...input.review,stops:[{...stop,...change}]};
+  assert.equal(W.plan({...input,review}).result,null);
+ }
+ input.review.stops.push(stop);assert.equal(W.plan(input).reason,'ambiguous-objective');
+});
+for(const name of ['kanto-pallet-town','johto-new-bark-town','hoenn-route-101','sinnoh-route-201','unova-nuvema-town']){
+ test(name+' starter action uses the shared planner and requires matching region and current owner',()=>{
+  const r=require('../routes/'+name+'.json'),{input,stop,up}=fixture();
+  input.route=r;input.routes=[r];input.maps=[up];input.links=[];up.region=r.region;up.title=r.name;
+  input.review.areaId=r.id;
+  stop.key=input.target=C.guideActionOptions(r).find(x=>x.result==='starter-selected').key;
+  assert.ok(W.plan(input).result);
+  up.owner='other';assert.equal(W.plan(input).result,null);
+  up.owner='one';up.region='another';assert.equal(W.plan(input).result,null);
+ });
+}
+test('known Guide handoff still needs its current player-confirmed directed area reference',()=>{
+ const {input}=fixture(),dest=require('../routes/unova-accumula-town.json'),road=map('road','outside',one.name),city=map('city','outside',dest.name);
+ const from=port(road,4,'Exit'),to=port(city,0,'Entrance'),routes=[home,one,dest],edge=R.connections(routes).edges.find(x=>x.from===one.id&&x.to===dest.id);
+ const link={from,to,requires:[],routeReference:{key:R.connectionKey(edge),note:'Synthetic verified crossing'}};
+ const mark={runId:'run',areaId:home.id,objective:key('items','dex'),kind:'item-collected',at:720,source:'manual-reviewed-observation',evidence:'test'};
+ Object.assign(input,{routes,route:one,maps:[road,city],review:null,target:{exit:dest.id},links:[link],history:[mark],position:R.manualNavigationPoint(road,point(road,1),T,800)});
+ assert.equal(W.plan(input).result?.crossings.length,1);
+ assert.equal(W.plan({...input,history:[]}).result,null);
+ link.routeReference.key='old';assert.equal(W.plan(input).result,null);
+});

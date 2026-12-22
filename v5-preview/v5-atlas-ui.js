@@ -4,7 +4,7 @@ const T=V5TilePath,A=V5Atlas;
 let owner='',maps=[],loading='',loadEpoch=0,imageURL='',imageBlob=null,imageOwner='',imageMap='',busy=false,error='';
 const prefs=()=>V().ui.atlasV5??={layers:{},zoom:100,mode:'marker'};
 const {db,prepareAtlasBlob,writeAtlasMaps,withFreshAtlasRows,insertEmptyAtlas,deleteInsertedAtlas}=V5AtlasLocalStorage({A,getIndexedDB:()=>indexedDB,isCurrent:name=>state.current===name});
-async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Playthrough'&&rows.some(m=>m.tileGrid&&m.markers?.some(k=>k.routeCheckpoint))&&window.v5PlaythroughRunOpen?.())rerender();else if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
+async function load(name){if(state.current!==name||loading===name)return;wikiFlyRequest=null;const ticket=++loadEpoch;loading=name;try{const rows=await db('readonly',s=>s.index('owner').getAll(name));if(state.current===name&&ticket===loadEpoch){maps=rows;crossResult=null;focusedMarker=null;playResult=null;owner=name;error='';if(sub==='Playthrough'&&rows.some(m=>m.tileGrid)&&window.v5PlaythroughRunOpen?.())rerender();else if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}catch(e){if(state.current===name&&ticket===loadEpoch){maps=[];owner=name;error=e.message;if(sub==='Map atlas'||(sub==='Map'&&V().ui.mapEmbeddedAreaV5?.id))rerender()}}finally{if(ticket===loadEpoch)loading=''}}
 function revoke(which){if(which==='image'){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';imageBlob=null;imageOwner='';imageMap=''}}
 function mapImageSource(m,name){if(!imageURL||imageBlob!==m.blob||imageOwner!==name||imageMap!==m.id){revoke('image');imageURL=URL.createObjectURL(m.blob);imageBlob=m.blob;imageOwner=name;imageMap=m.id}return imageURL}
 function dims(file){return new Promise((res,rej)=>{let im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res([im.naturalWidth,im.naturalHeight])};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Cannot decode image'))};im.src=u})}
@@ -39,32 +39,40 @@ const regionAccessPrefs=()=>V().drafts.atlasRegionalAccessV5??={enabled:false,re
 const accessSnapshot=()=>T.regionalAccess(regionAccessPrefs().records,p().checks||{},regionAccessPrefs().flyMaps);
 const accessForRoute=(fallback=cross().unlocked)=>regionAccessPrefs().enabled?accessSnapshot():fallback;
 const localAccess=m=>regionAccessPrefs().enabled?(accessSnapshot().byRegion[m.region]||[]):cross().unlocked;
-// The Guide uses only exact checkpoint links and calibrated, owned grids.
-window.v5GuideReviewedLeg=function(r,target,prior,ctx){
+// A walk is recalculated on each Guide render. Keep private images in the
+// existing single-URL lifecycle, including when the route revisits a room.
+let guideSegment=0,guideIdentity='',guideExpiry=null;
+function guideActive(){return sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()}
+document.addEventListener('change',e=>{
+ if(!e.target.matches?.('[data-guide-segment]')||!guideActive())return;
+ guideSegment=Number(e.target.value);rerender();
+ document.querySelector('[data-guide-segment]')?.focus({preventScroll:true});
+});
+window.v5GuideReviewedLeg=function(r,target,prior,ctx,review=null){
  const name=state.current;
  if(owner!==name){queueMicrotask(()=>load(name));return null}
- if((ctx.blockedObjectives||[]).some(x=>x.key===target))return null;
  const candidates=gridMaps().filter(m=>m.owner===name&&m.blob instanceof Blob&&Number.isFinite(m.width)&&m.width>0&&Number.isFinite(m.height)&&m.height>0);
- const R=V5RouteTools,links=R.mappedObjectives([r],candidates,ctx.checks);
- const end=links.find(x=>x.key===target&&x.valid&&x.routeAllowed);
- if(!end)return null;
- const m=candidates.find(x=>x.id===end.mapId);
- const areaIds=[m.candidateEvidence?.routeId,m.visualReference?.routeId].filter(Boolean);
- if(m.region!==r.region||(areaIds.length?areaIds.some(id=>id!==r.id):m.title.trim().toLowerCase()!==r.name.trim().toLowerCase()))return null;
- const point=(x)=>({...T.cellAt(m.tileGrid,m.markers[x.index]),mapId:m.id});
- try{
-  const patrol=V().drafts.trainerPatrolV5,to=point(end);
-  if(R.guidePatrolTarget(r,m,end,to,patrol))return {moving:true,note:'This trainer moves. Check the surrounding area rather than a fixed tile.'};
-  if(!R.objectiveAccess(end,accessForRoute()).allowed)return null;
-  const z=T.center(m.tileGrid,to),priorLinks=links.filter(x=>prior.includes(x.key)&&x.valid&&x.done);
-  const previous=priorLinks.length===1&&priorLinks[0].mapId===m.id?point(priorLinks[0]):null;
-  const from=previous&&!R.guidePatrolTarget(r,m,priorLinks[0],previous,patrol)?previous:null;
-  const result=from?T.multiFind([m],[],from,to,accessForRoute(),ctx.run.rules.avoid===true,prefs().avoidEncounters===true,Date.now()):null;
-  const path=result?.status==='Connected'&&result.steps.length>1?result.steps.map(p=>{const q=T.center(m.tileGrid,p);return q.x*m.width+','+q.y*m.height}).join(' '):'';
-  const radius=Math.max(2,Math.min(m.width,m.height)*.025);
-  const line=path?'<polyline points="'+path+'" fill="none" stroke="#183136" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><polyline points="'+path+'" fill="none" stroke="#85f7cc" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>':'';
-  return {note:(m.floor||m.title)+' • '+(path?'Reviewed path from the last completed step':'Exact checkpoint marked; walking path not verified'),markup:'<svg role="img" aria-label="'+esc(r.name+' map with next checkpoint')+'" viewBox="0 0 '+m.width+' '+m.height+'"><image width="'+m.width+'" height="'+m.height+'" href="'+esc(mapImageSource(m,name))+'"/>'+line+'<circle cx="'+z.x*m.width+'" cy="'+z.y*m.height+'" r="'+radius+'" fill="#ffe288" stroke="#112333" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'};
- }catch{return null}
+ if(!candidates.length)return null;
+ const drafts=V().drafts;
+ const plan=V5GuideWalk.plan({route:r,routes:V5Routes,target,prior,ctx,review,owner:name,maps:candidates,links:cross().links,
+  access:regionAccessPrefs().enabled?accessSnapshot():[],position:ctx.walkPosition,patrol:drafts.trainerPatrolV5||[],history:drafts.storyEvidenceV5||[],
+  avoidEncounters:prefs().avoidEncounters===true});
+ if(review&&!plan.pin&&plan.reason&&plan.reason!=='moving'){
+  const issue={grid:'No calibrated atlas floor loaded.',access:'Field access needs review.',start:'Record your position on the current floor.',
+   'exit-pair':'The exit or landing still needs review.','story-gate':'Story or field requirements are pending.',
+   'stale-objective':'The objective uses an older grid.',objective:'This step has no reviewed tile.',visit:'Review the current story visit.',
+   'no-path':'No continuous walking route on reviewed tiles.'};
+  return {note:(issue[plan.reason]||'Check the current route evidence.')+' Walking path not verified.'};
+ }
+ if(plan.reason==='moving')return {moving:true,note:'This trainer moves. Check the surrounding area rather than a fixed tile.'};
+ const identity=JSON.stringify([name,ctx.run.id,r.id,target,plan.result?.steps[0],plan.result?.crossings]);
+ if(identity!==guideIdentity){guideIdentity=identity;guideSegment=0}
+ clearTimeout(guideExpiry);
+ if(plan.result?.validUntil)guideExpiry=setTimeout(()=>{
+  if(guideIdentity===identity&&state.current===name&&guideActive())rerender();
+ },Math.max(0,plan.result.validUntil-Date.now()));
+ const render=V5GuideWalkView({T,R:V5RouteTools,esc,image:m=>mapImageSource(m,name)});
+ return render(plan,candidates,guideSegment);
 };
 const accessRequirements=()=>[...new Set([...T.fieldAbilities,...cross().links.flatMap(x=>x.requires),...(typeof V5RouteTools==='undefined'||typeof V5Routes==='undefined'?[]:V5RouteTools.objectiveFieldRequirements(V5Routes))])].sort((a,b)=>a.localeCompare(b));
 const gridMaps=()=>maps.filter(m=>m.tileGrid&&T.sourceGridEligible(m));
@@ -836,8 +844,8 @@ document.addEventListener('click',async e=>{const mobile=e.target.closest('[data
  if(markerActions.checkpoint(e))return;
  const action=reviewButtons.match(e)||markerActions.match(e);if(action){await action();return}
  handleMapClick(e);handleAction(e);videoReview.click(e)});
-// Both atlas and embedded Map use the shared object URL. Keep it alive only while the current profile displays it.
-new MutationObserver(()=>{const embedded=sub==='Map'&&imageOwner===state.current&&imageURL&&document.querySelector('[data-local-area-artwork] img')?.getAttribute('src')===imageURL;if(!document.getElementById('v5-map-image')&&!embedded)revoke('image');if(sub!=='Video review')videoReview.discard()}).observe(document.body,{childList:true,subtree:true});
+// Atlas, Guide and the embedded Map use the shared object URL. Keep it alive only while the current profile displays it.
+new MutationObserver(()=>{const embedded=sub==='Map'&&imageOwner===state.current&&imageURL&&document.querySelector('[data-local-area-artwork] img')?.getAttribute('src')===imageURL;const guided=sub==='Playthrough'&&imageOwner===state.current&&imageURL&&document.querySelector('.guide-map-frame svg image')?.getAttribute('href')===imageURL;if(!document.getElementById('v5-map-image')&&!embedded&&!guided)revoke('image');if(sub!=='Video review')videoReview.discard()}).observe(document.body,{childList:true,subtree:true});
 // Explicit, read-only preview of one exact source-linked local image. No blob is returned to the caller.
 const localAreaPreviewRequests=new WeakMap();
 globalThis.v5ShowLocalAreaImage=async(areaId,target)=>{

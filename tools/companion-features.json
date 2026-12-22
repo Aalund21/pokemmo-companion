@@ -127,6 +127,37 @@
       "v5-preview/tests/atlas-tile-actions-browser.cjs"
     ]
   },
+  "guide-walk": {
+    "description": "Adventure Guide walking routes, floor transitions and five-region story coverage",
+    "sources": [
+      "v5-preview/v5-guide-walk.js",
+      "v5-preview/v5-guide-walk-view.js",
+      "v5-preview/v5-tile-path.js",
+      "v5-preview/v5-atlas-ui.js",
+      "v5-preview/v5-challenge-ui.js",
+      "v5-preview/unova-local-review.html",
+      "v5-preview/beta-map-catalog.cjs",
+      "scripts/audit-v5-guide-walk.cjs",
+      "scripts/v5-guide-map-audit.cjs",
+      "docs/V5-GUIDE-WALK.md"
+    ],
+    "tests": [
+      "tests/v5-guide-walk-audit.test.cjs",
+      "tests/v5-map-connection-audit.test.cjs",
+      "v5-preview/tests/guide-walk.test.cjs",
+      "v5-preview/tests/hosted-bundles.test.cjs",
+      "v5-preview/tests/tile-path.test.cjs",
+      "v5-preview/tests/story-evidence.test.cjs",
+      "v5-preview/tests/challenge.test.cjs",
+      "v5-preview/tests/challenge-reference.test.cjs",
+      "v5-preview/tests/beta-map-archive.test.cjs",
+      "v5-preview/tests/incremental-map-viewer.test.cjs"
+    ],
+    "browser": [
+      "v5-preview/tests/guide-walk-browser.cjs",
+      "v5-preview/tests/playthrough-browser.cjs"
+    ]
+  },
   "map-navigation": {
     "description": "Entrance/exit links, tile path and map overview",
     "sources": [
