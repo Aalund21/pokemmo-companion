@@ -4187,6 +4187,34 @@
       "classification": "unknown",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "mistralton-jet-badge",
+      "areaId": "unova:mistralton-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After ringing the Celestial Tower bell, return to the airport gym. Work through the cannons to reach Skyla and win the Jet Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "icirrus-freeze-badge",
+      "areaId": "unova:icirrus-city",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After crossing Twist Mountain, head north in Icirrus to the gym. Use the ice paths and switches to reach Brycen and win the Freeze Badge.",
+      "classification": "unknown",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -6795,6 +6823,46 @@
       ],
       "status": "guide-order",
       "note": "Source-backed walkthrough order. Player confirmation is advisory and does not change access or the character badge checklist."
+    },
+    {
+      "before": "celestial-bell",
+      "after": "mistralton-jet-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "mistralton-jet-badge",
+      "after": "twist-cheren",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "twist-surf",
+      "after": "icirrus-freeze-badge",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
+    },
+    {
+      "before": "icirrus-freeze-badge",
+      "after": "dragonspiral-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Run-level Guide observation only; no character badge or access grant."
     }
   ],
   "storyRequirements": [

@@ -700,3 +700,32 @@ test('Unova middle story follows the drawbridge and Cold Storage before Clay and
   assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
  }
 });
+
+test('Unova guide branches through Celestial Tower and returns for Skyla before Twist Mountain',()=>{
+ const area=n=>require('../routes/unova-'+n+'.json');
+ const [mc,r7,ct,tm,ic,dt]=['mistralton-city','route-7','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower'].map(area);
+ const routes=[mc,r7,ct,tm,ic,dt],run=make('completion');
+ const go=(r,...ids)=>C.guideStoryHandoff(run,r,routes,ids.map(id=>({id,evidenceState:'observed'})),null,now);
+ const n=['chargestone-n'];
+ assert.equal(go(mc,...n).area.id,r7.id);
+ assert.equal(go(r7,...n).area.id,ct.id);
+ assert.equal(go(ct,...n),null);
+ assert.equal(go(ct,...n,'celestial-bell').area.id,r7.id);
+ assert.equal(go(r7,...n,'celestial-bell').area.id,mc.id);
+ assert.equal(go(mc,...n,'celestial-bell'),null);
+ assert.equal(go(mc,...n,'celestial-bell','mistralton-jet-badge').area.id,r7.id);
+ assert.equal(go(r7,...n,'celestial-bell','mistralton-jet-badge').area.id,tm.id);
+ assert.equal(go(tm,'twist-cheren'),null);
+ assert.equal(go(tm,'twist-cheren','twist-surf').area.id,ic.id);
+ assert.equal(go(ic,'twist-surf'),null);
+ assert.equal(go(ic,'twist-surf','icirrus-freeze-badge').area.id,dt.id);
+ assert.equal(go(dt,'icirrus-freeze-badge','dragonspiral-n').area.id,ic.id);
+ assert.equal(go(ic,'icirrus-freeze-badge','dragonspiral-n'),null);
+ for(const [r,id] of [[mc,'mistralton-jet-badge'],[ic,'icirrus-freeze-badge']]){
+  const action=C.guideActionOptions(r).find(x=>x.id===id);
+  assert.equal(C.storyGuideStatus(run,r,[],now).find(x=>x.id===id).state,'awaiting-observation');
+  const record={runId:run.id,areaId:r.id,objective:action.key,scope:action.scope,at:now,kind:'story-action',source:'manual-reviewed-observation',evidence:'Confirmed in this run'};
+  assert.equal(C.storyGuideStatus(run,r,[record],now).find(x=>x.id===id).state,'observed');
+  assert.equal(C.storyGuideStatus(run,r,[{...record,runId:'another-run'}],now).find(x=>x.id===id).state,'awaiting-observation');
+ }
+});
