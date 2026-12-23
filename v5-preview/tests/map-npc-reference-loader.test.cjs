@@ -89,3 +89,12 @@ test('regional alias response requires explicit surveyed pair, flag and original
  for(let i=0;i<3;i++)await assert.rejects(load('Lighthouse'),/Mismatched/);
  assert.equal((await load('Lighthouse')).area,'Glitter Lighthouse');
 });
+test('regional gender notation and pair conjunctions retain unique exact full trainer identities',()=>{
+ const {regionalCandidate}=require('../v5-map-npc-card.js');
+ const ref={trainers:[{id:'swim',name:'Swimmer Elaine'},{id:'tuber',name:'Tuber Chandler'},{id:'pair',name:'Twins Gina and Mia'},{id:'cool',name:'Cool Trainer Mary'}]};
+ for(const [name,id] of [['SWIMMER_F ELAINE','swim'],['Swimmer♀ Elaine','swim'],['TUBER_M CHANDLER','tuber'],['TWINS GINA & MIA','pair'],['COOLTRAINER MARY','cool']])assert.equal(regionalCandidate(name,ref)?.id,id);
+ assert.equal(regionalCandidate('Swimmer Rodney',ref),null);
+ assert.equal(regionalCandidate('LASS ELAINE',ref),null);
+ assert.equal(regionalCandidate('TWINS MIA & GINA',ref),null);
+ assert.equal(regionalCandidate('Swimmer Elaine',{trainers:[...ref.trainers,{id:'other',name:'Swimmer♀ Elaine'}]}),null);
+});

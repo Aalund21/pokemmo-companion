@@ -88,7 +88,7 @@
  }
  function markerGroup(m){
   if(m.type==='warp')return 'Exits';
-  if(m.nativeTrainerName||m.role==='Trainer encounter')return 'Trainers';
+  if(m.referenceTrainer===true||m.nativeTrainerName||m.role==='Trainer encounter')return 'Trainers';
   if(m.nativeItemName||/item|apricorn|berry/i.test(m.role||''))return 'Items';
   return 'Other';
  }
@@ -572,28 +572,42 @@
    }
 
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
-   const group=referenceGroup(directory,id),markers=[];
+   const group=referenceGroup(directory,id),markers=[],tileItems=new Map();
+   const nativeMarkers=Array.isArray(s.markers)?s.markers:[];
+   for(const m of nativeMarkers){
+    const kind=root.V5MapNpcCard?.itemKind?.(m);
+    if(m.referenceCandidate!==true||!kind||!m.nativeItemName||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
+    const key=m.x+','+m.z;const items=tileItems.get(key)||[];
+    if(!items.some(n=>n.key===m.key||n.nativeItemName===m.nativeItemName&&root.V5MapNpcCard.itemKind(n)===kind))items.push(m);
+    tileItems.set(key,items);
+   }
+   const spriteFor=m=>m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
+   function cardMarker(m,sp,title){
+    return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
+   }
    function inspect(m,sp,title){
     if((m.type==='object'||root.V5MapNpcCard?.itemKind?.(m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
-     void npc.open(group?.name||label(id),{type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
+     void npc.open(group?.name||label(id),cardMarker(m,sp,title));
      return;
     }
     info.replaceChildren();
     el('strong',title,info);
     el('span',' · Tile '+m.x+', '+m.z,info);
    }
-   for(const m of Array.isArray(s.markers)?s.markers:[]){
+   for(const m of nativeMarkers){
     if(!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?label(m.target):nativeTrainerTitle(m)||m.nativeItemName||m.referenceLabel||m.role||m.key||'Interaction';
+    const markerTitle=warp?label(m.target):m.referenceLabel||nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
-    const sp=m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
+    const sp=spriteFor(m);
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);
     markers.push({m,title:markerTitle,x:px,y:py,inspect:action});
-    g.onclick=action;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}};
+    const coincident=tileItems.get(m.x+','+m.z)||[];
+    const mapAction=coincident.length>1&&coincident.includes(m)&&npc?.choose?()=>npc.choose(group?.name||label(id),coincident.map(n=>cardMarker(n,spriteFor(n),n.nativeItemName))):action;
+    g.onclick=mapAction;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapAction()}};
     draw('title',{},g).textContent=markerTitle;
     if(sp&&imageUrl(sp.src)&&Number.isFinite(sp.w)&&Number.isFinite(sp.h))draw('image',{x:px-sp.w/32,y:py+.5-sp.h/16,width:sp.w/16,height:sp.h/16,href:sp.src},g);
     const itemType=root.V5MapNpcCard?.itemKind?.(m);

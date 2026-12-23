@@ -261,7 +261,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
- assert.equal(regionalRecords.length,99);
+ assert.equal(regionalRecords.length,211);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -295,24 +295,37 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const rows=[...new Set(regionalActorRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
- assert.equal(regionalActorRecords.length,13);
+ assert.equal(regionalActorRecords.length,50);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,33);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,32);
+
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
-  const native={key,type,role,script,x,z,graphics};
+  const native={key,type,role,script,x,z,graphics,...(r.nativeTrainerName!==undefined?{nativeTrainerName:r.nativeTrainerName,nativeTrainerClass:r.nativeTrainerClass}:{})};
   const anno=regionalMarkerAnnotation(r.code,r.section,native);
   const m={...anno,type:'regional',sectionId:r.section};
   const ref=lookup(r.area,regions[r.code]);
   assert.equal(anno.referenceLabel,r.name);
   assert.equal(anno.nativeItemName,undefined);
   assert.deepEqual(regionalInteractionCandidate(m,ref)?.gifts.map(g=>g.id),r.giftIds);
+  assert.equal(regionalInteractionCandidate(m,ref)?.trainer?.id,r.trainerId);
   for(const mismatched of [{referenceArea:'Wrong place'},{sectionId:'wrong floor'},{script:script+1},{key:key+'x'},{referenceCandidate:false},{referenceKind:'item'}]){
    assert.equal(regionalInteractionCandidate({...m,...mismatched},ref),null);
   }
   for(const mismatched of [{x:x+1},{graphics:graphics+1},{script:script+1},{role:'Other'}]){
    const wrong={...native,...mismatched};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);
   }
-  assert.equal(regionalInteractionCandidate(m,{...ref,gifts:ref.gifts.filter(g=>g.id!==r.giftIds[0])}),null);
-  assert.equal(regionalInteractionCandidate(m,{...ref,gifts:[...ref.gifts,ref.gifts.find(g=>g.id===r.giftIds[0])]}),null);
+  if(r.giftIds.length){
+   assert.equal(regionalInteractionCandidate(m,{...ref,gifts:ref.gifts.filter(g=>g.id!==r.giftIds[0])}),null);
+   assert.equal(regionalInteractionCandidate(m,{...ref,gifts:[...ref.gifts,ref.gifts.find(g=>g.id===r.giftIds[0])]}),null);
+  }
+  if(r.trainerId){
+   assert.equal(regionalInteractionCandidate(m,{...ref,trainers:ref.trainers.filter(t=>t.id!==r.trainerId)}),null);
+   assert.equal(regionalInteractionCandidate(m,{...ref,trainers:[...ref.trainers,ref.trainers.find(t=>t.id===r.trainerId)]}),null);
+   if(script==='unresolved')assert.equal(regionalInteractionCandidate({...m,referenceTrainer:false},ref),null);
+   if(r.nativeTrainerName!==undefined){const wrong={...native,nativeTrainerName:'Wrong trainer'};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);const wrongClass={...native,nativeTrainerClass:'WRONG'};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrongClass),wrongClass)}
+
+  }
  }
  const mom=regionalActorRecords.find(x=>x.name==='Mother');
  const route=rows.find(r=>r.name===mom.area);

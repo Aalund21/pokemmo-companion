@@ -27,11 +27,11 @@ const {chromium}=require('playwright');
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
     const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json')])+';');
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json')])+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):['Johto','Hoenn'].includes(url.searchParams.get('region'))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn'].includes(url.searchParams.get('region'))||url.searchParams.get('area')==='Pewter City')?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -184,6 +184,56 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Inspect Max Revive',exact:true}).click();
     await read(/Max Revive[\s\S]+No exact PokeMMO item reference/);
     await page.evaluate(()=>petalView.dispose());
+    // Real source-listed Route 40 visible and hidden pickups occupy the
+    // same native tile. A map tap must let the player choose either card.
+    const shared=[regionalMarkerAnnotation('IPKE','94',{key:'b1',type:'background',x:252,z:300,script:8024,role:'Hidden item interaction'}),regionalMarkerAnnotation('IPKE','94',{key:'o6',type:'object',x:252,z:300,script:7091,graphics:87,role:'Visible item interaction'})];
+    await page.evaluate(shared=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'94':'Route 40'},groups:{'Route 40':[94]},unit:32};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'IPKE',sectionId:'94',payload:{sectionId:'94',region:'IPKE',section:{bounds:[7,9,9,10],cells:[],markers:shared},images:{}}});
+     });
+     window.sharedView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return sharedView.open('94');
+    },shared);
+    await page.getByRole('heading',{name:'Route 40 · 94'}).waitFor();
+    const sharedTile=page.getByRole('button',{name:'Inspect TM - Razor Shell',exact:true});
+    await sharedTile.click();
+    await card.getByRole('heading',{name:'Items at this tile'}).waitFor();
+    await card.getByRole('button',{name:'Hidden item · Hyper Potion',exact:true}).click();
+    await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
+    value=await card.innerText();assert.match(value,/Hyper Potion[\s\S]+Hidden item/);assert.doesNotMatch(value,/Visible pickup/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await sharedTile.click();
+    await card.getByRole('button',{name:'Visible pickup · TM - Razor Shell',exact:true}).click();
+    await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
+    value=await card.innerText();assert.match(value,/Razor Shell[\s\S]+Visible pickup/);assert.doesNotMatch(value,/Hyper Potion/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>sharedView.dispose());
+    // Kanto native leader scripts are unresolved; a reviewed exact
+    // section, sprite, key and coordinates can still link a provisional
+    // canonical battle card, never the neighboring gym guide.
+    const brock=regionalMarkerAnnotation('BPRE','6_2',{type:'object',key:'object0',x:6,z:5,script:'unresolved',graphics:80,role:'Native object — role unverified'});
+    await page.evaluate(brock=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'6_2':'Pewter City · Gym'},groups:{'Pewter City':['6_2']},unit:1};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'BPRE',sectionId:'6_2',payload:{sectionId:'6_2',region:'BPRE',section:{bounds:[0,0,16,16],cells:[],markers:[brock,{type:'object',key:'object2',x:7,z:12,script:'unresolved',graphics:91,role:'Native object — role unverified'}]},images:{}}});
+     });
+     window.gymView=api.mount({host:document.querySelector('main'),regionName:'Kanto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return gymView.open('6_2');
+    },brock);
+    await page.getByRole('heading',{name:'Pewter City · Gym · 6_2'}).waitFor();
+    await page.getByRole('button',{name:'Inspect Gym Leader Brock',exact:true}).click();
+    await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
+    value=await card.innerText();assert.match(value,/Gym Leader Brock[\s\S]+Geodude[\s\S]+Onix[\s\S]+TM - Rock Tomb/);assert.doesNotMatch(value,/Old Amber|Running Shoes|Seismic Toss/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.getByRole('button',{name:'Inspect Native object — role unverified',exact:true}).click();
+    await read(/What happens here hasn’t been verified yet/);
+    await page.evaluate(()=>gymView.dispose());
+
+
 
 
    }finally{await page.close()}
