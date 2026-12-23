@@ -35,11 +35,29 @@ function reviewFact(run,input,now=Date.now()){
  return {...run,storyAvailabilityFacts:[...old,{id,runId:run.id,at,evidence:input.evidence.trim()}]};
 }
 function evidence(history,run,now){return history.filter(x=>x.runId===run.id&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now&&['trainer-victory','item-collected','story-action'].includes(x.kind)&&(()=>{try{const [a,k]=JSON.parse(x.objective);return a===x.areaId&&({trainers:'trainer-victory',items:'item-collected',story:'story-action'})[k]===x.kind}catch{return false}})())}
+// Derive the existing Johto eight-badge prerequisite only from exact,
+// independent observations in this run, including Whitney and Clair's
+// actual post-battle badge-receipt dialogues. Undo invalidates this fact.
+const johtoGymWins=[
+ ['violet-city','gym-leader-falkner'],['azalea-town','gym-leader-bugsy'],
+ ['goldenrod-city','gym-leader-whitney'],['ecruteak-city','gym-leader-morty'],
+ ['cianwood-city','gym-leader-conditional'],['olivine-city','gym-leader-conditional'],
+ ['mahogany-town','gym-leader-pryce'],['blackthorn-city','gym-leader-clair']
+].map(([area,id])=>key('johto:'+area,'trainers','npc:johto:'+area+':'+id));
+function johtoEightBadges(history,run,now){
+ const valid=history.filter(x=>x.runId===run.id&&x.source==='manual-reviewed-observation'&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now);
+ const hits=johtoGymWins.map(k=>valid.filter(x=>x.objective===k&&x.kind==='trainer-victory'&&x.areaId===JSON.parse(k)[0]));
+ if(hits.some(x=>x.length!==1))return null;
+ const required=[['johto:goldenrod-city','johto-whitney-badge',hits[2][0].at],['johto:dragon-s-den','johto-rising-badge',hits[7][0].at]];
+ const dialogues=required.map(([area,id,after])=>valid.filter(x=>x.objective===key(area,'guide-action',id)&&x.areaId===area&&x.kind==='story-action'&&x.scope===JSON.stringify(['guide-observation-v1',area,id,'dialogue-completed',null])&&x.at>=after));
+ if(dialogues.some(x=>x.length!==1))return null;
+ return {id:'johto-eight-badges',runId:run.id,at:Math.max(...hits.flat().concat(dialogues.flat()).map(x=>x.at)),evidence:'Eight exact reviewed gym and badge receipt observations'};
+}
 function status(history,run,route,now=Date.now()){
  const observed=evidence(history,run,now),seen=new Set(observed.map(x=>x.objective));
  return definitions.filter(x=>x.areaId===route.id).map(x=>{
   const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat).length===1;
-  const factId=factFor[x.id]||null,fact=(run.storyAvailabilityFacts||[]).find(y=>y.id===factId&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now),missing=fact?[]:x.requires.filter(k=>!seen.has(k)),factPending=!!factId&&!fact&&!x.requires.length,done=seen.has(x.objective),targetEvidence=observed.filter(y=>y.objective===x.objective);
+  const factId=factFor[x.id]||null,fact=(run.storyAvailabilityFacts||[]).find(y=>y.id===factId&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now)||(factId==='johto-eight-badges'?johtoEightBadges(history,run,now):null),missing=fact?[]:x.requires.filter(k=>!seen.has(k)),factPending=!!factId&&!fact&&!x.requires.length,done=seen.has(x.objective),targetEvidence=observed.filter(y=>y.objective===x.objective);
   const chronologyReview=done&&(fact?fact.at>targetEvidence[0].at:x.requires.some(k=>{const matches=observed.filter(y=>y.objective===k);return matches.length>0&&!matches.some(y=>y.at<=targetEvidence[0].at)}));
   return {...x,key:x.objective,state:!known?'reference-review':chronologyReview?'order-review':done?'done':missing.length||factPending?'prerequisite-pending':'eligible-for-review',missing,factId};
  });

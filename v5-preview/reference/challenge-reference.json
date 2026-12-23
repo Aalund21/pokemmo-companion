@@ -5016,6 +5016,397 @@
       "note": "After the Burned Tower rival and basement legendary beasts scene, defeat Morty for the Fog Badge. Surf field availability is independent of simply obtaining the HM.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-chuck-win",
+      "areaId": "johto:cianwood-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:cianwood-city:gym-leader-conditional"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the pharmacy visit, resolve the water-switch puzzle in Chuck’s Gym and defeat him. Exact puzzle path not measured.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-fly",
+      "areaId": "johto:cianwood-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "fly"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Speak to Chuck’s wife outside the Gym and receive Fly. Walking and Surf return route remains available; no Fly destination assumed.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-jasmine-win",
+      "areaId": "johto:olivine-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:olivine-city:gym-leader-conditional"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After actual SecretPotion delivery and Amphy’s recovery at the lighthouse, return to Olivine Gym and defeat Jasmine.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-rage-boss",
+      "areaId": "johto:lake-of-rage",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "all-region-guide-2018",
+        "area-johto-lake-of-rage"
+      ],
+      "note": "Resolve the complete Lake of Rage Red Gyarados story boss encounter. Do not count a wild catch or a single phase; actual encounter completion only. Then speak with Lance.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-hq-petrel",
+      "areaId": "johto:team-rocket-hq",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:team-rocket-hq:b3f-executive-petrel"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough",
+        "area-johto-team-rocket-hq"
+      ],
+      "note": "After obtaining the required passwords, defeat Executive Petrel. Follow the story interaction leading to the generator-room password.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-hq-ariana",
+      "areaId": "johto:team-rocket-hq",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:team-rocket-hq:b1f-executive-ariana"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough",
+        "area-johto-team-rocket-hq"
+      ],
+      "note": "Defeat Ariana in the story encounter with Lance before stopping the signal. Do not count her partner as a duplicate objective.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-pryce-win",
+      "areaId": "johto:mahogany-town",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:mahogany-town:gym-leader-pryce"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After resolving the HQ signal and receiving Whirlpool from Lance, defeat Pryce. This is the seventh-badge stage, not automatic Radio Tower clearance.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-basement-key",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After defeating Petrel, obtain the Basement Key. Confirm actual receipt, not just the battle; the director is in the tunnel warehouse.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-tunnel-rival",
+      "areaId": "johto:goldenrod-tunnel",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-tunnel:rival-silver-14"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Enter the underground basement with the Basement Key. Defeat the rival before the switch maze.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-tunnel-card",
+      "areaId": "johto:goldenrod-tunnel",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "card-key-8"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Solve the colored-switch doors and reach the warehouse. Speak to the real Radio Director and receive the Card Key. The documented order is Blue, Green, Red then Purple near the door; confirm actual access, not assumed puzzle state.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-proton",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-radio-tower:executive-proton-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After recovering the Card Key, open the locked tower door. Defeat Proton on the upper floors.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-ariana",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-radio-tower:executive-ariana-area"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Continue upward and defeat Ariana before Archer.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-rainbow-wing",
+      "areaId": "johto:goldenrod-radio-tower",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After Archer, confirm receipt of the Rainbow Wing from the Director. The wing and later Clear Bell are distinct story items.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-waterfall",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "waterfall"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Collect Waterfall beyond the first ice puzzle. Solve the remaining Strength boulder puzzles; exact tile sequence is not measured.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-ice-kimono",
+      "areaId": "johto:ice-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Help the Kimono Girl off the ice near the Blackthorn exit, then reach the exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-clair-win",
+      "areaId": "johto:blackthorn-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:blackthorn-city:gym-leader-clair"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Defeat Clair in the Gym; she withholds the badge until the Dragon’s Den trial. Do not count the eighth badge yet.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-rising-badge",
+      "areaId": "johto:dragon-s-den",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the shrine quiz, confirm actual Rising Badge receipt from Clair. Winning her Gym battle or simply entering the den does not award it.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-elm-master",
+      "areaId": "johto:new-bark-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "elm-master-ball"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the Rising Badge, speak to Elm at the laboratory. Receive the Master Ball and hear the Kimono Girls’ summons.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-kimono-sequence",
+      "areaId": "johto:ecruteak-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Win the complete five-Kimono-Girl story challenge consecutively. A loss or unrelated early theater fight does not establish completion. Confirm only after the full challenge, then receive the Clear Bell.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "kimono-finale",
+        "label": "Late-story Kimono Girl challenge",
+        "order": 1
+      }
+    },
+    {
+      "id": "johto-tohjo-cross",
+      "areaId": "johto:tohjo-falls",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Cross the two-waterfall passage with Surf and Waterfall actually usable. Confirm only after reaching the eastern Route 27 side; exact cave tile route is unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-rock-climb",
+      "areaId": "johto:victory-road",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-rock-climb-3f-7"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Collect the Rock Climb HM from the third-floor detour when reached; field use permission is separate.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-league-rival",
+      "areaId": "johto:victory-road",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:victory-road:rival-silver"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Defeat the final rival near the League-side exit of Victory Road.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -8353,6 +8744,326 @@
     {
       "before": "burned-tower-beasts",
       "after": "johto-morty-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-morty-win",
+      "after": "lighthouse-jasmine",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "cianwood-medicine",
+      "after": "johto-chuck-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-chuck-win",
+      "after": "johto-fly",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-chuck-win",
+      "after": "lighthouse-medicine-delivery",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "lighthouse-medicine-delivery",
+      "after": "johto-jasmine-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-jasmine-win",
+      "after": "route42-strength",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "route42-strength",
+      "after": "johto-rage-boss",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-rage-boss",
+      "after": "rage-lance",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "hq-passwords",
+      "after": "johto-hq-petrel",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-hq-petrel",
+      "after": "johto-hq-ariana",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-hq-ariana",
+      "after": "hq-signal",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "hq-whirlpool",
+      "after": "johto-pryce-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-pryce-win",
+      "after": "radio-disguise",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "radio-petrel",
+      "after": "johto-basement-key",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-basement-key",
+      "after": "johto-tunnel-rival",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-tunnel-rival",
+      "after": "johto-tunnel-card",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-tunnel-card",
+      "after": "johto-radio-proton",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-radio-proton",
+      "after": "johto-radio-ariana",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-radio-ariana",
+      "after": "radio-archer",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "radio-archer",
+      "after": "johto-rainbow-wing",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-rainbow-wing",
+      "after": "johto-waterfall",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-waterfall",
+      "after": "johto-ice-kimono",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-ice-kimono",
+      "after": "johto-clair-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-clair-win",
+      "after": "dragon-den-trial",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "dragon-den-trial",
+      "after": "johto-rising-badge",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-rising-badge",
+      "after": "johto-elm-master",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-elm-master",
+      "after": "johto-kimono-sequence",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-kimono-sequence",
+      "after": "ecruteak-clear-bell",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "bell-tower-ho-oh",
+      "after": "johto-tohjo-cross",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-tohjo-cross",
+      "after": "johto-rock-climb",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-rock-climb",
+      "after": "johto-league-rival",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-league-rival",
+      "after": "johto-first-elite-four",
       "sourceIds": [
         "playthrough",
         "johto-walkthrough"
