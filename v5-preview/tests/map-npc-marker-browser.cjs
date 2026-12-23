@@ -25,7 +25,7 @@ const {chromium}=require('playwright');
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
-    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle'].map(n=>require('../routes/unova-'+n+'.json'));
+    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage'].map(n=>require('../routes/unova-'+n+'.json'));
     const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
@@ -86,6 +86,12 @@ const {chromium}=require('playwright');
     await read(/No exact PokeMMO item reference/);
     await page.evaluate(()=>testCard.open('Castelia City',{type:'actor',key:'40:actor:1',script:5,referenceCandidate:true,referenceKind:'interaction'}));
     await read(/Evolution stone scientist[\s\S]+Choose one[\s\S]+Leaf Stone[\s\S]+Fire Stone[\s\S]+Water Stone/);
+    await page.evaluate(()=>testCard.open('Cold Storage',{type:'interactable',key:'191:interactable:1',script:8169,nativeItemName:'Super Potion',role:'Hidden item interaction',referenceCandidate:true,referenceKind:'hidden',itemRefId:'super-out'}));
+    await read(/Super Potion[\s\S]+Hidden item[\s\S]+Exterior/);
+    await page.evaluate(()=>testCard.open('Cold Storage',{type:'actor',key:'192:actor:4',script:7004,nativeItemName:'Super Potion',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'super-in'}));
+    await read(/Super Potion[\s\S]+Visible pickup[\s\S]+Storage Building/);
+    await page.evaluate(()=>testCard.open('Driftveil City',{type:'actor',key:'96:actor:27',script:7083,nativeItemName:'Water Stone',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'water'}));
+    await read(/Water Stone[\s\S]+Surf/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
