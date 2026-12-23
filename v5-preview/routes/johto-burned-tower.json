@@ -61,6 +61,17 @@
       "quantity": null,
       "requires": null,
       "floor": "1F"
+    },
+    {
+      "id": "basement-antidote",
+      "name": "Antidote",
+      "kind": "hidden",
+      "floor": "B1F",
+      "location": "Rock in the northwestern basement",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [

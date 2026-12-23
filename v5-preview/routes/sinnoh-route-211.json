@@ -34,7 +34,42 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "bide",
+      "name": "TM - Bide",
+      "location": "West side below the rock and stairs",
+      "kind": "item",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    },
+    {
+      "id": "psych-up",
+      "name": "TM - Psych Up",
+      "location": "Green-haired NPC on Celestic side",
+      "kind": "gift",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    },
+    {
+      "id": "stored-power",
+      "name": "TM - Stored Power",
+      "location": "East-side elevated path",
+      "kind": "item",
+      "quantity": 1,
+      "requires": [
+        "Rock Climb"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Mountain separates eastern and western portions. Item and trainer sections blocked on follow-up; no claims of zero items or trainers."

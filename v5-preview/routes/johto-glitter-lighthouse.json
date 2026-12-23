@@ -24,7 +24,74 @@
       "requires": []
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "power-gem",
+      "name": "TM - Power Gem",
+      "kind": "item",
+      "floor": "4F",
+      "location": "Southwestern room pickup, near the stairs and Gentleman Preston",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "balcony-rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "floor": "3F",
+      "location": "Exterior balcony reached from the upper room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "kind": "item",
+      "floor": "3F",
+      "location": "Near Sailor Kent on the eastern side",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "hidden-hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "floor": "3F",
+      "location": "West of Sailor Kent",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "thunder-stone",
+      "name": "Thunder Stone",
+      "kind": "item",
+      "floor": "5F",
+      "location": "In the room with two sailors, north of the eastern sailor",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "super-potion",
+      "name": "Super Potion",
+      "kind": "item",
+      "floor": "6F",
+      "location": "Light room with Jasmine and Ampharos",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    }
+  ],
   "trainers": [
     {
       "id": "npc:johto:glitter-lighthouse:gentleman-alfred",
@@ -226,7 +293,7 @@
     "Six floors and separate third-floor balcony in source layout. Complete PDF ends after Sailor Ernest; no further trainer cards on source page. Actual floor paths, item locations and story interactions require game verification."
   ],
   "coverage": {
-    "items": "No item section on complete supplied wiki page; actual item absence unconfirmed",
+    "items": "Six PokeMMO walkthrough pickups with source floor references; current-game verification pending",
     "trainers": "All nine source-listed cards across 2F–5F confirmed; none marked rematchable"
   },
   "layoutReferences": [

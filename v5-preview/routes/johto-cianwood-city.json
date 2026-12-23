@@ -51,6 +51,38 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "At the drying rack just south of the northernmost rack",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "By the house farthest north; Rock Smash access",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city"
+    },
+    {
+      "id": "berry-juice",
+      "name": "Berry Juice",
+      "kind": "gift",
+      "location": "Held by Shuckle received from Kirk; not a separate direct item gift",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city"
     }
   ],
   "trainers": [

@@ -261,7 +261,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
- assert.equal(regionalRecords.length,211);
+ assert.equal(regionalRecords.length,228);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -295,7 +295,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const rows=[...new Set(regionalActorRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
- assert.equal(regionalActorRecords.length,50);
+ assert.equal(regionalActorRecords.length,51);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,33);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,32);
 
