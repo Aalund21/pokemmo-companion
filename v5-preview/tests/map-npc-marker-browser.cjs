@@ -25,7 +25,7 @@ const {chromium}=require('playwright');
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
-    const firstRoutes=['nuvema-town','route-1','accumula-town'].map(n=>require('../routes/unova-'+n+'.json'));
+    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
     const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
@@ -70,6 +70,16 @@ const {chromium}=require('playwright');
     value=await card.innerText();assert.match(value,/Max Ether[\s\S]+Visible pickup[\s\S]+Surf/);assert.doesNotMatch(value,/TinyMushroom|Pearl|Potion/);await card.getByRole('button',{name:'Close NPC card'}).click();
     await page.evaluate(()=>testCard.open('Accumula Town',{type:'actor',key:'398:actor:2',referenceCandidate:true,referenceKind:'interaction',script:9}));
     value=await card.innerText();assert.match(value,/Professor Juniper/);assert.doesNotMatch(value,/Poké Ball|Upstairs/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    // Explicit native identity disambiguates two same-name items in the same area,
+    // and a generic gate name cannot link to the Hiker on a different bridge.
+    await page.evaluate(()=>testCard.open('Route 2',{type:'actor',key:'319:actor:9',script:7268,nativeItemName:'Potion',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'west-potion'}));
+    await read(/Potion[\s\S]+West grass path/);
+    await page.evaluate(()=>testCard.open('Wellspring Cave',{type:'actor',key:'325:actor:0',script:7147,nativeItemName:'TM - Focus Blast',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'tm-focus-blast',referenceFloor:'B1F'}));
+    await read(/Focus Blast[\s\S]+B1F[\s\S]+Surf/);
+    await page.evaluate(()=>testCard.open('Bridge Gate',{type:'actor',key:'251:actor:1',script:3,referenceCandidate:true,referenceKind:'interaction',referenceArea:'Skyarrow Bridge'}));
+    await read(/Hiker[\s\S]+Quick Claw/);
+    await page.evaluate(()=>testCard.open('Bridge Gate',{type:'actor',key:'252:actor:1',script:3,referenceCandidate:true,referenceKind:'interaction',referenceArea:'Skyarrow Bridge'}));
+    await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);

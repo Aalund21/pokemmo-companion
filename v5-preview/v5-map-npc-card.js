@@ -56,8 +56,19 @@ function regionalItemCandidate(m,ref){
  if(!kind||!name||!Array.isArray(ref?.collectibles))return null;
  const floor=itemFloor(m.section);
  const matches=ref.collectibles.filter(i=>i?.kind===kind&&normalizedItemName(i.name)===name);
+ if(m.itemRefId!==undefined){
+  // The server emits these IDs only for exact marker/key/script/anchor matches.
+  // An explicitly reviewed native item record may disambiguate same-name
+  // pickups, but it cannot override a mismatched source floor or name/kind.
+  if(m.referenceCandidate!==true)return null;
+  const exact=matches.filter(i=>i.id===m.itemRefId);
+  if(exact.length!==1||exact[0].identityUnknown||exact[0].stageUnresolved)return null;
+  const reviewedFloor=itemFloor(m.referenceFloor),sourceFloor=itemFloor(exact[0].floor);
+  if(floor&&reviewedFloor&&floor!==reviewedFloor)return null;
+  if(sourceFloor&&sourceFloor!==(reviewedFloor||floor))return null;
+  return exact[0];
+ }
  if(!matches.length||matches.some(i=>i.identityUnknown||i.stageUnresolved))return null;
- if(m.itemRefId!==undefined&&(!m.referenceCandidate||matches.length!==1||matches[0].id!==m.itemRefId))return null;
  const eligible=matches.filter(i=>{
   const sourceFloor=itemFloor(i.floor);
   return !sourceFloor||sourceFloor===floor;
@@ -146,7 +157,16 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    (typeof m.portrait==='string'&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(m.portrait)?m.portrait:null);
   portrait.onerror=onImageError;portrait.hidden=!src;if(src)portrait.src=src;else portrait.removeAttribute('src');
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
-  try{const ref=await loadReference(name,request.signal);
+  try{
+   // Some visual subareas share a generic name (e.g. Bridge Gate). An exact
+   // server-annotated actor may point to its canonical area, but never let a
+   // generic gate name or an unrelated role identify a different character.
+   const linkedArea=region==='Unova'&&m.type==='actor'&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&typeof m.referenceArea==='string'?m.referenceArea:null;
+   let ref=await loadReference(linkedArea||name,request.signal);
+   if(linkedArea&&linkedArea!==name){
+    const role=ref?.mapInteractionLinks?.[m.key];
+    ref=role?.kind===m.referenceKind&&role.script===m.script?{...ref,scriptLinks:{},roleLinks:{}}:null;
+   }
    if(current===seq&&dialog.open)paint(name,m,ref);
   }catch(e){if(!request.signal.aborted&&current===seq&&dialog.open){paint(name,m,null);note(body,'Reference data unavailable. Close and tap again to retry.')}}
   finally{if(controller===request)controller=null}
