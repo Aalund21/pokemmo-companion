@@ -3,7 +3,7 @@
 'use strict';
 // Per-view bounded cache: static references, including known absent areas.
 // Aborted, malformed and transient responses never enter the cache.
-const mapAreaAliases=Object.freeze({Johto:Object.freeze({'Lighthouse':'Glitter Lighthouse','Radio Tower':'Goldenrod Radio Tower','Dragon’s Den':"Dragon's Den"}),Kanto:Object.freeze({'Rocket Hideout':'Rocket Game Corner'}),Sinnoh:Object.freeze({'Galactic HQ':'Team Galactic HQ'})});
+const mapAreaAliases=Object.freeze({Johto:Object.freeze({'Lighthouse':'Glitter Lighthouse','Radio Tower':'Goldenrod Radio Tower','Dragon’s Den':"Dragon's Den"}),Kanto:Object.freeze({'Rocket Hideout':'Rocket Game Corner'}),Sinnoh:Object.freeze({'Galactic HQ':'Team Galactic HQ','Ruin Maniac Cave':'Maniac Tunnel'})});
 function regionalAreaName(region,name){
  const aliases=mapAreaAliases[region];
  return aliases&&Object.hasOwn(aliases,name)?aliases[name]:name;

@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,844);
+ assert.equal(regionalRecords.length,894);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -283,9 +283,9 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  }
 });
 test('regional map aliases resolve only explicitly reviewed same-region area pairs',()=>{
- const rows=['johto-glitter-lighthouse','johto-goldenrod-radio-tower','johto-dragon-s-den','kanto-rocket-game-corner','sinnoh-team-galactic-hq'].map(n=>require('../routes/'+n+'.json'));
+ const rows=['johto-glitter-lighthouse','johto-goldenrod-radio-tower','johto-dragon-s-den','kanto-rocket-game-corner','sinnoh-team-galactic-hq','sinnoh-maniac-tunnel'].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
- for(const [region,name,canonical] of [['Johto','Lighthouse','Glitter Lighthouse'],['Johto','Radio Tower','Goldenrod Radio Tower'],['Johto','Dragon’s Den',"Dragon's Den"],['Kanto','Rocket Hideout','Rocket Game Corner'],['Sinnoh','Galactic HQ','Team Galactic HQ']]){
+ for(const [region,name,canonical] of [['Johto','Lighthouse','Glitter Lighthouse'],['Johto','Radio Tower','Goldenrod Radio Tower'],['Johto','Dragon’s Den',"Dragon's Den"],['Kanto','Rocket Hideout','Rocket Game Corner'],['Sinnoh','Galactic HQ','Team Galactic HQ'],['Sinnoh','Ruin Maniac Cave','Maniac Tunnel']]){
   const result=lookup(name,region);assert.equal(result.area,canonical);assert.equal(result.requestedArea,name);assert.equal(result.mapReferenceAlias,true);
   assert.equal(lookup(name,'Hoenn'),null);assert.equal(lookup(canonical,region).mapReferenceAlias,undefined);
  }
@@ -298,7 +298,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,74);
+ assert.equal(regionalActorRecords.length,75);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,37);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,36);
 
@@ -419,4 +419,21 @@ test('Sinnoh exact source candidates preserve meadow sequence, separate ruins st
  assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein','pp-up'].includes(r.id)),false);
  const iron=items('Iron Island').filter(r=>r.section==='587');assert.deepEqual(iron.map(r=>[r.id,r.kind]),[['metal-coat-cave','item'],['nugget','hidden']]);
  assert.ok(lookup('Iron Island','Sinnoh').gifts.some(i=>i.id==='metal-coat-house'));
+});
+
+test('Sinnoh cave variants share collection objectives and room-specific references never duplicate progress',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const region=regionalRecords.filter(r=>r.code==='CPUE');
+ const cave=region.filter(r=>r.area==='Maniac Tunnel');
+ assert.deepEqual(cave.map(r=>[r.section,r.id,r.script]),[['286','tm-horn-drill',7116],['512','tm-horn-drill',7116],['513','tm-horn-drill',7116]]);
+ const route=require('../routes/sinnoh-maniac-tunnel.json');assert.equal(route.items.filter(i=>i.id==='tm-horn-drill').length,1);
+ for(const [area,id] of [['Lake Verity','tm-fire-blast-area'],['Lake Valor','tm-thunder'],['Lake Acuity','tm-blizzard']]){
+  const candidates=region.filter(r=>r.area===area&&r.id===id);assert.equal(candidates.length,2);
+  assert.equal(candidates[0].script,candidates[1].script);assert.equal(candidates[0].x,candidates[1].x);assert.equal(candidates[0].z,candidates[1].z);
+ }
+ const chateau=region.filter(r=>r.area==='Old Chateau');
+ assert.deepEqual(chateau.filter(r=>r.floor==='1F dining room').map(r=>r.id),['rare-candy','big-pearl','honey']);
+ assert.equal(chateau.some(r=>['300','302'].includes(r.section)),false);
+ const gate=region.filter(r=>r.area==='Oreburgh Gate'&&r.section==='259');assert.equal(gate.length,5);
+ assert.deepEqual(gate.map(r=>[r.key,r.id]),[['o14','flash'],['o16','big-pearl'],['o13','reversal'],['o12','earth-plate'],['o11','focus-punch']]);
 });

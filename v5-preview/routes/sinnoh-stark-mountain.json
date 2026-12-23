@@ -241,14 +241,15 @@
     {
       "id": "max-revive-harlan",
       "name": "Max Revive",
-      "kind": "hidden",
-      "location": "NW of Harlan",
+      "kind": "item",
+      "location": "Visible pickup on raised platform northwest of Harlan and near Skylar/Natasha; source describes a visible pickup, unlike older hidden reference.",
       "quantity": null,
       "requires": [
         "Strength",
         "Rock Smash"
       ],
-      "floor": "Interior 2"
+      "floor": "Interior 2",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "star-piece-interior-2",

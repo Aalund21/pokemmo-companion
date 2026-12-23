@@ -50,6 +50,28 @@
       "requires": [],
       "requirementsUnknown": true,
       "note": "Prose-listed gym reward; avoid duplicating when gym interior added."
+    },
+    {
+      "id": "big-pearl-dock",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "Near sailor south of Canalave Gym",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+    },
+    {
+      "id": "tm-gyro-ball",
+      "name": "TM - Gyro Ball",
+      "kind": "item",
+      "location": "Surf south from dock sailor",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     }
   ],
   "trainers": [
@@ -681,7 +703,7 @@
     "Library meeting with Barry, Dawn and Rowan precedes Lake Valor event. Gym uses four levels of lifts and moving platforms; Mine Badge and field Strength source-listed. Move Deleter on east side; applicability of original-game restrictions unverified. Boat to Fullmoon Island and Lunar Feather story described, but not included as navigable until PokeMMO availability confirmed."
   ],
   "coverage": {
-    "items": "One prose-listed gym reward; no dedicated item table in reviewed revision",
+    "items": "Story gym reward and two sourced dock pickups; other gifts not comprehensively reviewed.",
     "trainers": "No battle table in reviewed revision; gym and rival data unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
   },
   "npcs": [

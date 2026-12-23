@@ -34,9 +34,10 @@
       "id": "x-accuracy",
       "name": "X Accuracy",
       "kind": "item",
-      "location": "North end of pier",
+      "location": "Northwestern visible item on the initial pier approach",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "rare-candy",
@@ -52,11 +53,12 @@
       "id": "hyper-potion",
       "name": "Hyper Potion",
       "kind": "item",
-      "location": "Land directly west of first pier",
+      "location": "Southwest water detour from X Accuracy",
       "quantity": null,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     }
   ],
   "trainers": [
