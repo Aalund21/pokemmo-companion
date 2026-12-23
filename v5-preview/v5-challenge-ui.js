@@ -146,9 +146,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-guide-clear-review]')){walkingReview=null;rerender()}
 });
 let guidePage=null,guideScope='';
-function guideUnovaLeagueSteps(r,run){
+function guideRegionalLeagueSteps(r,run){
  const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
- const note='First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.';
+ const note=r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
  if(!summary||['reference-review','history-review'].includes(summary.state))return [{title:'Review the Elite Four reference',note,done:false,keys:[]}];
  if(['not-started','restart-required'].includes(summary.state))return [{title:'Start Elite Four attempt',note:note+(summary.state==='restart-required'?' Earlier failed-attempt wins do not carry over.':''),done:false,keys:[],leagueEvent:{kind:'start',opponent:null}}];
  return summary.rows.map(x=>({title:x.name,note:note+' · '+summary.done+'/'+summary.total+' wins in the current attempt.',done:x.state==='won',keys:[JSON.stringify([r.id,'trainers',x.id])],leagueEvent:x.state==='next'?{kind:'victory',opponent:x.id}:null}));
@@ -161,7 +161,7 @@ function guideLeagueButtons(step,r,run){
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
- const finale=r.region==='Unova'&&['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,'Unova',V5LeagueAttempts):null;
+ const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
@@ -197,11 +197,22 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  if(row.id==='kanto-blaine-win'&&!observed.has('mansion-secret-key')&&!observed.has(row.id))continue;
+  if(row.id==='kanto-giovanni-win'&&!['kanto-brock-win','kanto-misty-win','kanto-surge-win','kanto-erika-win','kanto-koga-win','kanto-sabrina-win','kanto-blaine-win'].every(x=>observed.has(x))&&!observed.has(row.id))continue;
+  if(row.id==='kanto-route22-rival'&&!observed.has('kanto-giovanni-win')&&!observed.has(row.id))continue;
+
+  if(row.id==='kanto-route12-snorlax'&&!observed.has('tower-fuji-flute')&&!observed.has(row.id))continue;
+  if(row.id==='fuchsia-strength'&&!observed.has('safari-teeth')&&!observed.has(row.id))continue;
+  if(row.id==='kanto-route8-tea'&&(!observed.has('celadon-tea')||!observed.has('tower-fuji-flute'))&&!observed.has(row.id))continue;
+  if(row.id==='kanto-sabrina-win'&&!observed.has('silph-giovanni')&&!observed.has(row.id))continue;
+  if(row.id==='kanto-silph-master-ball'&&!observed.has('silph-giovanni')&&!observed.has(row.id))continue;
+
   if(row.id==='tower-fuji-flute'&&!observed.has('tower-rocket-rescue')&&!observed.has('tower-fuji-flute'))continue;
   if(['tower-ghost','tower-rocket-rescue'].includes(row.id)&&!observed.has('hideout-scope')&&!observed.has(row.id))continue;
 
-  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'){
-   steps.push(...guideUnovaLeagueSteps(r,run));continue;
+  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau')continue;
+  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'){
+   steps.push(...guideRegionalLeagueSteps(r,run));continue;
   }
   if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
   if(row.id==='n-castle-story-zekrom'){
@@ -256,6 +267,7 @@ function guideSteps(r,run,o,ctx,q,g){
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(r.id==='kanto:indigo-plateau'&&finale?.ready)steps.push({title:'Kanto storyline complete',note:'All four Elite Four battles and Champion Gary are confirmed in a single attempt. Optional Sevii Island and postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='unova:nuvema-town'&&finale?.ready)steps.push({title:'Unova storyline complete',note:'The first Elite Four, Zekrom, N, Ghetsis, and Looker dialogue are confirmed in this run. Optional postgame, catch and collection goals are separate.',done:true,keys:[]});
  // These finale transitions must also pass the actual reviewed attempt and
  // chronological evidence, not merely the advisory reference sequence.

@@ -113,6 +113,10 @@ const otherGuideActions={
  'azalea-kurt':['dialogue-completed','Complete Kurt dialogue before well rescue'],
  'kanto-rock-tunnel-cross':['sequence-completed','Reach Rock Tunnel south exit'],
  'kanto-hideout-poster':['scene-completed','Reveal Rocket Hideout stairs'],
+ 'kanto-route12-snorlax':['obstruction-cleared','Clear Route 12 Snorlax'],
+ 'kanto-route8-tea':['delivery-completed','Give Tea to Saffron guard'],
+ 'kanto-seafoam-cross':['sequence-completed','Reach Seafoam Cinnabar-side exit'],
+ 'kanto-victory-road-cross':['sequence-completed','Reach Victory Road north exit'],
  'tower-ghost':['obstruction-cleared','Resolve Pokémon Tower Marowak ghost'],
  'acuity-barry':['dialogue-completed','Complete post-Snowpoint Barry interaction at Lake Acuity'],
  'granite-letter':['delivery-completed','Deliver Devon letter to Steven'],
@@ -305,8 +309,54 @@ function kantoGuideHandoff(route,routes,observed){
  const surge=has('kanto-surge-win'),crossed=has('kanto-rock-tunnel-cross')||has('celadon-tea')||has('hideout-scope')||has('tower-fuji-flute'),scope=has('hideout-scope'),rescued=has('tower-rocket-rescue'),flute=has('tower-fuji-flute');
  let choice=null;
  if(surge){
-  if(flute)return null;
-  switch(route.id){
+  const coastal=has('kanto-route12-snorlax'),fuchsia=has('kanto-koga-win','safari-teeth','safari-surf','fuchsia-strength'),tea=has('kanto-route8-tea'),silph=has('silph-giovanni'),sabrina=has('kanto-sabrina-win');
+  if(flute){
+   const sea=has('kanto-seafoam-cross')||has('mansion-secret-key')||has('kanto-blaine-win'),blaine=has('kanto-blaine-win'),giovanni=has('kanto-giovanni-win'),rival=has('kanto-route22-rival'),victory=has('kanto-victory-road-cross');
+   if(sabrina){
+    switch(route.id){
+     case 'kanto:saffron-city':if(!sea)choice=['kanto:route-8','east; Tea gate','Leave east through the cleared Saffron gate for Lavender.',true];break;
+     case 'kanto:route-8':if(!sea)choice=['kanto:lavender-town','east','Continue east to Lavender.'];break;
+     case 'kanto:lavender-town':if(!sea)choice=['kanto:route-12','south','Return south along the coastal road toward Fuchsia.'];break;
+     case 'kanto:route-12':if(!sea&&coastal)choice=['kanto:route-13','south','Follow the cleared Route 12 junction south.'];break;
+     case 'kanto:route-13':if(!sea)choice=['kanto:route-14','Unknown','Follow the coastal road to Route 14.',true];break;
+     case 'kanto:route-14':if(!sea)choice=['kanto:route-15','west','Follow the ordinary lower road west.'];break;
+     case 'kanto:route-15':if(!sea)choice=['kanto:fuchsia-city','west','Return to Fuchsia City.'];break;
+     case 'kanto:fuchsia-city':if(!sea&&fuchsia)choice=['kanto:route-19','south','Leave Fuchsia south for the beach. Verify usable Surf before entering the water.'];break;
+     case 'kanto:route-19':if(!sea&&fuchsia)choice=['kanto:route-20','west/south sea passage','With Surf usable, follow the coastline toward Route 20.',true];break;
+     case 'kanto:route-20':
+      if(!sea&&fuchsia)choice=['kanto:seafoam-islands','central cave entrances','Enter the Fuchsia-side Seafoam cave from the water. Usable Surf and Strength are needed for the crossing.',true];
+      else if(sea&&!blaine)choice=['kanto:cinnabar-island','west','From the Cinnabar-side cave mouth, Surf west toward Cinnabar.',true];break;
+     case 'kanto:seafoam-islands':if(sea)choice=['kanto:route-20','island entrances','Exit on the Cinnabar side, not the eastern entrance you came from.',true];break;
+     case 'kanto:cinnabar-island':
+      if(blaine)choice=['kanto:route-21','north','After Blaine, go north by Surf toward Pallet. If you accepted Bill’s trip, complete the island visit or return before leaving Cinnabar.',true];
+      else if(!has('mansion-secret-key'))choice=['kanto:pokemon-mansion','interior','Enter the Mansion and retrieve the Secret Key before the Gym.'];break;
+     case 'kanto:pokemon-mansion':if(has('mansion-secret-key'))choice=['kanto:cinnabar-island','entrance','Return outside with the Secret Key and head into Blaine’s Gym.'];break;
+     case 'kanto:route-21':if(blaine)choice=['kanto:pallet-town','north','Surf north to Pallet Town.',true];break;
+     case 'kanto:pallet-town':if(blaine)choice=['kanto:route-1','north','Leave Pallet north toward Viridian.'];break;
+     case 'kanto:route-1':if(blaine)choice=['kanto:viridian-city','north','Follow Route 1 north to Viridian City.'];break;
+     case 'kanto:viridian-city':if(giovanni)choice=['kanto:route-22','west','With all eight badges, exit Viridian west to the League approach.'];break;
+     case 'kanto:route-22':if(giovanni&&rival&&has('kanto-brock-win'))choice=['kanto:route-23','league reception gate','After the late rival victory, enter the League reception gate and follow Route 23’s badge checks.',true];break;
+     case 'kanto:route-23':if(giovanni&&rival)choice=victory?['kanto:indigo-plateau','north; beyond Victory Road','From the northern side of Victory Road, follow Route 23 to Indigo Plateau.',true]:['kanto:victory-road','cave entrance','Show all eight badges and use Surf on the badge-check approach. Enter Victory Road with Strength available.',true];break;
+     case 'kanto:victory-road':if(victory)choice=['kanto:route-23','entrance','Leave the cave through the northern exit toward the last segment of Route 23, not the southern entrance.',true];break;
+    }
+   }else switch(route.id){
+    case 'kanto:lavender-town':
+     choice=fuchsia?['kanto:route-8','west','Head west toward Saffron.']:['kanto:route-12','south','Leave Lavender south along the coastal bridges; clear the Route 12 Snorlax before crossing its junction.'];break;
+    case 'kanto:route-12':
+     if(coastal)choice=fuchsia?['kanto:lavender-town','north','Return north across the cleared junction into Lavender.']:['kanto:route-13','south','After resolving the Route 12 Snorlax, follow the coastal road south.'];break;
+    case 'kanto:route-13':choice=fuchsia?['kanto:route-12','Unknown','Follow the coastal road back to Route 12.',true]:['kanto:route-14','Unknown','Follow the ordinary coastal walking route toward Route 14.',true];break;
+    case 'kanto:route-14':choice=fuchsia?['kanto:route-13','north','Return north on the lower road.']:['kanto:route-15','west','Follow the ordinary lower road west; Cut is not required for this through-route.'];break;
+    case 'kanto:route-15':choice=fuchsia?['kanto:route-14','east','Return east along the lower road without ascending the one-way ledge.']:['kanto:fuchsia-city','west','Continue west into Fuchsia City.'];break;
+    case 'kanto:fuchsia-city':
+     if(fuchsia)choice=['kanto:route-15','east','Return east toward Lavender via the coastal routes.'];
+     else if(!has('safari-teeth','safari-surf'))choice=['kanto:safari-zone','north entrance','Pay the Safari admission fee for this visit. Enter to obtain Gold Teeth and Surf; previous visits do not grant free entry.',true];break;
+    case 'kanto:safari-zone':if(has('safari-teeth','safari-surf'))choice=['kanto:fuchsia-city','entrance','Leave the Safari session and return to Fuchsia. Bring the Gold Teeth to the Warden separately.'];break;
+    case 'kanto:route-8':
+     if(fuchsia&&tea)choice=['kanto:saffron-city','west; guard gate','After actual Tea delivery and guard clearance, enter Saffron through the western gate.',true];break;
+    case 'kanto:saffron-city':if(!silph)choice=['kanto:silph-co','interior','Enter Silph Co. after the Tower rescue. Check that the guard has moved.',true];break;
+    case 'kanto:silph-co':if(silph)choice=['kanto:saffron-city','building entrance','Speak to the president for the Master Ball if desired, then leave the building and head to Sabrina’s Gym.'];break;
+   }
+  }else switch(route.id){
    case 'kanto:vermilion-city': if(!crossed)choice=['kanto:route-6','north','Return north toward Cerulean using the Route 5–6 Underground Path. Diglett’s Cave and the Route 2 Flash aide are optional; do not go through Route 11/12 past Snorlax.'];break;
    case 'kanto:route-6':if(!crossed)choice=['kanto:underground-route-5-6','north approach','Use the stairs to the Underground Path, bypassing Saffron.'];break;
    case 'kanto:underground-route-5-6':if(!crossed)choice=['kanto:route-5','north','Follow the tunnel north to Route 5.'];break;
@@ -392,7 +442,16 @@ function kantoGuideHandoff(route,routes,observed){
  if(edges.length!==1||edges[0].direction!==direction)return null;
  const ship=route.id==='kanto:vermilion-city'&&id==='kanto:s-s-anne'&&bill&&Array.isArray(edges[0].requires)&&edges[0].requires.length===2&&edges[0].requires.includes('S.S. Ticket acquired')&&edges[0].requires.includes('S.S. Anne boarding available');
  const cutApproach=route.id==='kanto:cerulean-city'&&id==='kanto:route-9'&&cut&&surge&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Cut';
- const advisory=referenceOnly===true&&(edges[0].requires===null||ship||cutApproach);
+ const exactReq=value=>Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]===value;
+ const safari=route.id==='kanto:fuchsia-city'&&id==='kanto:safari-zone'&&exactReq('Safari admission fee payable (per visit)');
+ const guard=route.id==='kanto:route-8'&&id==='kanto:saffron-city'&&has('kanto-route8-tea')&&exactReq('Saffron guards given Tea');
+ const silphEntry=route.id==='kanto:saffron-city'&&id==='kanto:silph-co'&&has('tower-rocket-rescue')&&exactReq('Mr. Fuji rescued');
+ const uncertainCoast=route.id==='kanto:route-13'&&direction==='Unknown'&&Array.isArray(edges[0].requires)&&!edges[0].requires.length;
+ const returnGuard=route.id==='kanto:saffron-city'&&id==='kanto:route-8'&&has('kanto-route8-tea')&&exactReq('Saffron guards given Tea');
+ const surfEdges=new Set(['kanto:route-19>kanto:route-20','kanto:route-20>kanto:seafoam-islands','kanto:route-20>kanto:cinnabar-island','kanto:cinnabar-island>kanto:route-21','kanto:route-21>kanto:pallet-town']);
+ const surf=surfEdges.has(route.id+'>'+id)&&has('safari-surf','kanto-koga-win')&&exactReq('Surf');
+ const reception=route.id==='kanto:route-22'&&id==='kanto:route-23'&&has('kanto-brock-win','kanto-route22-rival')&&exactReq('Brock defeated');
+ const advisory=referenceOnly===true&&(edges[0].requires===null||ship||cutApproach||safari||guard||silphEntry||uncertainCoast||returnGuard||surf||reception);
  if(!advisory&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,advisory,note:note+' Open the next map when you get there.'};
 }

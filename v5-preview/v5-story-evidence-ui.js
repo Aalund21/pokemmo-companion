@@ -174,9 +174,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-guide-league-event]');if(!b||sub!=='Playthrough')return;
  try{
   const [id,area,kind,opponent]=JSON.parse(b.dataset.guideLeagueEvent),r=route(),active=run();
-  if(!active||active.id!==id||r?.id!==area||area!=='unova:pokemon-league'||!window.v5PlaythroughRunOpen?.())throw Error('Choose the current Unova League run.');
+  if(!active||active.id!==id||r?.id!==area||!['unova:pokemon-league','kanto:indigo-plateau'].includes(area)||!window.v5PlaythroughRunOpen?.())throw Error('Choose the current League run.');
   const name=r.trainers.find(x=>x.id===opponent)?.name;
-  const question=kind==='start'?'Start a first-story Elite Four attempt? Confirm you reviewed the four opponents and the reset-on-loss rule.':kind==='victory'?'Confirm you defeated '+name+' in this attempt?':kind==='loss'?'Confirm you lost to '+name+'? This attempt ends and the next starts at zero.':'Confirm you abandoned this attempt? The next starts at zero.';
+  const question=kind==='start'?'Start a first-story Elite Four attempt? Confirm you reviewed the opponents and the reset-on-loss rule.':kind==='victory'?'Confirm you defeated '+name+' in this attempt?':kind==='loss'?'Confirm you lost to '+name+'? This attempt ends and the next starts at zero.':'Confirm you abandoned this attempt? The next starts at zero.';
   if(!confirm(question)||run()!==active||route()?.id!==area)return;
   const at=Date.now();
   commitLeagueEvent(r,active,{kind,opponent,at,note:'Player confirmed actual Elite Four event in the Guide.',confirmed:true,rosterConfirmed:kind==='start'},at,true);
