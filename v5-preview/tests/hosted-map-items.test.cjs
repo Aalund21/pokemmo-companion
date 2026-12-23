@@ -259,9 +259,11 @@ test('remaining Unova post-story references keep duplicate names and uncertain i
 test('regional pickup candidates bind only the exact immutable region, marker, script and position',()=>{
  const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
- const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
- const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
- assert.equal(regionalRecords.length,228);
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ // Use the same generated catalog as production rather than guessing filenames
+ // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
+ const lookup=createReferenceIndex(bundle);
+ assert.equal(regionalRecords.length,316);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);

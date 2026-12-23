@@ -38,7 +38,12 @@ function regionalCandidate(nativeName,ref){
   .replace(/^(swimmer|tuber)[♀♂]\s*/,'$1 ')
   .replace(/^(swimmer|tuber) (?:m|f|male|female) /,'$1 ')
   .replace(/\s*&\s*/g,' and ')
-  .replace(/^cooltrainer /,'cool trainer ');
+  // Explicit native class spellings/abbreviations only, not fuzzy names.
+  .replace(/^(?:pkmn|₧₦) (ranger|breeder) /,'pokemon $1 ')
+  .replace(/^breeder /,'pokemon breeder ')
+  .replace(/^pokemaniac /,'poke maniac ')
+  .replace(/^sr\.? and jr\.? /,'sr and jr ')
+  .replace(/^cooltrainer(?: 2)? /,'cool trainer ');
  if(typeof nativeName!=='string'||key(nativeName).split(' ').length<2)return null;
  const matches=ref?.trainers?.filter(t=>typeof t?.name==='string'&&key(t.name)===key(nativeName));
  return matches?.length===1?matches[0]:null;
