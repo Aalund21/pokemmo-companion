@@ -37,6 +37,16 @@
       "location": "Talk to girl",
       "quantity": 1,
       "requires": null
+    },
+    {
+      "id": "fury-cutter",
+      "name": "TM - Fury Cutter",
+      "kind": "gift",
+      "location": "Child inside Pokémon Center",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/verdanturf-town"
     }
   ],
   "trainers": [],

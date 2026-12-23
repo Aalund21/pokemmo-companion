@@ -68,6 +68,38 @@
       ],
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    },
+    {
+      "id": "great-ball",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "location": "Grass north of Eterna-side entrance",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Southwestern approach from Celestic Town",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "hidden",
+      "location": "Elevated area on east side",
+      "quantity": 1,
+      "requires": [
+        "Rock Climb"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [],

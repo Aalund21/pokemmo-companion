@@ -82,6 +82,17 @@
         "Strength"
       ],
       "quantity": null
+    },
+    {
+      "id": "great-ball-hidden",
+      "name": "Great Ball",
+      "kind": "hidden",
+      "floor": "Third level",
+      "location": "Left side of upper exterior level",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/mt-ember"
     }
   ],
   "trainers": [
@@ -192,7 +203,7 @@
     "Source prose misnames mountain as Ember Spa; title and Kindle Road connection identify Mt. Ember. Strength and Rock Smash listed. Separate exterior and two interior groups; do not merge same-named floors. Ruby key item beyond Strength puzzles."
   ],
   "coverage": {
-    "items": "Six listed pickups/gift including Ruby",
+    "items": "Seven listed pickups/gift including Ruby; hidden Great Ball distinct from visible pickup",
     "trainers": "Five cards, three rematch-listed",
     "encounters": "Outdoor and cave tables; official local export primary"
   },

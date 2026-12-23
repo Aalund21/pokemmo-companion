@@ -51,6 +51,57 @@
         "Dive"
       ],
       "floor": "Underwater"
+    },
+    {
+      "id": "super-repel",
+      "name": "Super Repel",
+      "kind": "item",
+      "location": "Western surface approach from Mossdeep",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "South of the western pair of trainers",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "Northwest of eastern Dive exit",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "pearl-underwater",
+      "name": "Pearl",
+      "kind": "hidden",
+      "floor": "Underwater",
+      "location": "Rock reached by diving south from the western Rare Candy island",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [],
@@ -59,7 +110,7 @@
     "Underwater cross-source confirms first dive-point Heart Scale; exact tile not established."
   ],
   "coverage": {
-    "items": "Partial: one hidden pickup confirmed from Underwater PDF; remaining route-specific table pending",
+    "items": "Partial: five source-listed pickups including surface and underwater routes",
     "trainers": "Partial source review; trainer roster unavailable"
   }
 }
