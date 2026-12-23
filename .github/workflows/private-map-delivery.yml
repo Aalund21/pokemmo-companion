@@ -75,6 +75,8 @@ on:
       - 'v5-preview/tests/incremental-map-refresh-browser.cjs'
       - 'v5-preview/tests/unova-map-refresh-browser.cjs'
       - 'v5-preview/tests/unova-player-view-browser.cjs'
+      - 'v5-preview/tests/map-npc-marker-browser.cjs'
+      - 'v5-preview/beta-map-content-links.cjs'
       - '.github/workflows/private-map-delivery.yml'
   workflow_dispatch:
 permissions:
@@ -122,4 +124,5 @@ jobs:
           node tests/incremental-map-refresh-browser.cjs
           node tests/unova-map-refresh-browser.cjs
           node tests/unova-player-view-browser.cjs
+          node tests/map-npc-marker-browser.cjs
           node tests/atlas-tile-actions-browser.cjs
