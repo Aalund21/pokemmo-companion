@@ -116,12 +116,13 @@
     },
     {
       "id": "ether",
-      "name": "Ether",
+      "name": "Max Ether",
       "kind": "hidden",
       "location": "East of NW corner",
       "quantity": null,
       "requires": null,
-      "note": "Source lists Ether; Rawst description separately mentions Max Ether, no additional Max Ether objective inferred"
+      "note": "Current community source lists Max Ether; earlier source used Ether. Keep a single pickup; hidden placement unverified, original visible marker not used.",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/berry-forest"
     },
     {
       "id": "rawst-berry",

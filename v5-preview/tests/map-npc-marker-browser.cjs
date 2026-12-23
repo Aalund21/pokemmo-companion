@@ -27,11 +27,11 @@ const {chromium}=require('playwright');
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
     const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json'),require('../routes/kanto-silph-co.json'),require('../routes/kanto-s-s-anne.json')])+';');
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json'),require('../routes/kanto-silph-co.json'),require('../routes/kanto-s-s-anne.json'),require('../routes/kanto-underground-route-5-6.json'),require('../routes/kanto-underground-route-7-8.json')])+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn'].includes(url.searchParams.get('region'))||['Pewter City','Silph Co.','S.S. Anne'].includes(url.searchParams.get('area')))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn'].includes(url.searchParams.get('region'))||['Pewter City','Silph Co.','S.S. Anne','Underground Route 5-6','Underground Route 7-8'].includes(url.searchParams.get('area')))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -285,6 +285,32 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Inspect Native object — role unverified',exact:true}).click();
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>captainView.dispose());
+    // The shared native Underground Path name must resolve two different
+    // canonical corridors, even for an identical item and legacy type.
+    const recs=require('../beta-map-content-links.cjs').regionalRecords.filter(r=>r.code==='BPRE'&&['1_31','1_34'].includes(r.section)&&r.id==='super-potion');
+    assert.equal(recs.length,2);
+    const corridorMarkers=Object.fromEntries(recs.map(r=>[r.section,regionalMarkerAnnotation(r.code,r.section,{type:r.type,key:r.key,script:r.script,role:r.role,x:r.x,z:r.z,nativeItemName:r.originalName})]));
+    await page.evaluate(corridorMarkers=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1_31':'Underground Path · North–south tunnel','1_34':'Underground Path · East–west tunnel'},groups:{'Underground Path':['1_31','1_34']},unit:1};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      const sid=url.includes('1_34')?'1_34':'1_31';
+      return json({schema:1,release,region:'BPRE',sectionId:sid,payload:{sectionId:sid,region:'BPRE',section:{bounds:sid==='1_31'?[0,0,8,64]:[0,0,80,9],cells:[],markers:[corridorMarkers[sid]]},images:{}}});
+     });
+     window.corridorView=api.mount({host:document.querySelector('main'),regionName:'Kanto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return corridorView.open('1_31');
+    },corridorMarkers);
+    await page.getByRole('heading',{name:'Underground Path · North–south tunnel · 1_31'}).waitFor();
+    await page.getByRole('button',{name:'Inspect Super Potion',exact:true}).click();
+    await read(/Super Potion[\s\S]+Hidden item[\s\S]+first blue band from north/);
+    await page.evaluate(()=>corridorView.open('1_34'));
+    await page.getByRole('heading',{name:'Underground Path · East–west tunnel · 1_34'}).waitFor();
+    await page.getByRole('button',{name:'Inspect Super Potion',exact:true}).click();
+    await read(/Super Potion[\s\S]+Hidden item[\s\S]+lights six and seven counting from east/);
+    await page.evaluate(()=>corridorView.dispose());
+
 
 
 

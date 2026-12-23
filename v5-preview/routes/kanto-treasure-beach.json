@@ -64,6 +64,61 @@
       "quantity": null,
       "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "pearl-south",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "West tile of the lowest sand patch",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "Source-listed reference; current exact placement and repeatability not confirmed."
+    },
+    {
+      "id": "pearl-ne",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Northeast of the first Pearl; reported offset differs slightly from original marker",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "Source-listed reference; current exact placement and repeatability not confirmed."
+    },
+    {
+      "id": "stardust-se",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Southeast corner",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "Source-listed reference; current exact placement and repeatability not confirmed."
+    },
+    {
+      "id": "stardust-mid",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Middle of shoreline",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "Source-listed reference; current exact placement and repeatability not confirmed."
+    },
+    {
+      "id": "stardust-nw",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Western tile in the lower row of northwestern sand patch",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/treasure-beach",
+      "note": "Source-listed reference; current exact placement and repeatability not confirmed."
     }
   ],
   "trainers": [],
@@ -72,7 +127,7 @@
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "4 historical item references; current availability unverified",
+    "items": "Nine source-listed and historical hidden references; exact placement and recurrence unverified",
     "trainers": "No trainer rosters reviewed"
   }
 }
