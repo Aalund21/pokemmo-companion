@@ -44,7 +44,7 @@
       "id": "green-shard",
       "name": "Green Shard",
       "kind": "gift",
-      "location": "Man in side chamber reached on return from the deep room; source lists a yes response for Green Shard.",
+      "location": "NPC associated with Unown event",
       "quantity": 1,
       "requires": [],
       "requirementsUnknown": true
