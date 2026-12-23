@@ -134,7 +134,7 @@
     },
     {
       "id": "npc:kanto:route-13:beauty-shelia",
-      "name": "Beauty Shelia",
+      "name": "Beauty Sheila",
       "team": [
         {
           "species": null,
@@ -148,7 +148,9 @@
       "listedReward": 1624,
       "rematchListed": true,
       "teamStatus": "Species unavailable in rendered trainer table",
-      "rewardStatus": "Source-listed payout; verify in game"
+      "rewardStatus": "Source-listed payout; verify in game",
+      "identityReviewNote": "Source and original marker agree on Sheila; preserve earlier Shelia record ID and historical battle data.",
+      "identitySource": "https://pikammo.fr/Pokemmo/en/money/trainer-runs"
     },
     {
       "id": "npc:kanto:route-13:picnicker-valerie",

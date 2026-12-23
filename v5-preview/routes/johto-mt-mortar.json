@@ -415,7 +415,7 @@
   "trainers": [
     {
       "id": "npc:johto:mt-mortar:maniac-harrison",
-      "name": "Maniac Harrison",
+      "name": "Poké Maniac Harrison",
       "team": [
         {
           "species": null,
@@ -430,7 +430,9 @@
       "rematchListed": true,
       "floor": "Lower Cave",
       "teamStatus": "Species unresolved from source sprite cards",
-      "rewardStatus": "Source-listed; gameplay verification pending"
+      "rewardStatus": "Source-listed; gameplay verification pending",
+      "identityReviewNote": "Original and independent PokeMMO trainer names agree; older source displayed Maniac Harrison. Stable ID and older team/reward evidence retained.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
     },
     {
       "id": "npc:johto:mt-mortar:super-nerd-markus",

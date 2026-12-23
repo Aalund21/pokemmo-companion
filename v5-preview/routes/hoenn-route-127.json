@@ -131,7 +131,20 @@
       "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-127:black-belt-koji",
+      "name": "Black Belt Koji",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Historical PokeMMO player report lists Koji on Route 127, matching the original marker. Current team and rematch status unverified.",
+      "rewardStatus": "No current verified payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/",
+      "note": "Later community trainer-run table instead groups Koji under Route 115; do not treat the original Route 127 marker as a current-game verified placement."
+    }
+  ],
   "navigationNotes": [
     "Water route with separate underwater mapping required where applicable. Item and trainer tables inaccessible; no invented Dive portals.",
     "Underwater cross-source confirms first dive-point Heart Scale; exact tile not established."

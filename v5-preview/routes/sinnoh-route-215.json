@@ -118,7 +118,7 @@
   "trainers": [
     {
       "id": "npc:sinnoh:route-215:ruin-maniac-clavin",
-      "name": "Ruin Maniac Clavin",
+      "name": "Ruin Maniac Calvin",
       "team": [
         {
           "species": null,
@@ -132,7 +132,9 @@
       "listedReward": 1104,
       "rematchListed": false,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "identityReviewNote": "Native identity and independent PokeMMO player trainer report agree on Calvin, older source displayed Clavin; stable ID and older battle information preserved.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-215:jogger-craig",

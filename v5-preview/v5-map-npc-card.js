@@ -100,7 +100,14 @@ function regionalItemCandidate(m,ref){
 function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
- if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId)||!Array.isArray(ref.gifts))return null;
+ if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId&&!link.npcId)||!Array.isArray(ref.gifts))return null;
+ if(link.npcId){
+  if(m.referenceNpc!==true||link.trainerId||link.giftIds.length||!Array.isArray(ref.npcs))return null;
+  const candidates=ref.npcs.filter(n=>n.id===link.npcId);
+  if(candidates.length!==1)return null;const n=candidates[0];
+  if(n.name!==link.name||n.source!==link.source||typeof n.role!=='string'||!n.role.trim()||typeof n.location!=='string'||!n.location.trim()||!Array.isArray(n.itemIds)||n.itemIds.length)return null;
+  return {...link,gifts:[],npc:n};
+ }
  // GBA native scripts may be unresolved. Only the exact server-reviewed marker
  // kind and its uniquely scoped canonical link can authorize a provisional card.
  if(m.script==='unresolved'&&(link.trainerId?m.referenceTrainer!==true:m.referenceGift!==true||!link.giftIds.length))return null;
@@ -160,6 +167,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
     note(body,interaction.evidence);source(body,interaction.source);
     if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
+    if(interaction.npc){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);}
    }else if(match){
     note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);

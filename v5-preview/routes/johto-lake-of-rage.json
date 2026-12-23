@@ -69,7 +69,41 @@
       ]
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:lake-of-rage:fisherman-andre",
+      "name": "Fisherman Andre",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    },
+    {
+      "id": "npc:johto:lake-of-rage:fisherman-raymond",
+      "name": "Fisherman Raymond",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    },
+    {
+      "id": "npc:johto:lake-of-rage:ace-trainer-lois",
+      "name": "Ace Trainer Lois",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Lake layout varies during rain/flood; Cut and Surf listed for navigation. Fisher Pete Magikarp size challenge source-listed; reward unknown. Special triple battle is storyline encounter, not a rematch."
   ],

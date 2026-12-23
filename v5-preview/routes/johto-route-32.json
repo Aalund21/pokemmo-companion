@@ -389,6 +389,17 @@
       "rewardStatus": "Source-listed payout; actual battle stage unverified",
       "notes": "Battle stage not identified; source includes mixed low and high levels.",
       "stageUnresolved": true
+    },
+    {
+      "id": "npc:johto:route-32:bird-keeper-peter",
+      "name": "Bird Keeper Peter",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
     }
   ],
   "navigationNotes": [

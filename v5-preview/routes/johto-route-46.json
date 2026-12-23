@@ -116,7 +116,7 @@
     },
     {
       "id": "npc:johto:route-46:hiker-baily",
-      "name": "Hiker Baily",
+      "name": "Hiker Bailey",
       "team": [
         {
           "species": null,
@@ -142,7 +142,9 @@
       "listedReward": 1040,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "identityReviewNote": "Original and independent PokeMMO trainer names agree; older source displayed Hiker Baily. Stable ID and older team/reward evidence retained.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
     }
   ],
   "navigationNotes": [

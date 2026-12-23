@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,941);
+ assert.equal(regionalRecords.length,984);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,179);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,141);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,131);
+ assert.equal(regionalActorRecords.length,871);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,831);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,797);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -453,8 +453,8 @@ test('Sinnoh Victory Road item candidates remain floor-specific and trainer-land
 test('source-listed Sinnoh trainer cards preserve battle identity across paired sprites and gym room variants',()=>{
  const {regionalActorRecords}=require('../beta-map-content-links.cjs');
  const all=regionalActorRecords.filter(r=>r.source?.includes('189432-every-single-trainer-rebattle-payout-in-sinnoh'));
- assert.equal(all.length,91);
- assert.equal(new Set(all.map(r=>r.trainerId)).size,82);
+ assert.equal(all.length,314);
+ assert.equal(new Set(all.map(r=>r.trainerId)).size,303);
  const rows=['sinnoh-route-209','sinnoh-lost-tower','sinnoh-hearthome-city','sinnoh-victory-road','sinnoh-iron-island'].map(n=>require('../routes/'+n+'.json'));
  const ref=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
  const cave=ref('Lost Tower','Sinnoh'),route=ref('Route 209','Sinnoh');
@@ -484,4 +484,48 @@ test('source identity correction retains progress IDs and never treats 2018 payo
   const r=lookup(area,region);assert.equal(r.trainers.length,n);
   for(const t of r.trainers){assert.deepEqual(t.team,[]);assert.equal(t.rematchListed,null);assert.equal(t.listedReward,null);assert.match(t.rewardStatus,/not a base or guaranteed current payout/);}
  }
+});
+
+test('non-collectible NPC services require exact reviewed actor and scoped canonical role',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const rows=['sinnoh-great-marsh','sinnoh-route-227'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
+ assert.equal(marsh.gifts.length,0);
+ const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,2);
+ for(const r of annotated){
+  const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
+  const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
+  const ref=lookup(r.area,'Sinnoh');assert.equal(m.referenceNpc,true);assert.equal(m.referenceGift,undefined);
+  const match=regionalInteractionCandidate(m,ref);assert.equal(match.npc.id,r.npcId);assert.deepEqual(match.gifts,[]);assert.equal(match.trainer,undefined);
+  for(const wrong of [{referenceArea:'Wrong area'},{referenceNpc:false},{key:key+'x'},{script:script+1},{sectionId:'wrong'}])assert.equal(regionalInteractionCandidate({...m,...wrong},ref),null);
+  assert.equal(regionalMarkerAnnotation(r.code,r.section,{...original,x:x+1}).referenceNpc,undefined);
+  assert.equal(regionalInteractionCandidate(m,{...ref,npcs:[]}),null);
+  assert.equal(regionalInteractionCandidate(m,{...ref,npcs:[...ref.npcs,...ref.npcs]}),null);
+  const changed=ref.npcs.map(n=>({...n,itemIds:['unrelated']}));
+  assert.equal(regionalInteractionCandidate(m,{...ref,npcs:changed}),null);
+  const route=rows.find(row=>row.name===r.area);
+  const dup={...route,npcs:[...route.npcs,...route.npcs]};
+  assert.equal(createReferenceIndex('const V5Routes='+JSON.stringify([dup])+';')(r.area,'Sinnoh').mapInteractionLinks[r.section+':'+r.key],undefined);
+ }
+});
+
+test('area-indexed actor links are identical to exact full-registry filtering, including unknown areas',()=>{
+ const {regionalActorRecords,regionalInteractionLinks}=require('../beta-map-content-links.cjs');
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const routes=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const codes={Johto:'IPKE',Sinnoh:'CPUE',Hoenn:'BPEE',Kanto:'BPRE'};
+ const reference=route=>{
+  const result=Object.create(null),code=codes[route?.region];
+  for(const r of regionalActorRecords){
+   if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>(route.items||[]).filter(i=>i.kind==='gift'&&i.id===id&&!i.identityUnknown&&!i.stageUnresolved).length===1))continue;
+   if(r.npcId&&(r.trainerId||r.giftIds.length||(route.npcs||[]).filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||(route.npcs||[]).filter(n=>n.id===r.npcId).length!==1))continue;
+   if(!r.trainerId&&!r.giftIds.length&&!r.npcId)continue;
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId}:{}),...(r.npcId?{npcId:r.npcId}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+  }
+  return result;
+ };
+ for(const r of routes)assert.deepEqual(regionalInteractionLinks(r),reference(r));
+ for(const r of [null,{}, {region:'Johto',name:'unknown'}, {region:'Kanto',name:'Route 30'}])assert.deepEqual(regionalInteractionLinks(r),reference(r));
 });

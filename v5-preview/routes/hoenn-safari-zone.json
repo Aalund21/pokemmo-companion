@@ -24,13 +24,129 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "Northwestern corner after crossing Acro Bike bridge and descending stairs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "chesto-berry",
+      "name": "Chesto Berry",
+      "kind": "item",
+      "location": "Southwestern pond, reached by surfing west from entrance",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "tm-solar-beam",
+      "name": "TM - Solar Beam",
+      "kind": "item",
+      "location": "North shore of pond reached with Mach Bike and Surf",
+      "quantity": null,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Southern area near a man after descending stairs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "North of the waterfall and lake",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "hidden",
+      "location": "Western side after traversing northeastern sector",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "nugget-visible",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Western path after Zinc",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. Exact original marker candidate."
+    },
+    {
+      "id": "nugget-hidden",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Near hidden PP Up, south of stairs",
+      "quantity": null,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. No exact map marker reviewed."
+    },
+    {
+      "id": "figy-berry",
+      "name": "Figy Berry",
+      "kind": "item",
+      "location": "After surfing north and climbing waterfall",
+      "quantity": null,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "note": "Historical PokeMMO community walkthrough, current placement and requirements unverified. No exact map marker reviewed."
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Source describes 500 Pokeyen admission, 30 Safari Balls, 600 steps and Pokéblock Case requirement; confirm in PokeMMO before applying limits. Six encounter sectors: North, Northeast, Northwest, South, Southeast, Southwest. Surf listed as navigation utility, not a universal entry requirement. Official local encounter export primary."
   ],
   "coverage": {
-    "items": "No item table in complete source",
+    "items": "Nine historical PokeMMO pickup references; seven source-linked original marker candidates, two remain unlocated. Not independently verified.",
     "trainers": "No trainer table in complete source",
     "encounters": "Six named source tables"
   },

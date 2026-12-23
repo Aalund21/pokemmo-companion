@@ -24,7 +24,162 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "area5-big-mushroom",
+      "name": "Big Mushroom",
+      "kind": "hidden",
+      "location": "Wet grass west of the south entrance",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 5"
+    },
+    {
+      "id": "area5-great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Near first western wet-grass mushroom",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 5"
+    },
+    {
+      "id": "area3-leaf-stone",
+      "name": "Leaf Stone",
+      "kind": "hidden",
+      "location": "Water northwest of the middle rail tracks",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 3"
+    },
+    {
+      "id": "area3-great-ball",
+      "name": "Great Ball",
+      "kind": "item",
+      "location": "Northwest of the two trees southwest of rail tracks",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 3"
+    },
+    {
+      "id": "area1-poke-ball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "Northern water detour before Yellow Shard",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 1"
+    },
+    {
+      "id": "area1-yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "North of Poké Ball on western side of rails",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 1"
+    },
+    {
+      "id": "area1-rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Water west of Yellow Shard",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 1"
+    },
+    {
+      "id": "area2-blue-shard",
+      "name": "Blue Shard",
+      "kind": "item",
+      "location": "Northeast of Rare Candy across rail tracks",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 2"
+    },
+    {
+      "id": "area2-toxic-plate",
+      "name": "Toxic Plate",
+      "kind": "hidden",
+      "location": "Northeast part of Area 2 in water near a broken tree",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/",
+      "floor": "Area 2"
+    },
+    {
+      "id": "area4-hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "hidden",
+      "location": "Near trees in water south of Area 2",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 4"
+    },
+    {
+      "id": "area4-green-shard",
+      "name": "Green Shard",
+      "kind": "item",
+      "location": "Near hidden Hyper Potion",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 4"
+    },
+    {
+      "id": "area4-poke-ball",
+      "name": "Poké Ball",
+      "kind": "item",
+      "location": "South of Green Shard past ledge",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 4"
+    },
+    {
+      "id": "area6-red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "Southeastern water detour from Area 4",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 6"
+    },
+    {
+      "id": "area6-max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Water south of Red Shard",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Area 6"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Safari area with encounter sectors including numbered areas. Preserve local encounter import sector identities; do not substitute wiki rates or assume daily rotating species. Mud and tall-grass movement, transportation, fees and reset mechanics require gameplay evidence.",
@@ -32,7 +187,7 @@
     "The July 2026 update confirms some semi-random daily spawns. Preserve distinct encounter sectors; no current species, rates or reset time inferred."
   ],
   "coverage": {
-    "items": "Owner PDF ends during Area 6 encounters; no item table visible",
+    "items": "Fourteen source-listed item pickups across six areas, exact live placement and access unverified.",
     "trainers": "No table visible",
     "encounters": "Areas 1–5 visible; Area 6 partial"
   },
@@ -61,5 +216,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:great-marsh:shard-giver",
+      "name": "Random shard giver",
+      "location": "Area 6, near southern exit southwest of Red Shard and Max Repel",
+      "kind": "Random reward reference",
+      "role": "Speak to the source-described green-haired person to receive a random shard. Current reward colors, odds, reset and availability are not established.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Source-listed NPC interaction; current behavior and exact actor placement not independently verified."
+    }
+  ]
 }
