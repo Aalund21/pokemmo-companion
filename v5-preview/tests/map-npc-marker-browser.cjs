@@ -296,7 +296,7 @@ const {chromium}=require('playwright');
      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
      const client=api.createClient(async url=>{
       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
-      return json({schema:1,release,region:'CPUE',sectionId:'500',payload:{sectionId:'500',region:'CPUE',section:{bounds:[0,0,16,16],cells:[],markers:[healer,wrongHealer]},images:{}}});
+      return json({schema:1,release,region:'CPUE',sectionId:'500',payload:{sectionId:'500',region:'CPUE',section:{bounds:[0,0,1,1],cells:[{x:0,z:0}],markers:[healer,wrongHealer]},images:{}}});
      });
      window.healerView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
      return healerView.open('500');
