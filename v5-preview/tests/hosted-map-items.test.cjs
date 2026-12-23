@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1372);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1292);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1250);
+ assert.equal(regionalActorRecords.length,1482);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1328);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1285);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -495,7 +495,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,12);
+ const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,26);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -638,4 +638,59 @@ test('dojo reward balls and Koichi share one exclusive objective group; source-l
  assert.deepEqual(amber.gifts.map(g=>g.id),['museum-amber']);
  assert.equal(regionalActorRecords.some(r=>r.code==='BPRE'&&r.section==='6_0'&&r.key==='object5'),false); // disputed TM/tutor not assigned
  for(const key of ['object0','object2'])assert.deepEqual(regional('BPEE','11_2',key,'Rustboro City','Hoenn').gifts.map(g=>g.id),['stone-letter','stone-pokenav','devon-exp']);
+});
+
+test('DS story role anchors select only the matching actor and exact source gift, including moved actors',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const rows=['johto-lake-of-rage','johto-mahogany-town','johto-ice-path','johto-glitter-lighthouse','johto-goldenrod-tunnel','johto-route-29','johto-route-31','johto-goldenrod-radio-tower','sinnoh-jubilife-city','sinnoh-oreburgh-gate','sinnoh-sandgem-town','sinnoh-iron-island','sinnoh-canalave-city','sinnoh-stark-mountain','sinnoh-wayward-cave'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const get=(code,sec,key,region,area)=>{
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===sec&&x.key===key);
+  const {type,script,role,x,z,graphics}=r;
+  const original={key,type,script,role,x,z,graphics};
+  const m={...regionalMarkerAnnotation(code,sec,original),type:'regional',sectionId:sec};
+  assert.equal(regionalInteractionCandidate({...m,sectionId:'wrong'},lookup(area,region)),null);
+  return regionalInteractionCandidate(m,lookup(area,region));
+ };
+ assert.match(get('IPKE','88','o8','Johto','Lake of Rage').npc.role,/Mahogany/);
+ assert.match(get('IPKE','116','o7','Johto','Mahogany Town').npc.role,/hidden stairs/);
+ assert.match(get('IPKE','120','o2','Johto','Ice Path').npc.role,/push her south/);
+ assert.deepEqual(get('IPKE','33','o10','Johto','Route 29').gifts.map(x=>x.id),['tuscany-spoon']);
+ assert.deepEqual(get('IPKE','97','o1','Johto','Route 31').gifts.map(x=>x.id),['gate-recorder']);
+ assert.equal(get('IPKE','189','o2','Johto','Goldenrod Radio Tower').trainer.id,'npc:johto:goldenrod-radio-tower:executive-petrel-area');
+ assert.equal(regionalActorRecords.some(x=>x.code==='IPKE'&&x.section==='189'&&x.key==='o0'&&x.trainerId?.includes('petrel')),false);
+ assert.deepEqual(get('CPUE','3','o31','Sinnoh','Jubilife City').gifts.map(x=>x.id),['looker-recorder']);
+ assert.deepEqual(get('CPUE','3','o30','Sinnoh','Jubilife City').gifts.map(x=>x.id),['tv-fashion']);
+ assert.equal(get('CPUE','24','o3','Sinnoh','Jubilife City').gifts[0].id,'condo-claw');
+ assert.deepEqual(get('CPUE','422','o4','Sinnoh','Sandgem Town').gifts.map(x=>x.id),['oak-national']);
+ assert.equal(get('CPUE','258','o10','Sinnoh','Oreburgh Gate').gifts[0].floor,'1F');
+ assert.deepEqual(get('CPUE','293','o4','Sinnoh','Iron Island').gifts.map(x=>x.id),['riley-riolu-egg']);
+ assert.equal(get('CPUE','40','o2','Sinnoh','Canalave City').npc.name,'Professor Rowan');
+ assert.equal(get('CPUE','40','o4','Sinnoh','Canalave City').npc.name,'Barry');
+ assert.equal(get('CPUE','284','o4','Sinnoh','Wayward Cave').npc.name,'Mira');
+ assert.match(get('CPUE','264','o14','Sinnoh','Stark Mountain').npc.role,/does not award Heatran/);
+});
+
+test('GBA quest gift sources bind exact recipient actors, preserve alternatives, and do not merge story states',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const rows=['kanto-viridian-city','kanto-mt-moon','kanto-silph-co','kanto-route-24','kanto-celadon-city','hoenn-route-110','hoenn-slateport-city','hoenn-mauville-city'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const get=(code,section,key,region,area)=>{
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);
+  const {type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
+  const marker={key,type,script,role,x,z,graphics,...(nativeTrainerName?{nativeTrainerName,nativeTrainerClass}:{})};
+  return regionalInteractionCandidate({...regionalMarkerAnnotation(code,section,marker),type:'regional',sectionId:section},lookup(area,region));
+ };
+ assert.deepEqual(get('BPRE','5_3','object0','Kanto','Viridian City').gifts.map(x=>x.id),['oak-parcel']);
+ const dome=get('BPRE','1_3','object0','Kanto','Mt. Moon'),helix=get('BPRE','1_3','object1','Kanto','Mt. Moon');
+ assert.deepEqual(dome.gifts.map(x=>x.id),['dome']);assert.deepEqual(helix.gifts.map(x=>x.id),['helix']);assert.equal(dome.gifts[0].choiceGroup,helix.gifts[0].choiceGroup);
+ assert.deepEqual(get('BPRE','1_53','object1','Kanto','Silph Co.').gifts.map(x=>x.id),['7f-lapras']);
+ assert.deepEqual(get('BPRE','1_57','object0','Kanto','Silph Co.').gifts.map(x=>x.id),['11f-master-ball']);
+ const grunt=get('BPRE','3_43','object0','Kanto','Route 24');assert.equal(grunt.trainer.id,'npc:kanto:route-24:team-rocket-grunt');assert.deepEqual(grunt.gifts.map(x=>x.id),['nugget']);
+ assert.deepEqual(get('BPRE','10_5','object1','Kanto','Celadon City').gifts.map(x=>x.id),['light-screen','reflect','safeguard']);
+ for(const k of ['object27','object28'])assert.deepEqual(get('BPEE','0_25',k,'Hoenn','Route 110').gifts.map(x=>x.id),['itemfinder']);
+ const scanner=get('BPEE','9_9','object3','Hoenn','Slateport City');assert.deepEqual(scanner.gifts.map(x=>x.id),['scale','tooth']);assert.ok(scanner.gifts.every(x=>x.choiceGroup==='scanner-exchange'));
+ const rydel=get('BPEE','10_1','object0','Hoenn','Mauville City');assert.deepEqual(rydel.gifts.map(x=>x.id),['acro','mach']);assert.ok(rydel.gifts.every(x=>!x.choiceGroup));
 });

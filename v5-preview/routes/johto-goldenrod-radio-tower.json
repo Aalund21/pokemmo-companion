@@ -432,7 +432,8 @@
       "listedReward": 3168,
       "rematchListed": false,
       "teamStatus": "Named roster from owner PDF; source dated 2024; current game verification pending",
-      "rewardStatus": "Source-listed payout; game verification pending"
+      "rewardStatus": "Source-listed payout; game verification pending",
+      "note": "During the Team Rocket takeover, defeat Petrel to obtain the Basement Key. Return to the Goldenrod Underground Tunnel and use it on the locked door on the way to rescue the Radio Director."
     },
     {
       "id": "npc:johto:goldenrod-radio-tower:executive-ariana-area",

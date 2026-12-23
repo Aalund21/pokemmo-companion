@@ -725,7 +725,8 @@
             }
           ]
         }
-      ]
+      ],
+      "note": "Clair does not award the Rising Badge immediately after the Gym battle. Surf north from behind the Gym to the Dragon's Den entrance, then complete the Shrine Master's quiz to finish the Rising Badge story. Whirlpool is for the route inside the cave, not for opening the entrance."
     },
     {
       "id": "npc:johto:blackthorn-city:ace-trainer-paulo",

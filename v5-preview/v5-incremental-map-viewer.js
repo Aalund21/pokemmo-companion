@@ -88,7 +88,9 @@
  }
  function markerGroup(m){
   if(m.type==='warp')return 'Exits';
-  if(m.referenceTrainer===true||m.nativeTrainerName||m.role==='Trainer encounter')return 'Trainers';
+  if(m.referenceTrainer===true)return 'Trainers';
+  if(m.referenceCandidate===true&&(m.referenceGift===true||m.referenceNpc===true))return 'Other';
+  if(m.nativeTrainerName||m.role==='Trainer encounter')return 'Trainers';
   if(m.nativeItemName||/item|apricorn|berry/i.test(m.role||''))return 'Items';
   return 'Other';
  }
