@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {itemKind,regionalItemCandidate,createReferenceLoader}=require('../v5-map-npc-card.js');
 const {createReferenceIndex}=require('../beta-npc-references.cjs');
-const routes=['nuvema-town','route-1','accumula-town'].map(n=>require('../routes/unova-'+n+'.json'));
+const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
 const ref=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
 test('source items carry exact regional scope, kind and unverified requirements; gifts stay out of pickup matches',()=>{
  const r=ref('Route 1'),items=r.collectibles;
@@ -47,7 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,7);
+ assert.equal(records.length,50);
+ assert.equal(new Set(records.map(r=>r.key)).size,50);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -57,7 +58,7 @@ test('provisional map links require exact native key, area, script, sprite and a
   assert.deepEqual(markerAnnotation(row.area,row.key,row.type,{...marker,anchor:[row.anchor[0],row.anchor[1],row.anchor[2]+1,row.anchor[3]]}),{});
   if(row.kind==='item'||row.kind==='hidden'){
    const item=regionalItemCandidate({type:row.type,...valid},ref(row.area));
-   assert.equal(item.id,row.id);assert.deepEqual(item.requires,['Surf']);
+   assert.equal(item.id,row.id);if(row.area==='Route 1')assert.deepEqual(item.requires,['Surf']);
    assert.equal(regionalItemCandidate({type:row.type,...valid,itemRefId:'other'},ref(row.area)),null);
   }
  }
@@ -70,9 +71,9 @@ test('hosted catalog annotates the existing native markers without creating new 
   const zone=Number(row.key.split(':')[0]),[x,y,tx,ty]=row.anchor;
   let z=zoneDirectory.find(z=>z.zone===zone);
   if(!z){z={zone,name:row.area,regional:[]};zoneDirectory.push(z)}
-  if(zone===317){
+  if([317,319,6,321,16,154].includes(zone)){
    if(!z.regional.some(([,cx,cy])=>cx===x&&cy===y)){z.regional.push(['0',x,y]);matrices['0'].push({x,y,location:row.area,nativeImage:'fixture'});}
-  }else interiorArtwork.zones[zone]={'0_0':{path:'fixture.png'}};
+  }else (interiorArtwork.zones[zone]??={})[x+'_'+y]={path:'fixture.png'};
   nativeEntities.records[row.key]={kind:row.type,id:Number(row.key.split(':')[2]),sprite:row.sprite,script:row.script,anchor:row.anchor,conditional:true};
   (nativeEntities.zones[zone]??=[]).push(row.key);
  }
@@ -82,15 +83,71 @@ test('hosted catalog annotates the existing native markers without creating new 
  const html='const D='+JSON.stringify(data)+';const $=id=>document.getElementById(id);',raw=Buffer.from(html);
  const catalog=await buildCatalog({viewer:{data:deflateRawSync(raw),plainBytes:raw.length},manifest});
  const all=catalog.areas.flatMap(a=>a.views.flatMap(v=>v.markers.map(m=>({a:a.name,v,m}))));
- assert.equal(all.length,8);
+ assert.equal(all.filter(x=>['actor','interactable'].includes(x.m.type)).length,records.length+1);
  for(const row of records){
   const [{a,v,m}]=all.filter(x=>x.m.key===row.key);
   assert.equal(a,row.area);assert.equal(m.referenceCandidate,true);assert.equal(m.referenceKind,row.kind);
-  if(row.area==='Route 1'){
-   assert.equal(m.x,row.anchor[0]-23+(row.anchor[2]+.5)/32);
-   assert.equal(m.y,row.anchor[1]-22+(row.anchor[3]+.5)/32);
-  }else{assert.equal(m.x,(row.anchor[2]+.5)/32);assert.equal(m.y,(row.anchor[3]+.5)/32)}
+  const zone=Number(row.key.split(':')[0]), peers=records.filter(r=>Number(r.key.split(':')[0])===zone);
+  assert.equal(m.x,row.anchor[0]-Math.min(...peers.map(r=>r.anchor[0]))+(row.anchor[2]+.5)/32);
+  assert.equal(m.y,row.anchor[1]-Math.min(...peers.map(r=>r.anchor[1]))+(row.anchor[3]+.5)/32);
   assert.equal(m.conditional,true);
  }
  assert.equal(all.find(x=>x.m.key==='390:actor:9').m.referenceCandidate,undefined);
+});
+
+test('second Unova slice binds scoped interactions and pickup requirements, leaving disputed pairs unplaced',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ const r=ref('Striaton City'),d=ref('Dreamyard'),route2=ref('Route 2'),route3=ref('Route 3');
+ assert.equal(r.mapInteractionLinks['10:actor:0'].id,'interaction:unova:striaton-city:fennel');
+ assert.equal(r.mapInteractionLinks['10:actor:1'].id,'interaction:unova:striaton-city:amanita');
+ assert.equal(r.mapInteractionLinks['15:actor:5'].id,'interaction:unova:striaton-city:cheren');
+ assert.equal(r.mapInteractionLinks['7:actor:0'].id,'gym-water');
+ assert.equal(d.mapInteractionLinks['152:actor:0'].id,'interaction:unova:dreamyard:early-monkey-giver');
+ assert.deepEqual(route2.collectibles.find(i=>i.id==='southwest-candy').requires,['Strength']);
+ assert.deepEqual(d.collectibles.find(i=>i.id==='east-repel').requires,['Cut']);
+ assert.equal(route3.collectibles.find(i=>i.id==='great-ball').kind,'hidden');
+ for(const id of ['east-potion','east-ball','northwest-potion','northwest-ball','mom-shoes','south-potion','crate-awake-w','heal-ball']){
+  assert.equal(records.some(row=>row.id===id),false,id);
+ }
+});
+test('reviewed exact item IDs disambiguate duplicates without overriding the source floor',()=>{
+ const marker={type:'object',nativeItemName:'Awakening',role:'Item pickup',referenceCandidate:true,itemRefId:'a',referenceFloor:'B1F'};
+ const ref={collectibles:[{id:'a',name:'Awakening',floor:'B1F',kind:'item'},{id:'b',name:'Awakening',floor:'B1F',kind:'item'}]};
+ assert.equal(regionalItemCandidate(marker,ref).id,'a');
+ assert.equal(regionalItemCandidate({...marker,section:'Cave 2F'},ref),null);
+ assert.equal(regionalItemCandidate({...marker,referenceFloor:'2F'},ref),null);
+ assert.equal(regionalItemCandidate({...marker,referenceFloor:undefined},ref),null);
+ assert.equal(regionalItemCandidate({...marker,nativeItemName:'Potion'},ref),null);
+ assert.equal(regionalItemCandidate({...marker,referenceCandidate:false},ref),null);
+ assert.equal(regionalItemCandidate({...marker,itemRefId:'b'}, {collectibles:[...ref.collectibles,{...ref.collectibles[1]}]}),null);
+ assert.equal(regionalItemCandidate({...marker,itemRefId:'b'}, {collectibles:[ref.collectibles[0],{...ref.collectibles[1],identityUnknown:true}]}),null);
+});
+
+test('Wellspring and Nacrene candidates separate floors and first-visit versus return pickups',()=>{
+ const r=ref('Wellspring Cave'),n=ref('Nacrene City');
+ assert.deepEqual(r.collectibles.find(i=>i.id==='ether').requires,['Surf']);
+ assert.equal(r.collectibles.find(i=>i.id==='tm-detect').floor,'1F');
+ assert.equal(r.collectibles.find(i=>i.id==='tm-focus-blast').floor,'B1F');
+ assert.equal(n.mapInteractionLinks['16:actor:12'].id,'interaction:unova:nacrene-city:bianca-dowsing');
+ assert.equal(n.mapInteractionLinks['26:actor:0'].id,'interaction:unova:nacrene-city:cafe-waitress');
+});
+
+test('Pinwheel candidates preserve separate native exterior and inner landmarks without conflating gifts and same-name pickups',()=>{
+ const r=ref('Pinwheel Forest');
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(r.mapInteractionLinks['154:actor:0'].id,'interaction:unova:pinwheel-forest:rock-smash-giver');
+ assert.equal(records.find(x=>x.key==='154:actor:6').id,'potion1');
+ assert.equal(records.find(x=>x.key==='155:actor:46').id,'potion2');
+ assert.equal(records.find(x=>x.key==='155:interactable:10').id,'mushroom2');
+ assert.equal(records.find(x=>x.key==='155:interactable:9').id,'mushroom3');
+ assert.equal(records.some(x=>x.area==='Pinwheel Forest'&&['ball','hard','skull','moon'].includes(x.id)),false);
+});
+
+test('forest-side bridge gate can point only to the scoped Skyarrow reference, not other Bridge Gate sections',()=>{
+ const {markerAnnotation}=require('../beta-map-content-links.cjs');
+ const native={kind:'actor',sprite:64,script:3,anchor:[0,0,3,2]};
+ assert.equal(markerAnnotation('Bridge Gate','251:actor:1','actor',native).referenceArea,'Skyarrow Bridge');
+ assert.deepEqual(markerAnnotation('Bridge Gate','252:actor:1','actor',native),{});
+ assert.equal(ref('Bridge Gate'),null);
+ assert.equal(ref('Skyarrow Bridge').mapInteractionLinks['251:actor:1'].id,'interaction:unova:skyarrow-bridge:quick-claw-hiker');
 });
