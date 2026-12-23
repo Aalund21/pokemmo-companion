@@ -85,7 +85,7 @@ const {chromium}=require('playwright');
     await page.evaluate(()=>testCard.open('Castelia City',{type:'actor',key:'45:actor:7',script:7108,nativeItemName:'Revive',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'revive',referenceFloor:'47F',section:'55F'}));
     await read(/No exact PokeMMO item reference/);
     await page.evaluate(()=>testCard.open('Castelia City',{type:'actor',key:'40:actor:1',script:5,referenceCandidate:true,referenceKind:'interaction'}));
-    await read(/Evolution stone scientist[\s\S]+Choose one[\s\S]+Water Stone[\s\S]+Fire Stone[\s\S]+Leaf Stone/);
+    await read(/Evolution stone scientist[\s\S]+Choose one[\s\S]+Leaf Stone[\s\S]+Fire Stone[\s\S]+Water Stone/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);

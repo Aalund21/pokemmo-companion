@@ -155,9 +155,10 @@ test('forest-side bridge gate can point only to the scoped Skyarrow reference, n
 test('Castelia Battle Company floor identity and one-choice gifts never conflate the individual actors',()=>{
  const r=ref('Castelia City'),{records}=require('../beta-map-content-links.cjs');
  assert.equal(r.mapInteractionLinks['45:actor:5'].id,'scope');
- assert.equal(r.mapInteractionLinks['45:actor:6'].id,'interaction:unova:castelia-city:battle-company-ball-clerk');
- assert.deepEqual(r.npcs.find(n=>n.id.endsWith('battle-company-ball-clerk')).itemIds,['quick','timer']);
- assert.deepEqual(r.npcs.find(n=>n.id.endsWith('thumb-pier-stone-choice')).itemIds,['stone-water','stone-fire','stone-leaf']);
+ assert.equal(r.mapInteractionLinks['45:actor:6'].id,'interaction:unova:castelia-city:battle-clerk');
+ assert.deepEqual(r.npcs.find(n=>n.id.endsWith('battle-clerk')).itemIds,['quick','timer']);
+ assert.deepEqual(r.npcs.find(n=>n.id.endsWith('thumb-scientist')).itemIds,['stone-leaf','stone-fire','stone-water']);
+ for(const id of ['quick','timer','stone-leaf','stone-fire','stone-water'])assert.equal(r.npcs.filter(n=>n.itemIds.includes(id)).length,1);
  assert.equal(r.mapInteractionLinks['46:actor:0'].id,'interaction:unova:castelia-city:president-geoff');
  const marker={type:'actor',referenceCandidate:true,itemRefId:'revive',referenceFloor:'47F',nativeItemName:'Revive',role:'Item pickup'};
  assert.equal(regionalItemCandidate(marker,r).id,'revive');
