@@ -876,6 +876,78 @@
           "rotation": "Historical community team numbering; current composition and rotation order not independently verified"
         }
       ]
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:tuber-jacky",
+      "name": "Tuber Jacky",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 200 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:sailor-damian",
+      "name": "Sailor Damian",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,664 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:tuber-caitlyn",
+      "name": "Tuber Caitlyn",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 200 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:sailor-samson",
+      "name": "Sailor Samson",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,664 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:fisherman-erick",
+      "name": "Fisherman Erick",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,664 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:pastoria-city:fisherman-walter",
+      "name": "Fisherman Walter",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,664 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [

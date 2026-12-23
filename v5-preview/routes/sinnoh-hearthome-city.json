@@ -743,6 +743,78 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:youngster-donny",
+      "name": "Youngster Donny",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 768 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:lass-molly",
+      "name": "Lass Molly",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 768 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:school-kid-mackenzie",
+      "name": "School Kid Mackenzie",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 768 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:ace-trainer-allen",
+      "name": "Ace Trainer Allen",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 3,264 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:school-kid-chance",
+      "name": "School Kid Chance",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 768 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:hearthome-city:ace-trainer-catherine",
+      "name": "Ace Trainer Catherine",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 3,264 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [

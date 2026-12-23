@@ -345,6 +345,94 @@
       ],
       "variantSource": "https://pokemmo.shoutwiki.com/wiki/Barry",
       "teamStatus": "Detailed community-listed storyline variants; current gameplay verification pending; Exact interaction tile unverified"
+    },
+    {
+      "id": "npc:sinnoh:route-209:pokemon-breeder-albert",
+      "name": "Pokémon Breeder Albert",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,656 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:pokemon-breeder-jennifer",
+      "name": "Pokémon Breeder Jennifer",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,656 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:cowgirl-shelley",
+      "name": "Cowgirl Shelley",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 768 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:jogger-richard",
+      "name": "Jogger Richard",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,536 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:jogger-raul",
+      "name": "Jogger Raul",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,536 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:poke-kid-danielle",
+      "name": "Poké Kid Danielle",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 376 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:twins-emma-lil",
+      "name": "Twins Emma & Lil",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 720 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
+    },
+    {
+      "id": "npc:sinnoh:route-209:young-couple-ty-sue",
+      "name": "Young Couple Ty & Sue",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,304 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     }
   ],
   "navigationNotes": [

@@ -102,7 +102,92 @@
       "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:route-211:bird-keeper-alexandra",
+      "name": "Bird Keeper Alexandra",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,504 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "West"
+    },
+    {
+      "id": "npc:sinnoh:route-211:hiker-louis",
+      "name": "Hiker Louis",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,504 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "West"
+    },
+    {
+      "id": "npc:sinnoh:route-211:ninja-boy-zach",
+      "name": "Ninja Boy Zach",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 576 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "West"
+    },
+    {
+      "id": "npc:sinnoh:route-211:bird-keeper-katherine",
+      "name": "Bird Keeper Katherine",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,632 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "East"
+    },
+    {
+      "id": "npc:sinnoh:route-211:ninja-boy-nick",
+      "name": "Ninja Boy Nick",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 600 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "East"
+    },
+    {
+      "id": "npc:sinnoh:route-211:black-belt-sean",
+      "name": "Black Belt Sean",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,200 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "East"
+    },
+    {
+      "id": "npc:sinnoh:route-211:ruin-maniac-harry",
+      "name": "Ruin Maniac Harry",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,400 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "East"
+    }
+  ],
   "navigationNotes": [
     "Mountain separates eastern and western portions. Item and trainer sections blocked on follow-up; no claims of zero items or trainers."
   ],

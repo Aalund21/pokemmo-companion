@@ -92,7 +92,80 @@
       "floor": "4F"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:lost-tower:youngster-oliver",
+      "name": "Youngster Oliver",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 704 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "2F"
+    },
+    {
+      "id": "npc:sinnoh:lost-tower:pokefan-leonard",
+      "name": "Pokéfan Leonard",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,688 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:sinnoh:lost-tower:roughneck-kirby",
+      "name": "Roughneck Kirby",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,920 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "3F"
+    },
+    {
+      "id": "npc:sinnoh:lost-tower:pokefan-rebekah",
+      "name": "Pokéfan Rebekah",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,688 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:sinnoh:lost-tower:young-couple-mike-nat",
+      "name": "Young Couple Mike & Nat",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,304 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:sinnoh:lost-tower:belle-pa-beth-bob",
+      "name": "Belle & Pa Beth & Bob",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 5,264 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "4F"
+    }
+  ],
   "navigationNotes": [
     "Source marked stub; trainer identities and encounters not established. Do not interpret absence as no battles. Incorrect Pewter links ignored."
   ],

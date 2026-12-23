@@ -257,6 +257,18 @@
       "teamStatus": "Species not visible in rendered source",
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Cycling Road"
+    },
+    {
+      "id": "npc:sinnoh:route-206:hiker-theodore",
+      "name": "Hiker Theodore",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "Named in PokeMMO community rematch inventory; current battle roster, scaling and eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,472 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Path Underneath"
     }
   ],
   "navigationNotes": [
