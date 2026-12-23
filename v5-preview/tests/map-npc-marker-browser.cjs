@@ -31,7 +31,7 @@ const {chromium}=require('playwright');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn','Sinnoh'].includes(url.searchParams.get('region'))||['Pewter City','Pallet Town','Silph Co.','S.S. Anne','Underground Route 5-6','Underground Route 7-8'].includes(url.searchParams.get('area')))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):(['Johto','Hoenn','Sinnoh'].includes(url.searchParams.get('region'))||['Pewter City','Pallet Town','Silph Co.','S.S. Anne','Underground Route 5-6','Underground Route 7-8','Saffron City'].includes(url.searchParams.get('area')))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
