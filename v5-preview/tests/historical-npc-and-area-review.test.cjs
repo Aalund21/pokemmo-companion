@@ -27,7 +27,7 @@ test('historical Pluck stays unresolved while Quick Claw retains its restored ca
  a.deepEqual(notes.filter(n=>n.pr===205),expected);
  for(const n of expected){const r=rows.find(x=>x.id===n.area);a.ok(r);a.equal(n.status,'historical-review-only');}
  const cold=rows.find(r=>r.id==='unova:cold-storage'),route5=rows.find(r=>r.id==='unova:route-5'),desert=rows.find(r=>r.id==='unova:desert-resort'),whirl=rows.find(r=>r.id==='johto:whirl-islands');
- a.ok(cold.trainers.some(t=>t.id==='npc:unova:cold-storage:worker-victor'));a.ok(!route5.trainers.some(t=>/musician preston/i.test(t.name)));a.ok(desert.trainers.find(t=>t.id==='npc:unova:desert-resort:doctor-jerry').team.every(p=>p.species===null));a.equal(leads.filter(x=>x.area===whirl.id).length,9);
+ a.ok(cold.trainers.some(t=>t.id==='npc:unova:cold-storage:worker-victor'));a.ok(!route5.trainers.some(t=>/musician preston/i.test(t.name)));a.ok(desert.trainers.find(t=>t.id==='npc:unova:desert-resort:doctor-jerry').team.every(p=>p.species===null));a.equal(leads.filter(x=>x.area===whirl.id).length,0);a.equal(whirl.items.length,17);for(const id of ['revive-rock','full-restore-wall','max-revive','rare-candy-room','escape-rope','ultra-ball-visible','ultra-ball-wall','calcium','rare-candy-rock']){const item=whirl.items.find(x=>x.id===id);a.ok(item,id);a.equal(item.requirementsUnknown,true);a.match(item.source,/forums\.pokemmo\.com/);}
 });
 
  test('six eastern Unova historical interaction identities retain exact provenance without duplicating canonical objectives',()=>{

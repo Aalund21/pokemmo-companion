@@ -60,6 +60,229 @@
         "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/&do=findComment&comment=2243945"
       ],
       "note": "One-time source-listed HM receipt, separate from optional Riolu Egg escort; current field-use and story gates unverified."
+    },
+    {
+      "id": "star-piece-exterior",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock near exterior house",
+      "floor": "Exterior",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "yellow-shard",
+      "name": "Yellow Shard",
+      "kind": "item",
+      "location": "West stairs branch near entrance",
+      "floor": "B1F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "protector",
+      "name": "Protector",
+      "kind": "item",
+      "location": "West stairs branch near trainer",
+      "floor": "B1F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "East stairs branch",
+      "floor": "B1F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "South end of eastern branch",
+      "floor": "B1F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "star-piece-east",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Northwest of girl trainer on eastern branch",
+      "floor": "B1F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "South of hidden Star Piece on eastern branch",
+      "floor": "B1F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Eastern branch after yellow lift",
+      "floor": "B2F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "heavy-slam",
+      "name": "TM - Heavy Slam",
+      "kind": "item",
+      "location": "Beyond trainer south of Elixir",
+      "floor": "B2F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    },
+    {
+      "id": "star-piece-heavy-slam",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Near Heavy Slam pickup",
+      "floor": "B2F right room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "dusk-ball",
+      "name": "Dusk Ball",
+      "kind": "item",
+      "location": "Northwest of fighting-trainer pair",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "kind": "item",
+      "location": "South of stairs near Dusk Ball branch",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Northwest after two trainers",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "hp-up",
+      "name": "HP Up",
+      "kind": "item",
+      "location": "Southern path past Max Potion",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "star-piece-hp-up",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Northwest of HP Up",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "North of stairs beyond fighting trainers",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "star-piece-pair",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Rock near green-haired trainer pair",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "red-shard",
+      "name": "Red Shard",
+      "kind": "item",
+      "location": "Northwest of green-haired trainer pair",
+      "floor": "B2F left room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "shiny-stone",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "Exit branch after Galactic encounter and lifts",
+      "floor": "B3F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.reddit.com/r/pokemmo/comments/ffc19t/",
+      "additionalSources": [
+        "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+      ]
+    },
+    {
+      "id": "metal-coat-house",
+      "name": "Metal Coat",
+      "kind": "gift",
+      "location": "Exterior house on a return after obtaining the National Pokédex; exact eligibility unverified.",
+      "floor": "Exterior house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     }
   ],
   "trainers": [
@@ -91,7 +314,7 @@
     "The December 16, 2026 PokeMMO patch fixed the missing partner in the Iron Island finale. This confirms partner participation, not a new reward or healing rule. Official: https://forums.pokemmo.com/index.php?/topic/202235-changelog-december-16th-2026/"
   ],
   "coverage": {
-    "items": "Three sourced objectives: Strength HM, optional Riolu Egg and hidden Iron Plate. Full item list not independently verified.",
+    "items": "Source-listed PokeMMO cave pickups, existing HM and Riolu Egg gifts, and hidden Iron Plate; current-game tiles and eligibility not independently verified.",
     "trainers": "One source-backed escort finale; full trainer count, rosters and payouts not verified.",
     "encounters": "Seven source sections summarized; official imported encounter data remains primary"
   },

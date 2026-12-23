@@ -14,8 +14,9 @@ test('conflicting trainer identities and seasonal access remain unresolved',()=>
  a.ok(c.navigationNotes.some(n=>/Swadloon for Doctor Wayne/.test(n)));a.ok(c.trainers.find(t=>t.name==='Doctor Wayne').team.every(p=>p.species===null));
  a.ok(t.navigationNotes.some(n=>/Darrell Darnell/.test(n)));a.ok(t.trainers.find(t=>t.name==='Hiker Darrell').team.every(p=>p.species===null));
 });
-test('nine Whirl Islands leads are preserved without making them collection objectives',()=>{
+test('nine Whirl Islands leads become source-backed collection references without duplicating historical entries',()=>{
  const r=get('johto:whirl-islands'),ids=["revive-rock","full-restore-wall","max-revive","rare-candy-room","escape-rope","ultra-ball-visible","ultra-ball-wall","calcium","rare-candy-rock"], {leads}=require('../reference/historical-item-review-20261206.json');
- const found=leads.filter(x=>x.area===r.id&&ids.includes(x.historicalId));a.equal(found.length,9);a.equal(found.filter(x=>x.name==='Rare Candy').length,2);a.equal(found.filter(x=>x.name==='Ultra Ball').length,2);
- for(const x of found){a.equal(x.status,'historical-review-only');a.equal(x.requirementsUnknown,true);a.equal(r.items.some(i=>i.id===x.historicalId),false);}
+ const found=r.items.filter(x=>ids.includes(x.id));a.equal(found.length,9);a.equal(found.filter(x=>x.name==='Rare Candy').length,2);a.equal(found.filter(x=>x.name==='Ultra Ball').length,2);
+ a.deepEqual(rows.find(x=>x.id===r.id),r);
+ for(const x of found){a.equal(x.requirementsUnknown,true);a.match(x.source,/76529-storyline-guide/);a.ok(x.floor);a.ok(x.location);a.equal(leads.some(i=>i.area===r.id&&i.historicalId===x.id),false);}
 });

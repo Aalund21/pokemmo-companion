@@ -25,7 +25,8 @@ test('historical cave and route item leads preserve gates without becoming canon
  const rusturf=get('hoenn:rusturf-tunnel').trainers.find(t=>t.id==='npc:hoenn:rusturf-tunnel:team-aqua-grunt');
  a.equal(rusturf.listedReward,null);a.deepEqual(rusturf.team,[]);a.notEqual(rusturf.stageUnresolved,true);a.match(rusturf.location,/after Roxanne.*Devon Goods/);a.match(rusturf.teamStatus,/roster and levels not verified/);
  const iron=leads.filter(x=>x.area==='sinnoh:iron-island');
- a.ok(iron.length>=24);a.ok(iron.filter(x=>x.name==='Star Piece').length>=5);
+ a.deepEqual(iron.map(x=>x.historicalId).sort(),['iron-plate','metal-coat-cave','nugget','strength']);
+ const restoredIron=get('sinnoh:iron-island');a.equal(restoredIron.items.length,23);a.equal(restoredIron.items.filter(x=>x.name==='Star Piece').length,5);a.equal(restoredIron.items.filter(x=>x.name==='Iron Plate').length,1);a.equal(restoredIron.items.filter(x=>x.name==='HM - Strength').length,1);
 });
 test('Route 9 promotes only the two sourced pickups; other historical leads remain unverified',()=>{
  const r=get('unova:route-9');A.validate([r]);
