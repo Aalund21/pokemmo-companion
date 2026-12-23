@@ -106,7 +106,9 @@
       "location": "Move tutor near exit",
       "quantity": 1,
       "requires": null,
-      "floor": "3F"
+      "floor": "2F",
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/victory-road-kanto",
+      "note": "Original named Double-Edge tutor is on the 2F exit approach. PokeMMO walkthrough describes descending stairs before the tutor; previous 3F label was not independently verified. Saved collection ID retained."
     },
     {
       "id": "tm-focus-blast-3f",
