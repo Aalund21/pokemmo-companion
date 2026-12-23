@@ -98,3 +98,11 @@ test('regional gender notation and pair conjunctions retain unique exact full tr
  assert.equal(regionalCandidate('TWINS MIA & GINA',ref),null);
  assert.equal(regionalCandidate('Swimmer Elaine',{trainers:[...ref.trainers,{id:'other',name:'Swimmer♀ Elaine'}]}),null);
 });
+
+test('regional native abbreviations preserve exact complete trainer names and refuse collisions',()=>{
+ const {regionalCandidate}=require('../v5-map-npc-card.js');
+ const ref={trainers:[{id:1,name:'Pokémon Ranger Jackson'},{id:2,name:'Pokémon Breeder Kahlil'},{id:3,name:'PokéManiac Donald'},{id:4,name:'Sr. and Jr. Kate & Joy'},{id:5,name:'Cooltrainer Jazmyn'},{id:6,name:'Breeder Lydia'}]};
+ for(const [name,id] of [['PKMN RANGER JACKSON',1],['₧₦ BREEDER KAHLIL',2],['Poké Maniac Donald',3],['SR AND JR KATE & JOY',4],['COOLTRAINER 2 JAZMYN',5],['PKMN BREEDER LYDIA',6]])assert.equal(regionalCandidate(name,ref)?.id,id);
+ for(const name of ['PKMN RANGER JACK','PKMN BREEDER JACKSON','COOLTRAINER 3 JAZMYN','SWIMMER JAZMYN','Maniac Donald','SR AND JR KATE'])assert.equal(regionalCandidate(name,ref),null);
+ ref.trainers.push({id:7,name:'PKMN Ranger Jackson'});assert.equal(regionalCandidate('PKMN RANGER JACKSON',ref),null);
+});
