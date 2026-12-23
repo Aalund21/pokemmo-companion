@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,984);
+ assert.equal(regionalRecords.length,1086);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -416,7 +416,7 @@ test('Sinnoh exact source candidates preserve meadow sequence, separate ruins st
  assert.equal(lookup('Galactic Warehouse','Sinnoh').collectibles.filter(i=>i.id==='galactic-key').length,1);assert.equal(hq.collectibles.some(i=>i.id==='galactic-key'),false);
  assert.deepEqual(hq.trainers.map(t=>[t.name,t.team,t.listedReward,t.stageUnresolved]),[['Cyrus',[],null,true],['Saturn',[],null,true]]);
  const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]]]);
- assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein','pp-up'].includes(r.id)),false);
+ assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein'].includes(r.id)),false);const pp=items('Team Galactic HQ').filter(r=>r.id==='pp-up');assert.equal(pp.length,1);assert.equal(pp[0].floor,'1F');assert.ok(pp[0].originalItemSource.includes('pokeplatinum'));
  const iron=items('Iron Island').filter(r=>r.section==='587');assert.deepEqual(iron.map(r=>[r.id,r.kind]),[['metal-coat-cave','item'],['nugget','hidden']]);
  assert.ok(lookup('Iron Island','Sinnoh').gifts.some(i=>i.id==='metal-coat-house'));
 });
@@ -446,8 +446,9 @@ test('Sinnoh Victory Road item candidates remain floor-specific and trainer-land
   const items=r.filter(x=>x.section===section);assert.equal(items.length,count);assert.ok(items.every(x=>x.floor===floor));
  }
  assert.equal(new Set(r.map(x=>x.id)).size,28);
- const cave=regionalRecords.filter(x=>x.code==='CPUE'&&x.area==='Wayward Cave');assert.equal(cave.length,11);
- assert.deepEqual(cave.filter(x=>x.section==='285').map(x=>x.id),['dusk-stone','stardust']);
+ const cave=regionalRecords.filter(x=>x.code==='CPUE'&&x.area==='Wayward Cave');assert.equal(cave.length,14);
+ assert.deepEqual(cave.filter(x=>x.section==='285'&&x.kind==='hidden').map(x=>x.id),['dusk-stone','stardust']);
+ assert.deepEqual(cave.filter(x=>x.section==='285'&&x.kind==='item').map(x=>x.id),['grip-claw','max-ether','rare-candy']);
 });
 
 test('source-listed Sinnoh trainer cards preserve battle identity across paired sprites and gym room variants',()=>{
@@ -547,4 +548,30 @@ test('story NPC identity evidence keeps gifts scoped and both home variants on o
  const peeko=regionalMarkerAnnotation(briney.code,briney.section,{...marker,key:'object1',x:6,z:3,graphics:211});
  assert.equal(peeko.referenceNpc,undefined);assert.equal(regionalInteractionCandidate({...peeko,type:'regional',sectionId:briney.section},ref),null);
  assert.ok(oak.originalRoleSource.includes('PalletTown_ProfessorOaksLab'));
+});
+
+test('original hidden script identity preserves Ilex mushrooms and Mt. Coronet exterior variants',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const forest=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Ilex Forest'&&r.kind==='hidden');
+ assert.equal(forest.length,9);
+ assert.equal(new Set(forest.map(r=>r.id)).size,9);
+ assert.deepEqual(forest.filter(r=>r.name==='TinyMushroom').map(r=>[r.key,r.id]).sort(),[['b10','mushroom3'],['b6','mushroom2'],['b9','mushroom1']]);
+ const exterior=regionalRecords.filter(r=>r.code==='CPUE'&&r.area==='Mt. Coronet'&&r.floor==='Snowy exterior'&&r.name==='Star Piece');
+ assert.equal(exterior.length,4);
+ for(const id of ['snowy-exterior-star-piece-1','snowy-exterior-star-piece-2']){
+  const m=exterior.filter(x=>x.id===id);assert.equal(m.length,2);assert.equal(m[0].script,m[1].script);assert.notEqual(m[0].section,m[1].section);
+ }
+ const route=require('../routes/sinnoh-mt-coronet.json');
+ for(const id of ['snowy-exterior-star-piece-1','snowy-exterior-star-piece-2'])assert.equal(route.items.filter(x=>x.id===id).length,1);
+});
+
+test('Ruins of Alph chamber item identities and Whirl Islands floor conflicts stay scoped',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const chambers=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Ruins of Alph'&&r.kind==='item'&&['Upper-right','Lower-right','Upper-left','Lower-left'].includes(r.floor));
+ assert.equal(chambers.length,16);assert.equal(new Set(chambers.map(r=>r.id)).size,16);
+ for(const floor of ['Upper-right','Lower-right','Upper-left','Lower-left']){
+  const q=chambers.filter(r=>r.floor===floor);assert.equal(q.length,4);assert.equal(new Set(q.map(r=>r.section)).size,1);assert.ok(q.every(r=>r.originalItemSource.includes('pokeheartgold')));
+ }
+ const lower=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Whirl Islands'&&['max-elixir-lower','full-restore-lower'].includes(r.id));
+ assert.equal(lower.length,2);assert.ok(lower.every(r=>r.floor==='B2F'));assert.equal(lower[0].section,lower[1].section);
 });
