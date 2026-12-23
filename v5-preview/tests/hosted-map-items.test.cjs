@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,894);
+ assert.equal(regionalRecords.length,941);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -436,4 +436,16 @@ test('Sinnoh cave variants share collection objectives and room-specific referen
  assert.equal(chateau.some(r=>['300','302'].includes(r.section)),false);
  const gate=region.filter(r=>r.area==='Oreburgh Gate'&&r.section==='259');assert.equal(gate.length,5);
  assert.deepEqual(gate.map(r=>[r.key,r.id]),[['o14','flash'],['o16','big-pearl'],['o13','reversal'],['o12','earth-plate'],['o11','focus-punch']]);
+});
+
+test('Sinnoh Victory Road item candidates remain floor-specific and trainer-landmark scoped',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const r=regionalRecords.filter(x=>x.code==='CPUE'&&x.area==='Victory Road');
+ assert.equal(r.length,28);
+ for(const [section,floor,count] of [['244','1F',8],['245','2F',6],['246','B1F',5],['247','1F Back 2',9]]){
+  const items=r.filter(x=>x.section===section);assert.equal(items.length,count);assert.ok(items.every(x=>x.floor===floor));
+ }
+ assert.equal(new Set(r.map(x=>x.id)).size,28);
+ const cave=regionalRecords.filter(x=>x.code==='CPUE'&&x.area==='Wayward Cave');assert.equal(cave.length,11);
+ assert.deepEqual(cave.filter(x=>x.section==='285').map(x=>x.id),['dusk-stone','stardust']);
 });
