@@ -176,3 +176,23 @@ test('Nuvema street approaches require a matching reviewed building footprint an
  assert.equal(ref('lab',lab,'v122','Accumula Town'),null);
  assert.equal(ref('lab',lab,'v122','Nuvema Town',{...v,label:'Section 396'}),null);
 });
+
+test('Nuvema home reference uses reciprocal single-tile stairs and fixed downstairs actor only',()=>{
+ const fs=require('node:fs'),html=fs.readFileSync(require('node:path').join(__dirname,'../unova-local-review.html'),'utf8');
+ const code=html.slice(html.indexOf(' function homeReference('),html.indexOf(' function guideEntryIndex('));
+ const get=new Function(code+';return homeReference')();
+ const view=(zone,markers)=>({kind:'native',matrix:null,w:1,h:1,zone,markers});
+ const stair=(key,x,other,key2,arrival)=>({key,type:'warp',x:x/32,y:2.5/32,arrivalKey:key2,destination:{name:'Nuvema Town',zone:other,arrival:[arrival/32,2.5/32]}});
+ const up=stair('390:1',2.5,391,'391:0',9.5),down=stair('391:0',9.5,390,'390:1',2.5);
+ const mom={key:'390:actor:0',type:'actor',script:2,x:6.5/32,y:5.5/32};
+ const ground=view(390,[up,mom]),bedroom=view(391,[down]);
+ const ref=(v,views=[ground,bedroom])=>get('v122','Nuvema Town','mom',v,views);
+ assert.equal(ref(bedroom).points,'6.5,5.5 8.5,5.5 8.5,3.5 9.5,3.5 9.5,2.5');
+ assert.equal(ref(ground).points,'2.5,2.5 2.5,4.5 5.5,4.5 5.5,5.5');
+ assert.equal(ref(ground,[view(390,[up]),bedroom]),null);
+ assert.equal(ref(ground,[view(390,[up,{...mom,conditional:true}]),bedroom]),null);
+ assert.equal(ref(bedroom,[ground,view(391,[{...down,footprint:[2,1]}])]),null);
+ assert.equal(ref(bedroom,[ground,view(391,[{...down,destination:{...down.destination,arrival:[0,0]}}])]),null);
+ assert.equal(ref(bedroom,[ground,bedroom,bedroom]),null);
+ assert.equal(ref(view(392,[])),null);
+});

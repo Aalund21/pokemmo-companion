@@ -104,3 +104,16 @@ the lab. It does not infer the player's exact position, NPC approach,
 stairs, or collision tiles. The separate Pokédex step still opens the lab
 interior. A changed map revision, absent or ambiguous doorway, or different
 floor suppresses the reference line. Reference lines are not verified walks.
+
+### Home staircase and Mom reference
+The Xtransceiver step starts upstairs following the Cheren battle. The
+hosted v122 map catalog already identifies the reciprocal single-tile stair
+pair 391:0 and 390:1 and the unique fixed, nonconditional downstairs NPC
+390:actor:0. The Guide draws a room-to-stair reference approach, then a
+separate line from the downstairs stair to an adjacent tile by the fixed
+NPC, consistent with the player's screenshot and the walkthrough's Mom
+interaction. The exact initial player tile, NPC identity in current gameplay,
+and collision/landing state remain unverified. Ambiguous or changed stair
+records suppress the line; missing actor evidence suppresses the downstairs
+line. No floating destination name boxes in embedded Guide maps; regular
+Map navigation retains its subtle zone labels. No marks or progress changed.
