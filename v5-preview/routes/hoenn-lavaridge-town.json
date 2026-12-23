@@ -77,10 +77,12 @@
       "id": "wobbuffet-egg",
       "name": "Wobbuffet Egg",
       "kind": "gift",
-      "location": "Elderly woman south of hot springs; encounter table calls it Wynaut egg",
+      "location": "Elderly woman south of hot springs",
       "quantity": 1,
       "requires": [],
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/123296-changelog-29072020/",
+      "note": "Official July 2020 update changed the original Wynaut story egg to Wobbuffet. Empty party slot and exact current interaction state not independently confirmed."
     }
   ],
   "trainers": [
