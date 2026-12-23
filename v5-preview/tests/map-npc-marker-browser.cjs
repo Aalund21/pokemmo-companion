@@ -27,11 +27,11 @@ const {chromium}=require('playwright');
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
     const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json')])+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):url.searchParams.get('region')==='Johto'?readFirst(url.searchParams.get('area'),'Johto'):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -141,6 +141,29 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Inspect Hidden item interaction',exact:true}).click();
     await read(/Hidden item[\s\S]+No exact PokeMMO item reference/);
     await page.evaluate(()=>itemView.dispose());
+    // Named room labels may differ from the canonical city. The server's
+    // exact section+script identity preserves the NPC's own gift only.
+    const {regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+    const bike=regionalMarkerAnnotation('IPKE','182',{type:'object',key:'o0',x:8,z:6,script:1,graphics:328,role:'Native object — role unverified'});
+    await page.evaluate(bike=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'182':'Bike Shop'},groups:{'Goldenrod City':[182]},unit:32};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'IPKE',sectionId:'182',payload:{sectionId:'182',region:'IPKE',section:{bounds:[0,0,1,1],cells:[],markers:[bike,{...bike,key:'o1',x:10,referenceCandidate:false,referenceLabel:'Other NPC'}]},images:{}}});
+     });
+     window.bikeView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return bikeView.open('182');
+    },bike);
+    await page.getByRole('heading',{name:'Bike Shop · 182'}).waitFor();
+    await page.getByRole('button',{name:'Inspect Bike Shop owner',exact:true}).click();
+    await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
+    value=await card.innerText();assert.match(value,/Bike Shop owner[\s\S]+Bicycle/);assert.doesNotMatch(value,/Coin Case|Fashion Case|SquirtBottle|Gracidea|Radio Card/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.getByRole('button',{name:'Inspect Other NPC',exact:true}).click();
+    await read(/What happens here hasn’t been verified yet/);
+    await page.evaluate(()=>bikeView.dispose());
+
    }finally{await page.close()}
   }
   console.log('Marker-only dialog passed at 320px and 390px.');

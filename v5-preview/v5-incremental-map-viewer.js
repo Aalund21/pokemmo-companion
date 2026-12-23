@@ -576,7 +576,7 @@
    function inspect(m,sp,title){
     if((m.type==='object'||root.V5MapNpcCard?.itemKind?.(m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
-     void npc.open(group?.name||label(id),{type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,referenceCandidate:m.referenceCandidate,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
+     void npc.open(group?.name||label(id),{type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
      return;
     }
     info.replaceChildren();
@@ -588,7 +588,7 @@
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
-    const markerTitle=warp?label(m.target):nativeTrainerTitle(m)||m.nativeItemName||m.role||m.key||'Interaction';
+    const markerTitle=warp?label(m.target):nativeTrainerTitle(m)||m.nativeItemName||m.referenceLabel||m.role||m.key||'Interaction';
     const g=draw('g',{role:'button',tabindex:0,'aria-label':(warp?'Open ':'Inspect ')+markerTitle});g.style.cursor='pointer';
     const sp=m.type==='object'?(p.facingSprites?.[region]?.[m.graphics]?.[m.nativeInitialFacing]||p.sprites?.[region]?.[m.graphics]):null;
     const action=warp?()=>void open(String(m.target),true,null,{from:id,marker:m}):()=>inspect(m,sp,markerTitle);

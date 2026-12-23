@@ -50,7 +50,14 @@ function itemKind(m){
  if(m.type==='object'&&/^(?:visible )?item(?: pickup| ball| object)?$/i.test(role))return 'item';
  return null;
 }
-const normalizedItemName=n=>typeof n==='string'?n.normalize('NFKC').toLowerCase().replace(/[\s'’‐–—-]+/g,''):'';
+function normalizedItemName(n){
+ if(typeof n!=='string')return '';
+ const key=n.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[\s'’‐–—-]+/g,'');
+ // Equivalent spellings only. Never convert original-game TM numbers,
+ // different potion strengths, or similar-looking item names.
+ const aliases={paralyzeheal:'parlyzheal',paralysisheal:'parlyzheal','guardspec.':'guardspec','xsp.def':'xspdef','xsp.atk':'xspatk'};
+ return Object.hasOwn(aliases,key)?aliases[key]:key;
+}
 function itemFloor(n){
  if(typeof n!=='string')return null;
  const hits=n.toUpperCase().match(/\b(?:B[1-9]\d{0,2}F|[1-9]\d{0,2}F)\b/g)||[];
@@ -69,7 +76,7 @@ function regionalItemCandidate(m,ref){
   const exact=matches.filter(i=>i.id===m.itemRefId);
   if(exact.length!==1||exact[0].identityUnknown||exact[0].stageUnresolved)return null;
   const reviewedFloor=itemFloor(m.referenceFloor),sourceFloor=itemFloor(exact[0].floor);
-  if(floor&&reviewedFloor&&floor!==reviewedFloor)return null;
+  if(floor&&m.referenceFloor&&(!reviewedFloor||floor!==reviewedFloor))return null;
   if(sourceFloor&&sourceFloor!==(reviewedFloor||floor))return null;
   return exact[0];
  }
@@ -80,6 +87,13 @@ function regionalItemCandidate(m,ref){
  });
  return eligible.length===1&&matches.length===1?eligible[0]:
   eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
+}
+function regionalInteractionCandidate(m,ref){
+ if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||!Number.isInteger(m.script))return null;
+ const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
+ if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||!link.giftIds.length||!Array.isArray(ref.gifts))return null;
+ const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
+ return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0])}:null;
 }
 function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
@@ -125,11 +139,15 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    return;
   }
   if(region!=='Unova'){
-   const match=regionalCandidate(m.nativeTrainerName,ref);
-   title.textContent=match?.name||'Interaction';
+   const match=regionalCandidate(m.nativeTrainerName,ref),interaction=regionalInteractionCandidate(m,ref);
+   title.textContent=match?.name||interaction?.name||'Interaction';
    if(match){
     note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);
+   }else if(interaction){
+    note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
+    note(body,interaction.evidence);source(body,interaction.source);
+    for(const g of interaction.gifts)gift(body,g,ref);
    }else note(body,'What happens here hasn’t been verified yet.');
    return;
   }
@@ -166,9 +184,9 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    // Some visual subareas share a generic name (e.g. Bridge Gate). An exact
    // server-annotated actor may point to its canonical area, but never let a
    // generic gate name or an unrelated role identify a different character.
-   const linkedArea=region==='Unova'&&m.type==='actor'&&m.referenceCandidate===true&&m.referenceKind==='interaction'&&typeof m.referenceArea==='string'?m.referenceArea:null;
+   const linkedArea=m.referenceCandidate===true&&typeof m.referenceArea==='string'&&((region==='Unova'&&m.type==='actor'&&m.referenceKind==='interaction')||(region!=='Unova'&&(m.type==='regional'||itemKind(m))))?m.referenceArea:null;
    let ref=await loadReference(linkedArea||name,request.signal);
-   if(linkedArea&&linkedArea!==name){
+   if(region==='Unova'&&linkedArea&&linkedArea!==name){
     const role=ref?.mapInteractionLinks?.[m.key];
     ref=role?.kind===m.referenceKind&&role.script===m.script?{...ref,scriptLinks:{},roleLinks:{}}:null;
    }
@@ -178,6 +196,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate};
 else root.V5MapNpcCard={mount,itemKind};
 })(globalThis);

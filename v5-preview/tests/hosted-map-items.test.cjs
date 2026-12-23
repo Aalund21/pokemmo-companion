@@ -261,7 +261,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  const regions={IPKE:'Johto',CPUE:'Sinnoh'};
  const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
- assert.equal(regionalRecords.length,27);
+ assert.equal(regionalRecords.length,81);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -287,4 +287,40 @@ test('regional map aliases resolve only explicitly reviewed same-region area pai
   const result=lookup(name,region);assert.equal(result.area,canonical);assert.equal(result.requestedArea,name);assert.equal(result.mapReferenceAlias,true);
   assert.equal(lookup(name,'Hoenn'),null);assert.equal(lookup(canonical,region).mapReferenceAlias,undefined);
  }
+});
+
+test('regional gift actors require exact area, section, marker and script; gifts never leak across actors',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const regions={IPKE:'Johto',CPUE:'Sinnoh'};
+ const rows=[...new Set(regionalActorRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ assert.equal(regionalActorRecords.length,13);
+ for(const r of regionalActorRecords){
+  const {key,type,role,script,x,z,graphics}=r;
+  const native={key,type,role,script,x,z,graphics};
+  const anno=regionalMarkerAnnotation(r.code,r.section,native);
+  const m={...anno,type:'regional',sectionId:r.section};
+  const ref=lookup(r.area,regions[r.code]);
+  assert.equal(anno.referenceLabel,r.name);
+  assert.equal(anno.nativeItemName,undefined);
+  assert.deepEqual(regionalInteractionCandidate(m,ref)?.gifts.map(g=>g.id),r.giftIds);
+  for(const mismatched of [{referenceArea:'Wrong place'},{sectionId:'wrong floor'},{script:script+1},{key:key+'x'},{referenceCandidate:false},{referenceKind:'item'}]){
+   assert.equal(regionalInteractionCandidate({...m,...mismatched},ref),null);
+  }
+  for(const mismatched of [{x:x+1},{graphics:graphics+1},{script:script+1},{role:'Other'}]){
+   const wrong={...native,...mismatched};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);
+  }
+  assert.equal(regionalInteractionCandidate(m,{...ref,gifts:ref.gifts.filter(g=>g.id!==r.giftIds[0])}),null);
+  assert.equal(regionalInteractionCandidate(m,{...ref,gifts:[...ref.gifts,ref.gifts.find(g=>g.id===r.giftIds[0])]}),null);
+ }
+ const mom=regionalActorRecords.find(x=>x.name==='Mother');
+ const route=rows.find(r=>r.name===mom.area);
+ const incomplete=createReferenceIndex('const V5Routes='+JSON.stringify([{...route,items:route.items.filter(i=>i.id!=='mom-pokegear')}])+';');
+ assert.equal(incomplete(mom.area,'Johto').mapInteractionLinks[mom.section+':'+mom.key],undefined);
+});
+test('regional item spelling equivalents are conservative and never convert legacy TMs or potion strengths',()=>{
+ const r={collectibles:[{id:'p',name:'Parlyz Heal',kind:'item'},{id:'b',name:'Poké Ball',kind:'item'},{id:'s',name:'Guard Spec',kind:'item'},{id:'h',name:'Hyper Potion',kind:'item'},{id:'tm',name:'TM - Assurance',kind:'item'}]};
+ for(const [name,id] of [['Paralyze Heal','p'],['Paralysis Heal','p'],['Poke Ball','b'],['Guard Spec.','s']])assert.equal(regionalItemCandidate({type:'object',nativeItemName:name},r)?.id,id);
+ for(const name of ['Super Potion','Max Potion','TM46','TM09','constructor','__proto__'])assert.equal(regionalItemCandidate({type:'object',nativeItemName:name},r),null);
 });
