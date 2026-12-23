@@ -561,8 +561,8 @@ function renderHostedCatalog(catalog,id,restore=null){
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
- const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit');
- const guideLayer=guideTo&&guideFrom&&guideTo.length<=100?el('div','',art):null;
+ const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
+ const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
  const details=el('details','',section),summary=el('summary','Map landmarks',details),markerDetail=el('div','',details),records=el('div','',details);markerDetail.setAttribute('aria-live','polite');
@@ -638,7 +638,33 @@ function renderHostedCatalog(catalog,id,restore=null){
   if(!guideEmbed||catalog.version!=='v122'||a.name!=='Nuvema Town'||v.kind!=='native'||v.matrix!=null)return null;
   return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':v.zone===396?'Juniper’s lab':null;
  }
+ // These two streets are visible in the player's Dec 21 screenshot. The
+ // building marker must match the existing reviewed footprint and a unique
+ // native doorway. They are reference approaches, never interaction tiles.
+ function approachReference(version,from,approach,v,m){
+  if(version!=='v122'||from!=='Nuvema Town'||v.kind!=='native'||v.label!=='Outdoor map'||v.w!==1||v.h!==1||
+   m.type!=='warp'||m.conditional||m.destination?.name!==from||!Number.isInteger(m.destination.zone)||
+   !Number.isFinite(m.x)||!Number.isFinite(m.y))return null;
+  const refs={
+   'bianca-house':{box:[6,18,13,23],points:'19.5,23.5 9.5,23.5',name:'Bianca’s house',label:'Reference route along the southern road to Bianca’s house; exact walking tiles not verified'},
+   lab:{box:[5,0,14,5],points:'9.5,23.5 14.5,23.5 14.5,15.5 9.5,15.5 9.5,6.5',name:'Juniper’s lab',label:'Reference route from Bianca’s house toward Juniper’s lab; exact walking tiles not verified'}
+  };
+  const ref=refs[approach];if(!ref||approach==='lab'&&m.destination.zone!==396)return null;
+  const [l,t,r,b]=ref.box.map(n=>n/32);
+  if(!Array.isArray(m.hitbox)||m.hitbox.length!==4||m.hitbox.some((n,i)=>n!==[l,t,r,b][i])||m.x<l||m.x>r||m.y<t||m.y>b)return null;
+  return ref;
+ }
+ function approachMarks(a,v){
+  if(!guideApproach||a?.name!==guideFrom)return [];
+  return (v.markers||[]).filter(m=>resolveConnection(m)&&approachReference(catalog.version,guideFrom,guideApproach,v,m));
+ }
  function guideEntryIndex(a){
+  if(guideApproach){
+   const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
+   if(found.length===1)return found[0];
+   const seasonal=found.filter(i=>catalog.regional?.some(m=>String(m.matrix)===String(a.views[i].matrix)&&m.season===stage.season()));
+   if(seasonal.length===1)return seasonal[0];
+  }
   const room=guideQuery?.get('room');
   if(!guideTo&&['bedroom','downstairs','lab'].includes(room)){
    const matches=a.views.flatMap((v,i)=>guideRoom(a,v)&&v.zone===(room==='bedroom'?391:room==='downstairs'?390:396)?[i]:[]);
@@ -663,7 +689,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   return {points:'9.5,6.5 20.5,6.5 20.5,0.5',label:'Reference route from outside Juniper’s lab to Route 1; exact walking tiles not verified'};
  }
  function drawReferenceCorridor(v,marker){
-  const ref=referenceCorridor(catalog.version,guideFrom,guideTo,v,marker);
+  const ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,marker):referenceCorridor(catalog.version,guideFrom,guideTo,v,marker);
   if(!ref)return false;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.id='guideReferenceCorridor';svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('preserveAspectRatio','none');
@@ -678,14 +704,15 @@ function renderHostedCatalog(catalog,id,restore=null){
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
   guideLayer.replaceChildren();
-  const hits=failures?[]:guideExitMarks(area,v);
+  const hits=failures?[]:guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
   const m=hits[0],corridor=drawReferenceCorridor(v,m),pin=el('div','',guideLayer);pin.id='guideNextMapPin';
-  pin.setAttribute('role','img');pin.setAttribute('aria-label','Next exit: '+guideTo);
+  const targetName=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m).name:guideTo;
+  pin.setAttribute('role','img');pin.setAttribute('aria-label',(guideApproach?'Next building: ':'Next exit: ')+targetName);
   const x=m.x/v.w,y=m.y/v.h;pin.style.left=x*100+'%';pin.style.top=y*100+'%';
   if(x<.32||x>.68)pin.dataset.edge=x<.32?'left':'right';
   if(y>.7)pin.dataset.low='';
-  const label=el('span',(corridor?'Reference route: ':'Next: ')+guideTo,pin);label.id='guideNextMapLabel';label.setAttribute('aria-hidden','true');
+  const label=el('span',(corridor?'Reference route: ':'Next: ')+targetName,pin);label.id='guideNextMapLabel';label.setAttribute('aria-hidden','true');
  }
  function layoutExits(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||section.hidden)return;
