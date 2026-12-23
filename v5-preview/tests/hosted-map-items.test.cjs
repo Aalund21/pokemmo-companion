@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,151);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,113);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,103);
+ assert.equal(regionalActorRecords.length,179);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,141);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,131);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -453,8 +453,8 @@ test('Sinnoh Victory Road item candidates remain floor-specific and trainer-land
 test('source-listed Sinnoh trainer cards preserve battle identity across paired sprites and gym room variants',()=>{
  const {regionalActorRecords}=require('../beta-map-content-links.cjs');
  const all=regionalActorRecords.filter(r=>r.source?.includes('189432-every-single-trainer-rebattle-payout-in-sinnoh'));
- assert.equal(all.length,76);
- assert.equal(new Set(all.map(r=>r.trainerId)).size,67);
+ assert.equal(all.length,91);
+ assert.equal(new Set(all.map(r=>r.trainerId)).size,82);
  const rows=['sinnoh-route-209','sinnoh-lost-tower','sinnoh-hearthome-city','sinnoh-victory-road','sinnoh-iron-island'].map(n=>require('../routes/'+n+'.json'));
  const ref=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
  const cave=ref('Lost Tower','Sinnoh'),route=ref('Route 209','Sinnoh');
@@ -468,4 +468,20 @@ test('source-listed Sinnoh trainer cards preserve battle identity across paired 
  assert.equal(league.mapInteractionLinks['246:o1'].trainerId,league.mapInteractionLinks['246:o2'].trainerId);
  assert.equal(ref('Iron Island','Sinnoh').trainers.some(t=>/Jonas|Jonah/.test(t.name)),false); // conflicting names remain unresolved
  for(const t of [...cave.trainers,...route.trainers.filter(t=>t.stageUnresolved)]){assert.deepEqual(t.team,[]);assert.equal(t.listedReward,null);assert.equal(t.rematchListed,null);assert.match(t.rewardStatus,/not a current payout guarantee/);}
+});
+
+test('source identity correction retains progress IDs and never treats 2018 payouts as current',()=>{
+ const rows=['sinnoh-route-210','sinnoh-route-212','sinnoh-route-213','sinnoh-route-214','kanto-route-9','hoenn-route-114','hoenn-route-118'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const route=lookup('Route 210','Sinnoh');
+ assert.equal(route.trainers.find(t=>t.id==='npc:sinnoh:route-210:joel-north').name,'Ninja Boy Bruce');
+ assert.equal(route.trainers.find(t=>t.id==='npc:sinnoh:route-210:joel-fog').name,'Ninja Boy Joel');
+ assert.equal(route.mapInteractionLinks['362:o4'].trainerId,'npc:sinnoh:route-210:joel-north');
+ assert.equal(route.mapInteractionLinks['363:o2'].trainerId,'npc:sinnoh:route-210:joel-fog');
+ assert.equal(route.trainers.filter(t=>t.floor==='Café').length,2);
+ assert.equal(lookup('Route 212','Sinnoh').trainers.find(t=>t.id==='npc:sinnoh:route-212:officer-danny').note.includes('Night only'),true);
+ for(const [region,area,n] of [['Kanto','Route 9',9],['Hoenn','Route 114',2],['Hoenn','Route 118',2]]){
+  const r=lookup(area,region);assert.equal(r.trainers.length,n);
+  for(const t of r.trainers){assert.deepEqual(t.team,[]);assert.equal(t.rematchListed,null);assert.equal(t.listedReward,null);assert.match(t.rewardStatus,/not a base or guaranteed current payout/);}
+ }
 });

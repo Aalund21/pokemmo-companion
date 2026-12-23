@@ -464,7 +464,7 @@
     },
     {
       "id": "npc:sinnoh:route-212:officer-danny",
-      "name": "Officer Danny",
+      "name": "Policeman Danny",
       "team": [
         {
           "species": null,
@@ -480,7 +480,8 @@
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "South",
-      "note": "Night only, source-listed"
+      "note": "Night only, source-listed Earlier catalog label: Officer Danny. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 2000 Pokéyen without boost, not a current payout guarantee.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-212:collector-dean",

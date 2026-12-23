@@ -74,7 +74,107 @@
       "source": "https://www.pikammo.fr/Pokemmo/en/locations/kanto-route-9"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:route-9:picnicker-alicia",
+      "name": "Picnicker Alicia",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 1,025 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:hiker-jeremy",
+      "name": "Hiker Jeremy",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 2,115 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:hiker-alan",
+      "name": "Hiker Alan",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 2,115 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:camper-chris",
+      "name": "Camper Chris",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 1,050 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:bug-catcher-brent",
+      "name": "Bug Catcher Brent",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 615 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:bug-catcher-conner",
+      "name": "Bug Catcher Conner",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 615 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:hiker-brice",
+      "name": "Hiker Brice",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 2,160 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:picnicker-caitlin",
+      "name": "Picnicker Caitlin",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 950 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:kanto:route-9:camper-drew",
+      "name": "Camper Drew",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 1,000 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Item table reviewed against PokeMMO community area source; trainer identities and current-game pickup tiles remain unverified.",
     "Historical reference lead (current conditions unverified): Secondary reference groups nine battles by class: three Hikers, two Picnickers, two Bug Catchers and two Campers. Do not convert groups into invented named trainers. Sources: https://pikammo.fr/Pokemmo/en/locations/kanto-route-9 ; https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",

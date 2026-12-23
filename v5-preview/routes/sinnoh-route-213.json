@@ -336,7 +336,7 @@
     },
     {
       "id": "npc:sinnoh:route-213:swimmer-shelton",
-      "name": "Swimmer Shelton",
+      "name": "Swimmer Sheltin",
       "team": [
         {
           "species": null,
@@ -354,7 +354,9 @@
       "listedReward": 496,
       "rematchListed": false,
       "teamStatus": "Species unresolved from rendered source",
-      "rewardStatus": "Source-listed reward; gameplay verification pending"
+      "rewardStatus": "Source-listed reward; gameplay verification pending",
+      "note": "Earlier catalog label: Swimmer Shelton. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 800 Pokéyen without boost, not a current payout guarantee.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-213:sailor-paul",

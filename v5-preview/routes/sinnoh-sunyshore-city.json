@@ -703,6 +703,90 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:school-kid-tiera",
+      "name": "School Kid Tiera",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 848 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:school-kid-forrest",
+      "name": "School Kid Forrest",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 848 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:guitarist-jerry",
+      "name": "Guitarist Jerry",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,344 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:poke-kid-meghan",
+      "name": "Poké Kid Meghan",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 434 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:ace-trainer-destiny",
+      "name": "Ace Trainer Destiny",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 3,584 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:guitarist-preston",
+      "name": "Guitarist Preston",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,344 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:guitarist-lonnie",
+      "name": "Guitarist Lonnie",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,344 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [

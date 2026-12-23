@@ -114,7 +114,30 @@
       "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-114:pokemaniac-steve",
+      "name": "Pokémaniac Steve",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 3,360 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:hoenn:route-114:kindler-bernie",
+      "name": "Kindler Bernie",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source-listed gifts and pickups reviewed; actual current-game tiles remain unverified."
   ],
