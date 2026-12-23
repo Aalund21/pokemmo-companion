@@ -8211,16 +8211,6 @@
       "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
     },
     {
-      "before": "cherrygrove-tour",
-      "after": "cherrygrove-shoes",
-      "sourceIds": [
-        "playthrough",
-        "johto-walkthrough"
-      ],
-      "status": "guide-order",
-      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
-    },
-    {
       "before": "cherrygrove-shoes",
       "after": "johto-cherrygrove-map",
       "sourceIds": [

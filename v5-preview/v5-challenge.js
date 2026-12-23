@@ -499,6 +499,13 @@ function johtoGuideHandoff(route,routes,observed){
  const [id,direction,note,referenceOnly]=choice,dest=routes.find(x=>x.id===id&&x.region==='Johto');
  if(!dest)return null;
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Johto')??[];
+ // Violet's current canonical record lacks the onward doorway; the
+ // tower's reverse reference and the documented story approach support
+ // opening a reference map only, never a generated directed exit or pin.
+ if(!edges.length&&route.id==='johto:violet-city'&&id==='johto:sprout-tower'&&referenceOnly===true){
+  const reverse=dest.connections?.filter(x=>x.name===route.name&&(x.region||dest.region)==='Johto')??[];
+  if(reverse.length===1&&reverse[0].direction==='entrance'&&Array.isArray(reverse[0].requires)&&!reverse[0].requires.length&&(route.navigationNotes||[]).some(x=>x.includes('Sprout Tower')))return {area:dest,advisory:true,note:note+' Open the next map when you get there.'};
+ }
  if(edges.length!==1||edges[0].direction!==direction)return null;
  const unrestricted=Array.isArray(edges[0].requires)&&!edges[0].requires.length;
  const advisory=referenceOnly===true&&(edges[0].requires===null||route.id==='johto:ilex-forest'&&id==='johto:route-34'&&cut&&unrestricted);

@@ -17,7 +17,7 @@ test('Johto opening references are exact and handoffs preserve the return direct
  assert.equal(next(run,'route-29',egg),null);const rival=mark(egg,run,'johto-route29-rival');assert.equal(next(run,'route-29',rival).area.id,'johto:new-bark-town');
  const delivered=mark(rival,run,'elm-egg-delivery');assert.equal(next(run,'route-30',delivered).area.id,'johto:route-31');
  const tower=next(run,'violet-city',delivered);assert.equal(tower.area.id,'johto:sprout-tower');assert.equal(tower.advisory,true);
- const wrong={...route('violet-city'),connections:route('violet-city').connections.map(x=>x.name==='Sprout Tower'?{...x,requires:['Surf']}:x)};
+ const wrong={...route('violet-city'),connections:[...route('violet-city').connections,{name:'Sprout Tower',direction:'town entrance approach',requires:['Surf']}]};
  assert.equal(next(run,'violet-city',delivered,wrong),null);assert.equal(next(run,'violet-city',delivered,null,'blocked'),null);
  assert.equal(next(run,'ilex-forest',delivered),null);const cut=mark(delivered,run,'ilex-cut');assert.equal(next(run,'ilex-forest',cut).advisory,true);
  assert.equal(next(run,'route-36',delivered),null);
