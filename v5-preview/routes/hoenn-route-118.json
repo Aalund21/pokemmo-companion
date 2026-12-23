@@ -82,7 +82,30 @@
       "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:hoenn:route-118:aroma-lady-rose",
+      "name": "Aroma Lady Rose",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 2,400 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:hoenn:route-118:guitarist-dalton",
+      "name": "Guitarist Dalton",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims.",
     "The north and east exits share the eastern bank. Crossing between either of those exits and Mauville requires Surf; access to the bank itself is separate. Route-level evidence only; no tile alignment inferred. PokeMMO walkthrough and prior wiki routing audit #788."

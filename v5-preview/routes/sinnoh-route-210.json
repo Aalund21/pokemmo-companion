@@ -358,7 +358,7 @@
     },
     {
       "id": "npc:sinnoh:route-210:joel-north",
-      "name": "Ninja Boy Joel",
+      "name": "Ninja Boy Bruce",
       "team": [
         {
           "species": null,
@@ -370,7 +370,8 @@
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Psyduck to Fog",
-      "note": "Source repeats name; identity unresolved."
+      "note": "Source repeats name; identity unresolved. Earlier catalog label: Ninja Boy Joel. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 600 Pokéyen without boost, not a current payout guarantee.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-210:joel-fog",
@@ -398,7 +399,8 @@
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Fog",
-      "note": "Source repeats name; identity unresolved."
+      "note": "Source repeats name; identity unresolved. Earlier catalog label: Ninja Boy Joel. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 600 Pokéyen without boost, not a current payout guarantee.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-210:ace-trainer-alyssa",
@@ -574,6 +576,30 @@
       "teamStatus": "Species not visible in rendered table",
       "rewardStatus": "Source-listed payout; verify in game",
       "floor": "Fog"
+    },
+    {
+      "id": "npc:sinnoh:route-210:collector-fernando",
+      "name": "Collector Fernando",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 2,444 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Café"
+    },
+    {
+      "id": "npc:sinnoh:route-210:waitress-kati",
+      "name": "Waitress Kati",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 1,152 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Café"
     }
   ],
   "navigationNotes": [

@@ -113,7 +113,7 @@
   "trainers": [
     {
       "id": "npc:sinnoh:route-214:collector-dogulas",
-      "name": "Collector Dogulas",
+      "name": "Collector Douglas",
       "team": [
         {
           "species": null,
@@ -131,7 +131,9 @@
       "listedReward": 1536,
       "rematchListed": false,
       "teamStatus": "Species unresolved from source display",
-      "rewardStatus": "Source-listed reward; verify in game"
+      "rewardStatus": "Source-listed reward; verify in game",
+      "note": "Earlier catalog label: Collector Dogulas. Exact PokeMMO source name and native location agree; previously source-listed roster slots and payout are retained as unverified reference only. Rebattle community observation: 2444 Pokéyen without boost, not a current payout guarantee.",
+      "identitySource": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/"
     },
     {
       "id": "npc:sinnoh:route-214:ruin-maniac-ronald",

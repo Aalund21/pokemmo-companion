@@ -751,6 +751,18 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-city:youngster-darius",
+      "name": "Youngster Darius",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "Community rebattle table reported 736 Pokéyen without boost; not a current payout guarantee.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [
