@@ -31,10 +31,11 @@
       "id": "big-pearl",
       "name": "Big Pearl",
       "kind": "item",
-      "location": "East room",
+      "location": "East end of dining room",
       "quantity": 1,
       "requires": [],
-      "floor": "2F"
+      "floor": "1F dining room",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "dread-plate",
@@ -49,10 +50,11 @@
       "id": "honey",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Inside box",
+      "location": "Box southwest of Rare Candy",
       "quantity": 1,
       "requires": [],
-      "floor": "2F"
+      "floor": "1F dining room",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "old-gateau",
@@ -67,10 +69,11 @@
       "id": "rare-candy",
       "name": "Rare Candy",
       "kind": "item",
-      "location": "West room",
+      "location": "West end of dining room",
       "quantity": 1,
       "requires": [],
-      "floor": "2F"
+      "floor": "1F dining room",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "tm-scary-face",

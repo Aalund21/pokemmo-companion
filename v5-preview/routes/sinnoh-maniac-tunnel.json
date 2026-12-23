@@ -29,13 +29,24 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "tm-horn-drill",
+      "name": "TM - Horn Drill",
+      "kind": "item",
+      "location": "Original cave pickup in the short, expanded and completed tunnel versions; do not count again when cave expands.",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Three digging stages, originally Ruin Maniac Cave. Source describes 10–25 forms as intermediate stage and 26 seen opens passage to punctuation forms; Hippopotas frequency changes. PokeMMO gate unverified. No duplicate Rare Candy objective from Solaceon Ruins."
   ],
   "coverage": {
-    "items": "No items listed",
+    "items": "Source-listed TM; stable objective across original cave-length variants.",
     "trainers": "No trainer table"
   }
 }
