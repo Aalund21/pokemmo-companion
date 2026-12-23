@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {itemKind,regionalItemCandidate,createReferenceLoader}=require('../v5-map-npc-card.js');
 const {createReferenceIndex}=require('../beta-npc-references.cjs');
-const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','route-6','mistralton-cave','chargestone-cave','mistralton-city','route-7','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine'].map(n=>require('../routes/unova-'+n+'.json'));
+const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','route-6','mistralton-cave','chargestone-cave','mistralton-city','route-7','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
 const ref=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
 test('source items carry exact regional scope, kind and unverified requirements; gifts stay out of pickup matches',()=>{
  const r=ref('Route 1'),items=r.collectibles;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,213);
- assert.equal(new Set(records.map(r=>r.key)).size,213);
+ assert.equal(records.length,286);
+ assert.equal(new Set(records.map(r=>r.key)).size,286);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -235,4 +235,23 @@ test('Victory Road and N castle keep separate floor pickups and distinct final i
  assert.equal(ref("N's Castle").mapInteractionLinks['278:actor:0'].id,'interaction:unova:n-s-castle:n-zekrom-story');
  assert.equal(ref("N's Castle").mapInteractionLinks['278:actor:1'].id,'interaction:unova:n-s-castle:ghetsis-finale');
  assert.ok(!records.some(r=>r.area==='Victory Road'&&r.id==='tm-taunt-2f-6'));
+});
+
+test('post-story islands distinguish known sage reward and missing laboratory terrain',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(ref('Route 18').mapInteractionLinks['387:actor:9'].id,'interaction:unova:route-18:rood');
+ assert.ok(!records.some(r=>r.area==='P2 Laboratory'&&r.id==='dubious-disc-area-inside-laboratory'));
+ assert.equal(records.find(r=>r.key==='238:actor:1').id,'tm-thunderbolt-area-sw-island-corner');
+});
+
+test('remaining Unova post-story references keep duplicate names and uncertain identities scoped',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(records.find(r=>r.key==='232:actor:0').id,'forest-revive-3');
+ assert.equal(records.find(r=>r.key==='232:actor:7').id,'forest-revive-7');
+ assert.ok(!records.some(r=>r.area==='Giant Chasm'&&['cave-star-piece-2','cave-star-piece-3'].includes(r.id)));
+ assert.equal(ref('Route 14').mapInteractionLinks['374:actor:5'].id,'interaction:unova:route-14:giallo');
+ assert.equal(ref('Undella Town').mapInteractionLinks['412:actor:1'].id,'interaction:unova:undella-town:dive-giver');
+ assert.equal(ref('Marvelous Bridge').mapInteractionLinks['263:actor:6'].id,'interaction:unova:marvelous-bridge:patrat-shuffle');
+ assert.ok(!records.some(r=>r.area==='Village Bridge')); // rail diagnostic view not addressable as native tile map
+ assert.ok(!records.some(r=>r.area==='Abundant Shrine'&&r.id==='tm-ally-switch-1')); // disputed TM
 });
