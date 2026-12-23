@@ -26,14 +26,226 @@
       ]
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "revive-rock",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "Interior rock south of first descended ladder on deeper branch",
+      "floor": "B1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "full-restore-wall",
+      "name": "Full Restore",
+      "kind": "hidden",
+      "location": "Wall after the next descent on deeper branch",
+      "floor": "B2F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Deeper branch near hidden Full Restore",
+      "floor": "B2F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "rare-candy-room",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Room past attendant on deeper branch",
+      "floor": "B3F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "escape-rope",
+      "name": "Escape Rope",
+      "kind": "item",
+      "location": "West of return ladder on deeper branch",
+      "floor": "B1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "ultra-ball-visible",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "East of entrance on separate branch",
+      "floor": "1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "ultra-ball-wall",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Wall northeast of descended ladder on separate branch",
+      "floor": "B1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "calcium",
+      "name": "Calcium",
+      "kind": "item",
+      "location": "North of next ladder on separate branch",
+      "floor": "B1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "rare-candy-rock",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "Rock northwest of upward ladder on separate branch",
+      "floor": "1F",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "pearl-nw-rock",
+      "name": "Pearl",
+      "kind": "hidden",
+      "floor": "B1F",
+      "location": "Rock near the first northwest island descent",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "full-restore-nw",
+      "name": "Full Restore",
+      "kind": "item",
+      "floor": "B1F",
+      "location": "Southwest of the hidden Pearl near the northwest descent",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "nugget-northern-path",
+      "name": "Nugget",
+      "kind": "item",
+      "floor": "B1F",
+      "location": "Follow the east ledge and turn north from the northwest branch",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "super-repel-ne-rock",
+      "name": "Super Repel",
+      "kind": "hidden",
+      "floor": "B1F",
+      "location": "Rock northeast after descending two east-facing ledges",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "water-stone-upper",
+      "name": "Water Stone",
+      "kind": "item",
+      "floor": "1F",
+      "location": "Up the ladder near the hidden Super Repel",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "king-s-rock-west",
+      "name": "King’s Rock",
+      "kind": "item",
+      "floor": "B1F",
+      "location": "Westward branch southwest of ladder",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "max-elixir-lower",
+      "name": "Max Elixir",
+      "kind": "item",
+      "floor": "B2F",
+      "location": "Lower room reached by ladder southeast of King’s Rock",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "full-restore-lower",
+      "name": "Full Restore",
+      "kind": "item",
+      "floor": "B2F",
+      "location": "Same lower room as Max Elixir, separate visible item",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Whirlpool"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Route 41 archipelago; Surf explicitly listed. Four 1F entrances NW/NE/SW/SE; B1F, B2F, B3F, B3F Lugia's Cave. Dark caves and whirlpools; exact traversal unverified. Source stub lacks item and battle tables. Official local encounter export primary.",
     "Replacement PDF reaches the regional footer. Four wild encounter tables (1F, B1F, B2F, B3F); source itself is a stub without item or trainer tables. Do not request another identical PDF; verify missing pickups and interactions in game."
   ],
   "coverage": {
-    "items": "Complete replacement PDF has no item table; in-game evidence needed",
+    "items": "Seventeen source-listed PokeMMO cave pickups from player walkthrough; exact current-game tiles and branch access not independently verified.",
     "trainers": "Complete replacement PDF has no trainer table; in-game evidence needed",
     "encounters": "Four floor-specific source encounter tables; official local export primary"
   },

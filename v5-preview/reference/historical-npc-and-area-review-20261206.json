@@ -359,7 +359,7 @@
       "endpoints": [
         {
           "itemId": "metal-coat-house",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
