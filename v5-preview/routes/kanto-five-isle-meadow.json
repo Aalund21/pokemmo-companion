@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:five-isle-meadow",
+  "region": "Kanto",
+  "name": "Five Isle Meadow",
+  "source": {
+    "title": "Five Isle Meadow — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903",
+    "reviewed": "2026-12-23",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Source-listed factual items, trainer level and reward references; independent wording, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Five Island",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Memorial Pillar",
+      "direction": "east",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Rocket Warehouse",
+      "direction": "base entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Small northern alcove",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Small land patch southwest of Rocket Warehouse",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:five-isle-meadow:grunt-1",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903",
+      "stageUnresolved": true,
+      "location": "Source entry 1; individual encounter position unresolved"
+    },
+    {
+      "id": "npc:kanto:five-isle-meadow:grunt-2",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903",
+      "stageUnresolved": true,
+      "location": "Source entry 2; individual encounter position unresolved"
+    },
+    {
+      "id": "npc:kanto:five-isle-meadow:grunt-3",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 1568,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Five_Isle_Meadow&oldid=65903",
+      "stageUnresolved": true,
+      "location": "Source entry 3; individual encounter position unresolved"
+    }
+  ],
+  "navigationNotes": [
+    "The Rocket Warehouse requires the applicable story access; this source reference does not infer an unlocked entrance. Three separately listed Grunts have no exact source-to-sprite identities."
+  ],
+  "coverage": {
+    "items": "Two listed field pickups",
+    "trainers": "Three separately listed Rocket battle entries, exact individual marker identity unresolved"
+  }
+}

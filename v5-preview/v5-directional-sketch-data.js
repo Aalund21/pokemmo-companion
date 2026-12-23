@@ -3,6 +3,12 @@
 'use strict';
 /* Original directional sketches from the area wiki prose. Positions are diagram symbols, not measured tiles. */
 const starterSketches={
+ "kanto:canyon-entrance":[["route","Canyon approach",null,null,"Source-listed link between Seven Island and Sevault Canyon; no diagram coordinates claimed."]],
+ "kanto:five-isle-meadow":[["meadow","Meadow and warehouse approach",null,null,"Source-listed item and Rocket Warehouse references; current access unverified."]],
+
+ "kanto:lost-cave":[["entry","Lawson’s room",null,null,"Use the hosted map for exact original room exits; source directions begin here."],["maze","Cave rooms",null,null,"Item routes and Selphy sequence are source-listed, not a verified walking line."]],
+ "kanto:pattern-bush":[["forest","Forest paths",null,null,"Source-listed trainer and route references; no invented map tiles."]],
+
  "johto:blackthorn-gym":[["entry","Blackthorn City entrance",null,null,"Source-listed building reference; exact entrance tiles and current access are not verified."],["story","Story stop",null,null,"Enter from Blackthorn City to face Clair. After the battle, return outside and follow the city’s separate Dragon’s Den connection."]],
  "sinnoh:canalave-gym":[["entry","Canalave City entrance",null,null,"Source-listed building reference; exact entrance tiles and current access are not verified."],["story","Story stop",null,null,"Enter from Canalave City to face Byron. Return outside before heading to the library for the next story event."]],
  "sinnoh:canalave-library":[["entry","Canalave City entrance",null,null,"Source-listed building reference; exact entrance tiles and current access are not verified."],["story","Story stop",null,null,"After beating Byron, meet your rival outside the library, go up two flights of stairs, and speak to Professor Rowan. The building reference does not mark the briefing complete."]],

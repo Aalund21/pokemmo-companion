@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:lost-cave",
+  "region": "Kanto",
+  "name": "Lost Cave",
+  "source": {
+    "title": "Lost Cave — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+    "reviewed": "2026-12-23",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Independent wording of source-listed items, trainer names, levels and payouts; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Resort Gorgeous",
+      "direction": "outside approach",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "lax-incense",
+      "name": "Lax Incense",
+      "kind": "item",
+      "location": "From Lawson: E → S",
+      "floor": "Room 11",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615"
+    },
+    {
+      "id": "sea-incense",
+      "name": "Sea Incense",
+      "kind": "item",
+      "location": "From Lawson: E → N → S → N",
+      "floor": "Room 12",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "From Lawson: E → N → S → S → E → E",
+      "floor": "Room 13",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "From Lawson: E → N → S → S → E → W → S → W",
+      "floor": "Room 14",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "From Lawson: E → N → S → S → E → W → S → E → N",
+      "floor": "Room 10",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+      "note": "Second visit after Selphy; exact story flag unknown."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:lost-cave:ruin-maniac-lawson",
+      "name": "Ruin Maniac Lawson",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": null,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+      "floor": "Room 1"
+    },
+    {
+      "id": "npc:kanto:lost-cave:psychic-laura",
+      "name": "Psychic Laura",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 980,
+      "rematchListed": null,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+      "floor": "Room 4"
+    },
+    {
+      "id": "npc:kanto:lost-cave:lady-selphy",
+      "name": "Lady Selphy",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 3332,
+      "rematchListed": null,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Lost_Cave&oldid=66615",
+      "floor": "Room 10"
+    }
+  ],
+  "navigationNotes": [
+    "Begin in Lawson’s room. Rock count points to the clock direction for the main sequence; a wrong exit can reset the puzzle to Lawson. Source sequences agree with original door destinations, but current-game movement and encounter conditions are unverified.",
+    "Selphy returns to Resort Gorgeous after being defeated; Nugget is a reported second-visit pickup."
+  ],
+  "coverage": {
+    "items": "Five source-listed room pickups; current-game positions provisional",
+    "trainers": "Three source-listed trainer cards; levels known, species unresolved"
+  }
+}

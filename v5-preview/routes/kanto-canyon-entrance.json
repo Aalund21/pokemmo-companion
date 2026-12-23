@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:canyon-entrance",
+  "region": "Kanto",
+  "name": "Canyon Entrance",
+  "source": {
+    "title": "Canyon Entrance — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+    "reviewed": "2026-12-23",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Source-listed factual items, trainer level and reward references; independent wording, no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Seven Island",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Sevault Canyon",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "rawst-berry",
+      "name": "Rawst Berry",
+      "kind": "hidden",
+      "location": "Marked grass northeast of Eve and Jon",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:canyon-entrance:aroma-lady-miah",
+      "name": "Aroma Lady Miah",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            }
+          ],
+          "listedReward": 1652,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:canyon-entrance:juggler-mason",
+      "name": "Juggler Mason",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 1880,
+      "rematchListed": true,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 58
+            },
+            {
+              "species": null,
+              "level": 57
+            },
+            {
+              "species": null,
+              "level": 58
+            },
+            {
+              "species": null,
+              "level": 58
+            }
+          ],
+          "listedReward": 1880,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:canyon-entrance:pok-mon-ranger-nicolas",
+      "name": "Pokémon Ranger Nicolas",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1836,
+      "rematchListed": true,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 60
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            }
+          ],
+          "listedReward": 2160,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:canyon-entrance:pok-mon-ranger-madeline",
+      "name": "Pokémon Ranger Madeline",
+      "team": [
+        {
+          "species": null,
+          "level": 51
+        },
+        {
+          "species": null,
+          "level": 51
+        }
+      ],
+      "listedReward": 1836,
+      "rematchListed": true,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 58
+            },
+            {
+              "species": null,
+              "level": 60
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            }
+          ],
+          "listedReward": 2160,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+        }
+      ]
+    },
+    {
+      "id": "npc:kanto:canyon-entrance:young-couple-eve-jon",
+      "name": "Young Couple Eve & Jon",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": true,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            }
+          ],
+          "listedReward": 1652,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Canyon_Entrance&oldid=65916",
+          "note": "Listed levels and payout; exact progression tier and current roster unverified."
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Source describes the link from Seven Island to Sevault Canyon; exact walking and unlock conditions not certified."
+  ],
+  "coverage": {
+    "items": "One hidden item source reference",
+    "trainers": "Five named trainer cards; levels and rematch observation listed, species unknown"
+  }
+}

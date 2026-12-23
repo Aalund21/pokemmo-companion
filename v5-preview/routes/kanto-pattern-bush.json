@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:pattern-bush",
+  "region": "Kanto",
+  "name": "Pattern Bush",
+  "source": {
+    "title": "Pattern Bush — PokeMMO Wiki contributors",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361",
+    "reviewed": "2026-12-23",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Independent wording of source-listed items, trainer names, levels and payouts; no artwork.",
+    "authority": "community wiki"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Water Path",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Green Path",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:pattern-bush:youngster-cordell",
+      "name": "Youngster Cordell",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:pok-mon-breeder-bethany",
+      "name": "Pokémon Breeder Bethany",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 2000,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:bug-catcher-garret",
+      "name": "Bug Catcher Garret",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 588,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:lass-joana",
+      "name": "Lass Joana",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 784,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:bug-catcher-vance",
+      "name": "Bug Catcher Vance",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 576,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:youngster-nash",
+      "name": "Youngster Nash",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 784,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:ruin-maniac-layton",
+      "name": "Ruin Maniac Layton",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 2304,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:picnicker-marcy",
+      "name": "Picnicker Marcy",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 980,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:bug-catcher-jonah",
+      "name": "Bug Catcher Jonah",
+      "team": [
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 45
+        },
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 47
+        }
+      ],
+      "listedReward": 564,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:pok-mon-breeder-allison",
+      "name": "Pokémon Breeder Allison",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1920,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:lass-dalia",
+      "name": "Lass Dalia",
+      "team": [
+        {
+          "species": null,
+          "level": 46
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    },
+    {
+      "id": "npc:kanto:pattern-bush:camper-riley",
+      "name": "Camper Riley",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "Source-listed party levels; species unverified",
+      "rewardStatus": "Community reference payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Pattern_Bush&oldid=61361"
+    }
+  ],
+  "navigationNotes": [
+    "Water Path provides the offshore Surf approach. Source lists twelve named trainers; exact current-team species and encounter states unverified."
+  ],
+  "coverage": {
+    "items": "No fixed item table in retrieved source; not proof of no items",
+    "trainers": "Twelve source-listed trainers and initial levels; roster species unverified"
+  }
+}

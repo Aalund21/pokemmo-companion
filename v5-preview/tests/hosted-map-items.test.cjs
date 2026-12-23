@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,653);
+ assert.equal(regionalRecords.length,685);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,67);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,34);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,33);
+ assert.equal(regionalActorRecords.length,68);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,35);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,34);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -340,4 +340,29 @@ test('regional item spelling equivalents are conservative and never convert lega
  const r={collectibles:[{id:'p',name:'Parlyz Heal',kind:'item'},{id:'b',name:'Poké Ball',kind:'item'},{id:'s',name:'Guard Spec',kind:'item'},{id:'h',name:'Hyper Potion',kind:'item'},{id:'tm',name:'TM - Assurance',kind:'item'}]};
  for(const [name,id] of [['Paralyze Heal','p'],['Paralysis Heal','p'],['Poke Ball','b'],['Guard Spec.','s']])assert.equal(regionalItemCandidate({type:'object',nativeItemName:name},r)?.id,id);
  for(const name of ['Super Potion','Max Potion','TM46','TM09','constructor','__proto__'])assert.equal(regionalItemCandidate({type:'object',nativeItemName:name},r),null);
+});
+
+test('newly catalogued Sevii maps resolve exact trainer names and distinct room pickups',()=>{
+ const {regionalRecords,regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalCandidate}=require('../v5-map-npc-card.js');
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle);
+ const cave=lookup('Lost Cave','Kanto'),bush=lookup('Pattern Bush','Kanto');
+ assert.equal(cave.collectibles.length,5);assert.equal(cave.trainers.length,3);assert.equal(bush.trainers.length,12);
+ assert.equal(regionalCandidate('RUIN_MANIAC LAWSON',cave)?.name,'Ruin Maniac Lawson');
+ assert.equal(regionalCandidate('PKMN_BREEDER BETHANY',bush)?.name,'Pokémon Breeder Bethany');
+ assert.equal(regionalCandidate('RUIN_MANIAC LAWSON',bush),null);
+ const bindings=regionalRecords.filter(r=>r.area==='Lost Cave');
+ assert.deepEqual(bindings.map(r=>[r.section,r.id]),[['2_23','lax-incense'],['2_24','sea-incense'],['2_25','revive'],['2_26','rare-candy'],['2_22','nugget']]);
+ assert.match(cave.collectibles.find(i=>i.id==='nugget').note,/Second visit/);
+ assert.equal(cave.collectibles.some(i=>i.name==='Silk Scarf'),false);
+ const selphy=regionalActorRecords.find(r=>r.area==='Lost Cave');
+ assert.deepEqual(selphy.giftIds,[]);assert.equal(selphy.trainerId,'npc:kanto:lost-cave:lady-selphy');
+});
+test('Canyon Entrance rematches remain scoped and generic Meadow Grunts never guess trainer identity',()=>{
+ const {regionalCandidate}=require('../v5-map-npc-card.js'),bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle);
+ const canyon=lookup('Canyon Entrance','Kanto'),meadow=lookup('Five Isle Meadow','Kanto');
+ assert.equal(canyon.trainers.length,5);assert.equal(canyon.trainers.filter(t=>t.rematchStages?.length===1).length,5);
+ assert.deepEqual(regionalCandidate('AROMA_LADY MIAH',canyon)?.rematchStages[0].team.map(p=>p.level),[59,59,59,59]);
+ assert.equal(meadow.trainers.length,3);assert.equal(regionalCandidate('TEAM ROCKET GRUNT',meadow),null);
+ assert.ok(meadow.trainers.every(t=>t.stageUnresolved));assert.equal(meadow.collectibles.length,2);
 });

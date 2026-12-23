@@ -30,14 +30,51 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "black-belt",
+      "name": "Black Belt",
+      "kind": "item",
+      "location": "Middle route by Mik and Kia",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/kindle-road"
+    },
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "item",
+      "location": "Eastern waterside landing",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/kindle-road"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "item",
+      "location": "East side beyond breakable rocks",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/kindle-road"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "One Island area; existing Mt. Ember record lists Kindle Road as its southern approach. Rock Smash farming leads remain community references.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "No fixed item references reviewed; not evidence of absence",
+    "items": "Three community source-listed pickups; exact current-game placement remains unknown.",
     "trainers": "No trainer rosters reviewed"
   }
 }
