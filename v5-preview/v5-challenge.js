@@ -84,6 +84,30 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'sinnoh-grunt-chase':['sequence-completed','Follow the fleeing Galactic Grunt'],
+ 'sinnoh-psyduck-clear':['obstruction-cleared','Clear the Psyduck obstruction'],
+ 'sinnoh-canalave-barry':['guide-battle-won','Defeat Barry at Canalave bridge'],
+ 'sinnoh-north-coronet-cross':['sequence-completed','Reach the northern Mt. Coronet exit'],
+ 'sinnoh-hq-storage-key':['scene-completed','Obtain access to the Galactic Warehouse'],
+ 'sinnoh-hq-looker':['scene-completed','Reach Looker in Galactic HQ'],
+ 'sinnoh-hq-cyrus':['guide-battle-won','Defeat Cyrus in Galactic HQ and receive the Master Ball'],
+ 'sinnoh-hq-saturn':['sequence-completed','Defeat Saturn and release the captive Pokémon'],
+ 'sinnoh-coronet-summit':['sequence-completed','Reach Spear Pillar through Mt. Coronet'],
+ 'sinnoh-commander-pair':['guide-battle-won','Win the combined Mars and Jupiter battle'],
+ 'sinnoh-distortion-puzzle':['sequence-completed','Complete Distortion World’s platform and boulder puzzle'],
+ 'sinnoh-rowan-return':['dialogue-completed','Return to Rowan after Distortion World'],
+ 'sinnoh-victory-cross':['sequence-completed','Reach the north exit of Victory Road'],
+ 'sinnoh-barry-home':['dialogue-completed','Meet Barry upstairs at his house'],
+ 'sinnoh-lake-intro':['scene-completed','Witness the Lake Verity encounter'],
+ 'sinnoh-school-parcel':['delivery-completed','Deliver the Parcel to Barry'],
+ 'sinnoh-ravaged-cross':['sequence-completed','Reach the northern Ravaged Path exit'],
+ 'sinnoh-little-girl':['dialogue-completed','Speak with the girl on Route 205'],
+ 'sinnoh-windworks-door':['obstruction-cleared','Unlock and enter the Windworks building'],
+ 'sinnoh-forest-cross':['sequence-completed','Escort Cheryl to the forest exit'],
+ 'sinnoh-eterna-statue':['scene-completed','Visit the Eterna statue'],
+ 'sinnoh-hearthome-contest':['dialogue-completed','Meet Fantina in the Contest Hall'],
+ 'sinnoh-warehouse-fly':['sequence-completed','Collect HM Fly from the Galactic Warehouse'],
+ 'sinnoh-marsh-incident':['scene-completed','Witness the Great Marsh incident'],
  'hoenn-lilycove-center':['scene-completed','Register Lilycove Pokémon Center'],
  'hoenn-pyre-aqua':['sequence-completed','Clear the Mt. Pyre summit approach'],
  'hoenn-magma-approach':['sequence-completed','Reach Maxie in the Magma Hideout'],
@@ -746,9 +770,118 @@ function guideHoennReturnVisit(run,route,plan,now=Date.now()){
  const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
  return v.valid&&(v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')||v.next?.id==='after-norman'&&has('hoenn-norman-win')&&has('hoenn-norman-facade')||v.next?.id==='after-space-center'&&has('hoenn-space-center')&&has('hoenn-tate-liza'))?v.next:null;
 }
+function guideSinnohReturnVisit(run,route,plan,now=Date.now()){
+ if(route.region!=='Sinnoh'||!supportsUnovaGuideHandoffs(run))return null;
+ const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
+ const after={'sinnoh:twinleaf-town':['after-rowan','rowan-dex'],'sinnoh:jubilife-city':['after-first-gym','sinnoh-roark-win'],'sinnoh:veilstone-city':['after-veilstone-gym','sinnoh-maylene-win'],'sinnoh:route-210':['psyduck-clearance','sinnoh-secret-potion']};
+ const q=after[route.id];
+ return q&&v.valid&&v.next?.id===q[0]&&has(q[1])?v.next:null;
+}
+function sinnohGuideHandoff(route,routes,observed){
+ const has=(...ids)=>ids.every(id=>observed.has(id));
+ const starter=has('sinnoh-starter','sinnoh-initial-rival'),shoes=has('sinnoh-running-shoes'),lake=has('sinnoh-lake-intro'),dex=has('rowan-dex'),parcel=has('sinnoh-parcel'),poketch=has('jubilife-poketch'),roark=has('sinnoh-roark-win'),galactic=has('jubilife-galactic'),guard=has('sinnoh-windworks-guard'),works=has('floaroma-meadow-works-key'),mars=has('windworks-mars'),forest=has('sinnoh-forest-cross'),bike=has('eterna-bicycle'),fantina=has('sinnoh-fantina-win'),defog=has('sinnoh-defog'),fly=has('sinnoh-warehouse-fly'),wake=has('sinnoh-marsh-incident');
+ const medicine=has('sinnoh-secret-potion'),charm=has('route210-charm'),surf=has('celestic-surf'),strength=has('iron-island-strength'),library=has('canalave-library-meeting'),saturn=has('valor-saturn'),verity=has('verity-mars'),candice=has('sinnoh-candice-win'),acuity=has('acuity-barry'),key=has('sinnoh-galactic-key'),hq=has('sinnoh-hq-saturn'),summit=has('sinnoh-coronet-summit'),pair=has('sinnoh-commander-pair'),giratina=has('distortion-giratina'),rowan=has('sinnoh-rowan-return'),waterfall=has('sunyshore-waterfall'),victory=has('sinnoh-victory-cross');
+ function travel(id,note){const area=routes.find(x=>x.id==='sinnoh:'+id&&x.region==='Sinnoh');return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;}
+ let choice;
+ switch(route.id){
+ case 'sinnoh:twinleaf-town':if(saturn&&!verity)choice=['route-201','north','Head north for the Lake Verity rescue.'];break;
+ case 'sinnoh:route-201':if(saturn&&!verity)choice=['verity-lakefront','west','Go west to the lakefront.'];break;
+ case 'sinnoh:verity-lakefront':if(saturn&&!verity)choice=['lake-verity','north approach','Enter the lake to rescue the captured Pokémon.'];break;
+ case 'sinnoh:lake-verity':if(verity)return travel('celestic-town','Fly to Celestic Town after the lake rescue.');break;
+ case 'sinnoh:sandgem-town':if(rowan)return travel('veilstone-city','Fly to Veilstone to reach Sunyshore.');break;
+ case 'sinnoh:jubilife-city':if(surf&&!library)choice=['route-218','west','Leave west and Surf across Route 218.'];break;
+ case 'sinnoh:oreburgh-city':if(hq)choice=['route-207','north','Head north toward the summit route.'];break;
+ case 'sinnoh:mt-coronet':if(summit)choice=['spear-pillar','summit approach','Leave the summit passage into Spear Pillar.'];else if(verity&&!candice&&!hq&&has('sinnoh-north-coronet-cross'))choice=['route-216','northern exit','Leave the north cave exit toward Route 216.'];break;
+ case 'sinnoh:solaceon-town':if(medicine&&!surf)choice=['route-210','north','Return north to the Psyduck.'];break;
+ case 'sinnoh:route-210':if(charm&&!surf)choice=['celestic-town','west','Continue through the northern route west into Celestic.'];break;
+ case 'sinnoh:route-213':if(wake&&has('sinnoh-grunt-chase')&&!medicine||library&&!saturn)choice=['valor-lakefront','north','Follow the escaping Grunt north.'];break;
+ case 'sinnoh:valor-lakefront':
+  if(rowan)choice=['route-222','east','Head east onto Route 222.'];
+  else if(library&&!saturn)choice=['lake-valor','entrance; story gated','Enter Lake Valor after the library meeting.'];
+  else if(medicine&&!surf)return travel('solaceon-town','Fly to Solaceon with Cynthia’s medicine.');
+  break;
+ case 'sinnoh:celestic-town':if(verity)choice=['route-211','west','Go west toward the northern Mt. Coronet passage.'];else if(surf&&!library)return travel('jubilife-city','Fly to Jubilife with Surf and head toward Canalave.');break;
+ case 'sinnoh:route-218':if(surf)choice=['canalave-city','west','Surf west to Canalave.'];break;
+ case 'sinnoh:canalave-city':
+  if(library)return travel('pastoria-city','Fly to Pastoria to investigate Lake Valor.');
+  if(has('sinnoh-canalave-barry')&&!strength)return travel('iron-island','Take the sailor’s boat to Iron Island.');
+  break;
+ case 'sinnoh:iron-island':if(strength)return travel('canalave-city','Return to Canalave after obtaining Strength.');break;
+ case 'sinnoh:pastoria-city':if(library&&!saturn)choice=['route-213','east','Go east toward Valor Lakefront and Lake Valor.'];break;
+ case 'sinnoh:lake-valor':if(saturn)return travel('twinleaf-town','Fly to Twinleaf to investigate Lake Verity.');break;
+ case 'sinnoh:route-211':if(verity&&!candice)choice=['mt-coronet','intermediate passage','Enter Mt. Coronet from the Celestic side.'];break;
+ case 'sinnoh:route-216':if(has('sinnoh-north-coronet-cross'))choice=['route-217','north','Follow the snowy path north.'];break;
+ case 'sinnoh:route-217':if(has('route217-rock-climb'))choice=['acuity-lakefront','north','Head north to Acuity Lakefront.'];break;
+ case 'sinnoh:acuity-lakefront':choice=candice?['lake-acuity','north; elevated lake entrance after Icicle Badge','Use Rock Climb to reach Lake Acuity.']:['snowpoint-city','east','Continue east to Snowpoint City.'];break;
+ case 'sinnoh:snowpoint-city':if(candice)choice=['acuity-lakefront','west','Return west to the elevated lake entrance.'];break;
+ case 'sinnoh:lake-acuity':if(acuity)return travel('veilstone-city','Fly to Veilstone after Barry’s story dialogue.');break;
+ case 'sinnoh:veilstone-city':
+  if(hq&&!rowan)return travel('oreburgh-city','Fly to Oreburgh for the Mt. Coronet summit route.');
+  if(acuity&&!key&&has('sinnoh-hq-storage-key'))choice=['galactic-warehouse','warehouse entrance','Enter the warehouse from the northwest.'];
+  else if(key&&!hq)choice=['team-galactic-hq','secured HQ entrance','Enter the main HQ using the Galactic Key.'];
+  break;
+ case 'sinnoh:galactic-warehouse':if(key)choice=['veilstone-city','outside','Exit the warehouse with the Galactic Key.'];break;
+ case 'sinnoh:team-galactic-hq':if(hq)choice=['veilstone-city','outside','Leave the HQ after freeing the lake Pokémon.'];break;
+ case 'sinnoh:spear-pillar':if(pair)choice=['distortion-world','Cynthia’s story portal after the commander battle','Follow Cynthia through the story portal.'];break;
+ case 'sinnoh:distortion-world':if(giratina)choice=['sendoff-spring','one-way story exit portal after Giratina','Use the one-way exit portal to Sendoff Spring.'];break;
+ case 'sinnoh:sendoff-spring':if(giratina)return travel('sandgem-town','Fly to Sandgem to report to Rowan.');break;
+ case 'sinnoh:route-222':if(rowan)choice=['sunyshore-city','east','Follow the coastal route east to Sunyshore.'];break;
+ case 'sinnoh:sunyshore-city':if(waterfall)choice=['route-223','north; beach','Surf north along Route 223.'];break;
+ case 'sinnoh:route-223':if(waterfall){
+  const area=routes.find(x=>x.id==='sinnoh:victory-road'),back=(area?.connections||[]).filter(x=>x.name===route.name&&x.direction==='southern approach');
+  if(back.length===1&&back[0].requires===null)return {area,advisory:true,note:'Reach the waterfall and enter Victory Road at the north end of Route 223. Open the next map when you get there.'};
+ }break;
+ case 'sinnoh:victory-road':if(victory)choice=['pokemon-league','north exit','Leave the north end and ascend to the League building.'];break;
+ }
+ if(!choice)switch(route.id){
+ case 'sinnoh:twinleaf-town':if(has('sinnoh-barry-home')&&(!starter||shoes&&!dex||parcel))choice=['route-201','north','Leave town northbound.'];break;
+ case 'sinnoh:route-201':if(starter)choice=!shoes||dex&&!parcel?['twinleaf-town','south','Return home to Mom.']:!lake?['verity-lakefront','west','Head west to the lakefront.']:['sandgem-town','east','Head east to Rowan’s laboratory.'];break;
+ case 'sinnoh:verity-lakefront':choice=lake?['route-201','east','Return east to Route 201.']:['lake-verity','north approach','Enter Lake Verity.'];break;
+ case 'sinnoh:lake-verity':if(lake)choice=['verity-lakefront','land entrance','Return to the lakefront after the encounter.'];break;
+ case 'sinnoh:sandgem-town':if(dex)choice=parcel?['route-202','north','Continue north toward Jubilife.']:['route-201','west','Return west to Twinleaf with the Pokédex.'];break;
+ case 'sinnoh:route-202':if(parcel)choice=['jubilife-city','north','Follow Route 202 north.'];break;
+ case 'sinnoh:jubilife-city':if(galactic)choice=['route-204','north','Head north after dealing with Galactic.'];else if(poketch&&!roark)choice=['route-203','east','Take the east exit toward Oreburgh.'];break;
+ case 'sinnoh:route-203':if(roark)choice=['jubilife-city','west','Return west with the Coal Badge.'];else if(has('barry-route203'))choice=['oreburgh-gate','east','Continue east into Oreburgh Gate.'];break;
+ case 'sinnoh:oreburgh-gate':if(has('oreburgh-gate-rock-smash'))choice=roark?['route-203','west','Exit west toward Jubilife.']:['oreburgh-city','east','Leave the gate on the east side.'];break;
+ case 'sinnoh:oreburgh-city':if(roark)choice=['oreburgh-gate','west','Return west toward Jubilife.'];else if(!has('oreburgh-mine-roark'))choice=['oreburgh-mine','south','Head south to the mine and find Roark.'];break;
+ case 'sinnoh:oreburgh-mine':if(has('oreburgh-mine-roark'))choice=['oreburgh-city','entrance','Return to the city and challenge the Gym.'];break;
+ case 'sinnoh:route-204':if(galactic)choice=has('sinnoh-ravaged-cross')?['floaroma-town','north','Leave the north cave mouth and head north.']:['ravaged-path','interior','Enter Ravaged Path and use Rock Smash.'];break;
+ case 'sinnoh:ravaged-path':if(has('sinnoh-ravaged-cross'))choice=['route-204','south and north cave mouths','Leave by the northern cave mouth.'];break;
+ case 'sinnoh:floaroma-town':choice=guard&&!works?['floaroma-meadow','northwest entrance after the Windworks guard','Head northwest into the meadow to recover the Works Key.']:['route-205','east','Follow the eastward path to Route 205.'];break;
+ case 'sinnoh:route-205':if(forest)choice=['eterna-city','north approach','From the north forest gate continue east toward Eterna.'];else if(mars)choice=['eterna-forest','intermediate passage','Head north into Eterna Forest.'];else if(works||!guard&&has('sinnoh-little-girl'))choice=['valley-windworks','east branch','Head east to the Windworks.'];else if(guard)choice=['floaroma-town','south approach','Return west to Floaroma and enter the meadow.'];break;
+ case 'sinnoh:valley-windworks':if(mars||guard&&!works)choice=['route-205','west',mars?'Leave the Windworks and head north from Route 205.':'Return toward Floaroma for the Works Key.'];break;
+ case 'sinnoh:floaroma-meadow':if(works)choice=['floaroma-town','south','Return south with the key.'];break;
+ case 'sinnoh:eterna-forest':if(forest)choice=['route-205','two forest gates','Leave the northeast gate onto Route 205.'];break;
+ case 'sinnoh:eterna-city':if(bike)choice=['route-206','south','Use the Bicycle to enter the southbound Cycling Road.'];break;
+ case 'sinnoh:route-206':if(bike)choice=['route-207','south','Ride south along Cycling Road.'];break;
+ case 'sinnoh:route-207':if(bike)choice=['mt-coronet','east','Head east into Mt. Coronet.'];break;
+ case 'sinnoh:mt-coronet':if(bike)choice=['route-208','southeastern approach','Cross the southern passage and exit toward Hearthome.'];break;
+ case 'sinnoh:route-208':if(bike)choice=['hearthome-city','east','Follow Route 208 east.'];break;
+ case 'sinnoh:hearthome-city':if(fantina)choice=['route-209','east','Exit east toward Solaceon.'];break;
+ case 'sinnoh:route-209':if(has('sinnoh-route209-rival'))choice=['solaceon-town','north','Continue north to Solaceon.'];break;
+ case 'sinnoh:solaceon-town':if(fantina)choice=defog?['route-210','north','Head north to Route 210.']:['solaceon-ruins','east','Enter the ruins for Defog.'];break;
+ case 'sinnoh:solaceon-ruins':if(defog)choice=['solaceon-town','west approach','Return west into town.'];break;
+ case 'sinnoh:route-210':if(defog)choice=['route-215','east','Take the eastern route to Veilstone; leave the Psyduck for the later return.'];break;
+ case 'sinnoh:route-215':if(defog)choice=['veilstone-city','east','Continue east into Veilstone.'];break;
+ case 'sinnoh:veilstone-city':if(fly)choice=['route-214','south','Head south toward Valor Lakefront.'];break;
+ case 'sinnoh:route-214':if(fly)choice=['valor-lakefront','south','Continue south to the lakefront.'];break;
+ case 'sinnoh:valor-lakefront':if(fly&&!wake)choice=['route-213','south','Continue south through the resort approach.'];break;
+ case 'sinnoh:route-213':if(fly&&!wake)choice=['pastoria-city','west','Follow Route 213 west into Pastoria.'];break;
+ case 'sinnoh:pastoria-city':if(wake)choice=['route-213','east','Chase the grunt east from Pastoria.'];break;
+ }
+ if(!choice)return null;
+ const [id,dir,note]=choice,area=routes.find(x=>x.id==='sinnoh:'+id&&x.region==='Sinnoh');
+ if(!area)return null;
+ const matches=(route.connections||[]).filter(x=>x.name===area.name&&(x.region||route.region)==='Sinnoh'&&x.direction===dir);
+ if(matches.length!==1)return null;
+ const field=matches[0].requires;
+ const special=route.id==='sinnoh:mt-coronet'&&id==='spear-pillar'&&summit&&hq&&surf&&strength&&candice&&Array.isArray(field)&&field.length===4&&['Surf','Strength','Rock Climb','Galactic HQ cleared'].every(x=>field.includes(x))||Array.isArray(field)&&field.length===1&&(route.id==='sinnoh:floaroma-town'&&id==='floaroma-meadow'&&guard&&field[0]==='Valley Windworks exterior guard defeated'||id==='lake-acuity'&&candice&&has('route217-rock-climb')&&field[0]==='Rock Climb'||id==='team-galactic-hq'&&key&&field[0]==='Galactic Key'||id==='distortion-world'&&pair&&field[0]==='Spear Pillar commanders defeated'||id==='sendoff-spring'&&giratina&&field[0]==='Distortion World Giratina defeated'||id==='route-223'&&waterfall&&surf&&field[0]==='Surf');
+ if(field!==null&&(!Array.isArray(field)||field.length)&&!special)return null;
+ return {area,advisory:field===null||special,note:note+' Open the next map when you get there.'};
+}
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(!['Unova','Kanto','Johto','Hoenn'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible')return null;
+ if(!['Unova','Kanto','Johto','Hoenn','Sinnoh'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible')return null;
  // The Hoenn roster is stored on the two-part Ever Grande City. Its
  // southern arrival must reach Victory Road before the League attempt.
  // Do not weaken general atlas exit gates or any other area's League gate.
@@ -761,6 +894,7 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  if(route.region==='Kanto')return kantoGuideHandoff(route,routes,observed);
  if(route.region==='Johto')return johtoGuideHandoff(route,routes,observed);
  if(route.region==='Hoenn')return hoennGuideHandoff(route,routes,observed);
+ if(route.region==='Sinnoh')return sinnohGuideHandoff(route,routes,observed);
  const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(transfer){
   const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
@@ -1250,5 +1384,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

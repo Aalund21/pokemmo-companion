@@ -1001,6 +1001,46 @@ async function hoennOpeningWorkflow(page,origin){
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
  console.log('Hoenn Guide through Champion Wallace passed at '+page.viewportSize().width+' px');
 }
+async function sinnohStoryWorkflow(page,origin){
+ await page.goto(origin);
+ await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
+ await page.getByRole('button',{name:'New Game',exact:true}).click();
+ await page.locator('#content').getByRole('button',{name:'Sinnoh',exact:true}).click();
+ const main=page.locator('#content'),steps=main.getByRole('navigation',{name:'Walkthrough pages'}),status=main.locator('.guide-next');
+ const ref=require('../reference/challenge-reference.json'),refs=new Map([...ref.objectives,...ref.storyReviewCandidates].map(x=>[x.id,x]));
+ await main.getByRole('heading',{name:'Current area: Twinleaf Town',exact:true}).waitFor();
+ const count=()=>page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+ for(const event of require('./sinnoh-guide-scenario.json')){
+  const area='sinnoh:'+event.area;
+  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.area),area);
+  if(event.action==='handoff'){
+   const name=await page.evaluate(id=>V5Routes.find(x=>x.id===id)?.name,'sinnoh:'+event.next),n=await count();
+   await steps.getByRole('button',{name:'Open '+name,exact:true}).click();
+   await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
+   assert.equal(await count(),n,'Opening an area must not record progress.');
+  }else if(event.action==='visit'){
+   const n=await count();page.once('dialog',d=>d.accept());
+   await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+   assert.equal(await count(),n,'Returning must not record a separate story action.');
+   assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits.at(-1).stageId),event.id);
+  }else{
+   const x=refs.get(event.id),target=x.targets[event.index],key=target?JSON.stringify([area,...target]):JSON.stringify([area,'guide-action',event.id]),button=steps.getByRole('button',{name:'Mark done',exact:true}),n=await count();
+   assert.equal(JSON.parse(await button.getAttribute('data-guide-confirm'))[3],key,event.id);
+   page.once('dialog',d=>d.accept());await button.click();
+   assert.equal(await count(),n+1,event.id);
+  }
+ }
+ const n=await count();assert.equal(n,81);
+ const start=steps.getByRole('button',{name:'Start attempt',exact:true}),mark=async pattern=>{assert.match(await status.innerText(),pattern);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();};
+ page.once('dialog',d=>d.accept());await start.click();await mark(/Aaron/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();assert.equal(await count(),n);
+ page.once('dialog',d=>d.accept());await start.click();
+ for(const name of [/Aaron/,/Bertha/,/Flint/,/Lucian/,/Champion Cynthia/])await mark(name);
+ const completed=await page.evaluate(n=>V().drafts.storyEvidenceV5.slice(n),n);
+ assert.equal(completed.length,6);assert.equal(completed[5].kind,'league-attempt');
+ assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Sinnoh',V5LeagueAttempts).ready),true);
+ assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
+ console.log('Sinnoh Guide through Champion Cynthia passed at '+page.viewportSize().width+' px');
+}
 async function johtoOpeningWorkflow(page,origin){
  await page.goto(origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
@@ -1119,6 +1159,10 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    hoennPage.setDefaultTimeout(10000);
    try{await hoennPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await hoennOpeningWorkflow(hoennPage,origin)}
    finally{await hoennPage.close()}
+   const sinnohPage=await browser.newPage({viewport});
+   sinnohPage.setDefaultTimeout(10000);
+   try{await sinnohPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await sinnohStoryWorkflow(sinnohPage,origin)}
+   finally{await sinnohPage.close()}
    const progressionPage=await browser.newPage({viewport});
    progressionPage.setDefaultTimeout(10000);
    try{await progressionPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await progressionWorkflow(progressionPage,origin);console.log('Strict and return-later regression passed at '+viewport.width+' px')}

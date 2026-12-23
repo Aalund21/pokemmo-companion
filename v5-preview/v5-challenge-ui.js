@@ -148,7 +148,7 @@ document.addEventListener('click',e=>{
 let guidePage=null,guideScope='';
 function guideRegionalLeagueSteps(r,run){
  const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
- const note=r.region==='Johto'?'First-story Johto League: defeat Will, Koga, Bruno, Karen and Champion Lance consecutively in one attempt. A loss resets the attempt.':r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':r.region==='Hoenn'?'First-story Hoenn League: defeat Sidney, Phoebe, Glacia, Drake and Champion Wallace consecutively in one attempt. A loss resets the attempt.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
+ const note=r.region==='Johto'?'First-story Johto League: defeat Will, Koga, Bruno, Karen and Champion Lance consecutively in one attempt. A loss resets the attempt.':r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':r.region==='Sinnoh'?'First-story Sinnoh League: defeat Aaron, Bertha, Flint, Lucian and Champion Cynthia consecutively in one attempt. A loss resets the attempt.':r.region==='Hoenn'?'First-story Hoenn League: defeat Sidney, Phoebe, Glacia, Drake and Champion Wallace consecutively in one attempt. A loss resets the attempt.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
  if(!summary||['reference-review','history-review'].includes(summary.state))return [{title:'Review the Elite Four reference',note,done:false,keys:[]}];
  if(['not-started','restart-required'].includes(summary.state))return [{title:'Start Elite Four attempt',note:note+(summary.state==='restart-required'?' Earlier failed-attempt wins do not carry over.':''),done:false,keys:[],leagueEvent:{kind:'start',opponent:null}}];
  return summary.rows.map(x=>({title:x.name,note:note+' · '+summary.done+'/'+summary.total+' wins in the current attempt.',done:x.state==='won',keys:[JSON.stringify([r.id,'trainers',x.id])],leagueEvent:x.state==='next'?{kind:'victory',opponent:x.id}:null}));
@@ -161,7 +161,7 @@ function guideLeagueButtons(step,r,run){
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
- const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau','hoenn:ever-grande-city'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
+ const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau','hoenn:ever-grande-city','sinnoh:pokemon-league'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
@@ -184,6 +184,7 @@ function guideSteps(r,run,o,ctx,q,g){
     (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))||
     (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))||
     (row.id==='azalea-silver'&&q.id==='johto-gym1'&&observed.has('johto-bugsy-win'))||
+    ((row.id==='route210-charm'&&q.id==='route-210-psyduck'&&observed.has('sinnoh-psyduck-clear'))||(row.id==='sinnoh-byron-win'&&q.id==='sinnoh-gym5'&&observed.has('iron-island-strength'))||(row.id==='canalave-library-meeting'&&q.id==='sinnoh-gym5'&&observed.has('sinnoh-byron-win'))||(row.id==='sunyshore-waterfall'&&q.id==='sinnoh-gym7'&&observed.has('sinnoh-volkner-win'))||(row.id==='sinnoh-distortion-puzzle'&&q.id==='spear-commanders'&&observed.has('sinnoh-commander-pair'))||(row.id==='sinnoh-jupiter-win'&&q.id==='sinnoh-gym1'&&observed.has('sinnoh-gardenia-win'))||(row.id==='eterna-bicycle'&&q.id==='eterna-cycle-shop-rescue'&&observed.has('sinnoh-jupiter-win'))||(row.id==='sinnoh-marsh-incident'&&q.id==='sinnoh-gym4'&&observed.has('sinnoh-wake-win'))||(row.id==='veilstone-dex-rescue'&&q.id==='sinnoh-gym3'&&observed.has('sinnoh-maylene-win'))||false)||
     (row.id==='petalburg-surf'&&q.id==='hoenn-gym4'&&observed.has('hoenn-norman-win')&&observed.has('hoenn-norman-facade'))||
     (row.id==='mossdeep-dive'&&q.id==='hoenn-gym6'&&observed.has('hoenn-tate-liza')&&observed.has('hoenn-space-center'))||
     (row.id==='goldenrod-squirt'&&q.id==='johto-gym2'&&observed.has('johto-whitney-badge'))||
@@ -205,6 +206,72 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  if(r.region==='Sinnoh'){
+   const prerequisites={
+    'sinnoh-running-shoes':['sinnoh-initial-rival'],
+    'verity-mars':['valor-saturn'],
+    'route-210-psyduck':['sinnoh-marsh-incident'],
+    'sinnoh-grunt-chase':['sinnoh-marsh-incident'],
+    'sinnoh-lakefront-grunt':['sinnoh-grunt-chase'],
+    'sinnoh-secret-potion':['sinnoh-lakefront-grunt'],
+    'sinnoh-psyduck-clear':['sinnoh-secret-potion'],
+    'route210-charm':['sinnoh-psyduck-clear'],
+    'celestic-grunt':['route210-charm'],
+    'sinnoh-canalave-barry':['celestic-surf'],
+    'iron-island-strength':['sinnoh-canalave-barry'],
+    'sinnoh-byron-win':['iron-island-strength'],
+    'canalave-library-meeting':['sinnoh-byron-win'],
+    'valor-saturn':['canalave-library-meeting'],
+    'sinnoh-north-coronet-cross':['verity-mars'],
+    'route217-rock-climb':['sinnoh-north-coronet-cross'],
+    'sinnoh-candice-win':['route217-rock-climb'],
+    'acuity-barry':['sinnoh-candice-win'],
+    'sinnoh-hq-storage-key':['acuity-barry'],
+    'sinnoh-galactic-key':['sinnoh-hq-storage-key'],
+    'sinnoh-hq-looker':['sinnoh-galactic-key'],
+    'sinnoh-hq-cyrus':['sinnoh-hq-looker'],
+    'sinnoh-hq-saturn':['sinnoh-hq-cyrus'],
+    'sinnoh-coronet-summit':['sinnoh-hq-saturn'],
+    'spear-grunts':['sinnoh-coronet-summit'],
+    'sinnoh-commander-pair':['spear-grunts'],
+    'sinnoh-distortion-puzzle':['sinnoh-commander-pair'],
+    'distortion-cyrus':['sinnoh-distortion-puzzle'],
+    'distortion-giratina':['distortion-cyrus'],
+    'sinnoh-rowan-return':['distortion-giratina'],
+    'sunyshore-lighthouse-volkner':['sinnoh-rowan-return'],
+    'sinnoh-volkner-win':['sunyshore-lighthouse-volkner'],
+    'sunyshore-waterfall':['sinnoh-volkner-win'],
+    'sinnoh-victory-cross':['sunyshore-waterfall'],
+    'sinnoh-league-barry':['sinnoh-victory-cross'],
+    'sinnoh-first-elite-four':['sinnoh-league-barry'],
+    'veilstone-hq-resolution':['acuity-barry'],
+    'sinnoh-parcel':['rowan-dex'],
+    'sinnoh-school-parcel':['sinnoh-parcel'],
+    'sinnoh-roark-win':['oreburgh-mine-roark'],
+    'jubilife-galactic':['sinnoh-roark-win'],
+    'sinnoh-windworks-guard':['sinnoh-little-girl'],
+    'sinnoh-windworks-door':['floaroma-meadow-works-key'],
+    'sinnoh-windworks-grunt-2':['sinnoh-windworks-door'],
+    'sinnoh-windworks-grunt-3':['sinnoh-windworks-grunt-2'],
+    'windworks-mars':['sinnoh-windworks-grunt-3'],
+    'sinnoh-forest-cross':['windworks-mars'],
+    'sinnoh-eterna-statue':['sinnoh-forest-cross'],
+    'sinnoh-gardenia-win':['eterna-cut'],
+    'sinnoh-jupiter-win':['sinnoh-gardenia-win'],
+    'eterna-bicycle':['sinnoh-jupiter-win'],
+    'sinnoh-hearthome-contest':['eterna-bicycle'],
+    'sinnoh-fantina-win':['sinnoh-hearthome-contest'],
+    'sinnoh-route209-rival':['sinnoh-fantina-win'],
+    'sinnoh-maylene-win':['sinnoh-defog'],
+    'veilstone-dex-rescue':['sinnoh-maylene-win'],
+    'sinnoh-warehouse-fly':['veilstone-dex-rescue'],
+    'sinnoh-pastoria-barry':['sinnoh-warehouse-fly'],
+    'sinnoh-wake-win':['sinnoh-pastoria-barry'],
+    'sinnoh-marsh-incident':['sinnoh-wake-win']};
+   if(['eterna-cycle-shop-rescue','route-210-psyduck','veilstone-hq-resolution','spear-commanders'].includes(row.id))continue;
+   if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;
+   if(storyOnly&&(row.classification==='optional'||row.proposedClassification==='optional'))continue;
+  }
   if(r.region==='Hoenn'){
    const prerequisites={
     'hoenn-neighbor':['hoenn-home-clock'],
@@ -333,8 +400,8 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='tower-fuji-flute'&&!observed.has('tower-rocket-rescue')&&!observed.has('tower-fuji-flute'))continue;
   if(['tower-ghost','tower-rocket-rescue'].includes(row.id)&&!observed.has('hideout-scope')&&!observed.has(row.id))continue;
 
-  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-champion'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-champion'&&r.id==='hoenn:ever-grande-city')continue;
-  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-elite-four'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-elite-four'&&r.id==='hoenn:ever-grande-city'){
+  if(row.id==='sinnoh-first-champion'&&r.id==='sinnoh:pokemon-league'||row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-champion'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-champion'&&r.id==='hoenn:ever-grande-city')continue;
+  if(row.id==='sinnoh-first-elite-four'&&r.id==='sinnoh:pokemon-league'||row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-elite-four'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-elite-four'&&r.id==='hoenn:ever-grande-city'){
    steps.push(...guideRegionalLeagueSteps(r,run));continue;
   }
   if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
@@ -359,12 +426,12 @@ function guideSteps(r,run,o,ctx,q,g){
    const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
    steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
   }
-  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket','slateport-aqua'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
+  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket','slateport-aqua','jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
-    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?'Galactic Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':['jubilife-galactic','floaroma-meadow-grunts','veilstone-dex-rescue','spear-grunts'].includes(row.id)?row.note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
   }
@@ -384,6 +451,8 @@ function guideSteps(r,run,o,ctx,q,g){
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
+ const sinnohVisit=C.guideSinnohReturnVisit(run,r,plan);
+ if(sinnohVisit)steps.push({title:sinnohVisit.label,note:'Confirm the actual story return; this does not record a battle or gift.',done:false,keys:[],sinnohVisit:sinnohVisit.id});
  const hoennVisit=C.guideHoennReturnVisit(run,r,plan);
  if(hoennVisit)steps.push({title:hoennVisit.id==='after-norman'?'Confirm the Balance Badge':hoennVisit.id==='after-space-center'?'Return to Mossdeep after the Space Center':'Return to Devon after the rescue',note:hoennVisit.id==='after-norman'?'Confirm Norman’s completed gym battle before talking to Wally’s family for Surf.':hoennVisit.id==='after-space-center'?'Confirm the actual return to Mossdeep after the Space Center; speak to Steven in his house for Dive.':'Confirm that you have returned to Rustboro with the recovered goods. Returning does not record the separate letter and gifts.',done:false,keys:[],hoennVisit:hoennVisit.id});
  const johtoVisit=C.guideJohtoReturnVisit(run,r,plan);
@@ -394,6 +463,7 @@ function guideSteps(r,run,o,ctx,q,g){
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(r.id==='sinnoh:pokemon-league'&&observed.has('sinnoh-victory-cross')&&finale?.ready)steps.push({title:'Sinnoh storyline complete',note:'All four Elite Four battles and Champion Cynthia are confirmed in one attempt. Optional postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='hoenn:ever-grande-city'&&observed.has('hoenn-victory-cross')&&finale?.ready)steps.push({title:'Hoenn storyline complete',note:'All four Elite Four battles and Champion Wallace are confirmed in a single attempt. Optional Battle Frontier and postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='johto:indigo-plateau'&&finale?.ready)steps.push({title:'Johto storyline complete',note:'All four Elite Four battles and Champion Lance are confirmed in a single attempt. Optional postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='kanto:indigo-plateau'&&finale?.ready)steps.push({title:'Kanto storyline complete',note:'All four Elite Four battles and Champion Gary are confirmed in a single attempt. Optional Sevii Island and postgame goals remain separate.',done:true,keys:[]});
@@ -442,11 +512,18 @@ function activeGuide(r,run,o,ctx,q,g){
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
- const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">'+(step.hoennVisit==='after-norman'?'Confirm badge':'Confirm return')+'</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.sinnohVisit?'<button type="button" class="primary" data-guide-sinnoh-visit="'+esc(run.id)+'">Confirm return</button>':step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">'+(step.hoennVisit==='after-norman'?'Confirm badge':'Confirm return')+'</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const sinnoh=e.target.closest('[data-guide-sinnoh-visit]');
+ if(sinnoh&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;if(!run||sinnoh.dataset.guideSinnohVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideSinnohReturnVisit(run,r,plan);
+  if(stage&&confirm('Have you actually returned for this story visit in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);guidePage=null;save();rerender()}
+  return;
+ }
  const hoenn=e.target.closest('[data-guide-hoenn-visit]');
  if(hoenn&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||hoenn.dataset.guideHoennVisit!==run.id)return;
