@@ -84,6 +84,9 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'hoenn-meteor-falls-scene':['scene-completed','Complete the Meteor Falls encounter'],
+ 'hoenn-fiery-cross':['sequence-completed','Reach the north exit of Fiery Path'],
+ 'hoenn-cable-car':['transport-arranged','Ride the cable car to Mt. Chimney'],
  'hoenn-home-clock':['scene-completed','Set the bedroom clock'],
  'hoenn-neighbor':['dialogue-completed','Meet the neighbor upstairs'],
  'hoenn-petalburg-father':['dialogue-completed','Speak to Norman on the first visit'],
@@ -601,8 +604,47 @@ function johtoGuideHandoff(route,routes,observed){
 // direction only from this run's actual observed storyline outcomes.
 function hoennGuideHandoff(route,routes,observed){
  const has=(...ids)=>ids.every(x=>observed.has(x)),starter=has('birch-starter'),rival=has('route103-rival'),dex=has('birch-dex','hoenn-birch-balls','hoenn-running-shoes'),father=has('hoenn-petalburg-father'),woods=has('petalburg-woods-aqua'),rox=has('hoenn-roxanne-win','hoenn-rustboro-cut'),goods=has('rusturf-aqua-grunt','rusturf-devon-goods'),letter=has('devon-letter','hoenn-devon-pokenav','hoenn-devon-ball'),boat=has('briney-transport'),brawly=has('hoenn-brawly-win'),steven=has('granite-letter'),slate=has('hoenn-slateport-boat');
+ const wattson=has('hoenn-wattson-win'),meteor=has('hoenn-meteor-falls-scene'),strength=has('hoenn-rusturf-strength'),cable=has('hoenn-cable-car'),maxie=has('chimney-maxie','chimney-meteorite'),flannery=has('hoenn-flannery-win','hoenn-go-goggles'),norman=has('hoenn-norman-win','hoenn-norman-facade'),surf=has('petalburg-surf'),weather=has('weather-shelly'),fly=has('route119-rival','hoenn-route119-fly'),scope=has('route120-scope'),winona=has('hoenn-winona-win');
  let choice;
- switch(route.id){
+ if(wattson)switch(route.id){
+ case 'hoenn:mauville-city':choice=surf?['route-118','east','Leave east and use Surf to cross the river.']:flannery?['route-117','west','Return west toward Verdanturf and Petalburg.']:['route-111','north','Head north with Rock Smash actually usable.'];break;
+ case 'hoenn:route-111':choice=flannery?['mauville-city','south','Return south to Mauville.']:['route-112','west; two junctions',meteor?'Return to the cable car station.':'Use the southern westbound junction toward Fiery Path.'];break;
+ case 'hoenn:route-112':
+  if(flannery)choice=['route-111','east; two sectors','Continue east after leaving Lavaridge.'];
+  else if(maxie)return reverse('lavaridge-town','east','Follow the downhill route west into Lavaridge.');
+  else if(cable)choice=['mt-chimney','cable car station','After taking the cable car, open the summit map.'];
+  else if(!meteor&&has('hoenn-fiery-cross'))choice=['route-111','east; two sectors','From the northern Route 112 section, continue east to Route 111.'];
+  else if(!meteor)choice=['fiery-path','north/south entrances','Enter Fiery Path from the south and leave its north entrance.'];break;
+ case 'hoenn:fiery-path':if(has('hoenn-fiery-cross'))choice=['route-112','north and south entrances','Leave by the northern exit onto Route 112.'];break;
+ case 'hoenn:route-113':if(!meteor)choice=['fallarbor-town','west','Continue west through the ash-covered route.'];break;
+ case 'hoenn:fallarbor-town':if(!meteor)choice=['route-114','west','Head west toward Meteor Falls.'];break;
+ case 'hoenn:route-114':if(!meteor)choice=['meteor-falls','west','Enter Meteor Falls from the Fallarbor side.'];break;
+ case 'hoenn:meteor-falls':if(meteor)choice=['route-115','cave exit','Leave by the south Route 115 exit.'];break;
+ case 'hoenn:route-115':if(meteor)choice=['rustboro-city','south','Head south into Rustboro.'];break;
+ case 'hoenn:rustboro-city':if(flannery)choice=['route-104','south','Head south toward Petalburg, through the woods.'];else if(meteor)choice=['route-116','east','Go east to the tunnel for the later Rock Smash crossing.'];break;
+ case 'hoenn:route-116':choice=flannery?['rustboro-city','west','Return west to Rustboro.']:['rusturf-tunnel','east','Enter Rusturf Tunnel from the Rustboro side.'];break;
+ case 'hoenn:rusturf-tunnel':if(strength)choice=flannery?['route-116','Rustboro side','Return west through the cleared passage.']:['verdanturf-town','Verdanturf side','Continue east through the cleared tunnel to Verdanturf.'];break;
+ case 'hoenn:verdanturf-town':choice=flannery?['rusturf-tunnel','northwest cave entrance','Enter the previously cleared tunnel.']:['route-117','east','Continue east to Mauville.'];break;
+ case 'hoenn:route-117':choice=flannery?['verdanturf-town','west','Head west to Verdanturf.']:['mauville-city','east','Return east to Mauville.'];break;
+ case 'hoenn:mt-chimney':if(maxie)choice=['jagged-pass','south; descending trail','After Maxie and the Meteorite, descend south into Jagged Pass.'];break;
+ case 'hoenn:jagged-pass':if(maxie)choice=['route-112','south; downhill','Follow the downhill trail onto Route 112.'];break;
+ case 'hoenn:lavaridge-town':if(flannery)choice=['route-112','east','Leave east toward Mauville and the cleared Rusturf crossing.'];break;
+ case 'hoenn:route-104':if(flannery&&!surf)choice=['petalburg-city','east','From the northern section, walk south through Petalburg Woods to southern Route 104, then follow the east route to Petalburg.'];break;
+ case 'hoenn:petalburg-city':if(surf)choice=['route-102','east','With Surf collected, head east toward Oldale.'];break;
+ case 'hoenn:route-102':if(surf)choice=['oldale-town','east','Return east to Oldale.'];break;
+ case 'hoenn:oldale-town':if(surf)choice=['route-103','north','Head north to the river crossing.'];break;
+ case 'hoenn:route-103':if(surf)choice=['route-110','east','Use Surf east across Route 103 to Route 110.'];break;
+ case 'hoenn:route-110':if(surf)choice=['mauville-city','north','Follow the land path north into Mauville.'];break;
+ case 'hoenn:route-118':if(surf)choice=['route-119','north','After crossing the river with Surf, head north to Route 119.'];break;
+ case 'hoenn:route-119':if(!weather)choice=['weather-institute','building entrance','Enter the institute to resolve the Aqua occupation.'];else if(fly)choice=['fortree-city','east','Continue toward Fortree after the rival fight.'];break;
+ case 'hoenn:weather-institute':if(weather)choice=['route-119','entrance','Leave the institute and cross the bridge toward the rival.'];break;
+ case 'hoenn:fortree-city':if(fly&&!scope)choice=['route-120','east','Go east to meet Steven and receive the Devon Scope.'];break;
+ case 'hoenn:route-120':if(scope&&!winona)choice=['fortree-city','west','Return west to clear the invisible gym obstruction.'];break;
+ }
+ // At the northern Route 111 approach after Fiery Path, the same area ID
+ // spans both junctions. Confirm the actual passage to distinguish them.
+ if(route.id==='hoenn:route-111'&&wattson&&!meteor&&has('hoenn-fiery-cross'))choice=['route-113','north','Use the northern junction and head toward Fallarbor.'];
+ if(!wattson)switch(route.id){
  case 'hoenn:littleroot-town':if(dex||!starter&&has('hoenn-home-clock','hoenn-neighbor'))choice=['route-101','north','Head north to Route 101.'];break;
  case 'hoenn:route-101':if(starter)choice=rival&&!dex?['littleroot-town','south','Return to Birch’s laboratory.']:['oldale-town','north','Continue north to Oldale.'];break;
  case 'hoenn:oldale-town':if(starter)choice=dex?['route-102','west','Go west toward Petalburg.']:rival?['route-101','south','Return south to Littleroot.']:['route-103','north','Head north to meet your rival.'];break;
@@ -621,18 +663,26 @@ function hoennGuideHandoff(route,routes,observed){
  case 'hoenn:slateport-city':if(has('hoenn-shipyard','slateport-aqua','slateport-goods'))choice=['route-110','north','Follow the northern land route toward Mauville.'];break;
  case 'hoenn:route-110':if(has('hoenn-route110-rival','hoenn-itemfinder'))choice=['mauville-city','north','Continue north to Mauville.'];break;
  }
+ function reverse(id,dir,note){
+  const area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn'),edges=(area?.connections||[]).filter(x=>x.name===route.name&&x.direction===dir&&(x.region||area.region)==='Hoenn');
+  return edges.length===1&&Array.isArray(edges[0].requires)&&!edges[0].requires.length?{area,advisory:true,note:note+' Open the next map when you get there.'}:null;
+ }
  function travel(id,note){const area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;}
  if(!choice)return null;
  const [id,dir,note]=choice,area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');
  if(!area)return null;
  const matches=(route.connections||[]).filter(x=>x.name===area.name&&(x.region||route.region)==='Hoenn'&&x.direction===dir);
- if(matches.length!==1||matches[0].requires!==null&&(!Array.isArray(matches[0].requires)||matches[0].requires.length))return null;
- return {area,advisory:matches[0].requires===null,note:note+' Open the next map when you get there.'};
+ if(matches.length!==1)return null;
+ const field=matches[0].requires,special=Array.isArray(field)&&field.length===1&&(
+  route.id==='hoenn:mt-chimney'&&id==='jagged-pass'&&maxie&&field[0]==='Mt. Chimney Maxie defeated'||
+  route.id==='hoenn:route-103'&&id==='route-110'&&surf&&field[0]==='Surf');
+ if(field!==null&&(!Array.isArray(field)||field.length)&&!special)return null;
+ return {area,advisory:matches[0].requires===null||special,note:note+' Open the next map when you get there.'};
 }
 function guideHoennReturnVisit(run,route,plan,now=Date.now()){
- if(route.id!=='hoenn:rustboro-city'||!supportsUnovaGuideHandoffs(run))return null;
+ if(!['hoenn:rustboro-city','hoenn:petalburg-city'].includes(route.id)||!supportsUnovaGuideHandoffs(run))return null;
  const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
- return v.valid&&v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')?v.next:null;
+ return v.valid&&(v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')||v.next?.id==='after-norman'&&has('hoenn-norman-win')&&has('hoenn-norman-facade'))?v.next:null;
 }
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){

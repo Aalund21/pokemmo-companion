@@ -3448,7 +3448,7 @@
         "hoenn-guide-2018",
         "area-hoenn-mt-chimney"
       ],
-      "note": "Retrieve the Meteorite from the summit machine after Maxie on the documented route. Whether retrieval itself is required for onward travel is unverified.",
+      "note": "After defeating Maxie, take the Meteorite from the summit machine; then descend Jagged Pass. This follows the documented route without asserting a universal access gate.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
     },
@@ -5825,6 +5825,238 @@
         "hoenn-multi-region-guide"
       ],
       "note": "Defeat Wattson for the Dynamo Badge. Rock Smash field permission is separate from obtaining the HM.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-meteor-falls-scene",
+      "areaId": "hoenn:meteor-falls",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Meet Team Magma and Team Aqua at Meteor Falls and resolve the story dialogue with the professor. The later waterfall and Steven battles are not part of this visit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-rusturf-strength",
+      "areaId": "hoenn:rusturf-tunnel",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "strength"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "With Rock Smash usable after Wattson, remove the rocks separating the tunnel entrances and receive Strength. This is the later tunnel crossing, not the early Devon rescue.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-cable-car",
+      "areaId": "hoenn:route-112",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "After the Meteor Falls scene, reach the cable car station above the southern Route 112 approach and ride to the summit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-chimney-1",
+      "areaId": "hoenn:mt-chimney",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mt-chimney:team-magma-grunt-a"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat first Magma Grunt on the summit before approaching Maxie.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-chimney-2",
+      "areaId": "hoenn:mt-chimney",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mt-chimney:team-magma-grunt-b"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat second Magma Grunt on the summit before approaching Maxie.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-chimney-3",
+      "areaId": "hoenn:mt-chimney",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mt-chimney:magma-admin-tabitha"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Tabitha on the summit before approaching Maxie.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-flannery-win",
+      "areaId": "hoenn:lavaridge-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:lavaridge-town:gym-leader-flannery"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Flannery for the Heat Badge, then leave the Gym to meet your rival.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-go-goggles",
+      "areaId": "hoenn:lavaridge-town",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "go-goggles"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive Go-Goggles from your rival outside the Gym. The desert and Mirage Tower fossil detour are optional for the main story.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-norman-win",
+      "areaId": "hoenn:petalburg-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:petalburg-city:gym-leader-norman"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Return with four prior badges and defeat Norman for the Balance Badge. Confirm the actual victory.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-norman-facade",
+      "areaId": "hoenn:petalburg-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "norman-facade"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive the Facade reward after Norman in the Gym. Surf is a separate receipt.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-route119-fly",
+      "areaId": "hoenn:route-119",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "fly"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive Fly after defeating your rival north of the Weather Institute; field use requires the appropriate badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-winona-win",
+      "areaId": "hoenn:fortree-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:fortree-city:gym-leader-winona"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "With the Devon Scope obstruction cleared, defeat Winona for the Feather Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-fiery-cross",
+      "areaId": "hoenn:fiery-path",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Walk through Fiery Path from the southern entrance to the northern exit. Confirm the actual north-side exit, not simply entering the cave.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     }
@@ -9730,6 +9962,176 @@
       ],
       "status": "guide-order",
       "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-wattson-win",
+      "after": "hoenn-meteor-falls-scene",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-meteor-falls-scene",
+      "after": "hoenn-rusturf-strength",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-rusturf-strength",
+      "after": "hoenn-cable-car",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-cable-car",
+      "after": "hoenn-chimney-1",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-chimney-1",
+      "after": "hoenn-chimney-2",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-chimney-2",
+      "after": "hoenn-chimney-3",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-chimney-3",
+      "after": "chimney-maxie",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "chimney-meteorite",
+      "after": "hoenn-flannery-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-flannery-win",
+      "after": "hoenn-go-goggles",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-go-goggles",
+      "after": "hoenn-norman-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-norman-win",
+      "after": "hoenn-norman-facade",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-norman-facade",
+      "after": "petalburg-surf",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "route119-rival",
+      "after": "hoenn-route119-fly",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-route119-fly",
+      "after": "route120-scope",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "fortree-gym-blocker",
+      "after": "hoenn-winona-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-wattson-win",
+      "after": "hoenn-fiery-cross",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional route through Fiery Path before Meteor Falls; not a universal access gate."
+    },
+    {
+      "before": "hoenn-fiery-cross",
+      "after": "hoenn-meteor-falls-scene",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional route through Fiery Path before Meteor Falls; not a universal access gate."
     }
   ],
   "storyRequirements": [

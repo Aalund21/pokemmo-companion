@@ -968,6 +968,18 @@ async function hoennOpeningWorkflow(page,origin){
  await mark(/Rock Smash/);await mark(/Wally/);await mark(/Wattson/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),30);
  console.log('Hoenn Guide opening through Wattson passed at '+page.viewportSize().width+' px');
+ await open('Route 111');await open('Route 112');await open('Fiery Path');await mark(/north exit of Fiery Path/);
+ await open('Route 112');await open('Route 111');await open('Route 113');await open('Fallarbor Town');await open('Route 114');await open('Meteor Falls');await mark(/Meteor Falls encounter/);
+ await open('Route 115');await open('Rustboro City');await open('Route 116');await open('Rusturf Tunnel');await mark(/Strength/);
+ await open('Verdanturf Town');await open('Route 117');await open('Mauville City');await open('Route 111');await open('Route 112');await mark(/cable car/);await open('Mt. Chimney');
+ await mark(/Team Magma Grunt A/);await mark(/Team Magma Grunt B/);await mark(/Tabitha/);await mark(/Maxie/);await mark(/Meteorite/);
+ await open('Jagged Pass');await open('Route 112');await open('Lavaridge Town');await mark(/Flannery/);await mark(/Go-Goggles/);
+ await open('Route 112');await open('Route 111');await open('Mauville City');await open('Route 117');await open('Verdanturf Town');await open('Rusturf Tunnel');await open('Route 116');await open('Rustboro City');await open('Route 104');await open('Petalburg City');
+ await mark(/Norman/);await mark(/Facade/);assert.match(await status.innerText(),/Balance Badge/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
+ await mark(/Surf/);await open('Route 102');await open('Oldale Town');await open('Route 103');await open('Route 110');await open('Mauville City');await open('Route 118');await open('Route 119');await open('Weather Institute');
+ await mark(/Shelly/);await open('Route 119');await mark(/Rival Brendan/);await mark(/Fly/);await open('Fortree City');await open('Route 120');await mark(/Devon Scope/);await open('Fortree City');await mark(/Fortree Gym approach obstruction/);await mark(/Winona/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
+ console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
 }
 async function johtoOpeningWorkflow(page,origin){
  await page.goto(origin);

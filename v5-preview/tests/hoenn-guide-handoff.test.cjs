@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const Ref=require('../reference/challenge-reference.json'),C=require('../v5-challenge.js'),R=require('../v5-route-tools.js'),A=require('../v5-story-evidence.js');
 const routes=fs.readdirSync(path.join(__dirname,'../routes')).filter(x=>/^hoenn-.*\.json$/.test(x)).map(x=>require(path.join(__dirname,'../routes',x)));
 const route=n=>routes.find(x=>x.id==='hoenn:'+n),refs=new Map([...Ref.objectives,...Ref.storyReviewCandidates].map(x=>[x.id,x]));
-test('Hoenn actual Guide opening through Wattson keeps repeated visits, boat transfers, rewards and battle marks separate',()=>{
+test('Hoenn actual Guide opening through Winona keeps repeated visits, boat transfers, rewards and battle marks separate',()=>{
  assert.deepEqual(Ref,require('../v5-challenge-reference.js'));
  const source=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=source.slice(source.indexOf('let guidePage=null'),source.indexOf('function activeGuide('));
  const profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}},guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,R,null,null,A,Ref,routes,()=>profile,()=>null);
@@ -23,4 +23,23 @@ test('Hoenn actual Guide opening through Wattson keeps repeated visits, boat tra
  handoff('rustboro-city','route-104');mark('route-104','briney-transport');handoff('route-104','dewford-town',true);mark('dewford-town','hoenn-brawly-win');handoff('dewford-town','route-106');handoff('route-106','granite-cave');mark('granite-cave','hoenn-granite-flash');mark('granite-cave','granite-letter');handoff('granite-cave','route-106');handoff('route-106','dewford-town');
  mark('dewford-town','hoenn-slateport-boat');handoff('dewford-town','route-109',true);handoff('route-109','slateport-city');mark('slateport-city','hoenn-shipyard');mark('slateport-city','slateport-aqua',0);mark('slateport-city','slateport-aqua',1);mark('slateport-city','slateport-goods');handoff('slateport-city','route-110');mark('route-110','hoenn-route110-rival');mark('route-110','hoenn-itemfinder');handoff('route-110','mauville-city');mark('mauville-city','mauville-rock-smash');mark('mauville-city','hoenn-wally-win');mark('mauville-city','hoenn-wattson-win');
  assert.equal(h.length,30);
+ for(const [a,b] of [['mauville-city','route-111'],['route-111','route-112'],['route-112','fiery-path']])handoff(a,b);
+ mark('fiery-path','hoenn-fiery-cross');
+ for(const [a,b] of [['fiery-path','route-112'],['route-112','route-111'],['route-111','route-113'],['route-113','fallarbor-town'],['fallarbor-town','route-114'],['route-114','meteor-falls']])handoff(a,b);
+ mark('meteor-falls','hoenn-meteor-falls-scene');
+ for(const [a,b] of [['meteor-falls','route-115'],['route-115','rustboro-city'],['rustboro-city','route-116'],['route-116','rusturf-tunnel']])handoff(a,b);
+ mark('rusturf-tunnel','hoenn-rusturf-strength');
+ for(const [a,b] of [['rusturf-tunnel','verdanturf-town'],['verdanturf-town','route-117'],['route-117','mauville-city'],['mauville-city','route-111'],['route-111','route-112']])handoff(a,b);
+ mark('route-112','hoenn-cable-car');handoff('route-112','mt-chimney');
+ for(const id of ['hoenn-chimney-1','hoenn-chimney-2','hoenn-chimney-3','chimney-maxie','chimney-meteorite'])mark('mt-chimney',id);
+ for(const [a,b] of [['mt-chimney','jagged-pass'],['jagged-pass','route-112'],['route-112','lavaridge-town']])handoff(a,b);
+ mark('lavaridge-town','hoenn-flannery-win');mark('lavaridge-town','hoenn-go-goggles');
+ for(const [a,b] of [['lavaridge-town','route-112'],['route-112','route-111'],['route-111','mauville-city'],['mauville-city','route-117'],['route-117','verdanturf-town'],['verdanturf-town','rusturf-tunnel'],['rusturf-tunnel','route-116'],['route-116','rustboro-city'],['rustboro-city','route-104'],['route-104','petalburg-city']])handoff(a,b);
+ mark('petalburg-city','hoenn-norman-win');mark('petalburg-city','hoenn-norman-facade');
+ assert.equal(first('petalburg-city').hoennVisit,'after-norman');run=C.recordStoryGuideVisit(run,route('petalburg-city'),{stage:'after-norman',at:++t,confirmed:true,evidence:'Balance Badge received'});
+ mark('petalburg-city','petalburg-surf');
+ for(const [a,b] of [['petalburg-city','route-102'],['route-102','oldale-town'],['oldale-town','route-103'],['route-103','route-110'],['route-110','mauville-city'],['mauville-city','route-118'],['route-118','route-119'],['route-119','weather-institute']])handoff(a,b);
+ mark('weather-institute','weather-shelly');handoff('weather-institute','route-119');
+ mark('route-119','route119-rival');mark('route-119','hoenn-route119-fly');handoff('route-119','fortree-city');handoff('fortree-city','route-120');mark('route-120','route120-scope');handoff('route-120','fortree-city');mark('fortree-city','fortree-gym-blocker');mark('fortree-city','hoenn-winona-win');
+ assert.equal(h.length,50);
 });
