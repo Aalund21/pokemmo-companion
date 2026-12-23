@@ -6,7 +6,9 @@ Follow-up map batch #1304 adds 12 section references with no public encounter ro
 
 Follow-up storyline connection batch #1316 adds seven section references with no public encounter rows: 398 searchable entries, 311 with public encounter rows and 87 without. Each added area is a text-only section; no artwork or additional absence claims.
 
-- unverified: 33
+Follow-up map catalog batch: 399 searchable entries, 311 with public encounter rows and 88 without. Newly catalogued towns/tunnel remain unverified, not confirmed encounter-free.
+
+- unverified: 34
 - source-no-wild: 41
 - story-or-special-review: 9
 - source-unavailable: 4
@@ -171,3 +173,5 @@ Prioritize location-specific PokeMMO encounter listings, current public evidence
 | Sinnoh | Snowpoint Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
 | Sinnoh | Veilstone Gym | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/) |
 | Kanto | Sea Cottage | unverified | [Map reference only](https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/) |
+
+| Kanto | Three Isle Path | unverified | [Source](https://pokemmo.shoutwiki.com/w/index.php?title=Three_Isle_Path&oldid=60807); no matching public encounter rows. |

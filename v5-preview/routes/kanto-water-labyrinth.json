@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:water-labyrinth",
+  "region": "Kanto",
+  "name": "Water Labyrinth",
+  "source": {
+    "title": "Water Labyrinth — PokeMMO Wiki area index; individual references cited separately",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Water_Labyrinth",
+    "reviewed": "2026-12-23",
+    "changes": "Factual item and NPC observations, independently worded. No artwork.",
+    "authority": "community wiki and individually cited walkthrough references",
+    "license": "CC BY 4.0 applies to wiki text only; separate community sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Water_Labyrinth",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Five Island",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Resort Gorgeous",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "togepi-egg",
+      "name": "Togepi Egg",
+      "kind": "gift",
+      "location": "Old man on the western island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/51560-pokemmo-guide-implemented-pokemon-locations-held-items/",
+      "note": "Exact friendship or story requirements not established; gift reported in PokeMMO guides."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:water-labyrinth:pokemon-breeder-alize",
+      "name": "Pokémon Breeder Alize",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1645 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
+  "navigationNotes": [
+    "The small western island has a Togepi Egg giver; exact current eligibility requirement unknown."
+  ],
+  "coverage": {
+    "items": "One source-listed gift egg",
+    "trainers": "One historical named rematch lead; current roster not established"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:green-path",
+  "region": "Kanto",
+  "name": "Green Path",
+  "source": {
+    "title": "Green Path — community PokeMMO reference",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Green_Path&oldid=65878",
+    "reviewed": "2026-12-23",
+    "changes": "Factual item and NPC observations, independently worded. No artwork.",
+    "authority": "community wiki",
+    "license": "CC BY 4.0 (text only, unless otherwise noted)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Green_Path&oldid=65878",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Outcast Island",
+      "direction": "north",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Pattern Bush",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Water Path",
+      "direction": "eastern route",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "One tile southeast of Psychic Jaclyn",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Green_Path&oldid=65878"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:green-path:psychic-jaclyn",
+      "name": "Psychic Jaclyn",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 980,
+      "rematchListed": true,
+      "teamStatus": "Source-listed levels; species unknown",
+      "rewardStatus": "Community source payout; current verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Green_Path&oldid=65878",
+      "rematchStages": [
+        {
+          "stage": "Unspecified rematch",
+          "team": [
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 58
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 59
+            },
+            {
+              "species": null,
+              "level": 60
+            }
+          ],
+          "listedReward": 1200,
+          "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Green_Path&oldid=65878",
+          "note": "Level and payout from community table; exact progression condition and species unresolved."
+        }
+      ]
+    }
+  ],
+  "navigationNotes": [
+    "Pattern Bush opens on the eastern land section. Source lists one named trainer and one nearby hidden pickup."
+  ],
+  "coverage": {
+    "items": "One source-listed pickup",
+    "trainers": "One source-listed trainer and rematch, roster species unverified"
+  }
+}

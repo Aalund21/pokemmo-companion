@@ -56,13 +56,47 @@
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:memorial-pillar:bird-keeper-milo",
+      "name": "Bird Keeper Milo",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1380 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:memorial-pillar:bird-keeper-chaz",
+      "name": "Bird Keeper Chaz",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1410 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:memorial-pillar:bird-keeper-harold",
+      "name": "Bird Keeper Harold",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1410 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Historical hidden-item and event location reference; NPC names are landmarks, not verified rosters.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
     "items": "3 historical item references; current availability unverified",
-    "trainers": "No trainer rosters reviewed"
+    "trainers": "3 historical named rematch leads; exact current roster, payout and eligibility unverified"
   }
 }
