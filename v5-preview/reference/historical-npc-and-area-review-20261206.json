@@ -189,7 +189,7 @@
       "endpoints": [
         {
           "itemId": "fury-cutter",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
@@ -428,7 +428,7 @@
       "endpoints": [
         {
           "itemId": "good-rod",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
@@ -507,7 +507,7 @@
       "endpoints": [
         {
           "itemId": "pluck",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"

@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,286);
- assert.equal(new Set(records.map(r=>r.key)).size,286);
+ assert.equal(records.length,290);
+ assert.equal(new Set(records.map(r=>r.key)).size,290);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,628);
+ assert.equal(regionalRecords.length,653);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -298,7 +298,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,66);
+ assert.equal(regionalActorRecords.length,67);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,34);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,33);
 

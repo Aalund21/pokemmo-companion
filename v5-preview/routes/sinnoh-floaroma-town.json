@@ -45,6 +45,16 @@
       "quantity": null,
       "requires": null,
       "requirementsUnknown": true
+    },
+    {
+      "id": "pluck",
+      "name": "TM - Pluck",
+      "kind": "gift",
+      "location": "Girl in house west of flower shop",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/floaroma-town"
     }
   ],
   "trainers": [],

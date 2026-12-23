@@ -35,6 +35,50 @@
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/201822-changelog-november-19th-2026/#comment-2251706",
       "floor": "Rooftop"
+    },
+    {
+      "id": "will-o-wisp",
+      "name": "TM - Will-O-Wisp",
+      "kind": "item",
+      "location": "Near Psychic Doreen",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",
+      "floor": "2F"
+    },
+    {
+      "id": "spell-tag",
+      "name": "Spell Tag",
+      "kind": "item",
+      "location": "Near Psychic Bryce",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",
+      "floor": "3F"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "East of Ace Trainer Beckett",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",
+      "floor": "4F"
+    },
+    {
+      "id": "shadow-claw",
+      "name": "TM - Shadow Claw",
+      "kind": "item",
+      "location": "West of Ace Trainer Kassandra",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/73906-unova-storyline-guide/&do=findComment&comment=1480302",
+      "floor": "4F"
     }
   ],
   "trainers": [

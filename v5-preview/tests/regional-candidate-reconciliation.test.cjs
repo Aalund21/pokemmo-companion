@@ -3,21 +3,20 @@ const {leads}=require('../reference/historical-item-review-20261206.json');
 const {entries}=require('../reference/historical-npc-and-area-review-20261206.json');
 const get=id=>require('../routes/'+id.replace(':','-')+'.json');
 const find=(area,id)=>leads.find(x=>x.area===area&&x.historicalId===id);
-test('historical cave and route item leads preserve gates without becoming canonical acquisitions',()=>{
- const cases=[
- ['sinnoh:route-209','good-rod','Good Rod',null]];
- for(const [area,id,name,requires] of cases){
-  const q=find(area,id),r=get(area);a.ok(q,area+'/'+id);
-  a.equal(q.name,name);a.deepEqual(q.requirements,requires);a.equal(q.requirementsUnknown,true);a.equal(q.status,'historical-review-only');a.match(q.source,/^https:\/\//);a.equal(r.items.some(i=>i.id===id),false);
- }
+test('source-reconciled cave and route items preserve gates and original identifiers',()=>{
  // Reviewed historical Ravaged Path leads have moved into the canonical
  // route using their original IDs; unresolved leads elsewhere stay separate.
  const ravaged=get('sinnoh:ravaged-path');A.validate([ravaged]);
  for(const [id,name,requires] of [['potion','Potion',[]],['smack-down','TM - Smack Down',['Rock Smash']],['antidote','Antidote',['Rock Smash','Surf']],['hydro-pump','TM - Hydro Pump',['Rock Smash','Surf']]]){
   const item=ravaged.items.find(i=>i.id===id);a.ok(item,id);a.equal(item.name,name);a.deepEqual(item.requires,requires);a.match(item.source,/^https:\/\//);a.equal(find(ravaged.id,id),undefined);
  }
- const restored={'johto:national-park':['quick-claw','soothe-bell','dig','full-heal-flowers','full-heal-fountain','shiny-stone'],'johto:cianwood-city':['stardust','revive','berry-juice'],'hoenn:route-118':['heart-scale','good-rod','iron','hyper-potion'],'sinnoh:route-211':['bide','psych-up','stored-power'],'kanto:route-9':['ether','twisted-spoon','chesto','rare-candy'],'hoenn:route-114':['dig','energy-powder','revive','lotad-doll','carbos','star-piece','rare-candy']};
+ const restored={'johto:national-park':['quick-claw','soothe-bell','dig','full-heal-flowers','full-heal-fountain','shiny-stone'],'johto:cianwood-city':['stardust','revive','berry-juice'],'hoenn:route-118':['heart-scale','good-rod','iron','hyper-potion'],'sinnoh:route-211':['bide','psych-up','stored-power','great-ball','carbos','calcium'],'sinnoh:route-209':['great-ball-hidden','great-ball-visible','good-rod','super-repel','revive','ether','stardust'],'sinnoh:floaroma-town':['pluck'],'hoenn:verdanturf-town':['fury-cutter'],'hoenn:route-127':['super-repel','rare-candy','carbos'],'unova:celestial-tower':['will-o-wisp','spell-tag','revive','shadow-claw'],'kanto:route-9':['ether','twisted-spoon','chesto','rare-candy'],'hoenn:route-114':['dig','energy-powder','revive','lotad-doll','carbos','star-piece','rare-candy']};
  for(const [area,ids] of Object.entries(restored)){const route=get(area);A.validate([route]);for(const id of ids){const i=route.items.find(x=>x.id===id);a.ok(i,area+'/'+id);a.match(i.source,/^https:\/\//);a.equal(i.requirementsUnknown,true);a.equal(find(area,id),undefined);}}
+ a.equal(get('sinnoh:route-209').items.find(i=>i.id==='good-rod').kind,'gift');
+ a.equal(find('unova:celestial-tower','potion').status,'historical-review-only');
+ a.equal(get('unova:celestial-tower').items.some(i=>i.id==='potion'),false);
+ a.deepEqual(get('hoenn:route-127').items.find(i=>i.id==='carbos').requires,['Surf','Dive']);
+ a.deepEqual(get('sinnoh:route-211').items.find(i=>i.id==='calcium').requires,['Rock Climb']);
  a.deepEqual(get('hoenn:route-118').items.find(i=>i.id==='good-rod').requires,['Surf']);
  a.deepEqual(get('hoenn:route-114').items.find(i=>i.id==='rare-candy').requires,['Surf','Waterfall']);
  a.deepEqual(get('hoenn:route-114').items.find(i=>i.id==='star-piece').requires,['Rock Smash']);

@@ -122,6 +122,16 @@
       "location": "West sector secret house",
       "quantity": null,
       "requires": null
+    },
+    {
+      "id": "max-revive-west",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Right-hand side of western Safari sector",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/safari-zone-kanto"
     }
   ],
   "trainers": [],
@@ -130,7 +140,7 @@
     "Return to Fuchsia does not require a second admission fee; interior return path and session-ending mechanics remain unreviewed. Sources: https://pokemmo.fandom.com/wiki/Fuchsia_City ; https://forums.pokemmo.com/index.php?%2Ftopic%2F51624-hunt-guide-safari-zone-guide%2F=&comment=1126147"
   ],
   "coverage": {
-    "items": "12 listed pickups and gift",
+    "items": "13 listed pickups and gift; additional hidden references unverified",
     "trainers": "No trainer cards in reviewed section"
   }
 }
