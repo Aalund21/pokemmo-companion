@@ -37,14 +37,89 @@
       "location": "NPC with Poochyena beside rock formation",
       "quantity": null,
       "requires": null
+    },
+    {
+      "id": "dig",
+      "name": "TM - Dig",
+      "kind": "gift",
+      "location": "Younger brother inside Fossil Maniac's house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "energy-powder",
+      "name": "EnergyPowder",
+      "kind": "item",
+      "location": "Northeastern section past two trainers",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "hidden",
+      "location": "End of the lake's southwestern shore",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "lotad-doll",
+      "name": "Lotad Doll",
+      "kind": "gift",
+      "location": "Lanette's house; speak with Lanette in Fallarbor first",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "carbos",
+      "name": "Carbos",
+      "kind": "hidden",
+      "location": "Rock below southern grass, near PokéManiac",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "item",
+      "location": "Lower rocky ledge approaching Meteor Falls",
+      "quantity": 1,
+      "requires": [
+        "Rock Smash"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "item",
+      "location": "Land above waterfall near the Gentleman",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Waterfall"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/hoenn-route-114"
     }
   ],
   "trainers": [],
   "navigationNotes": [
-    "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source item/trainer table inaccessible on follow-up."
+    "Ponds, waterfall and mountain approaches; Lanette and Fossil Maniac house distinct. Source-listed gifts and pickups reviewed; actual current-game tiles remain unverified."
   ],
   "coverage": {
-    "items": "Partial source review, additional items unknown",
+    "items": "Source-listed PokeMMO items reviewed; current-game verification pending",
     "trainers": "Partial source review, additional trainers unknown"
   }
 }

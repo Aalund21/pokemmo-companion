@@ -98,9 +98,12 @@ function regionalItemCandidate(m,ref){
   eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
 }
 function regionalInteractionCandidate(m,ref){
- if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&!(m.script==='unresolved'&&m.referenceTrainer===true)))return null;
+ if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
  if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId)||!Array.isArray(ref.gifts))return null;
+ // GBA native scripts may be unresolved. Only the exact server-reviewed marker
+ // kind and its uniquely scoped canonical link can authorize a provisional card.
+ if(m.script==='unresolved'&&(link.trainerId?m.referenceTrainer!==true:m.referenceGift!==true||!link.giftIds.length))return null;
  const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
@@ -144,7 +147,7 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   if(kind){
    const match=regionalItemCandidate(m,ref);
    title.textContent=match?.name||m.nativeItemName||(kind==='hidden'?'Hidden item':'Item');
-   note(body,kind==='hidden'?'Hidden item':'Visible pickup');
+   note(body,kind==='hidden'?'Hidden item':/apricorn tree/i.test(m.role||'')?'Apricorn tree':'Visible pickup');
    if(match){note(body,'PokeMMO item reference matches the original map marker. Current tile placement is unverified.');item(body,match,ref);if(m.referenceCandidate){note(body,m.referenceEvidence);source(body,m.referenceSource)}}
    else note(body,'No exact PokeMMO item reference is linked to this marker yet.');
    return;

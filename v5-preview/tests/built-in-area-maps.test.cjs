@@ -497,7 +497,7 @@ test('Map reference scope filters derive floor choices from exact records across
   a.ok(options.every(x=>typeof x[1]==='string'&&x[1].length),r.id);a.deepEqual(api.mapReferenceFloorOptions(r,'alpha'),[],r.id);
   if(all.length)areas++;const known=options.filter(x=>x[0]!=='unknown');if(known.length)floorAreas++;if(known.length>1)multi++;records+=all.length;
  }
- a.equal(areas,314);a.equal(floorAreas,104);a.equal(multi,85);a.equal(records,3784);
+ a.equal(areas,314);a.equal(floorAreas,104);a.equal(multi,85);a.equal(records,3795);
  const S=api.mapReferenceScopeMatches;
  a.equal(S('required',{classification:'Story required',progress:'Not marked complete'}),true);
  a.equal(S('complete',{classification:'Optional',progress:'Previously collected'}),true);

@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,316);
+ assert.equal(regionalRecords.length,491);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -295,9 +295,10 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
  const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
- const rows=[...new Set(regionalActorRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
- const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
- assert.equal(regionalActorRecords.length,51);
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const lookup=createReferenceIndex(bundle);
+ assert.equal(regionalActorRecords.length,63);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,33);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,32);
 
@@ -318,6 +319,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
    const wrong={...native,...mismatched};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);
   }
   if(r.giftIds.length){
+   if(!r.trainerId&&script==='unresolved'){assert.equal(anno.referenceGift,true);assert.equal(regionalInteractionCandidate({...m,referenceGift:false},ref),null);assert.equal(regionalInteractionCandidate({...m,referenceGift:false,referenceTrainer:true},ref),null);}
    assert.equal(regionalInteractionCandidate(m,{...ref,gifts:ref.gifts.filter(g=>g.id!==r.giftIds[0])}),null);
    assert.equal(regionalInteractionCandidate(m,{...ref,gifts:[...ref.gifts,ref.gifts.find(g=>g.id===r.giftIds[0])]}),null);
   }

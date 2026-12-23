@@ -5,8 +5,6 @@ const get=id=>require('../routes/'+id.replace(':','-')+'.json');
 const find=(area,id)=>leads.find(x=>x.area===area&&x.historicalId===id);
 test('historical cave and route item leads preserve gates without becoming canonical acquisitions',()=>{
  const cases=[
- ['hoenn:route-114','rare-candy','Rare Candy',['Surf','Waterfall']],
- ['hoenn:route-114','dig','TM - Dig',null],
  ['sinnoh:route-209','good-rod','Good Rod',null]];
  for(const [area,id,name,requires] of cases){
   const q=find(area,id),r=get(area);a.ok(q,area+'/'+id);
@@ -18,9 +16,11 @@ test('historical cave and route item leads preserve gates without becoming canon
  for(const [id,name,requires] of [['potion','Potion',[]],['smack-down','TM - Smack Down',['Rock Smash']],['antidote','Antidote',['Rock Smash','Surf']],['hydro-pump','TM - Hydro Pump',['Rock Smash','Surf']]]){
   const item=ravaged.items.find(i=>i.id===id);a.ok(item,id);a.equal(item.name,name);a.deepEqual(item.requires,requires);a.match(item.source,/^https:\/\//);a.equal(find(ravaged.id,id),undefined);
  }
- const restored={'johto:national-park':['quick-claw','soothe-bell','dig','full-heal-flowers','full-heal-fountain','shiny-stone'],'johto:cianwood-city':['stardust','revive','berry-juice'],'hoenn:route-118':['heart-scale','good-rod','iron','hyper-potion'],'sinnoh:route-211':['bide','psych-up','stored-power']};
+ const restored={'johto:national-park':['quick-claw','soothe-bell','dig','full-heal-flowers','full-heal-fountain','shiny-stone'],'johto:cianwood-city':['stardust','revive','berry-juice'],'hoenn:route-118':['heart-scale','good-rod','iron','hyper-potion'],'sinnoh:route-211':['bide','psych-up','stored-power'],'kanto:route-9':['ether','twisted-spoon','chesto','rare-candy'],'hoenn:route-114':['dig','energy-powder','revive','lotad-doll','carbos','star-piece','rare-candy']};
  for(const [area,ids] of Object.entries(restored)){const route=get(area);A.validate([route]);for(const id of ids){const i=route.items.find(x=>x.id===id);a.ok(i,area+'/'+id);a.match(i.source,/^https:\/\//);a.equal(i.requirementsUnknown,true);a.equal(find(area,id),undefined);}}
  a.deepEqual(get('hoenn:route-118').items.find(i=>i.id==='good-rod').requires,['Surf']);
+ a.deepEqual(get('hoenn:route-114').items.find(i=>i.id==='rare-candy').requires,['Surf','Waterfall']);
+ a.deepEqual(get('hoenn:route-114').items.find(i=>i.id==='star-piece').requires,['Rock Smash']);
  a.match(get('johto:cianwood-city').items.find(i=>i.id==='berry-juice').location,/not a separate direct item gift/);
  const rusturf=get('hoenn:rusturf-tunnel').trainers.find(t=>t.id==='npc:hoenn:rusturf-tunnel:team-aqua-grunt');
  a.equal(rusturf.listedReward,null);a.deepEqual(rusturf.team,[]);a.notEqual(rusturf.stageUnresolved,true);a.match(rusturf.location,/after Roxanne.*Devon Goods/);a.match(rusturf.teamStatus,/roster and levels not verified/);
