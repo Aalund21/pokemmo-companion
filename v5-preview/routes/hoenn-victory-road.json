@@ -89,38 +89,44 @@
       "id": "pp-up-b1f-6",
       "name": "PP Up",
       "kind": "item",
-      "location": "SE cliff beyond Shannon and both boulder puzzles",
+      "location": "Southeast cliff accessed via B1F boulder puzzles",
       "quantity": 1,
       "requires": [
         "Strength",
         "Rock Smash"
       ],
-      "floor": "B1F"
+      "floor": "1F",
+      "note": "Pickup floor follows native section; documented access route may begin on another floor. Saved ID preserved.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "revive-b1f-7",
       "name": "Revive",
       "kind": "hidden",
-      "location": "West rim of SE cliff",
+      "location": "Western edge of southeast cliff accessed via B1F",
       "quantity": 1,
       "requires": [
         "Strength",
         "Rock Smash"
       ],
-      "floor": "B1F"
+      "floor": "1F",
+      "note": "Pickup floor follows native section; documented access route may begin on another floor. Saved ID preserved.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "tm-psychic-b2f-8",
       "name": "TM - Psychic",
       "kind": "item",
-      "location": "Via NE ladder",
+      "location": "Upper ledge via northeastern ladder from B2F",
       "quantity": 1,
       "requires": [
         "Strength",
         "Surf",
         "Rock Smash"
       ],
-      "floor": "B2F"
+      "floor": "B1F",
+      "note": "Pickup floor follows native section; documented access route may begin on another floor. Saved ID preserved.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
   "trainers": [

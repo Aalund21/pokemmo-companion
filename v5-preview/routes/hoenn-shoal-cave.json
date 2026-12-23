@@ -44,7 +44,8 @@
       "requires": null,
       "floor": "Ice Room",
       "requirementsUnknown": true,
-      "note": "Low Tide"
+      "note": "Low Tide",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/shoal-cave"
     },
     {
       "id": "never-melt-ice-b1f",
@@ -55,7 +56,8 @@
       "requires": null,
       "floor": "B1F",
       "requirementsUnknown": true,
-      "note": "Low Tide"
+      "note": "Low Tide",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/shoal-cave"
     },
     {
       "id": "rare-candy",

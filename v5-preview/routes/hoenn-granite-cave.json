@@ -33,7 +33,9 @@
       "location": "West of entrance",
       "quantity": 1,
       "requires": null,
-      "floor": "B1F"
+      "floor": "1F",
+      "note": "Entrance floor established by PikaMMO; original ID preserved.",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/granite-cave"
     },
     {
       "id": "everstone-b1f",
@@ -71,7 +73,9 @@
       "location": "Passage south of bicycle slope",
       "quantity": 1,
       "requires": null,
-      "floor": "B2F"
+      "floor": "B1F",
+      "note": "B1F passage established by PikaMMO; original ID preserved.",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/granite-cave"
     },
     {
       "id": "rare-candy",

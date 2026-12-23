@@ -113,6 +113,19 @@
       "requires": [
         "Rock Smash"
       ]
+    },
+    {
+      "id": "1f-ultra-ball-hidden",
+      "name": "Ultra Ball",
+      "kind": "hidden",
+      "location": "Northwest section near Nugget and west Surf route",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "floor": "1F"
     }
   ],
   "trainers": [],

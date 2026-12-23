@@ -54,6 +54,41 @@
       "quantity": null,
       "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "item",
+      "location": "Western side of memorial island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/memorial-pillar"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Southern end of memorial island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
+    },
+    {
+      "id": "tm-baton-pass",
+      "name": "TM - Baton Pass",
+      "kind": "gift",
+      "location": "Offer Lemonade to the memorial",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "note": "Exact memorial interaction anchor not verified."
     }
   ],
   "trainers": [

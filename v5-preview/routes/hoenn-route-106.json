@@ -69,7 +69,8 @@
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-106"
     }
   ],
   "trainers": [

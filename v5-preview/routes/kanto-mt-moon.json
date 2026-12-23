@@ -42,7 +42,8 @@
       "location": "First ladder branch; rock beyond bend",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     },
     {
       "id": "big-first",
@@ -51,7 +52,8 @@
       "location": "First branch; north rock of three",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     },
     {
       "id": "tiny-west",
@@ -60,7 +62,8 @@
       "location": "First branch; west rock of three",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     },
     {
       "id": "silk",
@@ -105,7 +108,8 @@
       "location": "Second ladder branch; northeast rock",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     },
     {
       "id": "assurance",
@@ -141,7 +145,8 @@
       "location": "Third branch; rock before bend",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     },
     {
       "id": "revive",
@@ -197,7 +202,8 @@
       "location": "Exit branch; northeast rock",
       "quantity": null,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mt._Moon&oldid=66620"
     }
   ],
   "trainers": [

@@ -49,7 +49,8 @@
       "kind": "item",
       "location": "Grass NE of Jasper",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_11"
     },
     {
       "id": "great",

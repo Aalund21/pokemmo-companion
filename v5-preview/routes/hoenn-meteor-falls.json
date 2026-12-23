@@ -37,7 +37,8 @@
       "location": "Hill above Route 114 entrance",
       "quantity": 1,
       "requires": null,
-      "floor": "1F"
+      "floor": "1F",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/meteor-falls"
     },
     {
       "id": "moon",
@@ -54,7 +55,8 @@
       "kind": "item",
       "location": "SE waterfall step",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/meteor-falls"
     },
     {
       "id": "claw",

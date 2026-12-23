@@ -90,6 +90,19 @@
       "quantity": null,
       "requires": null,
       "floor": "South"
+    },
+    {
+      "id": "leppa-power-plant",
+      "name": "Leppa Berry",
+      "kind": "hidden",
+      "location": "Along the southern Surf approach to Power Plant near trainer",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html",
+      "floor": "North"
     }
   ],
   "trainers": [

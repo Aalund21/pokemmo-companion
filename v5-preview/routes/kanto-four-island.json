@@ -51,7 +51,8 @@
       "kind": "hidden",
       "location": "Beach northwest of dock",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/four-island-town"
     },
     {
       "id": "pearl-4",

@@ -42,7 +42,8 @@
       "location": "Marked grass northwest of Thunder Badge checkpoint",
       "quantity": null,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_23"
     },
     {
       "id": "leppa-island",
@@ -52,7 +53,8 @@
       "quantity": null,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_23"
     },
     {
       "id": "great-ball",
@@ -60,7 +62,8 @@
       "kind": "hidden",
       "location": "Between two statues northeast of water",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_23"
     },
     {
       "id": "aspear",
@@ -77,7 +80,8 @@
       "location": "Lone rock northeast of Volcano Badge checkpoint",
       "quantity": null,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_23"
     },
     {
       "id": "sitrus",
@@ -101,7 +105,8 @@
       "kind": "hidden",
       "location": "Maze south of Indigo Plateau",
       "quantity": null,
-      "requires": null
+      "requires": null,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_23"
     }
   ],
   "trainers": [],

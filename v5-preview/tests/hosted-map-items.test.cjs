@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,734);
+ assert.equal(regionalRecords.length,803);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -389,4 +389,18 @@ test('Hoenn dive sections resolve only to the reviewed route, not the misleading
   assert.equal(regionalItemCandidate(marker,lookup(area,'Hoenn'))?.id,id);
   assert.equal(regionalItemCandidate(marker,lookup('Underwater','Hoenn')),null);
  }
+});
+test('cave floor reconciliation preserves saved IDs and distinguishes nearby duplicate pickups',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),lookup=createReferenceIndex(bundle);
+ const moon=regionalRecords.filter(r=>r.code==='BPRE'&&r.section==='1_2');
+ assert.equal(moon.length,6);assert.equal(new Set(moon.map(r=>r.id)).size,6);
+ assert.equal(moon.find(r=>r.key==='background3').name,'TinyMushroom');
+ const k=lookup('Victory Road','Kanto'),h=lookup('Victory Road','Hoenn');
+ assert.equal(k.collectibles.find(i=>i.id==='max-revive-2f').floor,'3F');
+ assert.equal(k.collectibles.find(i=>i.id==='tm-focus-blast-3f').floor,'2F');
+ assert.equal(h.collectibles.find(i=>i.id==='pp-up-b1f-6').floor,'1F');
+ assert.equal(h.collectibles.find(i=>i.id==='tm-psychic-b2f-8').floor,'B1F');
+ assert.equal(regionalRecords.find(r=>r.code==='BPEE'&&r.section==='24_43'&&r.key==='background0').name,'Revive');
+ assert.equal(regionalRecords.some(r=>r.code==='BPEE'&&r.section==='24_83'&&r.key==='object0'),false,'Hail/Snowscape source conflict remains unpinned');
 });
