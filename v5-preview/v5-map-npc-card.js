@@ -100,21 +100,33 @@ function regionalItemCandidate(m,ref){
 function regionalInteractionCandidate(m,ref){
  if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&m.script!=='unresolved'))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
- if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId&&!link.npcId)||!Array.isArray(ref.gifts))return null;
+ if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId&&!link.npcId&&!link.tradeId&&!link.shopName)||!Array.isArray(ref.gifts))return null;
+ let npc=null,tradeRef=null,shops=[];
  if(link.npcId){
-  if(m.referenceNpc!==true||link.trainerId||link.giftIds.length||!Array.isArray(ref.npcs))return null;
+  if(m.referenceNpc!==true||link.trainerId||link.giftIds.length||link.shopName||!Array.isArray(ref.npcs))return null;
   const candidates=ref.npcs.filter(n=>n.id===link.npcId);
   if(candidates.length!==1)return null;const n=candidates[0];
   if(n.name!==link.name||n.source!==link.source||typeof n.role!=='string'||!n.role.trim()||typeof n.location!=='string'||!n.location.trim()||!Array.isArray(n.itemIds)||n.itemIds.length)return null;
-  return {...link,gifts:[],npc:n};
+  npc=n;
  }
  // GBA native scripts may be unresolved. Only the exact server-reviewed marker
  // kind and its uniquely scoped canonical link can authorize a provisional card.
- if(m.script==='unresolved'&&(link.trainerId?m.referenceTrainer!==true:m.referenceGift!==true||!link.giftIds.length))return null;
+ if(m.script==='unresolved'&&(link.trainerId?m.referenceTrainer!==true:link.giftIds.length?m.referenceGift!==true:false))return null;
+ if(link.tradeId){
+  if(m.referenceTrade!==true||!Array.isArray(ref.trades))return null;
+  const hits=ref.trades.filter(t=>t.id===link.tradeId);
+  if(hits.length!==1||hits[0].source!==link.tradeSource||hits[0].input!==link.tradeInput||hits[0].name!==link.tradeName)return null;
+  tradeRef=hits[0];
+ }
+ if(link.shopName){
+  if(m.referenceShop!==true||!Array.isArray(ref.shops))return null;
+  shops=ref.shops.filter(t=>t.name===link.shopName&&(t.floor||null)===(link.shopFloor||null));
+  if(!shops.length||!shops.every(t=>Array.isArray(t.items)&&t.items.length&&(!Object.hasOwn(t,'badges')||Number.isInteger(t.badges)))||new Set(shops.map(t=>t.badges??null)).size!==shops.length)return null;
+ }
  const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
  const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
  if(link.trainerId&&trainers.length!==1)return null;
- return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0]),trainer:trainers[0]}:null;
+ return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0]),trainer:trainers[0],...(npc?{npc}:{}),...(tradeRef?{trade:tradeRef}:{}),...(shops.length?{shops}:{})}:null;
 }
 function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
@@ -143,8 +155,8 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   if(t.historicalRosterReference){const d=el('details','',p);el('summary','Historical roster evidence',d);fact(d,'Listed species',t.historicalRosterReference.species);note(d,t.historicalRosterReference.verification);source(d,t.historicalRosterReference.source)}
  }
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);if(g.choiceGroup)note(p,'Choosing this reward excludes the other alternatives.');note(p,g.note);source(p,g.source||ref.source)}
- function shop(p,s){el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}note(p,'Prices are shown only when present in reviewed data.')}
- function trade(p,t){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Receive',(t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Location',t.location);note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.')}
+ function shop(p,s,showTitle=true){if(showTitle)el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);fact(p,'Badges required',s.badges);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}if(showTitle)note(p,'Prices are shown only when present in reviewed data.')}
+ function trade(p,t,showSource=true){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Required gender',t.gender);fact(p,'Receive',Array.isArray(t.outputs)&&t.outputs.length?t.outputs.map(o=>o.name+(o.quantity!=null?' × '+o.quantity:'')):(t.output||t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Held item',t.held);fact(p,'Location',t.location);if(t.repeatable===true)fact(p,'Repeat','Source-listed repeatable');note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.');if(showSource)source(p,t.source)}
  function item(p,i,ref){
   fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);note(p,i.note);source(p,i.source||ref.source);
  }
@@ -167,7 +179,9 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
     note(body,interaction.evidence);source(body,interaction.source);
     if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
-    if(interaction.npc){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);}
+    if(interaction.trade)trade(body,interaction.trade,interaction.trade.source!==interaction.source);
+    (interaction.shops||[]).forEach((s,i)=>shop(body,s,i===0));
+    if(interaction.npc&&!interaction.trade){fact(body,'Interaction',interaction.npc.role);fact(body,'Location',interaction.npc.location);note(body,interaction.npc.verification);}
    }else if(match){
     note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
     trainer(body,match,ref);

@@ -113,10 +113,12 @@
       "id": "gracidea",
       "name": "Gracidea",
       "kind": "gift",
-      "location": "House NE of gym; lead Shaymin",
+      "location": "Flower Shop; show fateful-encounter Shaymin in party",
       "quantity": 1,
       "requires": null,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/goldenrod-city",
+      "note": "PokeMMO Flower Shop gift source; original lead-Shaymin scene uses moving girl. Current exact trigger and quantity not independently confirmed."
     },
     {
       "id": "radio",
