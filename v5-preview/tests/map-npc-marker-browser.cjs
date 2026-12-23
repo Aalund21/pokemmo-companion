@@ -25,7 +25,7 @@ const {chromium}=require('playwright');
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
-    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage'].map(n=>require('../routes/unova-'+n+'.json'));
+    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine'].map(n=>require('../routes/unova-'+n+'.json'));
     const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
@@ -92,6 +92,16 @@ const {chromium}=require('playwright');
     await read(/Super Potion[\s\S]+Visible pickup[\s\S]+Storage Building/);
     await page.evaluate(()=>testCard.open('Driftveil City',{type:'actor',key:'96:actor:27',script:7083,nativeItemName:'Water Stone',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'water'}));
     await read(/Water Stone[\s\S]+Surf/);
+    await page.evaluate(()=>testCard.open('Icirrus City',{type:'actor',key:'113:actor:15',script:7158,nativeItemName:'Rare Candy',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'rare'}));
+    await read(/Rare Candy[\s\S]+Winter source listing/);
+    await page.evaluate(()=>testCard.open("N's Castle",{type:'actor',key:'268:actor:2',script:7232,nativeItemName:'Hyper Potion',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'hyper-potion-2f',referenceFloor:'2F'}));
+    await read(/Hyper Potion[\s\S]+2F/);
+    await page.evaluate(()=>testCard.open("N's Castle",{type:'actor',key:'268:actor:2',script:7232,nativeItemName:'Hyper Potion',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'hyper-potion-2f',referenceFloor:'2F',section:'4F'}));
+    await read(/No exact PokeMMO item reference/);
+    await page.evaluate(()=>testCard.open("N's Castle",{type:'actor',key:'272:actor:3',script:4,referenceCandidate:true,referenceKind:'interaction'}));
+    await read(/Team Plasma Grunt[\s\S]+Ultra Ball/);
+    await page.evaluate(()=>testCard.open("N's Castle",{type:'actor',key:'272:actor:2',script:3,referenceCandidate:true,referenceKind:'interaction'}));
+    await read(/Team Plasma Grunt[\s\S]+return you to the Pokémon League/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
