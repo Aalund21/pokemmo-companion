@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,871);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,831);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,797);
+ assert.equal(regionalActorRecords.length,1249);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1180);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1138);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -489,15 +489,16 @@ test('source identity correction retains progress IDs and never treats 2018 payo
 test('non-collectible NPC services require exact reviewed actor and scoped canonical role',()=>{
  const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
- const rows=['sinnoh-great-marsh','sinnoh-route-227'].map(n=>require('../routes/'+n+'.json'));
- const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,2);
+ const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,11);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
-  const ref=lookup(r.area,'Sinnoh');assert.equal(m.referenceNpc,true);assert.equal(m.referenceGift,undefined);
+  const ref=lookup(r.area,regions[r.code]);assert.equal(m.referenceNpc,true);assert.equal(m.referenceGift,undefined);
   const match=regionalInteractionCandidate(m,ref);assert.equal(match.npc.id,r.npcId);assert.deepEqual(match.gifts,[]);assert.equal(match.trainer,undefined);
   for(const wrong of [{referenceArea:'Wrong area'},{referenceNpc:false},{key:key+'x'},{script:script+1},{sectionId:'wrong'}])assert.equal(regionalInteractionCandidate({...m,...wrong},ref),null);
   assert.equal(regionalMarkerAnnotation(r.code,r.section,{...original,x:x+1}).referenceNpc,undefined);
@@ -505,9 +506,9 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
   assert.equal(regionalInteractionCandidate(m,{...ref,npcs:[...ref.npcs,...ref.npcs]}),null);
   const changed=ref.npcs.map(n=>({...n,itemIds:['unrelated']}));
   assert.equal(regionalInteractionCandidate(m,{...ref,npcs:changed}),null);
-  const route=rows.find(row=>row.name===r.area);
+  const route=rows.find(row=>row.name===r.area&&row.region===regions[r.code]);
   const dup={...route,npcs:[...route.npcs,...route.npcs]};
-  assert.equal(createReferenceIndex('const V5Routes='+JSON.stringify([dup])+';')(r.area,'Sinnoh').mapInteractionLinks[r.section+':'+r.key],undefined);
+  assert.equal(createReferenceIndex('const V5Routes='+JSON.stringify([dup])+';')(r.area,regions[r.code]).mapInteractionLinks[r.section+':'+r.key],undefined);
  }
 });
 
@@ -528,4 +529,22 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
  };
  for(const r of routes)assert.deepEqual(regionalInteractionLinks(r),reference(r));
  for(const r of [null,{}, {region:'Johto',name:'unknown'}, {region:'Kanto',name:'Route 30'}])assert.deepEqual(regionalInteractionLinks(r),reference(r));
+});
+
+test('story NPC identity evidence keeps gifts scoped and both home variants on one objective',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const routes=['kanto-pallet-town','hoenn-littleroot-town','hoenn-route-104'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
+ const oak=regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='4_3'&&r.key==='object3');
+ assert.deepEqual(oak.giftIds,['oak-balls','oak-dex']);
+ const moms=regionalActorRecords.filter(r=>r.code==='BPEE'&&r.area==='Littleroot Town'&&r.name==='Mother');
+ assert.deepEqual(moms.map(r=>r.section).sort(),['1_0','1_2']);assert.ok(moms.every(r=>r.giftIds.join(',')==='mom-amulet,mom-shoes'));
+ const briney=regionalActorRecords.find(r=>r.code==='BPEE'&&r.npcId==='interaction:hoenn:route-104:briney-dewford-boat');
+ const {key,type,script,role,x,z,graphics}=briney,marker={key,type,script,role,x,z,graphics};
+ const actual={...regionalMarkerAnnotation(briney.code,briney.section,marker),type:'regional',sectionId:briney.section};
+ const ref=lookup('Route 104','Hoenn');assert.equal(regionalInteractionCandidate(actual,ref).npc.id,briney.npcId);
+ const peeko=regionalMarkerAnnotation(briney.code,briney.section,{...marker,key:'object1',x:6,z:3,graphics:211});
+ assert.equal(peeko.referenceNpc,undefined);assert.equal(regionalInteractionCandidate({...peeko,type:'regional',sectionId:briney.section},ref),null);
+ assert.ok(oak.originalRoleSource.includes('PalletTown_ProfessorOaksLab'));
 });
