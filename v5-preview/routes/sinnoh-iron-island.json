@@ -283,6 +283,28 @@
       "requires": null,
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "metal-coat-cave",
+      "name": "Metal Coat",
+      "kind": "item",
+      "location": "Single visible pickup inside Iron Ruins after the northeast chamber entrance",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Iron Ruins"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Hidden pickup in Iron Ruins after obtaining Shiny Stone",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Iron Ruins"
     }
   ],
   "trainers": [

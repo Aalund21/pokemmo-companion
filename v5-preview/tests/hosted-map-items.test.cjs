@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,803);
+ assert.equal(regionalRecords.length,844);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -283,9 +283,9 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  }
 });
 test('regional map aliases resolve only explicitly reviewed same-region area pairs',()=>{
- const rows=['johto-glitter-lighthouse','johto-goldenrod-radio-tower','johto-dragon-s-den','kanto-rocket-game-corner'].map(n=>require('../routes/'+n+'.json'));
+ const rows=['johto-glitter-lighthouse','johto-goldenrod-radio-tower','johto-dragon-s-den','kanto-rocket-game-corner','sinnoh-team-galactic-hq'].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
- for(const [region,name,canonical] of [['Johto','Lighthouse','Glitter Lighthouse'],['Johto','Radio Tower','Goldenrod Radio Tower'],['Johto','Dragon’s Den',"Dragon's Den"],['Kanto','Rocket Hideout','Rocket Game Corner']]){
+ for(const [region,name,canonical] of [['Johto','Lighthouse','Glitter Lighthouse'],['Johto','Radio Tower','Goldenrod Radio Tower'],['Johto','Dragon’s Den',"Dragon's Den"],['Kanto','Rocket Hideout','Rocket Game Corner'],['Sinnoh','Galactic HQ','Team Galactic HQ']]){
   const result=lookup(name,region);assert.equal(result.area,canonical);assert.equal(result.requestedArea,name);assert.equal(result.mapReferenceAlias,true);
   assert.equal(lookup(name,'Hoenn'),null);assert.equal(lookup(canonical,region).mapReferenceAlias,undefined);
  }
@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,70);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,35);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,34);
+ assert.equal(regionalActorRecords.length,74);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,37);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,36);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -403,4 +403,20 @@ test('cave floor reconciliation preserves saved IDs and distinguishes nearby dup
  assert.equal(h.collectibles.find(i=>i.id==='tm-psychic-b2f-8').floor,'B1F');
  assert.equal(regionalRecords.find(r=>r.code==='BPEE'&&r.section==='24_43'&&r.key==='background0').name,'Revive');
  assert.equal(regionalRecords.some(r=>r.code==='BPEE'&&r.section==='24_83'&&r.key==='object0'),false,'Hail/Snowscape source conflict remains unpinned');
+});
+
+test('Sinnoh exact source candidates preserve meadow sequence, separate ruins stairs, and scoped HQ bosses',()=>{
+ const {regionalRecords,regionalActorRecords}=require('../beta-map-content-links.cjs');
+ const rows=['sinnoh-floaroma-meadow','sinnoh-solaceon-ruins','sinnoh-team-galactic-hq','sinnoh-iron-island','sinnoh-fuego-ironworks','sinnoh-galactic-warehouse'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const items=(area)=>regionalRecords.filter(r=>r.code==='CPUE'&&r.area===area);
+ const meadow=items('Floaroma Meadow');assert.equal(meadow.length,15);assert.equal(meadow.filter(x=>x.name==='Honey').length,6);
+ assert.deepEqual(items('Solaceon Ruins').filter(x=>x.kind==='hidden').map(x=>[x.section,x.id]),[['228','fire-stone'],['236','water-stone'],['515','thunder-stone']]);
+ const hq=lookup('Galactic HQ','Sinnoh');assert.equal(hq.area,'Team Galactic HQ');assert.equal(lookup('Galactic HQ','Kanto'),null);
+ assert.equal(lookup('Galactic Warehouse','Sinnoh').collectibles.filter(i=>i.id==='galactic-key').length,1);assert.equal(hq.collectibles.some(i=>i.id==='galactic-key'),false);
+ assert.deepEqual(hq.trainers.map(t=>[t.name,t.team,t.listedReward,t.stageUnresolved]),[['Cyrus',[],null,true],['Saturn',[],null,true]]);
+ const hqActors=regionalActorRecords.filter(r=>r.area==='Team Galactic HQ');assert.deepEqual(hqActors.map(r=>[r.name,r.giftIds]),[['Cyrus',['master-ball']],['Saturn',[]]]);
+ assert.equal(items('Team Galactic HQ').some(r=>['tm-muddy-water','galactic-key','tm-quash','protein','pp-up'].includes(r.id)),false);
+ const iron=items('Iron Island').filter(r=>r.section==='587');assert.deepEqual(iron.map(r=>[r.id,r.kind]),[['metal-coat-cave','item'],['nugget','hidden']]);
+ assert.ok(lookup('Iron Island','Sinnoh').gifts.some(i=>i.id==='metal-coat-house'));
 });

@@ -34,16 +34,17 @@
       "id": "fire-stone",
       "name": "Fire Stone",
       "kind": "hidden",
-      "location": "Rock",
+      "location": "Rock in northwest staircase dead end",
       "quantity": 1,
       "requires": [],
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "green-shard",
       "name": "Green Shard",
       "kind": "gift",
-      "location": "NPC associated with Unown event",
+      "location": "Man in side chamber reached on return from the deep room; source lists a yes response for Green Shard.",
       "quantity": 1,
       "requires": [],
       "requirementsUnknown": true
@@ -61,10 +62,11 @@
       "id": "mind-plate",
       "name": "Mind Plate",
       "kind": "item",
-      "location": "Deep chamber floor",
+      "location": "Southwest item ball in deep chamber",
       "quantity": 1,
       "requires": [],
-      "floor": "Deep Room"
+      "floor": "Deep Room",
+      "source": "https://forums.pokemmo.com/index.php?/topic/188874-all-pokemmo-plates-and-where-to-find-them/"
     },
     {
       "id": "nugget",
@@ -97,19 +99,21 @@
       "id": "thunder-stone",
       "name": "Thunder Stone",
       "kind": "hidden",
-      "location": "Rock",
+      "location": "Rock down southeast staircase from the northwest branch of the lower ruins",
       "quantity": 1,
       "requires": [],
-      "floor": "B3F"
+      "floor": "B3F",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "water-stone",
       "name": "Water Stone",
       "kind": "hidden",
-      "location": "Rock",
+      "location": "Rock beyond northeast entrance, then two southwest staircases",
       "quantity": 1,
       "requires": [],
-      "floor": "B2F"
+      "floor": "B2F",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     }
   ],
   "trainers": [

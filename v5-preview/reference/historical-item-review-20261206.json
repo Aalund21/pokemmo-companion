@@ -154,32 +154,6 @@
       "requirements": null,
       "requirementsUnknown": true,
       "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:iron-island",
-      "region": "Sinnoh",
-      "historicalId": "metal-coat-cave",
-      "name": "Metal Coat",
-      "location": "Room northeast of Shiny Stone",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:iron-island",
-      "region": "Sinnoh",
-      "historicalId": "nugget",
-      "name": "Nugget",
-      "location": "Room with Metal Coat",
-      "kind": "hidden",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
     }
   ]
 }
