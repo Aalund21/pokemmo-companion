@@ -169,6 +169,7 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ 'kanto-rock-tunnel-cross':['celadon-tea','hideout-scope','tower-fuji-flute'], 'kanto-hideout-guard':['hideout-lift-key','hideout-scope'], 'kanto-hideout-poster':['hideout-lift-key','hideout-scope'],
  'pallet-starter':['viridian-parcel','pallet-dex'],'pallet-first-rival':['viridian-parcel','pallet-dex'], 'kanto-mtmoon-fossil-nerd':['mt-moon-fossil-choice'],
  'nuvema-xtransceiver':['nuvema-dex','accumula-n'],'nuvema-bianca-house':['nuvema-dex','accumula-n'],'nuvema-cheren-lab':['nuvema-dex','accumula-n'],
  'nuvema-town-map':['accumula-n','route2-bianca'],'route1-juniper-balls':['accumula-n','route2-bianca'],'route1-bianca-check':['accumula-n','route2-bianca'],
@@ -196,6 +197,9 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  if(row.id==='tower-fuji-flute'&&!observed.has('tower-rocket-rescue')&&!observed.has('tower-fuji-flute'))continue;
+  if(['tower-ghost','tower-rocket-rescue'].includes(row.id)&&!observed.has('hideout-scope')&&!observed.has(row.id))continue;
+
   if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'){
    steps.push(...guideUnovaLeagueSteps(r,run));continue;
   }
@@ -221,12 +225,12 @@ function guideSteps(r,run,o,ctx,q,g){
    const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
    steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
   }
-  if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
+  if(['dreamyard-story-grunts','tower-rocket-rescue'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
-    steps.push({title:'Team Plasma Grunt '+(i+1),note:'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+    steps.push({title:row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
   }
