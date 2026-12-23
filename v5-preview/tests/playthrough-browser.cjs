@@ -879,7 +879,23 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
  page.once('dialog',d=>d.accept());await start.click();
  for(const name of [/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/])await mark(name);
- assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),57);
+ // The completed attempt appends five victories AND one attempt marker; a failed attempt creates neither.
+ const completedEvidence=await page.evaluate(()=>V().drafts.storyEvidenceV5.slice(52));
+ assert.equal(completedEvidence.length,6);
+ assert.deepEqual(completedEvidence.slice(0,5).map(x=>[x.kind,x.name,x.source]),[
+  ['trainer-victory','Elite Four Lorelei','reviewed-league-attempt'],
+  ['trainer-victory','Elite Four Bruno','reviewed-league-attempt'],
+  ['trainer-victory','Elite Four Agatha','reviewed-league-attempt'],
+  ['trainer-victory','Elite Four Lance','reviewed-league-attempt'],
+  ['trainer-victory','Champion Gary','reviewed-league-attempt']
+ ]);
+ const attemptMarker=completedEvidence[5];
+ assert.equal(attemptMarker.kind,'league-attempt');
+ assert.equal(attemptMarker.areaId,'kanto:indigo-plateau');
+ assert.equal(attemptMarker.source,'reviewed-league-attempt');
+ assert.ok(completedEvidence.slice(0,5).every(x=>x.runId===attemptMarker.runId&&x.areaId===attemptMarker.areaId&&x.evidence===attemptMarker.evidence));
+ assert.deepEqual(JSON.parse(attemptMarker.objective).slice(0,2),['kanto:indigo-plateau','league-attempt']);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),58);
  assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Kanto',V5LeagueAttempts).ready),true);
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }
