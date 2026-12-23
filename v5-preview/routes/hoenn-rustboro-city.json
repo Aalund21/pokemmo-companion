@@ -47,10 +47,11 @@
     {
       "id": "fence-ball",
       "name": "Great Ball",
-      "location": "Behind fence on northeast approach",
+      "location": "Outside the southeastern fence, approached from Route 104",
       "quantity": 1,
       "kind": "item",
-      "requires": []
+      "requires": [],
+      "source": "https://www.pikammo.fr/Pokemmo/en/locations/rustboro-city"
     },
     {
       "id": "apartment-ball",

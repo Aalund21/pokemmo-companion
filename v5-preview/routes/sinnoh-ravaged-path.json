@@ -24,15 +24,60 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "entry-potion",
+      "name": "Potion",
+      "location": "North of the southern cave entrance",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "smack-down",
+      "name": "TM - Smack Down",
+      "location": "Western rocks near the southern passage",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "location": "Northern cave detour, east of the northwest Surf landing",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "hydro-pump",
+      "name": "TM - Hydro Pump",
+      "location": "Northeastern end of the Surf detour",
+      "quantity": 1,
+      "kind": "item",
+      "requires": [
+        "Rock Smash",
+        "Surf"
+      ],
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Source reports Rock Smash needed for through passage and Surf for northern items.",
     "Record cave mouths separately; do not infer direct travel across Route 204 without the gate.",
-    "Partial source; item and trainer tables inaccessible."
+    "PokeMMO player walkthrough and TM guide list four visible pickups; placement uses source-supported provisional map candidates."
   ],
   "coverage": {
-    "items": "Selected source-listed items; in-game verification pending",
+    "items": "Four source-listed visible items; current-game verification pending",
     "trainers": "Selected source-listed battles; exact locations and unresolved species require review"
   }
 }

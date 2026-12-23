@@ -33,7 +33,9 @@
       "quantity": 1,
       "kind": "item",
       "requires": [],
-      "floor": "B1F"
+      "floor": "B2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Lower mine level after descending from the entry level; floor label follows the companion map."
     },
     {
       "id": "ball",
@@ -51,7 +53,9 @@
       "quantity": 1,
       "kind": "item",
       "requires": [],
-      "floor": "B1F"
+      "floor": "B2F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Lower mine level after descending from the entry level; floor label follows the companion map."
     }
   ],
   "trainers": [
