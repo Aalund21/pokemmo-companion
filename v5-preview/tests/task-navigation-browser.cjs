@@ -90,7 +90,8 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await story.count(),1);
    await story.locator('summary').click();
    assert.match(await story.innerText(),/route 30 egg · Sourced story objective/);
-   assert.match(await story.innerText(),/Following guide steps: elm egg delivery \(New Bark Town\)/);
+   assert.match(await story.innerText(),/Following guide steps: johto route29 rival \(Route 29\) · elm egg delivery \(New Bark Town\)/);
+   assert.equal(await story.getByRole('button',{name:'Open map: Route 29 — johto route29 rival',exact:true}).count(),1);
    assert.match(await story.innerText(),/route 30 joey · Requirement needs review/);
    assert.match(await story.innerText(),/not verified tile directions or proof of completion/);
    assert.equal(await story.getByRole('button',{name:'Open map: New Bark Town — elm starter',exact:true}).count(),1);
