@@ -27,7 +27,7 @@ test('all eight historical gym shortcuts are source-linked and only for revisits
 test('historical encounter and HM notes do not assert live availability or geometry',()=>{
  for(const [id,term] of [['hoenn:sky-pillar',/2F and 4F/],['sinnoh:great-marsh',/semi-random daily/],['sinnoh:trophy-garden',/semi-random daily/],['johto:safari-zone',/not guaranteed current/],['kanto:altering-cave',/temporarily removed/],['hoenn:altering-cave-hoenn',/temporarily removed/],['unova:twist-mountain',/cave-based Dusk Ball bonus/],['sinnoh:lake-verity',/low-water section/]]){a.ok(r(id).navigationNotes.some(n=>term.test(n)),id);a.equal(r(id).map.coordinates,null,id);}
  const flash=H.list('Johto').find(x=>x.ability==='Flash');a.match(flash.location,/Sprout Tower 3F/);a.equal(flash.badge,null);a.equal(H.draft('Johto','Flash').confirmed,false);
- const smash=r('sinnoh:oreburgh-gate').items.find(x=>x.id==='rock-smash');a.equal(smash.requirementsUnknown,true);a.equal(R.requirementStatus(smash,[]).status,'Requirements unknown');a.ok(r('sinnoh:oreburgh-gate').navigationNotes.some(n=>n.includes('before the gym')));
+ const smash=r('sinnoh:oreburgh-gate').items.find(x=>x.id==='rock-smash');a.equal(smash.floor,'1F');a.equal(smash.requirementsUnknown,undefined);a.equal(R.requirementStatus(smash,[]).status,'Listed field access met');a.match(smash.note,/Earlier wiki table listed B1F/);a.match(smash.note,/current exact tile not independently verified/);a.ok(r('sinnoh:oreburgh-gate').navigationNotes.some(n=>n.includes('before the gym')));
 });
 
 test('historical Dojo roster, exclusive gift and hidden checkpoint stay distinct',()=>{
