@@ -80,86 +80,6 @@
       "status": "historical-review-only"
     },
     {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "quick-claw",
-      "name": "Quick Claw",
-      "location": "Woman with Persian in southeast",
-      "kind": "gift",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "soothe-bell",
-      "name": "Soothe Bell",
-      "location": "Outside fence near east gate",
-      "kind": "item",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "dig",
-      "name": "TM - Dig",
-      "location": "Southwest path beyond fence",
-      "kind": "item",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "full-heal-flowers",
-      "name": "Full Heal",
-      "location": "End of fenced path near southern entrance, between flowers",
-      "kind": "hidden",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "full-heal-fountain",
-      "name": "Full Heal",
-      "location": "Northeast of small southern fountain",
-      "kind": "hidden",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:national-park",
-      "region": "Johto",
-      "historicalId": "shiny-stone",
-      "name": "Shiny Stone",
-      "location": "Northeastern cliff beyond fence",
-      "kind": "item",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park",
-      "note": "Community reference lead; current availability and precise tile unverified. ",
-      "requirements": [
-        "Rock Climb"
-      ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
       "area": "hoenn:route-114",
       "region": "Hoenn",
       "historicalId": "dig",
@@ -282,58 +202,6 @@
       "status": "historical-review-only"
     },
     {
-      "area": "hoenn:route-118",
-      "region": "Hoenn",
-      "historicalId": "heart-scale",
-      "name": "Heart Scale",
-      "location": "Rock on the western approach",
-      "kind": "hidden",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "hoenn:route-118",
-      "region": "Hoenn",
-      "historicalId": "good-rod",
-      "name": "Good Rod",
-      "location": "Fisherman north of eastern Surf landing",
-      "kind": "gift",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "hoenn:route-118",
-      "region": "Hoenn",
-      "historicalId": "iron",
-      "name": "Iron",
-      "location": "Rock near the Good Rod fisherman",
-      "kind": "hidden",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "hoenn:route-118",
-      "region": "Hoenn",
-      "historicalId": "hyper-potion",
-      "name": "Hyper Potion",
-      "location": "Southeastern bird-trainer area",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
       "area": "sinnoh:route-211",
       "region": "Sinnoh",
       "historicalId": "great-ball",
@@ -343,21 +211,6 @@
       "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
       "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
       "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:route-211",
-      "region": "Sinnoh",
-      "historicalId": "bide",
-      "name": "TM - Bide",
-      "location": "West side below the rock and stairs",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": [
-        "Rock Smash"
-      ],
       "requirementsUnknown": true,
       "status": "historical-review-only"
     },
@@ -377,19 +230,6 @@
     {
       "area": "sinnoh:route-211",
       "region": "Sinnoh",
-      "historicalId": "psych-up",
-      "name": "TM - Psych Up",
-      "location": "Green-haired NPC on Celestic side",
-      "kind": "gift",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:route-211",
-      "region": "Sinnoh",
       "historicalId": "calcium",
       "name": "Calcium",
       "location": "Elevated area on east side",
@@ -399,62 +239,6 @@
       "requirements": [
         "Rock Climb"
       ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:route-211",
-      "region": "Sinnoh",
-      "historicalId": "stored-power",
-      "name": "TM - Stored Power",
-      "location": "East-side elevated path",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Historical 2022 PokeMMO walkthrough; current availability and exact position unverified.",
-      "requirements": [
-        "Rock Climb"
-      ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:cianwood-city",
-      "region": "Johto",
-      "historicalId": "stardust",
-      "name": "Stardust",
-      "location": "In front of drying rack, second from north",
-      "kind": "hidden",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
-      "note": "Secondary PokeMMO community reference; exact position and current availability unverified.",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:cianwood-city",
-      "region": "Johto",
-      "historicalId": "revive",
-      "name": "Revive",
-      "location": "Near northernmost house",
-      "kind": "hidden",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
-      "note": "Secondary PokeMMO community reference; exact position and current availability unverified.",
-      "requirements": [
-        "Rock Smash"
-      ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "johto:cianwood-city",
-      "region": "Johto",
-      "historicalId": "berry-juice",
-      "name": "Berry Juice",
-      "location": "Held by Shuckle received from Kirk",
-      "kind": "gift",
-      "source": "https://pikammo.fr/Pokemmo/en/locations/cianwood-city",
-      "note": "Secondary PokeMMO community reference; exact position and current availability unverified.",
-      "requirements": null,
       "requirementsUnknown": true,
       "status": "historical-review-only"
     },

@@ -34,7 +34,54 @@
       "requires": []
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "heart-scale",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Hidden rock on the Mauville-side approach",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+    },
+    {
+      "id": "good-rod",
+      "name": "Good Rod",
+      "kind": "gift",
+      "location": "Talk to the north fisherman after crossing the water east",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "kind": "hidden",
+      "location": "Hidden rock near the fisherman who gives the Good Rod",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+    },
+    {
+      "id": "hyper-potion",
+      "name": "Hyper Potion",
+      "kind": "item",
+      "location": "Southeast of the eastern bank near the bird trainers",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
     "Water separates western and eastern beach; Surf or northern approach reported. Source table access denied on follow-up; no fixed item or trainer claims.",

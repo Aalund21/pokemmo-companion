@@ -34,10 +34,73 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "quick-claw",
+      "name": "Quick Claw",
+      "kind": "gift",
+      "location": "Talk to the woman beside a Persian in the southeastern park",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    },
+    {
+      "id": "soothe-bell",
+      "name": "Soothe Bell",
+      "kind": "item",
+      "location": "Eastern perimeter, on the outer side of the fence near the gate",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    },
+    {
+      "id": "dig",
+      "name": "TM - Dig",
+      "kind": "item",
+      "location": "Southwestern perimeter beyond the fence",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    },
+    {
+      "id": "full-heal-flowers",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Between the flowers at the end of the southern fenced walkway",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    },
+    {
+      "id": "full-heal-fountain",
+      "name": "Full Heal",
+      "kind": "hidden",
+      "location": "Near the small southern fountain, two steps north and two east of its northeast corner",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    },
+    {
+      "id": "shiny-stone",
+      "name": "Shiny Stone",
+      "kind": "item",
+      "location": "Northeast cliff on the outer side of the fence",
+      "quantity": 1,
+      "requires": [
+        "Rock Climb"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
+    }
+  ],
   "trainers": [],
   "navigationNotes": [
-    "Only area connections and setting verified; item and trainer sections unavailable due to access restrictions. Do not treat empty tables as complete."
+    "Source-listed item locations reviewed; trainer and exact current-game location coverage still incomplete."
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
