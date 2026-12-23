@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {itemKind,regionalItemCandidate,createReferenceLoader}=require('../v5-map-npc-card.js');
 const {createReferenceIndex}=require('../beta-npc-references.cjs');
-const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','route-6','mistralton-cave','chargestone-cave','mistralton-city','route-7'].map(n=>require('../routes/unova-'+n+'.json'));
+const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','route-6','mistralton-cave','chargestone-cave','mistralton-city','route-7','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine'].map(n=>require('../routes/unova-'+n+'.json'));
 const ref=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
 test('source items carry exact regional scope, kind and unverified requirements; gifts stay out of pickup matches',()=>{
  const r=ref('Route 1'),items=r.collectibles;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,142);
- assert.equal(new Set(records.map(r=>r.key)).size,142);
+ assert.equal(records.length,213);
+ assert.equal(new Set(records.map(r=>r.key)).size,213);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -201,4 +201,38 @@ test('Route 6 and caves preserve Foongus encounter markers and exact floor-speci
  assert.ok(!records.some(r=>r.key==='196:actor:2')); // Native anchor exists, but the corresponding terrain chunk is absent.
  assert.equal(records.find(r=>r.key==='197:interactable:1').floor,'B2F');
  assert.equal(ref('Chargestone Cave').mapInteractionLinks['197:actor:5'].id,'interaction:unova:chargestone-cave:bronius');
+});
+
+test('Twist Mountain and Icirrus preserve seasonal notes and distinct story scenes',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(ref('Twist Mountain').collectibles.find(i=>i.id==='great').note,'Non-winter');
+ assert.equal(ref('Twist Mountain').collectibles.find(i=>i.id==='iron').note,'Winter');
+ assert.equal(ref('Icirrus City').collectibles.find(i=>i.id==='rare').note,'Winter source listing.');
+ assert.equal(ref('Celestial Tower').mapInteractionLinks['342:actor:0'].id,'interaction:unova:celestial-tower:skyla-rooftop-bell');
+ assert.equal(ref('Icirrus City').mapInteractionLinks['114:actor:11'].id,'interaction:unova:icirrus-city:brycen-frost-breath');
+ assert.equal(ref('Icirrus City').mapInteractionLinks['113:actor:3'].id,'interaction:unova:icirrus-city:brycen-tower-handoff');
+ assert.ok(!records.some(r=>r.area==='Twist Mountain'&&r.id==='super')); // contradictory access evidence
+ assert.ok(!records.some(r=>r.area==='Celestial Tower'&&r.id==='hm-defog')); // MMO-only pickup, exact anchor unresolved
+});
+
+test('Dragonspiral and Route 10 markers keep player evidence and encounter traps distinct',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(ref('Dragonspiral Tower').mapInteractionLinks['205:actor:0'].id,'interaction:unova:dragonspiral-tower:cedric-gateau');
+ assert.equal(records.find(r=>r.key==='210:actor:13').floor,'4F');
+ assert.ok(!records.some(r=>r.area==='Dragonspiral Tower'&&['stardust-5a','stardust-5b','shiny'].includes(r.id)));
+ assert.equal(ref('Route 9').mapInteractionLinks['348:actor:8'].id,'interaction:unova:route-9:baseball-fling-gift');
+ assert.equal(ref('Moor of Icirrus').collectibles.find(i=>i.id==='ether').note,'Non-winter only and requires Strength; return via Route 8 when both apply.');
+ assert.equal(records.find(r=>r.key==='355:actor:17').id,'super-potion-east');
+ assert.ok(!records.some(r=>r.area==='Route 10'&&['355:actor:9','355:actor:14','355:actor:15','355:actor:18'].includes(r.key)));
+});
+
+test('Victory Road and N castle keep separate floor pickups and distinct final interactions',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(records.find(r=>r.key==='268:actor:2').floor,'2F');
+ assert.equal(records.find(r=>r.key==='275:actor:1').floor,'4F');
+ assert.equal(ref("N's Castle").mapInteractionLinks['272:actor:3'].id,'interaction:unova:n-s-castle:ultra-ball-grunt');
+ assert.equal(ref("N's Castle").mapInteractionLinks['272:actor:2'].id,'interaction:unova:n-s-castle:grunt-return-to-league');
+ assert.equal(ref("N's Castle").mapInteractionLinks['278:actor:0'].id,'interaction:unova:n-s-castle:n-zekrom-story');
+ assert.equal(ref("N's Castle").mapInteractionLinks['278:actor:1'].id,'interaction:unova:n-s-castle:ghetsis-finale');
+ assert.ok(!records.some(r=>r.area==='Victory Road'&&r.id==='tm-taunt-2f-6'));
 });
