@@ -84,6 +84,16 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'hoenn-lilycove-center':['scene-completed','Register Lilycove Pokémon Center'],
+ 'hoenn-pyre-aqua':['sequence-completed','Clear the Mt. Pyre summit approach'],
+ 'hoenn-magma-approach':['sequence-completed','Reach Maxie in the Magma Hideout'],
+ 'hoenn-slateport-theft':['scene-completed','Witness the submarine theft'],
+ 'hoenn-aqua-approach':['sequence-completed','Reach Matt in the Aqua Hideout'],
+ 'hoenn-space-center':['sequence-completed','Resolve the Mossdeep Space Center battle'],
+ 'hoenn-seafloor-approach':['sequence-completed','Reach Archie in Seafloor Cavern'],
+ 'hoenn-pacifidlog-center':['scene-completed','Register Pacifidlog Pokémon Center'],
+ 'hoenn-sootopolis-steven':['dialogue-completed','Meet Steven at Sootopolis'],
+ 'hoenn-victory-cross':['sequence-completed','Reach Victory Road north exit'],
  'hoenn-meteor-falls-scene':['scene-completed','Complete the Meteor Falls encounter'],
  'hoenn-fiery-cross':['sequence-completed','Reach the north exit of Fiery Path'],
  'hoenn-cable-car':['transport-arranged','Ride the cable car to Mt. Chimney'],
@@ -605,8 +615,59 @@ function johtoGuideHandoff(route,routes,observed){
 function hoennGuideHandoff(route,routes,observed){
  const has=(...ids)=>ids.every(x=>observed.has(x)),starter=has('birch-starter'),rival=has('route103-rival'),dex=has('birch-dex','hoenn-birch-balls','hoenn-running-shoes'),father=has('hoenn-petalburg-father'),woods=has('petalburg-woods-aqua'),rox=has('hoenn-roxanne-win','hoenn-rustboro-cut'),goods=has('rusturf-aqua-grunt','rusturf-devon-goods'),letter=has('devon-letter','hoenn-devon-pokenav','hoenn-devon-ball'),boat=has('briney-transport'),brawly=has('hoenn-brawly-win'),steven=has('granite-letter'),slate=has('hoenn-slateport-boat');
  const wattson=has('hoenn-wattson-win'),meteor=has('hoenn-meteor-falls-scene'),strength=has('hoenn-rusturf-strength'),cable=has('hoenn-cable-car'),maxie=has('chimney-maxie','chimney-meteorite'),flannery=has('hoenn-flannery-win','hoenn-go-goggles'),norman=has('hoenn-norman-win','hoenn-norman-facade'),surf=has('petalburg-surf'),weather=has('weather-shelly'),fly=has('route119-rival','hoenn-route119-fly'),scope=has('route120-scope'),winona=has('hoenn-winona-win');
+ const lily=has('hoenn-lilycove-center'),emblem=has('pyre-magma-emblem'),magma=has('magma-maxie'),theft=has('hoenn-slateport-theft'),aqua=has('aqua-matt'),tate=has('hoenn-tate-liza'),space=has('hoenn-space-center'),dive=has('mossdeep-dive'),archie=has('seafloor-archie'),pacif=has('hoenn-pacifidlog-center'),wallace=has('origin-wallace'),ray=has('sky-pillar-rayquaza'),juan=has('hoenn-juan-win','hoenn-waterfall'),victory=has('hoenn-victory-cross','hoenn-victory-wally');
  let choice;
- if(wattson)switch(route.id){
+ if(winona)switch(route.id){
+ case 'hoenn:fortree-city':choice=['route-120','east','After Winona, head east toward Lilycove.'];break;
+ case 'hoenn:route-120':choice=['route-121','east','Follow the eastward route toward Lilycove.'];break;
+ case 'hoenn:route-121':choice=lily?['route-122','south','Surf south from the dock toward Mt. Pyre.']:['lilycove-city','east','Visit and register Lilycove before the Mt. Pyre detour.'];break;
+ case 'hoenn:lilycove-city':
+  if(aqua)choice=['route-124','east','With the Aqua Hideout cleared, Surf east toward Mossdeep.'];
+  else if(theft)choice=['aqua-hideout','coastal approach','Enter the coastal Aqua Hideout after witnessing the submarine theft.'];
+  else if(lily&&!emblem)choice=['route-121','west','Return west to the Route 121 dock.'];break;
+ case 'hoenn:route-122':if(!emblem)choice=['mt-pyre','southern island entrance','Surf around Mt. Pyre to its south entrance.'];else return travel('lavaridge-town','Return to land and Fly to Lavaridge after the summit scene.');break;
+ case 'hoenn:mt-pyre':if(emblem)choice=['route-122','island approach','Leave Mt. Pyre and return to a safe field position for Fly.'];break;
+ case 'hoenn:lavaridge-town':if(emblem&&!magma)choice=['route-112','east','Head east to the cable car station.'];break;
+ case 'hoenn:route-112':if(emblem&&!magma)choice=['mt-chimney','cable car station','Ride the cable car again to the summit after obtaining the Magma Emblem.'];break;
+ case 'hoenn:mt-chimney':if(emblem&&!magma)choice=['jagged-pass','south; descending trail','Descend Jagged Pass and look for the hideout opening.'];break;
+ case 'hoenn:jagged-pass':
+  if(magma&&!theft)return travel('slateport-city','Leave the hideout to a safe field position and Fly to Slateport Harbor.');
+  if(emblem&&!magma)choice=['magma-hideout','entrance on pass','Use the Magma Emblem story opening to enter the hideout.'];break;
+ case 'hoenn:magma-hideout':if(magma)choice=['jagged-pass','hidden entrance','Exit the hideout through the passage back to Jagged Pass.'];break;
+ case 'hoenn:slateport-city':if(theft)return travel('lilycove-city','After the submarine theft, Fly to Lilycove and head to the coastal hideout.');break;
+ case 'hoenn:aqua-hideout':if(aqua)choice=['lilycove-city','harbor cave','Return through the teleporters and Surf out of the harbor cave.'];break;
+ case 'hoenn:route-124':if(aqua)choice=['mossdeep-city','east','Surf east to Mossdeep City.'];break;
+ case 'hoenn:mossdeep-city':
+  if(tate&&!space)choice=['mossdeep-space-center','city building','Enter the Space Center after Tate and Liza.'];
+  else if(dive)choice=['route-127','south','Surf south from Mossdeep.'];break;
+ case 'hoenn:mossdeep-space-center':if(space)choice=['mossdeep-city','outside','Leave the Space Center and visit Steven’s house.'];break;
+ case 'hoenn:route-127':if(dive)choice=archie&&pacif&&!juan?['route-126','west','Approach Sootopolis from Route 126.']:['route-128','south','Surf south to Route 128.'];break;
+ case 'hoenn:route-128':
+  if(juan)choice=['ever-grande-city','east; ascent to southern Pokémon Center','Surf east and ascend the waterfall with all eight badges.'];
+  else if(archie)choice=['route-129','south','Surf south toward Pacifidlog to register its Fly destination.'];
+  else if(dive)choice=['seafloor-cavern','underwater near center','Dive near the shallow water ring, enter the submerged cave and surface inside.'];break;
+ case 'hoenn:seafloor-cavern':if(archie)choice=['route-128','underwater approach','Leave via the underwater approach and surface on Route 128.'];break;
+ case 'hoenn:route-129':if(archie)choice=['route-130','west','Surf west to Route 130.'];break;
+ case 'hoenn:route-130':if(archie)choice=['route-131','west','Continue west to Route 131.'];break;
+ case 'hoenn:route-131':
+  if(ray)return travel('sootopolis-city','Leave the tower, reach a safe field position and Fly to Sootopolis.');
+  if(wallace)choice=['sky-pillar','north; conventional story tower access','With Wallace’s direction, find the opening in the northern rocks and enter Sky Pillar.'];
+  else if(archie)choice=['pacifidlog-town','west','Continue west to Pacifidlog.'];break;
+ case 'hoenn:pacifidlog-town':
+  if(wallace&&!ray)choice=['route-131','east','Surf east toward Sky Pillar.'];
+  else if(pacif&&!wallace)return travel('mossdeep-city','Fly to Mossdeep, then Surf toward Sootopolis.');break;
+ case 'hoenn:route-126':if(dive&&archie)choice=['sootopolis-city','underwater entrance','Dive at the south side of the island, enter the underwater passage and surface in Sootopolis.'];break;
+ case 'hoenn:sootopolis-city':
+  if(juan)return travel('mossdeep-city','Fly to Mossdeep for the League approach.');
+  if(wallace&&!ray)return travel('pacifidlog-town','Fly to the registered Pacifidlog Pokémon Center for Sky Pillar.');
+  if(has('hoenn-sootopolis-steven')&&!wallace)choice=['cave-of-origin','north','Follow Steven to the Cave of Origin.'];break;
+ case 'hoenn:cave-of-origin':if(wallace)choice=['sootopolis-city','north','Leave the cave after speaking to Wallace.'];break;
+ case 'hoenn:sky-pillar':if(ray)choice=['route-131','cave approach','Return to the exterior after awakening Rayquaza.'];break;
+ case 'hoenn:ever-grande-city':if(juan&&!victory)choice=['victory-road','between city halves','Enter Victory Road from the south Pokémon Center and reach the north exit.'];break;
+ case 'hoenn:victory-road':if(victory)choice=['pokemon-league','north exit','Use the actual northern exit to the Pokémon League building.'];break;
+ case 'hoenn:pokemon-league':if(victory)choice=['ever-grande-city','northern city approach','Open the north-building trainer reference for the League attempt; do not return to the southern route.'];break;
+ }
+ if(wattson&&!winona)switch(route.id){
  case 'hoenn:mauville-city':choice=surf?['route-118','east','Leave east and use Surf to cross the river.']:flannery?['route-117','west','Return west toward Verdanturf and Petalburg.']:['route-111','north','Head north with Rock Smash actually usable.'];break;
  case 'hoenn:route-111':choice=flannery?['mauville-city','south','Return south to Mauville.']:['route-112','west; two junctions',meteor?'Return to the cable car station.':'Use the southern westbound junction toward Fiery Path.'];break;
  case 'hoenn:route-112':
@@ -675,18 +736,25 @@ function hoennGuideHandoff(route,routes,observed){
  if(matches.length!==1)return null;
  const field=matches[0].requires,special=Array.isArray(field)&&field.length===1&&(
   route.id==='hoenn:mt-chimney'&&id==='jagged-pass'&&maxie&&field[0]==='Mt. Chimney Maxie defeated'||
-  route.id==='hoenn:route-103'&&id==='route-110'&&surf&&field[0]==='Surf');
+  route.id==='hoenn:route-103'&&id==='route-110'&&surf&&field[0]==='Surf')||
+ Array.isArray(field)&&field.length>0&&winona&&field.every(x=>x==='Surf'&&surf||x==='Dive'&&dive||x==='Waterfall'&&juan||x==='Magma Emblem'&&emblem||x==='Lilycove Aqua Hideout cleared'&&aqua||x==='Slateport submarine theft witnessed'&&theft||x==='Wallace directed player to Sky Pillar'&&wallace||x==='Mt. Chimney Maxie defeated'&&maxie);
  if(field!==null&&(!Array.isArray(field)||field.length)&&!special)return null;
  return {area,advisory:matches[0].requires===null||special,note:note+' Open the next map when you get there.'};
 }
 function guideHoennReturnVisit(run,route,plan,now=Date.now()){
- if(!['hoenn:rustboro-city','hoenn:petalburg-city'].includes(route.id)||!supportsUnovaGuideHandoffs(run))return null;
+ if(!['hoenn:rustboro-city','hoenn:petalburg-city','hoenn:mossdeep-city'].includes(route.id)||!supportsUnovaGuideHandoffs(run))return null;
  const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
- return v.valid&&(v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')||v.next?.id==='after-norman'&&has('hoenn-norman-win')&&has('hoenn-norman-facade'))?v.next:null;
+ return v.valid&&(v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')||v.next?.id==='after-norman'&&has('hoenn-norman-win')&&has('hoenn-norman-facade')||v.next?.id==='after-space-center'&&has('hoenn-space-center')&&has('hoenn-tate-liza'))?v.next:null;
 }
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(!['Unova','Kanto','Johto','Hoenn'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
+ if(!['Unova','Kanto','Johto','Hoenn'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible')return null;
+ // The Hoenn roster is stored on the two-part Ever Grande City. Its
+ // southern arrival must reach Victory Road before the League attempt.
+ // Do not weaken general atlas exit gates or any other area's League gate.
+ if(exitBlock&&!(route.id==='hoenn:ever-grande-city'&&exitBlock==='Complete one reviewed consecutive League attempt (or verify the missing roster)'&&
+  ['hoenn-juan-win','hoenn-waterfall'].every(id=>plan.some(x=>x.id===id&&x.evidenceState==='observed'))&&
+  !plan.some(x=>x.id==='hoenn-victory-cross'&&x.evidenceState==='observed')))return null;
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
