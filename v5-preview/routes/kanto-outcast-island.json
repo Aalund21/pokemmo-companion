@@ -30,7 +30,44 @@
       "requires": null
     }
   ],
-  "items": [],
+  "items": [
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "item",
+      "location": "Near Fisherman Tylor",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/pp-up"
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "Northeast of male swimmer",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "net-ball",
+      "name": "Net Ball",
+      "kind": "hidden",
+      "location": "Northwest of male swimmer near Rocket Grunt",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    }
+  ],
   "trainers": [
     {
       "id": "npc:kanto:outcast-island:fisherman-tylor",
@@ -49,7 +86,7 @@
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "No fixed item references reviewed; not evidence of absence",
-    "trainers": "1 historical named rematch leads; exact current roster, payout and eligibility unverified"
+    "items": "3 source-listed item or gift records; current exact placement remains unverified",
+    "trainers": "1 historical named trainer references; current roster, payout and eligibility unverified"
   }
 }

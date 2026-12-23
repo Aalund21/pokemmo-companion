@@ -45,12 +45,13 @@
       "id": "heart-scale-underwater",
       "name": "Heart Scale",
       "kind": "hidden",
-      "location": "Rock near first dive point",
+      "location": "Southern dive rock on Seafloor Cavern approach",
       "quantity": null,
       "requires": [
         "Dive"
       ],
-      "floor": "Underwater"
+      "floor": "Underwater",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "super-repel",
@@ -102,6 +103,32 @@
       ],
       "requirementsUnknown": true,
       "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "hp-up-underwater",
+      "name": "HP Up",
+      "kind": "hidden",
+      "location": "Rock at northern end of long dive trench",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
+    },
+    {
+      "id": "red-shard-underwater",
+      "name": "Red Shard",
+      "kind": "hidden",
+      "location": "Dive near east-facing fisherman",
+      "quantity": 1,
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
   "trainers": [],

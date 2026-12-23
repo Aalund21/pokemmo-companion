@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,694);
+ assert.equal(regionalRecords.length,734);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -365,4 +365,28 @@ test('Canyon Entrance rematches remain scoped and generic Meadow Grunts never gu
  assert.deepEqual(regionalCandidate('AROMA_LADY MIAH',canyon)?.rematchStages[0].team.map(p=>p.level),[59,59,59,59]);
  assert.equal(meadow.trainers.length,3);assert.equal(regionalCandidate('TEAM ROCKET GRUNT',meadow),null);
  assert.ok(meadow.trainers.every(t=>t.stageUnresolved));assert.equal(meadow.collectibles.length,2);
+});
+
+test('new Island references distinguish actual PokeMMO pickup names from original anchors and leave gift actor unresolved',()=>{
+ const {regionalRecords}=require('../beta-map-content-links.cjs');
+ const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),get=createReferenceIndex(bundle);
+ const canyon=get('Sevault Canyon','Kanto'),tanoby=get('Tanoby Ruins','Kanto'),tower=get('Trainer Tower','Kanto');
+ assert.equal(canyon.trainers.length,7);assert.ok(canyon.trainers.every(t=>t.stageUnresolved));
+ assert.equal(regionalRecords.find(r=>r.area==='Sevault Canyon'&&r.key==='object16').name,'Elixir');
+ assert.equal(regionalRecords.find(r=>r.area==='Sevault Canyon'&&r.key==='object16').originalName,'King’s Rock');
+ assert.equal(regionalRecords.some(r=>r.area==='Sevault Canyon'&&r.name==='Lucky Punch'),false);
+ assert.equal(tanoby.collectibles.filter(i=>i.name==='Heart Scale').length,2);
+ assert.equal(tower.collectibles.length,3);assert.equal(tower.trainers.length,2);
+});
+test('Hoenn dive sections resolve only to the reviewed route, not the misleading original underwater label',()=>{
+ const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs'),fs=require('node:fs'),path=require('node:path');
+ const lookup=createReferenceIndex(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8'));
+ for(const [section,key,area,id] of [['0_50','background4','Route 124','heart-east'],['0_51','background7','Route 126','blue-shard'],['0_52','background0','Route 127','pearl-underwater'],['0_53','background1','Route 128','pearl']]){
+  const r=regionalRecords.find(r=>r.code==='BPEE'&&r.section===section&&r.key===key);
+  const {type,role,script,x,z,graphics}=r;
+  const marker=regionalMarkerAnnotation('BPEE',section,{key,type,role,script,x,z,graphics,nativeItemName:r.originalName});
+  assert.equal(marker.referenceArea,area);
+  assert.equal(regionalItemCandidate(marker,lookup(area,'Hoenn'))?.id,id);
+  assert.equal(regionalItemCandidate(marker,lookup('Underwater','Hoenn')),null);
+ }
 });

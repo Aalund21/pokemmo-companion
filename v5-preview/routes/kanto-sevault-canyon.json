@@ -23,7 +23,18 @@
     "url": "https://pokemmo.fandom.com/wiki/Sevii_Islands",
     "coordinates": null
   },
-  "connections": [],
+  "connections": [
+    {
+      "name": "Canyon Entrance",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Tanoby Ruins",
+      "direction": "south",
+      "requires": null
+    }
+  ],
   "items": [
     {
       "id": "cheri-berry",
@@ -34,15 +45,137 @@
       "quantity": null,
       "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "item",
+      "location": "Southeast of Cool Couple Lex and Nya",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/nugget"
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "Grass west of Tamer Evan",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Southeast of Crush Girl Cyndy",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/elixir",
+      "note": "Original anchor lists King’s Rock, but the PokeMMO source places Elixir here."
+    },
+    {
+      "id": "lucky-punch",
+      "name": "Lucky Punch",
+      "kind": "gift",
+      "location": "Speak to resident inside the southern house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Original pickup appearance differs from source interaction; unpinned pending confirmation."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:sevault-canyon:cool-couple-lex-nya",
+      "name": "Cool Couple Lex & Nya",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1620 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:tamer-evan",
+      "name": "Tamer Evan",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2300 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:pok-mon-ranger-jackson",
+      "name": "Pokémon Ranger Jackson",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2520 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:pok-mon-ranger-katelyn",
+      "name": "Pokémon Ranger Katelyn",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2520 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:crush-girl-cyndy",
+      "name": "Crush Girl Cyndy",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1410 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:cooltrainer-leroy",
+      "name": "Cooltrainer Leroy",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1890 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:sevault-canyon:cooltrainer-michelle",
+      "name": "Cooltrainer Michelle",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1890 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Seven Island area name corroborated by historical guide and community Pickup/horde tables.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "1 historical item references; current availability unverified",
-    "trainers": "No trainer rosters reviewed"
+    "items": "5 source-listed item or gift records; current exact placement remains unverified",
+    "trainers": "7 historical named trainer references; current roster, payout and eligibility unverified"
   }
 }
