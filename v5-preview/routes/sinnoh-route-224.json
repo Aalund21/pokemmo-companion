@@ -81,13 +81,13 @@
     },
     {
       "id": "big-pear",
-      "name": "Big Pear",
+      "name": "Big Pearl",
       "kind": "hidden",
       "location": "Beach east of large rock",
       "quantity": null,
       "requires": null,
-      "identityUnknown": true,
-      "note": "Source spells Big Pear; item identity needs confirmation."
+      "note": "Older community table misspells Big Pearl; PokeMMO walkthrough identifies the pickup between Heart Scale and the northeastern Pearl. Exact current tile unverified.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "razor-claw",
