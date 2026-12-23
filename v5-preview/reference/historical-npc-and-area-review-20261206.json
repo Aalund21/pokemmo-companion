@@ -166,7 +166,7 @@
       "endpoints": [
         {
           "itemId": "good-rod",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
@@ -235,7 +235,7 @@
       "endpoints": [
         {
           "itemId": "berry-juice",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
@@ -451,7 +451,7 @@
       "endpoints": [
         {
           "itemId": "psych-up",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
@@ -530,7 +530,7 @@
       "endpoints": [
         {
           "itemId": "quick-claw",
-          "disposition": "historical-item-ledger"
+          "disposition": "canonical-item"
         }
       ],
       "status": "historical-review-only"
