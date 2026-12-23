@@ -60,7 +60,7 @@ const records=Object.freeze([
  {area:"Pinwheel Forest",key:"155:actor:47",script:7048,sprite:110,anchor:[0,2,17,1],type:"actor",kind:"item",id:"antidote2",name:"Antidote",source:seVII,evidence:"Visible pickup a few tiles west of mapped Ranger Audra (0,2,21,0); source describes the Antidote near the stump."},
  {area:"Pinwheel Forest",key:"155:actor:28",script:7041,sprite:110,anchor:[1,1,5,6],type:"actor",kind:"item",id:"parlyz",name:"Parlyz Heal",source:seVII,evidence:"Visible pickup west of mapped Ranger Miguel (1,1,11,9); source lists Parlyz Heal before the eastern Grass Knot."},
  {area:"Pinwheel Forest",key:"155:actor:29",script:7043,sprite:110,anchor:[1,1,18,10],type:"actor",kind:"item",id:"knot",name:"TM - Grass Knot",source:early,evidence:"Visible pickup east of mapped Ranger Miguel, on the lower-elevation native marker; PokeMMO lists Grass Knot at the steps near the pond."},
- {area:"Bridge Gate",refArea:"Skyarrow Bridge",key:"251:actor:1",script:3,sprite:64,anchor:[0,0,3,2],type:"actor",kind:"interaction",id:"interaction:unova:skyarrow-bridge:quick-claw-hiker",name:"Hiker",source:seVII,evidence:"The forest-side gate is the exact native zone linking Pinwheel gate 250 to Skyarrow Bridge 249. PokeMMO identifies the Quick Claw Hiker there; other Bridge Gate zones are unrelated."}
+ {area:"Bridge Gate",refArea:"Skyarrow Bridge",key:"251:actor:1",script:3,sprite:64,anchor:[0,0,3,2],type:"actor",kind:"interaction",id:"interaction:unova:skyarrow-bridge:quick-claw-hiker",name:"Hiker",source:seVII,evidence:"The native forest-side gate links Pinwheel gate 250 to Skyarrow Bridge 249. PokeMMO identifies the Quick Claw Hiker there."}
 ]);
 const byKey=new Map(records.map(r=>[JSON.stringify([r.area,r.key]),r]));
 function candidate(area,key,type,record){
