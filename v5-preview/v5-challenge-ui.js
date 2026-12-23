@@ -148,7 +148,7 @@ document.addEventListener('click',e=>{
 let guidePage=null,guideScope='';
 function guideRegionalLeagueSteps(r,run){
  const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
- const note=r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
+ const note=r.region==='Johto'?'First-story Johto League: defeat Will, Koga, Bruno, Karen and Champion Lance consecutively in one attempt. A loss resets the attempt.':r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
  if(!summary||['reference-review','history-review'].includes(summary.state))return [{title:'Review the Elite Four reference',note,done:false,keys:[]}];
  if(['not-started','restart-required'].includes(summary.state))return [{title:'Start Elite Four attempt',note:note+(summary.state==='restart-required'?' Earlier failed-attempt wins do not carry over.':''),done:false,keys:[],leagueEvent:{kind:'start',opponent:null}}];
  return summary.rows.map(x=>({title:x.name,note:note+' · '+summary.done+'/'+summary.total+' wins in the current attempt.',done:x.state==='won',keys:[JSON.stringify([r.id,'trainers',x.id])],leagueEvent:x.state==='next'?{kind:'victory',opponent:x.id}:null}));
@@ -161,7 +161,7 @@ function guideLeagueButtons(step,r,run){
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
- const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
+ const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
@@ -170,6 +170,7 @@ function guideSteps(r,run,o,ctx,q,g){
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
  'kanto-rock-tunnel-cross':['celadon-tea','hideout-scope','tower-fuji-flute'], 'kanto-hideout-guard':['hideout-lift-key','hideout-scope'], 'kanto-hideout-poster':['hideout-lift-key','hideout-scope'],
+ 'johto-rage-boss':['rage-lance'],'johto-hq-petrel':['hq-signal','hq-whirlpool'],'johto-hq-ariana':['hq-signal','hq-whirlpool'],
  'elm-starter':['route-30-egg','elm-egg-delivery'],'elm-pokegear':['route-30-egg','elm-egg-delivery'],'cherrygrove-tour':['route-30-egg','elm-egg-delivery'],'cherrygrove-shoes':['route-30-egg','elm-egg-delivery'],'johto-cherrygrove-map':['route-30-egg','elm-egg-delivery'],'johto-route29-rival':['elm-egg-delivery'],
  'pallet-starter':['viridian-parcel','pallet-dex'],'pallet-first-rival':['viridian-parcel','pallet-dex'], 'kanto-mtmoon-fossil-nerd':['mt-moon-fossil-choice'],
  'nuvema-xtransceiver':['nuvema-dex','accumula-n'],'nuvema-bianca-house':['nuvema-dex','accumula-n'],'nuvema-cheren-lab':['nuvema-dex','accumula-n'],
@@ -183,7 +184,9 @@ function guideSteps(r,run,o,ctx,q,g){
     (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))||
     (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))||
     (row.id==='azalea-silver'&&q.id==='johto-gym1'&&observed.has('johto-bugsy-win'))||
-    (row.id==='goldenrod-squirt'&&q.id==='johto-gym2'&&observed.has('johto-whitney-badge'))));
+    (row.id==='goldenrod-squirt'&&q.id==='johto-gym2'&&observed.has('johto-whitney-badge'))||
+    (row.id==='ecruteak-clear-bell'&&q.id==='ecruteak-kimono'&&observed.has('johto-kimono-sequence'))||
+    (row.id==='ecruteak-clear-bell'&&q.id==='johto-kimono-sequence'&&observed.has('ecruteak-kimono'))));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
   if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
@@ -213,8 +216,35 @@ function guideSteps(r,run,o,ctx,q,g){
     'johto-whitney-badge':['johto-whitney-win'],
     'goldenrod-squirt':['johto-whitney-badge'],
     'route-36-sudowoodo':['goldenrod-squirt'],
-    'johto-morty-win':['burned-tower-beasts','ecruteak-surf']};
+    'johto-morty-win':['burned-tower-beasts','ecruteak-surf'],
+    'cianwood-medicine':['lighthouse-jasmine'],
+    'johto-chuck-win':['cianwood-medicine'],
+    'johto-fly':['johto-chuck-win'],
+    'johto-jasmine-win':['lighthouse-medicine-delivery'],
+    'rage-lance':['johto-rage-boss'],
+    'johto-hq-petrel':['hq-passwords'],
+    'johto-hq-ariana':['johto-hq-petrel'],
+    'hq-signal':['johto-hq-petrel','johto-hq-ariana'],
+    'johto-pryce-win':['hq-signal','hq-whirlpool'],
+    'radio-petrel':['radio-disguise'],
+    'johto-basement-key':['radio-petrel'],
+    'johto-tunnel-rival':['johto-basement-key'],
+    'johto-tunnel-card':['johto-tunnel-rival'],
+    'johto-radio-proton':['johto-tunnel-card'],
+    'johto-radio-ariana':['johto-radio-proton'],
+    'radio-archer':['johto-radio-ariana'],
+    'johto-rainbow-wing':['radio-archer'],
+    'johto-clair-win':['johto-ice-kimono'],
+    'dragon-den-trial':['johto-clair-win'],
+    'johto-rising-badge':['dragon-den-trial'],
+    'johto-elm-master':['johto-rising-badge'],
+    'johto-kimono-sequence':['johto-elm-master','johto-rainbow-wing'],
+    'bell-tower-ho-oh':['ecruteak-clear-bell','johto-rainbow-wing'],
+    'johto-tohjo-cross':['bell-tower-ho-oh']};
    if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;
+   if(row.id==='ecruteak-kimono')continue;
+   if(row.id==='johto-kimono-sequence'&&observed.has('ecruteak-kimono'))continue;
+   if(row.id==='ecruteak-clear-bell'&&!observed.has('johto-kimono-sequence')&&!observed.has('ecruteak-kimono')&&!observed.has(row.id))continue;
    if(row.id==='route-30-joey'&&!observed.has(row.id)&&(storyOnly||!observed.has('elm-egg-delivery')))continue;
   }
 
@@ -231,8 +261,8 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='tower-fuji-flute'&&!observed.has('tower-rocket-rescue')&&!observed.has('tower-fuji-flute'))continue;
   if(['tower-ghost','tower-rocket-rescue'].includes(row.id)&&!observed.has('hideout-scope')&&!observed.has(row.id))continue;
 
-  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau')continue;
-  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'){
+  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-champion'&&r.id==='johto:indigo-plateau')continue;
+  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-elite-four'&&r.id==='johto:indigo-plateau'){
    steps.push(...guideRegionalLeagueSteps(r,run));continue;
   }
   if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
@@ -282,12 +312,15 @@ function guideSteps(r,run,o,ctx,q,g){
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
+ const johtoVisit=C.guideJohtoReturnVisit(run,r,plan);
+ if(johtoVisit)steps.push({title:johtoVisit.id==='medicine-return'?'Return to Jasmine with the SecretPotion':johtoVisit.id==='rocket-takeover'?'Return to Goldenrod during the Rocket takeover':'Return to Ecruteak for the Kimono Girl challenge',note:'Confirm the actual return visit; this does not record the separate story action as complete.',done:false,keys:[],johtoVisit:johtoVisit.id});
  const parcelVisit=C.guidePalletParcelVisit(run,r,plan);
  if(parcelVisit)steps.push({title:'Return to Oak with the parcel',note:'After obtaining Oak’s Parcel in Viridian, return to the laboratory in Pallet and confirm this visit. The Pokédex is a separate reward.',done:false,keys:[],parcelVisit:parcelVisit.id});
  const stage=C.guideStriatonGymVisit(run,r,plan);
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(r.id==='johto:indigo-plateau'&&finale?.ready)steps.push({title:'Johto storyline complete',note:'All four Elite Four battles and Champion Lance are confirmed in a single attempt. Optional postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='kanto:indigo-plateau'&&finale?.ready)steps.push({title:'Kanto storyline complete',note:'All four Elite Four battles and Champion Gary are confirmed in a single attempt. Optional Sevii Island and postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='unova:nuvema-town'&&finale?.ready)steps.push({title:'Unova storyline complete',note:'The first Elite Four, Zekrom, N, Ghetsis, and Looker dialogue are confirmed in this run. Optional postgame, catch and collection goals are separate.',done:true,keys:[]});
  // These finale transitions must also pass the actual reviewed attempt and
@@ -332,11 +365,18 @@ function activeGuide(r,run,o,ctx,q,g){
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
- const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const johto=e.target.closest('[data-guide-johto-visit]');
+ if(johto&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;if(!run||johto.dataset.guideJohtoVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideJohtoReturnVisit(run,r,plan);
+  if(stage&&confirm('Have you actually returned for this story visit in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return in the area walkthrough.'},at);guidePage=null;save();rerender()}
+  return;
+ }
  const parcel=e.target.closest('[data-guide-parcel-visit]');
  if(parcel&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||parcel.dataset.guideParcelVisit!==run.id)return;

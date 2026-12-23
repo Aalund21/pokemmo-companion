@@ -104,6 +104,13 @@ const otherGuideActions={
  'nacrene-dark-stone':['story-stone-received','Receive the Dark Stone at Nacrene Museum'],
  'cold-storage-plasma':['sequence-completed','Complete the Cold Storage Plasma occupation resolution'],
  'relic-castle-confrontation':['scene-completed','Complete Relic Castle Alder and Ghetsis confrontation'],
+ 'johto-basement-key':['sequence-completed','Receive Basement Key'],
+ 'johto-rainbow-wing':['sequence-completed','Receive Rainbow Wing'],
+ 'johto-ice-kimono':['scene-completed','Help the Kimono Girl off the ice'],
+ 'johto-rising-badge':['dialogue-completed','Receive the Rising Badge'],
+ 'johto-kimono-sequence':['guide-battle-won','Win the complete Kimono Girl challenge'],
+ 'johto-tohjo-cross':['sequence-completed','Reach Tohjo Falls east exit'],
+ 'johto-rage-boss':['guide-battle-won','Resolve Red Gyarados story boss'],
  'rage-lance':['sequence-completed','Resolve Lake of Rage story and meet Lance'],
  'hq-passwords':['passwords-obtained','Obtain the required Rocket HQ passwords'],
  'hq-signal':['signal-disabled','Shut down Rocket HQ signal after resolving Electrodes'],
@@ -460,9 +467,76 @@ function kantoGuideHandoff(route,routes,observed){
 function johtoGuideHandoff(route,routes,observed){
  const has=(...ids)=>ids.every(id=>observed.has(id));
  const starter=has('elm-starter'),egg=has('route-30-egg'),delivered=has('elm-egg-delivery'),rival=has('johto-route29-rival'),sprout=has('sprout-elder','sprout-flash'),violet=has('johto-falkner-win','johto-violet-egg'),well=has('slowpoke-rocket'),bugsy=has('johto-bugsy-win'),cut=has('ilex-cut'),squirt=has('goldenrod-squirt'),tree=has('route-36-sudowoodo'),burned=has('burned-tower-silver','burned-tower-beasts');
- if(has('johto-morty-win'))return null;
+ const morty=has('johto-morty-win'),asked=has('lighthouse-jasmine'),medicine=has('cianwood-medicine'),chuck=has('johto-chuck-win'),healed=has('lighthouse-medicine-delivery'),jasmine=has('johto-jasmine-win'),strength=has('route42-strength'),lance=has('rage-lance'),hq=has('hq-signal','hq-whirlpool'),pryce=has('johto-pryce-win');
  let choice=null;
- switch(route.id){
+ if(morty){
+  const disguised=has('radio-disguise'),basement=has('johto-basement-key'),card=has('johto-tunnel-card'),radio=has('radio-archer','johto-rainbow-wing'),clair=has('johto-clair-win'),den=has('dragon-den-trial','johto-rising-badge'),master=has('johto-elm-master'),bell=has('ecruteak-clear-bell'),hooh=has('bell-tower-ho-oh'),falls=has('johto-tohjo-cross'),late=has('johto-league-rival');
+  if(pryce){
+   // The return from Blackthorn follows the one-way Route 45–46 descent.
+   switch(route.id){
+    case 'johto:mahogany-town':if(radio)choice=['johto:route-44','east','After defeating Archer and receiving the Rainbow Wing, take the eastern Route 44 exit.',true];else choice=['johto:route-42','west','Return west toward Ecruteak and Goldenrod for the Radio Tower takeover.',true];break;
+    case 'johto:route-42':choice=radio?['johto:mahogany-town','east','Continue east toward Mahogany.',true]:['johto:ecruteak-city','west','Travel west toward Ecruteak via the accessible surface route.',true];break;
+    case 'johto:ecruteak-city':
+     if(hooh)choice=['johto:route-37','south','Return south toward New Bark Town for the League approach.',true];
+     else if(den&&master&&bell)choice=['johto:bellchime-trail','city approach','With the Clear Bell and Rainbow Wing, walk toward the Bell Tower entrance.',true];
+     else if(den&&master)break;
+     else if(radio)choice=['johto:route-42','east','Leave east toward Mahogany and Route 44.',true];
+     else choice=['johto:route-37','south','Head south toward Goldenrod and the Radio Tower.',true];break;
+    case 'johto:route-37':choice=(radio&&!hooh)?['johto:ecruteak-city','north','Use the western path north toward Ecruteak.',true]:['johto:route-36','south','Return south toward Route 36.',true];break;
+    case 'johto:route-36':
+     if(den||hooh)choice=hooh?['johto:violet-city','east','Travel east to Violet on the way back to New Bark.',true]:['johto:route-37','north','Continue north to Ecruteak for the Kimono challenge.',true];
+     else choice=radio?['johto:route-37','north','Return north to Ecruteak.',true]:['johto:national-park','west','Take the west gate to the National Park.',true];break;
+    case 'johto:national-park':choice=radio?['johto:route-36','other gate','Return through the gate to Route 36.',true]:['johto:route-35','southern approach','Leave park south to Route 35.',true];break;
+    case 'johto:route-35':choice=radio?['johto:national-park','north','Use the park route toward Route 36.',true]:['johto:goldenrod-city','south','Continue south to Goldenrod City.',true];break;
+    case 'johto:goldenrod-city':
+     if(radio)choice=['johto:route-35','north','After the takeover, head north toward Mahogany.',true];
+     else if(disguised&&basement&&!card)choice=['johto:goldenrod-tunnel','street approach','Return to the underground entrance with the Basement Key.',true];
+     else if(disguised)choice=['johto:goldenrod-radio-tower','street approach','Enter the Radio Tower with the disguise or the Card Key during the takeover.',true];break;
+    case 'johto:goldenrod-radio-tower':if(radio||basement&&!card)choice=['johto:goldenrod-city','entrance near Magnet Train',radio?'Return to Goldenrod streets.':'Leave with the Basement Key and head to the underground.',true];break;
+    case 'johto:goldenrod-tunnel':if(card)choice=['johto:goldenrod-city','two street entrances','Return upstairs with the Card Key and head back to the tower.',true];break;
+    case 'johto:route-44':if(radio)choice=['johto:ice-path','east','Follow Route 44 east into Ice Path.',true];break;
+    case 'johto:ice-path':if(has('johto-waterfall','johto-ice-kimono'))choice=['johto:blackthorn-city','exit','Leave the cave toward Blackthorn after helping the Kimono Girl.',true];break;
+    case 'johto:blackthorn-city':
+     if(den)choice=['johto:route-45','south; exit only reported','Descend south from Blackthorn; do not assume the ledges work in reverse.',true];
+     else if(clair)choice=['johto:dragon-s-den','behind gym; after Clair battle','With Surf and Whirlpool available, enter Dragon’s Den behind the Gym after Clair.',true];break;
+    case 'johto:dragon-s-den':if(den)choice=['johto:blackthorn-city','entrance; after Clair battle','Leave the den with the actual Rising Badge.',true];break;
+    case 'johto:route-45':if(den)choice=['johto:route-46','southwest; descent','Follow the southwest descent toward Route 46.',true];break;
+    case 'johto:route-46':if(den)choice=['johto:route-29','south','Continue south down the one-way ledges to Route 29.',true];break;
+    case 'johto:route-29':if(den)choice=master&&!hooh?['johto:cherrygrove-city','west','Head west toward Ecruteak.']:['johto:new-bark-town','east','Go east to New Bark Town.'];break;
+    case 'johto:new-bark-town':if(hooh)choice=['johto:route-27','east','With all badges and the Ho-Oh story resolved, Surf east toward Tohjo Falls.',true];else if(master)choice=['johto:route-29','west','Leave Elm’s lab west toward Ecruteak.'];break;
+    case 'johto:cherrygrove-city':if(master)choice=hooh?['johto:route-29','east','Return east toward New Bark.']:['johto:route-30','north','Travel north toward Violet City.'];break;
+    case 'johto:route-30':if(master)choice=hooh?['johto:cherrygrove-city','south','Return south to Cherrygrove.']:['johto:route-31','north','Continue north to Route 31.'];break;
+    case 'johto:route-31':if(master)choice=hooh?['johto:route-30','south','Return south toward Cherrygrove.']:['johto:violet-city','west','Continue west into Violet City.'];break;
+    case 'johto:violet-city':if(master)choice=hooh?['johto:route-31','east','Continue east toward New Bark.']:['johto:route-36','west','Leave Violet west toward Route 36 and Ecruteak.'];break;
+    case 'johto:bellchime-trail':choice=hooh?['johto:ecruteak-city','city approach','Return to Ecruteak City.',true]:['johto:bell-tower','tower approach','Enter Bell Tower and ascend toward the rooftop.',true];break;
+    case 'johto:bell-tower':if(hooh)choice=['johto:bellchime-trail','tower entrance','After completing the whole boss battle, leave the tower.',true];break;
+    case 'johto:route-27':if(hooh)choice=falls?['johto:route-26','east','From the east cave mouth, travel east toward Route 26.',true]:['johto:tohjo-falls','north; cave entrance','Enter Tohjo Falls from the New Bark side.',true];break;
+    case 'johto:tohjo-falls':if(falls)choice=['johto:route-27','cave entrances','Leave through the eastern cave exit.',true];break;
+    case 'johto:route-26':if(falls)choice=['johto:pokemon-league-reception-gate','north','Head north to the League Reception Gate.',true];break;
+    case 'johto:pokemon-league-reception-gate':if(den&&hooh&&falls)choice=['johto:victory-road','north','Present the eight Johto badges and enter the north hall. Mt. Silver is a separate postgame branch.',true];break;
+    case 'johto:victory-road':if(late)choice=['johto:indigo-plateau','exit','After the late rival victory, leave through the League exit.',true];break;
+   }
+  }else switch(route.id){
+   case 'johto:ecruteak-city':choice=jasmine?['johto:route-42','east','Leave east toward Mahogany and obtain Strength on the route.',true]:['johto:route-38','west','Head west toward Olivine City.',true];break;
+   case 'johto:route-38':choice=jasmine?['johto:ecruteak-city','east','Return east to Ecruteak.',true]:['johto:route-39','west','Continue west toward Route 39.',true];break;
+   case 'johto:route-39':choice=jasmine?['johto:route-38','north','Return north toward Route 38.',true]:['johto:olivine-city','south','Continue south into Olivine City.',true];break;
+   case 'johto:olivine-city':
+    if(jasmine)choice=['johto:route-39','north','Return north toward Ecruteak, then east toward Mahogany.',true];
+    else if(!asked||medicine&&chuck&&!healed)choice=['johto:glitter-lighthouse','lighthouse entrance',asked?'Return to the lighthouse with the SecretPotion and confirm the actual return visit.':'Enter the lighthouse and ascend to Jasmine.',true];
+    else if(asked&&!medicine&&!healed)choice=['johto:route-40','west','Head west toward the beach and the sea route to Cianwood.',true];break;
+   case 'johto:glitter-lighthouse':if(asked&&(!medicine||healed))choice=['johto:olivine-city','lighthouse entrance',healed?'Return outside and enter Jasmine’s Gym.':'Leave the lighthouse for Cianwood’s pharmacy.'];break;
+   case 'johto:route-40':choice=medicine&&chuck?['johto:olivine-city','east','Return east into Olivine.',true]:['johto:route-41','south','With Surf actually usable, head south into the sea route.',true];break;
+   case 'johto:route-41':choice=medicine&&chuck?['johto:route-40','north','Surf north back toward Olivine.',true]:['johto:cianwood-city','west','Surf west to Cianwood City; Whirlpool is only for the island entrances.',true];break;
+   case 'johto:cianwood-city':if(medicine&&chuck)choice=['johto:route-41','east','Return east by Surf toward Olivine, or use Fly if actually usable and the destination unlocked.',true];break;
+   case 'johto:route-42':if(strength)choice=['johto:mahogany-town','east','Use the accessible eastbound surface route with Surf where needed. Mt. Mortar branches are separate.',true];break;
+   case 'johto:mahogany-town':
+    if(!lance)choice=['johto:route-43','north','Head north to Lake of Rage.',true];
+    else if(!hq)choice=['johto:team-rocket-hq','shop stairs','After meeting Lance, enter the Souvenir Shop and go down the revealed hideout stairs.',true];break;
+   case 'johto:route-43':choice=lance?['johto:mahogany-town','south','Return south to Mahogany to meet Lance at the shop.',true]:['johto:lake-of-rage','north','Head north using the grass route if avoiding the toll gate.',true];break;
+   case 'johto:lake-of-rage':if(lance)choice=['johto:route-43','south','After resolving the story boss and speaking with Lance, return south.',true];break;
+   case 'johto:team-rocket-hq':if(hq)choice=['johto:mahogany-town','building entrance','After signal shutdown and receiving Whirlpool, return outside and challenge Pryce.'];break;
+  }
+ }else switch(route.id){
   case 'johto:new-bark-town':if(starter&&(!egg||delivered))choice=['johto:route-29','west','Leave New Bark west toward Cherrygrove.'];break;
   case 'johto:route-29':
    if(egg&&!delivered&&rival)choice=['johto:new-bark-town','east','Return east to Elm’s lab and deliver the Mystery Egg.'];
@@ -502,13 +576,18 @@ function johtoGuideHandoff(route,routes,observed){
  // Violet's current canonical record lacks the onward doorway; the
  // tower's reverse reference and the documented story approach support
  // opening a reference map only, never a generated directed exit or pin.
- if(!edges.length&&route.id==='johto:violet-city'&&id==='johto:sprout-tower'&&referenceOnly===true){
+ if(!edges.length&&referenceOnly===true&&(route.id==='johto:violet-city'&&id==='johto:sprout-tower'||route.id==='johto:goldenrod-city'&&['johto:goldenrod-radio-tower','johto:goldenrod-tunnel'].includes(id)||route.id==='johto:ecruteak-city'&&id==='johto:bellchime-trail')){
   const reverse=dest.connections?.filter(x=>x.name===route.name&&(x.region||dest.region)==='Johto')??[];
-  if(reverse.length===1&&reverse[0].direction==='entrance'&&Array.isArray(reverse[0].requires)&&!reverse[0].requires.length&&(route.navigationNotes||[]).some(x=>x.includes('Sprout Tower')))return {area:dest,advisory:true,note:note+' Open the next map when you get there.'};
+  const reverseDirection={'johto:sprout-tower':'entrance','johto:goldenrod-radio-tower':'entrance near Magnet Train','johto:goldenrod-tunnel':'two street entrances','johto:bellchime-trail':'city approach'}[id];
+  if(reverse.length===1&&reverse[0].direction===reverseDirection&&(reverse[0].requires===null||Array.isArray(reverse[0].requires)&&!reverse[0].requires.length)&&(id!=='johto:sprout-tower'||(route.navigationNotes||[]).some(x=>x.includes('Sprout Tower'))))return {area:dest,advisory:true,note:note+' Open the next map when you get there.'};
  }
  if(edges.length!==1||edges[0].direction!==direction)return null;
  const unrestricted=Array.isArray(edges[0].requires)&&!edges[0].requires.length;
- const advisory=referenceOnly===true&&(edges[0].requires===null||route.id==='johto:ilex-forest'&&id==='johto:route-34'&&cut&&unrestricted);
+ const surfEdges=new Set(['johto:route-40>johto:route-41','johto:route-41>johto:route-40','johto:route-41>johto:cianwood-city','johto:cianwood-city>johto:route-41']);
+ const surf=morty&&has('ecruteak-surf')&&(surfEdges.has(route.id+'>'+id)||route.id==='johto:new-bark-town'&&id==='johto:route-27'&&has('bell-tower-ho-oh'))&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Surf';
+ const dragon=route.id==='johto:blackthorn-city'&&id==='johto:dragon-s-den'&&has('johto-clair-win','ecruteak-surf','hq-whirlpool')&&Array.isArray(edges[0].requires)&&edges[0].requires.length===2&&edges[0].requires.includes('Surf')&&edges[0].requires.includes('Clair defeated');
+ const league=route.id==='johto:pokemon-league-reception-gate'&&id==='johto:victory-road'&&has('johto-rising-badge','bell-tower-ho-oh')&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Johto eight badges';
+ const advisory=referenceOnly===true&&(edges[0].requires===null||route.id==='johto:ilex-forest'&&id==='johto:route-34'&&cut&&unrestricted||surf||dragon||league);
  if(!advisory&&!unrestricted)return null;
  return {area:dest,advisory,note:note+' Open the next map when you get there.'};
 }
@@ -543,6 +622,15 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const advisory=referenceOnly===true&&edges[0].requires===null;
  if(!advisory&&!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,advisory,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+}
+function guideJohtoReturnVisit(run,route,plan,now=Date.now()){
+ if(!['johto:glitter-lighthouse','johto:goldenrod-city','johto:ecruteak-city'].includes(route.id)||!supportsUnovaGuideHandoffs(run))return null;
+ const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
+ if(!v.valid||!v.next)return null;
+ if(route.id==='johto:glitter-lighthouse'&&v.next.id==='medicine-return'&&has('lighthouse-jasmine')&&has('cianwood-medicine')&&has('johto-chuck-win'))return v.next;
+ if(route.id==='johto:goldenrod-city'&&v.next.id==='rocket-takeover'&&['johto-falkner-win','johto-bugsy-win','johto-whitney-badge','johto-morty-win','johto-chuck-win','johto-jasmine-win','johto-pryce-win'].every(has))return v.next;
+ if(route.id==='johto:ecruteak-city'&&v.next.id==='kimono-finale'&&has('johto-rising-badge')&&has('johto-elm-master'))return v.next;
+ return null;
 }
 function guidePalletParcelVisit(run,route,plan,now=Date.now()){
  if(route.id!=='kanto:pallet-town'||!supportsUnovaGuideHandoffs(run))return null;
@@ -1000,5 +1088,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
