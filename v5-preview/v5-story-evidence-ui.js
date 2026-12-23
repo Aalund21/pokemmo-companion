@@ -131,7 +131,8 @@ document.addEventListener('click',e=>{
   const finale=r.region==='Unova'&&['unova:n-s-castle','unova:nuvema-town'].includes(r.id)?V5RegionalFinale.status(history(),leagueHistory(),active,V5Routes,'Unova',V5LeagueAttempts,now):null;
   if((capture&&finale?.rows[0]?.state!=='done')||key===V5RegionalFinale.castleObjectives[1]&&finale?.rows[1].state!=='done'||key===V5RegionalFinale.castleObjectives[2]&&finale?.rows[2].state!=='done'||key===V5RegionalFinale.lookerObjective&&finale?.rows[3].state!=='done')throw Error('Complete the preceding story action in this run first.');
   const hit=type==='items'||type==='trainers'?R.checkpoint([r],key):null;
-  if((!guide&&!hit&&!capture)||hit?.entry?.choiceGroup||A.routingContext(history(),active,r).blockedObjectives.some(x=>x.key===key))throw Error('Open run tools to review this step before marking it done.');
+  const fossilChoice=type==='items'&&r.id==='kanto:mt-moon'&&hit?.entry?.choiceGroup==='fossil-choice'&&['dome','helix'].includes(hit.entry.id)&&C.storySequenceEvidence(active,r.region,V5Routes,history(),null,null,now).some(x=>x.id==='kanto-mtmoon-fossil-nerd'&&x.evidenceState==='observed');
+  if((!guide&&!hit&&!capture)||hit?.entry?.choiceGroup&&!fossilChoice||A.routingContext(history(),active,r).blockedObjectives.some(x=>x.key===key))throw Error('Open run tools to review this step before marking it done.');
   if(!confirm('Did you just '+(type==='trainers'?'win this story battle: ':type==='items'?'collect ': 'complete this action: ')+(guide?.name||(capture?'Catch Zekrom for the story (temporary)':hit.entry.name))+'?'))return;
   if(run()!==active||route()?.id!==r.id)return;
   const at=Date.now();

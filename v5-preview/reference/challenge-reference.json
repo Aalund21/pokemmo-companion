@@ -4394,6 +4394,229 @@
       "note": "On first entering Route 2, meet Mom outside the gate for the reported Running Shoes gift, then continue north toward Bianca.",
       "proposedClassification": "unknown",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-misty-win",
+      "areaId": "kanto:cerulean-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:cerulean-city:gym-leader-misty"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Enter the Gym east of the Pokémon Center and defeat Misty. You may do this before or after Bill; return here if you chose Bill first. Misty's badge enables field Cut once the HM is obtained.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-route24-rival",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:rival-gary"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Approach the north bridge from Cerulean and defeat Gary before continuing across Nugget Bridge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-cale",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:bug-catcher-cale"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Continue north on Nugget Bridge and defeat Bug Catcher Cale. This is bridge battle 1 of five according to the walkthrough.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-ali",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:lass-ali"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Continue north on Nugget Bridge and defeat Lass Ali. This is bridge battle 2 of five according to the walkthrough.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-timmy",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:youngster-timmy"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Continue north on Nugget Bridge and defeat Youngster Timmy. This is bridge battle 3 of five according to the walkthrough.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-reli",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:lass-reli"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Continue north on Nugget Bridge and defeat Lass Reli. This is bridge battle 4 of five according to the walkthrough.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-ethan",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:camper-ethan"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Continue north on Nugget Bridge and defeat Camper Ethan. This is bridge battle 5 of five according to the walkthrough.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-nugget-rocket",
+      "areaId": "kanto:route-24",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-24:team-rocket-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "After the five bridge trainers, speak to and defeat the Rocket recruiter at the north end. Receive the Nugget separately if it has not already been recorded.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-surge-win",
+      "areaId": "kanto:vermilion-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:vermilion-city:gym-leader-lt-surge"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "After leaving the ship with Cut and with field Cut available, clear the small tree near the Gym. Find the first switch and test an adjacent trash can for the second; defeat Lt. Surge. The Guide does not assume a fixed switch location.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-forest-north",
+      "areaId": "kanto:viridian-forest",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "From the southern entrance, follow the forest paths toward its northern exit. Resolve unavoidable trainer encounters on your way; confirm reaching the north gate before opening the northern Route 2 map.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-brock-win",
+      "areaId": "kanto:pewter-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:pewter-city:gym-leader-brock"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Enter Pewter Gym and defeat Brock. Afterward, take the east exit toward Route 3, receiving the Running Shoes if offered. Do not treat this observation as a character badge record.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-mtmoon-fossil-nerd",
+      "areaId": "kanto:mt-moon",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:mt-moon:super-nerd-miguel"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Descend through the cave, resolving the Rocket encounters on the through-route. Defeat Super Nerd Miguel near the two fossils; then choose only one fossil before ascending toward the eastern exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -7202,6 +7425,166 @@
       ],
       "status": "guide-order",
       "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "mt-moon-fossil-choice",
+      "after": "kanto-misty-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "mt-moon-fossil-choice",
+      "after": "kanto-route24-rival",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-route24-rival",
+      "after": "kanto-nugget-cale",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-cale",
+      "after": "kanto-nugget-ali",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-ali",
+      "after": "kanto-nugget-timmy",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-timmy",
+      "after": "kanto-nugget-reli",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-reli",
+      "after": "kanto-nugget-ethan",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-ethan",
+      "after": "kanto-nugget-rocket",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-nugget-rocket",
+      "after": "bill-ticket",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-misty-win",
+      "after": "cerulean-rocket",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "ss-anne-cut",
+      "after": "kanto-surge-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-misty-win",
+      "after": "kanto-surge-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "pallet-dex",
+      "after": "kanto-forest-north",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-forest-north",
+      "after": "kanto-brock-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-brock-win",
+      "after": "kanto-mtmoon-fossil-nerd",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-mtmoon-fossil-nerd",
+      "after": "mt-moon-fossil-choice",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
     }
   ],
   "storyRequirements": [

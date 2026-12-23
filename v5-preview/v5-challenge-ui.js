@@ -169,6 +169,7 @@ function guideSteps(r,run,o,ctx,q,g){
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
+ 'pallet-starter':['viridian-parcel','pallet-dex'],'pallet-first-rival':['viridian-parcel','pallet-dex'], 'kanto-mtmoon-fossil-nerd':['mt-moon-fossil-choice'],
  'nuvema-xtransceiver':['nuvema-dex','accumula-n'],'nuvema-bianca-house':['nuvema-dex','accumula-n'],'nuvema-cheren-lab':['nuvema-dex','accumula-n'],
  'nuvema-town-map':['accumula-n','route2-bianca'],'route1-juniper-balls':['accumula-n','route2-bianca'],'route1-bianca-check':['accumula-n','route2-bianca'],
  'accumula-center':['accumula-n'],'route2-running-shoes':['route2-bianca']};
@@ -177,7 +178,8 @@ function guideSteps(r,run,o,ctx,q,g){
   !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
   !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
     (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))||
-    (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))));
+    (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))||
+    (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
   if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
@@ -185,6 +187,10 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='opelucid-legend-badge'&&!observed.has('opelucid-dialogue'))continue;
   if(row.id==='opelucid-master-ball'&&!observed.has('opelucid-legend-badge'))continue;
   if(row.id==='icirrus-freeze-badge'&&!observed.has('twist-surf'))continue;
+  // Bill and Misty can be completed in either order; the burglarized-house Rocket stop follows both in this walkthrough.
+  if(row.id==='cerulean-rocket'&&!observed.has('cerulean-rocket')&&(!observed.has('bill-ticket')||!observed.has('kanto-misty-win'))){used.add(JSON.stringify([r.id,'trainers','npc:kanto:cerulean-city:team-rocket-grunt']));continue}
+  if(row.id==='kanto-surge-win'&&!observed.has('kanto-surge-win')&&(!observed.has('ss-anne-cut')||!observed.has('kanto-misty-win'))){used.add(JSON.stringify([r.id,'trainers','npc:kanto:vermilion-city:gym-leader-lt-surge']));continue}
+  if(storyOnly&&r.region==='Kanto'&&row.classification==='optional')continue;
   if(storyOnly&&((r.id==='unova:dreamyard'&&(row.classification==='optional'||row.id==='dreamyard-joey'))||row.id==='striaton-cgear'))continue;
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
@@ -210,6 +216,11 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='castle-n-battle'&&finale?.rows[1]?.state!=='done'||row.id==='castle-ghetsis-battle'&&finale?.rows[2]?.state!=='done')continue;
   // The first Driftveil visit points to Cold Storage, not the return-visit gym.
   if(r.id==='unova:driftveil-city'&&['driftveil-quake-badge','driftveil-bianca','driftveil-fly'].includes(row.id)&&!observed.has('cold-storage-plasma'))continue;
+  if(row.id==='mt-moon-fossil-choice'&&keys.length===2&&keys.every(key=>objectives.has(key))){
+   const done=row.evidenceState==='observed',ready=!done&&row.evidenceState==='needs-evidence'&&!localPrerequisiteMissing(row);
+   const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
+   steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
+  }
   if(row.id==='dreamyard-story-grunts'&&keys.length===2&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
@@ -235,6 +246,8 @@ function guideSteps(r,run,o,ctx,q,g){
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
+ const parcelVisit=C.guidePalletParcelVisit(run,r,plan);
+ if(parcelVisit)steps.push({title:'Return to Oak with the parcel',note:'After obtaining Oak’s Parcel in Viridian, return to the laboratory in Pallet and confirm this visit. The Pokédex is a separate reward.',done:false,keys:[],parcelVisit:parcelVisit.id});
  const stage=C.guideStriatonGymVisit(run,r,plan);
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
@@ -277,14 +290,23 @@ function activeGuide(r,run,o,ctx,q,g){
  const label=target?'Next: '+target.title:steps.length?'Listed steps complete':'No reviewed steps listed';
  // A flexible Full Completion run can page past an unfinished optional stop.
  // Opening a map does not clear any objective or change the highlighted target.
- const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion')?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
+ const optionalKantoOrder=r.id==='kanto:cerulean-city'&&step?.handoff?.id==='kanto:route-24'||r.id==='kanto:pallet-town'&&step?.handoff?.id==='kanto:route-1';
+ const nextArea=step?.handoff&&(step===target||run.rules.mode==='completion'||optionalKantoOrder)?' <button type="button" class="primary" data-playthrough-open-area="'+esc(step.handoff.id)+'">Open '+esc(step.handoff.name)+'</button>':'';
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
- const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?'Follow the map pin when available; walking path not verified.':target?'Exact walking path not verified. Use the landmark below.':''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const parcel=e.target.closest('[data-guide-parcel-visit]');
+ if(parcel&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;if(!run||parcel.dataset.guideParcelVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guidePalletParcelVisit(run,r,plan);
+  if(stage&&confirm('Have you returned to Oak’s laboratory with the parcel in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed return with Oak’s Parcel in the area walkthrough.'},at);guidePage=null;save();rerender()}
+  return;
+ }
  const badge=e.target.closest('[data-guide-gym-visit]');
  if(badge&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;

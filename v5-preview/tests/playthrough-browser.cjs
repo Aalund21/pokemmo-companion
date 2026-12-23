@@ -819,6 +819,43 @@ async function simpleGameWorkflow(page,origin){
  console.log('Guide New Game, five hometowns, isolated saves and Continue passed at '+page.viewportSize().width+' px');
 }
 
+async function kantoCorridorWorkflow(page,origin){
+ await page.goto(origin);
+ await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
+ await page.getByRole('button',{name:'New Game',exact:true}).click();
+ await page.locator('#content').getByRole('button',{name:'Kanto',exact:true}).click();
+ const main=page.locator('#content'),steps=main.getByRole('navigation',{name:'Walkthrough pages'}),status=main.locator('.guide-next');
+ await main.getByRole('heading',{name:'Current area: Pallet Town',exact:true}).waitFor();
+ const open=async(name)=>{
+  const n=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+  await steps.getByRole('button',{name:'Open '+name,exact:true}).click();
+  await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),n,'Opening a map must not record progress');
+ };
+ const mark=async(pattern)=>{
+  assert.match(await status.innerText(),pattern);
+  page.once('dialog',d=>d.accept());
+  await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ };
+ await mark(/Starter selected/);await mark(/Rival Gary/);await open('Route 1');await open('Viridian City');await mark(/Oak's Parcel/);
+ await open('Route 1');await open('Pallet Town');assert.match(await status.innerText(),/Return to Oak/);
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ await mark(/Pokédex/);await open('Route 1');await open('Viridian City');await open('Route 2');await open('Viridian Forest');
+ await mark(/north exit/);await open('Route 2');await open('Pewter City');await mark(/Brock/);await open('Route 3');await open('Mt. Moon');
+ await mark(/Super Nerd Miguel/);assert.match(await status.innerText(),/Choose one fossil/);
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Dome Fossil',exact:true}).click();
+ assert.equal(await steps.getByRole('button',{name:'Helix Fossil',exact:true}).count(),0);
+ await open('Route 4');await open('Cerulean City');
+ await mark(/Misty/);await open('Route 24');
+ for(const name of [/Rival Gary/,/Bug Catcher Cale/,/Lass Ali/,/Youngster Timmy/,/Lass Reli/,/Camper Ethan/,/Team Rocket Grunt/])await mark(name);
+ await open('Route 25');await mark(/S.S. Ticket/);await open('Route 24');await open('Cerulean City');await mark(/Team Rocket Grunt/);
+ await open('Route 5');await open('Underground Route 5-6');await open('Route 6');await open('Vermilion City');
+ assert.match(await status.innerText(),/Reference map only/);await open('S.S. Anne');
+ await mark(/Rival Gary/);await mark(/Cut/);await open('Vermilion City');await mark(/Lt. Surge/);
+ assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),21);
+}
+
 const server=createServer(), mapPassword='synthetic-guide-password-123', mapServer=createServer({password:mapPassword});
 (async()=>{
  await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res)});
@@ -854,6 +891,10 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    orderPage.setDefaultTimeout(10000);
    try{await orderPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await mappedOrderWorkflow(orderPage,origin)}
    finally{await orderPage.close()}
+   const kantoPage=await browser.newPage({viewport});
+   kantoPage.setDefaultTimeout(10000);
+   try{await kantoPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await kantoCorridorWorkflow(kantoPage,origin)}
+   finally{await kantoPage.close()}
    const progressionPage=await browser.newPage({viewport});
    progressionPage.setDefaultTimeout(10000);
    try{await progressionPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await progressionWorkflow(progressionPage,origin);console.log('Strict and return-later regression passed at '+viewport.width+' px')}
