@@ -588,7 +588,7 @@
     return {type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,script:m.script,sectionId:id,referenceCandidate:m.referenceCandidate,referenceTrainer:m.referenceTrainer,referenceGift:m.referenceGift,referenceNpc:m.referenceNpc,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z};
    }
    function inspect(m,sp,title){
-    if((m.type==='object'||m.type==='background'||root.V5MapNpcCard?.itemKind?.(m))&&npc){
+    if((m.type==='object'||(m.referenceCandidate===true&&m.referenceKind==='interaction')||root.V5MapNpcCard?.itemKind?.(m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
      void npc.open(group?.name||label(id),cardMarker(m,sp,title));
      return;

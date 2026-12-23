@@ -333,7 +333,12 @@ const {chromium}=require('playwright');
       await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
       await read(pattern);
       await page.getByRole('button',{name:'Inspect '+rec.role,exact:true}).click();
-      await read(/What happens here hasn’t been verified yet/);
+      if(rec.type==='background'){
+       // Unlinked background signs keep the original unobtrusive map info,
+       // while the reviewed memorial opens its selected interaction card.
+       await page.getByText(/Background interaction — role unverified · Tile/).waitFor();
+       assert.equal(await card.count(),0);
+      }else await read(/What happens here hasn’t been verified yet/);
       await page.evaluate(()=>storyNPCView.dispose());
     }
     // Newly sourced gym trainer and tunnel alias use an exact marker's own card.
