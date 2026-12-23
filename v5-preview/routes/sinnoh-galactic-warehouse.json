@@ -33,7 +33,52 @@
       "quantity": 1,
       "requires": [
         "Storage Key"
-      ]
+      ],
+      "floor": "B2F"
+    },
+    {
+      "id": "hm-fly",
+      "name": "HM - Fly",
+      "kind": "item",
+      "location": "Warehouse accessible after helping the rival following Maylene",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Warehouse"
+    },
+    {
+      "id": "dusk-stone",
+      "name": "Dusk Stone",
+      "kind": "item",
+      "location": "Behind warehouse door opened by Looker on the later story visit",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Warehouse"
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "Northeast of first basement Galactic trainer",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "B2F"
+    },
+    {
+      "id": "tm-muddy-water",
+      "name": "TM - Muddy Water",
+      "kind": "item",
+      "location": "Warehouse basement west branch past scientist",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "B2F"
     }
   ],
   "trainers": [],
@@ -43,7 +88,7 @@
     "Return to the city to approach the separate Galactic HQ entrance. No direct basement-to-HQ shortcut is included."
   ],
   "coverage": {
-    "items": "Single sourced key pickup; not complete",
+    "items": "Five source-listed warehouse pickups, including separate early and later story access; exact current tiles unverified.",
     "trainers": "Not inventoried"
   },
   "additionalSources": [

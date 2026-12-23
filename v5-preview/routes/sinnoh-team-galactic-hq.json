@@ -24,16 +24,216 @@
       "requires": null
     }
   ],
-  "items": [],
-  "trainers": [],
+  "items": [
+    {
+      "id": "tm-revenge",
+      "name": "TM - Revenge",
+      "kind": "item",
+      "location": "Eastern teleport side chamber",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "1F"
+    },
+    {
+      "id": "dubious-disc",
+      "name": "Dubious Disc",
+      "kind": "item",
+      "location": "Near scientist on return to warehouse basement",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "1F"
+    },
+    {
+      "id": "rare-candy",
+      "name": "Rare Candy",
+      "kind": "hidden",
+      "location": "South of western trainer after arriving from warehouse stairs",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "tm-quash",
+      "name": "TM - Quash",
+      "kind": "item",
+      "location": "East of the southeastern Galactic trainer on warehouse-side branch",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "max-revive",
+      "name": "Max Revive",
+      "kind": "item",
+      "location": "Eastern teleport side room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "2F"
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "hidden",
+      "location": "Teleport side room by Green Shard",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "2F"
+    },
+    {
+      "id": "green-shard",
+      "name": "Green Shard",
+      "kind": "item",
+      "location": "Teleport side room beside hidden Max Potion",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "2F"
+    },
+    {
+      "id": "poke-doll",
+      "name": "Poké Doll",
+      "kind": "hidden",
+      "location": "Rest room near beds after passing Looker",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "2F"
+    },
+    {
+      "id": "nugget",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Near the three teleport pads after two Galactic trainers",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "protein",
+      "name": "Protein",
+      "kind": "item",
+      "location": "Side chamber accessed from one of three teleport pads",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "max-elixir",
+      "name": "Max Elixir",
+      "kind": "item",
+      "location": "Side room through middle teleport pad",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "hidden",
+      "location": "Container southwest of Max Elixir",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "3F"
+    },
+    {
+      "id": "master-ball",
+      "name": "Master Ball",
+      "kind": "gift",
+      "location": "Received after defeating Cyrus in the boss room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "4F"
+    },
+    {
+      "id": "razor-claw",
+      "name": "Razor Claw",
+      "kind": "hidden",
+      "location": "Northeast of Cyrus in the boss room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "4F"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "item",
+      "location": "Laboratory before the control room",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "Laboratory"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "After leaving control room via green teleport pad, southeast",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "floor": "1F"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:sinnoh:team-galactic-hq:cyrus",
+      "name": "Cyrus",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO storyline encounter identified; current team, payout and rematch eligibility not verified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "floor": "4F"
+    },
+    {
+      "id": "npc:sinnoh:team-galactic-hq:saturn",
+      "name": "Saturn",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO storyline encounter identified; current team, payout and rematch eligibility not verified.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "floor": "Control Room"
+    }
+  ],
   "navigationNotes": [
-    "This is the secured HQ story interior, not the outdoor grunt or warehouse entrance.",
+    "The secured HQ story interior is separate from the Galactic Warehouse; early Fly and later basement pickups remain in the warehouse catalog.",
     "Bring the Galactic Key from the warehouse basement to the main HQ door; the Storage Key alone does not open it.",
-    "The story route continues through Cyrus and the captive Pokémon. Exact portals, floors, battles and unlock tiles are not asserted by this section reference."
+    "Cyrus and Saturn story encounters are source-listed; exact portal walking routes and unlock tiles remain unverified."
   ],
   "coverage": {
-    "items": "Not inventoried",
-    "trainers": "Not inventoried"
+    "items": "16 community-listed headquarters references; exact current placement and requirements unverified.",
+    "trainers": "Cyrus and Saturn story identities sourced; rosters and other trainers remain unverified."
   },
   "additionalSources": [
     {

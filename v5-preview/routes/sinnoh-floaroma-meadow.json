@@ -36,9 +36,10 @@
       "id": "full-heal",
       "name": "Full Heal",
       "kind": "hidden",
-      "location": "Southern flower step",
+      "location": "South of Ultra Ball",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-gift",
@@ -53,117 +54,131 @@
       "id": "honey-hidden-1",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: NW step A",
+      "location": "Northwest of PP Up",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-hidden-2",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: NW step B",
+      "location": "Northwest of Max Revive",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-hidden-3",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: NW step C",
+      "location": "Northwest of second northwest Honey patch",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-hidden-4",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: Near house",
+      "location": "Southwest flower patch near house",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-hidden-5",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: South step",
+      "location": "First hidden flower patch south of north meadow entrance",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "honey-hidden-6",
       "name": "Honey",
       "kind": "hidden",
-      "location": "Flowers: West step",
+      "location": "West of Full Heal",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "hyper-potion",
       "name": "Hyper Potion",
       "kind": "hidden",
-      "location": "SE flower step",
+      "location": "Southeast of the Leaf Stone",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "leaf-stone",
       "name": "Leaf Stone",
       "kind": "item",
-      "location": "SW flower step",
+      "location": "Southwest of the northern Honey patch",
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "max-revive",
       "name": "Max Revive",
       "kind": "hidden",
-      "location": "SW flower step",
+      "location": "Southwest of first northwest Honey patch",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "miracle-seed",
       "name": "Miracle Seed",
       "kind": "item",
-      "location": "West flower step",
+      "location": "West of third northwest Honey patch",
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "pp-up",
       "name": "PP Up",
       "kind": "hidden",
-      "location": "North flower step",
+      "location": "North of the house-side Honey patch",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "rare-candy",
       "name": "Rare Candy",
       "kind": "item",
-      "location": "Flower field ground",
+      "location": "West of final Honey patch",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "revive",
       "name": "Revive",
       "kind": "hidden",
-      "location": "Flower field ground",
+      "location": "Flower patch southeast of Miracle Seed",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "ultra-ball",
       "name": "Ultra Ball",
       "kind": "item",
-      "location": "SE flower step",
+      "location": "Southeast of hidden Revive",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html"
     },
     {
       "id": "works-key",
