@@ -632,3 +632,17 @@ test('opening Kanto guide covers nine areas and separates first visits and field
  assert.match(note('pallet-dex'),/laboratory in southeast Pallet.*western approach.*Viridian Forest/);
  assert.doesNotMatch(note('pallet-dex'),/Town Map|Cut|Sharp Beak/);
 });
+
+
+test('Unova early Guide names each reported opening stop without inventing access gates',()=>{
+ const C=require('../v5-challenge.js');
+ const plan=new Map(C.storyReferencePlan('Unova',routes).map(x=>[x.id,x]));
+ const edges=[['nuvema-cheren','nuvema-xtransceiver'],['nuvema-xtransceiver','nuvema-bianca-house'],['nuvema-bianca-house','nuvema-cheren-lab'],['nuvema-cheren-lab','nuvema-dex'],['nuvema-dex','nuvema-town-map'],['nuvema-town-map','route1-juniper-balls'],['route1-juniper-balls','route1-bianca-check'],['route1-bianca-check','accumula-center'],['accumula-center','accumula-n'],['accumula-n','route2-running-shoes'],['route2-running-shoes','route2-bianca']];
+ for(const [a,b] of edges)assert.ok(plan.get(b).previous.some(x=>x.id===a));
+ for(const [i,t] of [['nuvema-xtransceiver','xtransceiver'],['nuvema-town-map','town-map'],['route1-juniper-balls','juniper-pokeball'],['route2-running-shoes','mom-shoes']]){
+  const x=R.storyReviewCandidates.find(x=>x.id===i);
+  assert.equal(x.classification,'unknown');assert.deepEqual(x.targets,[['items',t]]);
+  assert.ok(T.checkpoint(routes,JSON.stringify([x.areaId,'items',t])));
+  assert.ok(!R.objectives.some(x=>x.id===i));
+ }
+});

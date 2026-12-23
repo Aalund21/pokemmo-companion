@@ -635,12 +635,12 @@ function renderHostedCatalog(catalog,id,restore=null){
  // v122 has the outside door on 390. The bedroom is the other end of its stairs.
  function guideRoom(a,v){
   if(!guideEmbed||catalog.version!=='v122'||a.name!=='Nuvema Town'||v.kind!=='native'||v.matrix!=null)return null;
-  return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':null;
+  return v.zone===391?'Player’s room · 2F':v.zone===390?'Home · 1F':v.zone===396?'Juniper’s lab':null;
  }
  function guideEntryIndex(a){
   const room=guideQuery?.get('room');
-  if(!guideTo&&['bedroom','downstairs'].includes(room)){
-   const matches=a.views.flatMap((v,i)=>guideRoom(a,v)&&v.zone===(room==='bedroom'?391:390)?[i]:[]);
+  if(!guideTo&&['bedroom','downstairs','lab'].includes(room)){
+   const matches=a.views.flatMap((v,i)=>guideRoom(a,v)&&v.zone===(room==='bedroom'?391:room==='downstairs'?390:396)?[i]:[]);
    if(matches.length===1)return matches[0];
   }
   const indices=a.views.map((v,i)=>guideExitMarks(a,v).length===1?i:-1).filter(i=>i>=0);

@@ -4262,6 +4262,138 @@
       "note": "After Ghetsis and the ending, you wake at home in Nuvema Town. Go downstairs. Looker automatically initiates required dialogue and gives you the Super Rod. No additional battle is required. Hunting the six sages afterward is optional postgame.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nuvema-xtransceiver",
+      "areaId": "unova:nuvema-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "xtransceiver"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After the two bedroom battles, take the stairs down to the ground floor at home and speak with Mom for the Xtransceiver. This is the reported opening gift; exact interaction tiles and stair landing remain unverified.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nuvema-bianca-house",
+      "areaId": "unova:nuvema-town",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Leave your home and visit Bianca at the southwestern house. Enter and speak with her before heading toward Juniper’s laboratory.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nuvema-cheren-lab",
+      "areaId": "unova:nuvema-town",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Return outside and head northwest toward Juniper’s laboratory. Meet Cheren by the lab entrance before going inside.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "nuvema-town-map",
+      "areaId": "unova:nuvema-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "town-map"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "After receiving the Pokédex in Juniper’s lab, leave the lab and meet Mom for the Town Map. Then continue toward the northern Route 1 exit.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route1-juniper-balls",
+      "areaId": "unova:route-1",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "juniper-pokeball"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "On the first visit from Nuvema, approach Juniper on Route 1 for the reported Poké Ball gift. Continue north after the demonstration.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route1-bianca-check",
+      "areaId": "unova:route-1",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "At the north end of Route 1, speak with Bianca and answer the encounter comparison dialogue before continuing north into Accumula.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "accumula-center",
+      "areaId": "unova:accumula-town",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "Visit Juniper at Accumula’s Pokémon Center to complete the introduction. Exit the center and head west toward the gathering with Cheren and N.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "route2-running-shoes",
+      "areaId": "unova:route-2",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "mom-shoes"
+        ]
+      ],
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "note": "On first entering Route 2, meet Mom outside the gate for the reported Running Shoes gift, then continue north toward Bianca.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -6960,6 +7092,116 @@
       ],
       "status": "guide-order",
       "note": "Observed final story dialogue; not an automatic access grant."
+    },
+    {
+      "before": "nuvema-cheren",
+      "after": "nuvema-xtransceiver",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "nuvema-xtransceiver",
+      "after": "nuvema-bianca-house",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "nuvema-bianca-house",
+      "after": "nuvema-cheren-lab",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "nuvema-cheren-lab",
+      "after": "nuvema-dex",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "nuvema-dex",
+      "after": "nuvema-town-map",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "nuvema-town-map",
+      "after": "route1-juniper-balls",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "route1-juniper-balls",
+      "after": "route1-bianca-check",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "route1-bianca-check",
+      "after": "accumula-center",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "accumula-center",
+      "after": "accumula-n",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "accumula-n",
+      "after": "route2-running-shoes",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
+    },
+    {
+      "before": "route2-running-shoes",
+      "after": "route2-bianca",
+      "sourceIds": [
+        "unova-farm-walkthrough-2022",
+        "unova-guide"
+      ],
+      "status": "guide-order",
+      "note": "Source-reported opening walkthrough order; not a verified universal access restriction."
     }
   ],
   "storyRequirements": [
