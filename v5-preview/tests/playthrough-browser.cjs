@@ -493,7 +493,7 @@ async function simpleGameWorkflow(page,origin){
  await centered();
  await section.selectOption({label:'Section 392'});
  await centered();
- await section.selectOption({label:'Town'});
+ await section.selectOption({label:'Outdoor map'});
  await child.locator('#hostedAreaViewport:not([data-interior-fit]) canvas').waitFor();
  assert.ok((await canvas.boundingBox()).width<(await viewport.boundingBox()).width+1);
  await section.selectOption({label:'Player’s room · 2F'});
@@ -560,14 +560,21 @@ async function simpleGameWorkflow(page,origin){
  // The exact exit is marked on the outdoor section, not the last indoor floor.
  const exitPin=child.getByRole('img',{name:'Next exit: Route 1',exact:true});
  await exitPin.waitFor();
+ const corridor=child.getByRole('img',{name:/Reference route from outside Juniper/});
+ await corridor.waitFor();
+ assert.equal(await corridor.locator('polyline').count(),2);
+ assert.equal(await corridor.locator('polyline').first().getAttribute('points'),'9.5,6.5 20.5,6.5 20.5,0.5');
+ assert.match(await status.innerText(),/dashed reference route.*Exact walking tiles not verified/s);
  assert.equal(await section.inputValue(),'3');
  const pinBox=await exitPin.boundingBox(),outdoorBox=await canvas.boundingBox();
- assert.ok(Math.abs((pinBox.x+pinBox.width/2-outdoorBox.x)/outdoorBox.width-.65)<.01,JSON.stringify({pinBox,outdoorBox}));
- assert.ok(Math.abs((pinBox.y+pinBox.height/2-outdoorBox.y)/outdoorBox.height-.08)<.01,JSON.stringify({pinBox,outdoorBox}));
+ assert.ok(Math.abs((pinBox.x+pinBox.width/2-outdoorBox.x)/outdoorBox.width-20.5/32)<.01,JSON.stringify({pinBox,outdoorBox}));
+ assert.ok(Math.abs((pinBox.y+pinBox.height/2-outdoorBox.y)/outdoorBox.height-.5/32)<.01,JSON.stringify({pinBox,outdoorBox}));
  await section.selectOption({label:'Player’s room · 2F'});
  await exitPin.waitFor({state:'detached'});
- await section.selectOption({label:'Town'});
+ await corridor.waitFor({state:'detached'});
+ await section.selectOption({label:'Outdoor map'});
  await exitPin.waitFor();
+ await corridor.waitFor();
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/Juniper.*Poké Ball|Poké Ball.*Juniper/s);
@@ -984,9 +991,9 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
     const bounds=[[8,8,210,168],[290,240,184,194],[180,20,308,190],[0,0,512,512]];
     const stairs={key:'stairs',type:'warp',x:380/512,y:332/512,label:'Stairs',destination:{name:'Nuvema Town',zone:390}};
     const route1={name:'Route 1',zone:2,matrix:'0'};
-    const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:.65,y:.08,label:'Path to Route 1',destination:route1};
+    const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:20.5/32,y:.5/32,label:'Path to Route 1',destination:route1};
     const neighbor={key:'unverified-neighbor',type:'adjacent',walkable:false,x:.2,y:.7,label:'Unverified boundary',destination:route1};
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[neighbor]),view(1,391,undefined,[stairs]),view(2,392),view(3,1,'Town',[neighbor,north],'0'),view(2,396)]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[neighbor]),view(1,391,undefined,[stairs]),view(2,392),view(3,1,'Outdoor map',[neighbor,north],'0'),view(2,396)]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
     await simple.route(/\/api\/unova-map\/v122\/image\/[0-3]$/,r=>{
      const [x,y,w,h]=bounds[Number(r.request().url().at(-1))];
      return r.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ba8844"/></svg>`});
