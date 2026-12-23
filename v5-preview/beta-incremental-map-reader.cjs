@@ -1,6 +1,7 @@
 'use strict';
 // Read-only immutable map tree. The caller supplies the trusted root and bounded object fetch.
 const crypto=require('node:crypto');
+const {regionalMarkerAnnotation}=require('./beta-map-content-links.cjs');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const MAX=32*1024*1024, regions=new Set(['IPKE','CPUE','BPEE','BPRE']);
 const dict=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -37,7 +38,7 @@ function createReader(root,read,{cacheBytes=8*1024*1024,maxReadConcurrent=6}={})
   if(!regions.has(region))throw Error('Invalid region');segment(id);const p='regions/'+region+'/sections/'+id;
   const [layout,markers,collision]=await Promise.all([value(p+'/layout'),optional(p+'/markers'),optional(p+'/collision')]);
   if(!dict(layout)||!Array.isArray(layout.cells)||layout.cells.length>1024||markers!==undefined&&(!Array.isArray(markers)||markers.length>10000)||collision!==undefined&&!dict(collision))throw Error('Invalid section');
-  const s={...layout,...collision,...(markers===undefined?{}:{markers})},images=Object.create(null),base=Object.create(null),faces=Object.create(null);
+  const s={...layout,...collision,...(markers===undefined?{}:{markers:markers.map(m=>regionalMarkerAnnotation(region,id,m))})},images=Object.create(null),base=Object.create(null),faces=Object.create(null);
   const imageIds=[...new Set(layout.cells.map(c=>c.image).filter(x=>typeof x==='string'))];
   for(const [id,image] of await mapBatches(imageIds,async id=>[segment(id),await value('shared/images/'+id)]))images[id]=image;
   if(sprites){const ids=new Map();for(const m of markers||[]){if(m.type!=='object'||m.kind||!Number.isSafeInteger(m.graphics))continue;const k=segment(String(m.graphics));if(!ids.has(k))ids.set(k,new Set());ids.get(k).add(m.nativeInitialFacing)}

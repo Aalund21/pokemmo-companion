@@ -255,3 +255,36 @@ test('remaining Unova post-story references keep duplicate names and uncertain i
  assert.ok(!records.some(r=>r.area==='Village Bridge')); // rail diagnostic view not addressable as native tile map
  assert.ok(!records.some(r=>r.area==='Abundant Shrine'&&r.id==='tm-ally-switch-1')); // disputed TM
 });
+
+test('regional pickup candidates bind only the exact immutable region, marker, script and position',()=>{
+ const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const regions={IPKE:'Johto',CPUE:'Sinnoh'};
+ const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
+ assert.equal(regionalRecords.length,27);
+ const seen=new Set();
+ for(const r of regionalRecords){
+  const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
+  const {key,type,role,script,x,z,graphics}=r;
+  const m={key,type,role,script,x,z,graphics};
+  const anno=regionalMarkerAnnotation(r.code,r.section,m);
+  assert.notEqual(anno,m);assert.equal(m.nativeItemName,undefined);
+  assert.equal(anno.referenceCandidate,true);assert.equal(anno.nativeItemName,r.name);
+  assert.equal(regionalItemCandidate({...anno,section:r.floor||r.area},lookup(r.area,regions[r.code]))?.id,r.id);
+  for(const broken of [{key:key+'x'},{type:'warp'},{role:'Other'},{script:script+1},{x:x+1},{z:z+1},{graphics:999},{nativeItemName:'Wrong item'},{nativeTrainerName:'Someone'}]){
+   const wrong={...m,...broken};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);
+  }
+  assert.equal(regionalMarkerAnnotation('BPRE',r.section,m),m);
+  assert.equal(regionalMarkerAnnotation(r.code,'missing',m),m);
+  assert.equal(regionalItemCandidate({...anno,referenceArea:'Wrong area'},lookup(r.area,regions[r.code])),null);
+  if(r.floor)assert.equal(regionalItemCandidate({...anno,section:'99F'},lookup(r.area,regions[r.code])),null);
+ }
+});
+test('regional map aliases resolve only explicitly reviewed same-region area pairs',()=>{
+ const rows=['johto-glitter-lighthouse','johto-goldenrod-radio-tower','johto-dragon-s-den','kanto-rocket-game-corner'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ for(const [region,name,canonical] of [['Johto','Lighthouse','Glitter Lighthouse'],['Johto','Radio Tower','Goldenrod Radio Tower'],['Johto','Dragon’s Den',"Dragon's Den"],['Kanto','Rocket Hideout','Rocket Game Corner']]){
+  const result=lookup(name,region);assert.equal(result.area,canonical);assert.equal(result.requestedArea,name);assert.equal(result.mapReferenceAlias,true);
+  assert.equal(lookup(name,'Hoenn'),null);assert.equal(lookup(canonical,region).mapReferenceAlias,undefined);
+ }
+});

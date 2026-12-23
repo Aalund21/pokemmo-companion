@@ -22,6 +22,7 @@ const {chromium}=require('playwright');
      }};
     const regional={...refs,region:'Kanto',area:'Route 3',requestedArea:'Route 3',collectibles:[
      {id:'max-ether',name:'Max Ether',kind:'item',location:'East clearing',requires:['Surf']},
+     {id:'max-ether-west',name:'Max Ether',kind:'item',location:'West clearing'},
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
@@ -122,7 +123,7 @@ const {chromium}=require('playwright');
      const client=api.createClient(async url=>{
       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
       return json({schema:1,release,region:'BPRE',sectionId:'1',payload:{sectionId:'1',region:'BPRE',section:{bounds:[0,0,10,10],cells:[],markers:[
-       {type:'object',key:'visible',x:2,z:2,role:'Item pickup',nativeItemName:'Max Ether'},
+       {type:'object',key:'visible',x:2,z:2,role:'Item pickup',nativeItemName:'Max Ether',referenceCandidate:true,referenceKind:'item',itemRefId:'max-ether',referenceArea:'Route 3',referenceSource:'https://example.com/reference',referenceEvidence:'Exact marker review'},
        {type:'background',key:'hidden',x:4,z:4,role:'Hidden item interaction',nativeItemName:'Tiny Mushroom'},
        {type:'background',key:'unknown',x:6,z:6,role:'Hidden item interaction'}
       ]},images:{}}});
@@ -134,7 +135,7 @@ const {chromium}=require('playwright');
     assert.equal(await page.locator('[data-map-item-kind=item]').count(),1);
     assert.equal(await page.locator('[data-map-item-kind=hidden]').count(),2);
     await page.getByRole('button',{name:'Inspect Max Ether',exact:true}).click();
-    await read(/Max Ether[\s\S]+Visible pickup[\s\S]+East clearing[\s\S]+Surf/);
+    await read(/Max Ether[\s\S]+Visible pickup[\s\S]+East clearing[\s\S]+Surf[\s\S]+Exact marker review/);
     await page.getByRole('button',{name:'Inspect Tiny Mushroom',exact:true}).click();
     await read(/TinyMushroom[\s\S]+Hidden item[\s\S]+Tree stump/);
     await page.getByRole('button',{name:'Inspect Hidden item interaction',exact:true}).click();
