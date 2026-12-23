@@ -852,8 +852,18 @@ async function kantoCorridorWorkflow(page,origin){
  await open('Route 5');await open('Underground Route 5-6');await open('Route 6');await open('Vermilion City');
  assert.match(await status.innerText(),/Reference map only/);await open('S.S. Anne');
  await mark(/Rival Gary/);await mark(/Cut/);await open('Vermilion City');await mark(/Lt. Surge/);
- assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),21);
+ await open('Route 6');await open('Underground Route 5-6');await open('Route 5');await open('Cerulean City');
+ await open('Route 9');await open('Route 10');await open('Rock Tunnel');await mark(/Reach Rock Tunnel south exit/);
+ await open('Route 10');await open('Lavender Town');await open('Route 8');await open('Underground Route 7-8');await open('Route 7');await open('Celadon City');
+ await mark(/Erika/);await mark(/Tea/);await open('Rocket Game Corner');await mark(/Team Rocket Grunt/);await mark(/Reveal Rocket Hideout stairs/);
+ await mark(/Lift Key/);await mark(/Giovanni/);await mark(/Silph Scope/);await open('Celadon City');
+ await open('Route 7');await open('Underground Route 7-8');await open('Route 8');await open('Lavender Town');await open('Pokémon Tower');
+ await mark(/Rival Gary/);await mark(/Resolve Pokémon Tower Marowak ghost/);
+ for(let i=1;i<=3;i++)await mark(new RegExp('Team Rocket Grunt '+i));
+ await open('Lavender Town');await mark(/Poké Flute/);
+ assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),35);
 }
 
 const server=createServer(), mapPassword='synthetic-guide-password-123', mapServer=createServer({password:mapPassword});

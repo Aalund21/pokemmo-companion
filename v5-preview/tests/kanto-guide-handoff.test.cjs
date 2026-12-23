@@ -61,7 +61,7 @@ test('actual Guide step rendering supports Mark done through the Cerulean and sh
  markFirst('cerulean-city','cerulean-rocket');assert.equal(first('cerulean-city').handoff?.id,'kanto:route-5');
  assert.equal(first('vermilion-city').handoff?.id,'kanto:s-s-anne');markFirst('s-s-anne','ss-anne-gary');markFirst('s-s-anne','ss-anne-cut');
  assert.equal(first('s-s-anne').handoff?.id,'kanto:vermilion-city');markFirst('vermilion-city','kanto-surge-win');
- assert.ok(!steps('vermilion-city').some(x=>x.handoff));
+ assert.equal(first('vermilion-city').handoff?.id,'kanto:route-6');
 });
 test('new Kanto run progresses from Pallet through the parcel return, forest and fossil choice',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=source.slice(source.indexOf('let guidePage=null'),source.indexOf('function activeGuide('));
@@ -82,4 +82,34 @@ test('new Kanto run progresses from Pallet through the parcel return, forest and
  markFirst('mt-moon','kanto-mtmoon-fossil-nerd');assert.deepEqual(first('mt-moon').choiceActions.map(x=>x.label),['Dome Fossil','Helix Fossil']);
  h=mark(h,run,'mt-moon-fossil-choice');profile.drafts.storyEvidenceV5=h;assert.equal(first('mt-moon').handoff?.id,'kanto:route-4');
  assert.throws(()=>A.record(h,run,route('mt-moon'),R,C,{objective:JSON.stringify(['kanto:mt-moon','items','helix']),at:run.startedAt+h.length+1,confirmed:true,evidence:'Conflicting fossil',kind:'item-collected',actionCompleted:true}));
+});
+test('Surge to Fuji: actual rendered steps, two underground bypasses, optional Flash, separate ghost and rescue',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=source.slice(source.indexOf('let guidePage=null'),source.indexOf('function activeGuide('));
+ const profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}},guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,R,null,null,A,Ref,routes,()=>profile,()=>null);
+ const run=newRun();let h=history(run,['mt-moon-fossil-choice','bill-ticket','kanto-misty-win','cerulean-rocket','ss-anne-cut','kanto-surge-win']);profile.drafts.storyEvidenceV5=h;
+ const steps=n=>{const r=route(n),ctx=A.routingContext(h,run,r);return guideSteps(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,null),ctx,{pokemon:[]},{rows:[]})};
+ const first=n=>steps(n).find(x=>!x.done),handoff=(a,b)=>assert.equal(first(a)?.handoff?.id,'kanto:'+b,JSON.stringify(first(a)));
+ const markFirst=(n,id)=>{const x=refs.get(id),key=x.targets.length?JSON.stringify([x.areaId,...x.targets[0]]):JSON.stringify([x.areaId,'guide-action',id]);assert.equal(first(n)?.action?.key,key,JSON.stringify(first(n)));h=mark(h,run,id);profile.drafts.storyEvidenceV5=h};
+ for(const [a,b] of [['vermilion-city','route-6'],['route-6','underground-route-5-6'],['underground-route-5-6','route-5'],['route-5','cerulean-city'],['cerulean-city','route-9'],['route-9','route-10'],['route-10','rock-tunnel']])handoff(a,b);
+ markFirst('rock-tunnel','kanto-rock-tunnel-cross');handoff('rock-tunnel','route-10');handoff('route-10','lavender-town');
+ for(const [a,b] of [['lavender-town','route-8'],['route-8','underground-route-7-8'],['underground-route-7-8','route-7'],['route-7','celadon-city']])handoff(a,b);
+ markFirst('celadon-city','kanto-erika-win');markFirst('celadon-city','celadon-tea');handoff('celadon-city','rocket-game-corner');
+ markFirst('rocket-game-corner','kanto-hideout-guard');markFirst('rocket-game-corner','kanto-hideout-poster');markFirst('rocket-game-corner','hideout-lift-key');markFirst('rocket-game-corner','hideout-giovanni');markFirst('rocket-game-corner','hideout-scope');
+ for(const [a,b] of [['rocket-game-corner','celadon-city'],['celadon-city','route-7'],['route-7','underground-route-7-8'],['underground-route-7-8','route-8'],['route-8','lavender-town'],['lavender-town','pokemon-tower']])handoff(a,b);
+ markFirst('pokemon-tower','tower-gary');markFirst('pokemon-tower','tower-ghost');
+ const target=refs.get('tower-rocket-rescue');
+ for(const [kind,id] of target.targets){let key=JSON.stringify([target.areaId,kind,id]);assert.equal(first('pokemon-tower')?.action?.key,key,JSON.stringify(first('pokemon-tower')));h=A.record(h,run,route('pokemon-tower'),R,C,{objective:key,at:run.startedAt+h.length+1,confirmed:true,evidence:'Actual victory',kind:'trainer-victory',result:'victory',stage:'story',actionCompleted:true});profile.drafts.storyEvidenceV5=h;}
+ handoff('pokemon-tower','lavender-town');assert.notEqual(plan(run,h).find(x=>x.id==='tower-fuji-flute').evidenceState,'observed');
+ markFirst('lavender-town','tower-fuji-flute');assert.equal(next(run,'lavender-town',h),null);
+});
+test('Kanto middle handoffs never assume Tea, Flash or Snorlax clearance and respect saved progress',()=>{
+ const run=newRun(),h=history(run,['ss-anne-cut','kanto-surge-win']),copy=JSON.stringify(h);
+ assert.equal(next(run,'route-11',h),null);assert.equal(next(run,'route-12',h),null);
+ destination(run,'cerulean-city',h,'route-9',true);destination(run,'route-8',h,'underground-route-7-8',false);
+ const changed={...route('cerulean-city'),connections:route('cerulean-city').connections.map(x=>x.name==='Route 9'?{...x,requires:['Surf']}:x)};
+ assert.equal(next(run,'cerulean-city',h,null,changed),null);assert.equal(next(run,'rock-tunnel',h),null);
+ const e=mark(h,run,'kanto-erika-win');destination(run,'celadon-city',e,'rocket-game-corner',false);
+ const scope=mark(mark(e,run,'celadon-tea'),run,'hideout-scope');
+ destination(run,'celadon-city',scope,'route-7',false);destination(run,'lavender-town',scope,'pokemon-tower',false);
+ assert.equal(next(run,'pokemon-tower',scope),null);assert.equal(JSON.stringify(h),copy);
 });

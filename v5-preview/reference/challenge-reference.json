@@ -4617,6 +4617,70 @@
       "note": "Descend through the cave, resolving the Rocket encounters on the through-route. Defeat Super Nerd Miguel near the two fossils; then choose only one fossil before ascending toward the eastern exit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-rock-tunnel-cross",
+      "areaId": "kanto:rock-tunnel",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Enter from northern Route 10 and follow the cave passages and ladders to the southern mouth. Flash helps visibility but is not required by this guide. Confirm only after reaching the southern exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-erika-win",
+      "areaId": "kanto:celadon-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:celadon-city:gym-leader-erika"
+        ]
+      ],
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Use Cut to reach the Gym and defeat Erika. You may do this before or after the Rocket Hideout. Badge and field-use permissions are not changed by this observation.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-hideout-guard",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:rocket-game-corner:team-rocket-grunt-1"
+        ]
+      ],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-rocket-scope"
+      ],
+      "note": "Defeat the ground-floor Rocket member guarding the poster. The hidden stairs are a separate interaction.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-hideout-poster",
+      "areaId": "kanto:rocket-game-corner",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "kanto-bill-walkthrough",
+        "kanto-rocket-scope"
+      ],
+      "note": "Interact with the guarded poster after defeating the guard to reveal the stairs down to the hideout.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -7585,6 +7649,51 @@
       ],
       "status": "guide-order",
       "note": "Source-backed walkthrough order; not a verified access gate or automatic badge change."
+    },
+    {
+      "before": "kanto-surge-win",
+      "after": "kanto-rock-tunnel-cross",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not an independent access restriction."
+    },
+    {
+      "before": "kanto-rock-tunnel-cross",
+      "after": "celadon-tea",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not an independent access restriction."
+    },
+    {
+      "before": "kanto-hideout-guard",
+      "after": "kanto-hideout-poster",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not an independent access restriction."
+    },
+    {
+      "before": "kanto-hideout-poster",
+      "after": "hideout-lift-key",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not an independent access restriction."
+    },
+    {
+      "before": "kanto-rock-tunnel-cross",
+      "after": "kanto-erika-win",
+      "sourceIds": [
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not an independent access restriction."
     }
   ],
   "storyRequirements": [

@@ -111,6 +111,8 @@ const otherGuideActions={
  'wellspring-rescue':['sequence-completed','Complete Wellspring stolen Pokémon rescue'],
  'cherrygrove-tour':['scene-completed','Complete Guide Gent tour if undertaken'],
  'azalea-kurt':['dialogue-completed','Complete Kurt dialogue before well rescue'],
+ 'kanto-rock-tunnel-cross':['sequence-completed','Reach Rock Tunnel south exit'],
+ 'kanto-hideout-poster':['scene-completed','Reveal Rocket Hideout stairs'],
  'tower-ghost':['obstruction-cleared','Resolve Pokémon Tower Marowak ghost'],
  'acuity-barry':['dialogue-completed','Complete post-Snowpoint Barry interaction at Lake Acuity'],
  'granite-letter':['delivery-completed','Deliver Devon letter to Steven'],
@@ -300,8 +302,33 @@ function kantoGuideHandoff(route,routes,observed){
  const bill=has('bill-ticket'),misty=has('kanto-misty-win'),rocket=has('cerulean-rocket'),cut=has('ss-anne-cut');
  const bridge=has('kanto-route24-rival','kanto-nugget-cale','kanto-nugget-ali','kanto-nugget-timmy','kanto-nugget-reli','kanto-nugget-ethan','kanto-nugget-rocket');
  const early=has('mt-moon-fossil-choice')||bill||misty;
- if(has('kanto-surge-win'))return null;
+ const surge=has('kanto-surge-win'),crossed=has('kanto-rock-tunnel-cross')||has('celadon-tea')||has('hideout-scope')||has('tower-fuji-flute'),scope=has('hideout-scope'),rescued=has('tower-rocket-rescue'),flute=has('tower-fuji-flute');
  let choice=null;
+ if(surge){
+  if(flute)return null;
+  switch(route.id){
+   case 'kanto:vermilion-city': if(!crossed)choice=['kanto:route-6','north','Return north toward Cerulean using the Route 5–6 Underground Path. Diglett’s Cave and the Route 2 Flash aide are optional; do not go through Route 11/12 past Snorlax.'];break;
+   case 'kanto:route-6':if(!crossed)choice=['kanto:underground-route-5-6','north approach','Use the stairs to the Underground Path, bypassing Saffron.'];break;
+   case 'kanto:underground-route-5-6':if(!crossed)choice=['kanto:route-5','north','Follow the tunnel north to Route 5.'];break;
+   case 'kanto:route-5':if(!crossed)choice=['kanto:cerulean-city','north','Continue north into Cerulean City.'];break;
+   case 'kanto:cerulean-city':if(!crossed)choice=['kanto:route-9','east','With field Cut available, clear the small tree on the eastern approach. Continue onto Route 9.',true];break;
+   case 'kanto:route-9':if(!crossed)choice=['kanto:route-10','connection reported by Route 10 source','Continue east to northern Route 10 and the Rock Tunnel approach.',true];break;
+   case 'kanto:route-10':
+    choice=crossed?['kanto:lavender-town','south approach','From the southern Rock Tunnel mouth follow Route 10 south to Lavender Town.',true]:['kanto:rock-tunnel','two mouths','Enter the northern Rock Tunnel mouth near the Pokémon Center. Flash is optional visibility assistance.',true];break;
+   case 'kanto:rock-tunnel':if(crossed)choice=['kanto:route-10','north and south cave mouths','Leave via the southern cave mouth, not the entrance you came from.',true];break;
+   case 'kanto:lavender-town':
+    if(!scope)choice=['kanto:route-8','west','Before attempting the upper tower ghost, travel west to Celadon for the Silph Scope.'];
+    else if(!rescued)choice=['kanto:pokemon-tower','interior','Enter Pokémon Tower. Use the scope during the upper-floor ghost encounter.'];break;
+   case 'kanto:route-8':choice=scope?['kanto:lavender-town','east','Return east to Lavender Town.']:['kanto:underground-route-7-8','northwest entrance','Enter the northwest stair building for the Route 8–7 Underground Path; Tea is not needed for this bypass.'];break;
+   case 'kanto:underground-route-7-8':choice=scope?['kanto:route-8','east','Follow the tunnel east and ascend to Route 8.']:['kanto:route-7','west','Follow the tunnel west and ascend to Route 7.'];break;
+   case 'kanto:route-7':choice=scope?['kanto:underground-route-7-8','southern entrance','Enter the Underground Path using the southern entrance.']:['kanto:celadon-city','west','Continue west into Celadon City.'];break;
+   case 'kanto:celadon-city':
+    if(scope&&has('kanto-erika-win')&&has('celadon-tea'))choice=['kanto:route-7','east','Return east toward Lavender via the Route 7–8 tunnel.'];
+    else if(!scope)choice=['kanto:rocket-game-corner','interior','Enter the street-level Game Corner. The poster and basement access are separate steps.'];break;
+   case 'kanto:rocket-game-corner':if(scope)choice=['kanto:celadon-city','street entrance','Leave the hideout and return to Celadon.'];break;
+   case 'kanto:pokemon-tower':if(rescued)choice=['kanto:lavender-town','entrance','After the rescue, go to Mr. Fuji’s house in Lavender and receive the Poké Flute separately.'];else if(!scope)choice=['kanto:lavender-town','entrance','Leave the tower to obtain the Silph Scope in Celadon.'];break;
+  }
+ }else
  switch(route.id){
   case 'kanto:pallet-town':
    if(has('pallet-dex')||has('pallet-starter')&&!has('viridian-parcel'))choice=['kanto:route-1','north','Leave Pallet north via Route 1.'];
@@ -364,7 +391,8 @@ function kantoGuideHandoff(route,routes,observed){
  const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Kanto'&&(route.id!=='kanto:viridian-forest'||x.direction===direction))??[];
  if(edges.length!==1||edges[0].direction!==direction)return null;
  const ship=route.id==='kanto:vermilion-city'&&id==='kanto:s-s-anne'&&bill&&Array.isArray(edges[0].requires)&&edges[0].requires.length===2&&edges[0].requires.includes('S.S. Ticket acquired')&&edges[0].requires.includes('S.S. Anne boarding available');
- const advisory=referenceOnly===true&&(edges[0].requires===null||ship);
+ const cutApproach=route.id==='kanto:cerulean-city'&&id==='kanto:route-9'&&cut&&surge&&Array.isArray(edges[0].requires)&&edges[0].requires.length===1&&edges[0].requires[0]==='Cut';
+ const advisory=referenceOnly===true&&(edges[0].requires===null||ship||cutApproach);
  if(!advisory&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,advisory,note:note+' Open the next map when you get there.'};
 }
