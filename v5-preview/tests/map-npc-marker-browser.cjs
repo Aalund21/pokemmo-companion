@@ -27,11 +27,11 @@ const {chromium}=require('playwright');
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
     const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json')])+';');
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json')])+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):url.searchParams.get('region')==='Johto'?readFirst(url.searchParams.get('area'),'Johto'):regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):['Johto','Hoenn'].includes(url.searchParams.get('region'))?readFirst(url.searchParams.get('area'),url.searchParams.get('region')):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -163,6 +163,28 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Inspect Other NPC',exact:true}).click();
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>bikeView.dispose());
+    // A reviewed replacement must identify the original marker exactly.
+    // A second ball with the same original-game name remains unlinked.
+    const original={type:'object',key:'object5',x:19,z:2,script:'unresolved',graphics:59,role:'Item ball appearance',nativeItemName:'Max Revive'};
+    const corrected=regionalMarkerAnnotation('BPEE','0_0',original),wrong=regionalMarkerAnnotation('BPEE','0_0',{...original,key:'object99',x:17});
+    await page.evaluate(({corrected,wrong})=>{
+     document.querySelector('main').replaceChildren();
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'0_0':'Petalburg City'},groups:{'Petalburg City':['0_0']},unit:1};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'BPEE',sectionId:'0_0',payload:{sectionId:'0_0',region:'BPEE',section:{bounds:[0,0,30,30],cells:[],markers:[corrected,wrong]},images:{}}});
+     });
+     window.petalView=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return petalView.open('0_0');
+    },{corrected,wrong});
+    await page.getByRole('heading',{name:'Petalburg City · 0_0'}).waitFor();
+    await page.getByRole('button',{name:'Inspect Revive',exact:true}).click();
+    await read(/Revive[\s\S]+Visible pickup[\s\S]+North side of northeastern pond/);
+    await page.getByRole('button',{name:'Inspect Max Revive',exact:true}).click();
+    await read(/Max Revive[\s\S]+No exact PokeMMO item reference/);
+    await page.evaluate(()=>petalView.dispose());
+
 
    }finally{await page.close()}
   }

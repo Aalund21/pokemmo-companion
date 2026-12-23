@@ -80,62 +80,6 @@
       "status": "historical-review-only"
     },
     {
-      "area": "sinnoh:ravaged-path",
-      "region": "Sinnoh",
-      "historicalId": "potion",
-      "name": "Potion",
-      "location": "North of southern entrance",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Source-listed lead; present-day availability and exact tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:ravaged-path",
-      "region": "Sinnoh",
-      "historicalId": "smack-down",
-      "name": "TM - Smack Down",
-      "location": "West branch near early crossing",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Source-listed lead; present-day availability and exact tile unverified. ",
-      "requirements": null,
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:ravaged-path",
-      "region": "Sinnoh",
-      "historicalId": "antidote",
-      "name": "Antidote",
-      "location": "Northern area beyond western water crossing",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Source-listed lead; present-day availability and exact tile unverified. ",
-      "requirements": [
-        "Surf"
-      ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
-      "area": "sinnoh:ravaged-path",
-      "region": "Sinnoh",
-      "historicalId": "hydro-pump",
-      "name": "TM - Hydro Pump",
-      "location": "Northeastern water branch",
-      "kind": "item",
-      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
-      "note": "Source-listed lead; present-day availability and exact tile unverified. ",
-      "requirements": [
-        "Surf"
-      ],
-      "requirementsUnknown": true,
-      "status": "historical-review-only"
-    },
-    {
       "area": "johto:national-park",
       "region": "Johto",
       "historicalId": "quick-claw",

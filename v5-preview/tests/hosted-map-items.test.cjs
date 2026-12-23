@@ -258,23 +258,23 @@ test('remaining Unova post-story references keep duplicate names and uncertain i
 
 test('regional pickup candidates bind only the exact immutable region, marker, script and position',()=>{
  const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
- const regions={IPKE:'Johto',CPUE:'Sinnoh'};
+ const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const regionRoutes=[...new Set(regionalRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(regionRoutes)+';');
- assert.equal(regionalRecords.length,81);
+ assert.equal(regionalRecords.length,99);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
   const {key,type,role,script,x,z,graphics}=r;
-  const m={key,type,role,script,x,z,graphics};
+  const m={key,type,role,script,x,z,graphics,...(r.originalName?{nativeItemName:r.originalName}:{})};
   const anno=regionalMarkerAnnotation(r.code,r.section,m);
-  assert.notEqual(anno,m);assert.equal(m.nativeItemName,undefined);
+  assert.notEqual(anno,m);assert.equal(m.nativeItemName,r.originalName);
   assert.equal(anno.referenceCandidate,true);assert.equal(anno.nativeItemName,r.name);
   assert.equal(regionalItemCandidate({...anno,section:r.floor||r.area},lookup(r.area,regions[r.code]))?.id,r.id);
   for(const broken of [{key:key+'x'},{type:'warp'},{role:'Other'},{script:script+1},{x:x+1},{z:z+1},{graphics:999},{nativeItemName:'Wrong item'},{nativeTrainerName:'Someone'}]){
    const wrong={...m,...broken};assert.equal(regionalMarkerAnnotation(r.code,r.section,wrong),wrong);
   }
-  assert.equal(regionalMarkerAnnotation('BPRE',r.section,m),m);
+  assert.equal(regionalMarkerAnnotation(r.code==='BPRE'?'IPKE':'BPRE',r.section,m),m);
   assert.equal(regionalMarkerAnnotation(r.code,'missing',m),m);
   assert.equal(regionalItemCandidate({...anno,referenceArea:'Wrong area'},lookup(r.area,regions[r.code])),null);
   if(r.floor)assert.equal(regionalItemCandidate({...anno,section:'99F'},lookup(r.area,regions[r.code])),null);
@@ -292,7 +292,7 @@ test('regional map aliases resolve only explicitly reviewed same-region area pai
 test('regional gift actors require exact area, section, marker and script; gifts never leak across actors',()=>{
  const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
  const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
- const regions={IPKE:'Johto',CPUE:'Sinnoh'};
+ const regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const rows=[...new Set(regionalActorRecords.map(r=>regions[r.code].toLowerCase()+'-'+r.area.toLowerCase().replace(/[^a-z0-9]+/g,'-')))].map(n=>require('../routes/'+n+'.json'));
  const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
  assert.equal(regionalActorRecords.length,13);
