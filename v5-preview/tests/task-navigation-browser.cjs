@@ -1,5 +1,8 @@
 /* Hosted task navigation on a fresh local profile, no private imports or game access. */
-const assert=require('node:assert/strict');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../v5-route-data.js'),'utf8').trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+const allCount=catalog.length,kantoCount=catalog.filter(r=>r.region==='Kanto').length;
+const coverageText=(region,total,diagrams)=>`${region} catalog: ${diagrams} of ${total} areas have built-in diagrams · ${total-diagrams} section-only references · ${total} external source references.`;
 const {chromium}=require('playwright'),{createServer}=require('../beta-server.cjs'),server=createServer();
 (async()=>{
  let browser;
@@ -34,7 +37,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    const embedded=content.locator('[data-map-area-search]'),clear=embedded.getByRole('button',{name:'Clear filters',exact:true}),areaRows=embedded.locator('[data-ab-action="open"]');
    assert.equal(await clear.isDisabled(),true);
    const coverage=embedded.locator('[data-map-catalog-coverage]');
-   assert.match(await coverage.innerText(),/All regions catalog: 251 of 377 areas have built-in diagrams · 126 section-only references · 377 external source references/);
+   assert.equal(await coverage.innerText(),coverageText('All regions',allCount,251));
    const builtOnly=embedded.getByLabel(/Built-in diagrams only/);
    await builtOnly.check();
    assert.ok(await areaRows.count()>0);
@@ -42,7 +45,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    await content.locator('#ab-search').fill('Striaton City');
    assert.equal(await areaRows.count(),1);
    await content.locator('#ab-region').selectOption('Kanto');
-   assert.match(await coverage.innerText(),/Kanto catalog: 46 of 76 areas have built-in diagrams · 30 section-only references · 76 external source references/);
+   assert.equal(await coverage.innerText(),coverageText('Kanto',kantoCount,46));
    assert.equal(await areaRows.count(),0);
    assert.match(await embedded.innerText(),/No built-in diagrams match/);
    await content.locator('#ab-region').selectOption('Johto');
@@ -52,7 +55,7 @@ const {chromium}=require('playwright'),{createServer}=require('../beta-server.cj
    assert.equal(await areaRows.count(),1);
    assert.match(await areaRows.first().innerText(),/Section reference \(no diagram\)/);
    await clear.click();
-   assert.match(await coverage.innerText(),/All regions catalog: 251 of 377/);
+   assert.equal(await coverage.innerText(),coverageText('All regions',allCount,251));
    assert.equal(await builtOnly.isChecked(),false);
    assert.equal(await areaRows.count(),0);
    await content.locator('#ab-region').selectOption('Johto');
