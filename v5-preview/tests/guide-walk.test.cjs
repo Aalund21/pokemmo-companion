@@ -147,3 +147,16 @@ test('known Guide handoff still needs its current player-confirmed directed area
  assert.equal(W.plan({...input,history:[]}).result,null);
  link.routeReference.key='old';assert.equal(W.plan(input).result,null);
 });
+
+
+test('hosted Nuvema corridor is explicitly reference only and revision/exit scoped',()=>{
+ const fs=require('node:fs'),html=fs.readFileSync(require('node:path').join(__dirname,'../unova-local-review.html'),'utf8');
+ const code=html.slice(html.indexOf(' function referenceCorridor('),html.indexOf(' function drawReferenceCorridor('));
+ const get=new Function(code+';return referenceCorridor')();
+ const view={kind:'native',label:'Outdoor map',w:1,h:1};
+ const marker={key:'verified:nuvema-north',walkable:true,x:20.5/32,y:.5/32};
+ const getRoute=(version='v122',from='Nuvema Town',to='Route 1',v=view,m=marker)=>get(version,from,to,v,m);
+ assert.deepEqual(getRoute().points,'9.5,6.5 20.5,6.5 20.5,0.5');
+ assert.match(getRoute().label,/exact walking tiles not verified/);
+ for(const args of [['v123'],['v122','Accumula Town'],['v122','Nuvema Town','Route 2'],['v122','Nuvema Town','Route 1',{...view,label:'Home'}],['v122','Nuvema Town','Route 1',view,{...marker,x:.65}],['v122','Nuvema Town','Route 1',view,{...marker,walkable:false}]])assert.equal(getRoute(...args),null);
+});

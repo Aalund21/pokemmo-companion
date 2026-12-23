@@ -72,3 +72,22 @@ The browser test also works without the optional archive. In that mode it uses s
 For an optional local regression, pass `--replays /private/samples.json`. This takes an array of metadata-only planner inputs with `target` (exact objective key), `owner`, `run`, `history`, `now`, `position`, `maps`, `links`, `access` and any `review` or `patrol`. The audit derives the story context again and requires a recorded start. See the Johto test for a complete synthetic example. Replays are evidence for the supplied state only. Keep real and synthetic runs separate. Without a reviewed replay, the objective is unverified. For a group the report requires a successful replay for every target, or exactly one for a choice.
 
 The optional geometry probe picks the first two distinct available perimeter tiles of different addressable warp records in source order. It masks all positioned objects and warp footprints. Four-region probes require equal nonzero collision values. Unova probes use explicit measured model edges on single, uniquely registered native chunks. The search respects Atlas size limits. A failed probe can have a different valid approach. A passing probe does not verify activation, story permission, spawn state or the player’s arrival tile. The report exports counts and canonical IDs only.
+
+## Built-in map reference corridors
+
+The hosted map viewer is separate from the player's calibrated Atlas. Its map
+pins do not feed the verified walking planner, and synthetic browser fixtures
+do not count as actual gameplay coverage. The optional local review is not a
+prerequisite for viewing a built-in reference corridor.
+
+On v122, the Nuvema Town outdoor view shows a dashed corridor from the road
+outside Juniper's laboratory to the reviewed north Route 1 exit after the
+existing Guide handoff is active. This visual reference was checked against
+the player's December 21 outdoor screenshot and the Nuvema opening directions
+in the [community walkthrough](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/).
+It is not a verified tile-by-tile path, a known starting position, or a
+navigation observation. The line is deliberately distinct from calibrated
+walking routes, only appears for the exact reviewed map revision and exit,
+and never creates story evidence, permissions, or a completed objective.
+The bedroom, stairs, lab interior and all other unmeasured paths remain
+unverified. Browser drawing tests exercise the overlay, not game collision.
