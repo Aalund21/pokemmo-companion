@@ -27,7 +27,7 @@ const {chromium}=require('playwright');
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
     const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
-    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json'),require('../routes/kanto-silph-co.json'),require('../routes/kanto-s-s-anne.json'),require('../routes/kanto-underground-route-5-6.json'),require('../routes/kanto-underground-route-7-8.json'),require('../routes/sinnoh-route-227.json'),require('../routes/kanto-pallet-town.json'),require('../routes/hoenn-route-104.json'),require('../routes/hoenn-mossdeep-city.json'),require('../routes/johto-goldenrod-tunnel.json'),require('../routes/kanto-saffron-city.json')])+';');
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify([...firstRoutes,require('../routes/johto-goldenrod-city.json'),require('../routes/hoenn-petalburg-city.json'),require('../routes/johto-route-40.json'),require('../routes/kanto-pewter-city.json'),require('../routes/kanto-silph-co.json'),require('../routes/kanto-s-s-anne.json'),require('../routes/kanto-underground-route-5-6.json'),require('../routes/kanto-underground-route-7-8.json'),require('../routes/sinnoh-route-227.json'),require('../routes/kanto-pallet-town.json'),require('../routes/hoenn-route-104.json'),require('../routes/hoenn-mossdeep-city.json'),require('../routes/johto-goldenrod-tunnel.json'),require('../routes/kanto-saffron-city.json'),require('../routes/sinnoh-jubilife-city.json'),require('../routes/sinnoh-oreburgh-gate.json'),require('../routes/johto-mahogany-town.json')])+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
@@ -382,6 +382,32 @@ const {chromium}=require('playwright');
      await read(new RegExp(name+'[\\s\\S]+Choosing this reward excludes the other alternatives'));
     }
     await page.evaluate(()=>dojoNPCView.dispose());
+    // DS story gifts use the exact annotated canonical area even if the native
+    // section is grouped under a generic building name or mislabeled as trainer.
+    for(const [code,region,section,name,group,key,pattern] of [
+     ['CPUE','Sinnoh','24','Condominiums 1F','Condominiums 1F','o3',/Girl in condominiums[\s\S]+Quick Claw/],
+     ['CPUE','Sinnoh','258','Oreburgh Gate · 1F','Oreburgh Gate','o10',/Hiker[\s\S]+Rock Smash/],
+     ['IPKE','Johto','116','Mahogany Town · section 116','Mahogany Town','o7',/Lance[\s\S]+hidden stairs/]
+    ]){
+     const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
+     const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics});
+     assert.equal(require('../v5-incremental-map-viewer.js').markerGroup(marker),'Other');
+     await page.evaluate(({code,region,section,name,group,marker})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:name},groups:{[group]:[section]},unit:32};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{
+       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+       return json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:[0,0,1,1],cells:[{x:0,z:0,w:1,h:1}],markers:[marker]},images:{}}});
+      });
+      window.dsStoryNPCView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+      return dsStoryNPCView.open(section);
+     },{code,region,section,name,group,marker});
+     await page.getByRole('heading',{name:name+' · '+section}).waitFor();
+     await page.getByRole('button',{name:'Inspect '+rec.name,exact:true}).click();
+     await read(pattern);
+     await page.evaluate(()=>dsStoryNPCView.dispose());
+    }
     // The shared native Underground Path name must resolve two different
     // canonical corridors, even for an identical item and legacy type.
     const recs=require('../beta-map-content-links.cjs').regionalRecords.filter(r=>r.code==='BPRE'&&['1_31','1_34'].includes(r.section)&&r.id==='super-potion');

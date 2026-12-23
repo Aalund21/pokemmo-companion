@@ -121,7 +121,7 @@ test('regional trainer class, name and group membership come from the selected r
  assert.equal(nativeTrainerTitle(m),'YOUNGSTER CALVIN');
  assert.equal(nativeTrainerTitle({...m,nativeTrainerName:'Youngster Calvin'}),'Youngster Calvin');
  assert.equal(nativeTrainerTitle({nativeTrainerClass:'Lass'}),'');
- assert.equal(markerGroup(m),'Trainers');assert.equal(markerGroup({type:'background',role:'Hidden item interaction'}),'Items');
+ assert.equal(markerGroup(m),'Trainers');assert.equal(markerGroup({type:'object',role:'Trainer encounter',referenceCandidate:true,referenceGift:true}),'Other');assert.equal(markerGroup({type:'object',role:'Trainer encounter',referenceCandidate:true,referenceTrainer:true,referenceGift:true}),'Trainers');assert.equal(markerGroup({type:'background',role:'Hidden item interaction'}),'Items');
  assert.equal(markerGroup({type:'warp'}),'Exits');assert.equal(markerGroup({role:'Unknown'}),'Other');
 });
 test('the arrival highlight requires an exact linked return on occupied terrain',()=>{

@@ -706,6 +706,165 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-burglar-quinn-source",
+      "name": "Burglar Quinn",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2296,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-super-nerd-erik-source",
+      "name": "Super Nerd Erik",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 984,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-super-nerd-avery-source",
+      "name": "Super Nerd Avery",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        },
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-burglar-ramon-source",
+      "name": "Burglar Ramon",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-super-nerd-derek-source",
+      "name": "Super Nerd Derek",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-burglar-dusty-source",
+      "name": "Burglar Dusty",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:cinnabar-island:gym-super-nerd-zac-source",
+      "name": "Super Nerd Zac",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 1008,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cinnabar_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -715,6 +874,6 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unverified",
-    "trainers": "Blaine first-battle and five source-listed gym rematch teams; gym sub-trainers and current rotation remain unverified."
+    "trainers": "Blaine first-battle and five source-listed gym rematch teams; gym sub-trainers and current rotation remain unverified. Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified."
   }
 }

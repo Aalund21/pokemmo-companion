@@ -149,6 +149,29 @@
       "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
       "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 820 yen. Not a current payout.",
       "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:swimmer-toby-source",
+      "name": "Swimmer Toby",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 192,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Resort_Gorgeous"
     }
   ],
   "navigationNotes": [
@@ -156,6 +179,6 @@
   ],
   "coverage": {
     "items": "Four source-listed hidden pickups; conditional reward details not established",
-    "trainers": "Six historical named rematch leads; current rosters and rewards not established"
+    "trainers": "Six historical named rematch leads; current rosters and rewards not established Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified."
   }
 }

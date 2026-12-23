@@ -152,6 +152,40 @@
       "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
       "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2070 yen. Not a current payout.",
       "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:water-path:swimmer-denise-source",
+      "name": "Swimmer Denise",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 196,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Water_Path&oldid=64683"
+    },
+    {
+      "id": "npc:kanto:water-path:swimmer-samir-source",
+      "name": "Swimmer Samir",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 200,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Water_Path&oldid=64683"
     }
   ],
   "navigationNotes": [
@@ -160,6 +194,6 @@
   ],
   "coverage": {
     "items": "6 source-listed item or gift records; current exact placement remains unverified",
-    "trainers": "4 historical named trainer references; current roster, payout and eligibility unverified"
+    "trainers": "4 historical named trainer references; current roster, payout and eligibility unverified Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified."
   }
 }

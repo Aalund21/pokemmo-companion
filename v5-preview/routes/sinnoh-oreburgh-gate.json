@@ -58,11 +58,13 @@
     {
       "id": "rock-smash",
       "name": "HM - Rock Smash",
-      "location": "Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "location": "From the Hiker near the west entrance on 1F, before Oreburgh Gym.",
       "quantity": 1,
       "kind": "gift",
       "requires": [],
-      "requirementsUnknown": true
+      "floor": "1F",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Earlier wiki table listed B1F; the PokeMMO walkthrough places the gift in the first-visit passage, consistent with original 1F Hiker script. Coal Badge is required for field use rather than receipt; current exact tile not independently verified."
     },
     {
       "id": "flash",
@@ -179,14 +181,14 @@
     {
       "id": "interaction:sinnoh:oreburgh-gate:hiker",
       "name": "Hiker",
-      "location": "Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "location": "From the Hiker near the west entrance on 1F, before Oreburgh Gym.",
       "kind": "Gift / reward reference",
-      "role": "HM - Rock Smash: Hiker; source table says B1F, but basement description requires Rock Smash. Floor/access unresolved.",
+      "role": "Receives HM - Rock Smash from the Hiker in the first-visit 1F passage. Coal Badge is required to use Rock Smash outside battle.",
       "itemIds": [
         "rock-smash"
       ],
-      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Oreburgh_Gate&oldid=66621",
-      "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "PokeMMO community walkthrough and original named Hiker script agree on first-floor actor; current exact placement and requirements not replay-certified."
     }
   ]
 }

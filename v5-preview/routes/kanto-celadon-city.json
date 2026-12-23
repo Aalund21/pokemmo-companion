@@ -762,6 +762,169 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-lass-kay-source",
+      "name": "Lass Kay",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 448,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-beauty-bridget-source",
+      "name": "Beauty Bridget",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1512,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-picnicker-tina-source",
+      "name": "Picnicker Tina",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 560,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-beauty-tamia-source",
+      "name": "Beauty Tamia",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1624,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-cooltrainer-mary-source",
+      "name": "Cooltrainer Mary",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        },
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 972,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-beauty-lori-source",
+      "name": "Beauty Lori",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 1680,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:celadon-city:gym-lass-lisa-source",
+      "name": "Lass Lisa",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        },
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 448,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Celadon_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -773,7 +936,7 @@
   ],
   "coverage": {
     "items": "Ten source table rows reviewed; nine fixed/conditional records including Tea, plus Eevee gift and separate Prismatic Pearl trade",
-    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified."
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified. Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified."
   },
   "exchangeReferences": [
     {

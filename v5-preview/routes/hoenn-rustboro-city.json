@@ -844,6 +844,65 @@
         }
       ],
       "note": "December 6, 2026 wiki revision supersedes the incomplete PikaMMO postgame composition (https://pikammo.fr/Pokemmo/en/npcs/roxanne). Its species match rotation team 2 as an unordered multiset, but listed ranges, moves and reward differ; do not treat as a sixth team or mix its details into the newer reference."
+    },
+    {
+      "id": "npc:hoenn:rustboro-city:gym-youngster-josh-source",
+      "name": "Youngster Josh",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 160,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:rustboro-city:gym-youngster-tommy-source",
+      "name": "Youngster Tommy",
+      "team": [
+        {
+          "species": null,
+          "level": 9
+        },
+        {
+          "species": null,
+          "level": 9
+        }
+      ],
+      "listedReward": 144,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:rustboro-city:gym-hiker-marc-source",
+      "name": "Hiker Marc",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 10
+        }
+      ],
+      "listedReward": 400,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Rustboro_Gym",
+      "floor": "Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -853,7 +912,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.",
+    "trainers": "Source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

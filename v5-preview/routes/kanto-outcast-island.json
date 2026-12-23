@@ -79,6 +79,83 @@
       "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
       "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1980 yen. Not a current payout.",
       "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:outcast-island:swimmer-nicole-source",
+      "name": "Swimmer Nicole",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 200,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Outcast_Island&oldid=66623"
+    },
+    {
+      "id": "npc:kanto:outcast-island:sis-and-bro-ava-geb-source",
+      "name": "Sis and Bro Ava & Geb",
+      "team": [
+        {
+          "species": null,
+          "level": 50
+        },
+        {
+          "species": null,
+          "level": 50
+        }
+      ],
+      "listedReward": 200,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Outcast_Island&oldid=66623",
+      "note": "Source-listed paired trainer; both original actor markers share one battle objective."
+    },
+    {
+      "id": "npc:kanto:outcast-island:swimmer-mymo-source",
+      "name": "Swimmer Mymo",
+      "team": [
+        {
+          "species": null,
+          "level": 49
+        },
+        {
+          "species": null,
+          "level": 49
+        }
+      ],
+      "listedReward": 196,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Outcast_Island&oldid=66623"
+    },
+    {
+      "id": "npc:kanto:outcast-island:team-rocket-grunt-source",
+      "name": "Team Rocket Grunt",
+      "team": [
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 1536,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Outcast_Island&oldid=66623"
     }
   ],
   "navigationNotes": [
@@ -87,6 +164,6 @@
   ],
   "coverage": {
     "items": "3 source-listed item or gift records; current exact placement remains unverified",
-    "trainers": "1 historical named trainer references; current roster, payout and eligibility unverified"
+    "trainers": "1 historical named trainer references; current roster, payout and eligibility unverified Additional reviewed source-listed trainer names, levels and payouts linked to original references; current species and positions unverified."
   }
 }
