@@ -4855,6 +4855,167 @@
       "note": "Use Strength on the boulders to hold floor switches and open the route through the cave; one boulder is dropped down a hole and moved onto a switch below. Confirm reaching the northern exit toward Route 23. Exact tile paths remain unverified.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-route29-rival",
+      "areaId": "johto:route-29",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "all-region-guide-2018"
+      ],
+      "note": "After receiving the Mystery Egg and returning from Cherrygrove, defeat the red-haired rival on the eastbound return to New Bark. The first battle is reported at the city/Route 29 boundary; exact sprite and tile remain unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-cherrygrove-map",
+      "areaId": "johto:cherrygrove-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "map-card"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Receive the Map Card from Guide Gent near the Route 30 exit when offered. It is distinct from the Running Shoes.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-falkner-win",
+      "areaId": "johto:violet-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:violet-city:gym-leader-falkner"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After Sprout Tower, defeat Falkner for the Zephyr Badge. The Mystery Egg from the Mart is a separate reward.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-violet-egg",
+      "areaId": "johto:violet-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "mart-egg"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After Falkner and Elm’s call, speak to the glasses-wearing aide in the Poké Mart and receive the Egg. This is not the earlier delivery from Mr. Pokémon.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-bugsy-win",
+      "areaId": "johto:azalea-town",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:azalea-town:gym-leader-bugsy"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the Slowpoke Well Rocket rescue, defeat Bugsy for the Hive Badge; the rival encounter toward Ilex is separate.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-radio-card",
+      "areaId": "johto:goldenrod-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "radio"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "At the Radio Tower lobby, complete the quiz to receive the Radio Card. The reviewed community answer sequence is Yes, Yes, No, No, No; read the actual questions. Whitney returns to her Gym after the quiz.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-whitney-win",
+      "areaId": "johto:goldenrod-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:goldenrod-city:gym-leader-whitney"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "Defeat Whitney. Do not leave until the post-battle conversation confirms the badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-whitney-badge",
+      "areaId": "johto:goldenrod-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the battle, speak to Whitney once she calms down and confirm the actual Plain Badge receipt. Then collect the SquirtBottle separately at the flower shop.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "johto-morty-win",
+      "areaId": "johto:ecruteak-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:johto:ecruteak-city:gym-leader-morty"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "note": "After the Burned Tower rival and basement legendary beasts scene, defeat Morty for the Fog Badge. Surf field availability is independent of simply obtaining the HM.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -8028,6 +8189,176 @@
       ],
       "status": "guide-order",
       "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "elm-starter",
+      "after": "elm-pokegear",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "elm-pokegear",
+      "after": "route-30-egg",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "cherrygrove-shoes",
+      "after": "johto-cherrygrove-map",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-cherrygrove-map",
+      "after": "route-30-egg",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "route-30-egg",
+      "after": "johto-route29-rival",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-route29-rival",
+      "after": "elm-egg-delivery",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "sprout-flash",
+      "after": "johto-falkner-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-falkner-win",
+      "after": "johto-violet-egg",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-violet-egg",
+      "after": "azalea-kurt",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "slowpoke-rocket",
+      "after": "johto-bugsy-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-bugsy-win",
+      "after": "azalea-silver",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "ilex-cut",
+      "after": "johto-radio-card",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-radio-card",
+      "after": "johto-whitney-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-whitney-win",
+      "after": "johto-whitney-badge",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "johto-whitney-badge",
+      "after": "goldenrod-squirt",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "ecruteak-surf",
+      "after": "burned-tower-silver",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "burned-tower-beasts",
+      "after": "johto-morty-win",
+      "sourceIds": [
+        "playthrough",
+        "johto-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
     }
   ],
   "storyRequirements": [

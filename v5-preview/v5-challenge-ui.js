@@ -170,6 +170,7 @@ function guideSteps(r,run,o,ctx,q,g){
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  const openingSuperseded={
  'kanto-rock-tunnel-cross':['celadon-tea','hideout-scope','tower-fuji-flute'], 'kanto-hideout-guard':['hideout-lift-key','hideout-scope'], 'kanto-hideout-poster':['hideout-lift-key','hideout-scope'],
+ 'elm-starter':['route-30-egg','elm-egg-delivery'],'elm-pokegear':['route-30-egg','elm-egg-delivery'],'cherrygrove-tour':['route-30-egg','elm-egg-delivery'],'cherrygrove-shoes':['route-30-egg','elm-egg-delivery'],'johto-cherrygrove-map':['route-30-egg','elm-egg-delivery'],'johto-route29-rival':['elm-egg-delivery'],
  'pallet-starter':['viridian-parcel','pallet-dex'],'pallet-first-rival':['viridian-parcel','pallet-dex'], 'kanto-mtmoon-fossil-nerd':['mt-moon-fossil-choice'],
  'nuvema-xtransceiver':['nuvema-dex','accumula-n'],'nuvema-bianca-house':['nuvema-dex','accumula-n'],'nuvema-cheren-lab':['nuvema-dex','accumula-n'],
  'nuvema-town-map':['accumula-n','route2-bianca'],'route1-juniper-balls':['accumula-n','route2-bianca'],'route1-bianca-check':['accumula-n','route2-bianca'],
@@ -180,7 +181,9 @@ function guideSteps(r,run,o,ctx,q,g){
   !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
     (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))||
     (row.id==='opelucid-master-ball'&&q.id==='unova-gym7'&&observed.has('opelucid-legend-badge'))||
-    (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))));
+    (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))||
+    (row.id==='azalea-silver'&&q.id==='johto-gym1'&&observed.has('johto-bugsy-win'))||
+    (row.id==='goldenrod-squirt'&&q.id==='johto-gym2'&&observed.has('johto-whitney-badge'))));
  for(const row of plan){
   if(row.areaId!==r.id||row.kind==='gym'||['later-visit','visit-review'].includes(row.evidenceState))continue;
   if(row.id==='nacrene-dark-stone'&&row.previous.some(q=>q.state!=='observed'))continue;
@@ -197,6 +200,24 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  if(r.region==='Johto'){
+   const prerequisites={
+    'johto-route29-rival':['route-30-egg'],
+    'elm-egg-delivery':['route-30-egg','johto-route29-rival'],
+    'johto-falkner-win':['sprout-elder','sprout-flash'],
+    'johto-violet-egg':['johto-falkner-win'],
+    'johto-bugsy-win':['slowpoke-rocket'],
+    'azalea-silver':['slowpoke-rocket','johto-bugsy-win'],
+    'johto-radio-card':['ilex-cut'],
+    'johto-whitney-win':['johto-radio-card'],
+    'johto-whitney-badge':['johto-whitney-win'],
+    'goldenrod-squirt':['johto-whitney-badge'],
+    'route-36-sudowoodo':['goldenrod-squirt'],
+    'johto-morty-win':['burned-tower-beasts','ecruteak-surf']};
+   if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;
+   if(row.id==='route-30-joey'&&!observed.has(row.id)&&(storyOnly||!observed.has('elm-egg-delivery')))continue;
+  }
+
   if(row.id==='kanto-blaine-win'&&!observed.has('mansion-secret-key')&&!observed.has(row.id))continue;
   if(row.id==='kanto-giovanni-win'&&!['kanto-brock-win','kanto-misty-win','kanto-surge-win','kanto-erika-win','kanto-koga-win','kanto-sabrina-win','kanto-blaine-win'].every(x=>observed.has(x))&&!observed.has(row.id))continue;
   if(row.id==='kanto-route22-rival'&&!observed.has('kanto-giovanni-win')&&!observed.has(row.id))continue;
@@ -236,12 +257,12 @@ function guideSteps(r,run,o,ctx,q,g){
    const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
    steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
   }
-  if(['dreamyard-story-grunts','tower-rocket-rescue'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
+  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
-    steps.push({title:row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
   }
