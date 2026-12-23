@@ -84,13 +84,15 @@ const server=http.createServer((req,res)=>{
    assert.equal(sameSecondWrites,0,'No DOM writes when countdown text has not changed');
    assert.equal(await tick(1000),1,'First deadline refreshes on crossing');
    for(const ms of [16000,32000,48000,64000,80000])assert.equal(await tick(ms),1,'A lingering zero is not a fresh expiration');
-   await page.evaluate(()=>{const el=document.createElement('input');el.id='clock-edit-fixture';document.getElementById('content').append(el);el.focus()});
+   // Keep synthetic editing controls outside content: unrelated asynchronous
+   // reference hydration can replace the real content independently of the ticker.
+   await page.evaluate(()=>{const el=document.createElement('input');el.id='clock-edit-fixture';document.body.append(el);el.focus()});
    assert.equal(await tick(83000),1,'Preserve focused input');
-   await page.evaluate(()=>document.activeElement.blur());
+   await page.evaluate(()=>{const input=document.getElementById('clock-edit-fixture');input.blur();input.remove()});
    assert.equal(await tick(84000),2,'Refresh queued expiry once after editing');
-   await page.evaluate(()=>{const dialog=document.createElement('dialog');dialog.id='clock-dialog-fixture';document.getElementById('content').append(dialog);dialog.showModal()});
+   await page.evaluate(()=>{const dialog=document.createElement('dialog');dialog.id='clock-dialog-fixture';document.body.append(dialog);dialog.showModal()});
    assert.equal(await tick(125000),2,'Do not refresh through an open Calendar-style dialog');
-   await page.evaluate(()=>document.getElementById('clock-dialog-fixture').close());
+   await page.evaluate(()=>{const dialog=document.getElementById('clock-dialog-fixture');dialog.close();dialog.remove()});
    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
    assert.equal(await page.evaluate(()=>hasSyntheticCountdownWake()),false,'Hidden tab cancels the shared wake');
    assert.equal(await tick(126000),2,'Skip work while hidden');
