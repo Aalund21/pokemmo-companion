@@ -10,6 +10,7 @@ on:
       - 'v5-preview/beta-unova-map-active.cjs'
       - 'v5-preview/beta-map-archive.cjs'
       - 'v5-preview/beta-map-catalog.cjs'
+      - 'v5-preview/beta-map-content-links.cjs'
       - 'v5-preview/beta-region-access.cjs'
       - 'v5-preview/beta-server.cjs'
       - '.github/workflows/private-map-publisher.yml'
@@ -23,6 +24,7 @@ on:
       - 'v5-preview/beta-unova-map-active.cjs'
       - 'v5-preview/beta-map-archive.cjs'
       - 'v5-preview/beta-map-catalog.cjs'
+      - 'v5-preview/beta-map-content-links.cjs'
       - 'v5-preview/beta-region-access.cjs'
       - 'v5-preview/beta-server.cjs'
       - '.github/workflows/private-map-publisher.yml'
@@ -55,7 +57,7 @@ jobs:
           stage="$RUNNER_TEMP/map-publisher-preflight"
           mkdir -p "$stage/publisher" "$stage/reader"
           cp tools/private-map-publisher/*.py "$stage/publisher/"
-          cp v5-preview/{beta-unova-map-active.cjs,beta-map-archive.cjs,beta-map-catalog.cjs,beta-region-access.cjs} "$stage/reader/"
+          cp v5-preview/{beta-unova-map-active.cjs,beta-map-archive.cjs,beta-map-catalog.cjs,beta-map-content-links.cjs,beta-region-access.cjs} "$stage/reader/"
           cd "$stage/publisher"
           env -u MAP_TEST_PREVIEW UNOVA_TEST_READER_DIR="$stage/reader" python -m unittest discover -p '*_test.py'
       - name: Verify bootstrap pins match the checked-out beta source
