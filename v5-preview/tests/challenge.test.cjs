@@ -383,7 +383,7 @@ test('guide revisit queue uses exact run evidence and does not equate earlier gu
  assert.equal(rows(run,[h[1]]).length,0);
  assert.equal(rows(run,[h[0]]).find(x=>x.stage==='devon-return').state,'waiting-evidence');
  const q=rows(run,h).find(x=>x.stage==='devon-return');
- assert.equal(q.state,'review-return');assert.equal(q.referenceIds.length,2);assert.equal(q.previous[0].observed,true);
+ assert.equal(q.state,'review-return');assert.deepEqual([...q.referenceIds].sort(),['devon-letter','hoenn-devon-ball','hoenn-devon-pokenav','rustboro-rival'].sort());assert.equal(q.previous[0].observed,true);
  assert.equal(rows(run,[h[0],{...h[1],runId:'other'}])[0].state,'waiting-evidence');
  assert.equal(rows(run,[...h,h[1]])[0].state,'waiting-evidence');
  const visited=C.recordStoryGuideVisit(run,a,{stage:'devon-return',at:30,confirmed:true,evidence:'Returned after rescue'},100);
