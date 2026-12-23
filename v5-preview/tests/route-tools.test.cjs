@@ -145,7 +145,7 @@ test('new mine, tunnel and regional routes retain directional barriers and unres
  const rows=['sinnoh:oreburgh-mine','hoenn:route-116','hoenn:rusturf-tunnel','sinnoh:route-207','hoenn:route-103'].map(id=>routes.find(r=>r.id===id));
  assertLegacyIds(assert,rows,LEGACY_COVERAGE.mine);assert.ok(rows[2].items.some(i=>i.id==='hm-defog'));
  assert.equal(rows[1].trainers.filter(t=>t.requires?.includes('Cut')).length,4);
- assert.equal(rows[0].items.every(x=>x.floor==='B1F'),true);
+ assert.deepEqual(Array.from(rows[0].items,x=>[x.id,x.floor]),[['rope','B2F'],['ball','B1F'],['potion','B2F']]);
  assert.equal(rows[2].source.revision,rows[2].source.url);
  assert.equal(A.requirementStatus(rows[2].items.find(x=>x.id==='strength'),[]).status,'Listed field access missing');
  assert.equal(A.requirementStatus(rows[3].items.find(x=>x.id==='iron'),['Surf','Strength']).status,'Listed field access missing');

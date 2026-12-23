@@ -5,7 +5,6 @@ const get=id=>require('../routes/'+id.replace(':','-')+'.json');
 const find=(area,id)=>leads.find(x=>x.area===area&&x.historicalId===id);
 test('historical cave and route item leads preserve gates without becoming canonical acquisitions',()=>{
  const cases=[
- ['sinnoh:ravaged-path','hydro-pump','TM - Hydro Pump',['Surf']],
  ['hoenn:route-114','rare-candy','Rare Candy',['Surf','Waterfall']],
  ['sinnoh:route-211','stored-power','TM - Stored Power',['Rock Climb']],
  ['hoenn:route-114','dig','TM - Dig',null],
@@ -14,6 +13,12 @@ test('historical cave and route item leads preserve gates without becoming canon
  for(const [area,id,name,requires] of cases){
   const q=find(area,id),r=get(area);a.ok(q,area+'/'+id);
   a.equal(q.name,name);a.deepEqual(q.requirements,requires);a.equal(q.requirementsUnknown,true);a.equal(q.status,'historical-review-only');a.match(q.source,/^https:\/\//);a.equal(r.items.some(i=>i.id===id),false);
+ }
+ // Reviewed historical Ravaged Path leads have moved into the canonical
+ // route using their original IDs; unresolved leads elsewhere stay separate.
+ const ravaged=get('sinnoh:ravaged-path');A.validate([ravaged]);
+ for(const [id,name,requires] of [['potion','Potion',[]],['smack-down','TM - Smack Down',['Rock Smash']],['antidote','Antidote',['Rock Smash','Surf']],['hydro-pump','TM - Hydro Pump',['Rock Smash','Surf']]]){
+  const item=ravaged.items.find(i=>i.id===id);a.ok(item,id);a.equal(item.name,name);a.deepEqual(item.requires,requires);a.match(item.source,/^https:\/\//);a.equal(find(ravaged.id,id),undefined);
  }
  const rusturf=get('hoenn:rusturf-tunnel').trainers.find(t=>t.id==='npc:hoenn:rusturf-tunnel:team-aqua-grunt');
  a.equal(rusturf.listedReward,null);a.deepEqual(rusturf.team,[]);a.notEqual(rusturf.stageUnresolved,true);a.match(rusturf.location,/after Roxanne.*Devon Goods/);a.match(rusturf.teamStatus,/roster and levels not verified/);
