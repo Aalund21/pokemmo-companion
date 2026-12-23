@@ -4681,6 +4681,180 @@
       "note": "Interact with the guarded poster after defeating the guard to reveal the stairs down to the hideout.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-route12-snorlax",
+      "areaId": "kanto:route-12",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-fuji-flute"
+      ],
+      "note": "Use the Poké Flute on the Route 12 Snorlax at the junction and resolve the encounter. Catching it is optional to clearing the road. Confirm this specific obstruction, not the separate Route 16 encounter. This is a route-specific crossing, not a universal story requirement.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-koga-win",
+      "areaId": "kanto:fuchsia-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:fuchsia-city:gym-leader-koga"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Defeat Koga in the invisible-wall Gym to earn the Soul Badge. Do not assume a fixed walking line or that an observation grants Surf permission.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-route8-tea",
+      "areaId": "kanto:route-8",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-saffron-entry"
+      ],
+      "note": "Speak to the guard at the west gate and give Tea from Celadon. Confirm admission is actually allowed. The underground stair entrance is separate and requires no Tea.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-silph-master-ball",
+      "areaId": "kanto:silph-co",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "11f-master-ball"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "After defeating Giovanni, speak to the Silph president on 11F and receive the Master Ball. The gift is separate from the battle.",
+      "proposedClassification": "optional",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-sabrina-win",
+      "areaId": "kanto:saffron-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:saffron-city:gym-leader-sabrina"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough",
+        "kanto-silph-rescue"
+      ],
+      "note": "After the Silph Co. occupation is cleared, enter Sabrina’s Gym and navigate its warp tiles. Defeat Sabrina; exact warp route is not yet measured.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-seafoam-cross",
+      "areaId": "kanto:seafoam-islands",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "From the Fuchsia-side Seafoam entrance, use usable Surf and Strength to solve the boulder/current puzzle and reach the Cinnabar-side exit. Confirm only when actually through. Pallet and Route 21 offer an alternative approach; the cave is not universally required.",
+      "proposedClassification": "unknown",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-blaine-win",
+      "areaId": "kanto:cinnabar-island",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:cinnabar-island:gym-leader-blaine"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "After obtaining the Secret Key from the Pokémon Mansion, enter Cinnabar Gym. Answer the quiz terminals or battle the trainers before defeating Blaine. Bill may offer a trip to the Sevii Islands afterward; the island quest is separate from the main League route and can be revisited.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-giovanni-win",
+      "areaId": "kanto:viridian-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:viridian-city:gym-leader-giovanni"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "After all seven other Kanto badges, enter Viridian Gym and defeat Giovanni. If the Gym is still locked, verify actual badge progress. Do not infer clearance from the map or previous Rocket battles.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-route22-rival",
+      "areaId": "kanto:route-22",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:kanto:route-22:gary-late"
+        ]
+      ],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Win the required late rival battle on the route west of Viridian. The optional early rival battle is a separate record.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "kanto-victory-road-cross",
+      "areaId": "kanto:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "note": "Use Strength on the boulders to hold floor switches and open the route through the cave; one boulder is dropped down a hole and moved onto a switch below. Confirm reaching the northern exit toward Route 23. Exact tile paths remain unverified.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -7694,6 +7868,166 @@
       ],
       "status": "guide-order",
       "note": "Source-backed walkthrough order; not an independent access restriction."
+    },
+    {
+      "before": "tower-fuji-flute",
+      "after": "kanto-route12-snorlax",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-route12-snorlax",
+      "after": "kanto-koga-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-route12-snorlax",
+      "after": "safari-teeth",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-route12-snorlax",
+      "after": "safari-surf",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "celadon-tea",
+      "after": "kanto-route8-tea",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-koga-win",
+      "after": "kanto-route8-tea",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-route8-tea",
+      "after": "silph-card-key",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "silph-giovanni",
+      "after": "kanto-silph-master-ball",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "silph-giovanni",
+      "after": "kanto-sabrina-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-sabrina-win",
+      "after": "kanto-seafoam-cross",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-seafoam-cross",
+      "after": "mansion-secret-key",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "mansion-secret-key",
+      "after": "kanto-blaine-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-blaine-win",
+      "after": "kanto-giovanni-win",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-giovanni-win",
+      "after": "kanto-route22-rival",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-route22-rival",
+      "after": "kanto-victory-road-cross",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
+    },
+    {
+      "before": "kanto-victory-road-cross",
+      "after": "kanto-first-elite-four",
+      "sourceIds": [
+        "playthrough",
+        "kanto-bill-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Conventional source-backed walkthrough order, not an independent universal access gate."
     }
   ],
   "storyRequirements": [

@@ -862,8 +862,26 @@ async function kantoCorridorWorkflow(page,origin){
  await mark(/Rival Gary/);await mark(/Resolve Pokémon Tower Marowak ghost/);
  for(let i=1;i<=3;i++)await mark(new RegExp('Team Rocket Grunt '+i));
  await open('Lavender Town');await mark(/Poké Flute/);
- assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),35);
+ await open('Route 12');await mark(/Clear Route 12 Snorlax/);await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
+ await mark(/Koga/);await open('Safari Zone');await mark(/Gold Teeth/);await mark(/Surf/);await open('Fuchsia City');await mark(/Strength/);
+ await open('Route 15');await open('Route 14');await open('Route 13');await open('Route 12');await open('Lavender Town');await open('Route 8');await mark(/Give Tea to Saffron guard/);
+ await open('Saffron City');await open('Silph Co.');await mark(/Card Key/);await mark(/Rival Gary/);await mark(/Giovanni/);await mark(/Master Ball/);await open('Saffron City');await mark(/Sabrina/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),46);
+ await open('Route 8');await open('Lavender Town');await open('Route 12');await open('Route 13');await open('Route 14');await open('Route 15');await open('Fuchsia City');
+ await open('Route 19');await open('Route 20');await open('Seafoam Islands');await mark(/Reach Seafoam Cinnabar-side exit/);
+ await open('Route 20');await open('Cinnabar Island');await open('Pokémon Mansion');await mark(/Secret Key/);await open('Cinnabar Island');await mark(/Blaine/);
+ await open('Route 21');await open('Pallet Town');await open('Route 1');await open('Viridian City');await mark(/Giovanni/);await open('Route 22');await mark(/Rival Gary/);
+ await open('Route 23');await open('Victory Road');await mark(/Reach Victory Road north exit/);await open('Route 23');await open('Indigo Plateau');
+ const start=steps.getByRole('button',{name:'Start attempt',exact:true});
+ page.once('dialog',d=>d.accept());await start.click();await mark(/Lorelei/);
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),52);
+ page.once('dialog',d=>d.accept());await start.click();
+ for(const name of [/Lorelei/,/Bruno/,/Agatha/,/Lance/,/Champion Gary/])await mark(name);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),57);
+ assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Kanto',V5LeagueAttempts).ready),true);
+ assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }
 
 const server=createServer(), mapPassword='synthetic-guide-password-123', mapServer=createServer({password:mapPassword});

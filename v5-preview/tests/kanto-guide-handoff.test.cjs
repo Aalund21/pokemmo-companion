@@ -100,7 +100,7 @@ test('Surge to Fuji: actual rendered steps, two underground bypasses, optional F
  const target=refs.get('tower-rocket-rescue');
  for(const [kind,id] of target.targets){let key=JSON.stringify([target.areaId,kind,id]);assert.equal(first('pokemon-tower')?.action?.key,key,JSON.stringify(first('pokemon-tower')));h=A.record(h,run,route('pokemon-tower'),R,C,{objective:key,at:run.startedAt+h.length+1,confirmed:true,evidence:'Actual victory',kind:'trainer-victory',result:'victory',stage:'story',actionCompleted:true});profile.drafts.storyEvidenceV5=h;}
  handoff('pokemon-tower','lavender-town');assert.notEqual(plan(run,h).find(x=>x.id==='tower-fuji-flute').evidenceState,'observed');
- markFirst('lavender-town','tower-fuji-flute');assert.equal(next(run,'lavender-town',h),null);
+ markFirst('lavender-town','tower-fuji-flute');handoff('lavender-town','route-12');
 });
 test('Kanto middle handoffs never assume Tea, Flash or Snorlax clearance and respect saved progress',()=>{
  const run=newRun(),h=history(run,['ss-anne-cut','kanto-surge-win']),copy=JSON.stringify(h);
@@ -112,4 +112,43 @@ test('Kanto middle handoffs never assume Tea, Flash or Snorlax clearance and res
  const scope=mark(mark(e,run,'celadon-tea'),run,'hideout-scope');
  destination(run,'celadon-city',scope,'route-7',false);destination(run,'lavender-town',scope,'pokemon-tower',false);
  assert.equal(next(run,'pokemon-tower',scope),null);assert.equal(JSON.stringify(h),copy);
+});
+test('Fuji to Sabrina: exact independent Snorlax, Safari admission, two gifts, Tea clearance and Silph rescue',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=source.slice(source.indexOf('let guidePage=null'),source.indexOf('function activeGuide('));
+ const profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}},guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,R,null,null,A,Ref,routes,()=>profile,()=>null);
+ const run=newRun();let h=history(run,['ss-anne-cut','kanto-surge-win','celadon-tea','hideout-scope','kanto-erika-win','tower-fuji-flute']);
+ const tower=refs.get('tower-rocket-rescue');for(const [kind,id] of tower.targets)h=A.record(h,run,route('pokemon-tower'),R,C,{objective:JSON.stringify([tower.areaId,kind,id]),at:run.startedAt+h.length+1,confirmed:true,evidence:'Actual victory',kind:'trainer-victory',result:'victory',stage:'story',actionCompleted:true});profile.drafts.storyEvidenceV5=h;
+ const steps=n=>{const r=route(n),ctx=A.routingContext(h,run,r);return guideSteps(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,null),ctx,{pokemon:[]},{rows:[]})};
+ const first=n=>steps(n).find(x=>!x.done),handoff=(a,b)=>assert.equal(first(a)?.handoff?.id,'kanto:'+b,JSON.stringify(first(a)));
+ const markFirst=(n,id)=>{const x=refs.get(id),key=x.targets.length?JSON.stringify([x.areaId,...x.targets[0]]):JSON.stringify([x.areaId,'guide-action',id]);assert.equal(first(n)?.action?.key,key,JSON.stringify(first(n)));h=mark(h,run,id);profile.drafts.storyEvidenceV5=h};
+ handoff('lavender-town','route-12');assert.equal(next(run,'route-12',h),null);
+ markFirst('route-12','kanto-route12-snorlax');
+ for(const [a,b] of [['route-12','route-13'],['route-13','route-14'],['route-14','route-15'],['route-15','fuchsia-city']])handoff(a,b);
+ markFirst('fuchsia-city','kanto-koga-win');handoff('fuchsia-city','safari-zone');
+ markFirst('safari-zone','safari-teeth');markFirst('safari-zone','safari-surf');handoff('safari-zone','fuchsia-city');
+ markFirst('fuchsia-city','fuchsia-strength');
+ for(const [a,b] of [['fuchsia-city','route-15'],['route-15','route-14'],['route-14','route-13'],['route-13','route-12'],['route-12','lavender-town'],['lavender-town','route-8']])handoff(a,b);
+ assert.equal(next(run,'route-8',h),null);markFirst('route-8','kanto-route8-tea');handoff('route-8','saffron-city');handoff('saffron-city','silph-co');
+ markFirst('silph-co','silph-card-key');markFirst('silph-co','silph-gary');markFirst('silph-co','silph-giovanni');markFirst('silph-co','kanto-silph-master-ball');
+ handoff('silph-co','saffron-city');markFirst('saffron-city','kanto-sabrina-win');handoff('saffron-city','route-8');
+});
+test('Sabrina through Champion: sea and cave exits observed, Secret Key and last badges separate, single winning attempt',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../v5-challenge-ui.js'),'utf8'),block=source.slice(source.indexOf('let guidePage=null'),source.indexOf('function activeGuide('));
+ const L=require('../v5-league-attempts.js'),F=require('../v5-regional-finale.js'),profile={drafts:{storyEvidenceV5:[],leagueAttemptsV5:[]}},guideSteps=new Function('C','R','V5LeagueAttempts','V5RegionalFinale','V5StoryEvidence','V5ChallengeReference','V5Routes','V','access',block+'\nreturn guideSteps;')(C,R,L,F,A,Ref,routes,()=>profile,()=>null);
+ let run=newRun(),h=history(run,['pallet-starter','pallet-first-rival','viridian-parcel']);const v=C.guidePalletParcelVisit(run,route('pallet-town'),plan(run,h));run=C.recordStoryGuideVisit(run,route('pallet-town'),{stage:v.id,at:run.startedAt+h.length+1,confirmed:true,evidence:'Actual return'});h=['pallet-dex','kanto-brock-win','kanto-misty-win','ss-anne-cut','kanto-surge-win','celadon-tea','hideout-scope','kanto-erika-win','tower-fuji-flute','kanto-route12-snorlax','kanto-koga-win','safari-teeth','safari-surf','fuchsia-strength','kanto-route8-tea','silph-giovanni','kanto-sabrina-win'].reduce((acc,id)=>mark(acc,run,id),h);profile.drafts.storyEvidenceV5=h;
+ const steps=n=>{const r=route(n),ctx=A.routingContext(h,run,r);return guideSteps(r,run,C.areaObjectives(ctx.run,r,ctx.checks,R,null),ctx,{pokemon:[]},{rows:[]})};
+ const first=n=>steps(n).find(x=>!x.done),handoff=(a,b)=>assert.equal(first(a)?.handoff?.id,'kanto:'+b,JSON.stringify(first(a)));
+ const markFirst=(n,id)=>{const x=refs.get(id),key=x.targets.length?JSON.stringify([x.areaId,...x.targets[0]]):JSON.stringify([x.areaId,'guide-action',id]);assert.equal(first(n)?.action?.key,key,JSON.stringify(first(n)));h=mark(h,run,id);profile.drafts.storyEvidenceV5=h};
+ for(const [a,b] of [['saffron-city','route-8'],['route-8','lavender-town'],['lavender-town','route-12'],['route-12','route-13'],['route-13','route-14'],['route-14','route-15'],['route-15','fuchsia-city'],['fuchsia-city','route-19'],['route-19','route-20'],['route-20','seafoam-islands']])handoff(a,b);
+ assert.equal(next(run,'seafoam-islands',h),null);markFirst('seafoam-islands','kanto-seafoam-cross');handoff('seafoam-islands','route-20');handoff('route-20','cinnabar-island');
+ handoff('cinnabar-island','pokemon-mansion');markFirst('pokemon-mansion','mansion-secret-key');handoff('pokemon-mansion','cinnabar-island');markFirst('cinnabar-island','kanto-blaine-win');
+ for(const [a,b] of [['cinnabar-island','route-21'],['route-21','pallet-town'],['pallet-town','route-1'],['route-1','viridian-city']])handoff(a,b);
+ markFirst('viridian-city','kanto-giovanni-win');handoff('viridian-city','route-22');markFirst('route-22','kanto-route22-rival');handoff('route-22','route-23');handoff('route-23','victory-road');
+ markFirst('victory-road','kanto-victory-road-cross');handoff('victory-road','route-23');handoff('route-23','indigo-plateau');
+ const league=route('indigo-plateau');let attempts=[],at=run.startedAt+1000,i=0;
+ function event(kind,opponent){attempts=L.apply(attempts,run,league,{kind,opponent,at:++at,eventId:'k-event-'+(++i),note:'Actual attempt event',confirmed:true,rosterConfirmed:true});profile.drafts.leagueAttemptsV5=attempts;}
+ assert.equal(first('indigo-plateau').leagueEvent.kind,'start');event('start',null);
+ const d=L.definition(league);event('victory',d.elite[0]);event('loss',d.elite[1]);assert.equal(first('indigo-plateau').leagueEvent.kind,'start');assert.equal(F.status(h,attempts,run,routes,'Kanto',L).ready,false);event('start',null);
+ for(const id of [...d.elite,d.champion]){assert.equal(first('indigo-plateau').leagueEvent.opponent,id);event('victory',id)}
+ assert.equal(F.status(h,attempts,run,routes,'Kanto',L).ready,true);assert.ok(steps('indigo-plateau').some(x=>x.done&&x.title==='Kanto storyline complete'));
 });
