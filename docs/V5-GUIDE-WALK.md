@@ -91,3 +91,16 @@ walking routes, only appears for the exact reviewed map revision and exit,
 and never creates story evidence, permissions, or a completed objective.
 The bedroom, stairs, lab interior and all other unmeasured paths remain
 unverified. Browser drawing tests exercise the overlay, not game collision.
+
+### Nuvema building reference approaches
+The Guide now selects the outdoor map at the Bianca-house and Cheren-at-lab
+steps and highlights the existing southwestern house or laboratory doorway.
+The street reference lines follow the roads visible in Samuel's December 21
+Nuvema screenshot and the journey order documented in the [PokeMMO community
+walkthrough](https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/).
+The overlay uses the previously reviewed building footprints, requires one
+addressable nonconditional doorway, and additionally requires zone 396 for
+the lab. It does not infer the player's exact position, NPC approach,
+stairs, or collision tiles. The separate Pokédex step still opens the lab
+interior. A changed map revision, absent or ambiguous doorway, or different
+floor suppresses the reference line. Reference lines are not verified walks.
