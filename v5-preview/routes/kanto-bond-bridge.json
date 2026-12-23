@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:bond-bridge",
+  "region": "Kanto",
+  "name": "Bond Bridge",
+  "source": {
+    "title": "Bond Bridge — PokeMMO Wiki area index; individual references cited separately",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Bond_Bridge",
+    "reviewed": "2026-12-23",
+    "changes": "Factual item and NPC observations, independently worded. No artwork.",
+    "authority": "community wiki and individually cited walkthrough references",
+    "license": "CC BY 4.0 applies to wiki text only; separate community sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Bond_Bridge",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Three Island",
+      "direction": "east",
+      "requires": null
+    },
+    {
+      "name": "Berry Forest",
+      "direction": "west",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "max-repel",
+      "name": "Max Repel",
+      "kind": "hidden",
+      "location": "Rock west of twins behind cuttable tree",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Mid-route near the small girl",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Further west from Pearl",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:bond-bridge:twins-joy-meg",
+      "name": "Twins Joy & Meg",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 690 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:bond-bridge:aroma-lady-violet",
+      "name": "Aroma Lady Violet",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1680 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:bond-bridge:aroma-lady-nikki",
+      "name": "Aroma Lady Nikki",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1645 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
+  "navigationNotes": [
+    "Route from Three Island through the coastal bridge to Berry Forest. The three historical named rematch cards do not establish all current trainers."
+  ],
+  "coverage": {
+    "items": "Three hidden source-listed pickups",
+    "trainers": "Three historical named rematch leads, other trainer identities need source review"
+  }
+}

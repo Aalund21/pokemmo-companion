@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:resort-gorgeous",
+  "region": "Kanto",
+  "name": "Resort Gorgeous",
+  "source": {
+    "title": "Resort Gorgeous — PokeMMO Wiki area index; individual references cited separately",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Resort_Gorgeous",
+    "reviewed": "2026-12-23",
+    "changes": "Factual item and NPC observations, independently worded. No artwork.",
+    "authority": "community wiki and individually cited walkthrough references",
+    "license": "CC BY 4.0 applies to wiki text only; separate community sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Resort_Gorgeous",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Water Labyrinth",
+      "direction": "south",
+      "requires": [
+        "Surf"
+      ]
+    },
+    {
+      "name": "Lost Cave",
+      "direction": "cave approach",
+      "requires": [
+        "Surf"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "nest-ball",
+      "name": "Nest Ball",
+      "kind": "hidden",
+      "location": "Western approach island",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "stardust-nw",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Northwest of Selphy’s house",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "stardust-sw",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Southwest of Selphy’s house",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "star-piece",
+      "name": "Star Piece",
+      "kind": "hidden",
+      "location": "South of Selphy’s house",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:resort-gorgeous:painter-rayna",
+      "name": "Painter Rayna",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 920 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:lady-jacki",
+      "name": "Lady Jacki",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 4080 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:lady-gillian",
+      "name": "Lady Gillian",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 4080 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:painter-celina",
+      "name": "Painter Celina",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 960 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:painter-daisy",
+      "name": "Painter Daisy",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 920 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:resort-gorgeous:youngster-destin",
+      "name": "Youngster Destin",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 820 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
+  "navigationNotes": [
+    "Selphy is rescued in Lost Cave and returns to her house. A historical guide mentions gifts after showing requested Pokémon; exact PokeMMO reward pool and conditions are unverified."
+  ],
+  "coverage": {
+    "items": "Four source-listed hidden pickups; conditional reward details not established",
+    "trainers": "Six historical named rematch leads; current rosters and rewards not established"
+  }
+}

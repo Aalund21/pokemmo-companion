@@ -31,13 +31,25 @@
     }
   ],
   "items": [],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:outcast-island:fisherman-tylor",
+      "name": "Fisherman Tylor",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1980 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Existing Altering Cave record names Outcast Island; direction, access and exact transition require review.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
     "items": "No fixed item references reviewed; not evidence of absence",
-    "trainers": "No trainer rosters reviewed"
+    "trainers": "1 historical named rematch leads; exact current roster, payout and eligibility unverified"
   }
 }

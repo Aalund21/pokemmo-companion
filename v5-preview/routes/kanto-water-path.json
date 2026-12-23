@@ -72,13 +72,58 @@
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:water-path:juggler-edward",
+      "name": "Juggler Edward",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2400 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:water-path:twins-miu-mia",
+      "name": "Twins Miu & Mia",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 720 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:water-path:aroma-lady-rose",
+      "name": "Aroma Lady Rose",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1680 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:water-path:hiker-earl",
+      "name": "Hiker Earl",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2070 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Community location page lists connections; no blanket Surf or story gate inferred.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
     "items": "3 historical item references; current availability unverified",
-    "trainers": "No trainer rosters reviewed"
+    "trainers": "4 historical named rematch leads; exact current roster, payout and eligibility unverified"
   }
 }

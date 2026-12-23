@@ -3,6 +3,11 @@
 'use strict';
 /* Original directional sketches from the area wiki prose. Positions are diagram symbols, not measured tiles. */
 const starterSketches={
+ "kanto:bond-bridge":[["entry","Bond Bridge",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
+ "kanto:water-labyrinth":[["entry","Water Labyrinth",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
+ "kanto:resort-gorgeous":[["entry","Resort Gorgeous",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
+ "kanto:three-isle-path":[["entry","Three Isle Path",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
+ "kanto:green-path":[["entry","Green Path",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
  "kanto:canyon-entrance":[["route","Canyon approach",null,null,"Source-listed link between Seven Island and Sevault Canyon; no diagram coordinates claimed."]],
  "kanto:five-isle-meadow":[["meadow","Meadow and warehouse approach",null,null,"Source-listed item and Rocket Warehouse references; current access unverified."]],
 

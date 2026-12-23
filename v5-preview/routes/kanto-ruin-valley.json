@@ -56,13 +56,69 @@
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:kanto:ruin-valley:hiker-daryl",
+      "name": "Hiker Daryl",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2160 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:ruin-valley:pokemaniac-hector",
+      "name": "PokéManiac Hector",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2880 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:ruin-valley:ruin-maniac-stanly",
+      "name": "Ruin Maniac Stanly",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2880 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:ruin-valley:ruin-maniac-foster",
+      "name": "Ruin Maniac Foster",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2880 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:ruin-valley:ruin-maniac-larry",
+      "name": "Ruin Maniac Larry",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch guide names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2760 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Historical Sevii walkthrough lists two side-path rewards; individual exact positions not established.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
     "items": "2 historical item references; current availability unverified",
-    "trainers": "No trainer rosters reviewed"
+    "trainers": "5 historical named rematch leads; exact current roster, payout and eligibility unverified"
   }
 }

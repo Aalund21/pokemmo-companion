@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:three-isle-path",
+  "region": "Kanto",
+  "name": "Three Isle Path",
+  "source": {
+    "title": "Three Isle Path — PokeMMO Wiki area index; individual references cited separately",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Three_Isle_Path&oldid=60807",
+    "reviewed": "2026-12-23",
+    "changes": "Factual item and NPC observations, independently worded. No artwork.",
+    "authority": "community wiki and individually cited walkthrough references",
+    "license": "CC BY 4.0 applies to wiki text only; separate community sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pokemmo.shoutwiki.com/w/index.php?title=Three_Isle_Path&oldid=60807",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Three Isle Port",
+      "direction": "entrance",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "nugget-rock",
+      "name": "Nugget",
+      "kind": "hidden",
+      "location": "Rock near eastern miner",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Reported after entering the Hall of Fame."
+    },
+    {
+      "id": "nugget-miner",
+      "name": "Nugget",
+      "kind": "gift",
+      "location": "Speak to the miner in the expanded tunnel",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Reported after entering the Hall of Fame."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "Tunnel expansion and both Nuggets are reported post-League; exact completion flag not established. The hidden rock pickup and the miner’s gift are separate."
+  ],
+  "coverage": {
+    "items": "Two source-listed post-League Nuggets",
+    "trainers": "No trainer table in reviewed sources"
+  }
+}
