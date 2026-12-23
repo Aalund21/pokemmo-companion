@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {itemKind,regionalItemCandidate,createReferenceLoader}=require('../v5-map-npc-card.js');
 const {createReferenceIndex}=require('../beta-npc-references.cjs');
-const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
+const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle'].map(n=>require('../routes/unova-'+n+'.json'));
 const ref=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
 test('source items carry exact regional scope, kind and unverified requirements; gifts stay out of pickup matches',()=>{
  const r=ref('Route 1'),items=r.collectibles;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,50);
- assert.equal(new Set(records.map(r=>r.key)).size,50);
+ assert.equal(records.length,89);
+ assert.equal(new Set(records.map(r=>r.key)).size,89);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -71,7 +71,7 @@ test('hosted catalog annotates the existing native markers without creating new 
   const zone=Number(row.key.split(':')[0]),[x,y,tx,ty]=row.anchor;
   let z=zoneDirectory.find(z=>z.zone===zone);
   if(!z){z={zone,name:row.area,regional:[]};zoneDirectory.push(z)}
-  if([317,319,6,321,16,154].includes(zone)){
+  if([317,319,6,321,16,154,326].includes(zone)){
    if(!z.regional.some(([,cx,cy])=>cx===x&&cy===y)){z.regional.push(['0',x,y]);matrices['0'].push({x,y,location:row.area,nativeImage:'fixture'});}
   }else (interiorArtwork.zones[zone]??={})[x+'_'+y]={path:'fixture.png'};
   nativeEntities.records[row.key]={kind:row.type,id:Number(row.key.split(':')[2]),sprite:row.sprite,script:row.script,anchor:row.anchor,conditional:true};
@@ -150,4 +150,27 @@ test('forest-side bridge gate can point only to the scoped Skyarrow reference, n
  assert.deepEqual(markerAnnotation('Bridge Gate','252:actor:1','actor',native),{});
  assert.equal(ref('Bridge Gate'),null);
  assert.equal(ref('Skyarrow Bridge').mapInteractionLinks['251:actor:1'].id,'interaction:unova:skyarrow-bridge:quick-claw-hiker');
+});
+
+test('Castelia Battle Company floor identity and one-choice gifts never conflate the individual actors',()=>{
+ const r=ref('Castelia City'),{records}=require('../beta-map-content-links.cjs');
+ assert.equal(r.mapInteractionLinks['45:actor:5'].id,'scope');
+ assert.equal(r.mapInteractionLinks['45:actor:6'].id,'interaction:unova:castelia-city:battle-clerk');
+ assert.deepEqual(r.npcs.find(n=>n.id.endsWith('battle-clerk')).itemIds,['quick','timer']);
+ assert.deepEqual(r.npcs.find(n=>n.id.endsWith('thumb-scientist')).itemIds,['stone-leaf','stone-fire','stone-water']);
+ for(const id of ['quick','timer','stone-leaf','stone-fire','stone-water'])assert.equal(r.npcs.filter(n=>n.itemIds.includes(id)).length,1);
+ assert.equal(r.mapInteractionLinks['46:actor:0'].id,'interaction:unova:castelia-city:president-geoff');
+ const marker={type:'actor',referenceCandidate:true,itemRefId:'revive',referenceFloor:'47F',nativeItemName:'Revive',role:'Item pickup'};
+ assert.equal(regionalItemCandidate(marker,r).id,'revive');
+ assert.equal(regionalItemCandidate({...marker,section:'55F'},r),null);
+ assert.equal(regionalItemCandidate({...marker,referenceFloor:'55F'},r),null);
+ assert.equal(records.find(x=>x.key==='46:actor:5').floor,'55F');
+});
+test('desert and castle markers leave disputed or removed pickups out; preserve floor and fossil choice',()=>{
+ const r=ref('Relic Castle'),d=ref('Desert Resort'),{records}=require('../beta-map-content-links.cjs');
+ assert.equal(r.mapInteractionLinks['160:actor:3'].id,'interaction:unova:relic-castle:fossil-backpacker');
+ assert.deepEqual(r.npcs.find(n=>n.id.endsWith('fossil-backpacker')).itemIds,['cover-fossil-1','plume-fossil-2']);
+ assert.equal(r.mapInteractionLinks['181:actor:0'].id,'interaction:unova:relic-castle:ryoku');
+ assert.equal(d.mapInteractionLinks['158:actor:1'].id,'interaction:unova:desert-resort:soft-sand-giver');
+ assert.equal(records.some(x=>x.area==='Relic Castle'&&['elixir-5','revive-8'].includes(x.id)),false);
 });
