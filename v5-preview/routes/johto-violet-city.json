@@ -33,6 +33,11 @@
       "name": "Route 36",
       "direction": "west",
       "requires": []
+    },
+    {
+      "name": "Sprout Tower",
+      "direction": "town entrance approach",
+      "requires": null
     }
   ],
   "items": [

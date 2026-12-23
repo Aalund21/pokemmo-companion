@@ -109,6 +109,8 @@ const otherGuideActions={
  'hq-signal':['signal-disabled','Shut down Rocket HQ signal after resolving Electrodes'],
  'dragon-den-trial':['sequence-completed','Complete Dragon’s Den shrine trial'],
  'wellspring-rescue':['sequence-completed','Complete Wellspring stolen Pokémon rescue'],
+ 'johto-route29-rival':['guide-battle-won','Defeat the first rival on Route 29'],
+ 'johto-whitney-badge':['dialogue-completed','Receive Whitney’s Plain Badge'],
  'cherrygrove-tour':['scene-completed','Complete Guide Gent tour if undertaken'],
  'azalea-kurt':['dialogue-completed','Complete Kurt dialogue before well rescue'],
  'kanto-rock-tunnel-cross':['sequence-completed','Reach Rock Tunnel south exit'],
@@ -455,13 +457,62 @@ function kantoGuideHandoff(route,routes,observed){
  if(!advisory&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,advisory,note:note+' Open the next map when you get there.'};
 }
+function johtoGuideHandoff(route,routes,observed){
+ const has=(...ids)=>ids.every(id=>observed.has(id));
+ const starter=has('elm-starter'),egg=has('route-30-egg'),delivered=has('elm-egg-delivery'),rival=has('johto-route29-rival'),sprout=has('sprout-elder','sprout-flash'),violet=has('johto-falkner-win','johto-violet-egg'),well=has('slowpoke-rocket'),bugsy=has('johto-bugsy-win'),cut=has('ilex-cut'),squirt=has('goldenrod-squirt'),tree=has('route-36-sudowoodo'),burned=has('burned-tower-silver','burned-tower-beasts');
+ if(has('johto-morty-win'))return null;
+ let choice=null;
+ switch(route.id){
+  case 'johto:new-bark-town':if(starter&&(!egg||delivered))choice=['johto:route-29','west','Leave New Bark west toward Cherrygrove.'];break;
+  case 'johto:route-29':
+   if(egg&&!delivered&&rival)choice=['johto:new-bark-town','east','Return east to Elm’s lab and deliver the Mystery Egg.'];
+   else if(starter&&(!egg||delivered))choice=['johto:cherrygrove-city','west','Continue west to Cherrygrove City.'];break;
+  case 'johto:cherrygrove-city':
+   if(egg&&!delivered)choice=['johto:route-29','east','Return east toward New Bark. The first rival battle triggers on this return around the Route 29 boundary.'];
+   else if(starter)choice=['johto:route-30','north','Leave north toward Mr. Pokémon’s house. Complete the Guide Gent tutorial and collect the offered navigation gifts if not already done.'];break;
+  case 'johto:route-30':
+   if(egg&&!delivered)choice=['johto:cherrygrove-city','south','Carry the egg south to Cherrygrove, then return to Elm.'];
+   else if(delivered)choice=['johto:route-31','north','Use the west branch opened after the egg delivery and continue north to Route 31.'];break;
+  case 'johto:route-31':if(delivered)choice=['johto:violet-city','west','Head west through the gate to Violet City. Dark Cave is a separate detour.'];break;
+  case 'johto:violet-city':
+   if(delivered&&!sprout)choice=['johto:sprout-tower','town entrance approach','Enter Sprout Tower in the northern part of town and ascend to Elder Li.',true];
+   else if(violet)choice=['johto:route-32','south','After Falkner and receiving the Mart Egg, leave south to Route 32.'];break;
+  case 'johto:sprout-tower':if(sprout)choice=['johto:violet-city','entrance','Return to Violet City with Flash and head to the Gym.'];break;
+  case 'johto:route-32':if(violet)choice=['johto:union-cave','south','Take the ordinary southern route to Union Cave.'];break;
+  case 'johto:union-cave':if(violet)choice=['johto:route-33','opposite exit','Cross the main cave passage to Route 33. Optional Surf branches are not required.'];break;
+  case 'johto:route-33':if(violet)choice=['johto:azalea-town','west','Continue west into Azalea Town.'];break;
+  case 'johto:azalea-town':
+   if(has('azalea-kurt')&&!well)choice=['johto:slowpoke-well','northeast','After speaking with Kurt, enter the well northeast of town when the entrance is clear.'];
+   else if(well&&bugsy&&has('azalea-silver'))choice=['johto:ilex-forest','west','After Bugsy and the separate rival battle, enter Ilex Forest.'];break;
+  case 'johto:slowpoke-well':if(well)choice=['johto:azalea-town','entrance','After rescuing the Slowpoke, return to Azalea.'];break;
+  case 'johto:ilex-forest':if(cut)choice=['johto:route-34','other end','After returning both Farfetch’d and obtaining Cut, use field Cut if available and continue through the forest to Route 34.',true];break;
+  case 'johto:route-34':if(cut)choice=['johto:goldenrod-city','north','Follow Route 34 north into Goldenrod.',true];break;
+  case 'johto:goldenrod-city':if(squirt)choice=['johto:route-35','north','With the SquirtBottle, leave Goldenrod north.',true];break;
+  case 'johto:route-35':if(squirt)choice=['johto:national-park','north','Take the National Park entrance, not the Cut-gated shortcut.',true];break;
+  case 'johto:national-park':if(squirt)choice=['johto:route-36','other gate','Cross the park to the other gate leading to Route 36.',true];break;
+  case 'johto:route-36':if(tree)choice=['johto:route-37','north','After resolving Sudowoodo, continue north toward Ecruteak.',true];break;
+  case 'johto:route-37':if(tree)choice=['johto:ecruteak-city','north','Use the northbound western path; do not try to climb the one-way east ledges.',true];break;
+  case 'johto:ecruteak-city':if(has('ecruteak-rocket','ecruteak-surf')&&!burned)choice=['johto:burned-tower','NW entrance','Enter Burned Tower in northwest Ecruteak before challenging Morty.',true];break;
+  case 'johto:burned-tower':if(burned)choice=['johto:ecruteak-city','entrance','Return to Ecruteak after the basement scene and challenge Morty.'];break;
+ }
+ if(!choice)return null;
+ const [id,direction,note,referenceOnly]=choice,dest=routes.find(x=>x.id===id&&x.region==='Johto');
+ if(!dest)return null;
+ const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Johto')??[];
+ if(edges.length!==1||edges[0].direction!==direction)return null;
+ const unrestricted=Array.isArray(edges[0].requires)&&!edges[0].requires.length;
+ const advisory=referenceOnly===true&&(edges[0].requires===null||route.id==='johto:ilex-forest'&&id==='johto:route-34'&&cut&&unrestricted);
+ if(!advisory&&!unrestricted)return null;
+ return {area:dest,advisory,note:note+' Open the next map when you get there.'};
+}
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(!['Unova','Kanto'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
+ if(!['Unova','Kanto','Johto'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  if(route.region==='Kanto')return kantoGuideHandoff(route,routes,observed);
+ if(route.region==='Johto')return johtoGuideHandoff(route,routes,observed);
  const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(transfer){
   const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
