@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {itemKind,regionalItemCandidate,createReferenceLoader}=require('../v5-map-npc-card.js');
 const {createReferenceIndex}=require('../beta-npc-references.cjs');
-const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle'].map(n=>require('../routes/unova-'+n+'.json'));
+const routes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','route-6','mistralton-cave','chargestone-cave','mistralton-city','route-7'].map(n=>require('../routes/unova-'+n+'.json'));
 const ref=createReferenceIndex('const V5Routes='+JSON.stringify(routes)+';');
 test('source items carry exact regional scope, kind and unverified requirements; gifts stay out of pickup matches',()=>{
  const r=ref('Route 1'),items=r.collectibles;
@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,89);
- assert.equal(new Set(records.map(r=>r.key)).size,89);
+ assert.equal(records.length,142);
+ assert.equal(new Set(records.map(r=>r.key)).size,142);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -107,7 +107,7 @@ test('second Unova slice binds scoped interactions and pickup requirements, leav
  assert.deepEqual(d.collectibles.find(i=>i.id==='east-repel').requires,['Cut']);
  assert.equal(route3.collectibles.find(i=>i.id==='great-ball').kind,'hidden');
  for(const id of ['east-potion','east-ball','northwest-potion','northwest-ball','mom-shoes','south-potion','crate-awake-w','heal-ball']){
-  assert.equal(records.some(row=>row.id===id),false,id);
+  assert.equal(records.some(row=>['Route 2','Striaton City','Dreamyard','Route 3'].includes(row.area)&&row.id===id),false,id);
  }
 });
 test('reviewed exact item IDs disambiguate duplicates without overriding the source floor',()=>{
@@ -173,4 +173,32 @@ test('desert and castle markers leave disputed or removed pickups out; preserve 
  assert.equal(r.mapInteractionLinks['181:actor:0'].id,'interaction:unova:relic-castle:ryoku');
  assert.equal(d.mapInteractionLinks['158:actor:1'].id,'interaction:unova:desert-resort:soft-sand-giver');
  assert.equal(records.some(x=>x.area==='Relic Castle'&&['elixir-5','revive-8'].includes(x.id)),false);
+});
+
+test('Nimbasa to Cold Storage markers distinguish hidden items, uncertain TMs, and random rewards',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
+ assert.equal(ref('Nimbasa City').mapInteractionLinks['63:actor:1'].id,'interaction:unova:nimbasa-city:gym-guide-water');
+ assert.equal(ref('Anville Town').roleLinks['421:actor:0'].id,'rare-candy');
+ const unknown={kind:'interactable',script:7,anchor:[1,1,1,5]};
+ assert.deepEqual(markerAnnotation('Anville Town','418:interactable:1','interactable',unknown),{});
+ assert.equal(records.find(r=>r.key==='418:interactable:2').id,'ultra-ball');
+ assert.ok(!records.some(r=>r.area==='Driftveil Drawbridge'));
+ assert.ok(!records.some(r=>r.area==='Route 16'&&r.id==='payback'));
+ assert.ok(!records.some(r=>r.area==='Route 5'&&['ball','hyper'].includes(r.id)));
+ assert.deepEqual(ref('Route 16').collectibles.find(i=>i.id==='rare').requires,['Cut']);
+ assert.deepEqual(ref('Driftveil City').collectibles.find(i=>i.id==='water').requires,['Surf']);
+ assert.equal(records.find(r=>r.key==='191:interactable:1').id,'super-out');
+ assert.equal(records.find(r=>r.key==='192:actor:4').id,'super-in');
+ assert.equal(ref('Cold Storage').mapInteractionLinks['193:actor:2'].id,'interaction:unova:cold-storage:zinzolin');
+});
+
+test('Route 6 and caves preserve Foongus encounter markers and exact floor-specific pickups',()=>{
+ const {records}=require('../beta-map-content-links.cjs');
+ assert.equal(records.find(r=>r.key==='331:actor:10').id,'leaf-ground');
+ assert.ok(!records.some(r=>r.area==='Route 6'&&['331:actor:15','331:actor:16'].includes(r.key)));
+ assert.equal(ref('Mistralton Cave').collectibles.find(i=>i.id==='great-2').floor,'2F');
+ assert.equal(records.find(r=>r.key==='196:interactable:1').floor,'B1F');
+ assert.ok(!records.some(r=>r.key==='196:actor:2')); // Native anchor exists, but the corresponding terrain chunk is absent.
+ assert.equal(records.find(r=>r.key==='197:interactable:1').floor,'B2F');
+ assert.equal(ref('Chargestone Cave').mapInteractionLinks['197:actor:5'].id,'interaction:unova:chargestone-cave:bronius');
 });
