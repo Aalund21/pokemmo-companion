@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1482);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1328);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1285);
+ assert.equal(regionalActorRecords.length,1527);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1330);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1287);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -693,4 +693,23 @@ test('GBA quest gift sources bind exact recipient actors, preserve alternatives,
  for(const k of ['object27','object28'])assert.deepEqual(get('BPEE','0_25',k,'Hoenn','Route 110').gifts.map(x=>x.id),['itemfinder']);
  const scanner=get('BPEE','9_9','object3','Hoenn','Slateport City');assert.deepEqual(scanner.gifts.map(x=>x.id),['scale','tooth']);assert.ok(scanner.gifts.every(x=>x.choiceGroup==='scanner-exchange'));
  const rydel=get('BPEE','10_1','object0','Hoenn','Mauville City');assert.deepEqual(rydel.gifts.map(x=>x.id),['acro','mach']);assert.ok(rydel.gifts.every(x=>!x.choiceGroup));
+});
+
+test('Johto and Sinnoh scripted rewards bind only to each original actor and preserve the exact gift list',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const lookup=createReferenceIndex(source);
+ const expected=[["IPKE","36","o0","Route 32",["roar"]],["IPKE","36","o1","Route 32",["seed"]],["IPKE","36","o14","Route 32",["barb"]],["IPKE","169","o4","Route 32",["rod"]],["IPKE","169","o6","Route 32",["lure"]],["IPKE","117","o4","Ilex Forest",["cut"]],["IPKE","40","o0","Route 36",["rock-smash"]],["IPKE","40","o6","Route 36",["hard"]],["IPKE","171","o1","Route 34",["taunt"]],["IPKE","38","o7","Route 34",["power"]],["IPKE","41","o3","Route 37",["magnet"]],["IPKE","195","o4","Goldenrod City",["return"]],["IPKE","214","o1","Route 39",["natural"]],["IPKE","215","o0","Route 39",["seal"]],["IPKE","86","o10","Ecruteak City",["bell"]],["IPKE","94","o4","Route 40",["sharp","ribbon"]],["IPKE","233","o0","Cianwood City",["secret"]],["IPKE","245","o2","Route 43",["sludge"]],["IPKE","156","o3","Sprout Tower",["flash"]],["IPKE","67","o0","Cherrygrove City",["shoes","map-card"]],["IPKE","157","o4","Violet City",["mart-egg"]],["IPKE","112","o2","Goldenrod City",["radio"]],["IPKE","184","o0","Goldenrod City",["squirt"]],["IPKE","86","o2","Ecruteak City",["surf"]],["IPKE","75","o0","Cianwood City",["fly"]],["IPKE","44","o10","Route 42",["strength"]],["IPKE","288","o0","Dragon's Den",["dratini"]],["IPKE","202","o3","Goldenrod Tunnel",["card-key-8"]],["IPKE","101","o0","Route 35",["hp-up"]],["IPKE","290","o1","Blackthorn City",["effort-ribbon"]],["CPUE","45","o16","Oreburgh City",["worker-super"]],["CPUE","62","o0","Oreburgh City",["se-great"]],["CPUE","51","o2","Oreburgh City",["nw-dusk"]],["CPUE","55","o2","Oreburgh City",["geodude-heal"]],["CPUE","346","o10","Route 204",["captivate"]],["CPUE","432","o1","Floaroma Town",["pluck"]],["CPUE","414","o0","Twinleaf Town",["journal","running-shoes"]],["CPUE","202","o10","Eterna Forest",["tree"]],["CPUE","80","o2","Route 206",["exp"]],["CPUE","351","o2","Route 206",["flag"]],["CPUE","65","o12","Eterna City",["togepi"]],["CPUE","77","o0","Eterna City",["recycle"]],["CPUE","366","o17","Route 211",["psych-up"]],["CPUE","354","o22","Route 208",["keystone"]],["CPUE","104","o0","Hearthome City",["shell"]]];
+ for(const [code,section,key,area,ids] of expected){
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);
+  const {type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
+  const anchor={key,type,script,role,x,z,graphics,...(nativeTrainerName?{nativeTrainerName,nativeTrainerClass}:{})};
+  const ref=lookup(area,code==='IPKE'?'Johto':'Sinnoh');
+  const marker={...regionalMarkerAnnotation(code,section,anchor),type:'regional',sectionId:section};
+  const result=regionalInteractionCandidate(marker,ref);
+  assert.deepEqual(result.gifts.map(g=>g.id),ids,area+' '+key);
+  assert.equal(regionalInteractionCandidate({...marker,sectionId:'wrong'},ref),null);
+  assert.deepEqual(regionalMarkerAnnotation(code,section,{...anchor,x:x+1}),{...anchor,x:x+1});
+ }
 });
