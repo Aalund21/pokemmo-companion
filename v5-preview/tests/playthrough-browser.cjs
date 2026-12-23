@@ -980,6 +980,26 @@ async function hoennOpeningWorkflow(page,origin){
  await mark(/Shelly/);await open('Route 119');await mark(/Rival Brendan/);await mark(/Fly/);await open('Fortree City');await open('Route 120');await mark(/Devon Scope/);await open('Fortree City');await mark(/Fortree Gym approach obstruction/);await mark(/Winona/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
  console.log('Hoenn Guide through Winona passed at '+page.viewportSize().width+' px');
+ await open('Route 120');await open('Route 121');await open('Lilycove City');await mark(/Register Lilycove/);await open('Route 121');await open('Route 122');await open('Mt. Pyre');await mark(/Clear the Mt. Pyre summit approach/);await mark(/Magma Emblem/);
+ await open('Route 122');await open('Lavaridge Town');await open('Route 112');await open('Mt. Chimney');await open('Jagged Pass');await open('Magma Hideout');await mark(/Reach Maxie/);await mark(/Maxie/);
+ await open('Jagged Pass');await open('Slateport City');await mark(/submarine theft/);await open('Lilycove City');await open('Aqua Hideout');await mark(/Reach Matt/);await mark(/Aqua Admin Matt/);
+ await open('Lilycove City');await open('Route 124');await open('Mossdeep City');await mark(/Tate and Liza/);await open('Mossdeep Space Center');await mark(/Space Center battle/);await open('Mossdeep City');
+ assert.match(await status.innerText(),/Return to Mossdeep/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();await mark(/Dive/);
+ await open('Route 127');await open('Route 128');await open('Seafloor Cavern');await mark(/Reach Archie/);await mark(/Archie/);
+ await open('Route 128');await open('Route 129');await open('Route 130');await open('Route 131');await open('Pacifidlog Town');await mark(/Register Pacifidlog/);await open('Mossdeep City');await open('Route 127');await open('Route 126');await open('Sootopolis City');
+ await mark(/Meet Steven/);await open('Cave of Origin');await mark(/Wallace about Sky Pillar/);await open('Sootopolis City');await open('Pacifidlog Town');await open('Route 131');await open('Sky Pillar');await mark(/Sky Pillar Rayquaza scene/);await open('Route 131');await open('Sootopolis City');await mark(/Sootopolis legendary confrontation/);await mark(/Waterfall/);await mark(/Juan/);
+ await open('Mossdeep City');await open('Route 127');await open('Route 128');await open('Ever Grande City');await open('Victory Road');await mark(/Wally/);await mark(/Victory Road north exit/);await open('Pokémon League');await open('Ever Grande City');
+ const count=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);assert.equal(count,72);
+ const start=steps.getByRole('button',{name:'Start attempt',exact:true});page.once('dialog',d=>d.accept());await start.click();await mark(/Sidney/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Record loss',exact:true}).click();
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),count);
+ page.once('dialog',d=>d.accept());await start.click();
+ for(const name of [/Sidney/,/Phoebe/,/Glacia/,/Drake/,/Champion Wallace/])await mark(name);
+ const completed=await page.evaluate(n=>V().drafts.storyEvidenceV5.slice(n),count);
+ assert.deepEqual(completed.slice(0,5).map(x=>x.name),['Elite Four Sidney','Elite Four Phoebe','Elite Four Glacia','Elite Four Drake','Champion Wallace']);
+ assert.equal(completed.length,6);assert.equal(completed[5].kind,'league-attempt');
+ assert.equal(await page.evaluate(()=>V5RegionalFinale.status(V().drafts.storyEvidenceV5,V().drafts.leagueAttemptsV5,V().drafts.challengeV5.run,V5Routes,'Hoenn',V5LeagueAttempts).ready),true);
+ assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
+ console.log('Hoenn Guide through Champion Wallace passed at '+page.viewportSize().width+' px');
 }
 async function johtoOpeningWorkflow(page,origin){
  await page.goto(origin);

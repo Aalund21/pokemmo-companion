@@ -6059,6 +6059,222 @@
       "note": "Walk through Fiery Path from the southern entrance to the northern exit. Confirm the actual north-side exit, not simply entering the cave.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-lilycove-center",
+      "areaId": "hoenn:lilycove-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Enter the Pokémon Center to register Lilycove for Fly before the Mt. Pyre detour.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-pyre-aqua",
+      "areaId": "hoenn:mt-pyre",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Ascend the exterior mountain and defeat the Aqua Grunts necessary to reach the summit elders. Do not require optional interior trainers.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-magma-approach",
+      "areaId": "hoenn:magma-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Follow the hideout corridors, clearing required Magma trainers toward the deepest chamber. Confirm reaching the boss, not victories over optional trainers.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-slateport-theft",
+      "areaId": "hoenn:slateport-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "After the Magma Hideout, speak to Captain Stern at Slateport Harbor and witness Team Aqua stealing the submarine. This is distinct from the initial museum delivery.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-aqua-approach",
+      "areaId": "hoenn:aqua-hideout",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Use the teleporters and clear the required Aqua Grunts to reach Matt. Optional Master Ball and item rooms remain separate.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-tate-liza",
+      "areaId": "hoenn:mossdeep-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mossdeep-city:gym-leader-tate-and-liza"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Win the Mossdeep double battle against Tate and Liza for the Mind Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-space-center",
+      "areaId": "hoenn:mossdeep-space-center",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Clear required Magma Grunts upstairs and resolve the story double battle alongside Steven. Confirm the actual resolution of the Space Center incident.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-seafloor-approach",
+      "areaId": "hoenn:seafloor-cavern",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Use Strength, Rock Smash, Surf and the chamber passages to reach Archie. Clear any required Aqua battles and currents. This is not an exact walking route.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-pacifidlog-center",
+      "areaId": "hoenn:pacifidlog-town",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Register Pacifidlog Town by entering the Pokémon Center for the later Fly return to Sky Pillar.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-sootopolis-steven",
+      "areaId": "hoenn:sootopolis-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "After the Seafloor climax, speak to Steven at Sootopolis and follow him toward the Cave of Origin.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-waterfall",
+      "areaId": "hoenn:sootopolis-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "waterfall"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "After returning from Sky Pillar and resolving the legendary confrontation, speak to Wallace outside the Gym for Waterfall. Field use requires the eighth badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-juan-win",
+      "areaId": "hoenn:sootopolis-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:sootopolis-city:gym-leader-juan"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Solve the ice floor puzzles and defeat Juan for the Rain Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-victory-wally",
+      "areaId": "hoenn:victory-road",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:victory-road:wally"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Wally at the first-story Victory Road encounter.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-victory-cross",
+      "areaId": "hoenn:victory-road",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Traverse Victory Road from the southern Ever Grande entrance to the northern Pokémon League exit. Confirm reaching the actual north exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -10132,6 +10348,216 @@
       ],
       "status": "guide-order",
       "note": "Documented conventional route through Fiery Path before Meteor Falls; not a universal access gate."
+    },
+    {
+      "before": "hoenn-winona-win",
+      "after": "hoenn-lilycove-center",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-lilycove-center",
+      "after": "hoenn-pyre-aqua",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-pyre-aqua",
+      "after": "pyre-magma-emblem",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "pyre-magma-emblem",
+      "after": "hoenn-magma-approach",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-magma-approach",
+      "after": "magma-maxie",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "magma-maxie",
+      "after": "hoenn-slateport-theft",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-slateport-theft",
+      "after": "hoenn-aqua-approach",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-aqua-approach",
+      "after": "aqua-matt",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "aqua-matt",
+      "after": "hoenn-tate-liza",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-tate-liza",
+      "after": "hoenn-space-center",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-space-center",
+      "after": "mossdeep-dive",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "mossdeep-dive",
+      "after": "hoenn-seafloor-approach",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-seafloor-approach",
+      "after": "seafloor-archie",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "seafloor-archie",
+      "after": "hoenn-pacifidlog-center",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-pacifidlog-center",
+      "after": "hoenn-sootopolis-steven",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-sootopolis-steven",
+      "after": "origin-wallace",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "sootopolis-resolution",
+      "after": "hoenn-waterfall",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-waterfall",
+      "after": "hoenn-juan-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-juan-win",
+      "after": "hoenn-victory-wally",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-victory-wally",
+      "after": "hoenn-victory-cross",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-victory-cross",
+      "after": "hoenn-first-elite-four",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
     }
   ],
   "storyRequirements": [

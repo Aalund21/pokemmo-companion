@@ -148,7 +148,7 @@ document.addEventListener('click',e=>{
 let guidePage=null,guideScope='';
 function guideRegionalLeagueSteps(r,run){
  const L=V5LeagueAttempts,summary=L.overview(V().drafts.leagueAttemptsV5||[],run,r);
- const note=r.region==='Johto'?'First-story Johto League: defeat Will, Koga, Bruno, Karen and Champion Lance consecutively in one attempt. A loss resets the attempt.':r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
+ const note=r.region==='Johto'?'First-story Johto League: defeat Will, Koga, Bruno, Karen and Champion Lance consecutively in one attempt. A loss resets the attempt.':r.region==='Unova'?'First-story Elite Four: win all four in one attempt, in any order. Alder is not part of this story clear.':r.region==='Hoenn'?'First-story Hoenn League: defeat Sidney, Phoebe, Glacia, Drake and Champion Wallace consecutively in one attempt. A loss resets the attempt.':'First-story Kanto League: defeat Lorelei, Bruno, Agatha, Lance and Champion Gary consecutively in one attempt. A loss resets the attempt.';
  if(!summary||['reference-review','history-review'].includes(summary.state))return [{title:'Review the Elite Four reference',note,done:false,keys:[]}];
  if(['not-started','restart-required'].includes(summary.state))return [{title:'Start Elite Four attempt',note:note+(summary.state==='restart-required'?' Earlier failed-attempt wins do not carry over.':''),done:false,keys:[],leagueEvent:{kind:'start',opponent:null}}];
  return summary.rows.map(x=>({title:x.name,note:note+' · '+summary.done+'/'+summary.total+' wins in the current attempt.',done:x.state==='won',keys:[JSON.stringify([r.id,'trainers',x.id])],leagueEvent:x.state==='next'?{kind:'victory',opponent:x.id}:null}));
@@ -161,7 +161,7 @@ function guideLeagueButtons(step,r,run){
 function guideSteps(r,run,o,ctx,q,g){
  const h=V().drafts.storyEvidenceV5||[],refs=[...V5ChallengeReference.objectives,...V5ChallengeReference.storyReviewCandidates];
  const plan=C.storySequenceEvidence(run,r.region,V5Routes,h,null,null);
- const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
+ const finale=['unova:pokemon-league','unova:n-s-castle','unova:nuvema-town','kanto:indigo-plateau','johto:indigo-plateau','hoenn:ever-grande-city'].includes(r.id)?V5RegionalFinale.status(h,V().drafts.leagueAttemptsV5||[],run,V5Routes,r.region,V5LeagueAttempts):null;
  const options=new Map(C.guideActionOptions(r).map(x=>[x.id,x]));
  const objectives=new Map(o.rows.map(x=>[x.key,x])),blocked=new Set((ctx.blockedObjectives||[]).map(x=>x.key));
  const used=new Set(),steps=[],storyOnly=['story','rush'].includes(run.rules.mode);
@@ -185,6 +185,7 @@ function guideSteps(r,run,o,ctx,q,g){
     (row.id==='cerulean-rocket'&&q.id==='kanto-gym1'&&observed.has('kanto-misty-win'))||
     (row.id==='azalea-silver'&&q.id==='johto-gym1'&&observed.has('johto-bugsy-win'))||
     (row.id==='petalburg-surf'&&q.id==='hoenn-gym4'&&observed.has('hoenn-norman-win')&&observed.has('hoenn-norman-facade'))||
+    (row.id==='mossdeep-dive'&&q.id==='hoenn-gym6'&&observed.has('hoenn-tate-liza')&&observed.has('hoenn-space-center'))||
     (row.id==='goldenrod-squirt'&&q.id==='johto-gym2'&&observed.has('johto-whitney-badge'))||
     (row.id==='ecruteak-clear-bell'&&q.id==='ecruteak-kimono'&&observed.has('johto-kimono-sequence'))||
     (row.id==='ecruteak-clear-bell'&&q.id==='johto-kimono-sequence'&&observed.has('ecruteak-kimono'))));
@@ -247,7 +248,30 @@ function guideSteps(r,run,o,ctx,q,g){
     'hoenn-route119-fly':['route119-rival'],
     'route120-scope':['hoenn-route119-fly'],
     'fortree-gym-blocker':['route120-scope'],
-    'hoenn-winona-win':['fortree-gym-blocker']};
+    'hoenn-winona-win':['fortree-gym-blocker'],
+    'hoenn-lilycove-center':['hoenn-winona-win'],
+    'hoenn-pyre-aqua':['hoenn-lilycove-center'],
+    'pyre-magma-emblem':['hoenn-pyre-aqua'],
+    'hoenn-magma-approach':['pyre-magma-emblem'],
+    'magma-maxie':['hoenn-magma-approach'],
+    'hoenn-slateport-theft':['magma-maxie'],
+    'hoenn-aqua-approach':['hoenn-slateport-theft'],
+    'aqua-matt':['hoenn-aqua-approach'],
+    'hoenn-tate-liza':['aqua-matt'],
+    'hoenn-space-center':['hoenn-tate-liza'],
+    'mossdeep-dive':['hoenn-space-center'],
+    'hoenn-seafloor-approach':['mossdeep-dive'],
+    'seafloor-archie':['hoenn-seafloor-approach'],
+    'hoenn-pacifidlog-center':['seafloor-archie'],
+    'hoenn-sootopolis-steven':['hoenn-pacifidlog-center'],
+    'origin-wallace':['hoenn-sootopolis-steven'],
+    'sky-pillar-rayquaza':['origin-wallace'],
+    'sootopolis-resolution':['sky-pillar-rayquaza'],
+    'hoenn-waterfall':['sootopolis-resolution'],
+    'hoenn-juan-win':['hoenn-waterfall'],
+    'hoenn-victory-wally':['hoenn-juan-win'],
+    'hoenn-victory-cross':['hoenn-victory-wally'],
+    'hoenn-first-elite-four':['hoenn-victory-cross']};
    if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;
    if(storyOnly&&(row.classification==='optional'||row.proposedClassification==='optional'))continue;
   }
@@ -309,8 +333,8 @@ function guideSteps(r,run,o,ctx,q,g){
   if(row.id==='tower-fuji-flute'&&!observed.has('tower-rocket-rescue')&&!observed.has('tower-fuji-flute'))continue;
   if(['tower-ghost','tower-rocket-rescue'].includes(row.id)&&!observed.has('hideout-scope')&&!observed.has(row.id))continue;
 
-  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-champion'&&r.id==='johto:indigo-plateau')continue;
-  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-elite-four'&&r.id==='johto:indigo-plateau'){
+  if(row.id==='kanto-first-champion'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-champion'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-champion'&&r.id==='hoenn:ever-grande-city')continue;
+  if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'||row.id==='kanto-first-elite-four'&&r.id==='kanto:indigo-plateau'||row.id==='johto-first-elite-four'&&r.id==='johto:indigo-plateau'||row.id==='hoenn-first-elite-four'&&r.id==='hoenn:ever-grande-city'){
    steps.push(...guideRegionalLeagueSteps(r,run));continue;
   }
   if(row.id==='nuvema-looker-dialogue'&&finale?.rows[3]?.state!=='done')continue;
@@ -361,7 +385,7 @@ function guideSteps(r,run,o,ctx,q,g){
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
  const hoennVisit=C.guideHoennReturnVisit(run,r,plan);
- if(hoennVisit)steps.push({title:hoennVisit.id==='after-norman'?'Confirm the Balance Badge':'Return to Devon after the rescue',note:hoennVisit.id==='after-norman'?'Confirm Norman’s completed gym battle before talking to Wally’s family for Surf.':'Confirm that you have returned to Rustboro with the recovered goods. Returning does not record the separate letter and gifts.',done:false,keys:[],hoennVisit:hoennVisit.id});
+ if(hoennVisit)steps.push({title:hoennVisit.id==='after-norman'?'Confirm the Balance Badge':hoennVisit.id==='after-space-center'?'Return to Mossdeep after the Space Center':'Return to Devon after the rescue',note:hoennVisit.id==='after-norman'?'Confirm Norman’s completed gym battle before talking to Wally’s family for Surf.':hoennVisit.id==='after-space-center'?'Confirm the actual return to Mossdeep after the Space Center; speak to Steven in his house for Dive.':'Confirm that you have returned to Rustboro with the recovered goods. Returning does not record the separate letter and gifts.',done:false,keys:[],hoennVisit:hoennVisit.id});
  const johtoVisit=C.guideJohtoReturnVisit(run,r,plan);
  if(johtoVisit)steps.push({title:johtoVisit.id==='medicine-return'?'Return to Jasmine with the SecretPotion':johtoVisit.id==='rocket-takeover'?'Return to Goldenrod during the Rocket takeover':'Return to Ecruteak for the Kimono Girl challenge',note:'Confirm the actual return visit; this does not record the separate story action as complete.',done:false,keys:[],johtoVisit:johtoVisit.id});
  const parcelVisit=C.guidePalletParcelVisit(run,r,plan);
@@ -370,6 +394,7 @@ function guideSteps(r,run,o,ctx,q,g){
  if(stage)steps.push({title:'Win the Striaton Gym badge',note:'After winning the gym battle, confirm the badge here so the Guide can take you to Fennel for Cut.',done:false,keys:[],visit:stage.id});
  steps.push(...C.guideEncounterSteps(q,g));
  const next=C.guideStoryHandoff(run,r,V5Routes,plan,ctx.exitBlock);
+ if(r.id==='hoenn:ever-grande-city'&&observed.has('hoenn-victory-cross')&&finale?.ready)steps.push({title:'Hoenn storyline complete',note:'All four Elite Four battles and Champion Wallace are confirmed in a single attempt. Optional Battle Frontier and postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='johto:indigo-plateau'&&finale?.ready)steps.push({title:'Johto storyline complete',note:'All four Elite Four battles and Champion Lance are confirmed in a single attempt. Optional postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='kanto:indigo-plateau'&&finale?.ready)steps.push({title:'Kanto storyline complete',note:'All four Elite Four battles and Champion Gary are confirmed in a single attempt. Optional Sevii Island and postgame goals remain separate.',done:true,keys:[]});
  if(r.id==='unova:nuvema-town'&&finale?.ready)steps.push({title:'Unova storyline complete',note:'The first Elite Four, Zekrom, N, Ghetsis, and Looker dialogue are confirmed in this run. Optional postgame, catch and collection goals are separate.',done:true,keys:[]});
@@ -426,7 +451,7 @@ document.addEventListener('click',e=>{
  if(hoenn&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||hoenn.dataset.guideHoennVisit!==run.id)return;
   const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideHoennReturnVisit(run,r,plan);
-  if(stage&&confirm(stage.id==='after-norman'?'Did you actually win the Balance Badge from Norman in this run?':'Have you returned to Devon in Rustboro with the recovered goods in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:stage.id==='after-norman'?'Player confirmed actual Balance Badge victory.':'Player confirmed actual return after the Rusturf rescue.'},at);guidePage=null;save();rerender()}
+  if(stage&&confirm(stage.id==='after-norman'?'Did you actually win the Balance Badge from Norman in this run?':stage.id==='after-space-center'?'Have you returned to Mossdeep after resolving the Space Center incident in this run?':'Have you returned to Devon in Rustboro with the recovered goods in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:stage.id==='after-norman'?'Player confirmed actual Balance Badge victory.':stage.id==='after-space-center'?'Player confirmed actual return after the Space Center incident.':'Player confirmed actual return after the Rusturf rescue.'},at);guidePage=null;save();rerender()}
   return;
  }
  const johto=e.target.closest('[data-guide-johto-visit]');
