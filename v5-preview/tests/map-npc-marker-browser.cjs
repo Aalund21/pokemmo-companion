@@ -265,7 +265,7 @@ const {chromium}=require('playwright');
     const captainRec=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='BPRE'&&r.section==='1_11'&&r.key==='object0');
     assert.deepEqual(captainRec.giftIds,['hm-cut-12']);
     const captainNative={key:captainRec.key,type:captainRec.type,script:captainRec.script,x:captainRec.x,z:captainRec.z,graphics:captainRec.graphics,role:captainRec.role};
-    const captain=regionalMarkerAnnotation('BPRE','1_11',captainNative),wrongCaptain=regionalMarkerAnnotation('BPRE','1_11',{...captainNative,key:'object99',x:6});
+    const captain=regionalMarkerAnnotation('BPRE','1_11',captainNative),wrongCaptain=regionalMarkerAnnotation('BPRE','1_11',{...captainNative,key:'object99',x:9,z:7});
     assert.equal(captain.referenceGift,true);assert.equal(wrongCaptain.referenceGift,undefined);
     await page.evaluate(({captain,wrongCaptain})=>{
      document.querySelector('main').replaceChildren();
