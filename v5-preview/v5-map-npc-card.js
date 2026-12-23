@@ -48,7 +48,7 @@ function itemKind(m){
 const normalizedItemName=n=>typeof n==='string'?n.normalize('NFKC').toLowerCase().replace(/[\s'’‐–—-]+/g,''):'';
 function itemFloor(n){
  if(typeof n!=='string')return null;
- const hits=n.toUpperCase().match(/\b(?:B[1-9]F|[1-9]F)\b/g)||[];
+ const hits=n.toUpperCase().match(/\b(?:B[1-9]\d{0,2}F|[1-9]\d{0,2}F)\b/g)||[];
  return new Set(hits).size===1?hits[0]:null;
 }
 function regionalItemCandidate(m,ref){
