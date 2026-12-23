@@ -17,6 +17,6 @@ test('fresh index remains identical to direct resolution for each current catalo
  const index=R.alphaAreaIndex(routes),map=new Map([...index.byArea.values()].flat().concat(index.unresolved).map(x=>[x.row,x.link]));
  a.equal(map.size,R.alpha.length);
  for(const row of R.alpha)a.deepEqual(map.get(row),R.resolveAlphaArea(row,routes));
- a.equal(index.matched,259);a.equal(index.unresolved.length,19);
+ a.equal(index.matched,262);a.equal(index.unresolved.length,16);
  a.ok(R.alpha.every(x=>x.live===false&&x.observedAt===null&&x.currentVerified===false));
 });
