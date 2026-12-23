@@ -168,7 +168,12 @@ function guideSteps(r,run,o,ctx,q,g){
  if(r.id==='unova:pokemon-league')used.add(JSON.stringify([r.id,'trainers','npc:unova:pokemon-league:champion-alder']));
  const visit=r.id==='unova:striaton-city'?C.storyGuideVisit(run,r):null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
- const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&
+ const openingSuperseded={
+ 'nuvema-xtransceiver':['nuvema-dex','accumula-n'],'nuvema-bianca-house':['nuvema-dex','accumula-n'],'nuvema-cheren-lab':['nuvema-dex','accumula-n'],
+ 'nuvema-town-map':['accumula-n','route2-bianca'],'route1-juniper-balls':['accumula-n','route2-bianca'],'route1-bianca-check':['accumula-n','route2-bianca'],
+ 'accumula-center':['accumula-n'],'route2-running-shoes':['route2-bianca']};
+ const superseded=id=>!observed.has(id)&&(openingSuperseded[id]||[]).some(x=>observed.has(x));
+ const localPrerequisiteMissing=row=>row.previous.some(q=>q.areaId===r.id&&q.state!=='observed'&&!superseded(q.id)&&
   !(row.id==='striaton-cut'&&q.id==='unova-gym0'&&visit?.valid&&visit.current.order>=1)&&
   !((row.id==='castelia-bianca'&&q.id==='unova-gym2'&&observed.has('castelia-insect-badge'))||
     (row.id==='driftveil-bianca'&&q.id==='unova-gym4'&&observed.has('driftveil-quake-badge'))||
@@ -184,6 +189,7 @@ function guideSteps(r,run,o,ctx,q,g){
   const ref=refs.find(x=>x.id===row.id),guide=options.get(row.id);
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
+  if(superseded(row.id))continue;
   if(row.id==='unova-first-elite-four'&&r.id==='unova:pokemon-league'){
    steps.push(...guideUnovaLeagueSteps(r,run));continue;
   }
@@ -262,7 +268,8 @@ function activeGuide(r,run,o,ctx,q,g){
   const event=C.guideActionTarget(r,walkTarget)||V5ChallengeReference.storyReviewCandidates.find(x=>
    x.areaId===r.id&&x.targets.some(([kind,id])=>JSON.stringify([r.id,kind,id])===walkTarget));
   if(['nuvema-starter','nuvema-bianca','nuvema-cheren'].includes(event?.id))mapQuery.set('room','bedroom');
-  if(event?.id==='nuvema-looker-dialogue')mapQuery.set('room','downstairs');
+  if(['nuvema-xtransceiver','nuvema-looker-dialogue'].includes(event?.id))mapQuery.set('room','downstairs');
+  if(event?.id==='nuvema-dex')mapQuery.set('room','lab');
  }
  if(r.region==='Unova'&&target?.handoff&&!target.advisoryHandoff)mapQuery.set('nextExit',target.handoff.name);
  const url='./unova-local-review.html?'+mapQuery;

@@ -84,6 +84,10 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'nuvema-bianca-house':['dialogue-completed','Speak with Bianca at her house'],
+ 'nuvema-cheren-lab':['dialogue-completed','Meet Cheren outside Juniper’s lab'],
+ 'route1-bianca-check':['dialogue-completed','Complete Bianca’s Route 1 dialogue'],
+ 'accumula-center':['dialogue-completed','Complete Juniper’s Pokémon Center introduction'],
  'opelucid-legend-badge':['guide-battle-won','Win the Legend Badge'],
  'victory-road-ascent':['sequence-completed','Reach Victory Road’s upper exit'],
  'mistralton-jet-badge':['guide-battle-won','Win Skyla’s Jet Badge'],

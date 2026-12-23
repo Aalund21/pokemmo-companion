@@ -8,7 +8,8 @@ function safe(source){
  return !/^(?:['"]use strict['"]|#!)/.test(head)&&!/(?:\bcurrentScript\b|\bimport\s*\(|\bdocument\s*\.\s*write\s*\(|\bsourceMappingURL\b)/.test(source);
 }
 // The hosted startup budget includes the icon, not just scripts. Keep the byte ceiling unchanged.
-function bundleHtml(html,read,{maxFiles=14,maxBytes=524288}={}){
+// A group may include up to 18 small classic scripts; this leaves room for growing reference data.
+function bundleHtml(html,read,{maxFiles=18,maxBytes=524288}={}){
  if(!Number.isInteger(maxFiles)||maxFiles<2||maxFiles>24||!Number.isInteger(maxBytes)||maxBytes<1024||maxBytes>1048576)throw Error('Invalid bundle limits');
  const groups=[],files=new Map(),seen=new Set();let pending=[],size=0,out='',cursor=0,original=0;
  function flush(){
