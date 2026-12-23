@@ -667,6 +667,23 @@
       "rewardStatus": "Community rebattle table reported 1,248 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
       "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
       "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:veilstone-city:gym-black-belt-jeffery",
+      "name": "Black Belt Jeffery",
+      "team": [
+        {
+          "species": null,
+          "level": 28
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Veilstone_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -675,6 +692,6 @@
   ],
   "coverage": {
     "items": "Eight outdoor table rows reviewed; interior items separate",
-    "trainers": "Two separate story grunts; gym and HQ battles separate; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
+    "trainers": "Two separate story grunts; gym and HQ battles separate; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

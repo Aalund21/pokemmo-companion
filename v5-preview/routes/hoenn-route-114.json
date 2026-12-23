@@ -136,6 +136,169 @@
       "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
       "rewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
       "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:hoenn:route-114:fisherman-nolan-source",
+      "name": "Fisherman Nolan",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:picnicker-charlotte-source",
+      "name": "Picnicker Charlotte",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:fisherman-kai-source",
+      "name": "Fisherman Kai",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:fisherman-claude-source",
+      "name": "Fisherman Claude",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        },
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 17
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:picnicker-nancy-source",
+      "name": "Picnicker Nancy",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:camper-shane-source",
+      "name": "Camper Shane",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:hiker-lucas-source",
+      "name": "Hiker Lucas",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:picnicker-angelina-source",
+      "name": "Picnicker Angelina",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 288,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
+    },
+    {
+      "id": "npc:hoenn:route-114:hiker-lenny-source",
+      "name": "Hiker Lenny",
+      "team": [
+        {
+          "species": null,
+          "level": 18
+        },
+        {
+          "species": null,
+          "level": 18
+        }
+      ],
+      "listedReward": 720,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_114"
     }
   ],
   "navigationNotes": [
@@ -143,6 +306,6 @@
   ],
   "coverage": {
     "items": "Source-listed PokeMMO items reviewed; current-game verification pending",
-    "trainers": "Partial source review, additional trainers unknown"
+    "trainers": "Partial source review, additional trainers unknown Further source-listed trainer levels and payouts linked to original map references; current species and positions unverified."
   }
 }

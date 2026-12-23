@@ -677,6 +677,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:pewter-city:gym-camper-liam",
+      "name": "Camper Liam",
+      "team": [
+        {
+          "species": null,
+          "level": 10
+        },
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 220,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pewter_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -685,7 +706,7 @@
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified",
+    "trainers": "Selected source-listed battles; unresolved species retained; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },

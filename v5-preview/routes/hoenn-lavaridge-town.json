@@ -706,6 +706,138 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-kindler-jeff",
+      "name": "Kindler Jeff",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-kindler-jace",
+      "name": "Kindler Jace",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-hiker-eli",
+      "name": "Hiker Eli",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 1040,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-kindler-cole",
+      "name": "Kindler Cole",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-cooltrainer-gerald",
+      "name": "Cooltrainer Gerald",
+      "team": [
+        {
+          "species": null,
+          "level": 27
+        }
+      ],
+      "listedReward": 1296,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-kindler-axle",
+      "name": "Kindler Axle",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-kindler-keegan",
+      "name": "Kindler Keegan",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:lavaridge-town:gym-battle-girl-danielle",
+      "name": "Battle Girl Danielle",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 624,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -714,6 +846,6 @@
   ],
   "coverage": {
     "items": "Six listed rows; egg label discrepancy retained",
-    "trainers": "Gym leader in prose, no battle cards; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "Gym leader in prose, no battle cards; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

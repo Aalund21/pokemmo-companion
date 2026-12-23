@@ -676,6 +676,108 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-battle-girl-laura",
+      "name": "Battle Girl Laura",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-battle-girl-lilith",
+      "name": "Battle Girl Lilith",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-sailor-brenden",
+      "name": "Sailor Brenden",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-black-belt-takao",
+      "name": "Black Belt Takao",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-black-belt-cristian",
+      "name": "Black Belt Cristian",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:dewford-town:gym-battle-girl-jocelyn",
+      "name": "Battle Girl Jocelyn",
+      "team": [
+        {
+          "species": null,
+          "level": 15
+        }
+      ],
+      "listedReward": 360,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Dewford_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -684,7 +786,7 @@
   ],
   "coverage": {
     "items": "Three supplied item table entries reviewed",
-    "trainers": "No town trainer section on supplied page; gym separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "No town trainer section on supplied page; gym separate; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "encounterSectors": [
     {

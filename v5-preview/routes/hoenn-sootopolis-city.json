@@ -720,6 +720,208 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-beauty-connie",
+      "name": "Beauty Connie",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · B1F (Lowest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-lass-andrea",
+      "name": "Lass Andrea",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 672,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · B1F (Lowest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-lady-daphne",
+      "name": "Lady Daphne",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2856,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · B1F (Middle Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-pokefan-annika",
+      "name": "Pokéfan Annika",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · B1F (Middle Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-beauty-tiffany",
+      "name": "Beauty Tiffany",
+      "team": [
+        {
+          "species": null,
+          "level": 42
+        },
+        {
+          "species": null,
+          "level": 42
+        }
+      ],
+      "listedReward": 2352,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-lass-crissy",
+      "name": "Lass Crissy",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 656,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-pokefan-bethany",
+      "name": "Pokéfan Bethany",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2296,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-beauty-olivia",
+      "name": "Beauty Olivia",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        },
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2296,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-lady-brianna",
+      "name": "Lady Brianna",
+      "team": [
+        {
+          "species": null,
+          "level": 43
+        }
+      ],
+      "listedReward": 2924,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
+    },
+    {
+      "id": "npc:hoenn:sootopolis-city:gym-beauty-bridget",
+      "name": "Beauty Bridget",
+      "team": [
+        {
+          "species": null,
+          "level": 41
+        }
+      ],
+      "listedReward": 2408,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sootopolis_Gym",
+      "location": "Gym · BF1 (Highest Level)"
     }
   ],
   "navigationNotes": [
@@ -729,6 +931,6 @@
   ],
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",
-    "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

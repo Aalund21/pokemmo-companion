@@ -104,6 +104,97 @@
       "teamStatus": "PokeMMO player guide identifies trainer; current team and repeat eligibility not independently verified.",
       "rewardStatus": "2018 player guide reported 1,920 Pokéyen under its historical run conditions; not a base or guaranteed current payout.",
       "source": "https://forums.pokemmo.com/index.php?/topic/78268-pokemmo-money-2018/&comment=1571159&do=findComment"
+    },
+    {
+      "id": "npc:hoenn:route-118:youngster-deandre-source",
+      "name": "Youngster Deandre",
+      "team": [
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        },
+        {
+          "species": null,
+          "level": 14
+        }
+      ],
+      "listedReward": 224,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118"
+    },
+    {
+      "id": "npc:hoenn:route-118:fisherman-wade-source",
+      "name": "Fisherman Wade",
+      "team": [
+        {
+          "species": null,
+          "level": 16
+        }
+      ],
+      "listedReward": 640,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118"
+    },
+    {
+      "id": "npc:hoenn:route-118:fisherman-barny-source",
+      "name": "Fisherman Barny",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1000,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118"
+    },
+    {
+      "id": "npc:hoenn:route-118:bird-keeper-chester-source",
+      "name": "Bird Keeper Chester",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        },
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 800,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118"
+    },
+    {
+      "id": "npc:hoenn:route-118:bird-keeper-perry-source",
+      "name": "Bird Keeper Perry",
+      "team": [
+        {
+          "species": null,
+          "level": 26
+        }
+      ],
+      "listedReward": 832,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_118"
     }
   ],
   "navigationNotes": [
@@ -112,7 +203,7 @@
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown"
+    "trainers": "Partial source review; additional trainers unknown Further source-listed trainer levels and payouts linked to original map references; current species and positions unverified."
   },
   "throughReview": [
     {

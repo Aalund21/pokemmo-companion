@@ -721,6 +721,140 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-juggler-nate",
+      "name": "Juggler Nate",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-juggler-kayden",
+      "name": "Juggler Kayden",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-juggler-kirk",
+      "name": "Juggler Kirk",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1520,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-tamer-edgar",
+      "name": "Tamer Edgar",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1520,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-tamer-phil",
+      "name": "Tamer Phil",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:fuchsia-city:gym-juggler-shawn",
+      "name": "Juggler Shawn",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1560,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fuchsia_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -732,6 +866,6 @@
   ],
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
-    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified."
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

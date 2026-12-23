@@ -743,6 +743,210 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-preston",
+      "name": "Psychic Preston",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Entrance Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-maura",
+      "name": "Psychic Maura",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Entrance Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-samantha",
+      "name": "Psychic Samantha",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · West-Central Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-blake",
+      "name": "Psychic Blake",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · West-Central Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-macey",
+      "name": "Psychic Macey",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Southeast Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-gentleman-clifford",
+      "name": "Gentleman Clifford",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2240,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Southeast Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-hex-maniac-kathleen",
+      "name": "Hex Maniac Kathleen",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Southeast Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-nicholas",
+      "name": "Psychic Nicholas",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Southeast Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-gentleman-nate",
+      "name": "Gentleman Nate",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2240,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Northwest Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-virgil",
+      "name": "Psychic Virgil",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Northwest Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-hex-maniac-sylvia",
+      "name": "Hex Maniac Sylvia",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Northwest Room"
+    },
+    {
+      "id": "npc:hoenn:mossdeep-city:gym-psychic-hannah",
+      "name": "Psychic Hannah",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Mossdeep_Gym&oldid=65228",
+      "location": "Gym · Northwest Room"
     }
   ],
   "navigationNotes": [
@@ -752,6 +956,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "Source-listed area battles; species and exact tiles require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

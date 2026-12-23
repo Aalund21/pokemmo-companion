@@ -713,6 +713,125 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-randall",
+      "name": "Cooltrainer Randall",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Speed Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-mary",
+      "name": "Cooltrainer Mary",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Accuracy Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-parker",
+      "name": "Cooltrainer Parker",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Confusion Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-alexia",
+      "name": "Cooltrainer Alexia",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Defense Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-george",
+      "name": "Cooltrainer George",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Recovery Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-jody",
+      "name": "Cooltrainer Jody",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · Strength Room"
+    },
+    {
+      "id": "npc:hoenn:petalburg-city:gym-cooltrainer-berke",
+      "name": "Cooltrainer Berke",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 1392,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Petalburg_Gym",
+      "location": "Gym · One-Hit KO Room"
     }
   ],
   "navigationNotes": [
@@ -722,7 +841,7 @@
   ],
   "coverage": {
     "items": "Selected listed entries; completeness unverified",
-    "trainers": "Source-listed battles; species unresolved where not visible; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
+    "trainers": "Source-listed battles; species unresolved where not visible; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   },
