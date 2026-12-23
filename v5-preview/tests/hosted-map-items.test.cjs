@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1094);
+ assert.equal(regionalRecords.length,1343);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1356);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1287);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1245);
+ assert.equal(regionalActorRecords.length,1372);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1292);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1250);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -495,7 +495,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,11);
+ const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,12);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -616,4 +616,26 @@ test('new gym trainer cards link only exact gym marker and retain source-listed 
  }
  const shadow=regionalRecords.find(r=>r.area==='Route 210'&&r.id==='shadow');assert.equal(shadow.name,'TM - Shadow Ball');
  const defog=regionalRecords.find(r=>r.area==='Solaceon Ruins'&&r.id==='hm-defog');assert.equal(defog.name,'HM - Defog');
+});
+
+test('dojo reward balls and Koichi share one exclusive objective group; source-linked city gifts remain actor-specific',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const rows=['kanto-saffron-city','kanto-pewter-city','hoenn-rustboro-city','hoenn-route-104'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const regional=(code,section,key,area,region)=>{
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);
+  const {type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
+  const marker={key,type,script,role,x,z,graphics,...(nativeTrainerName?{nativeTrainerName,nativeTrainerClass}:{})};
+  return regionalInteractionCandidate({...regionalMarkerAnnotation(code,section,marker),type:'regional',sectionId:section},lookup(area,region));
+ };
+ const koichi=regional('BPRE','14_2','object4','Saffron City','Kanto'),lee=regional('BPRE','14_2','object5','Saffron City','Kanto'),chan=regional('BPRE','14_2','object6','Saffron City','Kanto');
+ assert.equal(koichi.trainer.id,'npc:kanto:saffron-city:dojo-koichi');
+ assert.deepEqual(koichi.gifts.map(g=>g.id),['dojo-hitmonlee','dojo-hitmonchan']);
+ assert.deepEqual(lee.gifts.map(g=>g.id),['dojo-hitmonlee']);assert.deepEqual(chan.gifts.map(g=>g.id),['dojo-hitmonchan']);
+ assert.ok([...koichi.gifts,...lee.gifts,...chan.gifts].every(g=>g.choiceGroup==='saffron-dojo-gift'));
+ const amber=regional('BPRE','6_0','object2','Pewter City','Kanto');
+ assert.deepEqual(amber.gifts.map(g=>g.id),['museum-amber']);
+ assert.equal(regionalActorRecords.some(r=>r.code==='BPRE'&&r.section==='6_0'&&r.key==='object5'),false); // disputed TM/tutor not assigned
+ for(const key of ['object0','object2'])assert.deepEqual(regional('BPEE','11_2',key,'Rustboro City','Hoenn').gifts.map(g=>g.id),['stone-letter','stone-pokenav','devon-exp']);
 });
