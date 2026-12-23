@@ -68,7 +68,8 @@
       "location": "NW part",
       "quantity": null,
       "requires": null,
-      "floor": "5F"
+      "floor": "5F",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Pokémon_Tower"
     },
     {
       "id": "cleanse-tag-5f-center",

@@ -104,18 +104,20 @@
       "name": "Great Ball",
       "kind": "hidden",
       "location": "Gravestone NW at end of fourth ledge",
-      "floor": "Summit",
+      "floor": "Lower exterior approach",
       "quantity": null,
-      "requires": []
+      "requires": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mt._Pyre"
     },
     {
       "id": "summit-leppa-berry-2",
       "name": "Leppa Berry",
       "kind": "hidden",
       "location": "SW gravestone past grass on fourth ledge",
-      "floor": "Summit",
+      "floor": "Lower exterior approach",
       "quantity": null,
-      "requires": []
+      "requires": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mt._Pyre"
     },
     {
       "id": "summit-magma-emblem-3",
@@ -143,7 +145,8 @@
       "location": "SW gravestone",
       "floor": "Summit",
       "quantity": null,
-      "requires": []
+      "requires": [],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mt._Pyre"
     }
   ],
   "trainers": [

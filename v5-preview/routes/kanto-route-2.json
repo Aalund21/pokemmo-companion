@@ -61,7 +61,8 @@
       "kind": "item",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://pokemmo.shoutwiki.com/wiki/Kanto_Route_2"
     },
     {
       "id": "aide-flash",

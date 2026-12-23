@@ -45,15 +45,28 @@
     },
     {
       "id": "full-restore",
-      "name": "Full Restore",
-      "location": "Other Strength side path",
+      "name": "Hyper Potion",
+      "location": "Southeast of Hiker Daryl",
       "requires": [
         "Strength"
       ],
       "kind": "item",
-      "quantity": null,
-      "source": "https://forums.pokemmo.com/index.php?/topic/10855-storyline-guide-sevii-island-walkthrough/",
-      "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+      "quantity": 1,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/ruin-valley",
+      "note": "Historical Full Restore name differs from PokeMMO location table and walkthrough; preserve saved collectible ID.",
+      "requirementsUnknown": true
+    },
+    {
+      "id": "ultra-ball",
+      "name": "Ultra Ball",
+      "kind": "item",
+      "location": "Southeastern corner of valley",
+      "quantity": 1,
+      "requires": [
+        "Strength"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/ruin-valley"
     }
   ],
   "trainers": [

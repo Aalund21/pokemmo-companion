@@ -70,7 +70,8 @@
       "kind": "hidden",
       "location": "South of left-hand woman in hot springs",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://pokemmo.shoutwiki.com/wiki/Lavaridge_Town"
     },
     {
       "id": "wobbuffet-egg",

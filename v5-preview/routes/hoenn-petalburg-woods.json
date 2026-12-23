@@ -65,7 +65,8 @@
       "location": "Main section, below northwest corner",
       "quantity": 1,
       "kind": "item",
-      "requires": []
+      "requires": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "parlyz",
@@ -83,7 +84,8 @@
       "kind": "item",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "hidden-ball",
@@ -99,7 +101,8 @@
       "location": "Bare tile in southeast grass",
       "quantity": 1,
       "kind": "hidden",
-      "requires": []
+      "requires": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "mushroom-ne",
@@ -109,7 +112,8 @@
       "kind": "hidden",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "mushroom-recess",
@@ -119,7 +123,8 @@
       "kind": "hidden",
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
   "trainers": [

@@ -76,7 +76,8 @@
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-120"
     },
     {
       "id": "rare-cut",
@@ -86,7 +87,8 @@
       "quantity": 1,
       "requires": [
         "Cut"
-      ]
+      ],
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-120"
     },
     {
       "id": "revive-hidden",
@@ -112,7 +114,8 @@
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
-      "note": "Devon Scope gate"
+      "note": "Devon Scope gate",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-120"
     },
     {
       "id": "sitrus",
@@ -120,7 +123,8 @@
       "kind": "item",
       "location": "Grass bend near Route 121",
       "quantity": 1,
-      "requires": null
+      "requires": null,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/hoenn-route-120"
     },
     {
       "id": "zinc",

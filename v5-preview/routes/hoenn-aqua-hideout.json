@@ -43,7 +43,8 @@
       "location": "First room east warp",
       "quantity": 1,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B1F",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Aqua_Hideout"
     },
     {
       "id": "nest-ball-3",

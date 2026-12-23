@@ -55,25 +55,30 @@
       "location": "Rock",
       "quantity": 1,
       "requires": null,
-      "floor": "1F"
+      "floor": "1F",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
     },
     {
       "id": "max-revive-2f",
       "name": "Max Revive",
       "kind": "item",
-      "location": "Floor pickup",
+      "location": "Northeastern corner close to Tamer George",
       "quantity": 1,
       "requires": null,
-      "floor": "2F"
+      "floor": "3F",
+      "note": "Floor reconciled from source location and native map; saved collectible ID preserved.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
     },
     {
       "id": "protector-3f",
       "name": "Protector",
       "kind": "item",
-      "location": "Floor pickup",
+      "location": "Upper-left interior floor pickup",
       "quantity": 1,
       "requires": null,
-      "floor": "3F"
+      "floor": "2F",
+      "note": "Floor reconciled from source location and native map; saved collectible ID preserved.",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/victory-road-kanto"
     },
     {
       "id": "rare-candy-1f",
@@ -91,7 +96,8 @@
       "location": "Floor pickup",
       "quantity": 1,
       "requires": null,
-      "floor": "1F"
+      "floor": "1F",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/victory-road-kanto"
     },
     {
       "id": "tm-double-edge-3f",
@@ -106,10 +112,12 @@
       "id": "tm-focus-blast-3f",
       "name": "TM - Focus Blast",
       "kind": "item",
-      "location": "Floor pickup",
+      "location": "Lower-middle interior floor pickup",
       "quantity": 1,
       "requires": null,
-      "floor": "3F"
+      "floor": "2F",
+      "note": "Floor reconciled from source location and native map; saved collectible ID preserved.",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/victory-road-kanto"
     },
     {
       "id": "tm-hyper-beam-2f",
@@ -118,16 +126,19 @@
       "location": "Floor pickup",
       "quantity": 1,
       "requires": null,
-      "floor": "2F"
+      "floor": "2F",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
     },
     {
       "id": "tm-overheat-2f",
       "name": "TM - Overheat",
       "kind": "item",
-      "location": "Floor pickup",
+      "location": "West of the northeastern Max Revive",
       "quantity": 1,
       "requires": null,
-      "floor": "2F"
+      "floor": "3F",
+      "note": "Floor reconciled from source location and native map; saved collectible ID preserved.",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-kanto.html"
     }
   ],
   "trainers": [
