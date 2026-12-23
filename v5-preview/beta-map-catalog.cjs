@@ -3,6 +3,7 @@
 const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
+const {markerAnnotation}=require('./beta-map-content-links.cjs');
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -28,7 +29,7 @@ async function buildCatalog(index){
    if(seen.has(key)||!Number.isFinite(x)||!Number.isFinite(y))return;
    if(!cells.some(c=>x>=c.x&&y>=c.y&&x<c.x+c.size&&y<c.y+c.size))return;
    seen.add(key);const sprite=idFor(frame?.image);
-   result.push({key,type,x:x-minX,y:y-minY,label,conditional,...(sprite!==null&&frame.width>0&&frame.height>0?{sprite,sw:frame.width,sh:frame.height}:{}),...(record?.script!=null?{script:record.script}:{})});
+   result.push({key,type,x:x-minX,y:y-minY,label,conditional,...(sprite!==null&&frame.width>0&&frame.height>0?{sprite,sw:frame.width,sh:frame.height}:{}),...(record?.script!=null?{script:record.script}:{}),...(kind==='native'?markerAnnotation(zoneNames.get(zone),key,type,record):{})});
   }
   if(kind==='diagnostic'){
    if(!rail)return result;

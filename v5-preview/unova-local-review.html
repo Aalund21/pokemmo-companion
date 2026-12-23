@@ -551,7 +551,7 @@ function renderHostedCatalog(catalog,id,restore=null){
  const minus=el('button','−',tools),reset=el('button','Fit',tools),native=el('button','Original size',tools),plus=el('button','+',tools);minus.setAttribute('aria-label','Zoom out');reset.setAttribute('aria-label','Fit map');native.setAttribute('aria-label','Original image size');plus.setAttribute('aria-label','Zoom in');
  const layerMenu=el('details','',section);el('summary','Map layers',layerMenu);const layers=el('div','',layerMenu);layers.className='file';layers.style.margin='8px 0';
  function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=()=>draw(true);return c}
- const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
+ const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),itemsLayer=layer('Items & hidden items',!guideEmbed),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
  const viewport=el('div','',section);viewport.id='hostedAreaViewport';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
  const surface=el('div','',viewport);surface.style.cssText='position:relative;width:max-content;max-width:none';
  const art=el('div','',surface);art.style.position='relative';
@@ -840,13 +840,17 @@ function renderHostedCatalog(catalog,id,restore=null){
   })));
   if(id!==sequence||token!==drawId)return;
   if(!failures){interiorFit=indoorBounds(ctx,v);if(interiorFit){viewport.setAttribute('data-interior-fit','');scale();[viewport.scrollLeft,viewport.scrollTop]=savedCamera;}}
-  const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&(!m.conditional||conditional.checked)&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked));
+  const itemKind=m=>globalThis.V5MapNpcCard?.itemKind?.(m);
+  const markerRows=(v.markers||[]).filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<v.w&&m.y<v.h&&
+   (itemKind(m)?itemsLayer.checked:(!m.conditional||conditional.checked||(!guideEmbed&&m.referenceCandidate===true))&&(m.type==='actor'?actors.checked:m.type==='interactable'?objects.checked:(m.type==='warp'||m.type==='adjacent')?warps.checked&&!!resolveConnection(m):landmarks.checked)));
   const sprites=new Map();
   await Promise.all([...new Set(markerRows.filter(m=>m.type==='actor'&&Number.isInteger(m.sprite)&&m.sprite>=0&&m.sprite<3000).map(m=>m.sprite))].map(s=>new Promise(resolve=>{const im=new Image();im.onload=()=>{sprites.set(s,im);resolve()};im.onerror=()=>{onImageError();resolve()};im.src=imageUrl(s)})));
   if(id!==sequence||token!==drawId)return;
   for(const m of markerRows){const x=m.x*px,y=m.y*px,tile=px/32;ctx.save();ctx.globalAlpha=m.conditional?.65:1;let hit=[x-tile*.36,y-tile*.36,x+tile*.36,y+tile*.36];
    const sprite=sprites.get(m.sprite);
-   if(m.type==='actor'&&sprite&&m.sw>0&&m.sh>0){const w=m.sw*tile/16,h=m.sh*tile/16;ctx.drawImage(sprite,x-w/2,y+tile/2-h,w,h);hit=[x-w/2,y+tile/2-h,x+w/2,y+tile/2]}
+   const itemType=itemKind(m);
+   if(itemType&&(itemType==='hidden'||!sprite)){ctx.strokeStyle=itemType==='hidden'?'#e9e9e9':'#302b23';ctx.fillStyle='#f8cb64';ctx.lineWidth=Math.max(1,tile*.10);ctx.beginPath();ctx.arc(x,y,Math.max(2,tile*.23),0,Math.PI*2);if(itemType==='item')ctx.fill();ctx.stroke()}
+   else if(m.type==='actor'&&sprite&&m.sw>0&&m.sh>0){const w=m.sw*tile/16,h=m.sh*tile/16;ctx.drawImage(sprite,x-w/2,y+tile/2-h,w,h);hit=[x-w/2,y+tile/2-h,x+w/2,y+tile/2]}
    else if(!['warp','adjacent'].includes(m.type)){ctx.fillStyle=m.type==='actor'?'#f4ce64':m.type==='interactable'?'#d19af6':(m.type==='warp'||m.type==='adjacent')?'#64d9ec':m.type==='footage-registration'?'#f9a65a':'#a6b1bd';ctx.strokeStyle='#17202a';ctx.lineWidth=Math.max(1,tile*.13);ctx.beginPath();ctx.arc(x,y,Math.max(2,tile*.36),0,Math.PI*2);ctx.fill();ctx.stroke()}
    ctx.restore();shownMarkers.push({...m,cx:x,cy:y,hit});
   }
@@ -855,7 +859,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   if(Array.isArray(arrival)&&arrival.length===2&&arrival.every(Number.isFinite)&&arrival[0]>=0&&arrival[0]<v.w&&arrival[1]>=0&&arrival[1]<v.h){const [ax,ay]=arrival;if(!preserveCamera&&!interiorFit){viewport.scrollLeft=ax/v.w*canvas.clientWidth-viewport.clientWidth/2;viewport.scrollTop=ay/v.h*canvas.clientHeight-viewport.clientHeight/2}}
   exitLayoutKey='';layoutExits();
   summary.textContent='Map landmarks ('+markerRows.length+')';
-  for(const m of markerRows){const b=el('button',m.label+(m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};
+  for(const m of markerRows){const b=el('button',m.label+(m.referenceCandidate?' · reference':m.conditional?' · conditional':''),records);b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>{if(openConnection(m))return;if(npcCard&&(m.type==='actor'||m.type==='interactable')){npcCard.open(area.name,shownMarkers.find(x=>x.key===m.key)||m);return}const x=m.x*px/canvas.width*canvas.getBoundingClientRect().width,y=m.y*px/canvas.height*canvas.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);inspectLandmark(m)}};
   info.textContent=(v.kind==='diagnostic'?'Low-resolution diagnostic terrain preview; materials and objects are missing.':'Original-ROM terrain with restored NPC and landmark references. PokeMMO-specific placement remains unverified.')+' '+canvas.width+' × '+canvas.height+' rendered pixels · '+markerRows.length+' visible records.'+(v.matrix==='175'?' Winter map variant; seasonal traversal unverified.':useWinterArtwork&&v.cells.some(c=>Number.isInteger(c.winterId))?' Estimated winter terrain preview; seasonal traversal unverified.':'')+(failures?' '+failures+' images unavailable.':'');
  }
  search.oninput=names;select.onchange=()=>{areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=null;zoom=0;draw()};minus.onclick=()=>stepZoom(1/1.5);plus.onclick=()=>stepZoom(1.5);reset.onclick=()=>{zoom=0;scale()};native.onclick=()=>{zoom=1;scale()};names();

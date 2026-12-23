@@ -20,11 +20,17 @@ const {chromium}=require('playwright');
       'floor-only':{kind:'shop',floor:'3F',script:10,name:'Named floor only'},
       'shop-marker':{kind:'shop',floor:'3F',shopName:'Linked shop',script:10,name:'Linked shop'}
      }};
-    const regional={...refs,region:'Kanto',area:'Route 3',requestedArea:'Route 3'};
+    const regional={...refs,region:'Kanto',area:'Route 3',requestedArea:'Route 3',collectibles:[
+     {id:'max-ether',name:'Max Ether',kind:'item',location:'East clearing',requires:['Surf']},
+     {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
+     {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
+    ]};
+    const firstRoutes=['nuvema-town','route-1','accumula-town'].map(n=>require('../routes/unova-'+n+'.json'));
+    const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
      if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?refs:regional});
+     if(url.pathname.includes('npc-references'))return route.fulfill({json:url.pathname.includes('/v122/')?(url.searchParams.get('area')==='Anville Town'?refs:readFirst(url.searchParams.get('area'))):regional});
      return route.abort();
     });
     await page.goto('http://fixture.local/');
@@ -33,6 +39,7 @@ const {chromium}=require('playwright');
     const card=page.getByRole('dialog',{name:'NPC card'});
     const open=(type,key,script)=>page.evaluate(marker=>testCard.open('Anville Town',marker),{type,key,script,label:'Native interactable · script 7'});
     const read=async pattern=>{
+     await card.getByText('Loading interaction reference…',{exact:true}).waitFor({state:'hidden'});
      const value=await card.innerText();
      assert.match(value,pattern);
      assert.doesNotMatch(value,/Other area references|Unrelated|Town-wide stock|Native record|script 7|Talk \/ show \/ receive|Trades \/ exchanges|Random rewards/i);
@@ -51,11 +58,50 @@ const {chromium}=require('playwright');
     await read(/What happens here hasn’t been verified yet/);
     await open('actor','shop-marker',10);
     await read(/Linked shop[\s\S]+Potion/);
+    await page.evaluate(()=>testCard.open('Nuvema Town',{type:'actor',key:'390:actor:0',referenceCandidate:true,referenceKind:'gift',script:2}));
+    let value=await card.innerText();assert.match(value,/Mom[\s\S]+Xtransceiver/);assert.doesNotMatch(value,/Town Map|Professor Juniper|Super Rod/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Nuvema Town',{type:'actor',key:'396:actor:0',referenceCandidate:true,referenceKind:'interaction',script:2}));
+    value=await card.innerText();assert.match(value,/Professor Juniper[\s\S]+Pokédex[\s\S]+False Swipe/);assert.doesNotMatch(value,/Town Map|Super Rod|National Pokédex/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Route 1',{type:'actor',key:'317:actor:2',referenceCandidate:true,referenceKind:'gift',script:1}));
+    value=await card.innerText();assert.match(value,/Professor Juniper[\s\S]+Poké Ball/);assert.doesNotMatch(value,/Potion|Max Ether|TinyMushroom/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Route 1',{type:'interactable',key:'317:interactable:4',script:8123,nativeItemName:'TinyMushroom',role:'Hidden item interaction',referenceCandidate:true,referenceKind:'hidden',itemRefId:'south-tinymushroom'}));
+    value=await card.innerText();assert.match(value,/TinyMushroom[\s\S]+Hidden item[\s\S]+Surf/);assert.doesNotMatch(value,/Max Ether|Pearl|Potion/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Route 1',{type:'actor',key:'317:actor:8',script:7273,nativeItemName:'Max Ether',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'west-max-ether'}));
+    value=await card.innerText();assert.match(value,/Max Ether[\s\S]+Visible pickup[\s\S]+Surf/);assert.doesNotMatch(value,/TinyMushroom|Pearl|Potion/);await card.getByRole('button',{name:'Close NPC card'}).click();
+    await page.evaluate(()=>testCard.open('Accumula Town',{type:'actor',key:'398:actor:2',referenceCandidate:true,referenceKind:'interaction',script:9}));
+    value=await card.innerText();assert.match(value,/Professor Juniper/);assert.doesNotMatch(value,/Poké Ball|Upstairs/);await card.getByRole('button',{name:'Close NPC card'}).click();
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',nativeTrainerName:'Selected Trainer',section:'Route 3'}));
     await read(/Selected Trainer[\s\S]+Lillipup/);
+    // Exercise actual map-marker rendering and click entry points, not a card-only shortcut.
+    await page.evaluate(()=>document.querySelector('main').replaceChildren());
+    await page.addScriptTag({path:path.join(__dirname,'../v5-incremental-map-viewer.js')});
+    await page.evaluate(()=>{
+     const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1':'Route 3'},groups:{'Route 3':['1']},unit:1};
+     const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+     const client=api.createClient(async url=>{
+      if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+      return json({schema:1,release,region:'BPRE',sectionId:'1',payload:{sectionId:'1',region:'BPRE',section:{bounds:[0,0,10,10],cells:[],markers:[
+       {type:'object',key:'visible',x:2,z:2,role:'Item pickup',nativeItemName:'Max Ether'},
+       {type:'background',key:'hidden',x:4,z:4,role:'Hidden item interaction',nativeItemName:'Tiny Mushroom'},
+       {type:'background',key:'unknown',x:6,z:6,role:'Hidden item interaction'}
+      ]},images:{}}});
+     });
+     window.itemView=api.mount({host:document.querySelector('main'),regionName:'Kanto',release,directory,client,onBack:()=>{},onLegacy:()=>{}});
+     return itemView.open('1');
+    });
+    await page.getByRole('heading',{name:'Route 3 · 1'}).waitFor();
+    assert.equal(await page.locator('[data-map-item-kind=item]').count(),1);
+    assert.equal(await page.locator('[data-map-item-kind=hidden]').count(),2);
+    await page.getByRole('button',{name:'Inspect Max Ether',exact:true}).click();
+    await read(/Max Ether[\s\S]+Visible pickup[\s\S]+East clearing[\s\S]+Surf/);
+    await page.getByRole('button',{name:'Inspect Tiny Mushroom',exact:true}).click();
+    await read(/TinyMushroom[\s\S]+Hidden item[\s\S]+Tree stump/);
+    await page.getByRole('button',{name:'Inspect Hidden item interaction',exact:true}).click();
+    await read(/Hidden item[\s\S]+No exact PokeMMO item reference/);
+    await page.evaluate(()=>itemView.dispose());
    }finally{await page.close()}
   }
   console.log('Marker-only dialog passed at 320px and 390px.');

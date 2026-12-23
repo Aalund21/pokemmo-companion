@@ -16,6 +16,7 @@ function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
    if(!response.ok)throw Error('NPC references unavailable');
    ref=await readJson(response);
    if(!ref||!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');
+   if(ref.collectibles!==undefined&&!Array.isArray(ref.collectibles))throw Error('Invalid item references');
    // Current hosted responses echo the exact requested map identity; the canonical area may be an alias.
    if(ref.requestedArea!==name||ref.region!==region||(region!=='Unova'&&ref.area!==name)||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
   }
@@ -32,6 +33,37 @@ function regionalCandidate(nativeName,ref){
  const key=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
  const matches=ref?.trainers?.filter(t=>typeof t?.name==='string'&&key(t.name)===key(nativeName));
  return matches?.length===1?matches[0]:null;
+}
+// A native item marker is a source candidate, not a confirmed PokeMMO pickup.
+// Resolve only an exact item name and visibility kind in the scoped area.
+// A floor is used only when both the source and selected section agree.
+function itemKind(m){
+ if(!m||m.type==='warp'||m.nativeTrainerName)return null;
+ const role=typeof m.role==='string'?m.role:'';
+ if(/hidden item/i.test(role))return 'hidden';
+ if(typeof m.nativeItemName==='string'&&m.nativeItemName.trim()&&(m.type==='object'||(m.type==='actor'&&m.referenceCandidate===true&&m.role==='Item pickup'&&typeof m.itemRefId==='string')))return 'item';
+ if(m.type==='object'&&/^(?:visible )?item(?: pickup| ball| object)?$/i.test(role))return 'item';
+ return null;
+}
+const normalizedItemName=n=>typeof n==='string'?n.normalize('NFKC').toLowerCase().replace(/[\s'’‐–—-]+/g,''):'';
+function itemFloor(n){
+ if(typeof n!=='string')return null;
+ const hits=n.toUpperCase().match(/\b(?:B[1-9]F|[1-9]F)\b/g)||[];
+ return new Set(hits).size===1?hits[0]:null;
+}
+function regionalItemCandidate(m,ref){
+ const kind=itemKind(m),name=normalizedItemName(m?.nativeItemName);
+ if(!kind||!name||!Array.isArray(ref?.collectibles))return null;
+ const floor=itemFloor(m.section);
+ const matches=ref.collectibles.filter(i=>i?.kind===kind&&normalizedItemName(i.name)===name);
+ if(!matches.length||matches.some(i=>i.identityUnknown||i.stageUnresolved))return null;
+ if(m.itemRefId!==undefined&&(!m.referenceCandidate||matches.length!==1||matches[0].id!==m.itemRefId))return null;
+ const eligible=matches.filter(i=>{
+  const sourceFloor=itemFloor(i.floor);
+  return !sourceFloor||sourceFloor===floor;
+ });
+ return eligible.length===1&&matches.length===1?eligible[0]:
+  eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
 }
 function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
@@ -62,8 +94,20 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  function gift(p,g,ref){el('h3',(g.name||'Gift')+(g.quantity!=null?' × '+g.quantity:''),p);fact(p,'How to receive',g.location);fact(p,'Requirements',g.requires?.length?g.requires:g.requirementsUnknown?'Not established':null);fact(p,'Repeat',g.repeat);note(p,g.note);source(p,g.source||ref.source)}
  function shop(p,s){el('h3',s.name||'Shop',p);fact(p,'Floor',s.floor);note(p,s.note);const grid=el('div','',p);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:14px';for(const i of s.items||[]){const row=el('div',val(i),grid);row.style.cssText='padding:5px;border-bottom:1px solid #334b59'}note(p,'Prices are shown only when present in reviewed data.')}
  function trade(p,t){el('h3',t.name||'Trade',p);fact(p,'NPC',t.npc);fact(p,'Give',t.input);fact(p,'Receive',(t.name||'Unknown')+(Number.isInteger(t.outputMinimumSourceListed)?' × '+t.outputMinimumSourceListed:''));fact(p,'Location',t.location);note(p,t.note);note(p,t.verifiedInGame?'Reviewed in game':'Current availability not independently verified.')}
+ function item(p,i,ref){
+  fact(p,'Location',i.location);fact(p,'Floor',i.floor);fact(p,'Quantity',i.quantity);fact(p,'Requirements',i.requires?.length?i.requires:i.requirementsUnknown?'Not established':null);fact(p,'Repeat',i.repeat);note(p,i.note);source(p,i.source||ref.source);
+ }
  function paint(name,m,ref){
   body.replaceChildren();
+  const kind=itemKind(m);
+  if(kind){
+   const match=regionalItemCandidate(m,ref);
+   title.textContent=match?.name||m.nativeItemName||(kind==='hidden'?'Hidden item':'Item');
+   note(body,kind==='hidden'?'Hidden item':'Visible pickup');
+   if(match){note(body,'PokeMMO item reference matches the original map marker. Current tile placement is unverified.');item(body,match,ref);if(m.referenceCandidate){note(body,m.referenceEvidence);source(body,m.referenceSource)}}
+   else note(body,'No exact PokeMMO item reference is linked to this marker yet.');
+   return;
+  }
   if(region!=='Unova'){
    const match=regionalCandidate(m.nativeTrainerName,ref);
    title.textContent=match?.name||'Interaction';
@@ -74,19 +118,25 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
    return;
   }
   const link=m.type==='actor'&&Number.isInteger(m.script)?ref?.scriptLinks?.[String(m.script)]:null,t=link&&ref?.trainers?.find(t=>t.id===link);
-  const candidate=m.type==='actor'?ref?.roleLinks?.[m.key]:null,role=candidate&&candidate.script===m.script?candidate:null;
+  const candidate=m.type==='actor'?(ref?.roleLinks?.[m.key]||(m.referenceCandidate===true&&ref?.mapInteractionLinks?.[m.key]?.kind===m.referenceKind?ref.mapInteractionLinks[m.key]:null)):null,role=candidate&&candidate.script===m.script?candidate:null;
   const g=role?.kind==='gift'?ref.gifts.find(g=>g.id===role.id):null;
   const tr=role?.kind==='trade'?ref.trades.find(t=>t.id===role.id):null;
+  const interaction=role?.kind==='interaction'?ref.npcs.find(n=>n.id===role.id):null;
   // A floor listing is not a contract with a particular counter.
   const shops=role?.kind==='shop'&&role.shopName?ref.shops.filter(s=>s.floor===role.floor&&s.name===role.shopName):[];
   const s=shops.length===1?shops[0]:null;
-  title.textContent=t?.name||((g||tr||s)&&role.name)||(m.type==='actor'?'NPC':'Interaction');
+  title.textContent=t?.name||((g||tr||s||interaction)&&role.name)||(m.type==='actor'?'NPC':'Interaction');
   if(t){note(body,'Trainer reference matched to this marker. Current placement and roster are unverified.');trainer(body,t,ref)}
-  else if(g||tr||s){
-   note(body,'Interaction reference matched to this marker. Current behavior is unverified.');
+  else if(g||tr||s||interaction){
+   note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
+   if(ref.mapInteractionLinks?.[m.key]===candidate){note(body,role.evidence);source(body,role.source)}
    if(g)gift(body,g,ref);
    if(tr)trade(body,tr);
    if(s)shop(body,s);
+   if(interaction){
+    fact(body,'Interaction',interaction.role);fact(body,'Location',interaction.location);source(body,interaction.source||ref.source);
+    for(const id of interaction.itemIds||[]){const gifts=ref.gifts.filter(g=>g.id===id);if(gifts.length===1)gift(body,gifts[0],ref)}
+   }
   }else note(body,'What happens here hasn’t been verified yet.');
  }
  async function open(name,m){
@@ -103,6 +153,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate};
-else root.V5MapNpcCard={mount};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate};
+else root.V5MapNpcCard={mount,itemKind};
 })(globalThis);
