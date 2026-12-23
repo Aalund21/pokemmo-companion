@@ -606,6 +606,11 @@
     "unova-looker-observation": {
       "type": "firsthand-playthrough",
       "url": "https://github.com/Aalund21/pokemmo-companion/issues/5#issuecomment-7611643760"
+    },
+    "sinnoh-multi-region-guide": {
+      "type": "firsthand-playthrough",
+      "url": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "label": "PokeMMO single-team five-region storyline walkthrough"
     }
   },
   "objectives": [
@@ -2198,7 +2203,8 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Defeat Saturn in the lake cavern.",
       "proposedClassification": "mandatory",
@@ -2216,7 +2222,8 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Defeat Mars during the later lake rescue.",
       "proposedClassification": "mandatory",
@@ -2229,7 +2236,8 @@
       "kind": "story-action",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Confirm the post-Snowpoint story visit with Barry before pursuing Galactic headquarters.",
       "proposedClassification": "mandatory",
@@ -2251,7 +2259,8 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Clear the two Galactic guards.",
       "proposedClassification": "mandatory",
@@ -2273,7 +2282,8 @@
         ]
       ],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Complete the commander encounter before entering the Distortion World.",
       "proposedClassification": "mandatory",
@@ -2286,7 +2296,8 @@
       "kind": "battle",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Defeat Cyrus; no stable trainer entry currently exists.",
       "proposedClassification": "mandatory",
@@ -2299,7 +2310,8 @@
       "kind": "battle",
       "targets": [],
       "sourceIds": [
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Defeat Giratina as a story encounter; do not record a permanent capture.",
       "proposedClassification": "mandatory",
@@ -2790,7 +2802,8 @@
       ],
       "sourceIds": [
         "playthrough",
-        "area-sinnoh-route-210"
+        "area-sinnoh-route-210",
+        "sinnoh-multi-region-guide"
       ],
       "note": "Obtain Old Charm for the Celestic errand.",
       "visitStage": {
@@ -3517,7 +3530,8 @@
       "sourceIds": [
         "sinnoh-farm-walkthrough-2022",
         "sinnoh-strength-wiki",
-        "playthrough"
+        "playthrough",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3530,7 +3544,8 @@
       "note": "Attend the post-gym library meeting before the lake crisis; precise location and dialogue triggers remain unverified.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3548,7 +3563,8 @@
       "note": "Collect Rock Climb on the snowy route before Snowpoint; acquisition and badge-based field permission remain separate.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3561,7 +3577,8 @@
       "note": "Complete the documented Galactic warehouse and headquarters sequence, obtain the access key, defeat the leaders and release the captive Pokémon. Open the separate warehouse and HQ section references from Veilstone. This story summary does not confirm the battles, exact portals, or walkthrough completion.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3574,7 +3591,8 @@
       "note": "Speak with Volkner at the Vista Lighthouse before the gym visit. Exact interaction tile and current trigger remain unverified.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -3592,7 +3610,8 @@
       "note": "Receive Waterfall from Jasmine after the gym; field permission and actual use remain separate.",
       "classification": "unknown",
       "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -4076,7 +4095,8 @@
       "note": "First League approach rival battle, separate from the Elite Four and Champion; exact current trigger remains under review.",
       "sourceIds": [
         "playthrough",
-        "area-sinnoh-first-league"
+        "area-sinnoh-first-league",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -4107,7 +4127,8 @@
       "note": "Win the four initial Elite Four battles. These references do not establish a valid single-run clear from victories across separate attempts; use the existing regional finale tracker for run-scoped completion.",
       "sourceIds": [
         "playthrough",
-        "area-sinnoh-first-league"
+        "area-sinnoh-first-league",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -4126,7 +4147,8 @@
       "note": "Defeat the initial Champion after the Elite Four. Rematches and actual regional completion evidence remain separate.",
       "sourceIds": [
         "playthrough",
-        "area-sinnoh-first-league"
+        "area-sinnoh-first-league",
+        "sinnoh-multi-region-guide"
       ],
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
@@ -6275,6 +6297,809 @@
       "note": "Traverse Victory Road from the southern Ever Grande entrance to the northern Pokémon League exit. Confirm reaching the actual north exit.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-barry-home",
+      "areaId": "sinnoh:twinleaf-town",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Leave your room, visit Barry’s house northwest of yours, and speak upstairs before heading north.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-running-shoes",
+      "areaId": "sinnoh:twinleaf-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "running-shoes"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After choosing your starter and battling Barry, return home and receive Running Shoes from Mom.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-lake-intro",
+      "areaId": "sinnoh:lake-verity",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Follow Barry from the lakefront into Lake Verity, witness Cyrus’s conversation, then return to Route 201.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-parcel",
+      "areaId": "sinnoh:twinleaf-town",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "parcel"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Return home after receiving Rowan’s Pokédex and collect the Parcel from Mom.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "after-rowan",
+        "label": "Return home after receiving the Pokédex",
+        "order": 1
+      }
+    },
+    {
+      "id": "sinnoh-school-parcel",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Enter the Trainers’ School west of the Pokémon Center and give Barry the Parcel.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-coupon-1",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "coupon-1"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Answer the Pokétch clown quiz Yes and receive coupon 1.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-coupon-2",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "coupon-2"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Answer the Pokétch clown quiz Yes and receive coupon 2.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-coupon-3",
+      "areaId": "sinnoh:jubilife-city",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "coupon-3"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Answer the Pokétch clown quiz Yes and receive coupon 3.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-roark-win",
+      "areaId": "sinnoh:oreburgh-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:oreburgh-city:gym-leader-roark"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After talking to Roark at the mine, return to the Gym and defeat him for the Coal Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-ravaged-cross",
+      "areaId": "sinnoh:ravaged-path",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Use Rock Smash after the Coal Badge to cross to northern Route 204; confirm when you reach the north cave exit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-little-girl",
+      "areaId": "sinnoh:route-205",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Speak to the girl near the Valley Windworks branch; she asks for help with her father.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-windworks-guard",
+      "areaId": "sinnoh:valley-windworks",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:valley-windworks:grunt-1"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat the exterior guard; the locked door requires the Works Key from Floaroma Meadow.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-windworks-door",
+      "areaId": "sinnoh:valley-windworks",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Return with the Works Key and enter the locked Windworks building.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-windworks-grunt-2",
+      "areaId": "sinnoh:valley-windworks",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:valley-windworks:grunt-2"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat the listed interior Galactic Grunt before Mars.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-windworks-grunt-3",
+      "areaId": "sinnoh:valley-windworks",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:valley-windworks:grunt-3"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat the listed interior Galactic Grunt before Mars.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-forest-cross",
+      "areaId": "sinnoh:eterna-forest",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Escort Cheryl through Eterna Forest to the northeastern exit; confirm the crossing after arriving.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-eterna-statue",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Visit the statue northeast of the Pokémon Center for the story encounter before obtaining Cut from Cynthia.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-gardenia-win",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:eterna-city:gym-leader-gardenia"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Gardenia and obtain the Forest Badge before using Cut at the Galactic building.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-jupiter-win",
+      "areaId": "sinnoh:eterna-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:eterna-city:commander-jupiter"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After Gardenia, use Cut to enter the Galactic building and defeat Jupiter to free the Cycle Shop owner.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-hearthome-contest",
+      "areaId": "sinnoh:hearthome-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Visit the Contest Hall and speak to Fantina there before taking on her Gym.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-fantina-win",
+      "areaId": "sinnoh:hearthome-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:hearthome-city:gym-leader-fantina"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Fantina for the Relic Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-route209-rival",
+      "areaId": "sinnoh:route-209",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:route-209:rival-barry"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Barry during the Hearthome eastbound story encounter; proceed toward Solaceon.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-defog",
+      "areaId": "sinnoh:solaceon-ruins",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "hm-defog"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Collect Defog from Solaceon Ruins. It helps visibility later; do not treat it as a gate to Celestic.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-maylene-win",
+      "areaId": "sinnoh:veilstone-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:veilstone-city:gym-leader-maylene"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Maylene for the Cobble Badge, then meet the rival outside the Gym.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-warehouse-fly",
+      "areaId": "sinnoh:veilstone-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "After recovering the rival’s Pokédex, enter the Galactic Warehouse and collect HM Fly. Map reference only; exact interaction tile unknown.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-pastoria-barry",
+      "areaId": "sinnoh:pastoria-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:pastoria-city:rival-barry"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Barry at the Gym approach before challenging Wake.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-wake-win",
+      "areaId": "sinnoh:pastoria-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:pastoria-city:gym-leader-crasher-wake"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "note": "Defeat Crasher Wake for the Fen Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-marsh-incident",
+      "areaId": "sinnoh:pastoria-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "After defeating Wake, witness the Great Marsh incident and begin chasing the Galactic Grunt toward Route 213.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-grunt-chase",
+      "areaId": "sinnoh:route-213",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Follow the fleeing Galactic Grunt east along Route 213 and through the resort approach toward Valor Lakefront.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-lakefront-grunt",
+      "areaId": "sinnoh:valor-lakefront",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:valor-lakefront:galactic-grunt"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Confront and defeat the fleeing Grunt at Valor Lakefront.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-secret-potion",
+      "areaId": "sinnoh:valor-lakefront",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "secret-potion"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Speak to Cynthia for the medicine after the Grunt battle.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-psyduck-clear",
+      "areaId": "sinnoh:route-210",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Use Cynthia’s medicine on the group of Psyduck. Continue north after the obstruction clears.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "psyduck-clearance",
+        "label": "Return with Cynthia's medicine",
+        "order": 1
+      }
+    },
+    {
+      "id": "sinnoh-canalave-barry",
+      "areaId": "sinnoh:canalave-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Cross Canalave’s bridge and defeat Barry before taking the boat to Iron Island.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-byron-win",
+      "areaId": "sinnoh:canalave-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:canalave-city:gym-leader-byron"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Defeat Byron for the Mine Badge after collecting Strength from Riley; visit the Library after the battle.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-north-coronet-cross",
+      "areaId": "sinnoh:mt-coronet",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Enter from the Celestic side of Route 211, use Strength at the northern passage and follow the cave to Route 216.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-candice-win",
+      "areaId": "sinnoh:snowpoint-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:snowpoint-city:gym-leader-candice"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Defeat Candice for the Icicle Badge, then return to Acuity Lakefront with Rock Climb.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-hq-storage-key",
+      "areaId": "sinnoh:veilstone-city",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Speak with the Grunt outside the Galactic HQ and resolve the Storage Key scene before entering the warehouse.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-galactic-key",
+      "areaId": "sinnoh:galactic-warehouse",
+      "classification": "unknown",
+      "kind": "collect",
+      "targets": [
+        [
+          "items",
+          "galactic-key"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Use the Storage Key for the warehouse route. Follow the corridors, stairs and portals to the basement and collect the Galactic Key.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-hq-looker",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Unlock the HQ gate with the Galactic Key. Follow the stairs and teleporters to Looker’s story scene.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-hq-cyrus",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Follow the teleporters and stairs to Cyrus, defeat him and receive the Master Ball before continuing.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-hq-saturn",
+      "areaId": "sinnoh:team-galactic-hq",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Reach the laboratory, defeat Saturn and press the release switch to free the three lake Pokémon.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-coronet-summit",
+      "areaId": "sinnoh:mt-coronet",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Enter from Route 207. Use Surf, Rock Climb, and Strength as needed; traverse the summit passages, snow slopes, and Galactic encounters until you reach Spear Pillar.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-commander-pair",
+      "areaId": "sinnoh:spear-pillar",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Defeat Mars and Jupiter together in the story multi battle with Barry. Confirm the single encounter, not two independent victories.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-distortion-puzzle",
+      "areaId": "sinnoh:distortion-world",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Follow Cynthia’s path across moving platforms and lower the boulders into the holes indicated by Uxie, Mesprit and Azelf; reach Cynthia before Cyrus.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-rowan-return",
+      "areaId": "sinnoh:sandgem-town",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "After defeating Giratina and leaving through Sendoff Spring, return to Rowan’s laboratory and complete the story dialogue.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-volkner-win",
+      "areaId": "sinnoh:sunyshore-city",
+      "classification": "unknown",
+      "kind": "battle",
+      "targets": [
+        [
+          "trainers",
+          "npc:sinnoh:sunyshore-city:gym-leader-volkner"
+        ]
+      ],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Return from the Vista Lighthouse, enter the Gym and defeat Volkner for the Beacon Badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "sinnoh-victory-cross",
+      "areaId": "sinnoh:victory-road",
+      "classification": "unknown",
+      "kind": "story-action",
+      "targets": [],
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "note": "Traverse Victory Road using Rock Climb, Strength, Rock Smash, Surf and Waterfall where needed; confirm when you reach the north exit toward the League.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
     }
   ],
   "gymMilestones": [
@@ -8119,15 +8944,6 @@
     {
       "before": "celestic-surf",
       "after": "sinnoh-gym5",
-      "sourceIds": [
-        "sinnoh-farm-walkthrough-2022"
-      ],
-      "status": "guide-order",
-      "note": "Advisory order in the documented 2022 Sinnoh walkthrough, not proof of current-client mandatory access or universal progression restrictions."
-    },
-    {
-      "before": "sinnoh-gym5",
-      "after": "iron-island-strength",
       "sourceIds": [
         "sinnoh-farm-walkthrough-2022"
       ],
@@ -10558,6 +11374,748 @@
       ],
       "status": "guide-order",
       "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "sinnoh-barry-home",
+      "after": "sinnoh-starter",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-initial-rival",
+      "after": "sinnoh-running-shoes",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-running-shoes",
+      "after": "sinnoh-lake-intro",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-lake-intro",
+      "after": "rowan-dex",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "rowan-dex",
+      "after": "sinnoh-parcel",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-parcel",
+      "after": "sinnoh-school-parcel",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-school-parcel",
+      "after": "sinnoh-coupon-1",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-coupon-1",
+      "after": "sinnoh-coupon-2",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-coupon-2",
+      "after": "sinnoh-coupon-3",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-coupon-3",
+      "after": "jubilife-poketch",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "oreburgh-mine-roark",
+      "after": "sinnoh-roark-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-roark-win",
+      "after": "sinnoh-gym0",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "jubilife-galactic",
+      "after": "sinnoh-ravaged-cross",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-ravaged-cross",
+      "after": "sinnoh-little-girl",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-little-girl",
+      "after": "sinnoh-windworks-guard",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-windworks-guard",
+      "after": "floaroma-meadow-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "floaroma-meadow-works-key",
+      "after": "sinnoh-windworks-door",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-windworks-door",
+      "after": "sinnoh-windworks-grunt-2",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-windworks-grunt-2",
+      "after": "sinnoh-windworks-grunt-3",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-windworks-grunt-3",
+      "after": "windworks-mars",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "windworks-mars",
+      "after": "sinnoh-forest-cross",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-forest-cross",
+      "after": "sinnoh-eterna-statue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-eterna-statue",
+      "after": "eterna-cut",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "eterna-cut",
+      "after": "sinnoh-gardenia-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-gardenia-win",
+      "after": "sinnoh-gym1",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-gym1",
+      "after": "sinnoh-jupiter-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-jupiter-win",
+      "after": "eterna-cycle-shop-rescue",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "eterna-bicycle",
+      "after": "sinnoh-hearthome-contest",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-hearthome-contest",
+      "after": "sinnoh-fantina-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-fantina-win",
+      "after": "sinnoh-gym2",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-gym2",
+      "after": "sinnoh-route209-rival",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-route209-rival",
+      "after": "sinnoh-defog",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-defog",
+      "after": "sinnoh-maylene-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-maylene-win",
+      "after": "sinnoh-gym3",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "veilstone-dex-rescue",
+      "after": "sinnoh-warehouse-fly",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-warehouse-fly",
+      "after": "sinnoh-pastoria-barry",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-pastoria-barry",
+      "after": "sinnoh-wake-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-wake-win",
+      "after": "sinnoh-gym4",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-gym4",
+      "after": "sinnoh-marsh-incident",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and access gate not certified."
+    },
+    {
+      "before": "sinnoh-marsh-incident",
+      "after": "sinnoh-grunt-chase",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-grunt-chase",
+      "after": "sinnoh-lakefront-grunt",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-lakefront-grunt",
+      "after": "sinnoh-secret-potion",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-secret-potion",
+      "after": "sinnoh-psyduck-clear",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-psyduck-clear",
+      "after": "route-210-psyduck",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "celestic-surf",
+      "after": "sinnoh-canalave-barry",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-canalave-barry",
+      "after": "iron-island-strength",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "iron-island-strength",
+      "after": "sinnoh-byron-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-byron-win",
+      "after": "sinnoh-gym5",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-gym5",
+      "after": "canalave-library-meeting",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "verity-mars",
+      "after": "sinnoh-north-coronet-cross",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-north-coronet-cross",
+      "after": "route217-rock-climb",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "route217-rock-climb",
+      "after": "sinnoh-candice-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-candice-win",
+      "after": "sinnoh-gym6",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "acuity-barry",
+      "after": "sinnoh-hq-storage-key",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-hq-storage-key",
+      "after": "sinnoh-galactic-key",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-galactic-key",
+      "after": "sinnoh-hq-looker",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-hq-looker",
+      "after": "sinnoh-hq-cyrus",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-hq-cyrus",
+      "after": "sinnoh-hq-saturn",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-hq-saturn",
+      "after": "veilstone-hq-resolution",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "veilstone-hq-resolution",
+      "after": "sinnoh-coronet-summit",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-coronet-summit",
+      "after": "spear-grunts",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "spear-grunts",
+      "after": "sinnoh-commander-pair",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-commander-pair",
+      "after": "spear-commanders",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "spear-commanders",
+      "after": "sinnoh-distortion-puzzle",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-distortion-puzzle",
+      "after": "distortion-cyrus",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "distortion-giratina",
+      "after": "sinnoh-rowan-return",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-rowan-return",
+      "after": "sunyshore-lighthouse-volkner",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sunyshore-lighthouse-volkner",
+      "after": "sinnoh-volkner-win",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-volkner-win",
+      "after": "sinnoh-gym7",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sunyshore-waterfall",
+      "after": "sinnoh-victory-cross",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
+    },
+    {
+      "before": "sinnoh-victory-cross",
+      "after": "sinnoh-league-barry",
+      "sourceIds": [
+        "sinnoh-farm-walkthrough-2022",
+        "sinnoh-walkthrough",
+        "sinnoh-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented first-story order; exact walking path and universal access gate not certified."
     }
   ],
   "storyRequirements": [

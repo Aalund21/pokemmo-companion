@@ -54,7 +54,13 @@ function johtoEightBadges(history,run,now){
  return {id:'johto-eight-badges',runId:run.id,at:Math.max(...hits.flat().concat(dialogues.flat()).map(x=>x.at)),evidence:'Eight exact reviewed gym and badge receipt observations'};
 }
 function status(history,run,route,now=Date.now()){
- const observed=evidence(history,run,now),seen=new Set(observed.map(x=>x.objective));
+ const observed=evidence(history,run,now);
+ // The streamlined Guide records the same Psyduck medicine action under a
+ // scoped advisory key. Treat only that exact observed action as equivalent,
+ // preserving old story marks and the existing chronology checks.
+ const psyduck=history.filter(x=>x.runId===run.id&&x.areaId===route210&&x.objective===key(route210,'guide-action','sinnoh-psyduck-clear')&&x.kind==='story-action'&&x.source==='manual-reviewed-observation'&&x.scope===JSON.stringify(['guide-observation-v1',route210,'sinnoh-psyduck-clear','obstruction-cleared','psyduck-clearance'])&&Number.isSafeInteger(x.at)&&x.at>=run.startedAt&&x.at<=now);
+ if(psyduck.length===1)observed.push({...psyduck[0],objective:key(route210,'story','route-210-psyduck')});
+ const seen=new Set(observed.map(x=>x.objective));
  return definitions.filter(x=>x.areaId===route.id).map(x=>{
   const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat).length===1;
   const factId=factFor[x.id]||null,fact=(run.storyAvailabilityFacts||[]).find(y=>y.id===factId&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now)||(factId==='johto-eight-badges'?johtoEightBadges(history,run,now):null),missing=fact?[]:x.requires.filter(k=>!seen.has(k)),factPending=!!factId&&!fact&&!x.requires.length,done=seen.has(x.objective),targetEvidence=observed.filter(y=>y.objective===x.objective);

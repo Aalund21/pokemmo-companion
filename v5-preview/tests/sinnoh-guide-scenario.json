@@ -1,0 +1,1114 @@
+[
+  {
+    "action": "mark",
+    "area": "twinleaf-town",
+    "id": "sinnoh-barry-home",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "twinleaf-town",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-201",
+    "id": "sinnoh-starter",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "route-201",
+    "id": "sinnoh-initial-rival",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "twinleaf-town",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "twinleaf-town",
+    "id": "sinnoh-running-shoes",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "twinleaf-town",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "verity-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "verity-lakefront",
+    "next": "lake-verity",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "lake-verity",
+    "id": "sinnoh-lake-intro",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "lake-verity",
+    "next": "verity-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "verity-lakefront",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "sandgem-town",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "sandgem-town",
+    "id": "rowan-dex",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "sandgem-town",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "twinleaf-town",
+    "travel": false
+  },
+  {
+    "action": "visit",
+    "area": "twinleaf-town",
+    "id": "after-rowan"
+  },
+  {
+    "action": "mark",
+    "area": "twinleaf-town",
+    "id": "sinnoh-parcel",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "twinleaf-town",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "sandgem-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "sandgem-town",
+    "next": "route-202",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-202",
+    "next": "jubilife-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "sinnoh-school-parcel",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "sinnoh-coupon-1",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "sinnoh-coupon-2",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "sinnoh-coupon-3",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "jubilife-poketch",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "jubilife-city",
+    "next": "route-203",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-203",
+    "id": "barry-route203",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-203",
+    "next": "oreburgh-gate",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "oreburgh-gate",
+    "id": "oreburgh-gate-rock-smash",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-gate",
+    "next": "oreburgh-city",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-city",
+    "next": "oreburgh-mine",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "oreburgh-mine",
+    "id": "oreburgh-mine-roark",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-mine",
+    "next": "oreburgh-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "oreburgh-city",
+    "id": "sinnoh-roark-win",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-city",
+    "next": "oreburgh-gate",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-gate",
+    "next": "route-203",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-203",
+    "next": "jubilife-city",
+    "travel": false
+  },
+  {
+    "action": "visit",
+    "area": "jubilife-city",
+    "id": "after-first-gym"
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "jubilife-galactic",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "jubilife-city",
+    "id": "jubilife-galactic",
+    "index": 1
+  },
+  {
+    "action": "handoff",
+    "area": "jubilife-city",
+    "next": "route-204",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-204",
+    "next": "ravaged-path",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "ravaged-path",
+    "id": "sinnoh-ravaged-cross",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "ravaged-path",
+    "next": "route-204",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-204",
+    "next": "floaroma-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "floaroma-town",
+    "next": "route-205",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-205",
+    "id": "sinnoh-little-girl",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-205",
+    "next": "valley-windworks",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "valley-windworks",
+    "id": "sinnoh-windworks-guard",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "valley-windworks",
+    "next": "route-205",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-205",
+    "next": "floaroma-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "floaroma-town",
+    "next": "floaroma-meadow",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "floaroma-meadow",
+    "id": "floaroma-meadow-grunts",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "floaroma-meadow",
+    "id": "floaroma-meadow-grunts",
+    "index": 1
+  },
+  {
+    "action": "mark",
+    "area": "floaroma-meadow",
+    "id": "floaroma-meadow-works-key",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "floaroma-meadow",
+    "next": "floaroma-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "floaroma-town",
+    "next": "route-205",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-205",
+    "next": "valley-windworks",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "valley-windworks",
+    "id": "sinnoh-windworks-door",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "valley-windworks",
+    "id": "sinnoh-windworks-grunt-2",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "valley-windworks",
+    "id": "sinnoh-windworks-grunt-3",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "valley-windworks",
+    "id": "windworks-mars",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "valley-windworks",
+    "next": "route-205",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-205",
+    "next": "eterna-forest",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "eterna-forest",
+    "id": "sinnoh-forest-cross",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "eterna-forest",
+    "next": "route-205",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-205",
+    "next": "eterna-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "eterna-city",
+    "id": "sinnoh-eterna-statue",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "eterna-city",
+    "id": "eterna-cut",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "eterna-city",
+    "id": "sinnoh-gardenia-win",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "eterna-city",
+    "id": "sinnoh-jupiter-win",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "eterna-city",
+    "id": "eterna-bicycle",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "eterna-city",
+    "next": "route-206",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-206",
+    "next": "route-207",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-207",
+    "next": "mt-coronet",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "mt-coronet",
+    "next": "route-208",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-208",
+    "next": "hearthome-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "hearthome-city",
+    "id": "sinnoh-hearthome-contest",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "hearthome-city",
+    "id": "sinnoh-fantina-win",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "hearthome-city",
+    "next": "route-209",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-209",
+    "id": "sinnoh-route209-rival",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-209",
+    "next": "solaceon-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "solaceon-town",
+    "next": "solaceon-ruins",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "solaceon-ruins",
+    "id": "sinnoh-defog",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "solaceon-ruins",
+    "next": "solaceon-town",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "solaceon-town",
+    "next": "route-210",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-210",
+    "next": "route-215",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-215",
+    "next": "veilstone-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "veilstone-city",
+    "id": "sinnoh-maylene-win",
+    "index": 0
+  },
+  {
+    "action": "visit",
+    "area": "veilstone-city",
+    "id": "after-veilstone-gym"
+  },
+  {
+    "action": "mark",
+    "area": "veilstone-city",
+    "id": "veilstone-dex-rescue",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "veilstone-city",
+    "id": "veilstone-dex-rescue",
+    "index": 1
+  },
+  {
+    "action": "mark",
+    "area": "veilstone-city",
+    "id": "sinnoh-warehouse-fly",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "veilstone-city",
+    "next": "route-214",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-214",
+    "next": "valor-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "valor-lakefront",
+    "next": "route-213",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-213",
+    "next": "pastoria-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "pastoria-city",
+    "id": "sinnoh-pastoria-barry",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "pastoria-city",
+    "id": "sinnoh-wake-win",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "pastoria-city",
+    "id": "sinnoh-marsh-incident",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "pastoria-city",
+    "next": "route-213",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-213",
+    "id": "sinnoh-grunt-chase",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-213",
+    "next": "valor-lakefront",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "valor-lakefront",
+    "id": "sinnoh-lakefront-grunt",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "valor-lakefront",
+    "id": "sinnoh-secret-potion",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "valor-lakefront",
+    "next": "solaceon-town",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "solaceon-town",
+    "next": "route-210",
+    "travel": false
+  },
+  {
+    "action": "visit",
+    "area": "route-210",
+    "id": "psyduck-clearance"
+  },
+  {
+    "action": "mark",
+    "area": "route-210",
+    "id": "sinnoh-psyduck-clear",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "route-210",
+    "id": "route210-charm",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-210",
+    "next": "celestic-town",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "celestic-town",
+    "id": "celestic-grunt",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "celestic-town",
+    "id": "celestic-cyrus",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "celestic-town",
+    "id": "celestic-surf",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "celestic-town",
+    "next": "jubilife-city",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "jubilife-city",
+    "next": "route-218",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-218",
+    "next": "canalave-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "canalave-city",
+    "id": "sinnoh-canalave-barry",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "canalave-city",
+    "next": "iron-island",
+    "travel": true
+  },
+  {
+    "action": "mark",
+    "area": "iron-island",
+    "id": "iron-island-strength",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "iron-island",
+    "next": "canalave-city",
+    "travel": true
+  },
+  {
+    "action": "mark",
+    "area": "canalave-city",
+    "id": "sinnoh-byron-win",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "canalave-city",
+    "id": "canalave-library-meeting",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "canalave-city",
+    "next": "pastoria-city",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "pastoria-city",
+    "next": "route-213",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-213",
+    "next": "valor-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "valor-lakefront",
+    "next": "lake-valor",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "lake-valor",
+    "id": "valor-saturn",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "lake-valor",
+    "next": "twinleaf-town",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "twinleaf-town",
+    "next": "route-201",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-201",
+    "next": "verity-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "verity-lakefront",
+    "next": "lake-verity",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "lake-verity",
+    "id": "verity-mars",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "lake-verity",
+    "next": "celestic-town",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "celestic-town",
+    "next": "route-211",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-211",
+    "next": "mt-coronet",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "mt-coronet",
+    "id": "sinnoh-north-coronet-cross",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "mt-coronet",
+    "next": "route-216",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-216",
+    "next": "route-217",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "route-217",
+    "id": "route217-rock-climb",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "route-217",
+    "next": "acuity-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "acuity-lakefront",
+    "next": "snowpoint-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "snowpoint-city",
+    "id": "sinnoh-candice-win",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "snowpoint-city",
+    "next": "acuity-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "acuity-lakefront",
+    "next": "lake-acuity",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "lake-acuity",
+    "id": "acuity-barry",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "lake-acuity",
+    "next": "veilstone-city",
+    "travel": true
+  },
+  {
+    "action": "mark",
+    "area": "veilstone-city",
+    "id": "sinnoh-hq-storage-key",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "veilstone-city",
+    "next": "galactic-warehouse",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "galactic-warehouse",
+    "id": "sinnoh-galactic-key",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "galactic-warehouse",
+    "next": "veilstone-city",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "veilstone-city",
+    "next": "team-galactic-hq",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "sinnoh-hq-looker",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "sinnoh-hq-cyrus",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "team-galactic-hq",
+    "id": "sinnoh-hq-saturn",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "team-galactic-hq",
+    "next": "veilstone-city",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "veilstone-city",
+    "next": "oreburgh-city",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "oreburgh-city",
+    "next": "route-207",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-207",
+    "next": "mt-coronet",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "mt-coronet",
+    "id": "sinnoh-coronet-summit",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "mt-coronet",
+    "next": "spear-pillar",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "spear-pillar",
+    "id": "spear-grunts",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "spear-pillar",
+    "id": "spear-grunts",
+    "index": 1
+  },
+  {
+    "action": "mark",
+    "area": "spear-pillar",
+    "id": "sinnoh-commander-pair",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "spear-pillar",
+    "next": "distortion-world",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "distortion-world",
+    "id": "sinnoh-distortion-puzzle",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "distortion-world",
+    "id": "distortion-cyrus",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "distortion-world",
+    "id": "distortion-giratina",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "distortion-world",
+    "next": "sendoff-spring",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "sendoff-spring",
+    "next": "sandgem-town",
+    "travel": true
+  },
+  {
+    "action": "mark",
+    "area": "sandgem-town",
+    "id": "sinnoh-rowan-return",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "sandgem-town",
+    "next": "veilstone-city",
+    "travel": true
+  },
+  {
+    "action": "handoff",
+    "area": "veilstone-city",
+    "next": "route-214",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-214",
+    "next": "valor-lakefront",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "valor-lakefront",
+    "next": "route-222",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-222",
+    "next": "sunyshore-city",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "sunyshore-city",
+    "id": "sunyshore-lighthouse-volkner",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "sunyshore-city",
+    "id": "sinnoh-volkner-win",
+    "index": 0
+  },
+  {
+    "action": "mark",
+    "area": "sunyshore-city",
+    "id": "sunyshore-waterfall",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "sunyshore-city",
+    "next": "route-223",
+    "travel": false
+  },
+  {
+    "action": "handoff",
+    "area": "route-223",
+    "next": "victory-road",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "victory-road",
+    "id": "sinnoh-victory-cross",
+    "index": 0
+  },
+  {
+    "action": "handoff",
+    "area": "victory-road",
+    "next": "pokemon-league",
+    "travel": false
+  },
+  {
+    "action": "mark",
+    "area": "pokemon-league",
+    "id": "sinnoh-league-barry",
+    "index": 0
+  }
+]
