@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:two-island",
+  "region": "Kanto",
+  "name": "Two Island",
+  "source": {
+    "title": "Two Island — PokeMMO Wiki area index and cited community references",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-12-23",
+    "changes": "Independent factual location notes; no artwork or copied prose.",
+    "authority": "community wiki index; source links on individual item and trainer records",
+    "license": "CC BY 4.0 wiki text only; separate sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "additionalSources": [
+      "https://pikammo.fr/Pokemmo/en/locations/two-island-town"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pikammo.fr/Pokemmo/en/locations/two-island-town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Cape Brink",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "revive",
+      "name": "Revive",
+      "kind": "item",
+      "location": "South of the Game Corner",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/revive"
+    },
+    {
+      "id": "moon-stone",
+      "name": "Moon Stone",
+      "kind": "gift",
+      "location": "Return to the Game Corner after rescuing Lostelle",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Talk to her father; exact current actor tile unknown."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "The Game Corner is a story stop; NPC gift identity and interior anchor remain unverified."
+  ],
+  "coverage": {
+    "items": "2 source-listed item or gift records; current exact placement remains unverified"
+  }
+}

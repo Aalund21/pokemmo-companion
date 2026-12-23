@@ -70,6 +70,42 @@
       "quantity": null,
       "source": "https://seviichamp.blogspot.com/2017/10/pokemmo-guide-where-to-find-all-hiddens_15.html",
       "note": "Historical community listing; current availability, exact tile and recurrence unverified."
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "kind": "item",
+      "location": "Small eastern land strip near northern trainer group",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "max-potion",
+      "name": "Max Potion",
+      "kind": "item",
+      "location": "Southern offshore land strip",
+      "quantity": 1,
+      "requires": [
+        "Surf"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Native Dragon Scale differs from PokeMMO walkthrough."
+    },
+    {
+      "id": "nest-ball",
+      "name": "Nest Ball",
+      "kind": "gift",
+      "location": "Show a sufficiently large Heracross to the woman in the northern house",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Size threshold and current sprite unverified."
     }
   ],
   "trainers": [
@@ -123,7 +159,7 @@
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "3 historical item references; current availability unverified",
-    "trainers": "4 historical named rematch leads; exact current roster, payout and eligibility unverified"
+    "items": "6 source-listed item or gift records; current exact placement remains unverified",
+    "trainers": "4 historical named trainer references; current roster, payout and eligibility unverified"
   }
 }

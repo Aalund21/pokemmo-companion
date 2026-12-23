@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:three-island",
+  "region": "Kanto",
+  "name": "Three Island",
+  "source": {
+    "title": "Three Island — PokeMMO Wiki area index and cited community references",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-12-23",
+    "changes": "Independent factual location notes; no artwork or copied prose.",
+    "authority": "community wiki index; source links on individual item and trainer records",
+    "license": "CC BY 4.0 wiki text only; separate sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "additionalSources": [
+      "https://pikammo.fr/Pokemmo/en/locations/three-island-town"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pikammo.fr/Pokemmo/en/locations/three-island-town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Bond Bridge",
+      "direction": "west",
+      "requires": null
+    },
+    {
+      "name": "Three Isle Port",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "item",
+      "location": "Northeast after cutting the tree",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "pp-up",
+      "name": "PP Up",
+      "kind": "hidden",
+      "location": "Western fenced patch reached with Cut",
+      "quantity": 1,
+      "requires": [
+        "Cut"
+      ],
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/pp-up"
+    },
+    {
+      "id": "full-restore",
+      "name": "Full Restore",
+      "kind": "gift",
+      "location": "Speak to the harassed resident after defeating the bikers",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/items/full-restore",
+      "note": "Exact recipient sprite unresolved."
+    }
+  ],
+  "trainers": [],
+  "navigationNotes": [
+    "The biker story event comes before the resident reward. Exact actor and battle tiles remain unresolved."
+  ],
+  "coverage": {
+    "items": "3 source-listed item or gift records; current exact placement remains unverified"
+  }
+}

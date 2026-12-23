@@ -23,15 +23,109 @@
     "url": "https://pokemmo.fandom.com/wiki/Sevii_Islands",
     "coordinates": null
   },
-  "connections": [],
-  "items": [],
-  "trainers": [],
+  "connections": [
+    {
+      "name": "Sevault Canyon",
+      "direction": "north",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "heart-scale-west",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Near Ruin Maniac Brandon in western ruins",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "heart-scale-central",
+      "name": "Heart Scale",
+      "kind": "hidden",
+      "location": "Near Painter Edna in central ruins",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust",
+      "kind": "hidden",
+      "location": "Far northwestern island",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Original anchor name Heart Scale differs; PokeMMO route describes Stardust at northwest extreme."
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Far northeastern island",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "note": "Original anchor name Heart Scale differs; PokeMMO route describes Pearl near eastern ruin maniac."
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:tanoby-ruins:ruin-maniac-brandon",
+      "name": "Ruin Maniac Brandon",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2880 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:tanoby-ruins:painter-edna",
+      "name": "Painter Edna",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 960 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:tanoby-ruins:gentleman-clifford",
+      "name": "Gentleman Clifford",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 3360 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:tanoby-ruins:ruin-maniac-benjamin",
+      "name": "Ruin Maniac Benjamin",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 2640 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
   "navigationNotes": [
     "Historical event guide and Sevii area index list this name; individual chambers and access unresolved.",
     "No verified coordinates or current event availability. Local imported Pokédex remains primary."
   ],
   "coverage": {
-    "items": "No fixed item references reviewed; not evidence of absence",
-    "trainers": "No trainer rosters reviewed"
+    "items": "4 source-listed item or gift records; current exact placement remains unverified",
+    "trainers": "4 historical named trainer references; current roster, payout and eligibility unverified"
   }
 }

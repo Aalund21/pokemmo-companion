@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:trainer-tower",
+  "region": "Kanto",
+  "name": "Trainer Tower",
+  "source": {
+    "title": "Trainer Tower — PokeMMO Wiki area index and cited community references",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-12-23",
+    "changes": "Independent factual location notes; no artwork or copied prose.",
+    "authority": "community wiki index; source links on individual item and trainer records",
+    "license": "CC BY 4.0 wiki text only; separate sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "additionalSources": [
+      "https://pikammo.fr/Pokemmo/en/locations/trainer-tower"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pikammo.fr/Pokemmo/en/locations/trainer-tower",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Seven Island",
+      "direction": "south",
+      "requires": null
+    }
+  ],
+  "items": [
+    {
+      "id": "big-pearl",
+      "name": "Big Pearl",
+      "kind": "hidden",
+      "location": "North of the beach sign",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/trainer-tower"
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "kind": "hidden",
+      "location": "Three tiles west of the beach sign",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/trainer-tower"
+    },
+    {
+      "id": "nanab-berry",
+      "name": "Nanab Berry",
+      "kind": "hidden",
+      "location": "Marked patch southeast of Psychic Rodette",
+      "quantity": 1,
+      "requires": null,
+      "requirementsUnknown": true,
+      "source": "https://pikammo.fr/Pokemmo/en/locations/trainer-tower"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "npc:kanto:trainer-tower:psychic-rodette",
+      "name": "Psychic Rodette",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1200 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    },
+    {
+      "id": "npc:kanto:trainer-tower:psychic-dario",
+      "name": "Psychic Dario",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "2018 PokeMMO rematch source names this trainer; current roster and eligibility unknown.",
+      "rewardStatus": "Historical reported post-League rematch with then-current Amulet Coin: 1200 yen. Not a current payout.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/69442-money-guide-npc-re-match-guide/"
+    }
+  ],
+  "navigationNotes": [
+    "Outdoor approach only: no tower challenge roster or interior access inferred."
+  ],
+  "coverage": {
+    "items": "3 source-listed item or gift records; current exact placement remains unverified",
+    "trainers": "2 historical named trainer references; current roster, payout and eligibility unverified"
+  }
+}

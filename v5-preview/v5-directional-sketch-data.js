@@ -3,6 +3,10 @@
 'use strict';
 /* Original directional sketches from the area wiki prose. Positions are diagram symbols, not measured tiles. */
 const starterSketches={
+ "kanto:two-island":[["entry","Two Island",null,null,"Source-listed area; use hosted native map for original positions."]],
+ "kanto:three-island":[["entry","Three Island",null,null,"Source-listed area; use hosted native map for original positions."]],
+ "kanto:five-island":[["entry","Five Island",null,null,"Source-listed area; use hosted native map for original positions."]],
+ "kanto:trainer-tower":[["entry","Trainer Tower",null,null,"Source-listed area; use hosted native map for original positions."]],
  "kanto:bond-bridge":[["entry","Bond Bridge",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
  "kanto:water-labyrinth":[["entry","Water Labyrinth",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],
  "kanto:resort-gorgeous":[["entry","Resort Gorgeous",null,null,"Source-listed area information; use hosted map references for native positions, no invented geometry."]],

@@ -51,7 +51,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "blue",
@@ -75,19 +76,21 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 2"
+      "floor": "Dive Area 2",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "green",
       "name": "Green Shard",
       "kind": "hidden",
-      "location": "Western sandbar via paired dive spots",
+      "location": "Underwater clearing southeast of swimmer pair near Lilycove",
       "quantity": 1,
       "requires": [
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 2"
+      "floor": "Dive Area 2",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "heart-east",
@@ -99,7 +102,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "heart-central",
@@ -111,7 +115,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "pearl",
@@ -123,7 +128,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "red-under",

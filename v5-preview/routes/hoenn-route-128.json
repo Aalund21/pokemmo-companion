@@ -58,7 +58,8 @@
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "heart-scale-sw",
@@ -68,7 +69,8 @@
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "pearl",
@@ -80,7 +82,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Eastern Dive area"
+      "floor": "Eastern Dive area",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "protein",
@@ -92,7 +95,8 @@
         "Surf",
         "Dive"
       ],
-      "floor": "Isolated Dive area"
+      "floor": "Isolated Dive area",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "stardust",
@@ -102,7 +106,8 @@
       "quantity": 1,
       "requires": [
         "Surf"
-      ]
+      ],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
   "trainers": [

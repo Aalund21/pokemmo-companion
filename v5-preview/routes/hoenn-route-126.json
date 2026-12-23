@@ -51,7 +51,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "blue-shard",
@@ -62,7 +63,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "green-shard-1",
@@ -95,7 +97,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "iron",
@@ -106,7 +109,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "pearl",
@@ -117,7 +121,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "stardust",
@@ -128,7 +133,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     },
     {
       "id": "yellow-shard",
@@ -139,7 +145,8 @@
       "requires": [
         "Dive"
       ],
-      "floor": "Dive Area 1"
+      "floor": "Dive Area 1",
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html"
     }
   ],
   "trainers": [

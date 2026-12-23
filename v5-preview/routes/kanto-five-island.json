@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "kanto:five-island",
+  "region": "Kanto",
+  "name": "Five Island",
+  "source": {
+    "title": "Five Island — PokeMMO Wiki area index and cited community references",
+    "url": "https://pokemmo.shoutwiki.com/wiki/Altering_Cave",
+    "reviewed": "2026-12-23",
+    "changes": "Independent factual location notes; no artwork or copied prose.",
+    "authority": "community wiki index; source links on individual item and trainer records",
+    "license": "CC BY 4.0 wiki text only; separate sources used for factual observations",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "additionalSources": [
+      "https://pikammo.fr/Pokemmo/en/locations/five-island-town"
+    ]
+  },
+  "map": {
+    "status": "external-reference-only",
+    "url": "https://pikammo.fr/Pokemmo/en/locations/five-island-town",
+    "coordinates": null
+  },
+  "connections": [
+    {
+      "name": "Water Labyrinth",
+      "direction": "north",
+      "requires": null
+    },
+    {
+      "name": "Five Isle Meadow",
+      "direction": "east",
+      "requires": null
+    }
+  ],
+  "items": [],
+  "trainers": [],
+  "navigationNotes": [
+    "PikaMMO records both neighboring routes and water encounters. No fixed pickup or resident inventory inferred."
+  ],
+  "coverage": {}
+}
