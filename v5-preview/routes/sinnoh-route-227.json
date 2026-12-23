@@ -172,5 +172,17 @@
       "requirementMode": "mandatory",
       "note": "Southern arrival precedes the bicycle jumps; the conventional northbound path uses a bike. Rock Climb side pickups and exact return path are not newly asserted."
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-227:rest-house-healer",
+      "name": "Rest house healer",
+      "location": "House along Route 227",
+      "kind": "Healing service",
+      "role": "Talk to the person in this house to heal your Pokémon. Current availability and effects unverified.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html",
+      "verification": "Source-listed NPC interaction; current behavior and exact actor placement not independently verified."
+    }
   ]
 }

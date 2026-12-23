@@ -773,6 +773,54 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:johto:goldenrod-city:lass-cathy",
+      "name": "Lass Cathy",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:goldenrod-city:lass-carrie",
+      "name": "Lass Carrie",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:goldenrod-city:beauty-victoria",
+      "name": "Beauty Victoria",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:goldenrod-city:beauty-samantha",
+      "name": "Beauty Samantha",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [

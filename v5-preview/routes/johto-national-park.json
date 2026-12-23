@@ -98,7 +98,52 @@
       "source": "https://pikammo.fr/Pokemmo/en/locations/national-park"
     }
   ],
-  "trainers": [],
+  "trainers": [
+    {
+      "id": "npc:johto:national-park:pokefan-beverly",
+      "name": "Pokéfan Beverly",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://pikammo.fr/Pokemmo/en/money/trainer-runs"
+    },
+    {
+      "id": "npc:johto:national-park:lass-krise",
+      "name": "Lass Krise",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    },
+    {
+      "id": "npc:johto:national-park:pokefan-william",
+      "name": "Pokéfan William",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    },
+    {
+      "id": "npc:johto:national-park:school-kid-jack",
+      "name": "School Kid Jack",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment"
+    }
+  ],
   "navigationNotes": [
     "Source-listed item locations reviewed; trainer and exact current-game location coverage still incomplete."
   ],

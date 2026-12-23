@@ -787,6 +787,54 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:johto:cianwood-city:black-belt-yoshi",
+      "name": "Black Belt Yoshi",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:cianwood-city:black-belt-lao",
+      "name": "Black Belt Lao",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:cianwood-city:black-belt-nob",
+      "name": "Black Belt Nob",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:cianwood-city:black-belt-lung",
+      "name": "Black Belt Lung",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [

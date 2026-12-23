@@ -706,6 +706,30 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:johto:violet-city:bird-keeper-abe",
+      "name": "Bird Keeper Abe",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
+    },
+    {
+      "id": "npc:johto:violet-city:bird-keeper-rod",
+      "name": "Bird Keeper Rod",
+      "team": [],
+      "listedReward": null,
+      "rematchListed": null,
+      "stageUnresolved": true,
+      "teamStatus": "PokeMMO player report identifies the trainer; current team and repeat eligibility not independently verified.",
+      "rewardStatus": "No current verified payout. Historical source listed a rebattle payout; verify in game.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/194586-every-single-rebattle-payout-in-johto/&comment=2206443&do=findComment",
+      "floor": "Gym"
     }
   ],
   "navigationNotes": [
