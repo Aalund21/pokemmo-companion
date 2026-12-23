@@ -14,7 +14,7 @@ test('real startup plan covers every original script in order with bounded group
  const names=[...html.matchAll(/<script src="(v5-[a-z0-9-]+\.js)"><\/script>/g)].map(m=>m[1]);assert.deepEqual(r.groups.flat(),names);
  const startupAssets=new Set([...r.html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi),...r.html.matchAll(/<link\b[^>]*\bhref="(icon-(?:192|512)\.png)"/gi)].map(m=>m[1].replace(/^\.\//,'')));
  assert.ok(startupAssets.size>=5&&startupAssets.size<70,'Hosted benchmark counts startup scripts and icons together');
- assert.ok(r.requests<r.original);assert.ok(r.groups.every(g=>g.length<=14));
+ assert.ok(r.requests<r.original);assert.ok(r.groups.every(g=>g.length<=18));
  for(const group of r.groups.filter(g=>g.length>1))assert.ok(group.reduce((n,name)=>n+fs.statSync(path.join(dir,name)).size,0)<=524288);
  assert.deepEqual([...r.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]));
  for(const [name,source] of r.files){assert.match(name,/^v5-hosted-bundle-[a-f0-9]{24}\.js$/);new vm.Script(source)}
@@ -26,4 +26,14 @@ test('hosted revision stamp is exact, optional and rejects duplicate metadata',(
  for(const invalid of [undefined,'','<script>','A'.repeat(40),'a'.repeat(39)])assert.equal(stampRevision(html,invalid),html);
  assert.throws(()=>stampRevision(stampRevision(html,sha),'b'.repeat(40)),/Invalid revision stamp target/);
  assert.throws(()=>stampRevision('<body></body>',sha),/Invalid revision stamp target/);
+});
+
+test('small scripts pack efficiently without changing byte limits or execution order',()=>{
+ const names=Array.from({length:36},(_,i)=>'v5-small-'+i+'.js'),html=names.map(n=>'<script src="'+n+'"></script>').join('\n');
+ const source=Object.fromEntries(names.map((n,i)=>[n,'trace.push('+i+');']));
+ const result=bundleHtml(html,n=>source[n]);assert.equal(result.requests,2);assert.deepEqual(result.groups.map(g=>g.length),[18,18]);
+ const ctx=vm.createContext({trace:[]});for(const bundled of result.files.values())new vm.Script(bundled).runInContext(ctx);
+ assert.equal(JSON.stringify(ctx.trace),JSON.stringify(names.map((_,i)=>i)));
+ const large='/*'+ 'x'.repeat(60000)+'*/';const bounded=bundleHtml(html,n=>source[n]+large);
+ assert.ok(bounded.groups.every(g=>g.length<=8));assert.deepEqual(bounded.groups.flat(),names);
 });
