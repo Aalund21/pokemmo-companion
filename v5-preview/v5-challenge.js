@@ -84,6 +84,7 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'kanto-forest-north':['sequence-completed','Reach Viridian Forest’s north exit'],
  'nuvema-bianca-house':['dialogue-completed','Speak with Bianca at her house'],
  'nuvema-cheren-lab':['dialogue-completed','Meet Cheren outside Juniper’s lab'],
  'route1-bianca-check':['dialogue-completed','Complete Bianca’s Route 1 dialogue'],
@@ -292,12 +293,88 @@ const unovaStoryTransfers={
  'unova:nacrene-city':[['unova:icirrus-city',['nacrene-dark-stone','driftveil-fly'],'route8-bianca','Travel back to Icirrus (Fly if usable, otherwise retrace the accessible route). Route 8 is next.']],
  'unova:n-s-castle':[['unova:nuvema-town',['unova-first-elite-four','n-castle-story-zekrom','castle-n-battle','castle-ghetsis-battle'],'nuvema-looker-dialogue','Let the ending play. When the game returns you to your room at home in Nuvema, go downstairs.']]
 };
+// Kanto's eastbound opening uses existing route edges and recorded story evidence.
+// These are map handoffs, never proof of field access or walking coordinates.
+function kantoGuideHandoff(route,routes,observed){
+ const has=(...ids)=>ids.every(id=>observed.has(id));
+ const bill=has('bill-ticket'),misty=has('kanto-misty-win'),rocket=has('cerulean-rocket'),cut=has('ss-anne-cut');
+ const bridge=has('kanto-route24-rival','kanto-nugget-cale','kanto-nugget-ali','kanto-nugget-timmy','kanto-nugget-reli','kanto-nugget-ethan','kanto-nugget-rocket');
+ const early=has('mt-moon-fossil-choice')||bill||misty;
+ if(has('kanto-surge-win'))return null;
+ let choice=null;
+ switch(route.id){
+  case 'kanto:pallet-town':
+   if(has('pallet-dex')||has('pallet-starter')&&!has('viridian-parcel'))choice=['kanto:route-1','north','Leave Pallet north via Route 1.'];
+   break;
+  case 'kanto:route-1':
+   if(has('viridian-parcel')&&!has('pallet-dex'))choice=['kanto:pallet-town','south','Carry Oak’s Parcel south back to Pallet and visit the lab.'];
+   else if(has('pallet-starter')||has('pallet-dex'))choice=['kanto:viridian-city','north','Follow Route 1 north into Viridian City.'];
+   break;
+  case 'kanto:viridian-city':
+   if(has('pallet-dex'))choice=['kanto:route-2','north','After receiving the Pokédex, leave Viridian north to Route 2.'];
+   else if(has('viridian-parcel'))choice=['kanto:route-1','south','Return south to Route 1 to deliver the parcel to Oak.'];
+   break;
+  case 'kanto:route-2':
+   if(has('kanto-forest-north')||has('kanto-brock-win'))choice=['kanto:pewter-city','north','From the forest’s northern exit continue north to Pewter City.'];
+   else if(has('pallet-dex'))choice=['kanto:viridian-forest','western path','Follow the western passage through the south entrance to Viridian Forest.'];
+   break;
+  case 'kanto:viridian-forest':
+   if(has('kanto-forest-north'))choice=['kanto:route-2','north exit','Leave by the northern gate to Route 2. Do not return through the south entrance.'];
+   break;
+  case 'kanto:pewter-city':
+   if(has('kanto-brock-win'))choice=['kanto:route-3','east','After Brock, exit Pewter east and continue along Route 3.'];
+   break;
+  case 'kanto:route-3':
+   if(has('kanto-brock-win'))choice=['kanto:mt-moon','east approach','Follow Route 3 east toward the Pokémon Center near Mt. Moon and enter the western cave entrance.',true];
+   break;
+  case 'kanto:mt-moon':
+   if(has('mt-moon-fossil-choice')&&!bill&&!misty)choice=['kanto:route-4','western and eastern cave mouths','Leave through Mt. Moon’s eastern exit, not the entrance you came from.',true];break;
+  case 'kanto:route-4':
+   if(early)choice=['kanto:cerulean-city','east','Follow Route 4 east toward Cerulean City. The ledge is one-way; do not try to retrace it to Mt. Moon.',true];break;
+  case 'kanto:cerulean-city':
+   if(bill&&misty&&rocket)choice=['kanto:route-5','south','After the Rocket encounter, head south toward Route 5.'];
+   else if(early&&!bill)choice=['kanto:route-24','north','Head north to Gary and Nugget Bridge. You may defeat Misty before or after visiting Bill.',true];
+   break;
+  case 'kanto:route-24':
+   if(bill)choice=['kanto:cerulean-city','south','Return south from the bridge into Cerulean. Use the accessible return path.',true];
+   else if(bridge)choice=['kanto:route-25','east','After the bridge battles, continue east toward Bill on Route 25.',true];
+   break;
+  case 'kanto:route-25':
+   if(bill)choice=['kanto:route-24','west','Leave Bill’s house with the S.S. Ticket and return west to Route 24.',true];
+   break;
+  case 'kanto:route-5':
+   if(bill&&misty&&rocket)choice=['kanto:underground-route-5-6','SE entrance','Enter the small building on the southeast side and take the stairs into the Underground Path. This bypasses Saffron.'];
+   break;
+  case 'kanto:underground-route-5-6':
+   if(bill&&misty&&rocket)choice=['kanto:route-6','south','Follow the tunnel south and take the staircase at the far end.'];
+   break;
+  case 'kanto:route-6':
+   if(bill&&misty&&rocket)choice=['kanto:vermilion-city','south','Leave the underground exit building and head south through Route 6 to Vermilion.'];
+   break;
+  case 'kanto:vermilion-city':
+   if(bill&&misty&&rocket&&!cut)choice=['kanto:s-s-anne','harbor','Go to the southern docks and show the ticket to the ship attendant. Open the ship map only after boarding is available; this is not the inter-region ferry.',true];
+   break;
+  case 'kanto:s-s-anne':
+   if(cut)choice=['kanto:vermilion-city','harbor','Finish any desired cabin pickups before leaving. Return to Vermilion, then use Cut at the Gym if available. Do not assume you can reboard later.'];
+   break;
+ }
+ if(!choice)return null;
+ const [id,direction,note,referenceOnly]=choice,dest=routes.find(x=>x.id===id&&x.region==='Kanto');
+ if(!dest)return null;
+ const edges=route.connections?.filter(x=>x.name===dest.name&&(x.region||route.region)==='Kanto'&&(route.id!=='kanto:viridian-forest'||x.direction===direction))??[];
+ if(edges.length!==1||edges[0].direction!==direction)return null;
+ const ship=route.id==='kanto:vermilion-city'&&id==='kanto:s-s-anne'&&bill&&Array.isArray(edges[0].requires)&&edges[0].requires.length===2&&edges[0].requires.includes('S.S. Ticket acquired')&&edges[0].requires.includes('S.S. Anne boarding available');
+ const advisory=referenceOnly===true&&(edges[0].requires===null||ship);
+ if(!advisory&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
+ return {area:dest,advisory,note:note+' Open the next map when you get there.'};
+}
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(route.region!=='Unova'||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
+ if(!['Unova','Kanto'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
+ if(route.region==='Kanto')return kantoGuideHandoff(route,routes,observed);
  const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(transfer){
   const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
@@ -321,6 +398,11 @@ function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
  const advisory=referenceOnly===true&&edges[0].requires===null;
  if(!advisory&&!confirmedOpeningExit&&(!Array.isArray(edges[0].requires)||edges[0].requires.length))return null;
  return {area:dest,advisory,note:(note||'Take the '+direction+' exit to '+dest.name+'.')+' Open the next map when you get there.'};
+}
+function guidePalletParcelVisit(run,route,plan,now=Date.now()){
+ if(route.id!=='kanto:pallet-town'||!supportsUnovaGuideHandoffs(run))return null;
+ const v=storyGuideVisit(run,route,now);
+ return v.valid&&v.next?.id==='parcel-return'&&plan.some(x=>x.id==='viridian-parcel'&&x.evidenceState==='observed')?v.next:null;
 }
 function guideStriatonGymVisit(run,route,plan,now=Date.now()){
  if(route.id!=='unova:striaton-city'||!supportsUnovaGuideHandoffs(run))return null;
@@ -773,5 +855,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });
