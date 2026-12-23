@@ -25,7 +25,7 @@ const {chromium}=require('playwright');
      {id:'tinymushroom',name:'TinyMushroom',kind:'hidden',location:'Tree stump'},
      {id:'other',name:'Unrelated collectible',kind:'hidden',location:'Other town activity'}
     ]};
-    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine'].map(n=>require('../routes/unova-'+n+'.json'));
+    const firstRoutes=['nuvema-town','route-1','accumula-town','route-2','striaton-city','dreamyard','route-3','wellspring-cave','nacrene-city','pinwheel-forest','skyarrow-bridge','castelia-city','route-4','desert-resort','relic-castle','nimbasa-city','route-5','route-16','anville-town','driftveil-drawbridge','driftveil-city','cold-storage','celestial-tower','twist-mountain','icirrus-city','dragonspiral-tower','route-8','moor-of-icirrus','tubeline-bridge','route-9','opelucid-city','route-10','victory-road','n-s-castle','shopping-mall-nine','route-17','route-18','p2-laboratory','lostlorn-forest','route-15','route-11','village-bridge','route-12','lacunosa-town','giant-chasm','challenger-s-cave','route-13','route-14','abundant-shrine','undella-bay','undella-town','marvelous-bridge'].map(n=>require('../routes/unova-'+n+'.json'));
     const readFirst=require('../beta-npc-references.cjs').createReferenceIndex('const V5Routes='+JSON.stringify(firstRoutes)+';');
     await page.route('http://fixture.local/**',route=>{
      const url=new URL(route.request().url());
@@ -102,6 +102,12 @@ const {chromium}=require('playwright');
     await read(/Team Plasma Grunt[\s\S]+Ultra Ball/);
     await page.evaluate(()=>testCard.open("N's Castle",{type:'actor',key:'272:actor:2',script:3,referenceCandidate:true,referenceKind:'interaction'}));
     await read(/Team Plasma Grunt[\s\S]+return you to the Pokémon League/);
+    await page.evaluate(()=>testCard.open('Giant Chasm',{type:'actor',key:'232:actor:0',script:7162,nativeItemName:'Revive',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'forest-revive-3'}));
+    await read(/Revive[\s\S]+North wall/);
+    await page.evaluate(()=>testCard.open('Giant Chasm',{type:'actor',key:'232:actor:7',script:7169,nativeItemName:'Revive',role:'Item pickup',referenceCandidate:true,referenceKind:'item',itemRefId:'forest-revive-7'}));
+    await read(/Revive[\s\S]+SE corner/);
+    await page.evaluate(()=>testCard.open("Challenger's Cave",{type:'interactable',key:'354:interactable:3',script:8131,nativeItemName:'Max Ether',role:'Hidden item interaction',referenceCandidate:true,referenceKind:'hidden',itemRefId:'max-ether',referenceFloor:'B2F'}));
+    await read(/Max Ether[\s\S]+B2F/);
     await page.evaluate(()=>{document.querySelector('main').replaceChildren();globalThis.testCard=V5MapNpcCard.mount(document.querySelector('main'),r=>r.json(),undefined,undefined,'Kanto')});
     await page.evaluate(()=>testCard.open('Route 3',{type:'regional',label:'Native object',section:'Route 3'}));
     await read(/What happens here hasn’t been verified yet/);
