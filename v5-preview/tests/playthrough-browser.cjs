@@ -544,8 +544,17 @@ async function simpleGameWorkflow(page,origin){
  assert.match(await status.innerText(),/Cheren/);
  await mark(); // Cheren
  assert.match(await status.innerText(),/Xtransceiver/);
- await section.locator('option[value="0"]:checked').waitFor({state:'attached'});
- assert.equal(await section.inputValue(),'0'); // home 1F room hint, not a route line
+ await section.locator('option[value="1"]:checked').waitFor({state:'attached'});
+ const staircaseLine=child.getByRole('img',{name:/Reference approach to the downstairs staircase/});
+ await staircaseLine.waitFor();
+ assert.equal(await staircaseLine.locator('polyline').first().getAttribute('points'),'6.5,5.5 8.5,5.5 8.5,3.5 9.5,3.5 9.5,2.5');
+ await child.getByRole('button',{name:'Open Nuvema Town · Section 390',exact:true}).click();
+ assert.equal(await section.inputValue(),'0');
+ const momLine=child.getByRole('img',{name:/Reference approach from the stairs to Mom/});
+ await momLine.waitFor();
+ assert.equal(await momLine.locator('polyline').first().getAttribute('points'),'2.5,2.5 2.5,4.5 5.5,4.5 5.5,5.5');
+ assert.equal(await child.locator('#guideNextMapLabel').count(),0);
+ await centered();
  await mark();
  assert.match(await status.innerText(),/Bianca.*house/);
  const biancaApproach=child.getByRole('img',{name:/Reference route along the southern road/});
@@ -577,6 +586,8 @@ async function simpleGameWorkflow(page,origin){
  const corridor=child.getByRole('img',{name:/Reference route from outside Juniper/});
  await corridor.waitFor();
  assert.equal(await corridor.locator('polyline').count(),2);
+ assert.equal(await child.locator('#guideNextMapLabel').count(),0);
+ assert.equal(await child.locator('[data-connection-label]').count(),0);
  assert.equal(await corridor.locator('polyline').first().getAttribute('points'),'9.5,6.5 20.5,6.5 20.5,0.5');
  assert.match(await status.innerText(),/dashed reference route.*Exact walking tiles not verified/s);
  assert.equal(await section.inputValue(),'3');
@@ -1002,14 +1013,16 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    try{
     await simple.route('**/*',r=>r.request().url().startsWith(mapOrigin+'/')?r.continue():r.abort());
     const view=(id,zone,label='Section '+zone,markers=[],matrix)=>({label,kind:'native',zone,w:1,h:1,cells:[{id,x:0,y:0,size:1}],markers,matrix});
-    const bounds=[[8,8,210,168],[290,240,184,194],[180,20,308,190],[0,0,512,512]];
-    const stairs={key:'stairs',type:'warp',x:380/512,y:332/512,label:'Stairs',destination:{name:'Nuvema Town',zone:390}};
+    const bounds=[[8,8,210,168],[8,8,184,194],[180,20,308,190],[0,0,512,512]];
+    const stairs={key:'391:0',type:'warp',x:9.5/32,y:2.5/32,label:'Stairs',arrivalKey:'390:1',destination:{name:'Nuvema Town',zone:390,arrival:[2.5/32,2.5/32]}};
+    const upStairs={key:'390:1',type:'warp',x:2.5/32,y:2.5/32,label:'Stairs',arrivalKey:'391:0',destination:{name:'Nuvema Town',zone:391,arrival:[9.5/32,2.5/32]}};
+    const mom={key:'390:actor:0',type:'actor',script:2,x:6.5/32,y:5.5/32,label:'Native NPC 0'};
     const route1={name:'Route 1',zone:2,matrix:'0'};
     const north={key:'verified:nuvema-north',type:'adjacent',walkable:true,x:20.5/32,y:.5/32,label:'Path to Route 1',destination:route1};
     const biancaDoor={key:'bianca-door',type:'warp',x:9.5/32,y:22.5/32,hitbox:[6,18,13,23].map(n=>n/32),label:'Southwestern house',destination:{name:'Nuvema Town',zone:392}};
     const labDoor={key:'lab-door',type:'warp',x:9.5/32,y:4.5/32,hitbox:[5,0,14,5].map(n=>n/32),label:'Juniper lab',destination:{name:'Nuvema Town',zone:396}};
     const neighbor={key:'unverified-neighbor',type:'adjacent',walkable:false,x:.2,y:.7,label:'Unverified boundary',destination:route1};
-    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[neighbor]),view(1,391,undefined,[stairs]),view(2,392),view(3,1,'Outdoor map',[neighbor,north,biancaDoor,labDoor],'0'),view(2,396)]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
+    await simple.route('**/api/unova-map/v122/catalog',r=>r.fulfill({json:{version:'v122',regional:[],areas:[{name:'Nuvema Town',views:[view(0,390,undefined,[neighbor,upStairs,mom]),view(1,391,undefined,[stairs]),view(2,392),view(3,1,'Outdoor map',[neighbor,north,biancaDoor,labDoor],'0'),view(2,396)]},{name:'Route 1',views:[view(3,2,'Route 1',[],'0')]}]}}));
     await simple.route(/\/api\/unova-map\/v122\/image\/[0-3]$/,r=>{
      const [x,y,w,h]=bounds[Number(r.request().url().at(-1))];
      return r.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#24312d"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ba8844"/></svg>`});

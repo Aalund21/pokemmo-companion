@@ -11,10 +11,6 @@ body.guide-embed #status,body.guide-embed #guideMapFallback{margin:8px;font-size
 body.guide-embed #mapGuideFloor[hidden]{display:none}
 #guideReferenceCorridor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #guideNextMapPin{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
-#guideNextMapLabel{display:block;position:absolute;top:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:145px;padding:3px 6px;border-radius:5px;background:#172b39;color:#fff2c8;font:bold 12px system-ui;text-align:center}
-#guideNextMapPin[data-edge="left"] #guideNextMapLabel{left:0;transform:none}
-#guideNextMapPin[data-edge="right"] #guideNextMapLabel{left:auto;right:0;transform:none}
-#guideNextMapPin[data-low] #guideNextMapLabel{top:auto;bottom:15px}
 [data-connection-label]{position:absolute;left:0;top:0;width:max-content;max-width:136px;padding:0;border:0;background:transparent;color:#faf6dd;font:600 10px/1.2 system-ui,sans-serif;text-align:center;text-shadow:-1px 0 #23352b,1px 0 #23352b,0 -1px #23352b,0 1px #23352b;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
 </style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
@@ -561,7 +557,7 @@ function renderHostedCatalog(catalog,id,restore=null){
  const art=el('div','',surface);art.style.position='relative';
  const canvas=el('canvas','',art);canvas.style.cssText='display:block;max-width:none;image-rendering:pixelated';canvas.setAttribute('aria-label','Selected native terrain map');canvas.id='hostedMapCanvas';
  const exitLayer=el('div','',art);exitLayer.setAttribute('aria-label','Map connections');exitLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
- const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
+ const guideQuery=guideEmbed?new URLSearchParams(location.search):null,guideFrom=guideQuery?.get('area'),guideTo=guideQuery?.get('nextExit'),guideApproach=guideFrom==='Nuvema Town'&&['bianca-house','lab','mom'].includes(guideQuery?.get('approach'))?guideQuery.get('approach'):null;
  const guideLayer=guideFrom&&(guideTo&&guideTo.length<=100||guideApproach)?el('div','',art):null;
  if(guideLayer)guideLayer.style.cssText='position:absolute;inset:0;pointer-events:none';
  const info=el('p','',section);info.className='muted';info.setAttribute('aria-live','polite');
@@ -658,8 +654,30 @@ function renderHostedCatalog(catalog,id,restore=null){
   if(!guideApproach||a?.name!==guideFrom)return [];
   return (v.markers||[]).filter(m=>resolveConnection(m)&&approachReference(catalog.version,guideFrom,guideApproach,v,m));
  }
+ // Resolve the known one-tile reciprocal stair pair in the hosted catalog.
+ // The screenshots show the room and the fixed ground-floor NPC; the route
+ // is a reference approach, not a claimed in-game spawn or collision test.
+ function homeReference(version,from,approach,v,views){
+  if(version!=='v122'||from!=='Nuvema Town'||approach!=='mom'||v.kind!=='native'||v.matrix!=null||v.w!==1||v.h!==1||![390,391].includes(v.zone))return null;
+  const floors=views.filter(x=>x.kind==='native'&&x.matrix==null&&x.w===1&&x.h===1&&[390,391].includes(x.zone));
+  if(floors.length!==2||new Set(floors.map(x=>x.zone)).size!==2)return null;
+  const downstairs=floors.find(x=>x.zone===390),upstairs=floors.find(x=>x.zone===391);
+  function unique(view,key,type,x,y,check){
+   const hits=(view.markers||[]).filter(m=>m.key===key&&m.type===type&&!m.conditional&&m.x===x/32&&m.y===y/32&&check(m));
+   return hits.length===1?hits[0]:null;
+  }
+  const stair=(zone,other,x,y)=>(m)=>m.destination?.name===from&&m.destination.zone===zone&&m.destination.matrix==null&&m.arrivalKey===other&&
+   !m.oneWay&&(!m.footprint||m.footprint[0]===1&&m.footprint[1]===1)&&Array.isArray(m.destination.arrival)&&m.destination.arrival[0]===x/32&&m.destination.arrival[1]===y/32;
+  const down=unique(upstairs,'391:0','warp',9.5,2.5,stair(390,'390:1',2.5,2.5));
+  const up=unique(downstairs,'390:1','warp',2.5,2.5,stair(391,'391:0',9.5,2.5));
+  if(!down||!up)return null;
+  if(v.zone===391)return {points:'6.5,5.5 8.5,5.5 8.5,3.5 9.5,3.5 9.5,2.5',label:'Reference approach to the downstairs staircase; exact walking tiles not verified',x:down.x,y:down.y};
+  const mom=unique(downstairs,'390:actor:0','actor',6.5,5.5,m=>m.script===2);
+  if(!mom)return null;
+  return {points:'2.5,2.5 2.5,4.5 5.5,4.5 5.5,5.5',label:'Reference approach from the stairs to Mom; exact walking tiles not verified',x:5.5/32,y:5.5/32};
+ }
  function guideEntryIndex(a){
-  if(guideApproach){
+  if(guideApproach&&guideApproach!=='mom'){
    const found=a.views.flatMap((v,i)=>approachMarks(a,v).length===1?[i]:[]);
    if(found.length===1)return found[0];
    const seasonal=found.filter(i=>catalog.regional?.some(m=>String(m.matrix)===String(a.views[i].matrix)&&m.season===stage.season()));
@@ -688,8 +706,7 @@ function renderHostedCatalog(catalog,id,restore=null){
   // Dec 21 outdoor map screenshot and the community Unova opening directions.
   return {points:'9.5,6.5 20.5,6.5 20.5,0.5',label:'Reference route from outside Juniper’s lab to Route 1; exact walking tiles not verified'};
  }
- function drawReferenceCorridor(v,marker){
-  const ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,marker):referenceCorridor(catalog.version,guideFrom,guideTo,v,marker);
+ function drawReferenceCorridor(ref){
   if(!ref)return false;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.id='guideReferenceCorridor';svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('preserveAspectRatio','none');
@@ -704,15 +721,21 @@ function renderHostedCatalog(catalog,id,restore=null){
  function drawGuideExit(v,failures){
   if(!guideLayer)return;
   guideLayer.replaceChildren();
-  const hits=failures?[]:guideApproach?approachMarks(area,v):guideExitMarks(area,v);
+  if(failures)return;
+  if(guideApproach==='mom'){
+   if(area?.name!==guideFrom)return;
+   const ref=homeReference(catalog.version,guideFrom,guideApproach,v,area.views);
+   if(ref)drawReferenceCorridor(ref);
+   return;
+  }
+  const hits=guideApproach?approachMarks(area,v):guideExitMarks(area,v);
   if(hits.length!==1)return;
-  const m=hits[0],corridor=drawReferenceCorridor(v,m),pin=el('div','',guideLayer);pin.id='guideNextMapPin';
-  const targetName=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m).name:guideTo;
+  const m=hits[0],ref=guideApproach?approachReference(catalog.version,guideFrom,guideApproach,v,m):referenceCorridor(catalog.version,guideFrom,guideTo,v,m);
+  drawReferenceCorridor(ref);
+  const pin=el('div','',guideLayer);pin.id='guideNextMapPin';
+  const targetName=guideApproach?ref.name:guideTo;
   pin.setAttribute('role','img');pin.setAttribute('aria-label',(guideApproach?'Next building: ':'Next exit: ')+targetName);
-  const x=m.x/v.w,y=m.y/v.h;pin.style.left=x*100+'%';pin.style.top=y*100+'%';
-  if(x<.32||x>.68)pin.dataset.edge=x<.32?'left':'right';
-  if(y>.7)pin.dataset.low='';
-  const label=el('span',(corridor?'Reference route: ':'Next: ')+targetName,pin);label.id='guideNextMapLabel';label.setAttribute('aria-hidden','true');
+  pin.style.left=m.x/v.w*100+'%';pin.style.top=m.y/v.h*100+'%';
  }
  function layoutExits(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||section.hidden)return;
