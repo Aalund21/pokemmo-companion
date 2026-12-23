@@ -3,6 +3,11 @@
 'use strict';
 // Per-view bounded cache: static references, including known absent areas.
 // Aborted, malformed and transient responses never enter the cache.
+const mapAreaAliases=Object.freeze({Johto:Object.freeze({'Lighthouse':'Glitter Lighthouse','Radio Tower':'Goldenrod Radio Tower','Dragon’s Den':"Dragon's Den"}),Kanto:Object.freeze({'Rocket Hideout':'Rocket Game Corner'})});
+function regionalAreaName(region,name){
+ const aliases=mapAreaAliases[region];
+ return aliases&&Object.hasOwn(aliases,name)?aliases[name]:name;
+}
 function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
  if(!['Unova','Kanto','Johto','Hoenn','Sinnoh'].includes(region))throw Error('Invalid NPC region');
  const cache=new Map();
@@ -18,7 +23,7 @@ function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
    if(!ref||!['trainers','npcs','gifts','shops','trades','randomRewards'].every(k=>Array.isArray(ref[k])))throw Error('Invalid NPC references');
    if(ref.collectibles!==undefined&&!Array.isArray(ref.collectibles))throw Error('Invalid item references');
    // Current hosted responses echo the exact requested map identity; the canonical area may be an alias.
-   if(ref.requestedArea!==name||ref.region!==region||(region!=='Unova'&&ref.area!==name)||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
+   if(ref.requestedArea!==name||ref.region!==region||(region!=='Unova'&&ref.area!==name&&!(ref.mapReferenceAlias===true&&ref.area===regionalAreaName(region,name)))||typeof ref.area!=='string'||!ref.area.trim())throw Error('Mismatched NPC reference identity');
   }
   signal?.throwIfAborted();
   cache.delete(name);cache.set(name,ref);
@@ -29,8 +34,8 @@ function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
 // A regional native name can suggest a roster, never prove the identity
 // of an MMO actor. Require the full class and name, in the exact area.
 function regionalCandidate(nativeName,ref){
- if(typeof nativeName!=='string'||nativeName.trim().split(/\s+/).length<2)return null;
- const key=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
+ const key=n=>n.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase().replace(/[\s_]+/g,' ');
+ if(typeof nativeName!=='string'||key(nativeName).split(' ').length<2)return null;
  const matches=ref?.trainers?.filter(t=>typeof t?.name==='string'&&key(t.name)===key(nativeName));
  return matches?.length===1?matches[0]:null;
 }
@@ -53,7 +58,7 @@ function itemFloor(n){
 }
 function regionalItemCandidate(m,ref){
  const kind=itemKind(m),name=normalizedItemName(m?.nativeItemName);
- if(!kind||!name||!Array.isArray(ref?.collectibles))return null;
+ if(!kind||!name||!Array.isArray(ref?.collectibles)||(m.referenceArea!==undefined&&m.referenceArea!==ref.area))return null;
  const floor=itemFloor(m.section);
  const matches=ref.collectibles.filter(i=>i?.kind===kind&&normalizedItemName(i.name)===name);
  if(m.itemRefId!==undefined){
@@ -173,6 +178,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName};
 else root.V5MapNpcCard={mount,itemKind};
 })(globalThis);

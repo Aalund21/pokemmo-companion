@@ -82,7 +82,7 @@
  }
  function nativeTrainerTitle(marker){
   const clean=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):'';
-  const name=clean(marker.nativeTrainerName),kind=clean(marker.nativeTrainerClass);
+  const name=clean(marker.nativeTrainerName),kind=clean(marker.nativeTrainerClass).replace(/_/g,' ');
   if(!name)return '';
   return kind&&!name.toLowerCase().startsWith(kind.toLowerCase()+' ')?kind+' '+name:name;
  }
@@ -576,7 +576,7 @@
    function inspect(m,sp,title){
     if((m.type==='object'||root.V5MapNpcCard?.itemKind?.(m))&&npc){
      info.textContent=title+' · Tile '+m.x+', '+m.z;
-     void npc.open(group?.name||label(id),{type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
+     void npc.open(group?.name||label(id),{type:root.V5MapNpcCard?.itemKind?.(m)?m.type:'regional',key:m.key,label:title,nativeTrainerName:nativeTrainerTitle(m),nativeItemName:m.nativeItemName,role:m.role,referenceCandidate:m.referenceCandidate,referenceKind:m.referenceKind,itemRefId:m.itemRefId,referenceFloor:m.referenceFloor,referenceArea:m.referenceArea,referenceSource:m.referenceSource,referenceEvidence:m.referenceEvidence,section:label(id),portrait:imageUrl(sp?.src)?sp.src:null,x:m.x,z:m.z});
      return;
     }
     info.replaceChildren();

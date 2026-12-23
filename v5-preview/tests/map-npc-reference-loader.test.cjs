@@ -70,3 +70,22 @@ test('regional cards require an exact area in the intended region and only sugge
  ref.trainers.push({name:'Lass Janice',id:2});assert.equal(regionalCandidate('Lass Janice',ref),null);
  assert.throws(()=>createReferenceLoader(async()=>{},read,2,'Unknown'),/Invalid NPC region/);
 });
+
+test('native class formatting and diacritics normalize without fuzzy or partial matching',()=>{
+ const {regionalCandidate}=require('../v5-map-npc-card.js');
+ const ref={trainers:[{id:1,name:'Bug Catcher Rick'},{id:2,name:'Pokéfan Miguel'}]};
+ assert.equal(regionalCandidate('BUG_CATCHER RICK',ref).id,1);
+ assert.equal(regionalCandidate('POKEFAN MIGUEL',ref).id,2);
+ for(const s of ['RICK','BUG_CATCHER','BUG_CATCHER RICKY','YOUNGSTER RICK'])assert.equal(regionalCandidate(s,ref),null);
+ ref.trainers.push({id:3,name:'POKEFAN MIGUEL'});assert.equal(regionalCandidate('Pokéfan Miguel',ref),null);
+});
+test('regional alias response requires explicit surveyed pair, flag and original request identity',async()=>{
+ const responses=[
+ {...empty(),region:'Johto',area:'Glitter Lighthouse',requestedArea:'Lighthouse'},
+ {...empty(),region:'Johto',area:'Goldenrod Radio Tower',requestedArea:'Lighthouse',mapReferenceAlias:true},
+ {...empty(),region:'Kanto',area:'Glitter Lighthouse',requestedArea:'Lighthouse',mapReferenceAlias:true},
+ {...empty(),region:'Johto',area:'Glitter Lighthouse',requestedArea:'Lighthouse',mapReferenceAlias:true}];
+ const load=createReferenceLoader(async()=>ok(responses.shift()),read,2,'Johto');
+ for(let i=0;i<3;i++)await assert.rejects(load('Lighthouse'),/Mismatched/);
+ assert.equal((await load('Lighthouse')).area,'Glitter Lighthouse');
+});
