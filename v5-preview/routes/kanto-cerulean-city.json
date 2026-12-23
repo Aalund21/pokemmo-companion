@@ -644,6 +644,23 @@
           "rotation": "Composition corroborated by the December 2025 community guide; only Politoed's detail row was accessible in Cerulean Gym wiki. Other five slots' moves, items, abilities, level ranges and payout remain unknown. No current rotation assumed. A 2017 community observation matches the six species; historical details remain separate in reference/misty-team-five-evidence.md, not current roster facts."
         }
       ]
+    },
+    {
+      "id": "npc:kanto:cerulean-city:gym-picnicker-diana",
+      "name": "Picnicker Diana",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 380,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Cerulean_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -652,6 +669,6 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Misty: five rematch compositions, 25 detailed slots and five species-only slots; one duplicate source move and remaining details unresolved."
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established. Misty: five rematch compositions, 25 detailed slots and five species-only slots; one duplicate source move and remaining details unresolved. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   }
 }

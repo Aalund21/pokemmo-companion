@@ -182,6 +182,104 @@
       "rematchListed": null,
       "teamStatus": "Species not resolved in rendered table",
       "rewardStatus": "Source-listed; actual payout unverified"
+    },
+    {
+      "id": "npc:hoenn:route-124:swimmer-declan-source",
+      "name": "Swimmer Declan",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:swimmer-spencer-source",
+      "name": "Swimmer Spencer",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:swimmer-jenny-source",
+      "name": "Swimmer Jenny",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": true,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:swimmer-chad-source",
+      "name": "Swimmer Chad",
+      "team": [
+        {
+          "species": null,
+          "level": 33
+        },
+        {
+          "species": null,
+          "level": 33
+        }
+      ],
+      "listedReward": 264,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:triathlete-isabella-source",
+      "name": "Triathlete Isabella",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
+    },
+    {
+      "id": "npc:hoenn:route-124:swimmer-roland-source",
+      "name": "Swimmer Roland",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 272,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Hoenn_Route_124"
     }
   ],
   "navigationNotes": [
@@ -189,6 +287,6 @@
   ],
   "coverage": {
     "items": "Partial source review; further checkpoints unknown",
-    "trainers": "Partial source review; further battles unknown"
+    "trainers": "Partial source review; further battles unknown Further source-listed trainer levels and payouts linked to original map references; current species and positions unverified."
   }
 }

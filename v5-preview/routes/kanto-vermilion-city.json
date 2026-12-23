@@ -670,6 +670,65 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:kanto:vermilion-city:gym-sailor-dwayne",
+      "name": "Sailor Dwayne",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 768,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:vermilion-city:gym-engineer-baily",
+      "name": "Engineer Baily",
+      "team": [
+        {
+          "species": null,
+          "level": 24
+        },
+        {
+          "species": null,
+          "level": 24
+        }
+      ],
+      "listedReward": 1152,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:vermilion-city:gym-gentleman-tucker",
+      "name": "Gentleman Tucker",
+      "team": [
+        {
+          "species": null,
+          "level": 25
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Vermilion_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -678,7 +737,7 @@
   ],
   "coverage": {
     "items": "Partial source review; additional items unknown",
-    "trainers": "Partial source review; additional trainers unknown; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified"
+    "trainers": "Partial source review; additional trainers unknown; Gym leader first-battle reference added; gym sub-trainers and rematch rosters not established.; five community-listed gym rematch variants with level ranges, current scaling and rewards unverified Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "npcs": [
     {

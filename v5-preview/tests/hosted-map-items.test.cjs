@@ -263,7 +263,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1086);
+ assert.equal(regionalRecords.length,1094);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -298,9 +298,9 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1249);
- assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1180);
- assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1138);
+ assert.equal(regionalActorRecords.length,1356);
+ assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1287);
+ assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1245);
 
  for(const r of regionalActorRecords){
   const {key,type,role,script,x,z,graphics}=r;
@@ -482,8 +482,8 @@ test('source identity correction retains progress IDs and never treats 2018 payo
  assert.equal(route.trainers.filter(t=>t.floor==='Café').length,2);
  assert.equal(lookup('Route 212','Sinnoh').trainers.find(t=>t.id==='npc:sinnoh:route-212:officer-danny').note.includes('Night only'),true);
  for(const [region,area,n] of [['Kanto','Route 9',9],['Hoenn','Route 114',2],['Hoenn','Route 118',2]]){
-  const r=lookup(area,region);assert.equal(r.trainers.length,n);
-  for(const t of r.trainers){assert.deepEqual(t.team,[]);assert.equal(t.rematchListed,null);assert.equal(t.listedReward,null);assert.match(t.rewardStatus,/not a base or guaranteed current payout/);}
+  const r=lookup(area,region),historical=r.trainers.filter(t=>t.source?.includes('78268-pokemmo-money-2018'));assert.equal(historical.length,n);
+  for(const t of historical){assert.deepEqual(t.team,[]);assert.equal(t.rematchListed,null);assert.equal(t.listedReward,null);assert.match(t.rewardStatus,/not a base or guaranteed current payout/);}
  }
 });
 
@@ -574,4 +574,46 @@ test('Ruins of Alph chamber item identities and Whirl Islands floor conflicts st
  }
  const lower=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Whirl Islands'&&['max-elixir-lower','full-restore-lower'].includes(r.id));
  assert.equal(lower.length,2);assert.ok(lower.every(r=>r.floor==='B2F'));assert.equal(lower[0].section,lower[1].section);
+});
+
+test('Goldenrod Tunnel items bind to the exact tunnel reference, not the containing city',()=>{
+ const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const rows=[require('../routes/johto-goldenrod-city.json'),require('../routes/johto-goldenrod-tunnel.json')];
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ const tunnel=lookup('Goldenrod Tunnel','Johto'),city=lookup('Goldenrod City','Johto');
+ const scoped=regionalRecords.filter(r=>r.code==='IPKE'&&r.area==='Goldenrod Tunnel');
+ assert.equal(scoped.length,6);
+ for(const r of scoped){
+  const {key,type,script,role,x,z,graphics}=r;
+  const anno=regionalMarkerAnnotation(r.code,r.section,{key,type,script,role,x,z,graphics});
+  assert.equal(anno.referenceArea,tunnel.area);
+  assert.equal(regionalItemCandidate({...anno,section:r.section==='201'?'Goldenrod City · section 201':'Goldenrod City · Tunnel warehouse'},tunnel).id,r.id);
+  assert.equal(regionalItemCandidate(anno,city),null);
+ }
+});
+
+test('new gym trainer cards link only exact gym marker and retain source-listed unknown species',()=>{
+ const {regionalActorRecords,regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const rows=['hoenn-mossdeep-city','hoenn-petalburg-city','sinnoh-canalave-city','johto-goldenrod-tunnel','johto-goldenrod-city'].map(n=>require('../routes/'+n+'.json'));
+ const lookup=createReferenceIndex('const V5Routes='+JSON.stringify(rows)+';');
+ for(const [area,region,name,section,key,reward] of [
+ ['Mossdeep City','Hoenn','Psychic Preston','14_0','object1',960],
+ ['Petalburg City','Hoenn','Cooltrainer Randall','8_1','object2',1392],
+ ['Canalave City','Sinnoh','Worker Jackson','35','o2',1360],
+ ['Goldenrod Tunnel','Johto','Burglar Orson','201','o4',1960]]){
+  const r=regionalActorRecords.find(r=>r.area===area&&r.section===section&&r.key===key);
+  assert.equal(r.name,name);
+  const {type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
+  const anchor={key,type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass};
+  const annotated={...regionalMarkerAnnotation(r.code,section,anchor),type:'regional',sectionId:section};
+  const ref=lookup(area,region),linked=regionalInteractionCandidate(annotated,ref);
+  assert.equal(linked.trainer.id,r.trainerId);
+  assert.equal(linked.trainer.listedReward,reward);
+  assert.ok(linked.trainer.team.every(p=>p.species===null));
+  assert.equal(regionalInteractionCandidate({...annotated,sectionId:'another-section'},ref),null);
+  if(area==='Goldenrod Tunnel')assert.equal(regionalInteractionCandidate(annotated,lookup('Goldenrod City','Johto')),null);
+ }
+ const shadow=regionalRecords.find(r=>r.area==='Route 210'&&r.id==='shadow');assert.equal(shadow.name,'TM - Shadow Ball');
+ const defog=regionalRecords.find(r=>r.area==='Solaceon Ruins'&&r.id==='hm-defog');assert.equal(defog.name,'HM - Defog');
 });

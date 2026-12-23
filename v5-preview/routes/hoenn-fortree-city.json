@@ -692,6 +692,132 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-bird-keeper-humberto",
+      "name": "Bird Keeper Humberto",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-bird-keeper-jared",
+      "name": "Bird Keeper Jared",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 960,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-picnicker-ashley",
+      "name": "Picnicker Ashley",
+      "team": [
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        },
+        {
+          "species": null,
+          "level": 29
+        }
+      ],
+      "listedReward": 464,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-camper-flint",
+      "name": "Camper Flint",
+      "team": [
+        {
+          "species": null,
+          "level": 30
+        },
+        {
+          "species": null,
+          "level": 30
+        }
+      ],
+      "listedReward": 480,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-bird-keeper-eduardo",
+      "name": "Bird Keeper Eduardo",
+      "team": [
+        {
+          "species": null,
+          "level": 31
+        },
+        {
+          "species": null,
+          "level": 31
+        }
+      ],
+      "listedReward": 992,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:fortree-city:gym-bird-keeper-darius",
+      "name": "Bird Keeper Darius",
+      "team": [
+        {
+          "species": null,
+          "level": 32
+        }
+      ],
+      "listedReward": 1024,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Fortree_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -700,7 +826,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed checkpoints; gameplay unverified",
-    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "Source-listed area battles only; gym rosters and exact locations not reviewed; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "npcs": [
     {

@@ -787,6 +787,27 @@
       "rewardStatus": "Community rebattle table reported 1,344 Pokéyen without boost; not a current payout guarantee.",
       "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
       "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:sunyshore-city:gym-ace-trainer-zachery",
+      "name": "Ace Trainer Zachery",
+      "team": [
+        {
+          "species": null,
+          "level": 47
+        },
+        {
+          "species": null,
+          "level": 48
+        }
+      ],
+      "listedReward": 3225,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Sunyshore_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -795,7 +816,7 @@
   ],
   "coverage": {
     "items": "Four listed rows",
-    "trainers": "No battle table; gym leader reference only; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
+    "trainers": "No battle table; gym leader reference only; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "layoutReferences": [
     "Vista Lighthouse — elevator",

@@ -771,6 +771,106 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-battle-girl-vivian",
+      "name": "Battle Girl Vivian",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 480,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mauville_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-guitarist-kirk",
+      "name": "Guitarist Kirk",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mauville_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-youngster-ben",
+      "name": "Youngster Ben",
+      "team": [
+        {
+          "species": null,
+          "level": 19
+        },
+        {
+          "species": null,
+          "level": 19
+        }
+      ],
+      "listedReward": 304,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mauville_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-guitarist-shawn",
+      "name": "Guitarist Shawn",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 640,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mauville_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:hoenn:mauville-city:gym-bug-maniac-angelo",
+      "name": "Bug Maniac Angelo",
+      "team": [
+        {
+          "species": null,
+          "level": 20
+        },
+        {
+          "species": null,
+          "level": 20
+        }
+      ],
+      "listedReward": 1120,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Mauville_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -781,7 +881,7 @@
   ],
   "coverage": {
     "items": "Selected source-listed items; in-game verification pending",
-    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified."
+    "trainers": "Selected source-listed battles; exact locations and unresolved species require review; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "npcs": [
     {

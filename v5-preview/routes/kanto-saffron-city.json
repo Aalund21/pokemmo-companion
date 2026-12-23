@@ -887,6 +887,165 @@
       "source": "https://pokemmo.fandom.com/wiki/Fighting_Dojo#Trainers",
       "teamStatus": "Community listed; exact team not reverified in the current build",
       "rewardStatus": "Community-listed initial payout"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-psychic-cameron",
+      "name": "Psychic Cameron",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 760,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-psychic-johan",
+      "name": "Psychic Johan",
+      "team": [
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 740,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-psychic-preston",
+      "name": "Psychic Preston",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 780,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-channeler-stacy",
+      "name": "Channeler Stacy",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 1280,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-channeler-tasha",
+      "name": "Channeler Tasha",
+      "team": [
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 1216,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-channeler-amanda",
+      "name": "Channeler Amanda",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 1248,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:kanto:saffron-city:gym-psychic-tyron",
+      "name": "Psychic Tyron",
+      "team": [
+        {
+          "species": null,
+          "level": 39
+        },
+        {
+          "species": null,
+          "level": 39
+        }
+      ],
+      "listedReward": 780,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Saffron_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -898,7 +1057,7 @@
   ],
   "coverage": {
     "items": "Four supplied city item entries plus one optional Fighting Dojo gift choice; Silph rewards remain separate interior references.",
-    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified. Five additional community-listed optional Fighting Dojo battles; four rosters have unresolved species, current team details and payouts unverified."
+    "trainers": "Gym leader first battle and five source-listed rematch teams; gym sub-trainers and current rotation remain unverified. Five additional community-listed optional Fighting Dojo battles; four rosters have unresolved species, current team details and payouts unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "visualMapEvidence": {
     "file": "Saffron City - PokeMMO Wiki.pdf",

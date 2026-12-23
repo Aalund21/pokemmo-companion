@@ -763,6 +763,23 @@
       "rewardStatus": "Community rebattle table reported 736 Pokéyen without boost; not a current payout guarantee.",
       "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
       "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:oreburgh-city:gym-youngster-jonathon",
+      "name": "Youngster Jonathon",
+      "team": [
+        {
+          "species": null,
+          "level": 11
+        }
+      ],
+      "listedReward": 176,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Oreburgh_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -772,7 +789,7 @@
   ],
   "coverage": {
     "items": "Source-listed entries; completeness unverified",
-    "trainers": "Selected source-listed battles; unresolved species retained; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified.",
+    "trainers": "Selected source-listed battles; unresolved species retained; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified.",
     "encounters": "Use locally imported official Pokédex",
     "map": "No verified tile coordinates"
   }

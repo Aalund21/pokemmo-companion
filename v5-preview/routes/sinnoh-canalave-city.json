@@ -721,6 +721,111 @@
       "rewardStatus": "Community rebattle table reported 1,296 Pokéyen without a boost. Historical/source-reported observation, not a current payout guarantee.",
       "source": "https://forums.pokemmo.com/index.php?/topic/189432-every-single-trainer-rebattle-payout-in-sinnoh/",
       "floor": "Gym"
+    },
+    {
+      "id": "npc:sinnoh:canalave-city:gym-worker-jackson",
+      "name": "Worker Jackson",
+      "team": [
+        {
+          "species": null,
+          "level": 34
+        },
+        {
+          "species": null,
+          "level": 34
+        }
+      ],
+      "listedReward": 1360,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:sinnoh:canalave-city:gym-ace-trainer-cesar",
+      "name": "Ace Trainer Cesar",
+      "team": [
+        {
+          "species": null,
+          "level": 40
+        }
+      ],
+      "listedReward": 2400,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:sinnoh:canalave-city:gym-worker-gerardo",
+      "name": "Worker Gerardo",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 35
+        }
+      ],
+      "listedReward": 1400,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:sinnoh:canalave-city:gym-black-belt-david",
+      "name": "Black Belt David",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 37
+        }
+      ],
+      "listedReward": 888,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_Gym",
+      "location": "Gym interior"
+    },
+    {
+      "id": "npc:sinnoh:canalave-city:gym-ace-trainer-breanna",
+      "name": "Ace Trainer Breanna",
+      "team": [
+        {
+          "species": null,
+          "level": 35
+        },
+        {
+          "species": null,
+          "level": 36
+        },
+        {
+          "species": null,
+          "level": 38
+        }
+      ],
+      "listedReward": 2280,
+      "rematchListed": false,
+      "teamStatus": "PokeMMO wiki lists levels but species not readable; current roster unverified",
+      "rewardStatus": "Source-listed payout; current game verification pending",
+      "floor": "Gym",
+      "source": "https://pokemmo.shoutwiki.com/wiki/Canalave_Gym",
+      "location": "Gym interior"
     }
   ],
   "navigationNotes": [
@@ -728,7 +833,7 @@
   ],
   "coverage": {
     "items": "Story gym reward and two sourced dock pickups; other gifts not comprehensively reviewed.",
-    "trainers": "No battle table in reviewed revision; gym and rival data unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established"
+    "trainers": "No battle table in reviewed revision; gym and rival data unverified; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
   },
   "npcs": [
     {
