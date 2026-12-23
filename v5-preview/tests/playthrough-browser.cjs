@@ -932,6 +932,43 @@ async function kantoCorridorWorkflow(page,origin){
  assert.equal(await steps.getByRole('button',{name:/Open /}).count(),0);
 }
 
+async function hoennOpeningWorkflow(page,origin){
+ await page.goto(origin);
+ await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
+ await page.getByRole('button',{name:'New Game',exact:true}).click();
+ await page.locator('#content').getByRole('button',{name:'Hoenn',exact:true}).click();
+ const main=page.locator('#content'),steps=main.getByRole('navigation',{name:'Walkthrough pages'}),status=main.locator('.guide-next');
+ await main.getByRole('heading',{name:'Current area: Littleroot Town',exact:true}).waitFor();
+ const open=async name=>{
+  const n=await page.evaluate(()=>V().drafts.storyEvidenceV5.length);
+  await steps.getByRole('button',{name:'Open '+name,exact:true}).click();
+  await main.getByRole('heading',{name:'Current area: '+name,exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),n);
+ };
+ const mark=async pattern=>{
+  assert.match(await status.innerText(),pattern);
+  page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Mark done',exact:true}).click();
+ };
+ await mark(/bedroom clock/);await mark(/neighbor upstairs/);await open('Route 101');await mark(/Starter selected/);
+ await open('Oldale Town');await open('Route 103');await mark(/Rival Brendan/);
+ await open('Oldale Town');await open('Route 101');await open('Littleroot Town');
+ await mark(/Pokédex/);await mark(/Poké Ball/);await mark(/Running Shoes/);
+ await open('Route 101');await open('Oldale Town');await open('Route 102');await open('Petalburg City');await mark(/Norman on the first visit/);
+ await open('Route 104');await open('Petalburg Woods');await mark(/Team Aqua Grunt/);
+ await open('Route 104');await open('Rustboro City');await mark(/Cut/);await mark(/Roxanne/);
+ await open('Route 116');await open('Rusturf Tunnel');await mark(/Team Aqua Grunt/);await mark(/Devon Goods/);
+ await open('Route 116');await open('Rustboro City');assert.match(await status.innerText(),/Return to Devon/);
+ page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm return',exact:true}).click();
+ await mark(/Great Ball/);await mark(/Letter/);await mark(/PokeNav/);await open('Route 104');
+ await mark(/boat passage with Briney/);await open('Dewford Town');await mark(/Brawly/);
+ await open('Route 106');await open('Granite Cave');await mark(/Flash/);await mark(/Deliver Devon letter/);
+ await open('Route 106');await open('Dewford Town');await mark(/Briney’s boat to Slateport/);await open('Route 109');await open('Slateport City');
+ await mark(/Dock at the shipyard/);await mark(/Team Aqua Grunt 1/);await mark(/Team Aqua Grunt 2/);await mark(/Deliver goods to Captain Stern/);
+ await open('Route 110');await mark(/Route 110 rival/);await mark(/Itemfinder/);await open('Mauville City');
+ await mark(/Rock Smash/);await mark(/Wally/);await mark(/Wattson/);
+ assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),30);
+ console.log('Hoenn Guide opening through Wattson passed at '+page.viewportSize().width+' px');
+}
 async function johtoOpeningWorkflow(page,origin){
  await page.goto(origin);
  await page.locator('#nav').getByRole('button',{name:/Adventure/}).click();
@@ -1046,6 +1083,10 @@ const server=createServer(), mapPassword='synthetic-guide-password-123', mapServ
    johtoPage.setDefaultTimeout(10000);
    try{await johtoPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await johtoOpeningWorkflow(johtoPage,origin)}
    finally{await johtoPage.close()}
+   const hoennPage=await browser.newPage({viewport});
+   hoennPage.setDefaultTimeout(10000);
+   try{await hoennPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await hoennOpeningWorkflow(hoennPage,origin)}
+   finally{await hoennPage.close()}
    const progressionPage=await browser.newPage({viewport});
    progressionPage.setDefaultTimeout(10000);
    try{await progressionPage.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:'+origin+'/')?r.continue():r.abort());await progressionWorkflow(progressionPage,origin);console.log('Strict and return-later regression passed at '+viewport.width+' px')}

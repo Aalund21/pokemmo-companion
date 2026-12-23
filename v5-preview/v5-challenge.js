@@ -84,6 +84,12 @@ function storyGuideTarget(run,route,kind,id,now=Date.now()){
 // Starter selections have a separate advisory evidence identity; no catches or strict gates.
 const starterGuideIds=new Set(['pallet-starter','elm-starter','birch-starter','sinnoh-starter','nuvema-starter']);
 const otherGuideActions={
+ 'hoenn-home-clock':['scene-completed','Set the bedroom clock'],
+ 'hoenn-neighbor':['dialogue-completed','Meet the neighbor upstairs'],
+ 'hoenn-petalburg-father':['dialogue-completed','Speak to Norman on the first visit'],
+ 'hoenn-slateport-boat':['transport-arranged','Take Briney’s boat to Slateport'],
+ 'hoenn-shipyard':['dialogue-completed','Speak with Dock at the shipyard'],
+ 'hoenn-route110-rival':['guide-battle-won','Win the Route 110 rival battle'],
  'kanto-forest-north':['sequence-completed','Reach Viridian Forest’s north exit'],
  'nuvema-bianca-house':['dialogue-completed','Speak with Bianca at her house'],
  'nuvema-cheren-lab':['dialogue-completed','Meet Cheren outside Juniper’s lab'],
@@ -591,14 +597,52 @@ function johtoGuideHandoff(route,routes,observed){
  if(!advisory&&!unrestricted)return null;
  return {area:dest,advisory,note:note+' Open the next map when you get there.'};
 }
+// Hoenn's conventional first-story corridor. Repeated areas change
+// direction only from this run's actual observed storyline outcomes.
+function hoennGuideHandoff(route,routes,observed){
+ const has=(...ids)=>ids.every(x=>observed.has(x)),starter=has('birch-starter'),rival=has('route103-rival'),dex=has('birch-dex','hoenn-birch-balls','hoenn-running-shoes'),father=has('hoenn-petalburg-father'),woods=has('petalburg-woods-aqua'),rox=has('hoenn-roxanne-win','hoenn-rustboro-cut'),goods=has('rusturf-aqua-grunt','rusturf-devon-goods'),letter=has('devon-letter','hoenn-devon-pokenav','hoenn-devon-ball'),boat=has('briney-transport'),brawly=has('hoenn-brawly-win'),steven=has('granite-letter'),slate=has('hoenn-slateport-boat');
+ let choice;
+ switch(route.id){
+ case 'hoenn:littleroot-town':if(dex||!starter&&has('hoenn-home-clock','hoenn-neighbor'))choice=['route-101','north','Head north to Route 101.'];break;
+ case 'hoenn:route-101':if(starter)choice=rival&&!dex?['littleroot-town','south','Return to Birch’s laboratory.']:['oldale-town','north','Continue north to Oldale.'];break;
+ case 'hoenn:oldale-town':if(starter)choice=dex?['route-102','west','Go west toward Petalburg.']:rival?['route-101','south','Return south to Littleroot.']:['route-103','north','Head north to meet your rival.'];break;
+ case 'hoenn:route-103':if(rival)choice=['oldale-town','south','Return south after the rival battle.'];break;
+ case 'hoenn:route-102':if(dex)choice=['petalburg-city','west','Follow the westbound path to Petalburg.'];break;
+ case 'hoenn:petalburg-city':if(father)choice=['route-104','west','Leave west toward Petalburg Woods.'];break;
+ case 'hoenn:route-104':if(letter&&boat)return travel('dewford-town','Board Briney’s actual boat from the southern house to Dewford.');else if(!letter&&father&&!woods)choice=['petalburg-woods','between north and south sections','Head north into Petalburg Woods.'];else if(!letter&&woods)choice=['rustboro-city','north','Cross the northern section toward Rustboro.'];break;
+ case 'hoenn:petalburg-woods':if(woods)choice=['route-104',letter?'south exit':'north exit',letter?'Use the southern exit to Briney’s house.':'Use the northern exit toward Rustboro.'];break;
+ case 'hoenn:rustboro-city':if(letter)choice=['route-104','south','Return south through the woods for Briney.'];else if(rox&&!goods)choice=['route-116','east','Head east to Rusturf Tunnel to recover the Devon Goods.'];break;
+ case 'hoenn:route-116':if(rox)choice=goods?['rustboro-city','west','Return west with the Devon Goods.']:['rusturf-tunnel','east','Enter Rusturf Tunnel from Route 116; do not cross to Verdanturf.'];break;
+ case 'hoenn:rusturf-tunnel':if(goods)choice=['route-116','Rustboro side','Leave by the same Rustboro-side entrance with the recovered goods.'];break;
+ case 'hoenn:dewford-town':if(steven&&slate)return travel('route-109','Use Briney’s actual boat passage to Route 109.');else if(brawly&&!steven)choice=['route-106','north','Head north toward Granite Cave.'];break;
+ case 'hoenn:route-106':if(brawly)choice=steven?['dewford-town','south','Return to Briney in Dewford.']:['granite-cave','west','Enter Granite Cave on the west side.'];break;
+ case 'hoenn:granite-cave':if(steven)choice=['route-106','entrance','Return to the cave entrance after the delivery.'];break;
+ case 'hoenn:route-109':if(slate)choice=['slateport-city','north','Walk north from the beach to Slateport.'];break;
+ case 'hoenn:slateport-city':if(has('hoenn-shipyard','slateport-aqua','slateport-goods'))choice=['route-110','north','Follow the northern land route toward Mauville.'];break;
+ case 'hoenn:route-110':if(has('hoenn-route110-rival','hoenn-itemfinder'))choice=['mauville-city','north','Continue north to Mauville.'];break;
+ }
+ function travel(id,note){const area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');return area?{area,advisory:true,travel:true,note:note+' Open the destination map when you get there.'}:null;}
+ if(!choice)return null;
+ const [id,dir,note]=choice,area=routes.find(x=>x.id==='hoenn:'+id&&x.region==='Hoenn');
+ if(!area)return null;
+ const matches=(route.connections||[]).filter(x=>x.name===area.name&&(x.region||route.region)==='Hoenn'&&x.direction===dir);
+ if(matches.length!==1||matches[0].requires!==null&&(!Array.isArray(matches[0].requires)||matches[0].requires.length))return null;
+ return {area,advisory:matches[0].requires===null,note:note+' Open the next map when you get there.'};
+}
+function guideHoennReturnVisit(run,route,plan,now=Date.now()){
+ if(route.id!=='hoenn:rustboro-city'||!supportsUnovaGuideHandoffs(run))return null;
+ const v=storyGuideVisit(run,route,now),has=id=>plan.some(x=>x.id===id&&x.evidenceState==='observed');
+ return v.valid&&v.next?.id==='devon-return'&&has('rusturf-aqua-grunt')&&has('rusturf-devon-goods')?v.next:null;
+}
 const supportsUnovaGuideHandoffs=run=>['story','rush','completion'].includes(run.rules.mode);
 function guideStoryHandoff(run,route,routes,plan,exitBlock,now=Date.now()){
- if(!['Unova','Kanto','Johto'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
+ if(!['Unova','Kanto','Johto','Hoenn'].includes(route.region)||!supportsUnovaGuideHandoffs(run)||policy(run)!=='flexible'||exitBlock)return null;
  const visit=storyGuideVisit(run,route,now);
  if(!visit.valid)return null;
  const observed=new Set(plan.filter(x=>x.evidenceState==='observed').map(x=>x.id));
  if(route.region==='Kanto')return kantoGuideHandoff(route,routes,observed);
  if(route.region==='Johto')return johtoGuideHandoff(route,routes,observed);
+ if(route.region==='Hoenn')return hoennGuideHandoff(route,routes,observed);
  const transfer=unovaStoryTransfers[route.id]?.find(([,after,until])=>(!until||!observed.has(until))&&after.every(x=>observed.has(x)));
  if(transfer){
   const [id,,,note]=transfer,area=routes.find(x=>x.id===id&&x.region===route.region);
@@ -1088,5 +1132,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

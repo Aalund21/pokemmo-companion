@@ -93,75 +93,192 @@
       ]
     ],
     "unova:castelia-city": [
-      ["Piers and Pokémon Center", "Ask the scientist on Thumb Pier for one evolution stone: Leaf, Fire, or Water. Check with the Pokémon Center NPC about gifts for Pokémon from distinct outside Trainer IDs. These are separate trade-collection milestones, not first-visit requirements; confirm the current offer with the NPC."],
-      ["Battle Company: 47F then 55F", "On 47F, talk to the clerk for the Quick Ball and Timer Ball gifts, find the scientist for Scope Lens, and check the southwest for Revive. On 55F, check the middle of the office for Super Potion and defeat Geoff for Exp. Share. This is an optional trainer battle, not a story gate."],
-      ["Streets and studio", "For TM Rest, take the lift to 11F in the west building on Castelia Street. The Studio asks to see a Pokémon of a particular type and offers one berry choice per day, not five daily rewards. On Narrow Street, speak to the person by the dumpster for Flash."],
-      ["Plaza and north exit", "For Amulet Coin, start at the fountain dancer, find and battle the other dancers on a dock and in the alley, then return to the fountain after all three battles. Before Route 4, check the southeast building's 47F for TM Attract and the northeast building for the scientist's Eviolite offer at 25 seen. Back at the Plasma hideout, Smoke Ball is an optional pickup after the rescue; the rescue itself is a story step."]
+      [
+        "Piers and Pokémon Center",
+        "Ask the scientist on Thumb Pier for one evolution stone: Leaf, Fire, or Water. Check with the Pokémon Center NPC about gifts for Pokémon from distinct outside Trainer IDs. These are separate trade-collection milestones, not first-visit requirements; confirm the current offer with the NPC."
+      ],
+      [
+        "Battle Company: 47F then 55F",
+        "On 47F, talk to the clerk for the Quick Ball and Timer Ball gifts, find the scientist for Scope Lens, and check the southwest for Revive. On 55F, check the middle of the office for Super Potion and defeat Geoff for Exp. Share. This is an optional trainer battle, not a story gate."
+      ],
+      [
+        "Streets and studio",
+        "For TM Rest, take the lift to 11F in the west building on Castelia Street. The Studio asks to see a Pokémon of a particular type and offers one berry choice per day, not five daily rewards. On Narrow Street, speak to the person by the dumpster for Flash."
+      ],
+      [
+        "Plaza and north exit",
+        "For Amulet Coin, start at the fountain dancer, find and battle the other dancers on a dock and in the alley, then return to the fountain after all three battles. Before Route 4, check the southeast building's 47F for TM Attract and the northeast building for the scientist's Eviolite offer at 25 seen. Back at the Plasma hideout, Smoke Ball is an optional pickup after the rescue; the rescue itself is a story step."
+      ]
     ],
     "unova:nacrene-city": [
-      ["First visit: houses and café", "Check the railway fence for hidden Revive and the café musician's area for hidden Ultra Ball. The western house offers one choice: Miracle Seed for the Snivy answer, Mystic Water for Oshawott, or Charcoal for Tepig. Check at the café for the Wednesday-only Soda Pop special; return on Wednesday if you miss it."],
-      ["Trade and fossil return", "The Cheri Berry is held by the traded Petilil, not a loose pickup. If you took a fossil in Relic Castle, bring it to the museum to revive it: Cover Fossil becomes Tirtouga and Plume Fossil becomes Archen. Reviving it is optional and separate from the museum story."],
-      ["Story gifts happen on different visits", "Cheren gives the Chesto Berry on arrival and Bianca gives the Dowsing MCHN after the Basic Badge. After the later Relic Castle story scene, return to Lenora at the museum for the Dark Stone. A Light Stone label in older tables does not mean there is a second pickup."]
+      [
+        "First visit: houses and café",
+        "Check the railway fence for hidden Revive and the café musician's area for hidden Ultra Ball. The western house offers one choice: Miracle Seed for the Snivy answer, Mystic Water for Oshawott, or Charcoal for Tepig. Check at the café for the Wednesday-only Soda Pop special; return on Wednesday if you miss it."
+      ],
+      [
+        "Trade and fossil return",
+        "The Cheri Berry is held by the traded Petilil, not a loose pickup. If you took a fossil in Relic Castle, bring it to the museum to revive it: Cover Fossil becomes Tirtouga and Plume Fossil becomes Archen. Reviving it is optional and separate from the museum story."
+      ],
+      [
+        "Story gifts happen on different visits",
+        "Cheren gives the Chesto Berry on arrival and Bianca gives the Dowsing MCHN after the Basic Badge. After the later Relic Castle story scene, return to Lenora at the museum for the Dark Stone. A Light Stone label in older tables does not mean there is a second pickup."
+      ]
     ],
     "unova:driftveil-drawbridge": [
-      ["On the crossing: no fixed pickup stops", "Cross west toward Driftveil after the Route 5 bridge scene. The area reference lists the seven Wings as a shared random shadow pool, not seven fixed pickups. Don't stop your run waiting for all seven; current drop odds are not verified."]
+      [
+        "On the crossing: no fixed pickup stops",
+        "Cross west toward Driftveil after the Route 5 bridge scene. The area reference lists the seven Wings as a shared random shadow pool, not seven fixed pickups. Don't stop your run waiting for all seven; current drop odds are not verified."
+      ]
     ],
     "unova:driftveil-city": [
-      ["First visit: center and nearby homes", "Check the Pokémon Center upper floor for the Repeat Ball gift. The southeast house has the Shell Bell reward for seeing enough Pokémon; the same house offers the optional Minccino-for-Basculin trade. The Sitrus Berry is held by that Basculin, not a separate pickup. North of the market, ask which move a Pokémon needs to know for the Heart Scale gift."],
-      ["Market: one visible pickup, one hidden pickup, one gift", "Use the west market entrance to reach the Pearl in the southwest. Check by the sold-out stall for the hidden Heart Scale; it is separate from the requested-move gift. Talk to the man in black for Expert Belt when you have an eligible level 30 or higher Pokémon."],
-      ["After Clay and on a later Surf return", "Pick up Great Ball in the narrow northwest path. Bianca's HM Fly gift follows the required battle near the west exit; go west on foot for Route 6. Leave the Water Stone off the lighthouse for when you can use Surf."]
+      [
+        "First visit: center and nearby homes",
+        "Check the Pokémon Center upper floor for the Repeat Ball gift. The southeast house has the Shell Bell reward for seeing enough Pokémon; the same house offers the optional Minccino-for-Basculin trade. The Sitrus Berry is held by that Basculin, not a separate pickup. North of the market, ask which move a Pokémon needs to know for the Heart Scale gift."
+      ],
+      [
+        "Market: one visible pickup, one hidden pickup, one gift",
+        "Use the west market entrance to reach the Pearl in the southwest. Check by the sold-out stall for the hidden Heart Scale; it is separate from the requested-move gift. Talk to the man in black for Expert Belt when you have an eligible level 30 or higher Pokémon."
+      ],
+      [
+        "After Clay and on a later Surf return",
+        "Pick up Great Ball in the narrow northwest path. Bianca's HM Fly gift follows the required battle near the west exit; go west on foot for Route 6. Leave the Water Stone off the lighthouse for when you can use Surf."
+      ]
     ],
     "unova:cold-storage": [
-      ["Exterior: yard and alley", "Talk to the worker between the buildings for Rocky Helmet and check the northeast yard for hidden Super Potion. Sweep the eastern shore for Ether, the dark grass for Protein and hidden Dive Ball, and the west side of the warehouse for Heart Scale."],
-      ["Warehouse: before or during the rescue", "For Net Ball, use the stairs near the entrance. To reach TM Scald on the first ice field, start from its west side, slide north, then east, then south. Take the worker route through the warehouse for Ice Heal along the southeast side and the visible Super Potion farther in. The hidden Super Potion is a different pickup outside."],
-      ["Cargo container: after the grunts, then postgame", "Pick up NeverMeltIce in the cargo container after defeating the four Plasma Grunts. Then return to Driftveil for Clay. Zinzolin is a separate postgame return; the area record lists TM Hone Claws, but don't treat it as part of the initial rescue."]
+      [
+        "Exterior: yard and alley",
+        "Talk to the worker between the buildings for Rocky Helmet and check the northeast yard for hidden Super Potion. Sweep the eastern shore for Ether, the dark grass for Protein and hidden Dive Ball, and the west side of the warehouse for Heart Scale."
+      ],
+      [
+        "Warehouse: before or during the rescue",
+        "For Net Ball, use the stairs near the entrance. To reach TM Scald on the first ice field, start from its west side, slide north, then east, then south. Take the worker route through the warehouse for Ice Heal along the southeast side and the visible Super Potion farther in. The hidden Super Potion is a different pickup outside."
+      ],
+      [
+        "Cargo container: after the grunts, then postgame",
+        "Pick up NeverMeltIce in the cargo container after defeating the four Plasma Grunts. Then return to Driftveil for Clay. Zinzolin is a separate postgame return; the area record lists TM Hone Claws, but don't treat it as part of the initial rescue."
+      ]
     ],
     "unova:route-7": [
-      ["On the way to Twist Mountain", "After Skyla, look for TM X-Scissor beyond the raised eastern path. The hidden Ultra Ball in the approach puddle is listed once under Twist Mountain; references disagree on the area boundary."]
+      [
+        "On the way to Twist Mountain",
+        "After Skyla, look for TM X-Scissor beyond the raised eastern path. The hidden Ultra Ball in the approach puddle is listed once under Twist Mountain; references disagree on the area boundary."
+      ]
     ],
     "unova:twist-mountain": [
-      ["Before Doctor Hank", "Check the main area north for Revive and south for Full Heal. The upper eastern tunnel has hidden Stardust and Moon Stone near Worker Heath. Check both sides of the middle tier for Hyper Potion and Ether. In the western tunnel, look for Nugget, the rock with hidden Revive, hidden Ether in the southwest, and PP Up in the northwest."],
-      ["Both seasons: Ice Rock", "TM Flash Cannon is one pickup east of the Ice Rock. From Doctor Hank, the walkthrough takes the southeast doorway in winter or the north doorway outside winter. The seasonal routes meet at the same Ice Rock room."],
-      ["Outside winter: Teppei", "On the north branch, check northwest of Black Belt Teppei for Great Ball and the dirt pile nearby for hidden Protein. In winter, leave both for a return visit."],
-      ["Winter return", "Look for hidden Iron in the northeast of the main area. Outside winter, leave it for a return visit. The TM west of Ace Trainer Jordan is one disputed pickup: sources say Spikes or Substitute. The eastern chamber reward and Darrell's hidden Super Potion are also unresolved; don't rely on them for this sweep."]
+      [
+        "Before Doctor Hank",
+        "Check the main area north for Revive and south for Full Heal. The upper eastern tunnel has hidden Stardust and Moon Stone near Worker Heath. Check both sides of the middle tier for Hyper Potion and Ether. In the western tunnel, look for Nugget, the rock with hidden Revive, hidden Ether in the southwest, and PP Up in the northwest."
+      ],
+      [
+        "Both seasons: Ice Rock",
+        "TM Flash Cannon is one pickup east of the Ice Rock. From Doctor Hank, the walkthrough takes the southeast doorway in winter or the north doorway outside winter. The seasonal routes meet at the same Ice Rock room."
+      ],
+      [
+        "Outside winter: Teppei",
+        "On the north branch, check northwest of Black Belt Teppei for Great Ball and the dirt pile nearby for hidden Protein. In winter, leave both for a return visit."
+      ],
+      [
+        "Winter return",
+        "Look for hidden Iron in the northeast of the main area. Outside winter, leave it for a return visit. The TM west of Ace Trainer Jordan is one disputed pickup: sources say Spikes or Substitute. The eastern chamber reward and Darrell's hidden Super Potion are also unresolved; don't rely on them for this sweep."
+      ]
     ],
     "unova:icirrus-city": [
-      ["On arrival", "Speak to the Pokémon Center NPC for TM Brick Break. The two hidden balls, Great Ball and Timer Ball, are listed on the eastern cliff by the windmill."],
-      ["Winter return", "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."]
+      [
+        "On arrival",
+        "Speak to the Pokémon Center NPC for TM Brick Break. The two hidden balls, Great Ball and Timer Ball, are listed on the eastern cliff by the windmill."
+      ],
+      [
+        "Winter return",
+        "Check the former Rocket member's house for RageCandyBar, the trees east of the southern windmill for hidden TinyMushroom, and west of the Pokémon Center for Rare Candy. Return in winter if those stops are unavailable. A second TinyMushroom is reported but not confirmed as a distinct pickup."
+      ]
     ],
     "unova:route-4": [
-      ["Castelia side: sand and steps", "Look northwest of the south entrance for X Accuracy. On the western sand branch, use the trainers as landmarks: Poké Ball and Super Potion near Parasol Lady April, hidden Great Ball near the rest house, hidden Burn Heal by Gus, and TM Torment plus a hidden Super Potion near Shelby. Check the sand around Waylon for the hidden pickup listed as Hyper Potion."],
-      ["Nimbasa side: finish at the north gate", "Check near Keane for Burn Heal, west of Anna for Ether, and north of Jill for Potion. Speak to Juniper at the gate for the stack of ten Ultra Balls. A walkthrough also mentions a hidden Super Potion at a sign; its match to the existing records is unresolved."],
-      ["Optional western detour", "Take the west branch of Route 4 and head north past the doctor for Desert Resort. You can sweep the outdoor pickups and upper castle before Nimbasa or combine them with the later story return. Leave the deep castle for when the story takes you back."]
+      [
+        "Castelia side: sand and steps",
+        "Look northwest of the south entrance for X Accuracy. On the western sand branch, use the trainers as landmarks: Poké Ball and Super Potion near Parasol Lady April, hidden Great Ball near the rest house, hidden Burn Heal by Gus, and TM Torment plus a hidden Super Potion near Shelby. Check the sand around Waylon for the hidden pickup listed as Hyper Potion."
+      ],
+      [
+        "Nimbasa side: finish at the north gate",
+        "Check near Keane for Burn Heal, west of Anna for Ether, and north of Jill for Potion. Speak to Juniper at the gate for the stack of ten Ultra Balls. A walkthrough also mentions a hidden Super Potion at a sign; its match to the existing records is unresolved."
+      ],
+      [
+        "Optional western detour",
+        "Take the west branch of Route 4 and head north past the doctor for Desert Resort. You can sweep the outdoor pickups and upper castle before Nimbasa or combine them with the later story return. Leave the deep castle for when the story takes you back."
+      ]
     ],
     "unova:nimbasa-city": [
-      ["Station, houses and gates", "Watch for the Vs. Recorder near the Battle Subway entrance. Pick up Sun Stone upstairs in the house north of the Pokémon Center. The house west of it has HM Strength downstairs and the Soothe Bell upstairs; bring a Pokémon with high friendship for the bell. Check with the baseball player in the east gate for Macho Brace."],
-      ["Musical and amusement park", "Stop at the Musical for Bianca's Prop Case and ask the theater employee to the right about TM Echoed Voice. At the Ferris wheel, check below it for X Attack and southeast of it for the hidden Super Repel. The Bicycle, N battle, and Elesa's badge route remain separate story steps."],
-      ["Optional train detour", "Take the Anville Town train from the Battle Subway station for two source-listed pickups. Return on the train; you don't need to clear the Battle Subway or visit Anville for the story."]
+      [
+        "Station, houses and gates",
+        "Watch for the Vs. Recorder near the Battle Subway entrance. Pick up Sun Stone upstairs in the house north of the Pokémon Center. The house west of it has HM Strength downstairs and the Soothe Bell upstairs; bring a Pokémon with high friendship for the bell. Check with the baseball player in the east gate for Macho Brace."
+      ],
+      [
+        "Musical and amusement park",
+        "Stop at the Musical for Bianca's Prop Case and ask the theater employee to the right about TM Echoed Voice. At the Ferris wheel, check below it for X Attack and southeast of it for the hidden Super Repel. The Bicycle, N battle, and Elesa's badge route remain separate story steps."
+      ],
+      [
+        "Optional train detour",
+        "Take the Anville Town train from the Battle Subway station for two source-listed pickups. Return on the train; you don't need to clear the Battle Subway or visit Anville for the story."
+      ]
     ],
     "unova:anville-town": [
-      ["From the station", "Look for the Depot Agent in the southeast house; a PokeMMO walkthrough shows a Rare Candy conversation, but the current gift conditions aren't confirmed. Check the grass north of that house for the hidden Ultra Ball. Take the train back to Nimbasa when done."]
+      [
+        "From the station",
+        "Look for the Depot Agent in the southeast house; a PokeMMO walkthrough shows a Rare Candy conversation, but the current gift conditions aren't confirmed. Check the grass north of that house for the hidden Ultra Ball. Take the train back to Nimbasa when done."
+      ]
     ],
     "unova:route-16": [
-      ["East gate detour: Cut now, Strength later if needed", "Check north of Backpacker Stephen for Rare Candy behind a Cut tree. The area records put TM Payback beyond the Strength boulder and Charcoal inside the fenced ground northwest of the bridge gate. If you can't use Strength in the field yet, leave those two for the return. This detour does not require crossing Marvelous Bridge."]
+      [
+        "East gate detour: Cut now, Strength later if needed",
+        "Check north of Backpacker Stephen for Rare Candy behind a Cut tree. The area records put TM Payback beyond the Strength boulder and Charcoal inside the fenced ground northwest of the bridge gate. If you can't use Strength in the field yet, leave those two for the return. This detour does not require crossing Marvelous Bridge."
+      ]
     ],
     "unova:route-5": [
-      ["West after Elesa", "After Cheren, check east of Lois for the hidden Poké Ball, the dark grass above the bridge approach for Zinc, and southwest of Michael for Revive. Look by the fence on the south side for the potion; the area record says Hyper Potion, but a PokeMMO walkthrough reports Super Potion. Treat it as one stop, not two."]
+      [
+        "West after Elesa",
+        "After Cheren, check east of Lois for the hidden Poké Ball, the dark grass above the bridge approach for Zinc, and southwest of Michael for Revive. Look by the fence on the south side for the potion; the area record says Hyper Potion, but a PokeMMO walkthrough reports Super Potion. Treat it as one stop, not two."
+      ]
     ],
     "unova:desert-resort": [
-      ["First visit: west and northwest", "From the doctor, check the west side for Fire Stone, the ranger side of the dunes for hidden Stardust, and the southwest rocks for the TM listed as Sand Tomb. Check the northwest corner for Heart Scale before heading toward the castle."],
-      ["First visit: around the castle and east dunes", "Look for hidden Ether near the castle, then check the nearby dunes for Super Potion, Fresh Water near Psychic Cybil, and BlackGlasses near Backpacker Liz. Talk to the man in black for Soft Sand and check the northeast corner for hidden Hyper Potion."],
-      ["Postgame: statues", "On the return after defeating Ghetsis, check with Professor Juniper for the RageCandyBar gift. Using one on a sleeping statue is a separate optional encounter, not part of the desert sweep."]
+      [
+        "First visit: west and northwest",
+        "From the doctor, check the west side for Fire Stone, the ranger side of the dunes for hidden Stardust, and the southwest rocks for the TM listed as Sand Tomb. Check the northwest corner for Heart Scale before heading toward the castle."
+      ],
+      [
+        "First visit: around the castle and east dunes",
+        "Look for hidden Ether near the castle, then check the nearby dunes for Super Potion, Fresh Water near Psychic Cybil, and BlackGlasses near Backpacker Liz. Talk to the man in black for Soft Sand and check the northeast corner for hidden Hyper Potion."
+      ],
+      [
+        "Postgame: statues",
+        "On the return after defeating Ghetsis, check with Professor Juniper for the RageCandyBar gift. Using one on a sleeping statue is a separate optional encounter, not part of the desert sweep."
+      ]
     ],
     "unova:relic-castle": [
-      ["First visit: 1F and B1F", "Walk along the quicksand rims to stay upstairs. Talk to the 1F Backpacker and choose either Cover Fossil or Plume Fossil, not both. Use the first pit for the B1F Revive and check the sand mound for a hidden pickup; guides disagree on whether it is Ether or Elixir. Use the stairs to get back up."],
-      ["Story return after Dragonspiral: B2F to B4F", "During the Plasma descent, check B2F for Hyper Potion and the TM listed as Fire Spin, B3F for the second Revive, and the B4F side branch for hidden Super Potion and Sun Stone. Quicksand drops are one-way; use stairs to return to the descent after the side branch. These pickups are optional. After the bottom scene, go to Nacrene Museum for the Dark Stone."],
-      ["Postgame: lower chambers and northwest tower", "Return after Ghetsis for Ryoku and the chamber near Volcarona. The 2022 PokeMMO walkthrough reports TM Nasty Plot from Ryoku; older guides list a different TM. Take the northwest tower stairs for hidden PP Max and the TM listed as Flare Blitz near the exit. Do not count those as first-visit pickups."]
+      [
+        "First visit: 1F and B1F",
+        "Walk along the quicksand rims to stay upstairs. Talk to the 1F Backpacker and choose either Cover Fossil or Plume Fossil, not both. Use the first pit for the B1F Revive and check the sand mound for a hidden pickup; guides disagree on whether it is Ether or Elixir. Use the stairs to get back up."
+      ],
+      [
+        "Story return after Dragonspiral: B2F to B4F",
+        "During the Plasma descent, check B2F for Hyper Potion and the TM listed as Fire Spin, B3F for the second Revive, and the B4F side branch for hidden Super Potion and Sun Stone. Quicksand drops are one-way; use stairs to return to the descent after the side branch. These pickups are optional. After the bottom scene, go to Nacrene Museum for the Dark Stone."
+      ],
+      [
+        "Postgame: lower chambers and northwest tower",
+        "Return after Ghetsis for Ryoku and the chamber near Volcarona. The 2022 PokeMMO walkthrough reports TM Nasty Plot from Ryoku; older guides list a different TM. Take the northwest tower stairs for hidden PP Max and the TM listed as Flare Blitz near the exit. Do not count those as first-visit pickups."
+      ]
     ],
     "unova:dragonspiral-tower": [
-      ["Outside: story gift and optional detours", "Watch for Cedric Juniper's Old Gateau on the approach from Icirrus. The Nugget on the western entrance slope is winter-only; return in winter if needed. With Surf usable, check the eastern shore for TM Embargo and the nearby outer wall for a hidden Heart Scale. Surf is for those two pickups, not for entering the tower."],
-      ["2F–4F: pillars and ledges", "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."],
-      ["5F–6F: rings and final stairs", "On 5F check the ring bridges for two separate Stardust pickups and one Revive. Recorded play confirms the two Stardust pickups, but not which source-labeled rings they were on. On 6F check the northeast platform for Elixir before taking the final stairs. None of the optional pickups is needed for N's summit scene."]
+      [
+        "Outside: story gift and optional detours",
+        "Watch for Cedric Juniper's Old Gateau on the approach from Icirrus. The Nugget on the western entrance slope is winter-only; return in winter if needed. With Surf usable, check the eastern shore for TM Embargo and the nearby outer wall for a hidden Heart Scale. Surf is for those two pickups, not for entering the tower."
+      ],
+      [
+        "2F–4F: pillars and ledges",
+        "On 2F check the northeast for Super Potion and the pillar route for Stardust. On 3F look for Shiny Stone on the raised ledge route before descending; drops are one-way, so don't plan on retracing one uphill. On 4F look for Dragon Fang on the upper-right platform."
+      ],
+      [
+        "5F–6F: rings and final stairs",
+        "On 5F check the ring bridges for two separate Stardust pickups and one Revive. Recorded play confirms the two Stardust pickups, but not which source-labeled rings they were on. On 6F check the northeast platform for Elixir before taking the final stairs. None of the optional pickups is needed for N's summit scene."
+      ]
     ]
   },
   "sources": {
@@ -2863,7 +2980,7 @@
         "playthrough",
         "area-hoenn-route-101"
       ],
-      "note": "Resolve Birch rescue and choose actual starter; no ordinary wild-catch credit.",
+      "note": "Follow the opening Birch encounter on Route 101 and choose Treecko, Torchic or Mudkip from the bag. Confirm your starter selection, then head through Route 101 to Oldale.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -3071,13 +3188,13 @@
         "playthrough",
         "area-hoenn-rustboro-city"
       ],
-      "note": "Rival after Devon Goods rescue is source-listed; required battle and victory status unverified.",
+      "note": "Optional rival battle after the Devon delivery; decline if following the main story only.",
       "visitStage": {
         "id": "devon-return",
         "label": "Return after the Rusturf rescue",
         "order": 1
       },
-      "proposedClassification": "unknown",
+      "proposedClassification": "optional",
       "reviewStatus": "reference-review"
     },
     {
@@ -3090,7 +3207,7 @@
         "playthrough",
         "area-hoenn-route-104"
       ],
-      "note": "Arrange the story boat passage after rescuing Peeko; confirm the actual transport unlock.",
+      "note": "From northern Route 104, return south through Petalburg Woods to the southern section, then enter Mr. Briney’s house near the sea. Speak to him and arrange the actual Dewford passage; do not assume Surf is usable.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     },
@@ -5405,6 +5522,309 @@
         "johto-walkthrough"
       ],
       "note": "Defeat the final rival near the League-side exit of Victory Road.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-home-clock",
+      "areaId": "hoenn:littleroot-town",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Leave the moving truck, enter your home and set the clock upstairs. Go back downstairs and leave home.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-neighbor",
+      "areaId": "hoenn:littleroot-town",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Visit the neighboring house and check the upstairs Poké Ball to meet your rival. Leave and head north to Route 101.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-birch-balls",
+      "areaId": "hoenn:littleroot-town",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "rival-balls"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive the Poké Balls after the first rival battle and Pokédex visit.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-running-shoes",
+      "areaId": "hoenn:littleroot-town",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "mom-shoes"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Speak to Mom after the lab visit to receive Running Shoes.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-petalburg-father",
+      "areaId": "hoenn:petalburg-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Enter Petalburg Gym and speak with Norman during the first visit. Complete any introductory Wally dialogue that actually occurs; this is not the later gym battle.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-rustboro-cut",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "cutter-cut"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Get Cut from the man in the house west of the Pokémon Center. Field use still requires the appropriate badge.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-roxanne-win",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:rustboro-city:gym-leader-roxanne"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Roxanne for the Stone Badge before the Rusturf rescue.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-devon-ball",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "devon-ball"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Return the recovered Devon Goods to the Devon employee; receive the Great Ball.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "devon-return",
+        "label": "Return after the Rusturf rescue",
+        "order": 1
+      }
+    },
+    {
+      "id": "hoenn-devon-pokenav",
+      "areaId": "hoenn:rustboro-city",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "stone-pokenav"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive the PokéNav after the president gives you the letter.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review",
+      "visitStage": {
+        "id": "devon-return",
+        "label": "Return after the Rusturf rescue",
+        "order": 1
+      }
+    },
+    {
+      "id": "hoenn-brawly-win",
+      "areaId": "hoenn:dewford-town",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:dewford-town:gym-leader-brawly"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Brawly to earn the Knuckle Badge on the documented first storyline route.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-granite-flash",
+      "areaId": "hoenn:granite-cave",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "flash"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Get Flash from the hiker at the entrance, then descend and reach Steven’s room.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-slateport-boat",
+      "areaId": "hoenn:dewford-town",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Return to Briney after delivering the letter to Steven. Ask for the Slateport passage and actually arrive on Route 109.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-shipyard",
+      "areaId": "hoenn:slateport-city",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Talk to Dock at the shipyard before entering the Oceanic Museum for Captain Stern.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-route110-rival",
+      "areaId": "hoenn:route-110",
+      "kind": "story-action",
+      "classification": "unknown",
+      "targets": [],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Follow the land path north (not the Cycling Road shortcut) and defeat Brendan or May. Confirm the actual story battle, not an ordinary trainer rematch.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-itemfinder",
+      "areaId": "hoenn:route-110",
+      "kind": "collect",
+      "classification": "unknown",
+      "targets": [
+        [
+          "items",
+          "itemfinder"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Receive the Itemfinder from your rival after winning.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-wally-win",
+      "areaId": "hoenn:mauville-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mauville-city:wally-first"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Fight Wally outside Mauville Gym before going inside.",
+      "proposedClassification": "mandatory",
+      "reviewStatus": "reference-review"
+    },
+    {
+      "id": "hoenn-wattson-win",
+      "areaId": "hoenn:mauville-city",
+      "kind": "battle",
+      "classification": "unknown",
+      "targets": [
+        [
+          "trainers",
+          "npc:hoenn:mauville-city:gym-leader-wattson"
+        ]
+      ],
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "note": "Defeat Wattson for the Dynamo Badge. Rock Smash field permission is separate from obtaining the HM.",
       "proposedClassification": "mandatory",
       "reviewStatus": "reference-review"
     }
@@ -9070,6 +9490,246 @@
       ],
       "status": "guide-order",
       "note": "Source-backed walkthrough order; not independent proof of a universal access restriction."
+    },
+    {
+      "before": "hoenn-home-clock",
+      "after": "hoenn-neighbor",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-neighbor",
+      "after": "birch-starter",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "birch-dex",
+      "after": "hoenn-birch-balls",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-birch-balls",
+      "after": "hoenn-running-shoes",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-running-shoes",
+      "after": "hoenn-petalburg-father",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-petalburg-father",
+      "after": "petalburg-woods-aqua",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "petalburg-woods-aqua",
+      "after": "hoenn-rustboro-cut",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-rustboro-cut",
+      "after": "hoenn-roxanne-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-roxanne-win",
+      "after": "rusturf-aqua-grunt",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "rusturf-devon-goods",
+      "after": "hoenn-devon-ball",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-devon-ball",
+      "after": "devon-letter",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "devon-letter",
+      "after": "hoenn-devon-pokenav",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-devon-pokenav",
+      "after": "briney-transport",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "briney-transport",
+      "after": "hoenn-brawly-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-brawly-win",
+      "after": "hoenn-granite-flash",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-granite-flash",
+      "after": "granite-letter",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "granite-letter",
+      "after": "hoenn-slateport-boat",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-slateport-boat",
+      "after": "hoenn-shipyard",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-shipyard",
+      "after": "slateport-aqua",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "slateport-goods",
+      "after": "hoenn-route110-rival",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-route110-rival",
+      "after": "hoenn-itemfinder",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-itemfinder",
+      "after": "mauville-rock-smash",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "mauville-rock-smash",
+      "after": "hoenn-wally-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
+    },
+    {
+      "before": "hoenn-wally-win",
+      "after": "hoenn-wattson-win",
+      "sourceIds": [
+        "hoenn-guide-2018",
+        "hoenn-multi-region-guide"
+      ],
+      "status": "guide-order",
+      "note": "Documented conventional Hoenn storyline order; not a universal access gate."
     }
   ],
   "storyRequirements": [

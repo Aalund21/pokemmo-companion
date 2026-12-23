@@ -203,6 +203,34 @@ function guideSteps(r,run,o,ctx,q,g){
   const keys=guide?[guide.key]:ref?.targets.length?ref.targets.map(([k,id])=>JSON.stringify([r.id,k,id])):ref?.classification==='mandatory'?[JSON.stringify([r.id,'story',ref.id])]:[];
   for(const key of keys)used.add(key);
   if(superseded(row.id))continue;
+  if(r.region==='Hoenn'){
+   const prerequisites={
+    'hoenn-neighbor':['hoenn-home-clock'],
+    'birch-dex':['route103-rival'],
+    'hoenn-birch-balls':['birch-dex'],
+    'hoenn-running-shoes':['birch-dex'],
+    'hoenn-petalburg-father':['birch-dex'],
+    'hoenn-rustboro-cut':['petalburg-woods-aqua'],
+    'hoenn-roxanne-win':['hoenn-rustboro-cut'],
+    'rusturf-aqua-grunt':['hoenn-roxanne-win'],
+    'rusturf-devon-goods':['rusturf-aqua-grunt'],
+    'briney-transport':['devon-letter','hoenn-devon-ball','hoenn-devon-pokenav'],
+    'hoenn-brawly-win':['briney-transport'],
+    'hoenn-granite-flash':['hoenn-brawly-win'],
+    'granite-letter':['hoenn-granite-flash','devon-letter'],
+    'hoenn-slateport-boat':['granite-letter'],
+    'hoenn-shipyard':['hoenn-slateport-boat'],
+    'slateport-aqua':['hoenn-shipyard'],
+    'slateport-goods':['slateport-aqua'],
+    'hoenn-route110-rival':['slateport-goods'],
+    'hoenn-itemfinder':['hoenn-route110-rival'],
+    'mauville-rock-smash':['hoenn-route110-rival'],
+    'hoenn-wally-win':['mauville-rock-smash'],
+    'hoenn-wattson-win':['hoenn-wally-win'],
+    'petalburg-surf':['hoenn-norman-win']};
+   if(!observed.has(row.id)&&(prerequisites[row.id]||[]).some(x=>!observed.has(x)))continue;
+   if(storyOnly&&(row.classification==='optional'||row.proposedClassification==='optional'))continue;
+  }
   if(r.region==='Johto'){
    const prerequisites={
     'johto-route29-rival':['route-30-egg'],
@@ -287,12 +315,12 @@ function guideSteps(r,run,o,ctx,q,g){
    const choices=ready?keys.filter(k=>!blocked.has(k)&&!['identity-review','choice-conflict','future-stage','visit-review','visit-evidence-review','alternative-excluded'].includes(objectives.get(k).state)).map(key=>({key,label:objectives.get(key).name})): [];
    steps.push({title:'Choose one fossil',note:row.note,done,keys,choiceActions:choices});continue;
   }
-  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
+  if(['dreamyard-story-grunts','tower-rocket-rescue','slowpoke-rocket','slateport-aqua'].includes(row.id)&&keys.length>1&&keys.every(key=>objectives.has(key))){
    const ready=!localPrerequisiteMissing(row);
    for(const [i,key] of keys.entries()){
     const trainer=objectives.get(key),done=trainer.state==='done';
     const action=!done&&ready&&!blocked.has(key)&&!['identity-review','future-stage','visit-review'].includes(trainer.state)?{key,kind:'trainers'}:null;
-    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
+    steps.push({title:row.id==='slowpoke-rocket'?(i===keys.length-1?'Proton':'Team Rocket Grunt '+(i+1)):row.id==='tower-rocket-rescue'?'Team Rocket Grunt '+(i+1):row.id==='slateport-aqua'?'Team Aqua Grunt '+(i+1):'Team Plasma Grunt '+(i+1),note:row.id==='slowpoke-rocket'?'Clear the well’s Rocket occupation; confirm each actual battle separately.':row.id==='tower-rocket-rescue'?'Defeat all three Rocket Grunts on the top floor, then speak to Mr. Fuji. His flute is a separate receipt in Lavender.':row.id==='slateport-aqua'?'Defeat both Aqua Grunts on the museum upper floor before delivering the goods to Stern.':'Use Cut to reach the ruins and defeat both Grunts to rescue Munna.',done,action,keys:[key]});
    }
    continue;
   }
@@ -312,6 +340,8 @@ function guideSteps(r,run,o,ctx,q,g){
   const entry=R.checkpoint([r],x.key)?.entry;
   steps.push({title:x.name,note:[entry?.floor,entry?.location,entry?.note].filter(Boolean).join(' · '),done:x.state==='done',action:null,keys:[x.key]});
  }
+ const hoennVisit=C.guideHoennReturnVisit(run,r,plan);
+ if(hoennVisit)steps.push({title:'Return to Devon after the rescue',note:'Confirm that you have returned to Rustboro with the recovered goods. Returning does not record the separate letter and gifts.',done:false,keys:[],hoennVisit:hoennVisit.id});
  const johtoVisit=C.guideJohtoReturnVisit(run,r,plan);
  if(johtoVisit)steps.push({title:johtoVisit.id==='medicine-return'?'Return to Jasmine with the SecretPotion':johtoVisit.id==='rocket-takeover'?'Return to Goldenrod during the Rocket takeover':'Return to Ecruteak for the Kimono Girl challenge',note:'Confirm the actual return visit; this does not record the separate story action as complete.',done:false,keys:[],johtoVisit:johtoVisit.id});
  const parcelVisit=C.guidePalletParcelVisit(run,r,plan);
@@ -367,11 +397,18 @@ function activeGuide(r,run,o,ctx,q,g){
  const undo=step?.keys.map(key=>V5StoryEvidence.manualMark(V().drafts.storyEvidenceV5||[],run,r,key)).reduce((last,mark)=>mark&&(!last||mark.at>=last.at)?mark:last,null);
  const undoButton=undo?' <button type="button" data-guide-undo="'+esc(JSON.stringify([run.id,r.id,undo.objective,undo.at]))+'">'+(step.keys.length>1?'Undo last mark':'Undo done')+'</button>':'';
  const choiceButtons=step?.choiceActions?.map(x=>'<button type="button" class="primary" aria-label="'+esc(x.label)+'" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,'items',x.key]))+'">'+esc(x.label.replace(' Fossil',''))+'</button>').join(' ')||'';
- const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
+ const button=step?.leagueEvent?guideLeagueButtons(step,r,run):step?.hoennVisit?'<button type="button" class="primary" data-guide-hoenn-visit="'+esc(run.id)+'">Confirm return</button>':step?.johtoVisit?'<button type="button" class="primary" data-guide-johto-visit="'+esc(run.id)+'">Confirm return</button>':step?.parcelVisit?'<button type="button" class="primary" data-guide-parcel-visit="'+esc(run.id)+'">Confirm return</button>':choiceButtons?choiceButtons:step?.visit?'<button type="button" class="primary" data-guide-gym-visit="'+esc(run.id)+'">Confirm badge</button>':step?.review?'<button type="button" data-guide-encounters-open>Encounter tools</button>':step?.action?'<button type="button" class="primary" data-guide-confirm="'+esc(JSON.stringify([run.id,r.id,step.action.kind,step.action.key]))+'">Mark done</button>':'';
  return '<section class="guide-play" aria-label="Active playthrough"><div class="guide-map-frame">'+map+'</div><header><div><small>'+esc(r.region)+'</small><h2 aria-label="Current area: '+esc(r.name)+'">'+esc(r.name)+'</h2></div>'+action('menu','Run menu')+'</header><div class="guide-next" role="status"><b>'+esc(label)+'</b><small>'+esc(leg?.note||(target?.travelHandoff?'Travel to the destination first. No direct map exit.':target?.advisoryHandoff?'Reference map only. Exact exit and walking path not verified.':target?.handoff?(r.id==='unova:nuvema-town'&&target.handoff.id==='unova:route-1'?'After leaving Juniper’s lab, follow the dashed reference route when shown. Exact walking tiles not verified.':'Follow the map pin when available; walking path not verified.'):target?(mapQuery.get('approach')==='mom'?'Follow the line to the stairs, then follow the downstairs line to Mom. Reference route; exact walking tiles not verified.':mapQuery.has('approach')?'Follow the dashed reference route to the highlighted building when shown. Exact walking tiles not verified.':'Exact walking path not verified. Use the landmark below.'):''))+'</small></div><section class="guide-step" aria-label="Current step">'+(step?'<b>'+esc(step.title)+'</b>'+(step.done?' <small>✓ Done</small>':'')+'<p>'+esc(step.note)+'</p>'+appearance:'<p>Open run tools for this area’s reference.</p>')+'</section><div role="navigation" class="guide-pages" aria-label="Walkthrough pages"><button type="button" data-guide-page="'+(page-1)+'" '+(!page?'disabled':'')+'>Previous</button><span>'+ (steps.length?'Step '+(page+1)+' / '+steps.length:'No steps')+'</span><button type="button" data-guide-page="'+(page+1)+'" '+(page+1>=steps.length?'disabled':'')+'>Next</button>'+button+undoButton+nextArea+'</div></section>';
 }
 window.v5GuideShowNext=()=>{guidePage=null};
 document.addEventListener('click',e=>{
+ const hoenn=e.target.closest('[data-guide-hoenn-visit]');
+ if(hoenn&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
+  const r=route(),d=store(),run=d.run;if(!run||hoenn.dataset.guideHoennVisit!==run.id)return;
+  const plan=C.storySequenceEvidence(run,r.region,V5Routes,V().drafts.storyEvidenceV5||[],null,null),stage=C.guideHoennReturnVisit(run,r,plan);
+  if(stage&&confirm('Have you returned to Devon in Rustboro with the recovered goods in this run?')&&store().run===run&&route()?.id===r.id){const at=Date.now();d.run=C.recordStoryGuideVisit(run,r,{stage:stage.id,at,confirmed:true,evidence:'Player confirmed actual return after the Rusturf rescue.'},at);guidePage=null;save();rerender()}
+  return;
+ }
  const johto=e.target.closest('[data-guide-johto-visit]');
  if(johto&&currentModule==='Adventure'&&sub==='Playthrough'&&window.v5PlaythroughRunOpen?.()){
   const r=route(),d=store(),run=d.run;if(!run||johto.dataset.guideJohtoVisit!==run.id)return;
