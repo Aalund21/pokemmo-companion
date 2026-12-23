@@ -34,7 +34,11 @@ function createReferenceLoader(fetchReference,readJson,limit=32,region='Unova'){
 // A regional native name can suggest a roster, never prove the identity
 // of an MMO actor. Require the full class and name, in the exact area.
 function regionalCandidate(nativeName,ref){
- const key=n=>n.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase().replace(/[\s_]+/g,' ');
+ const key=n=>n.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase().replace(/[\s_]+/g,' ')
+  .replace(/^(swimmer|tuber)[♀♂]\s*/,'$1 ')
+  .replace(/^(swimmer|tuber) (?:m|f|male|female) /,'$1 ')
+  .replace(/\s*&\s*/g,' and ')
+  .replace(/^cooltrainer /,'cool trainer ');
  if(typeof nativeName!=='string'||key(nativeName).split(' ').length<2)return null;
  const matches=ref?.trainers?.filter(t=>typeof t?.name==='string'&&key(t.name)===key(nativeName));
  return matches?.length===1?matches[0]:null;
@@ -89,11 +93,13 @@ function regionalItemCandidate(m,ref){
   eligible.length===1&&floor&&itemFloor(eligible[0].floor)===floor&&matches.every(i=>!!itemFloor(i.floor))?eligible[0]:null;
 }
 function regionalInteractionCandidate(m,ref){
- if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||!Number.isInteger(m.script))return null;
+ if(m?.type!=='regional'||m.referenceCandidate!==true||m.referenceKind!=='interaction'||m.referenceArea!==ref?.area||typeof m.key!=='string'||typeof m.sectionId!=='string'||(!Number.isInteger(m.script)&&!(m.script==='unresolved'&&m.referenceTrainer===true)))return null;
  const link=ref?.mapInteractionLinks?.[m.sectionId+':'+m.key];
- if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||!link.giftIds.length||!Array.isArray(ref.gifts))return null;
+ if(link?.kind!=='interaction'||link.script!==m.script||!Array.isArray(link.giftIds)||(!link.giftIds.length&&!link.trainerId)||!Array.isArray(ref.gifts))return null;
  const gifts=link.giftIds.map(id=>ref.gifts.filter(g=>g.id===id));
- return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0])}:null;
+ const trainers=link.trainerId&&Array.isArray(ref.trainers)?ref.trainers.filter(t=>t.id===link.trainerId):[];
+ if(link.trainerId&&trainers.length!==1)return null;
+ return gifts.every(g=>g.length===1)?{...link,gifts:gifts.map(g=>g[0]),trainer:trainers[0]}:null;
 }
 function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onImageError=()=>{},region='Unova'){
  const el=(tag,t,p)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(p)p.append(n);return n};
@@ -140,14 +146,15 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   }
   if(region!=='Unova'){
    const match=regionalCandidate(m.nativeTrainerName,ref),interaction=regionalInteractionCandidate(m,ref);
-   title.textContent=match?.name||interaction?.name||'Interaction';
-   if(match){
-    note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
-    trainer(body,match,ref);
-   }else if(interaction){
+   title.textContent=interaction?.name||match?.name||'Interaction';
+   if(interaction){
     note(body,'Interaction reference matched to this native marker. Current placement and behavior are unverified.');
     note(body,interaction.evidence);source(body,interaction.source);
+    if(interaction.trainer)trainer(body,interaction.trainer,ref);
     for(const g of interaction.gifts)gift(body,g,ref);
+   }else if(match){
+    note(body,'Trainer reference matched by name. Current placement and roster are unverified.');
+    trainer(body,match,ref);
    }else note(body,'What happens here hasn’t been verified yet.');
    return;
   }
@@ -194,7 +201,20 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
   }catch(e){if(!request.signal.aborted&&current===seq&&dialog.open){paint(name,m,null);note(body,'Reference data unavailable. Close and tap again to retry.')}}
   finally{if(controller===request)controller=null}
  }
- return {open,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
+ // A visible ball and hidden pickup can share one native tile. Keep both
+ // choices in this existing modal instead of offsetting or hiding a marker.
+ function choose(name,markers){
+  const options=markers.filter(m=>m.referenceCandidate===true&&itemKind(m)&&typeof m.nativeItemName==='string');
+  if(options.length<2){if(options.length)void open(name,options[0]);return}
+  ++seq;controller?.abort();controller=null;portrait.hidden=true;portrait.removeAttribute('src');
+  title.textContent='Items at this tile';body.replaceChildren();
+  for(const m of options){
+   const b=el('button',(itemKind(m)==='hidden'?'Hidden item · ':'Visible pickup · ')+m.nativeItemName,body);
+   b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;padding:9px';b.onclick=()=>void open(name,m);
+  }
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+ }
+ return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
 if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate};
 else root.V5MapNpcCard={mount,itemKind};
