@@ -227,3 +227,19 @@ test('reference walk requires a known original complete grid, unique adjacent ap
  assert.equal(guideReferenceWalk(section,1,first,first),null);
  assert.equal(guideReferenceWalk(section,1,first,null),null);
 });
+
+test('crossing guide verifies an exact reciprocal native door in the same release and treats entry as optional',async()=>{
+ const {verifyGuideExitTargets}=require('../v5-incremental-map-viewer.js'),{guideWarpMarker}=require('../v5-map-npc-card.js');
+ const portal=(key,x,z,target,arrival)=>({type:'warp',status:'linked',key,x,z,target,arrival});
+ const goal={kind:'exits',section:'forest',target:'north',exitName:'Route 2',goal:portal('g',2,0,'north',[2,1]),reciprocal:portal('r',2,1,'forest',[2,0]),entry:portal('s',2,4,'south',[1,2]),entryReciprocal:portal('e',1,2,'forest',[2,4])};
+ const directory={unit:1,names:{forest:'Forest',north:'Route 2 · North gate',south:'Route 2 · South gate'}};
+ const s=markers=>({section:{bounds:[0,0,5,5],cells:[{x:0,z:0,w:5,h:5}],markers}});
+ const snapshots={north:s([goal.reciprocal]),south:s([goal.entryReciprocal])};
+ const calls=[],release='a'.repeat(64),client={async section(region,id,sha){assert.equal(region,'BPRE');assert.equal(sha,release);calls.push(id);return snapshots[id]}};
+ const args={client,region:'BPRE',release,directory,targets:{goal},matcher:guideWarpMarker};
+ const result=await verifyGuideExitTargets(args);assert.equal(result.exitRelease,release);assert.equal(result.entryVerified,true);assert.deepEqual(calls,['north','south']);
+ snapshots.south=s([]);assert.equal((await verifyGuideExitTargets(args)).entryVerified,false);
+ snapshots.north=s([{...goal.reciprocal,arrival:[1,0]}]);assert.equal(await verifyGuideExitTargets(args),null);
+ snapshots.north=s([goal.reciprocal,goal.reciprocal]);assert.equal(await verifyGuideExitTargets(args),null);
+ snapshots.north=s([goal.reciprocal]);assert.equal(await verifyGuideExitTargets({...args,directory:{...directory,names:{...directory.names,north:'Wrong'}}}),null);
+});

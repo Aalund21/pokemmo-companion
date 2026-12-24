@@ -493,10 +493,12 @@ function activeGuide(r,run,o,ctx,q,g){
  const mapQuery=new URLSearchParams({region:r.region,area:r.name,guide:'1'});
  // Only an actionable, single canonical objective may request a map marker.
  // Prior is the actual last recorded objective, not the previous display row.
- const isMapObjective=key=>{const hit=typeof key==='string'?R.checkpoint([r],key):null;return hit&&['items','trainers'].includes(hit.kind)};
- if(target?.action&&isMapObjective(walkTarget)){
-  mapQuery.set('goal',walkTarget);
-  if(prior.length===1&&isMapObjective(prior[0]))mapQuery.set('fromGoal',prior[0]);
+ const mapGoal=C.guideMapStepKey(r,target);
+ if(mapGoal){
+  mapQuery.set('goal',mapGoal);
+  if(prior.length===1)mapQuery.set('hasPrior','1');
+  const mapPrior=prior.length===1?C.guideMapObjectiveKey(r,prior[0]):null;
+  if(mapPrior)mapQuery.set('fromGoal',mapPrior);
  }
 
  // Room hints locate the event without asserting a player position or a walk.
