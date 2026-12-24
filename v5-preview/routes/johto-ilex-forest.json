@@ -148,12 +148,13 @@
     {
       "id": "headbutt",
       "name": "TM - Headbutt",
-      "location": "Forest tutor; free according to prose",
+      "location": "Headbutt tutor in Ilex Forest",
       "quantity": null,
       "kind": "gift",
       "requires": [],
-      "identityUnknown": true,
-      "requirementsUnknown": true
+      "requirementsUnknown": true,
+      "source": "https://forums.pokemmo.com/index.php?/topic/56005-updated-all-tm-and-hm-locations-for-all-regions/",
+      "note": "PokeMMO TM and walkthrough sources identify Headbutt TM from this tutor. Original game taught the move; repeatability and quantity not independently verified."
     }
   ],
   "trainers": [

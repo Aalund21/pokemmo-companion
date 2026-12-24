@@ -75,11 +75,12 @@
       "id": "soft-sand",
       "name": "Soft Sand",
       "kind": "gift",
-      "location": "Saturday weekday NPC",
+      "location": "Santos, Saturday weekday NPC",
       "quantity": 1,
       "requires": null,
       "requirementsUnknown": true,
-      "note": "Prose names Santos; item table names Arthur. Verify NPC and condition."
+      "note": "PokeMMO walkthrough and original Santos script corroborate the Saturday gift. Previous table attribution to Arthur conflicts with both.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/"
     },
     {
       "id": "draco-meteor",

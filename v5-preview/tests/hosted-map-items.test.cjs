@@ -298,7 +298,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1591);
+ assert.equal(regionalActorRecords.length,1613);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1334);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1290);
 
@@ -518,17 +518,21 @@ test('area-indexed actor links are identical to exact full-registry filtering, i
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const routes=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const codes={Johto:'IPKE',Sinnoh:'CPUE',Hoenn:'BPEE',Kanto:'BPRE'};
- const reference=route=>{
+ const {regionalTradeReferences}=require('../beta-npc-references.cjs');
+ const reference=(route,trades=[])=>{
   const result=Object.create(null),code=codes[route?.region];
   for(const r of regionalActorRecords){
    if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>(route.items||[]).filter(i=>i.kind==='gift'&&i.id===id&&!i.identityUnknown&&!i.stageUnresolved).length===1))continue;
-   if(r.npcId&&(r.trainerId||r.giftIds.length||(route.npcs||[]).filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||(route.npcs||[]).filter(n=>n.id===r.npcId).length!==1))continue;
-   if(!r.trainerId&&!r.giftIds.length&&!r.npcId)continue;
-   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId}:{}),...(r.npcId?{npcId:r.npcId}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
+   if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||(route.npcs||[]).filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||(route.npcs||[]).filter(n=>n.id===r.npcId).length!==1))continue;
+   const matches=trades.filter(t=>t.id===r.tradeId),trade=r.tradeId&&matches.length===1&&matches[0].source===(r.tradeSource||r.source)&&typeof matches[0].name==='string'&&matches[0].name.trim()&&typeof matches[0].input==='string'&&matches[0].input.trim()?matches[0]:null;
+   const shops=r.shopName?(route.shopReferences||[]).filter(t=>t.name===r.shopName&&(t.floor||null)===(r.shopFloor||null)):[];
+   const shop=shops.length>0&&r.source===(route.source?.revision||route.source?.url)&&shops.every(t=>Array.isArray(t.items)&&t.items.length&&(!Object.hasOwn(t,'badges')||Number.isInteger(t.badges)))&&new Set(shops.map(t=>t.badges??null)).size===shops.length;
+   if(!r.trainerId&&!r.giftIds.length&&!r.npcId&&!trade&&!shop)continue;
+   result[r.section+':'+r.key]={kind:r.kind,script:r.script,name:r.name,giftIds:r.giftIds,...(r.trainerId?{trainerId:r.trainerId}:{}),...(r.npcId?{npcId:r.npcId}:{}),...(trade?{tradeId:trade.id,tradeSource:trade.source,tradeInput:trade.input,tradeName:trade.name}:{}),...(shop?{shopName:r.shopName,shopFloor:r.shopFloor||null}:{}),source:r.source||'https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/',evidence:r.evidence};
   }
   return result;
  };
- for(const r of routes)assert.deepEqual(regionalInteractionLinks(r),reference(r));
+ for(const r of routes){const trades=regionalTradeReferences(r);assert.deepEqual(regionalInteractionLinks(r,trades),reference(r,trades))}
  for(const r of [null,{}, {region:'Johto',name:'unknown'}, {region:'Kanto',name:'Route 30'}])assert.deepEqual(regionalInteractionLinks(r),reference(r));
 });
 
@@ -739,4 +743,46 @@ test('source-backed story and item actors, including the memorial background, re
  const egg=lookup('Lavaridge Town','Hoenn').gifts.find(g=>g.id==='wobbuffet-egg');
  assert.equal(egg.name,'Wobbuffet Egg');assert.match(egg.source,/123296-changelog-29072020/);assert.match(egg.note,/changed the original Wynaut/);
  const tutor=lookup('Victory Road','Kanto').gifts.find(g=>g.id==='tm-double-edge-3f');assert.equal(tutor.floor,'2F');
+});
+
+
+test('exact regional trade and shop markers expose only their selected inventory or exchange',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation,regionalInteractionLinks}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const {regionalTradeReferences}=require('../beta-npc-references.cjs');
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const lookup=createReferenceIndex(source),regions={CPUE:'Sinnoh',IPKE:'Johto',BPRE:'Kanto',BPEE:'Hoenn'};
+ const rows=[["BPRE","15_1","object1","Route 2","note:kanto:route-2",null,[]],["BPRE","9_4","object0","Vermilion City","note:kanto:vermilion-city",null,[]],["BPRE","26_1","object0","Route 18","note:kanto:route-18",null,[]],["IPKE","162","o1","Violet City","item:trade-persim",null,[]],["IPKE","228","o0","Olivine City","item:cheri",null,[]],["IPKE","290","o0","Blackthorn City","item:smoke-ball",null,[]],["BPEE","7_4","object1","Pacifidlog Town","note:hoenn:pacifidlog-town",null,[]],["BPEE","24_46","object1","Shoal Cave","shell-bell",null,[]],["CPUE","499","o0","Route 226","note:sinnoh:route-226",null,[]],["BPEE","26_60","object2","Trainer Hill",null,"Pokémon MART",[]],["IPKE","530","o0","Frontier Access",null,"Pokémon MART",[]],["IPKE","89","o8","Blackthorn City",null,null,["soft-sand","snooze-ribbon"]],["IPKE","40","o5","Route 36",null,null,["pots","oran","pecha"]],["IPKE","117","o1","Ilex Forest",null,null,["headbutt"]],["IPKE","248","o0","Team Rocket HQ",null,null,["b2f-hm-whirlpool"]],["IPKE","118","o2","Goldenrod City",null,null,["fashion"]],["IPKE","184","o1","Goldenrod City",null,null,["gracidea"]],["IPKE","291","o3","Blackthorn City",null,null,["draco-meteor"]],["IPKE","315","o3","Ruins of Alph",null,null,["unown-report"]],["IPKE","315","o4","Ruins of Alph",null,null,["unown-report"]],["IPKE","315","o5","Ruins of Alph",null,null,["unown-report"]],["IPKE","315","o6","Ruins of Alph",null,null,["unown-report"]],["BPEE","11_10","object0","Rustboro City","npc:interaction:hoenn:rustboro-city:trade-kid",null,[]],["CPUE","205","o4","Fuego Ironworks","four-shards",null,["star-piece-gift"]]];
+ for(const [code,section,key,area,tradeId,shopName,gifts] of rows){
+  const r=regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key);
+  const {type,script,role,x,z,graphics}=r,anchor={key,type,script,role,x,z,graphics};
+  const ref=lookup(area,regions[code]),marker={...regionalMarkerAnnotation(code,section,anchor),type:'regional',sectionId:section};
+  const result=regionalInteractionCandidate(marker,ref);
+  assert.deepEqual(result.gifts.map(g=>g.id),gifts);
+  if(tradeId){
+   assert.equal(result.trade.id,tradeId);assert.ok(result.trade.input);assert.ok(result.trade.name);
+   assert.equal(regionalInteractionCandidate({...marker,referenceTrade:false},ref),null);
+   assert.equal(regionalInteractionCandidate(marker,{...ref,trades:[...ref.trades,result.trade]}),null);
+   assert.equal(regionalInteractionCandidate(marker,{...ref,trades:ref.trades.map(t=>t.id===tradeId?{...t,input:'Unrelated trade'}:t)}),null);
+   assert.equal(result.gifts.some(g=>g.name===result.trade.held),false);
+  }else assert.equal(result.trade,undefined);
+  if(shopName){
+   assert.ok(result.shops.every(s=>s.name===shopName&&(s.floor||null)===(r.shopFloor||null)));
+   assert.equal(regionalInteractionCandidate({...marker,referenceShop:false},ref),null);
+   assert.equal(regionalInteractionCandidate(marker,{...ref,shops:[...ref.shops,result.shops[0]]}),null);
+  }else assert.equal(result.shops,undefined);
+  assert.equal(regionalInteractionCandidate({...marker,sectionId:'wrong'},ref),null);
+ }
+ const violet=lookup('Violet City','Johto');
+ assert.equal(violet.trades.find(t=>t.id==='item:trade-persim').held,'Persim Berry');
+ const frontier=lookup('Frontier Access','Johto');
+ const shopLink=frontier.mapInteractionLinks['530:o0'];
+ assert.equal(shopLink.shopName,'Pokémon MART');assert.deepEqual(frontier.shops.map(s=>s.badges??null),[null,3,5,7,8]);
+ const fuego=require('../routes/sinnoh-fuego-ironworks.json');
+ assert.equal(regionalInteractionLinks(fuego,[])['205:o4'].tradeId,undefined);
+ assert.deepEqual(regionalInteractionLinks(fuego,[])['205:o4'].giftIds,['star-piece-gift']);
+ // Changed source or a duplicate explicit trade must never leak another exchange.
+ const v=require('../routes/johto-violet-city.json'),tr=regionalTradeReferences(v);
+ assert.equal(regionalInteractionLinks(v,[...tr,...tr])['162:o1'],undefined);
+ assert.equal(regionalInteractionLinks(v,[{...tr[0],source:'https://example.com/other'}])['162:o1'],undefined);
 });
