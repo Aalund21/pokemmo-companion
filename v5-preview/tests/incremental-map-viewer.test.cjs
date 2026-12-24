@@ -278,3 +278,17 @@ test('one exact reciprocal portal may use multiple original approaches without r
  assert.deepEqual(guideReferenceWalk(s,1,a,b,{portalEndpoints:true}),[[1.5,1.5],[2.5,1.5]]);
  assert.equal(guideReferenceWalk(s,1,{...a,type:'object'},b,{portalEndpoints:true}),null);
 });
+
+test('exact source pickup may use original adjacent approaches but unknown objects and NPCs may not',()=>{
+ const {guideReferenceWalk}=require('../v5-incremental-map-viewer.js');
+ const a={key:'A',type:'object',x:0,z:1,referenceCandidate:true,referenceKind:'item',itemRefId:'potion',nativeItemName:'Potion'};
+ const b={key:'B',type:'background',x:4,z:1,referenceCandidate:true,referenceKind:'hidden',itemRefId:'ether',nativeItemName:'Ether'};
+ const s={bounds:[0,0,5,3],complete_terrain:true,walkGrid:Buffer.from([1,0,0,0,1,0,1,1,1,0,0,0,0,0,0]).toString('base64'),markers:[a,b]};
+ assert.deepEqual(guideReferenceWalk(s,1,a,b),[[1.5,1.5],[2.5,1.5],[3.5,1.5]]);
+ for(const invalid of [{referenceCandidate:false},{itemRefId:undefined},{nativeItemName:undefined},{referenceKind:'interaction'},{nativeTrainerName:'Trainer'}]){
+  assert.equal(guideReferenceWalk(s,1,{...a,...invalid},b),null);
+  assert.equal(guideReferenceWalk(s,1,a,{...b,...invalid}),null);
+ }
+ assert.equal(guideReferenceWalk({...s,markers:[...s.markers,{type:'object',x:2,z:1}]},1,a,b),null);
+ assert.equal(guideReferenceWalk({...s,walkGrid:Buffer.from([1,0,0,0,1,0,1,2,1,0,0,0,0,0,0]).toString('base64')},1,a,b),null);
+});

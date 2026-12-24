@@ -4,6 +4,70 @@ const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
 const {markerAnnotation}=require('./beta-map-content-links.cjs');
+// Original mesh-supported *reference* approaches using only existing approved
+// catalog metadata. No live collision, story flags, player position or asset
+// processing. Never infer an edge from geometrically close points.
+function referenceWalks(d,v){
+ if(v?.kind!=='native'||!Array.isArray(v.cells)||!Array.isArray(v.markers)||!Number.isInteger(v.w)||!Number.isInteger(v.h)||v.w<1||v.h<1||v.w>32||v.h>32)return [];
+ const markers=v.markers.filter(m=>m.referenceCandidate===true&&['item','hidden','gift','interaction'].includes(m.referenceKind)&&typeof m.key==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y));
+ if(markers.length<2||markers.length>40)return [];
+ const index=m=>[m.x*32-.5,m.y*32-.5],coord=(x,y)=>y*v.w*32+x,inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<v.w*32&&y<v.h*32;
+ const byKey=new Map(),points=new Map(),graph=new Map(),blocked=new Set();
+ const outside=v.matrix!=null,nav=outside?d.candidateNavigation:d.interiorNavigation,origin=v.origin;
+ if(!nav||!Array.isArray(origin)||origin.length!==2||!origin.every(Number.isInteger))return [];
+ const indoor=outside?null:nav.zones?.[v.zone],seams=outside?nav.seams:indoor?.seams;
+ for(const cell of v.cells){
+  if(cell.size!==1||!Number.isInteger(cell.x)||!Number.isInteger(cell.y))continue;
+  const key=outside?v.matrix+'_'+(cell.x+origin[0])+'_'+(cell.y+origin[1]):(cell.x+origin[0])+'_'+(cell.y+origin[1]);
+  const r=outside?nav.cells?.[key]:null;
+  if(outside&&(r?.zone!==v.zone||r.status!=='mesh-supported candidate'))continue;
+  const model=nav.models?.[outside?r?.model:indoor?.cells?.[key]];
+  if(!model||!model.points||!Array.isArray(model.edges))continue;
+  const map=new Map();
+  for(const [s,elevation] of Object.entries(model.points)){
+   if(!/^(?:0|[1-9]\d{0,3})$/.test(s)||!Number.isFinite(elevation))continue;
+   const i=Number(s),x=cell.x*32+i%32,y=cell.y*32+Math.floor(i/32);
+   if(i>1023||!inside(x,y))continue;
+   const n=coord(x,y);if(points.has(n))return [];
+   points.set(n,{x,y,elevation});map.set(i,n);
+  }
+  byKey.set(key,{map,edges:model.edges});
+ }
+ for(const m of v.markers){
+  if(!['actor','interactable','warp'].includes(m.type))continue;
+  const [x,y]=index(m);if(!inside(x,y))continue;
+  const footprint=m.type==='warp'&&Array.isArray(m.footprint)&&m.footprint.length===2&&m.footprint.every(n=>Number.isInteger(n)&&n>=1&&n<=32)?m.footprint:[1,1];
+  for(let dx=0;dx<footprint[0];dx++)for(let dy=0;dy<footprint[1];dy++)if(inside(x+dx,y+dy))blocked.add(coord(x+dx,y+dy));
+ }
+ function join(a,b){
+  const p=points.get(a),q=points.get(b);
+  if(!p||!q||blocked.has(a)||blocked.has(b)||p.elevation!==q.elevation||Math.abs(p.x-q.x)+Math.abs(p.y-q.y)!==1)return;
+  if(!graph.has(a))graph.set(a,new Set());if(!graph.has(b))graph.set(b,new Set());graph.get(a).add(b);graph.get(b).add(a);
+ }
+ for(const {map,edges} of byKey.values())for(const edge of edges)if(Array.isArray(edge)&&edge.length===2&&edge.every(Number.isInteger))join(map.get(edge[0]),map.get(edge[1]));
+ for(const seam of Array.isArray(seams)?seams:[])if(Array.isArray(seam)&&seam.length===4&&typeof seam[0]==='string'&&typeof seam[2]==='string'&&Number.isInteger(seam[1])&&Number.isInteger(seam[3]))join(byKey.get(seam[0])?.map.get(seam[1]),byKey.get(seam[2])?.map.get(seam[3]));
+ function approaches(m){
+  const [x,y]=index(m);
+  if(!inside(x,y)||v.markers.filter(o=>o.key===m.key).length!==1||markers.filter(o=>o.x===m.x&&o.y===m.y).length!==1)return [];
+  const candidates=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>inside(a,b)&&graph.has(coord(a,b))).map(([a,b])=>coord(a,b));
+  const pickup=typeof m.itemRefId==='string'&&typeof m.nativeItemName==='string'&&((m.referenceKind==='item'&&m.type==='actor')||(m.referenceKind==='hidden'&&m.type==='interactable'));
+  return pickup||candidates.length===1?candidates:[];
+ }
+ const endpoints=markers.map(m=>({m,starts:approaches(m)})),walks=[];
+ for(let i=0;i<endpoints.length;i++){
+  const {m,starts}=endpoints[i];if(!starts.length)continue;
+  const prev=new Map(starts.map(k=>[k,k])),queue=starts.slice();
+  for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!prev.has(n)){prev.set(n,queue[h]);queue.push(n)}
+  for(const {m:target,starts:ends} of endpoints.slice(i+1)){
+   if(!ends.length||ends.some(k=>starts.includes(k)))continue;
+   const end=queue.find(n=>ends.includes(n));if(end===undefined)continue;
+   const path=[];for(let n=end;;n=prev.get(n)){const p=points.get(n);path.push([p.x+.5,p.y+.5]);if(n===prev.get(n))break;if(path.length>512)break}
+   if(path.length<2||path.length>512)continue;
+   walks.push({from:m.key,to:target.key,points:path.reverse()});
+  }
+ }
+ return walks;
+}
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -51,7 +115,7 @@ async function buildCatalog(index){
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
  }
- function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
+ function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),origin:[x,y],...(matrix!=null?{matrix:String(matrix)}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
@@ -83,10 +147,13 @@ async function buildCatalog(index){
    const matches=viewsByZone.get(m.to)||[];
    const preferred=resolveWarp(matches,v,m);
    if(preferred){const arrival=preferred.v.markers.find(p=>p.key===m.arrivalKey&&p.type==='warp');m.destination={name:preferred.a.name,zone:m.to,...(preferred.v.matrix!=null?{matrix:preferred.v.matrix}:{}),...(arrival?{arrival:[arrival.x,arrival.y]}:{})};
+    // Keep the exact inverse key only when the destination contains that
+    // actual warp marker. The Guide's reciprocal staircase check needs it.
+    if(!arrival)delete m.arrivalKey;
     if(preferred.a===a){const outside=q=>q.label==='Outdoor map'||q.label==='Town map';m.connectionLabel=preferred.v===v?'Warp within section '+m.to:outside(v)&&!outside(preferred.v)?'Enter · section '+m.to:!outside(v)&&outside(preferred.v)?'Outside · section '+m.to:'Section '+m.to;}
     else m.connectionLabel=preferred.a.name;
-   }else m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');
-   delete m.to;delete m.arrivalKey;delete m.targetName;
+   }else{m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');delete m.arrivalKey;}
+   delete m.to;delete m.targetName;
   }
   // Player confirmed the three-tile south doorway in Nuvema section 392.
   // The native anchor is the left tile; widen only its unique outdoor exit.
@@ -96,7 +163,7 @@ async function buildCatalog(index){
     if(box[0]>=0&&box[1]>=0&&box[2]<=v.w&&box[3]<=v.h)m.hitbox=box;
    }
   }
-  if(v.matrix==null)continue;
+  if(v.matrix==null){const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;delete v.origin;continue;}
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
   for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
@@ -125,6 +192,7 @@ async function buildCatalog(index){
     if(matches.length===1)matches[0].hitbox=bounds;
    }
   }
+  const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;
   delete v.origin;
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;
@@ -144,4 +212,4 @@ async function buildCatalog(index){
  return {version:'v122',regional,areas:[...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})).map(a=>({name:a.name,views:a.views.sort((a,b)=>priority(a)-priority(b)||a.zone-b.zone)}))};
 }
 function createCatalogReader(readIndex){let prior=null,pending=null;return async()=>{const index=await readIndex();if(!index)return null;if(index!==prior||!pending){prior=index;pending=buildCatalog(index).then(x=>Buffer.from(JSON.stringify(x))).catch(e=>{prior=null;pending=null;throw e})}return pending}}
-module.exports={buildCatalog,createCatalogReader,readViewer};
+module.exports={buildCatalog,createCatalogReader,readViewer,referenceWalks};

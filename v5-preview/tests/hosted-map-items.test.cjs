@@ -1222,3 +1222,52 @@ test('native Clyde roles and story gym battle rewards remain attached only to th
  const striaton=ref('Striaton City');for(const k of ['7:actor:1','7:actor:2','7:actor:3'])assert.equal(striaton.mapInteractionLinks[k].id,'interaction:unova:striaton-city:first-gym-work-up');
  const dragon=ref('Dragonspiral Tower');assert.equal(dragon.mapInteractionLinks['213:actor:2'].id,'interaction:unova:dragonspiral-tower:n-roof-dialogue');assert.equal(dragon.npcs.filter(x=>x.id.endsWith('n-summit-scene')).length,0);
 });
+
+test('hosted Nuvema catalog retains actual reciprocal stair keys so both reference paths render',async()=>{
+ const {buildCatalog}=require('../beta-map-catalog.cjs'),{deflateRawSync}=require('node:zlib');
+ const fs=require('node:fs'),html=fs.readFileSync(require('node:path').join(__dirname,'../unova-local-review.html'),'utf8');
+ const code=html.slice(html.indexOf(' function homeReference('),html.indexOf(' function guideEntryIndex('));
+ const home=new Function(code+';return homeReference')();
+ const zones=[390,391].map(zone=>({zone,name:'Nuvema Town',regional:[]}));
+ const makeWarp=(zone,id,target_zone,target_warp,anchor)=>({zone,id,target_zone,target_warp,anchor,width:1,height:1,reciprocal:true});
+ const a=makeWarp(390,1,391,0,[0,0,2,2]),b=makeWarp(391,0,390,1,[0,0,9,2]);
+ const mom={kind:'actor',id:0,script:2,sprite:147,anchor:[0,0,6,5],conditional:false};
+ const data={zoneDirectory:zones,matrices:{},interiorArtwork:{zones:{390:{'0_0':{path:'floor.png'}},391:{'0_0':{path:'floor.png'}}}},nativeEntities:{zones:{390:['390:actor:0']},records:{'390:actor:0':mom}},nativeWarps:{records:{'390:1':a,'391:0':b}}};
+ async function build(){const raw=Buffer.from('const D='+JSON.stringify(data)+';const $=id=>document.getElementById(id);');return buildCatalog({viewer:{data:deflateRawSync(raw),plainBytes:raw.length},manifest:{'floor.png':0}})}
+ const catalog=await build(),views=catalog.areas[0].views,ground=views.find(v=>v.zone===390),bed=views.find(v=>v.zone===391);
+ assert.equal(ground.markers.find(m=>m.key==='390:1').arrivalKey,'391:0');
+ assert.equal(bed.markers.find(m=>m.key==='391:0').arrivalKey,'390:1');
+ assert.equal(home(catalog.version,'Nuvema Town','mom',bed,views).points,'6.5,5.5 8.5,5.5 8.5,3.5 9.5,3.5 9.5,2.5');
+ assert.equal(home(catalog.version,'Nuvema Town','mom',ground,views).points,'2.5,2.5 2.5,4.5 5.5,4.5 5.5,5.5');
+ b.target_warp=3;
+ const wrong=await build(),wrongViews=wrong.areas[0].views,wrongBed=wrongViews.find(v=>v.zone===391);
+ assert.equal(wrongBed.markers.find(m=>m.key==='391:0').arrivalKey,undefined);
+ assert.equal(home(wrong.version,'Nuvema Town','mom',wrongBed,wrongViews),null);
+});
+
+test('Unova mesh references require exact adjacent edges and source-linked native endpoints',()=>{
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
+ const a={key:'a',type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:'a',nativeItemName:'Potion',x:.5/32,y:1.5/32};
+ const b={key:'b',type:'interactable',referenceCandidate:true,referenceKind:'hidden',itemRefId:'b',nativeItemName:'Ether',x:4.5/32,y:2.5/32};
+ const v={kind:'native',zone:1,w:1,h:1,origin:[0,0],cells:[{x:0,y:0,size:1}],markers:[a,b]};
+ const d={interiorNavigation:{zones:{1:{cells:{'0_0':5}}},models:{5:{points:{33:0,34:0,66:0,67:0},edges:[[33,34],[34,66],[66,67]]}}}};
+ const expected=[{from:'a',to:'b',points:[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]}];
+ assert.deepEqual(referenceWalks(d,v),expected);
+ assert.deepEqual(referenceWalks(d,{...v,markers:[a,b,{type:'actor',key:'blocking',x:2.5/32,y:1.5/32}]}),[]);
+ assert.deepEqual(referenceWalks(d,{...v,markers:[{...a,referenceCandidate:false},b]}),[]);
+ assert.deepEqual(referenceWalks(d,{...v,markers:[a,{...b,x:.5/32,y:1.5/32}]}),[]);
+ assert.deepEqual(referenceWalks(d,{...v,kind:'diagnostic'}),[]);
+ d.interiorNavigation.models[5].points[66]=1;assert.deepEqual(referenceWalks(d,v),[]);
+ d.interiorNavigation.models[5].points[66]=0;d.interiorNavigation.models[5].edges=[[33,66],[66,67]];assert.deepEqual(referenceWalks(d,v),[]);
+});
+test('Unova mesh reference crosses chunks only on explicit same-elevation source seams',()=>{
+ const {referenceWalks}=require('../beta-map-catalog.cjs');
+ const a={key:'a',type:'actor',referenceCandidate:true,referenceKind:'item',itemRefId:'a',nativeItemName:'Potion',x:29.5/32,y:1.5/32};
+ const b={...a,key:'b',itemRefId:'b',x:34.5/32};
+ const v={kind:'native',zone:4,matrix:'0',w:2,h:1,origin:[4,5],cells:[{x:0,y:0,size:1},{x:1,y:0,size:1}],markers:[a,b]};
+ const d={candidateNavigation:{cells:{'0_4_5':{zone:4,model:1,status:'mesh-supported candidate'},'0_5_5':{zone:4,model:2,status:'mesh-supported candidate'}},models:{1:{points:{62:0,63:0},edges:[[62,63]]},2:{points:{32:0,33:0},edges:[[32,33]]}},seams:[['0_4_5',63,'0_5_5',32]]}};
+ assert.deepEqual(referenceWalks(d,v),[{from:'a',to:'b',points:[[30.5,1.5],[31.5,1.5],[32.5,1.5],[33.5,1.5]]}]);
+ d.candidateNavigation.seams=[];assert.deepEqual(referenceWalks(d,v),[]);
+ d.candidateNavigation.seams=[['0_4_5',63,'0_5_5',32]];d.candidateNavigation.models[2].points[32]=1;assert.deepEqual(referenceWalks(d,v),[]);
+ d.candidateNavigation.models[2].points[32]=0;d.candidateNavigation.cells['0_5_5'].zone=8;assert.deepEqual(referenceWalks(d,v),[]);
+});
