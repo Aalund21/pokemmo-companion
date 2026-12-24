@@ -36,14 +36,15 @@
     },
     {
       "id": "south-potion",
-      "name": "Potion",
+      "name": "Dream Ball",
       "location": "South end of upper ruins",
       "quantity": null,
       "kind": "item",
       "requires": [
         "Cut"
       ],
-      "floor": "2F"
+      "floor": "2F",
+      "note": "Upper walkway west of stairs; April 2026 PokeMMO walkthrough reports Dream Ball. Original game and older PokeMMO guide listed Potion; current reward not independently verified. Legacy objective ID retained."
     },
     {
       "id": "west-ball",

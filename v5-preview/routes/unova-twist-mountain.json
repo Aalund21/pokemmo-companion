@@ -111,7 +111,11 @@
       "requires": null,
       "floor": "Interior",
       "requirementsUnknown": true,
-      "note": "Winter"
+      "note": "Winter",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden winter Stardust on northern main level: the April 2026 player walkthrough's missing-item section lists this original pickup as absent in PokeMMO. Present availability not independently verified; historical reference only."
     },
     {
       "id": "moon",
@@ -218,14 +222,14 @@
     },
     {
       "id": "metal",
-      "name": "Metal Coat",
+      "name": "Super Repel",
       "kind": "item",
       "location": "Small eastern chamber",
       "quantity": null,
       "requires": null,
       "floor": "Interior",
       "requirementsUnknown": true,
-      "note": "Winter"
+      "note": "Winter-only eastern chamber; April 2026 PokeMMO walkthrough reports Super Repel in the eastern room, replacing original-game Metal Coat. Current identity and access unverified; legacy ID retained."
     },
     {
       "id": "iron",
@@ -247,7 +251,11 @@
       "requires": null,
       "floor": "Interior",
       "requirementsUnknown": true,
-      "note": "Winter"
+      "note": "Winter",
+      "reportedUnavailable": true,
+      "availabilityReviewed": "2026-04",
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityNote": "Hidden winter Rare Candy on eastern main level: the April 2026 player walkthrough's missing-item section lists this original pickup as absent in PokeMMO. Present availability not independently verified; historical reference only."
     }
   ],
   "trainers": [

@@ -62,7 +62,7 @@ function status(history,run,route,now=Date.now()){
  if(psyduck.length===1)observed.push({...psyduck[0],objective:key(route210,'story','route-210-psyduck')});
  const seen=new Set(observed.map(x=>x.objective));
  return definitions.filter(x=>x.areaId===route.id).map(x=>{
-  const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat).length===1;
+  const target=JSON.parse(x.objective)[2],known=route.items?.filter(y=>y.id===target&&!y.identityUnknown&&!y.stageUnresolved&&!y.repeat&&y.reportedUnavailable!==true).length===1;
   const factId=factFor[x.id]||null,fact=(run.storyAvailabilityFacts||[]).find(y=>y.id===factId&&y.runId===run.id&&Number.isSafeInteger(y.at)&&y.at>=run.startedAt&&y.at<=now)||(factId==='johto-eight-badges'?johtoEightBadges(history,run,now):null),missing=fact?[]:x.requires.filter(k=>!seen.has(k)),factPending=!!factId&&!fact&&!x.requires.length,done=seen.has(x.objective),targetEvidence=observed.filter(y=>y.objective===x.objective);
   const chronologyReview=done&&(fact?fact.at>targetEvidence[0].at:x.requires.some(k=>{const matches=observed.filter(y=>y.objective===k);return matches.length>0&&!matches.some(y=>y.at<=targetEvidence[0].at)}));
   return {...x,key:x.objective,state:!known?'reference-review':chronologyReview?'order-review':done?'done':missing.length||factPending?'prerequisite-pending':'eligible-for-review',missing,factId};

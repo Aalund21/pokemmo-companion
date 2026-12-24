@@ -415,11 +415,11 @@ function createReferenceIndex(source){
   const npcs=[...reviewedAreaInteractions(route),...regionalServiceReferences(route),...unovaServiceReferences(route)];
   const ids=new Set(npcs.flatMap(n=>n.itemIds||[]));
   const trades=region==='Unova'?(route.exchangeReferences||[]):regionalTradeReferences(route);
-  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks:region==='Unova'?rolesFor(name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades),npcs,collectibles:(route.items||[]).filter(i=>['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>ids.has(i.id)||i.kind==='gift'),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
+  return {region:route.region,area:route.name,requestedArea:name,...(region!=='Unova'&&name!==route.name?{mapReferenceAlias:true}:{}),routeId:route.id,source:route.source,trainers,mapObjectiveItemLinks:mapObjectiveItemLinks(route),scriptLinks:matches,roleLinks:region==='Unova'?rolesFor(name,route,npcs):{},mapInteractionLinks:region==='Unova'?rolesFor(name,route,npcs,provisionalRoles):regionalInteractionLinks(route,trades),npcs,collectibles:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&['item','hidden'].includes(i.kind)),gifts:(route.items||[]).filter(i=>i.reportedUnavailable!==true&&(ids.has(i.id)||i.kind==='gift')),shops:route.shopReferences||[],trades,randomRewards:route.randomRewardPools||[]};
  };
  npcReferences.collectibles=name=>{
   const route=lookup(name);if(!route)return null;
-  const items=(route.items||[]).map(({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup})=>({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup}));
+  const items=(route.items||[]).filter(i=>i.reportedUnavailable!==true).map(({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup})=>({name,kind,location,quantity,requires,requirementsUnknown,floor,note,repeat,choiceGroup}));
   const guide=collectionGuides[route.id];
   return {area:route.name,requestedArea:name,items,...(guide?{guide}:{})};
  };

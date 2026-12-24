@@ -16,7 +16,7 @@ const V5Locations=(function locations(){
   if(!['morning','day','night'].includes(time))return rows;
   return rows.map((row,i)=>({row,i,rate:percent(row.record,time)})).sort((a,b)=>(b.rate??-1)-(a.rate??-1)||a.i-b.i).map(x=>x.row);
  }
- function routeProgress(route,checks){const count=(kind)=>{const a=route[kind]||[];return {total:a.length,done:a.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true).length}};return {items:count('items'),trainers:count('trainers')}}
+ function routeProgress(route,checks){const count=(kind)=>{const a=(route[kind]||[]).filter(x=>kind!=='items'||x.reportedUnavailable!==true);return {total:a.length,done:a.filter(x=>checks[JSON.stringify([route.id,kind,x.id])]===true).length}};return {items:count('items'),trainers:count('trainers')}}
  function checkKey(route,kind,id){if(!['items','trainers'].includes(kind)||!(route[kind]||[]).some(x=>x.id===id))throw Error('Unknown route checkpoint');return JSON.stringify([route.id,kind,id])}
 const locationClean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const locationKey=l=>JSON.stringify([locationClean(l.region_name??l.region),locationClean(l.location_name??l.base),locationClean(l.location_name_full??l.full)]);
@@ -62,9 +62,10 @@ function areaPokemon(route,species,dex,assignment,index=null){
  return [...groups.values()].sort((a,b)=>Number(a.ot)-Number(b.ot)||a.name.localeCompare(b.name));
 }
 function areaCollection(route,species,dex={},checks={},tools,assignment=null,index=null){
- const pokemon=areaPokemon(route,species,dex,assignment,index),items=(route.items||[]).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
+ const pokemon=areaPokemon(route,species,dex,assignment,index),items=(route.items||[]).filter(x=>x.reportedUnavailable!==true).map(item=>({item,...tools.completion(route,'items',item,checks),access:tools.requirementStatus(item)}));
  const objectives=tools.completionSummary([route],checks);
- return {pokemon,items,objectives,imported:Array.isArray(species)&&species.length>0,seen:pokemon.filter(p=>p.seen).length,ot:pokemon.filter(p=>p.ot).length,untracked:pokemon.filter(p=>p.id===null).length,missing:pokemon.filter(p=>p.id!==null&&!p.ot).length,hidden:items.filter(x=>x.item.kind==='hidden').length,hiddenDone:items.filter(x=>x.item.kind==='hidden'&&x.done).length};
+ const historicalItems=(route.items||[]).filter(x=>x.reportedUnavailable===true).map(item=>({item,recorded:checks[JSON.stringify([route.id,'items',item.id])]===true}));
+ return {pokemon,items,objectives,historicalItems,imported:Array.isArray(species)&&species.length>0,seen:pokemon.filter(p=>p.seen).length,ot:pokemon.filter(p=>p.ot).length,untracked:pokemon.filter(p=>p.id===null).length,missing:pokemon.filter(p=>p.id!==null&&!p.ot).length,hidden:items.filter(x=>x.item.kind==='hidden').length,hiddenDone:items.filter(x=>x.item.kind==='hidden'&&x.done).length};
 }
 // A synchronous collection batch shares only encounter assignments and species
 // indexes; create a new reader after any import, link or character change.
@@ -129,7 +130,7 @@ function mergePublicAreaReferences(q,route,reference){
 function collectionReadiness(route,checks,tools,snapshot=null,hmEntries=[]){
  const available=snapshot===null?null:snapshot.byRegion?.[route.region]||[],groups=new Map(),clean=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^bicycle$/,'bike');
  const reference=ability=>{const k=clean(ability),actual=snapshot?.status?.find(x=>x.region===route.region&&clean(x.ability)===k),ref=hmEntries.find(x=>x.region===route.region&&clean(x.ability)===k);return {ability,missing:actual?.missing||['No confirmed access rule'],location:ref?.location??null,badge:ref?.badgeName??null,referenceStatus:ref?.status??null}};
- const rows=(route.items||[]).map(item=>{const progress=tools.completion(route,'items',item,checks),access=tools.requirementStatus(item,available);
+ const rows=(route.items||[]).filter(x=>x.reportedUnavailable!==true).map(item=>{const progress=tools.completion(route,'items',item,checks),access=tools.requirementStatus(item,available);
  const status=progress.conflict?'conflict':progress.done?'done':progress.excluded?'excluded':access.status==='Requirements unknown'?'unknown':access.status==='Not evaluated'?'unevaluated':access.status==='Listed field access met'?'met':'missing';
  const row={item,...progress,access,status,missing:access.missing.map(option=>option.map(reference))};
  const key=item.choiceGroup?'choice:'+item.choiceGroup:'item:'+item.id,a=groups.get(key)||[];a.push(row);groups.set(key,a);return row;});

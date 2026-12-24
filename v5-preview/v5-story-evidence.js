@@ -66,7 +66,7 @@ function record(history,run,route,tools,C,input,now=Date.now()){
   }
  }else{
   const hit=tools.checkpoint([route],key),kind=input.kind==='trainer-victory'?'trainers':'items';
-  if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
+  if(!hit||hit.kind!==kind||hit.route.id!==route.id||hit.entry.identityUnknown||hit.entry.stageUnresolved||hit.entry.repeat||hit.entry.reportedUnavailable===true)throw Error('Confirm exact reviewed one-time checkpoint and battle stage');
   if(kind==='trainers'&&(input.result!=='victory'||input.stage!=='story'))throw Error('Battle start, loss or rematch is not story victory');
   if(kind==='items'&&input.actionCompleted!==true)throw Error('Confirm actual item collection');
   const visit=C.storyGuideTarget?.(run,route,kind,hit.entry.id,now);

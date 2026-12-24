@@ -47,8 +47,8 @@ test('loader rejects malformed item list while retaining legacy response compati
 });
 test('provisional map links require exact native key, area, script, sprite and anchor; Surf return picks are not future story progress',()=>{
  const {records,markerAnnotation}=require('../beta-map-content-links.cjs');
- assert.equal(records.length,363);
- assert.equal(new Set(records.map(r=>r.key)).size,363);
+ assert.equal(records.length,383);
+ assert.equal(new Set(records.map(r=>r.key)).size,383);
  for(const row of records){
   const marker={kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
   const valid=markerAnnotation(row.area,row.key,row.type,marker);
@@ -106,7 +106,7 @@ test('second Unova slice binds scoped interactions and pickup requirements, leav
  assert.deepEqual(route2.collectibles.find(i=>i.id==='southwest-candy').requires,['Strength']);
  assert.deepEqual(d.collectibles.find(i=>i.id==='east-repel').requires,['Cut']);
  assert.equal(route3.collectibles.find(i=>i.id==='great-ball').kind,'hidden');
- for(const id of ['east-potion','east-ball','northwest-potion','northwest-ball','mom-shoes','south-potion','crate-awake-w','heal-ball']){
+ for(const id of ['east-potion','east-ball','northwest-potion','northwest-ball','mom-shoes','crate-awake-w','heal-ball']){
   assert.equal(records.some(row=>['Route 2','Striaton City','Dreamyard','Route 3'].includes(row.area)&&row.id===id),false,id);
  }
 });
@@ -1311,4 +1311,41 @@ test('remaining source-supported Safari and Granite Cave pickups stay distinct w
  assert.equal(regionalRecords.some(r=>r.code==='BPRE'&&r.section==='1_66'&&r.id==='max-potion-4'),false);
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),actual=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1)).find(r=>r.id==='hoenn:granite-cave');
  assert.deepEqual(actual,require('../routes/hoenn-granite-cave.json'));
+});
+test('six Unova maps expose twenty added item associations, correct Timer Ball, and omit reported absent originals',()=>{
+ const {records,markerAnnotation}=require('../beta-map-content-links.cjs'),{guideObjectiveDescriptor,guideObjectiveMarker}=require('../v5-map-npc-card.js');
+ const expected={'Route 3':['full-heal','awakening','hp-up','ether'],'Wellspring Cave':['full-heal'],'Dreamyard':['east-defend','stairs-heal','south-potion'],'Pinwheel Forest':['net','ether1','antidote1','mushroom1','seed','silver','super3','pin'],'Chargestone Cave':['parlyz-1','hyper-1','iron','timer'],'Twist Mountain':['metal']};
+ for(const [area,ids] of Object.entries(expected)){
+  const r=ref(area);
+  for(const id of ids){
+   const row=records.find(x=>x.area===area&&x.id===id);assert(row,area+' '+id);
+   const key=JSON.stringify([r.routeId,'items',id]),desc=guideObjectiveDescriptor(r,key);assert(desc,area+' '+id);
+   assert.equal(desc.key,row.key);
+   const marker={key:row.key,type:row.type,kind:row.type,script:row.script,sprite:row.sprite,anchor:row.anchor};
+   Object.assign(marker,markerAnnotation(area,row.key,row.type,marker));
+   assert.equal(guideObjectiveMarker(desc,desc.section,[marker])?.key,row.key);
+   assert(row.originalItemSource.startsWith('https://theroutepedia.com/pokemon-'));
+  }
+ }
+ const old={'Pinwheel Forest':['ether2','candy'],'Twist Mountain':['stardust-main','rare']};
+ for(const [area,ids] of Object.entries(old)){
+  const r=ref(area);
+  for(const id of ids){
+   const key=JSON.stringify([r.routeId,'items',id]);
+   assert(![...r.collectibles,...r.gifts].some(x=>x.id===id),key);
+   assert(!r.mapObjectiveItemLinks.some(x=>x.id===id),key);
+   assert.equal(guideObjectiveDescriptor(r,key),null,key);
+  }
+ }
+ const disputed={'Pinwheel Forest':['pecha-irene','pecha-miguel'],'Route 3':['oran-berry'],'Nacrene City':['cheri'],'Driftveil City':['sitrus']};
+ for(const [area,ids] of Object.entries(disputed)){
+  const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),r=routes.find(r=>r.region==='Unova'&&r.name===area);for(const id of ids){const item=r.items.find(x=>x.id===id);assert(item,area+' '+id);assert.equal(item.reportedUnavailable,undefined);assert.equal(item.availabilityDisputed,true);assert.match(item.availabilityNote,/April 2026 PokeMMO player review/);}
+ }
+ assert.equal(ref('Pinwheel Forest').collectibles.some(x=>x.id==='ether1'),true);
+ assert.equal(ref('Dreamyard').collectibles.find(x=>x.id==='south-potion').name,'Dream Ball');
+ assert.equal(ref('Twist Mountain').collectibles.find(x=>x.id==='metal').name,'Super Repel');
+ assert.equal(records.find(r=>r.area==='Chargestone Cave'&&r.id==='timer').key,'196:actor:9');
+ assert.equal(records.some(r=>r.area==='Chargestone Cave'&&r.id==='thunder'),false,'Original Thunder Stone anchor is outside rendered artwork; do not mark it on Timer Ball');
+ assert.equal(records.some(r=>r.area==='Twist Mountain'&&['revive','ether'].includes(r.id)),false,'Original anchors not in rendered artwork');
+ assert.equal(ref.collectibles('Pinwheel Forest').items.filter(x=>x.name==='Ether').length,1);
 });

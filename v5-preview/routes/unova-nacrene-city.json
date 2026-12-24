@@ -80,7 +80,11 @@
       "location": "Held by traded Petilil",
       "quantity": null,
       "kind": "gift",
-      "requires": []
+      "requires": [],
+      "availabilityDisputed": true,
+      "availabilitySource": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "availabilityReviewed": "2026-04",
+      "availabilityNote": "April 2026 PokeMMO player review reports this held berry absent; older reference lists it. Current availability unresolved. Preserve the Pokémon trade or trainer battle independently."
     },
     {
       "id": "ultra",

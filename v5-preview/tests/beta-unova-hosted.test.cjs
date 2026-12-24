@@ -136,7 +136,8 @@ test('Unova map item references use the exact area and retain floor and requirem
   assert.equal(response.status,200);
   const ref=await response.json(),canonical=require('../routes/unova-'+id+'.json');
   assert.deepEqual(ref.guide,guides['unova:'+id]);
-  assert.deepEqual(ref.items.map(i=>i.name),canonical.items.map(i=>i.name),'guidance must not create or duplicate pickup rows');
+  assert.deepEqual(ref.items.map(i=>i.name),canonical.items.filter(i=>i.reportedUnavailable!==true).map(i=>i.name),'guidance must not create or duplicate active pickup rows');
+  for(const i of canonical.items.filter(i=>i.reportedUnavailable===true))assert(!ref.items.some(x=>x.id===i.id));
   assert.ok(ref.items.every(i=>!('x' in i)&&!('y' in i)&&!('tile' in i)));
   if(id==='cold-storage')assert.deepEqual(ref.items.filter(i=>i.name==='Super Potion').map(i=>[i.kind,i.floor]),[['hidden','Exterior'],['item','Storage Building']]);
   if(id==='dragonspiral-tower'){
