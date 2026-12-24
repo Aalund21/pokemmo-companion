@@ -121,6 +121,13 @@
   for(const id of ids){const g=referenceGroup(directory,id);if(!g||areaResolver(goal.region,g.name)!==goal.area)return null;}
   return ids;
  }
+ // A moving scene may open only its exact original directory room.
+ // Do not treat it as an NPC position or invoke any walking planner.
+ function guideRoomSection(directory,goal,matcher=root.V5MapNpcCard?.guideRoomMatch){
+  const r=matcher?.(goal);if(!r||directory?.names?.[r.section]!==r.label)return null;
+  const g=referenceGroup(directory,r.section);
+  return g?.name===r.group&&g.ids.includes(r.section)?r.section:null;
+ }
  function nativeTrainerTitle(marker){
   const clean=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):'';
   const name=clean(marker.nativeTrainerName),kind=clean(marker.nativeTrainerClass).replace(/_/g,' ');
@@ -504,7 +511,7 @@
  // Fetch only the two relevant sections.
  async function planGuidePortalConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,prior=targets?.prior;
-  if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||goal.kind==='exits'||prior.kind==='exits'||goal.area!==prior.area||goal.region!==prior.region)return null;
+  if(!matcher||!goal?.section||!prior?.section||goal.section===prior.section||['exits','rooms'].includes(goal.kind)||['exits','rooms'].includes(prior.kind)||goal.area!==prior.area||goal.region!==prior.region)return null;
   const from=prior.section,to=goal.section,aGroup=referenceGroup(directory,from),bGroup=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!aGroup||!bGroup||aGroup.name!==bGroup.name||areaResolver(goal.region,aGroup.name)!==goal.area||!aGroup.ids.includes(to)||!bGroup.ids.includes(from))return null;
   try{
@@ -524,7 +531,7 @@
  // documented original main-section entrance, not an inferred player tile.
  async function planGuideEntranceConnection({client,region,release,directory,targets,signal,matcher=root.V5MapNpcCard?.guideObjectiveMarker,areaResolver=root.V5MapNpcCard?.regionalAreaName||((region,name)=>name)}){
   const goal=targets?.goal,to=goal?.section;
-  if(!matcher||!to||goal.kind==='exits'||targets.prior||targets.hasPrior)return null;
+  if(!matcher||!to||['exits','rooms'].includes(goal.kind)||targets.prior||targets.hasPrior)return null;
   const group=referenceGroup(directory,to),unit=directory.unit===1?1:32;
   if(!group||areaResolver(goal.region,group.name)!==goal.area)return null;
   const bases=group.ids.filter(id=>id!==to&&directory.names[id]===group.name);
@@ -632,6 +639,7 @@
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
+  if(guideTargets?.goal?.kind==='rooms'&&(guideTargets.roomRelease!==release||guideRoomSection(directory,guideTargets.goal)!==guideTargets.goal.section))guideTargets=null;
   if(guideTargets?.goal?.variantMembers){const ids=guideVariantSections(directory,guideTargets.goal);guideTargets=ids?{...guideTargets,variantSections:ids}:null;}
   const doc=host.ownerDocument,ns='http://www.w3.org/2000/svg',panel=doc.createElement('section');panel.setAttribute('aria-label',regionName+' map');
   const el=(tag,label,parent=panel)=>{const e=doc.createElement(tag);if(label)e.textContent=label;parent.append(e);return e};
@@ -913,6 +921,8 @@
    for(const c of s.cells){if(!Number.isFinite(c.x)||!Number.isFinite(c.z))continue;const attrs={x:(c.x-x)*unit,y:(c.z-z)*unit,width:(c.w||1)*unit,height:(c.h||1)*unit};const image=p.images[c.image];if(imageUrl(image))draw('image',{...attrs,href:image,preserveAspectRatio:'none'});else draw('rect',{...attrs,fill:'#354550'})}
    const group=referenceGroup(directory,id),markers=[],tileItems=new Map();
    const nativeMarkers=Array.isArray(s.markers)?s.markers:[];
+   const sceneRoom=guideTargets?.goal?.kind==='rooms'&&guideTargets.roomRelease===release&&guideRoomSection(directory,guideTargets.goal)===id&&s.complete_terrain===true;
+   const sceneActor=sceneRoom?root.V5MapNpcCard?.guideRoomAppearance?.(guideTargets.goal,id,nativeMarkers):null;
    for(const m of nativeMarkers){
     const kind=root.V5MapNpcCard?.itemKind?.(m);
     const phase=m.referenceSharedTilePhase===true&&m.referenceMapOnly===true&&m.referenceNpc===true;
@@ -936,7 +946,9 @@
     el('span',' · Tile '+m.x+', '+m.z,info);
    }
    for(const m of nativeMarkers){
-    if(!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
+    // Hide the reviewed moving actor's off-scene staging tile in Guide;
+    // its sprite appears below the map instead. Normal map stays unchanged.
+    if(m===sceneActor||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;
     const px=m.x-x*unit+.5,py=m.z-z*unit+.5;if(px<0||py<0||px>=w||py>=h)continue;
     const warp=m.type==='warp',hit=warp?warpHitBox(m,s,directory.names,unit):null;
     if(warp&&!hit)continue;
@@ -987,8 +999,18 @@
      if(journey?.partial&&(departing||arriving))info.textContent+=' Partial journey: '+(points?'other room’s walking segment unavailable.':'no supported walking segment on this floor.');
     }
    }
+   if(sceneRoom){
+    guidePresentation(true);
+    info.replaceChildren();
+    const appearance=sceneActor?spriteFor(sceneActor):null;
+    if(imageUrl(appearance?.src)){
+     const sprite=el('img','',info);sprite.src=appearance.src;sprite.alt=guideTargets.goal.appearanceName+' · original map appearance';sprite.dataset.guideSceneAppearance='';
+     sprite.style.cssText='vertical-align:middle;object-fit:contain;width:30px;height:38px;margin-right:7px;image-rendering:pixelated';
+    }
+    el('span',guideTargets.goal.message+' Moving story scene; exact position and walk unverified.',info);
+   }
    const arrival=arrivalPoint(entry,id,s,unit);
-   if(arrival&&!((departing||arriving)&&goal)){
+   if(arrival&&!sceneRoom&&!((departing||arriving)&&goal)){
     info.textContent='Arrival from '+label(entry.from)+' · native connection, access unverified.';
    }
    // Floor browsing is a reference tool, not inferred walkable navigation.
@@ -1034,6 +1056,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,markerReferenceArea,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,markerReferenceArea,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences,centerMoveServiceReference,guideVariantSections,guideRoomSection};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

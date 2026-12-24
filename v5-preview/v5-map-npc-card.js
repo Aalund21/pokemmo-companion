@@ -198,7 +198,37 @@ function guideWarpMarker(expected,markers){
 }
 function parseGuideObjective(raw){
  if(typeof raw!=='string'||raw.length>500)return null;
- try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers','npcs','exits'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
+ try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&a[0].length<=160&&['items','trainers','npcs','exits','rooms'].includes(a[1])&&typeof a[2]==='string'&&a[2].length>0&&a[2].length<=200&&JSON.stringify(a)===raw?a:null}catch{return null}
+}
+// Original named story scenes with moving/staged actors. Their recorded
+// object tiles are NOT the interaction position. Open the reviewed room
+// without a destination pin, path, active-state inference or progress credit.
+// HGSS D23R0106 (Director) and D44R0103 (Clair); Platinum Lake Verity
+// section 311 (opening scene, different from the later Galactic attack).
+const guideRoomReferences=Object.freeze({
+ 'johto:goldenrod-radio-tower|johto-rainbow-wing':{region:'Johto',area:'Goldenrod Radio Tower',section:'190',group:'Radio Tower',label:'Radio Tower · observation deck',appearanceKey:'o1',appearanceScript:0,appearanceGraphics:341,appearanceX:25,appearanceZ:1,appearanceName:'Director',message:'After Archer, the Director enters the scene and gives the Rainbow Wing.'},
+ 'johto:dragon-s-den|johto-rising-badge':{region:'Johto',area:"Dragon's Den",section:'288',group:'Dragon’s Den',label:'Dragon’s Den · Shrine',appearanceKey:'o3',appearanceScript:0,appearanceGraphics:359,appearanceX:1,appearanceZ:1,appearanceName:'Clair',message:'After the shrine quiz, Clair appears and gives the Rising Badge.'},
+ 'sinnoh:lake-verity|sinnoh-lake-intro':{region:'Sinnoh',area:'Lake Verity',section:'311',group:'Lake Verity',label:'Lake Verity · section 311',appearanceKey:'o0',appearanceScript:4,appearanceGraphics:99,appearanceX:48,appearanceZ:43,appearanceName:'Cyrus',message:'Follow Barry into the lake area to witness Cyrus’s conversation.'}
+});
+function guideRoomReference(ref,goal){
+ if(!ref||!goal||goal[1]!=='rooms'||goal[0]!==ref.routeId)return null;
+ const key=goal[0]+'|'+goal[2],spec=Object.hasOwn(guideRoomReferences,key)&&guideRoomReferences[key];
+ return spec&&ref.region===spec.region&&ref.area===spec.area?{...spec,kind:'rooms',id:goal[2],routeId:goal[0]}:null;
+}
+function guideRoomMatch(d){
+ if(d?.kind!=='rooms')return null;
+ const r=guideRoomReference(d,[d.routeId,d.kind,d.id]);
+ return r&&Object.keys(r).length===Object.keys(d).length&&Object.keys(r).every(k=>r[k]===d[k])?r:null;
+}
+// A verified original actor identity can supply an appearance preview only.
+ // Its staging coordinate is never exposed as the objective position.
+function guideRoomAppearance(descriptor,section,markers){
+ const r=guideRoomMatch(descriptor);
+ if(!r||String(section)!==r.section||!Array.isArray(markers))return null;
+ const hits=markers.filter(m=>m?.key===r.appearanceKey);
+ if(hits.length!==1)return null;
+ const m=hits[0];
+ return m.type==='object'&&m.script===r.appearanceScript&&m.graphics===r.appearanceGraphics&&m.x===r.appearanceX&&m.z===r.appearanceZ?m:null;
 }
 // Source-reviewed alternate native sections for the SAME canonical pickup.
 // Never infer which version is active, or use a cross-variant walking path.
@@ -225,6 +255,7 @@ function guideObjectiveDescriptor(ref,raw){
  const goal=parseGuideObjective(raw);
  if(!goal||goal[0]!==ref?.routeId)return null;
  const [,kind,id]=goal,unova=ref.region==='Unova';
+ if(kind==='rooms')return guideRoomReference(ref,goal);
  if(kind==='exits'){
   const exit=guideCrossingRefs[ref.routeId+'|'+id];
   return exit&&exit.area===ref.area&&exit.region===ref.region?{...exit,kind,id,key:exit.goal.key,expected:'warp'}:null;
@@ -279,7 +310,7 @@ function guideObjectiveDescriptor(ref,raw){
  return hits.length===1&&!hits[0].sharedGuideTarget?hits[0]:null;
 }
 function guideObjectiveMarker(descriptor,section,markers){
- if(!descriptor||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
+ if(!descriptor||descriptor.kind==='rooms'||!Array.isArray(markers)||descriptor.section!==null&&String(section)!==descriptor.section)return null;
  if(descriptor.kind==='exits'){const m=guideWarpMarker(descriptor.goal,markers);return m&&descriptor.referenceMapOnly===true?{...m,referenceMapOnly:true}:m;}
  if(descriptor.variantMembers){
   const scene=Object.hasOwn(guideRegionalSceneRefs,descriptor.variantRef)&&guideRegionalSceneRefs[descriptor.variantRef];
@@ -508,6 +539,6 @@ function mount(parent,readJson,imageUrl=id=>'/api/unova-map/v122/image/'+id,onIm
  }
  return {open,choose,close:()=>{seq++;controller?.abort();controller=null;if(dialog.open)dialog.close()}};
 }
-if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
-else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker};
+if(typeof module==='object'&&module.exports)module.exports={createReferenceLoader,regionalCandidate,itemKind,regionalItemCandidate,regionalAreaName,regionalInteractionCandidate,serviceStockData,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance};
+else root.V5MapNpcCard={mount,itemKind,regionalAreaName,berryPlotReference,berryMarkerReference,parseGuideObjective,guideObjectiveDescriptor,guideObjectiveMarker,guideWarpMarker,guideRoomMatch,guideRoomAppearance};
 })(globalThis);
