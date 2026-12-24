@@ -963,6 +963,11 @@ const {chromium}=require('playwright');
     const parkDirectory={names:{'96':'National Park · section 96','487':'National Park · section 487'},groups:{'National Park':[96,487]},unit:32};
     const bDir={names:{'0_19':'Route 104','17_0':'Route 104 · Mr. Briney’s house','0_25':'Route 110'},groups:{'Route 104':['0_19','17_0'],'Route 110':['0_25']},unit:1};
     const bSection={bounds:[0,0,5,3],cells:[{x:0,z:0,w:5,h:3}],markers:[bMarker]};
+    const extraEntryViews=[["Hoenn", "Artisan Cave", "24_99", "Artisan Cave", "Artisan Cave · B1F", "Artisan Cave · B1F entrance"], ["Johto", "Mt. Mortar", "119", "Mt. Mortar", "Mt. Mortar · section 119", "Mt. Mortar · Entrance floor"], ["Johto", "Battle Frontier", "272", "Battle Frontier", "Battle Frontier · section 272", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Battle Frontier", "559", "Battle Frontier", "Battle Frontier · section 559", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Solaceon Ruins", "226", "Solaceon Ruins", "Solaceon Ruins · section 226", "Solaceon Ruins · Main entrance"]];
+    const extraSinnoh={names:{262:"Stark Mountain",581:"Distortion World · B7F",582:"Distortion World · Giratina room"},groups:{"Stark Mountain":[262],"Distortion World":[581,582]},unit:32};
+    const extraDirs={Johto:parkDirectory,Hoenn:bDir,Sinnoh:extraSinnoh};
+    for(const [region,name,id,group,label] of extraEntryViews){const d=extraDirs[region];d.names[id]=label;d.groups[group]=[id];}
+
     const gateDoor=(key,x,y,name,zone,matrix,back,bx,by)=>({key,type:'warp',label:'Gate doorway',x:x/32,y:y/32,footprint:[1,3],arrivalKey:back,destination:{name,zone,matrix,arrival:[bx/32,by/32]}});
     const accGateOut=gateDoor('397:5',.5,7.5,'Accumula Gate',320,null,'320:0',15.5,4.5);
     const accGateBack=gateDoor('320:0',15.5,4.5,'Accumula Town',397,'0','397:5',.5,7.5);
@@ -1096,7 +1101,8 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/incremental-map/v1/current/BPEE')return route.fulfill({json:{schema:1,release,region:'BPEE',payload:bDir}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/0_25')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'0_25',payload:{sectionId:'0_25',region:'BPEE',section:rivalSection(),images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/17_0')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'17_0',payload:{sectionId:'17_0',region:'BPEE',section:bSection,images:{}}}});
-     if(u.pathname==='/api/incremental-map/v1/current/CPUE')return route.fulfill({json:{schema:1,release,region:'CPUE',payload:{names:{262:'Stark Mountain',581:'Distortion World · B7F',582:'Distortion World · Giratina room'},groups:{'Stark Mountain':[262],'Distortion World':[581,582]},unit:32}}});
+     if(u.pathname==='/api/incremental-map/v1/current/CPUE')return route.fulfill({json:{schema:1,release,region:'CPUE',payload:extraSinnoh}});
+     for(const [region,name,id] of extraEntryViews){const code={Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'}[region];if(u.pathname==='/api/incremental-map/v1/regions/'+code+'/sections/'+id)return route.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:{bounds:[0,0,2,2],complete_terrain:true,cells:[{x:0,z:0,w:2,h:2}],markers:[]},images:{}}}})}
      if(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/(581|582)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:id,payload:{sectionId:id,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[]},images:{}}}});}
      if(u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/262')return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:'262',payload:{sectionId:'262',region:'CPUE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
@@ -1413,6 +1419,11 @@ const {chromium}=require('playwright');
     assert.equal(await saffronFloors.locator('option[value="3_11"]').textContent(),'Saffron City · Regional outline [3_11]');
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Mt. Ember'}));
     await guideFrame.getByRole('heading',{name:'Mt. Ember · Exterior · 1_97',exact:true}).waitFor();
+    for(const [region,name,id,group,label,display] of extraEntryViews){
+     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
+     await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
+     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
+    }
     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
 
     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);

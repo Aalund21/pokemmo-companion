@@ -109,7 +109,20 @@
   ["Johto","Whirl Islands","121","Whirl Islands","Whirl Islands · 1F","Whirl Islands · 1F"],
   ["Hoenn","Trainer Hill","26_60","Trainer Hill","Trainer Hill · section 26_60","Trainer Hill · Lobby"],
   ["Sinnoh","Distortion World","573","Distortion World","Distortion World · 1F","Distortion World · 1F"],
-  ["Sinnoh","Pokémon Mansion","368","Pokémon Mansion","Pokémon Mansion · section 368","Pokémon Mansion · Main floor"]
+  ["Sinnoh","Pokémon Mansion","368","Pokémon Mansion","Pokémon Mansion · section 368","Pokémon Mansion · Main floor"],
+  // Known original entry floors and outdoor plazas. These are display defaults only.
+  // https://forums.pokemmo.com/index.php?/topic/125446-the-frontier-compendium/
+  // https://pikammo.fr/Pokemmo/en/locations/mt-mortar
+  // https://www.pikammo.fr/Pokemmo/en/locations/frontier-access
+  // https://bulbapedia.bulbagarden.net/wiki/Battle_Frontier_(Generation_IV)
+  // https://bulbapedia.bulbagarden.net/wiki/Solaceon_Ruins
+  // https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-sinnoh.html
+  // Original portal metadata confirms section identity, not present-day access.
+  ["Hoenn","Artisan Cave","24_99","Artisan Cave","Artisan Cave · B1F","Artisan Cave · B1F entrance"],
+  ["Johto","Mt. Mortar","119","Mt. Mortar","Mt. Mortar · section 119","Mt. Mortar · Entrance floor"],
+  ["Johto","Battle Frontier","272","Battle Frontier","Battle Frontier · section 272","Battle Frontier · Outdoor plaza"],
+  ["Sinnoh","Battle Frontier","559","Battle Frontier","Battle Frontier · section 559","Battle Frontier · Outdoor plaza"],
+  ["Sinnoh","Solaceon Ruins","226","Solaceon Ruins","Solaceon Ruins · section 226","Solaceon Ruins · Main entrance"]
  ].map(([region,name,id,group,section,display])=>Object.freeze({region,name,key:normalize(name),id,group,section,display})));
  const reviewedViewByName=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.key,r]));
  const reviewedViewBySection=new Map(reviewedMapViews.map(r=>[r.region+'|'+r.id,r]));
