@@ -210,6 +210,14 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "pallet-starter":["kanto:pallet-town","interaction:kanto:pallet-town:oak-starter-approach","npcs"],
+ "sinnoh-starter":["sinnoh:route-201","interaction:sinnoh:route-201:rowan-starter-briefcase","npcs"],
+ "hoenn-home-clock":["hoenn:littleroot-town","interaction:hoenn:littleroot-town:opening-wall-clock","npcs"],
+ "hoenn-neighbor":["hoenn:littleroot-town","interaction:hoenn:littleroot-town:opening-rival-ball","npcs"],
+ "burned-tower-beasts":["johto:burned-tower","interaction:johto:burned-tower:beasts-scene","npcs"],
+ "hq-signal":["johto:team-rocket-hq","interaction:johto:team-rocket-hq:electrode-signal","npcs"],
+ "hq-passwords":["johto:team-rocket-hq","interaction:johto:team-rocket-hq:password-grunts","npcs"],
+
  "hoenn-slateport-theft":["hoenn:slateport-city","interaction:hoenn:slateport-city:stern-submarine","npcs"],
  "hoenn-meteor-falls-scene":["hoenn:meteor-falls","interaction:hoenn:meteor-falls:cozmo-rescue","npcs"],
  "birch-starter":["hoenn:route-101","interaction:hoenn:route-101:birch-starter-bag","npcs"],

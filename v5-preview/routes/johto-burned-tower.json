@@ -181,5 +181,17 @@
   "coverage": {
     "items": "Source item table reviewed; exact coordinates unknown",
     "trainers": "Two ordinary cards and three Silver starter variants reviewed"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:johto:burned-tower:beasts-scene",
+      "name": "Legendary beasts (basement scene)",
+      "location": "B1F central chamber",
+      "kind": "Story interaction",
+      "role": "Approach the group after the rival battle and witness the scene. Original Suicune, Entei and Raikou references belong to one story event; no battle or capture is required.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    }
+  ]
 }

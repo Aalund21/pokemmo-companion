@@ -587,6 +587,46 @@ const {chromium}=require('playwright');
      await button.waitFor();await button.focus();await button.press('Enter');await read(body);
      await page.evaluate(()=>storyRoomView.dispose());
     }
+    // Hoenn's character-dependent rooms expose both reference views, not an
+    // inferred active house. Johto groups have one objective and selected card.
+    {
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),area='Littleroot Town',region='Hoenn',npc='interaction:hoenn:littleroot-town:opening-wall-clock',ref=readFirst(area,region);
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),rows=R.regionalActorRecords.filter(r=>r.npcId===npc);
+     const markers=Object.fromEntries(rows.map(r=>[r.section,regionalMarkerAnnotation(r.code,r.section,r)]));
+     assert.equal(goal.variantMembers.length,2);
+     await page.evaluate(({area,goal,markers})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{'1_1':'Littleroot Town · Brendan’s house 2F','1_3':'Littleroot Town · May’s house 2F'},groups:{[area]:['1_1','1_3']},unit:1};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});const section=url.split('/').at(-1).split('?')[0];return json({schema:1,release,region:'BPEE',sectionId:section,payload:{sectionId:section,region:'BPEE',section:{bounds:[0,0,9,9],complete_terrain:true,cells:[{x:0,z:0,w:9,h:9}],markers:[markers[section]]},images:{}}});});
+      window.clockView=api.mount({host:document.querySelector('main'),regionName:'Hoenn',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
+      return clockView.open('1_1');
+     },{area,goal,markers});
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     const picker=page.getByLabel('Browse sections in this area');assert.match(await picker.innerText(),/Reference view/);
+     await picker.selectOption('1_3');await page.getByRole('heading',{name:'Littleroot Town · May’s house 2F · 1_3'}).waitFor();
+     await page.locator('[data-guide-objective-pin]').waitFor();assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     const b=page.getByRole('button',{name:'Inspect Wall clock (player’s room)',exact:true});await b.focus();await b.press('Enter');await read(/Set the clock upstairs/);
+     await page.evaluate(()=>clockView.dispose());
+    }
+    for(const [section,suffix,name,pattern,count] of [['248','electrode-signal','Electrode (signal shutdown)',/Resolve all three Electrode encounters/,3],['249','password-grunts','Password Grunt (Rocket HQ)',/acquire both passwords/,2]]){
+     const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),area='Team Rocket HQ',ref=readFirst(area,'Johto'),npc='interaction:johto:team-rocket-hq:'+suffix;
+     const goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',npc])),markers=R.regionalActorRecords.filter(r=>r.npcId===npc).map(r=>regionalMarkerAnnotation('IPKE',section,r));assert.equal(goal.sharedMembers.length,count);
+     for(const stale of [false,true]){
+      await page.evaluate(({area,section,goal,markers,stale})=>{
+       document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:32};
+       const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'IPKE',sectionId:section,payload:{sectionId:section,region:'IPKE',section:{bounds:[0,0,2,1],complete_terrain:true,cells:[{x:0,z:0},{x:1,z:0}],markers:stale?markers.slice(1):markers},images:{}}}));
+       window.rocketSceneView=api.mount({host:document.querySelector('main'),regionName:'Johto',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return rocketSceneView.open(section);
+      },{area,section,goal,markers,stale});
+      await page.getByRole('heading',{name:area+' · '+section}).waitFor();
+      const b=page.getByRole('button',{name:'Inspect '+name,exact:true});await b.first().waitFor();assert.equal(await b.count(),stale?count-1:count);
+      if(!stale)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
+      assert.equal(await page.locator('[data-guide-reference-path]').count(),0);await b.first().focus();await b.first().press('Enter');await read(pattern);
+      await page.evaluate(()=>rocketSceneView.dispose());
+     }
+    }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.
     for(const [code,region,area,unit,ids,labels,bounds,doors,first,last] of [

@@ -124,6 +124,26 @@
       ],
       "source": "https://pokemmo.shoutwiki.com/w/index.php?title=Littleroot_Town&oldid=63389",
       "verification": "Structured from existing reviewed item references; current game behavior, giver identity where unspecified, and exact tiles not independently established."
+    },
+    {
+      "id": "interaction:hoenn:littleroot-town:opening-wall-clock",
+      "name": "Wall clock (player’s room)",
+      "location": "Upstairs in your own house; either original room variant",
+      "kind": "Story interaction",
+      "role": "Set the clock upstairs in your own home. The two original rooms are alternate references; use the home corresponding to your actual character. This is one task.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
+    },
+    {
+      "id": "interaction:hoenn:littleroot-town:opening-rival-ball",
+      "name": "Rival’s Poké Ball (intro)",
+      "location": "Upstairs in the neighboring house; either original room variant",
+      "kind": "Story interaction",
+      "role": "Inspect the Poké Ball in the rival’s room to trigger the opening meeting. Select the actual neighboring house, not your own room. The two original room variants represent one story action, not an item to collect.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual state and current interaction tile unverified."
     }
   ]
 }
