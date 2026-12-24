@@ -54,7 +54,7 @@
   }
   return found.sort((a,b)=>a.rank-b.rank||collator.compare(a.row.name,b.row.name)||collator.compare(a.row.region,b.row.region)||collator.compare(a.row.id||'',b.row.id||'')).slice(0,limit).map(x=>x.row);
  }
- function resolvePlace(names,target,release,region){
+ function resolvePlace(names,target,release,region,groups=null){
   if(!target||typeof target.name!=='string')return null;
   if(target.id!==undefined){
    // A search hit is tied to one section in one particular release.
@@ -64,9 +64,20 @@
   const matches=Object.keys(names).filter(id=>validId(id)&&typeof names[id]==='string'&&normalize(names[id])===key);
   if(matches.length)return matches.length===1?matches[0]:null;
   const fallback=destinations.find(d=>d.region===region&&d.key===key&&!d.site);
-  if(!fallback)return null;
-  const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
-  return alternatives.length===1?alternatives[0]:null;
+  if(fallback){
+   const alternatives=Object.keys(names).filter(id=>validId(id)&&names[id]===fallback.section);
+   return alternatives.length===1?alternatives[0]:null;
+  }
+  // A region-area deep link can name a reviewed directory group rather than
+  // a physical section (e.g. Viridian Forest · section 1_0). Accept only
+  // a single exact, unambiguous group member; do not choose an unknown floor.
+  if(!dict(groups))return null;
+  const matchesGroup=Object.entries(groups).filter(([name])=>normalize(name)===key);
+  if(matchesGroup.length!==1)return null;
+  const [groupName,ids]=matchesGroup[0];
+  if(!Array.isArray(ids)||ids.length!==1)return null;
+  const id=String(ids[0]),group=validId(id)&&referenceGroup({names,groups},id);
+  return group&&group.name===groupName&&group.ids.length===1?id:null;
  }
  // Use the verified directory's group membership, never an inferred floor suffix.
  function referenceGroup(directory,id){
@@ -456,11 +467,63 @@
    active?.dispose();
    active=mountSnapshot({...options,release:next,directory:nextDirectory,initial,onBack:()=>{dispose();onBack()},onLegacy:()=>{dispose();onLegacy()},onStale:()=>void watcher?.refresh()});
   }
-  const target=options.target,area=resolvePlace(directory.names,target,release,regionName);
+  const target=options.target,area=resolvePlace(directory.names,target,release,regionName,directory.groups);
   show(release,directory,target?{area,search:area?'':target.name,unresolved:!area}:null);
   watcher=watchRelease({client,region:codes[regionName],release,visible:()=>!doc.hidden,onChange(next,nextDirectory){if(!closed)show(next,nextDirectory,active.getState())}});
   doc.addEventListener('visibilitychange',onVisibility);
   return {dispose,open:(...args)=>active.open(...args),get hasOverview(){return active.hasOverview}};
+ }
+ // Regional PokeMMO feature leads. Exact area names from the community
+ // index, corroborated evolution sites and the official travel rules.
+ // No location below asserts a current exact NPC, model, or interaction tile.
+ const regionalFeatureAreas=Object.freeze({
+  Kanto:{moss:['Viridian Forest'],ice:['Seafoam Islands'],magnetic:['Power Plant'],port:['Vermilion City'],breeding:['Route 5','Four Island'],bp:['Trainer Tower'],tm:['Celadon City']},
+  Johto:{moss:['Ilex Forest'],ice:['Ice Path'],magnetic:['Team Rocket HQ'],port:['Olivine City'],breeding:['Route 34'],tm:['Goldenrod City'],red:['Mt. Silver']},
+  Hoenn:{moss:['Petalburg Woods'],ice:['Shoal Cave'],magnetic:['New Mauville'],port:['Slateport City'],breeding:['Route 117'],bp:['Battle Frontier'],tm:['Lilycove City']},
+  Sinnoh:{moss:['Eterna Forest'],ice:['Route 217'],magnetic:['Mt. Coronet'],port:['Pastoria City'],breeding:['Solaceon Town'],tm:['Veilstone City'],rotom:['Eterna City']}
+ });
+ // Archived den evidence, not present-day raid assignments or physical pins.
+ const halloweenDenAreas=Object.freeze({
+  Kanto:{'Viridian Forest':'Galvantula','Route 7':'Banette','Berry Forest':'Hypno','Victory Road':'Golurk','Water Path':'Scolipede','Sevault Canyon':'Mandibuzz','Route 10':'Absol'},
+  Johto:{'Dark Cave':'Banette','Route 39':'Hypno','Ruins of Alph':'Golurk','Ilex Forest':'Scolipede','Route 46':'Mandibuzz','Route 45':'Absol'},
+  Hoenn:{'Route 119':'Galvantula','Route 123':'Banette','Route 117':'Hypno','Granite Cave':'Golurk','Petalburg Woods':'Scolipede','Mt. Chimney':'Mandibuzz','Route 120':'Absol'},
+  Sinnoh:{'Route 221':'Galvantula','Route 225':'Banette','Fuego Ironworks':'Hypno','Iron Island':'Golurk','Eterna Forest':'Scolipede','Route 207':'Mandibuzz','Route 217':'Absol'}
+ });
+ const halloweenHubAreas=Object.freeze({Kanto:'Lavender Town',Johto:'Ecruteak City',Hoenn:'Fallarbor Town',Sinnoh:'Solaceon Town'});
+ function regionalFeatureReferences(region,area,reference=root.V5RaidReference){
+  if(typeof area!=='string')return [];
+  const entries=(Array.isArray(reference?.rows)?reference.rows:[]).filter(r=>r.region===region&&r.area===area).map(r=>({name:r.boss+' permanent raid',kind:'Raid reference',note:r.notes,sources:[r.source,r.extra].filter(Boolean),historical:false}));
+  for(const [name,scope] of [['Jirachi','Kanto'],['Shaymin','Sinnoh'],['Darkrai','Sinnoh'],['Ho-Oh','Johto']]){
+   const r=reference?.specialAcquisition?.(name);
+   if(scope!==region||r?.area!==area)continue;
+   entries.push({name:name+' · '+r.label,kind:name==='Ho-Oh'?'Story rematch reference':'Past seasonal event',note:r.detail,sources:[r.source,r.extra].filter(Boolean),historical:name!=='Ho-Oh'});
+  }
+  const index='https://pokemmo.info/index',evolution='https://scatteredwolf.github.io/pokemmo-resources/tools/specialareas/',travel='https://support.pokemmo.com/knowledgebase/article/traveling-system';
+  const types={moss:['Mossy Rock','Evolution site','Level up Eevee near the source-listed Mossy Rock for Leafeon; exact current interaction tile and conditions unverified.',evolution],
+   ice:['Icy Rock','Evolution site','Level up Eevee near the source-listed Icy Rock for Glaceon; exact current interaction tile and conditions unverified.',evolution],
+   magnetic:['Magnetic evolution area','Evolution site','Magneton and Nosepass have source-listed area evolution methods here; exact eligible tiles and current conditions unverified.',evolution],
+   port:['Inter-region travel port','Transport','Source-listed region-switching port; check the current captain and personal travel unlocks.',travel],
+   breeding:['Day Care / breeding location','Service','Source-listed regional Day Care or breeding location; exact current NPC, inventory and access unverified.'],
+   bp:['Battle Point exchange','Service','Source-listed Battle Point exchange area; exact counter and stock unverified.'],
+   tm:['TM store','Service','Source-listed TM shop area; exact counter, inventory and prices unverified.'],
+   red:['Trainer Red','Post-story encounter','Source lists Trainer Red at Mt. Silver; current access and encounter state unverified.'],
+   rotom:['Rotom room','Evolution / form service','Source lists the Rotom room within the Team Galactic building; exact current access and interaction tiles unverified.']};
+  for(const [id,locations] of Object.entries(regionalFeatureAreas[region]||{}))if(locations.includes(area)){
+   const [name,kind,note,extra]=types[id];
+   entries.push({name,kind,note:id==='ice'&&region==='Hoenn'?note+' Source names the ice room at low tide.':note,sources:[index,...(extra?[extra]:[])],historical:false});
+  }
+  for(const name of ['Mewtwo','Lugia','Rayquaza','Arceus']){
+   const r=reference?.specialAcquisition?.(name);
+   if(r?.region!==region||r.area!==area)continue;
+   entries.push({name:name+' · Temporary encounter',kind:'King of the Hill reference',note:r.detail,sources:[r.source,r.extra].filter(Boolean),historical:false});
+  }
+  if(region==='Kanto'&&area==='Viridian Forest')entries.push({name:'Raid den',kind:'Reported PokeMMO point of interest',note:'The community world map lists a raid den in this area; its exact position and active boss are not confirmed here.',sources:['https://pokemmo.info/maps'],historical:false});
+  const denAreas=own(halloweenDenAreas,region)?halloweenDenAreas[region]:null;
+  const historicalBoss=denAreas&&own(denAreas,area)?denAreas[area]:null;
+  const halloween='https://forums.pokemmo.com/index.php?/topic/201256-halloween-2026-the-ultimate-halloween-event-guide/&comment=2249711&do=findComment';
+  if(historicalBoss)entries.push({name:historicalBoss+' · Past Halloween raid',kind:'Archived den reference',note:'Community guides list this area for a previous Halloween event. Its present-day den location, boss and access are unverified.',sources:[halloween,...(historicalBoss==='Scolipede'?['https://mmobreeder.com/raids/scolipede']:[])],historical:true});
+  if(halloweenHubAreas[region]===area)entries.push({name:'Halloween event hub',kind:'Past seasonal service',note:'In the 2026 event, the nearby Pumpking and swarm turn-in NPC were reported here. This is not a current event or exact encounter tile.',sources:['https://forums.pokemmo.com/index.php?/topic/201445-changelog-halloween-2026/', 'https://mmobreeder.com/events/halloween'],historical:true});
+  return entries;
  }
  function mountSnapshot({host,regionName,release,directory,client,onBack,onLegacy,onStatus=null,onStale=()=>{},initial=null,guideTargets=null}){
   const region=codes[regionName];if(!region||!validRelease(release)||!dict(directory.names))throw Error('Invalid map preview');
@@ -496,6 +559,25 @@
   floors.onchange=()=>{if(floors.value)void open(floors.value)};
   const categories=el('div','',explore);categories.style.cssText='display:flex;flex-wrap:wrap;gap:4px';
   const points=el('div','',explore);points.style.cssText='display:grid;max-height:25dvh;overflow:auto;overscroll-behavior:contain;gap:4px;padding:6px 0';
+  const featureDialog=el('dialog','');featureDialog.setAttribute('aria-label','PokeMMO area references');
+  featureDialog.style.cssText='width:min(520px,calc(100% - 24px));max-height:78dvh;overflow:auto;border:1px solid #486473;border-radius:12px;padding:14px;background:#10212d;color:#edf5f8;overflow-wrap:anywhere';
+  const closeFeatures=()=>{if(featureDialog.open)featureDialog.close()};button('Close',closeFeatures,featureDialog);
+  featureDialog.onclick=e=>{if(e.target!==featureDialog)return;const r=featureDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFeatures()};
+  const featureBody=el('div','',featureDialog),featureButton=button('PokeMMO area references',()=>{if(!featureDialog.open)featureDialog.showModal()},explore);
+  featureButton.hidden=true;
+  function areaFeatures(area){
+   closeFeatures();featureBody.replaceChildren();
+   const refs=guideTargets?.goal||doc.body?.classList.contains('guide-embed')?[]:regionalFeatureReferences(regionName,area);
+   featureButton.hidden=!refs.length;
+   if(!refs.length)return false;
+   featureButton.textContent='PokeMMO area references ('+refs.length+')';
+   el('h2',area+' · PokeMMO references',featureBody);
+   el('p','Source-listed area references, not exact positions or confirmed active events.',featureBody);
+   function show(r,parent){el('strong',r.name,parent);el('p',r.note,parent);for(const source of r.sources){try{const u=new URL(source);if(u.protocol!=='https:'||!['forums.pokemmo.com','pokemmo.info','scatteredwolf.github.io','support.pokemmo.com','mmobreeder.com','pokemmo-guide.netlify.app'].includes(u.hostname)||u.username||u.password||u.port)continue;const a=el('a','Source · '+u.hostname,parent);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.style.display='block'}catch{}}}
+   for(const r of refs.filter(r=>!r.historical))show(r,featureBody);
+   const old=refs.filter(r=>r.historical);if(old.length){const details=el('details','',featureBody);el('summary','Past events ('+old.length+')',details);for(const r of old)show(r,details)}
+   return true;
+  }
   function exploreArea(id,group,markers){
    floors.replaceChildren();floors.hidden=!(group?.ids.length>1);
    if(!floors.hidden){
@@ -503,8 +585,9 @@
     floors.value=id;
    }
    categories.replaceChildren();points.replaceChildren();
-   explore.hidden=floors.hidden&&!markers.length;
-   summary.textContent=[floors.hidden?'':group.ids.length+' sections',markers.length?markers.length+' map markers':''].filter(Boolean).join(' · ');
+   const hasFeatures=areaFeatures(root.V5MapNpcCard?.regionalAreaName?.(regionName,group?.name||label(id))||group?.name||label(id));
+   explore.hidden=floors.hidden&&!markers.length&&!hasFeatures;
+   summary.textContent=[floors.hidden?'':group.ids.length+' sections',markers.length?markers.length+' map markers':'',hasFeatures?'PokeMMO references':''].filter(Boolean).join(' · ');
    const groups=new Map();
    for(const entry of markers){
     const key=markerGroup(entry.m);
@@ -553,7 +636,7 @@
   const status=el('p','');status.className='muted';status.setAttribute('role','status');
   function setStatus(s){if(onStatus)onStatus(s);else status.textContent=s}
   function cancelOverview(){overview?.stream?.dispose();overview=null}
-  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();resizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
+  function dispose(){closed=true;generation++;controller?.abort();cancelOverview();npc?.close();closeFeatures();resizeObserver?.disconnect();if(frame)cancelAnimationFrame(frame)}
   function filter(){
    const previous=picker.value,q=search.value.trim();
    const subset=q?searchPlaces(rows,q,rows.length):rows;
@@ -570,7 +653,7 @@
   search.oninput=filter;search.onkeydown=e=>{if(e.key==='Enter'&&picker.options.length===1)void open(picker.value);if(e.key==='Escape'){toggleSearch(false);find.focus()}};
   const draw=(tag,attrs,parent=svg)=>{const e=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e};
   function prepare(width,height,prior){
-   explore.hidden=true;explore.open=false;points.replaceChildren();categories.replaceChildren();floors.replaceChildren();
+   closeFeatures();featureButton.hidden=true;explore.hidden=true;explore.open=false;points.replaceChildren();categories.replaceChildren();floors.replaceChildren();
    pointers.clear();suppressTap=false;npc?.close();retry.hidden=true;toggleSearch(false);svg.style.cursor='grab';
    svg.replaceChildren();links.replaceChildren();info.replaceChildren();
    scene={width,height,camera:prior?{...prior}:{cx:width/2,cy:height/2,zoom:1}};
@@ -837,6 +920,6 @@
   }
   return {dispose,open,hasOverview:!!overviewData?.components.length,getState:()=>({area:requested,component:overview?.component,search:search.value})};
  }
- const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection};
+ const api={codes,createClient,mount,readJson,watchRelease,placeRows,searchPlaces,resolvePlace,cameraBox,visibleTiles,tileCache,sectionCache,streamTiles,anchorsFor,referenceGroup,nativeTrainerTitle,markerGroup,arrivalPoint,warpHitBox,elevatorArtwork,guideReferenceWalk,verifyGuideExitTargets,planGuidePortalConnection,planGuideEntranceConnection,regionalFeatureReferences};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.V5IncrementalMapViewer=api;
 })(typeof globalThis==='object'?globalThis:this);

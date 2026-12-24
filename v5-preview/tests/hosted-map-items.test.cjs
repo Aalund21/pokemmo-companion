@@ -265,7 +265,7 @@ test('regional pickup candidates bind only the exact immutable region, marker, s
  // Use the same generated catalog as production rather than guessing filenames
  // from punctuation, accents or aliases (e.g. Silph Co. and Pokémon Mansion).
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalRecords.length,1388);
+ assert.equal(regionalRecords.length,1391);
  const seen=new Set();
  for(const r of regionalRecords){
   const identity=JSON.stringify([r.code,r.section,r.key]);assert.ok(!seen.has(identity));seen.add(identity);
@@ -1281,4 +1281,34 @@ test('Unova mesh portal segments accept only catalog-authorized door keys, never
  assert.deepEqual(referenceWalks(d,v,new Set(['wrong'])),[]);
  assert.deepEqual(referenceWalks(d,v,new Set(['door'])),[{from:'pickup',to:'door',points:[[1.5,1.5],[2.5,1.5],[2.5,2.5],[3.5,2.5]]}]);
  assert.deepEqual(referenceWalks(d,{...v,markers:[{...item,type:'warp'},door]},new Set(['pickup','door'])),[]);
+});
+test('PokeMMO source register exposes only scoped area references, not fabricated tile markers',async()=>{
+ const {buildCatalog,areaFeatureReferences}=require('../beta-map-catalog.cjs'),{deflateRawSync}=require('node:zlib');
+ const record={id:'meloetta',area:'Anville Town',feature:'Meloetta legendary raid',kind:'Raid den',note:'Exact interaction tile not verified.',placement:'area only',historical:false,zoneCandidates:[418],sources:['https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/'],tile:[3,4],model:12};
+ const past={...record,id:'old',feature:'Past event',historical:true};
+ const other={...record,id:'other',area:'Other Town'};
+ const shared={...record,id:'center-tutor',area:'Unova Pokémon Centers',feature:'Move tutor',kind:'Service',zoneCandidates:[1]};
+ const d={pokemmoOverlayReview:{schema:'pokemmo-overlay-review-v1',records:[record,past,other,shared,{...record,id:'unsafe',sources:['javascript:alert(1)']},{...record,id:'duplicate'},{...record,id:'duplicate'}]},zoneDirectory:[{zone:418,name:'Anville Town',anville:true,regional:[]}],matrices:{},pokemmoOverlay:{areas:{anville:{image:'town.png'}}},overlayChunkRecovery:{review:{zones:{418:{cells:{'0_0':{chunk:[0,0],markers:[{id:'anville-den-stair-bottom',kind:'footage-registration',label:'Raid den staircase bottom',tile:[44,16],note:'Registered approach; actual interaction tile unverified.'}]}}}}}}};
+ const raw=Buffer.from('const D='+JSON.stringify(d)+';const $=id=>document.getElementById(id);'),cat=await buildCatalog({viewer:{data:deflateRawSync(raw),plainBytes:raw.length},manifest:{'town.png':0}}),area=cat.areas[0];
+ assert.deepEqual(area.features.map(f=>f.id),['meloetta','old']);
+ assert.equal(area.features[1].historical,true);assert.equal(area.features[0].tile,undefined);assert.equal(area.features[0].model,undefined);
+ assert.equal(area.views[0].markers.length,1);assert.equal(area.views[0].markers[0].featureId,'meloetta');assert.match(area.views[0].markers[0].featureNote,/interaction tile unverified/);
+ assert.deepEqual(areaFeatureReferences(d,{name:'Black City',views:[{zone:1}]}).map(f=>f.id),['center-tutor']);
+ assert.deepEqual(areaFeatureReferences(d,{name:'Anville Town',views:[{zone:1}]}).map(f=>f.id),['center-tutor']); // regional service only, no unrelated raid
+ assert.deepEqual(areaFeatureReferences(d,{name:'Other Town',views:[{zone:99}]}),[]);
+});
+test('remaining source-supported Safari and Granite Cave pickups stay distinct without changing legacy completion IDs',()=>{
+ const {regionalRecords,regionalMarkerAnnotation}=require('../beta-map-content-links.cjs'),{regionalItemCandidate,guideObjectiveDescriptor}=require('../v5-map-npc-card.js');
+ const fullRef=createReferenceIndex(require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'));
+ const check=(code,section,key,area,region,id)=>{
+  const r=regionalRecords.find(r=>r.code===code&&r.section===section&&r.key===key),m=regionalMarkerAnnotation(code,section,{key,type:r.type,script:r.script,role:r.role,x:r.x,z:r.z,graphics:r.graphics,nativeItemName:r.originalName});
+  const a=fullRef(area,region),item=regionalItemCandidate(m,a);assert.equal(item.id,id);assert.equal(guideObjectiveDescriptor(a,JSON.stringify([a.routeId,'items',id])).key,key);return item;
+ };
+ assert.equal(check('BPEE','24_9','background0','Granite Cave','Hoenn','everstone-b2f').location,'Rock near Rare Candy');
+ const central=check('BPEE','24_9','background1','Granite Cave','Hoenn','everstone-b1f');
+ assert.equal(central.floor,'B2F');assert.match(central.note,/wiki labels it B1F/);
+ assert.equal(check('BPRE','1_64','object0','Safari Zone','Kanto','max-potion-4').location,'East sector, left side');
+ assert.equal(regionalRecords.some(r=>r.code==='BPRE'&&r.section==='1_66'&&r.id==='max-potion-4'),false);
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),actual=JSON.parse(source.slice(source.indexOf('['),source.lastIndexOf(']')+1)).find(r=>r.id==='hoenn:granite-cave');
+ assert.deepEqual(actual,require('../routes/hoenn-granite-cave.json'));
 });

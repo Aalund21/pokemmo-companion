@@ -408,6 +408,9 @@ const {chromium}=require('playwright');
      ['BPRE','Kanto','1_49','Silph Co. · 3F','Silph Co.','object0',[0,0,36,22],1,/Team Rocket Grunt A[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPRE','Kanto','1_50','Silph Co. · 4F','Silph Co.','object6',[0,0,36,22],1,/Full Heal[\s\S]+Visible pickup[\s\S]+West room[\s\S]+4F/],
      ['BPRE','Kanto','1_42','Rocket Hideout · B1F','Rocket Hideout','background0',[0,0,28,34],1,/PP Up[\s\S]+Hidden item[\s\S]+SE plant below entry[\s\S]+B1F/],
+     ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background0',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock near Rare Candy[\s\S]+B2F/],
+     ['BPEE','Hoenn','24_9','Granite Cave · B2F','Granite Cave','background1',[0,0,32,26],1,/Everstone[\s\S]+Hidden item[\s\S]+Rock on central raised platform[\s\S]+B2F/],
+     ['BPRE','Kanto','1_64','Safari Zone · East','Safari Zone','object0',[0,0,54,35],1,/Max Potion[\s\S]+Visible pickup[\s\S]+East sector, left side/],
      ['BPRE','Kanto','1_9','S.S. Anne · Deck','S.S. Anne','object0',[0,0,32,20],1,/Sailor Trevor[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object4',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','0_22','Route 107','Route 107','object5',[0,0,50,24],1,/Sis and Bro Lisa and Ray[\s\S]+Battle[\s\S]+Listed reward/]
@@ -565,6 +568,11 @@ const {chromium}=require('playwright');
     assert.equal(dragonLower.referenceWalks.length,1);
     uCatalog.areas.push({name:'Dragonspiral Tower',views:[dragonLower,dragonUpper]});
     let dragonBroken=false;
+    const denRecord={id:'meloetta',area:'Anville Town',feature:'Meloetta legendary raid',kind:'Raid den',note:'Exact den tile and current activation unverified.',placement:'area only',historical:false,zoneCandidates:[418],sources:['https://forums.pokemmo.com/index.php?/topic/194932-changelog-xmas-2025/']};
+    const denFixture={zoneDirectory:[{zone:418,name:'Anville Town',anville:true,regional:[]}],matrices:{},pokemmoOverlay:{areas:{anville:{image:'town.png'}}},pokemmoOverlayReview:{schema:'pokemmo-overlay-review-v1',records:[denRecord,{...denRecord,id:'old-event',feature:'Past event fixture',historical:true}]},overlayChunkRecovery:{review:{zones:{418:{cells:{'0_0':{chunk:[0,0],markers:[{id:'anville-den-stair-bottom',kind:'footage-registration',label:'Raid den staircase bottom',tile:[44,16],note:'Registered approach; interaction tile unverified.'}]}}}}}}};
+    const denRaw=Buffer.from('const D='+JSON.stringify(denFixture)+';const $=id=>document.getElementById(id);');
+    const denCatalog=await require('../beta-map-catalog.cjs').buildCatalog({viewer:{data:require('node:zlib').deflateRawSync(denRaw),plainBytes:denRaw.length},manifest:{'town.png':0}});
+    uCatalog.areas.push(...denCatalog.areas);
     const giantRef=readFirst('Giant Chasm'),giantGoal=JSON.stringify([giantRef.routeId,'items','cave-tinymushroom-4']),giantRow=allUnova.find(r=>r.area==='Giant Chasm'&&r.id==='cave-tinymushroom-4');
     const giantMarker={type:giantRow.type,key:giantRow.key,script:giantRow.script,x:4.5/32,y:2.5/32,conditional:true,...markerAnnotation(giantRow.area,giantRow.key,giantRow.type,{kind:giantRow.type,script:giantRow.script,anchor:giantRow.anchor})};
     const giantDoor={type:'warp',key:'230:0',x:4.5/32,y:2.5/32,arrivalKey:'231:0',destination:{name:'Giant Chasm',zone:231,arrival:[.5/32,1.5/32]}};
@@ -587,13 +595,15 @@ const {chromium}=require('playwright');
      const u=new URL(route.request().url());
      if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><iframe title="Guide map" style="width:100%;height:700px" src="/unova-local-review.html?'+u.searchParams.toString().replace(/&/g,'&amp;')+'"></iframe>'});
      if(u.pathname==='/unova-local-review.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../unova-local-review.html'),'utf8')});
-     if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
+     if(['/v5-map-npc-card.js','/v5-incremental-map-viewer.js','/v5-unova-map-refresh.js','/v5-raid-reference.js'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'..'+u.pathname),'utf8')});
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
      if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Hoenn'?brineyRef:u.searchParams.get('area')==='Viridian Forest'?forestRef:kref});
      if(u.pathname==='/api/incremental-map/v1/current/BPEE')return route.fulfill({json:{schema:1,release,region:'BPEE',payload:bDir}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/17_0')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'17_0',payload:{sectionId:'17_0',region:'BPEE',section:bSection,images:{}}}});
+     if(u.pathname==='/api/incremental-map/v1/current/CPUE')return route.fulfill({json:{schema:1,release,region:'CPUE',payload:{names:{262:'Stark Mountain'},groups:{'Stark Mountain':[262]},unit:32}}});
+     if(u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/262')return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:'262',payload:{sectionId:'262',region:'CPUE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
      if(u.pathname==='/api/incremental-map/v1/release')return route.fulfill({json:{schema:1,release,regions:['IPKE','CPUE','BPRE','BPEE']}});
      const forestMock={'1_0':forestSection,'15_0':inverseSection(crossing.entryReciprocal),'15_3':inverseSection(crossing.reciprocal)};
@@ -730,6 +740,42 @@ const {chromium}=require('playwright');
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_51');
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Unova',area:'Anville Town'}));
+    await guideFrame.getByRole('heading',{name:'Anville Town',exact:true}).waitFor();
+    await guideFrame.getByText('Map layers',{exact:true}).click();
+    await guideFrame.getByRole('button',{name:'PokeMMO area references (2)'}).click();
+    const featureModal=guideFrame.getByRole('dialog',{name:'PokeMMO area references'});
+    await featureModal.waitFor();
+    assert.match(await featureModal.innerText(),/Meloetta legendary raid/);
+    assert.equal(await featureModal.getByText('Past event fixture',{exact:true}).isVisible(),false);
+    await featureModal.getByText('Past events (1)',{exact:true}).click();
+    assert.equal(await featureModal.getByText('Past event fixture',{exact:true}).isVisible(),true);
+    await featureModal.getByRole('button',{name:'Close',exact:true}).click();
+    await guideFrame.getByText(/Map landmarks \(/).click();
+    await guideFrame.getByRole('button',{name:'Raid den staircase bottom',exact:true}).click();
+    await featureModal.waitFor();assert.match(await featureModal.innerText(),/Registered approach; interaction tile unverified/);
+    assert.doesNotMatch(await featureModal.innerText(),/Past event fixture/);
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Sinnoh',area:'Stark Mountain'}));
+    await guideFrame.locator('summary').filter({hasText:'PokeMMO references'}).click();
+    await guideFrame.getByRole('button',{name:'PokeMMO area references (1)'}).click();
+    const regionalFeatureModal=guideFrame.getByRole('dialog',{name:'PokeMMO area references'});
+    await regionalFeatureModal.waitFor();
+    assert.match(await regionalFeatureModal.innerText(),/Heatran permanent raid/);
+    assert.doesNotMatch(await regionalFeatureModal.innerText(),/Cresselia|Meloetta/);
+    assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
+    await page.goto(guideHost+'/?'+new URLSearchParams({region:'Kanto',area:'Viridian Forest'}));
+    await guideFrame.locator('summary').filter({hasText:'PokeMMO references'}).click();
+    await guideFrame.getByRole('button',{name:'PokeMMO area references (3)'}).click();
+    await regionalFeatureModal.waitFor();
+    assert.equal(await regionalFeatureModal.getByText('Raid den',{exact:true}).isVisible(),true);
+    assert.equal(await regionalFeatureModal.getByText('Mossy Rock',{exact:true}).isVisible(),true);
+    assert.equal(await regionalFeatureModal.getByText('Galvantula · Past Halloween raid',{exact:true}).isVisible(),false);
+    await regionalFeatureModal.getByText('Past events (1)',{exact:true}).click();
+    assert.equal(await regionalFeatureModal.getByText('Galvantula · Past Halloween raid',{exact:true}).isVisible(),true);
+    assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
+
+
+
 
 
 

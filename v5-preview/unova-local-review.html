@@ -13,7 +13,7 @@ body.guide-embed #mapGuideFloor[hidden]{display:none}
 #guideNextMapPin{position:absolute;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #14273b;background:#ffdc75;box-shadow:0 0 0 2px #ffdc75;pointer-events:none}
 [data-connection-label]{position:absolute;left:0;top:0;width:max-content;max-width:136px;padding:0;border:0;background:transparent;color:#faf6dd;font:600 10px/1.2 system-ui,sans-serif;text-align:center;text-shadow:-1px 0 #23352b,1px 0 #23352b,0 -1px #23352b,0 1px #23352b;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 body.guide-embed select{display:block;max-width:100%;margin:3px auto;background:#173040;color:inherit;border:1px solid #486473;border-radius:6px}
-</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
+</style></head><body><main><header><h1>PokeMMO world map</h1><a href="./">Back to companion</a></header><details id="mapOptions"><summary>Map loading options</summary><p class="muted">Optional offline fallback and reload controls.</p><div class="file"><button id="hosted" type="button">Open hosted map</button><button id="researchFull" type="button">Full research viewer</button><label for="archive">Offline fallback:</label><input id="archive" aria-label="Verified Unova checkpoint ZIP" type="file" accept=".zip,application/zip"><button id="clear" type="button" disabled>Close map</button><label for="regionPack">Private Kanto, Hoenn, Johto &amp; Sinnoh preview:</label><input id="regionPack" aria-label="Verified four-region map preview" type="file" accept=".html,text/html"><label><input id="rememberRegionPack" type="checkbox" checked> Remember on this browser</label><button id="forgetRegionPack" type="button">Forget private preview</button></div></details><p id="status" class="muted" role="status" aria-live="polite">Waiting for a verified v109, v110, v115, v118 or v122 archive.</p><div id="host"></div></main><script src="./v5-map-npc-card.js"></script><script src="./v5-raid-reference.js"></script><script src="./v5-incremental-map-viewer.js"></script><script src="./v5-unova-map-refresh.js"></script><script>
 'use strict';
 const CHECKPOINTS=Object.freeze({'8f6e655173732d854b438d731dc6db0ba339515bedc353a933704ab6afd7476e':{version:'v109',bytes:64883831},'bfc84b260b01e8a3e526a8b11bc7db28fb19817be03903e59852e3cc74980a28':{version:'v110',bytes:65166832},'69808367babb22e30477395347c682da3b39d7c76b52f10d46391acf95348b83':{version:'v115',bytes:65169108},'ed6e3df9638b57eb8903ce60b072792d7168271a304bdf17efc4489fdb48ee28':{version:'v118',bytes:65647312},'d3c4a7052ca0d1180ce1e63c083f2e5697ff13f9ebf04265f22fe8bb67758db7':{version:'v122',bytes:65971279}});
 const guideEmbed=window.parent!==window&&new URLSearchParams(location.search).get('guide')==='1';
@@ -506,7 +506,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const connectionHistory=[],previousMap=el('button','← Previous map',section);previousMap.hidden=true;previousMap.title='Return to the previous viewed section, not an in-game return path';
  function updateHistory(){previousMap.hidden=!connectionHistory.length;const prior=connectionHistory.at(-1);if(prior)previousMap.setAttribute('aria-label','Previous map: '+prior.area.name);else previousMap.removeAttribute('aria-label')}
  previousMap.onclick=()=>{const prior=connectionHistory.pop();if(!prior)return;areaPointers.clear();pinch=null;choose(prior.area,null,null,prior.index,prior);updateHistory()};
- function backToRegion(){closeCollection();npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;if(stage.mode()==='region')stage.refresh();else stage.openRegion()}
+ function backToRegion(){closeCollection();closeFeatures();npcCard?.close();connectionHistory.length=0;updateHistory();drawId++;areaPointers.clear();pinch=null;viewport.style.cursor='grab';section.hidden=true;stage.element.hidden=false;toolbar.hidden=false;search.hidden=true;list.hidden=true;if(stage.mode()==='region')stage.refresh();else stage.openRegion()}
  const oldMap=el('a','Open earlier footage-based Anville map',section);oldMap.href='./?mapReference=unova%3Aanville-town';oldMap.hidden=true;oldMap.style.cssText='display:block;margin:6px 0';
  const collect=el('button','Items & gifts',section);collect.type='button';
  const collection=el('dialog','',p);collection.setAttribute('aria-label','Area items and gifts');
@@ -578,6 +578,46 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
  const layerMenu=el('details','',section);el('summary','Map layers',layerMenu);const layers=el('div','',layerMenu);layers.className='file';layers.style.margin='8px 0';
  function layer(label,checked){const l=el('label','',layers),c=el('input','',l);c.type='checkbox';c.checked=checked;l.append(' '+label);c.onchange=()=>draw(true);return c}
  const actors=layer('NPCs',true),objects=layer('Interactions',true),warps=layer('Exits',true),landmarks=layer('MMO references',true),itemsLayer=layer('Items & hidden items',!guideEmbed),conditional=layer('Conditional NPCs / events',false),seams=layer('Earlier boundary artwork (candidate)',false);
+ // Area-only PokeMMO additions are intentionally not drawn as precise map pins.
+ // The existing layer menu exposes them on demand without adding Guide clutter.
+ const featureButton=el('button','PokeMMO area references',layers);featureButton.type='button';featureButton.hidden=true;
+ const featureDialog=el('dialog','',p);featureDialog.setAttribute('aria-label','PokeMMO area references');
+ featureDialog.style.cssText=collection.style.cssText;
+ const closeFeatureButton=el('button','Close',featureDialog);closeFeatureButton.type='button';closeFeatureButton.onclick=()=>featureDialog.close();
+ const featureTitle=el('h2','',featureDialog),featureBody=el('div','',featureDialog);
+ function closeFeatures(){if(featureDialog.open)featureDialog.close()}
+ featureDialog.onclick=e=>{if(e.target!==featureDialog)return;const r=featureDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFeatures()};
+ function scopedFeatures(a){return Array.isArray(a?.features)?a.features.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.note==='string'&&typeof f.historical==='boolean').slice(0,100):[]}
+ function renderFeature(f,parent){
+  const row=el('section','',parent);row.style.margin='10px 0';
+  el('strong',f.name,row);el('div',String(f.kind||'Feature')+' · '+(f.historical?'Past event reference':'Area reference; current availability unverified'),row);
+  if(typeof f.scope==='string')el('small',f.scope,row);
+  el('p',f.note,row);
+  for(const source of (Array.isArray(f.sources)?f.sources:[]).slice(0,5)){
+   try{const u=new URL(source);if(u.protocol!=='https:'||!['forums.pokemmo.com','pokemmo.info','www.pikammo.fr','pokemmo.shoutwiki.com','support.pokemmo.com'].includes(u.hostname)||u.username||u.password||u.port)continue;
+    const a=el('a','Source · '+u.hostname,row);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';
+   }catch{}
+  }
+ }
+ function openFeatures(marker=null){
+  if(!area||featureDialog.open)return false;
+  const features=scopedFeatures(area);featureBody.replaceChildren();
+  if(marker){
+   const hits=features.filter(f=>f.id===marker.featureId);
+   if(hits.length!==1)return false;
+   featureTitle.textContent=marker.label;el('p',marker.featureNote||'Original registered approach; exact PokeMMO interaction tile unverified.',featureBody);
+   renderFeature(hits[0],featureBody);
+  }else{
+   if(!features.length)return false;
+   featureTitle.textContent=area.name+' · PokeMMO references';
+   el('p','Source-listed features, not exact positions or confirmed active events. No additional map pins are inferred.',featureBody);
+   for(const f of features.filter(f=>!f.historical))renderFeature(f,featureBody);
+   const past=features.filter(f=>f.historical);
+   if(past.length){const historical=el('details','',featureBody);el('summary','Past events ('+past.length+')',historical);for(const f of past)renderFeature(f,historical)}
+  }
+  featureDialog.showModal();return true;
+ }
+ featureButton.onclick=()=>openFeatures();
  const viewport=el('div','',section);viewport.id='hostedAreaViewport';viewport.tabIndex=0;viewport.setAttribute('aria-label','Area map: drag to pan, pinch to zoom');viewport.style.cssText='overflow:auto;height:calc(100dvh - 220px);min-height:240px;border:1px solid #486473;border-radius:8px;background:#0b1220;touch-action:none;overscroll-behavior:contain;cursor:grab';
  const surface=el('div','',viewport);surface.style.cssText='position:relative;width:max-content;max-width:none';
  const art=el('div','',surface);art.style.position='relative';
@@ -624,7 +664,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   return {x,y,w:Math.min(w,r+12)-x,h:Math.min(h,b+12)-y};
  }
  function names(){const q=search.value.trim().toLowerCase();list.replaceChildren();for(const a of catalog.areas.filter(a=>a.name.toLowerCase().includes(q))){const b=el('button',a.name,list);b.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere';b.setAttribute('aria-pressed',String(a===area));b.onclick=()=>choose(a)}if(!list.childNodes.length)el('p','No matching areas.',list)}
- function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideRoom(a,v)||v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
+ function choose(a,destination=null,preferredMatrix=null,preferredIndex=null,prior=null){closeCollection();closeFeatures();areaPointers.clear();pinch=null;areaMoved=false;viewport.style.cursor='grab';npcCard?.close();arrival=prior?.arrival??destination?.arrival??null;area=a;const featureCount=scopedFeatures(a).length;featureButton.hidden=guideEmbed||!featureCount;featureButton.textContent='PokeMMO area references ('+featureCount+')';heading.textContent=a.name;section.hidden=false;stage.element.hidden=true;toolbar.hidden=true;oldMap.hidden=a.name!=='Anville Town';list.hidden=true;search.hidden=true;select.replaceChildren();a.views.forEach((v,i)=>{const duplicate=a.views.filter(x=>x.label===v.label).length>1,variant=a.views.filter(x=>x.label===v.label&&x.zone===v.zone).length>1;const matrixLabel=catalog.regional?.find(m=>m.matrix===v.matrix)?.season||('Matrix '+v.matrix);const label=guideRoom(a,v)||v.label;const o=el('option',label+(duplicate?' · section '+v.zone:'')+(variant&&v.matrix!=null?' · '+matrixLabel:''),select);o.value=String(i)});select.hidden=a.views.length<=1;if(Number.isInteger(preferredIndex)&&a.views[preferredIndex])select.value=String(preferredIndex);else if(destination){const exact=a.views.findIndex(v=>v.zone===destination.zone&&(destination.matrix==null||v.matrix===destination.matrix));if(exact>=0)select.value=String(exact)}else if(preferredMatrix!=null){const matches=a.views.map((v,i)=>v.matrix===preferredMatrix?i:-1).filter(i=>i>=0);if(matches.length===1)select.value=String(matches[0])}zoom=prior?.zoom??0;names();draw(Boolean(prior),prior?.camera);heading.scrollIntoView({block:'nearest'})}
  function fitScale(){return Math.min(interiorFit?4:1,Math.max(1,viewport.clientWidth-6)/Math.max(1,interiorFit?.w??canvas.width),Math.max(1,viewport.clientHeight-6)/Math.max(1,interiorFit?.h??canvas.height))}
  function scale(){
   const factor=zoom||fitScale();canvas.style.width=Math.round(canvas.width*factor)+'px';canvas.style.height='auto';
@@ -646,7 +686,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   if(area&&area.views[Number(select.value)]){connectionHistory.push({area,index:Number(select.value),zoom,arrival,camera:[viewport.scrollLeft,viewport.scrollTop]});if(connectionHistory.length>32)connectionHistory.shift();updateHistory()}
   areaPointers.clear();pinch=null;choose(a,d,null,target.index);return true;
  }
- function inspectLandmark(m){details.open=true;markerDetail.replaceChildren();el('p',m.label,markerDetail);const note=m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':m.type==='warp'||m.type==='adjacent'?'Destination map unavailable or ambiguous; PokeMMO activation unverified.':'Original map / placement reference; PokeMMO activation unverified.';el('p',note,markerDetail);info.textContent=m.label+' · '+note}
+ function inspectLandmark(m){if(m.featureId&&['footage-registration','hypothesis'].includes(m.type)&&openFeatures(m))return;details.open=true;markerDetail.replaceChildren();el('p',m.label,markerDetail);const note=m.type==='footage-registration'||m.type==='hypothesis'?'MMO placement reference, not confirmed.':m.type==='warp'||m.type==='adjacent'?'Destination map unavailable or ambiguous; PokeMMO activation unverified.':'Original map / placement reference; PokeMMO activation unverified.';el('p',note,markerDetail);info.textContent=m.label+' · '+note}
  // Only a unique, non-conditional exit in this source area can carry an
  // instruction pin. Neighboring chunks alone are not walkability evidence.
  function guideExitMarks(a,v){

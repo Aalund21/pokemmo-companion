@@ -44,7 +44,9 @@
       "location": "Rock on central raised platform",
       "quantity": 1,
       "requires": null,
-      "floor": "B1F"
+      "floor": "B2F",
+      "source": "https://pikammo.fr/Pokemmo/en/locations/granite-cave",
+      "note": "PikaMMO places the central-platform item on B2F, consistent with original map metadata; the community wiki labels it B1F. Actual PokeMMO floor remains to be checked. Existing collection ID retained."
     },
     {
       "id": "everstone-b2f",
