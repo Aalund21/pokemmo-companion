@@ -1164,6 +1164,20 @@ const {chromium}=require('playwright');
     const arrivalRoom=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}};
     let arrivalBlocked=false;
     const arrivalSections=()=>({99:arrivalRoom([0,0,1,3],[arrivalBlocked?{...exitFrom.goal,requires:['Cut']}:exitFrom.goal]),37:arrivalRoom([14,14,15,15],[exitFrom.reciprocal,arrivalItem])});
+    const gateRef=readFirst('Oreburgh Gate','Sinnoh'),gateSource=readFirst('Route 203','Sinnoh'),gateGoal=JSON.stringify([gateRef.routeId,'items','rock-smash']),gateArrival=JSON.stringify([gateSource.routeId,'exits','handoff:sinnoh:oreburgh-gate']);
+    const gatePair=towerDesc(gateSource,gateArrival),gateTarget=towerDesc(gateRef,gateGoal);
+    const staticActor=(section,key,movement,facing)=>{const r=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='CPUE'&&r.section===section&&r.key===key);assert(r);return regionalMarkerAnnotation('CPUE',section,{...r,movement,nativeRecordedFacing:facing})};
+    const labRef=readFirst('Sandgem Town','Sinnoh'),labGoal=JSON.stringify([labRef.routeId,'items','rowan-dex']),labTarget=towerDesc(labRef,labGoal);
+    const labDoor={type:'warp',key:'w2',status:'linked',reciprocal:true,x:168,z:842,target:422,arrival:[7,15]},labBack={type:'warp',key:'w0',status:'linked',reciprocal:true,x:7,z:15,target:418,arrival:[168,842]};
+    let staticFacingStale=false;
+    const sinnohStaticSections=()=>({
+     '344':arrivalRoom([6,23,8,24],[gatePair.goal]),
+     '258':arrivalRoom([0,0,1,1],[gatePair.reciprocal,staticActor('258',gateTarget.key,staticFacingStale?3:15,'south')]),
+     '418':arrivalRoom([5,26,6,27],[labDoor]),
+     '422':arrivalRoom([0,0,1,1],[labBack,staticActor('422',labTarget.key,staticFacingStale?3:15,'south')])
+    });
+    Object.assign(extraSinnoh.names,{'344':'Route 203','258':'Oreburgh Gate · 1F','418':'Sandgem Town','422':'Sandgem Town · Pokémon Research Lab'});
+    Object.assign(extraSinnoh.groups,{'Route 203':[344],'Oreburgh Gate':[258],'Sandgem Town':[418,422]});
     const fs=require('node:fs');
     const distortionRef=readFirst('Distortion World','Sinnoh'),distortionGoal=JSON.stringify([distortionRef.routeId,'rooms','distortion-giratina']);
     assert.equal(require('../v5-map-npc-card.js').guideObjectiveDescriptor(distortionRef,distortionGoal)?.section,'582');
@@ -1175,7 +1189,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
-     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Oreburgh Gate'?gateRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Route 203'?gateSource:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Sandgem Town'?labRef:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(99|37)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:arrivalSections()[id],images:{}}}});}
      if(u.pathname==='/api/incremental-map/v1/regions/IPKE/sections/156')return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:'156',payload:{sectionId:'156',region:'IPKE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[sproutMarker]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/IPKE')return route.fulfill({json:{schema:1,release,region:'IPKE',payload:parkDirectory}});
@@ -1183,6 +1197,7 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/incremental-map/v1/current/BPEE')return route.fulfill({json:{schema:1,release,region:'BPEE',payload:bDir}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/0_25')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'0_25',payload:{sectionId:'0_25',region:'BPEE',section:rivalSection(),images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/17_0')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'17_0',payload:{sectionId:'17_0',region:'BPEE',section:bSection,images:{}}}});
+     if(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/(344|258|418|422)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:id,payload:{sectionId:id,region:'CPUE',section:sinnohStaticSections()[id],images:{}}}})}
      if(u.pathname==='/api/incremental-map/v1/current/CPUE')return route.fulfill({json:{schema:1,release,region:'CPUE',payload:extraSinnoh}});
      for(const [region,name,id] of [...extraEntryViews,...alternateEntryViews]){const code={Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'}[region];if(u.pathname==='/api/incremental-map/v1/regions/'+code+'/sections/'+id)return route.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:{bounds:[0,0,2,2],complete_terrain:true,cells:[{x:0,z:0,w:2,h:2}],markers:[]},images:{}}}})}
      if(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/(581|582)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:id,payload:{sectionId:id,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[]},images:{}}}});}
@@ -1203,6 +1218,15 @@ const {chromium}=require('playwright');
     await guideFrame.locator('[data-guide-objective-pin][data-guide-same-interaction]').waitFor();
     await page.locator('body[data-guide-presentation="same-interaction"]').waitFor();
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    for(const stale of [false,true]){
+     staticFacingStale=stale;
+     for(const [query,lineLabel] of [[{guide:'1',region:'Sinnoh',area:'Oreburgh Gate',goal:gateGoal,arrivalFrom:'Route 203',arrivalGoal:gateArrival},'documented arrival from Route 203'],[{guide:'1',region:'Sinnoh',area:'Sandgem Town',goal:labGoal},'documented entrance']]){
+      await page.goto(guideHost+'/?'+new URLSearchParams(query));await guideFrame.locator('[data-guide-objective-pin]').waitFor();
+      if(stale){assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);await page.locator('body[data-guide-presentation="pin"]').waitFor();}
+      else {await guideFrame.locator('[data-guide-reference-path][aria-label*="'+lineLabel+'"] polyline').first().waitFor({state:'attached'});await page.locator('body[data-guide-presentation="walk"]').waitFor();}
+     }
+    }
+    staticFacingStale=false;
     const arrivalQuery={guide:'1',region:'Johto',area:'Route 33',goal:arrivalGoalKey,arrivalFrom:'Union Cave',arrivalGoal:arrivalKey};
     await page.goto(guideHost+'/?'+new URLSearchParams(arrivalQuery));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
