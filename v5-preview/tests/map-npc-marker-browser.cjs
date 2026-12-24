@@ -638,7 +638,8 @@ const {chromium}=require('playwright');
     ]){
      const R=require('../beta-map-content-links.cjs'),Q=require('../v5-map-npc-card.js'),ref=readFirst(area,region),r=[...R.regionalRecords,...R.regionalActorRecords].find(r=>r.code===code&&r.section===section&&r.key===key&&r.area===area);
      const marker=regionalMarkerAnnotation(code,section,{...r,...(r.originalName?{nativeItemName:r.originalName}:{})}),goal=Q.guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,kind,id]));
-     assert(goal);const unit=code==='BPRE'?1:32;
+     // Oliver's unresolved current roster is a valid clickable reference, not a Guide objective.
+     if(id==='npc:sinnoh:lost-tower:youngster-oliver')assert.equal(goal,null);else assert(goal,id);const unit=code==='BPRE'?1:32;
      await page.evaluate(({code,region,section,group,label,marker,goal,unit})=>{
       document.querySelector('main').replaceChildren();
       const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[group]:[section]},unit};
@@ -646,7 +647,7 @@ const {chromium}=require('playwright');
       const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:code,sectionId:section,payload:{sectionId:section,region:code,section:{bounds:unit===1?[0,0,12,12]:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0,w:unit===1?12:1,h:unit===1?12:1}],markers:[marker]},images:{}}}));
       window.scopeView=api.mount({host:document.querySelector('main'),regionName:region,release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});return scopeView.open(section);
      },{code,region,section,group,label,marker,goal,unit});
-     await page.locator('[data-guide-objective-pin]').waitFor();
+     if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
      const b=page.getByRole('button',{name:'Inspect '+r.name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(pattern);
      await page.evaluate(()=>scopeView.dispose());
     }
