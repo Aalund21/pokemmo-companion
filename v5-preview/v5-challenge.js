@@ -316,6 +316,21 @@ const guideMapAliases=Object.freeze({
  'sinnoh-north-coronet-cross':["sinnoh:mt-coronet","sinnoh-north-coronet-cross","exits"],
  'sinnoh-victory-cross':["sinnoh:victory-road","sinnoh-victory-cross","exits"]
 });
+// A completed checkpoint is only a reference origin within the current
+// visit. A later return, another area, a tie or an inconsistent visit can
+// invalidate that origin without erasing completion credit. Do not silently
+// fall back to an older objective or to the initial entrance on revisits.
+function guideMapProgressContext(run,route,history,completedKeys,now=Date.now()){
+ const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
+ const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
+ const visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(x=>x?.runId===run.id&&validTime(x)&&x.confirmed===true):[];
+ const visit=storyGuideVisit(run,route,now);
+ const hasPrior=completedKeys.size>0||events.some(x=>x.areaId===route.id)||visits.some(x=>x.areaId===route.id)||!visit.valid;
+ const latest=events.reduce((t,x)=>Math.max(t,x.at),0),last=events.filter(x=>x.at===latest);
+ const boundary=visits.reduce((t,x)=>Math.max(t,x.at),-1);
+ const prior=visit.valid&&last.length===1&&last[0].areaId===route.id&&completedKeys.has(last[0].objective)&&latest>boundary?[last[0].objective]:[];
+ return {prior,hasPrior};
+}
 function guideMapObjectiveKey(route,key,visit=null){
  if(!route?.id)return null;
  const scoped=(kind,id)=>Array.isArray(route[kind])&&route[kind].filter(x=>x.id===id).length===1?JSON.stringify([route.id,kind,id]):null;
@@ -355,6 +370,39 @@ function guideMapStepKey(route,target){
  }
  const e=target.leagueEvent;
  return e?.kind==='victory'&&typeof e.opponent==='string'&&key===JSON.stringify([route.id,'trainers',e.opponent])?guideMapObjectiveKey(route,key):null;
+}
+// Only documented entrance candidates can request a second map catalog.
+const guideArrivalDestinations=Object.freeze({"kanto:rock-tunnel|kanto-rock-tunnel-cross":"kanto:route-10","kanto:victory-road|kanto-victory-road-cross":"kanto:route-23","sinnoh:eterna-forest|sinnoh-forest-cross":"sinnoh:route-205","sinnoh:victory-road|sinnoh-victory-cross":"sinnoh:pokemon-league","sinnoh:oreburgh-gate|handoff:sinnoh:route-203":"sinnoh:route-203","johto:union-cave|handoff:johto:route-32":"johto:route-32","johto:union-cave|handoff:johto:route-33":"johto:route-33","johto:route-33|handoff:johto:union-cave":"johto:union-cave","johto:azalea-town|handoff:johto:slowpoke-well":"johto:slowpoke-well","johto:route-32|handoff:johto:ruins-of-alph":"johto:ruins-of-alph","johto:route-32|handoff:johto:union-cave":"johto:union-cave","hoenn:granite-cave|handoff:hoenn:route-106":"hoenn:route-106","hoenn:trainer-hill|handoff:hoenn:route-111":"hoenn:route-111"});
+// Opening a suggested next area is a navigation hint, not completed travel.
+function guideMapArrivalHint(run,source,dest,key,now=Date.now()){
+ if(!run?.id||!source?.id||!dest?.id||source.id===dest.id||source.region!==dest.region||!['Kanto','Johto','Hoenn','Sinnoh'].includes(source.region)||typeof key!=='string'||!Number.isSafeInteger(now)||now<run.startedAt)return null;
+ let row;try{row=JSON.parse(key)}catch{return null}
+ if(!Array.isArray(row)||row.length!==3||JSON.stringify(row)!==key||row[0]!==source.id||row[1]!=='exits'||typeof row[2]!=='string'||guideArrivalDestinations[source.id+'|'+row[2]]!==dest.id)return null;
+ // The regular handoff must be unique and unconditional. For a recorded
+ // guide crossing use the exact source action alias, not a loose area match.
+ if(row[2].startsWith('handoff:')){
+  if(guideMapStepKey(source,{handoff:dest})!==key)return null;
+ }else if(guideMapObjectiveKey(source,JSON.stringify([source.id,'guide-action',row[2]]))!==key)return null;
+ return {runId:run.id,source:source.id,area:dest.id,key,at:now};
+}
+function guideMapArrivalReference(run,route,routes,history,hint,now=Date.now()){
+ const validTime=x=>Number.isSafeInteger(x?.at)&&x.at>=run.startedAt&&x.at<=now;
+ const events=Array.isArray(history)?history.filter(x=>x?.runId===run.id&&validTime(x)):[];
+ const visits=Array.isArray(run.storyGuideVisits)?run.storyGuideVisits.filter(x=>x?.runId===run.id&&validTime(x)&&x.confirmed===true):[];
+ if(!storyGuideVisit(run,route,now).valid)return null;
+ const latest=events.reduce((t,x)=>Math.max(t,x.at),-1),boundary=visits.reduce((t,x)=>Math.max(t,x.at),-1);
+ const lookup=id=>{const a=routes.filter(r=>r.id===id);return a.length===1?a[0]:null};
+ if(hint?.runId===run.id&&hint.area===route.id&&validTime(hint)&&hint.at>=latest&&hint.at>boundary&&!events.some(x=>x.areaId===route.id&&x.at>=hint.at)){
+  const source=lookup(hint.source),valid=guideMapArrivalHint(run,source,route,hint.key,hint.at);
+  if(valid)return {fromArea:source.name,key:valid.key};
+ }
+ // A reviewed crossing may survive reloading the Guide. An ordinary last
+ // battle, stale crossing, wrong run or later visit cannot imply arrival.
+ const marks=events.filter(x=>x.at===latest);
+ if(latest<=boundary||marks.length!==1||marks[0].areaId===route.id)return null;
+ const source=lookup(marks[0].areaId),key=guideMapObjectiveKey(source,marks[0].objective);
+ const valid=guideMapArrivalHint(run,source,route,key,latest);
+ return valid?{fromArea:source.name,key:valid.key}:null;
 }
 // Reviewed story objectives may occur in a neighboring reference map group.
 // Keep the player's current Guide area and evidence keys unchanged.
@@ -1553,5 +1601,5 @@ function nextAreaPath(run,route,collection,dex,checks,maps,links,position,destin
  return {...out,route:result.status==='Connected'?result:null,status:result.status==='Connected'?'Reviewed path to confirmed destination':result.status};
 }
 
-return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapObjectiveKey,guideMapStepKey,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
+return {presets,rules,policy,returnQueue,sourceNotes,storyReferencePlan,storySequenceEvidence,guideStoryHandoff,guideSinnohReturnVisit,guideHoennReturnVisit,guideJohtoReturnVisit,guidePalletParcelVisit,guideStriatonGymVisit,regionalGuideProgress,regionalGuideReadiness,storyGuideStages,storyGuideVisit,recordStoryGuideVisit,storyGuideTarget,guideActionOptions,guideActionTarget,guideMapProgressContext,guideMapObjectiveKey,guideMapStepKey,guideMapArrivalHint,guideMapArrivalReference,guideMapStepLocation,guideActionTiming,storyGuideStatus,storyGuideReturns,chooseObjective,reviewStory,newRun,updateRules,objectiveClass,classify,areaObjectives,guideCompletionSteps,recordCatch,reviewCoverage,reviewAvailability,exception,areaGate,guideEncounterSteps,teamGate,nextAreaPath,rowKey,encounterSignature,reviewMethod,huntTargets,reviewParty,reviewedTeam,linkReviewedCatch,deferObjective,revisitObjective,progressSummary};
 });

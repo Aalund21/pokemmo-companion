@@ -554,3 +554,24 @@ test('reviewed two-room departure chooses the last objective floor and verified 
  const partial=await V.planGuidePortalConnection(args);assert.equal(partial.partial,true);assert.equal(partial.sourceLeg,false);assert.equal(partial.destinationLeg,true);
  rooms[36].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuidePortalConnection(args),null);
 });
+
+test('exact documented arrival uses the previous-area door without asserting player travel, rejecting stale or competing exits',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js');
+ const release='a'.repeat(64),region='IPKE',name='Johto',area='Route 33';
+ const directory={unit:32,names:{99:'Union Cave · 1F',37:'Route 33'},groups:{'Union Cave':['99'],'Route 33':['37']}};
+ const arrival={kind:'exits',id:'handoff:johto:route-33',directHandoff:true,region:name,area:'Union Cave',section:'99',target:'37',exitName:area,goal:{key:'w2',type:'warp',status:'linked',x:27,z:93,target:37,arrival:[467,461],strictReciprocal:true},reciprocal:{key:'w0',type:'warp',status:'linked',x:467,z:461,target:99,arrival:[27,93],strictReciprocal:true}};
+ const marker={type:'object',key:'o2',script:2800,x:472,z:474,referenceCandidate:true,referenceKind:'item',referenceArea:area,itemRefId:'black',nativeItemName:'Blk Apricorn'};
+ const goal={kind:'items',id:'black',region:name,area,section:'37',key:'o2',script:2800,expected:'item'};
+ const room=(bounds,markers)=>{const [x,z,x1,z1]=bounds,w=x1-x,h=z1-z;return {section:{bounds,complete_terrain:true,walkGridUnit:32,walkGrid:Buffer.alloc(w*h*1024,3).toString('base64'),cells:[{x,z,w,h}],markers}}};
+ const rooms={99:room([0,0,1,3],[arrival.goal]),37:room([14,14,15,15],[arrival.reciprocal,marker])};
+ const client={async section(code,id,sha){assert.equal(code,region);assert.equal(sha,release);return rooms[id]}};
+ const args={client,region,release,directory,targets:{arrival,goal},matcher:Q.guideObjectiveMarker,warpMatcher:Q.guideWarpMarker,areaResolver:Q.regionalAreaName};
+ const plan=await V.planGuideArrivalConnection(args);assert.equal(plan.from,'99');assert.equal(plan.to,'37');assert.equal(plan.fromArea,'Union Cave');assert.equal(plan.back.key,'w0');
+ for(const targets of [{arrival,goal,prior:goal},{arrival:{...arrival,referenceMapOnly:true},goal},{arrival,goal:{...goal,id:'wrong'}}])assert.equal(await V.planGuideArrivalConnection({...args,targets}),null);
+ for(const bad of [{requires:['Surf']},{requires:null},{conditional:true},{oneWay:true},{arrival:[0,0]},{footprint:[2,1]}]){
+  rooms[99]=room([0,0,1,3],[{...arrival.goal,...bad}]);assert.equal(await V.planGuideArrivalConnection(args),null);
+  rooms[99]=room([0,0,1,3],[arrival.goal]);rooms[37]=room([14,14,15,15],[{...arrival.reciprocal,...bad},marker]);assert.equal(await V.planGuideArrivalConnection(args),null);
+ }
+ rooms[37]=room([14,14,15,15],[arrival.reciprocal,{...arrival.reciprocal,key:'other'},marker]);assert.equal(await V.planGuideArrivalConnection(args),null);
+ rooms[37]=room([14,14,15,15],[arrival.reciprocal,marker]);rooms[37].section.walkGrid=Buffer.alloc(1024).toString('base64');assert.equal(await V.planGuideArrivalConnection(args),null);
+});

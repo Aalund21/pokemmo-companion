@@ -601,7 +601,16 @@ async function simpleGameWorkflow(page,origin){
  assert.equal(await child.locator('#guideNextMapLabel').count(),0);
  assert.equal(await child.locator('[data-connection-label]').count(),0);
  assert.equal(await corridor.locator('polyline').first().getAttribute('points'),'9.5,6.5 20.5,6.5 20.5,0.5');
- assert.match(await status.innerText(),/dashed reference route.*Exact walking tiles not verified/s);
+ await status.locator('[data-map-presentation="walk"]').waitFor();
+ assert.match(await status.innerText(),/Dashed line: original-map reference walk.*Current walking tiles unverified/s);
+ // A top-level imitation and stale query from the current iframe are ignored.
+ const rejected=await page.evaluate(()=>{
+  const f=document.querySelector('.guide-map-frame iframe'),note=document.querySelector('[data-guide-map-note]');
+  const msg={type:'pokemmo:guide-map-presentation-v1',query:new URL(f.src).search,state:'pin'};
+  for(const [source,origin,data] of [[window,location.origin,msg],[f.contentWindow,'https://example.invalid',msg],[f.contentWindow,location.origin,{...msg,query:'?guide=1&area=Wrong'}],[f.contentWindow,location.origin,{...msg,state:'arbitrary'}]])window.dispatchEvent(new MessageEvent('message',{source,origin,data}));
+  return note.dataset.mapPresentation;
+ });
+ assert.equal(rejected,'walk');
  assert.equal(await section.inputValue(),'3');
  const pinBox=await exitPin.boundingBox(),outdoorBox=await canvas.boundingBox();
  assert.ok(Math.abs((pinBox.x+pinBox.width/2-outdoorBox.x)/outdoorBox.width-20.5/32)<.01,JSON.stringify({pinBox,outdoorBox}));
@@ -609,9 +618,11 @@ async function simpleGameWorkflow(page,origin){
  await section.selectOption({label:'Player’s room · 2F'});
  await exitPin.waitFor({state:'detached'});
  await corridor.waitFor({state:'detached'});
+ await status.locator('[data-map-presentation="unavailable"]').waitFor();
  await section.selectOption({label:'Outdoor map'});
  await exitPin.waitFor();
  await corridor.waitFor();
+ await status.locator('[data-map-presentation="walk"]').waitFor();
  await nextArea('Route 1').click();
  await main.getByRole('heading',{name:'Current area: Route 1',exact:true}).waitFor();
  assert.match(await main.getByRole('region',{name:'Current step'}).innerText(),/Juniper.*Poké Ball|Poké Ball.*Juniper/s);
@@ -688,6 +699,11 @@ async function simpleGameWorkflow(page,origin){
  assert.equal(await page.evaluate(()=>V().drafts.challengeV5.run.storyGuideVisits?.length??0),0);
  page.once('dialog',d=>d.accept());
  await badge.click();
+ // Confirming the badge is a newer visit boundary, not a coordinate at
+ // Cheren’s earlier encounter. Do not route from that old completed step.
+ const cutMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(cutMap.get('fromGoal'),null);assert.equal(cutMap.get('hasPrior'),'1');
+ assert.match(cutMap.get('goal')||'',/striaton-city.*fennel-cut/);
  await markStep(/Cut/i);
  await openNext('Dreamyard');
  assert.equal(await nextArea('Striaton City').count(),0);
@@ -996,6 +1012,8 @@ async function hoennOpeningWorkflow(page,origin){
  await open('Jagged Pass');await open('Route 112');await open('Lavaridge Town');await mark(/Flannery/);await mark(/Go-Goggles/);
  await open('Route 112');await open('Route 111');await open('Mauville City');await open('Route 117');await open('Verdanturf Town');await open('Rusturf Tunnel');await open('Route 116');await open('Rustboro City');await open('Route 104');await open('Petalburg City');
  await mark(/Norman/);await mark(/Facade/);assert.match(await status.innerText(),/Balance Badge/);page.once('dialog',d=>d.accept());await steps.getByRole('button',{name:'Confirm badge',exact:true}).click();
+ const surfMap=new URL(await main.locator('.guide-map-frame iframe').getAttribute('src'),origin).searchParams;
+ assert.equal(surfMap.get('fromGoal'),null);assert.equal(surfMap.get('hasPrior'),'1');
  await mark(/Surf/);await open('Route 102');await open('Oldale Town');await open('Route 103');await open('Route 110');await open('Mauville City');await open('Route 118');await open('Route 119');await open('Weather Institute');
  await mark(/Shelly/);await open('Route 119');await mark(/Rival Brendan/);await mark(/Fly/);await open('Fortree City');await open('Route 120');await mark(/Devon Scope/);await open('Fortree City');await mark(/Fortree Gym approach obstruction/);await mark(/Winona/);
  assert.equal(await page.evaluate(()=>V().drafts.storyEvidenceV5.length),50);
