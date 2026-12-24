@@ -1024,12 +1024,18 @@ const {chromium}=require('playwright');
      const m=regionalMarkerAnnotation(r.code,r.section,r);return parkStale&&r.id==='dig'?{...m,x:m.x+1}:m;
     })});
     const parkDirectory={names:{'96':'National Park · section 96','487':'National Park · section 487'},groups:{'National Park':[96,487]},unit:32};
+    const sproutRef=readFirst('Sprout Tower','Johto'),sproutPrior=JSON.stringify([sproutRef.routeId,'trainers','npc:johto:sprout-tower:elder-li']),sproutGoal=JSON.stringify([sproutRef.routeId,'items','flash']);
+    const sproutRecord=require('../beta-map-content-links.cjs').regionalActorRecords.find(r=>r.code==='IPKE'&&r.section==='156'&&r.key==='o3'),sproutMarker=regionalMarkerAnnotation('IPKE','156',sproutRecord);
+    const sproutCard=require('../v5-map-npc-card.js');assert(sproutCard.guideSameInteraction(sproutCard.guideObjectiveDescriptor(sproutRef,sproutPrior),sproutCard.guideObjectiveDescriptor(sproutRef,sproutGoal),'156',[sproutMarker]));
+    Object.assign(parkDirectory.names,{'156':'Sprout Tower · 3F'});parkDirectory.groups['Sprout Tower']=[156];
     const bDir={names:{'0_19':'Route 104','17_0':'Route 104 · Mr. Briney’s house','0_25':'Route 110'},groups:{'Route 104':['0_19','17_0'],'Route 110':['0_25']},unit:1};
     const bSection={bounds:[0,0,5,3],cells:[{x:0,z:0,w:5,h:3}],markers:[bMarker]};
     const extraEntryViews=[["Hoenn", "Artisan Cave", "24_99", "Artisan Cave", "Artisan Cave · B1F", "Artisan Cave · B1F entrance"], ["Johto", "Mt. Mortar", "119", "Mt. Mortar", "Mt. Mortar · section 119", "Mt. Mortar · Entrance floor"], ["Johto", "Battle Frontier", "272", "Battle Frontier", "Battle Frontier · section 272", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Battle Frontier", "559", "Battle Frontier", "Battle Frontier · section 559", "Battle Frontier · Outdoor plaza"], ["Sinnoh", "Solaceon Ruins", "226", "Solaceon Ruins", "Solaceon Ruins · section 226", "Solaceon Ruins · Main entrance"]];
+    extraEntryViews.push(...[["Hoenn", "Battle Frontier", "26_4", "Battle Frontier", "Battle Frontier · section 26_4", "Battle Frontier · West plaza (entrance)"], ["Hoenn", "Safari Zone", "26_3", "Safari Zone", "Safari Zone · South", "Safari Zone · South entrance"], ["Hoenn", "Sealed Chamber", "24_71", "Sealed Chamber", "Sealed Chamber · section 24_71", "Sealed Chamber · Outer room"], ["Johto", "National Park", "96", "National Park", "National Park · section 96", "National Park · Regular park reference"], ["Johto", "Pokéathlon Dome", "280", "Pokéathlon Dome", "Pokéathlon Dome · section 280", "Pokéathlon Dome · Exterior"], ["Sinnoh", "Lake Verity", "312", "Lake Verity", "Lake Verity · section 312", "Lake Verity · Regular reference"], ["Sinnoh", "Lake Valor", "315", "Lake Valor", "Lake Valor · section 315", "Lake Valor · Regular reference"], ["Sinnoh", "Lake Acuity", "318", "Lake Acuity", "Lake Acuity · section 318", "Lake Acuity · Regular reference"], ["Sinnoh", "Spear Pillar", "220", "Spear Pillar", "Spear Pillar · section 220", "Spear Pillar · Story reference"], ["Sinnoh", "Pal Park", "393", "Pal Park", "Pal Park · section 393", "Pal Park · Reception lobby"]]);
+    const alternateEntryViews=[["Hoenn", "Battle Frontier East", "26_14", "Battle Frontier", "Battle Frontier · section 26_14", "Battle Frontier · East plaza"], ["Johto", "National Park Contest", "487", "National Park", "National Park · section 487", "National Park · Contest reference"], ["Johto", "National Park Unused", "488", "National Park", "National Park · section 488", "National Park · Unused original variant"], ["Sinnoh", "Lake Verity Low Water", "311", "Lake Verity", "Lake Verity · section 311", "Lake Verity · Low-water reference"], ["Sinnoh", "Lake Valor Drained", "314", "Lake Valor", "Lake Valor · section 314", "Lake Valor · Drained reference"], ["Sinnoh", "Lake Acuity Low Water", "317", "Lake Acuity", "Lake Acuity · section 317", "Lake Acuity · Low-water reference"], ["Sinnoh", "Spear Pillar Distorted", "221", "Spear Pillar", "Spear Pillar · section 221", "Spear Pillar · Distorted reference"], ["Sinnoh", "Pal Park Field", "251", "Pal Park", "Pal Park · section 251", "Pal Park · Outdoor field"]];
     const extraSinnoh={names:{262:"Stark Mountain",581:"Distortion World · B7F",582:"Distortion World · Giratina room"},groups:{"Stark Mountain":[262],"Distortion World":[581,582]},unit:32};
     const extraDirs={Johto:parkDirectory,Hoenn:bDir,Sinnoh:extraSinnoh};
-    for(const [region,name,id,group,label] of extraEntryViews){const d=extraDirs[region];d.names[id]=label;d.groups[group]=[id];}
+    for(const [region,name,id,group,label] of [...extraEntryViews,...alternateEntryViews]){const d=extraDirs[region];d.names[id]=label;d.groups[group]=[...new Set([...(d.groups[group]||[]).map(String),id])];}
 
     const gateDoor=(key,x,y,name,zone,matrix,back,bx,by)=>({key,type:'warp',label:'Gate doorway',x:x/32,y:y/32,footprint:[1,3],arrivalKey:back,destination:{name,zone,matrix,arrival:[bx/32,by/32]}});
     const accGateOut=gateDoor('397:5',.5,7.5,'Accumula Gate',320,null,'320:0',15.5,4.5);
@@ -1169,15 +1175,16 @@ const {chromium}=require('playwright');
      if(u.pathname==='/api/unova-map/v122/catalog')return route.fulfill({json:dragonBroken?{...uCatalog,areas:uCatalog.areas.map(a=>a.name==='Dragonspiral Tower'?{...a,views:[dragonLower,{...dragonUpper,markers:[{...dragonBack,arrivalKey:'wrong'},dragonUpper.markers[1]]}]}:a)}:uCatalog});
      if(u.pathname==='/api/unova-map/v122/npc-references')return route.fulfill({json:u.searchParams.get('area')==='Shopping Mall'?mallRef:u.searchParams.get('area')==='Striaton City'?striatonRef:u.searchParams.get('area')==='Accumula Town'?introRef:u.searchParams.get('area')==='Nuvema Town'?homeRef:u.searchParams.get('area')==='Dragonspiral Tower'?dragonRef:u.searchParams.get('area')==='Giant Chasm'?giantRef:u.searchParams.get('area')==='Pinwheel Forest'?pfRef:u.searchParams.get('area')==='Route 5'?r5Ref:storyFixtureRefs.get(u.searchParams.get('area'))||uref});
      if(u.pathname.startsWith('/api/unova-map/v122/image/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#709b67"/></svg>'});
-     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
+     if(u.pathname==='/api/map-npc-references')return route.fulfill({json:u.searchParams.get('region')==='Sinnoh'&&u.searchParams.get('area')==='Distortion World'?distortionRef:u.searchParams.get('region')==='Johto'?(u.searchParams.get('area')==='Union Cave'?arrivalSource:u.searchParams.get('area')==='Route 33'?arrivalDest:u.searchParams.get('area')==='Sprout Tower'?sproutRef:parkRef):u.searchParams.get('region')==='Hoenn'?(u.searchParams.get('area')==='Route 110'?rivalRef:brineyRef):u.searchParams.get('area')==='Viridian Forest'?forestRef:u.searchParams.get('area')==='Pokémon Tower'?towerRef:kref});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(99|37)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:arrivalSections()[id],images:{}}}});}
+     if(u.pathname==='/api/incremental-map/v1/regions/IPKE/sections/156')return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:'156',payload:{sectionId:'156',region:'IPKE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[sproutMarker]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/IPKE')return route.fulfill({json:{schema:1,release,region:'IPKE',payload:parkDirectory}});
      if(/^\/api\/incremental-map\/v1\/regions\/IPKE\/sections\/(96|487)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'IPKE',sectionId:id,payload:{sectionId:id,region:'IPKE',section:parkSection(id),images:{}}}})}
      if(u.pathname==='/api/incremental-map/v1/current/BPEE')return route.fulfill({json:{schema:1,release,region:'BPEE',payload:bDir}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/0_25')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'0_25',payload:{sectionId:'0_25',region:'BPEE',section:rivalSection(),images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/regions/BPEE/sections/17_0')return route.fulfill({json:{schema:1,release,region:'BPEE',sectionId:'17_0',payload:{sectionId:'17_0',region:'BPEE',section:bSection,images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/CPUE')return route.fulfill({json:{schema:1,release,region:'CPUE',payload:extraSinnoh}});
-     for(const [region,name,id] of extraEntryViews){const code={Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'}[region];if(u.pathname==='/api/incremental-map/v1/regions/'+code+'/sections/'+id)return route.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:{bounds:[0,0,2,2],complete_terrain:true,cells:[{x:0,z:0,w:2,h:2}],markers:[]},images:{}}}})}
+     for(const [region,name,id] of [...extraEntryViews,...alternateEntryViews]){const code={Johto:'IPKE',Hoenn:'BPEE',Sinnoh:'CPUE'}[region];if(u.pathname==='/api/incremental-map/v1/regions/'+code+'/sections/'+id)return route.fulfill({json:{schema:1,release,region:code,sectionId:id,payload:{sectionId:id,region:code,section:{bounds:[0,0,2,2],complete_terrain:true,cells:[{x:0,z:0,w:2,h:2}],markers:[]},images:{}}}})}
      if(/^\/api\/incremental-map\/v1\/regions\/CPUE\/sections\/(581|582)$/.test(u.pathname)){const id=u.pathname.split('/').at(-1);return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:id,payload:{sectionId:id,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers:[]},images:{}}}});}
      if(u.pathname==='/api/incremental-map/v1/regions/CPUE/sections/262')return route.fulfill({json:{schema:1,release,region:'CPUE',sectionId:'262',payload:{sectionId:'262',region:'CPUE',section:{bounds:[0,0,1,1],cells:[],markers:[]},images:{}}}});
      if(u.pathname==='/api/incremental-map/v1/current/BPRE')return route.fulfill({json:{schema:1,release,region:'BPRE',payload:dir}});
@@ -1192,6 +1199,10 @@ const {chromium}=require('playwright');
     });
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 1',goal:ug}));
     const guideFrame=page.frameLocator('iframe');
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Johto',area:'Sprout Tower',goal:sproutGoal,fromGoal:sproutPrior}));
+    await guideFrame.locator('[data-guide-objective-pin][data-guide-same-interaction]').waitFor();
+    await page.locator('body[data-guide-presentation="same-interaction"]').waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     const arrivalQuery={guide:'1',region:'Johto',area:'Route 33',goal:arrivalGoalKey,arrivalFrom:'Union Cave',arrivalGoal:arrivalKey};
     await page.goto(guideHost+'/?'+new URLSearchParams(arrivalQuery));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
@@ -1275,12 +1286,12 @@ const {chromium}=require('playwright');
     assert.equal(await parkPicker.inputValue(),'96');
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     await parkPicker.selectOption('487');
-    await guideFrame.locator('h2').filter({hasText:'National Park · section 487 · 487'}).waitFor({state:'attached'});
+    await guideFrame.locator('h2').filter({hasText:'National Park · Contest reference · 487'}).waitFor({state:'attached'});
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
     parkStale=true;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Johto',area:'National Park',goal:parkGoal}));
-    await guideFrame.locator('h2').filter({hasText:'National Park · section 96 · 96'}).waitFor({state:'attached'});
+    await guideFrame.locator('h2').filter({hasText:'National Park · Regular park reference · 96'}).waitFor({state:'attached'});
     assert.equal(await guideFrame.locator('[data-guide-objective-pin]').count(),0);
     parkStale=false;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Nuvema Town',goal:biancaGoal,approach:'bianca-house'}));
@@ -1514,8 +1525,15 @@ const {chromium}=require('playwright');
      await guideFrame.getByRole('heading',{name:display+' · '+id,exact:true}).waitFor();
      assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     }
-    assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
-
+    for(const [name,id,alternate,display] of [['Battle Frontier','26_4','26_14','Battle Frontier · East plaza'],['Lake Verity','312','311','Lake Verity · Low-water reference'],['Lake Valor','315','314','Lake Valor · Drained reference']]){
+     const region=name==='Battle Frontier'?'Hoenn':'Sinnoh';
+     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region,area:name}));
+     const options=guideFrame.getByLabel('Browse sections in this area');
+     await options.locator('option[value="'+id+'"]').waitFor({state:'attached'});
+     await options.selectOption(alternate);
+     await guideFrame.getByRole('heading',{name:display+' · '+alternate,exact:true}).waitFor();
+     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
+    }
     assert.equal(await guideFrame.locator('[data-guide-reference-path],[data-guide-objective-pin]').count(),0);
     await page.goto(guideHost+'/?'+new URLSearchParams({region:'Kanto',area:'Viridian Forest'}));
     await guideFrame.locator('summary').filter({hasText:'PokeMMO references'}).click();

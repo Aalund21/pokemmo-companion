@@ -545,6 +545,7 @@ const guidePresentationNotes=Object.freeze({
  walk:'Dashed line: original-map reference walk. Current walking tiles unverified.',
  partial:'Dashed line: supported part of the reference walk. Other segments unavailable.',
  pin:'Destination marked. Exact walking path unavailable.',
+ 'same-interaction':'Same interaction reference as the preceding objective. No separate walking segment; current position unverified.',
  landmark:'Original story landmark marked. Exact battle tile and walking path unavailable.',
  scene:'Look for the shown NPC appearance. Exact position and walk unverified.',
  room:'Story reference room shown. Exact objective tile and walking path unavailable.',
