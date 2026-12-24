@@ -652,6 +652,8 @@ const {chromium}=require('playwright');
     // The actual physical directory groups can differ from canonical cards.
     // Clicking a reviewed subgroup marker must request exactly its own area.
     for(const [code,region,section,group,label,area,key,kind,id,pattern] of [
+     ['CPUE','Sinnoh','569','Galactic HQ','Galactic HQ · Hall','Team Galactic HQ','o3','npcs','interaction:sinnoh:team-galactic-hq:looker-hall',/Reach the hall after the Galactic Key gate/],
+     ['BPEE','Hoenn','19_0','Route 112','Route 112 · section 19_0','Route 112','object0','npcs','interaction:hoenn:route-112:cable-car-attendant',/talk to the attendant to ride to Mt. Chimney/],
      ['CPUE','Sinnoh','494','Galactic HQ','Galactic HQ · Control room','Team Galactic HQ','b3','npcs','interaction:sinnoh:team-galactic-hq:release-switch',/Battle Saturn first[\s\S]+release all three captive lake Pokémon/],
      ['CPUE','Sinnoh','143','Veilstone City','Veilstone City · Galactic warehouse','Galactic Warehouse','o1','items','hm-fly',/HM - Fly[\s\S]+Visible pickup/],
      ['IPKE','Johto','182','Goldenrod City','Bike Shop','Goldenrod City','o0','items','bike',/Bike Shop owner[\s\S]+Bicycle/],
@@ -673,6 +675,21 @@ const {chromium}=require('playwright');
      if(goal)await page.locator('[data-guide-objective-pin]').waitFor();else assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);
      const b=page.getByRole('button',{name:'Inspect '+r.name,exact:true});await b.waitFor();await b.focus();await b.press('Enter');await read(pattern);
      await page.evaluate(()=>scopeView.dispose());
+    }
+    // The original captive sprite and facing machine interaction are two
+    // co-located records for the same card, never two completion objectives.
+    {
+     const R=require('../beta-map-content-links.cjs'),section='494',label='Galactic HQ · Control room',area='Galactic HQ',records=R.regionalActorRecords.filter(r=>r.npcId==='interaction:sinnoh:team-galactic-hq:captive-azelf');assert.equal(records.length,2);
+     const markers=records.map(r=>regionalMarkerAnnotation('CPUE',section,r));
+     await page.evaluate(({area,section,label,markers})=>{
+      document.querySelector('main').replaceChildren();const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:label},groups:{[area]:[section]},unit:32};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>url.endsWith('/release')?json({schema:1,release,regions:Object.values(api.codes)}):json({schema:1,release,region:'CPUE',sectionId:section,payload:{sectionId:section,region:'CPUE',section:{bounds:[0,0,1,1],complete_terrain:true,cells:[{x:0,z:0}],markers},images:{}}}));
+      window.captiveView=api.mount({host:document.querySelector('main'),regionName:'Sinnoh',release,directory,client,onBack:()=>{},onLegacy:()=>{}});return captiveView.open(section);
+     },{area,section,label,markers});
+     const b=page.getByRole('button',{name:'Inspect Azelf (containment machine)',exact:true});await b.first().waitFor();assert.equal(await b.count(),2);
+     for(let i=0;i<2;i++){await b.nth(i).focus();await b.nth(i).press('Enter');await read(/Defeat Saturn[\s\S]+press the release switch/);}
+     assert.equal(await page.locator('[data-guide-objective-pin]').count(),0);await page.evaluate(()=>captiveView.dispose());
     }
     // Exact reviewed multi-room routes in two other regions. Build
     // canonical endpoint cards with synthetic walked terrain, not private art.

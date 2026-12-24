@@ -214,5 +214,17 @@
   "coverage": {
     "items": "Source item table reviewed; exact tiles unverified",
     "trainers": "Six initial cards and two Trent rematch stages reviewed"
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:route-112:cable-car-attendant",
+      "name": "Cable car attendant",
+      "location": "Cable car station",
+      "kind": "Story interaction",
+      "role": "After the Meteor Falls story, enter the southern cable car station and talk to the attendant to ride to Mt. Chimney. The original station has two doors; use the actual open entrance. The ride is scripted, not an inferred walking path.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
+    }
+  ]
 }

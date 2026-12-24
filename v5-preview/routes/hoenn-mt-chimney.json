@@ -426,5 +426,17 @@
     ],
     "status": "Embedded source image visually reviewed; dimensions recorded; full-image alignment, tile grid, collision and warp destinations unverified",
     "artworkPublished": false
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:mt-chimney:cable-car-attendant",
+      "name": "Cable car attendant",
+      "location": "Cable car station",
+      "kind": "Story interaction",
+      "role": "Talk to the attendant in the summit station for the return cable car ride when the route is available. Do not assume access while the story blocks it.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO scene, original position reference only. Current event phase and access unverified."
+    }
+  ]
 }
