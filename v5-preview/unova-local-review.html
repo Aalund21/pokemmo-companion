@@ -740,10 +740,23 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
   // Dec 21 outdoor map screenshot and the community Unova opening directions.
   return {points:'9.5,6.5 20.5,6.5 20.5,0.5',label:'Reference route from outside Juniper’s lab to Route 1; exact walking tiles not verified'};
  }
- function drawReferenceCorridor(ref){
+ function meshReference(a,v,goal){
+  if(catalog.version!=='v122'||a?.name!==guideFrom||v.kind!=='native'||!goal?.key||!guideTargets?.prior||!Array.isArray(v.referenceWalks))return null;
+  const prior=window.V5MapNpcCard?.guideObjectiveMarker?.(guideTargets.prior,v.zone,v.markers||[]);
+  if(!prior?.key||prior.key===goal.key)return null;
+  const hits=v.referenceWalks.filter(r=>r?.from===prior.key&&r.to===goal.key||r?.from===goal.key&&r.to===prior.key);
+  if(hits.length!==1)return null;
+  const ref=hits[0];if(!Array.isArray(ref.points)||ref.points.length<2||ref.points.length>512)return null;
+  const path=ref.from===prior.key?ref.points:[...ref.points].reverse();
+  if(!path.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&x%1===.5)&&p[0]>=0&&p[0]<v.w*32&&p[1]>=0&&p[1]<v.h*32))return null;
+  const near=(p,m)=>Math.abs(p[0]-m.x*32)+Math.abs(p[1]-m.y*32)===1;
+  if(!near(path[0],prior)||!near(path.at(-1),goal)||!path.slice(1).every((p,i)=>Math.abs(p[0]-path[i][0])+Math.abs(p[1]-path[i][1])===1))return null;
+  return {points:path.map(p=>p.join(',')).join(' '),label:'Original-map mesh reference walk; exact PokeMMO walking tiles and current position not verified'};
+ }
+ function drawReferenceCorridor(ref,v=null){
   if(!ref)return false;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  svg.id='guideReferenceCorridor';svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('preserveAspectRatio','none');
+  svg.id='guideReferenceCorridor';svg.setAttribute('viewBox','0 0 '+(v?v.w*32:32)+' '+(v?v.h*32:32));svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('role','img');svg.setAttribute('aria-label',ref.label);
   for(const [color,width] of [['#142a2c','7'],['#85f7cc','4']]){
    const line=document.createElementNS(ns,'polyline');
@@ -768,6 +781,7 @@ function renderHostedCatalog(catalog,id,restore=null,guideTargets=null){
     // Preserve the reviewed outdoor building approach. In the actual target
     // room (Bianca's house) the same selected Guide step now pins the actor.
     if(guideApproach){const approaches=approachMarks(area,v);if(approaches.length===1)drawReferenceCorridor(approachReference(catalog.version,guideFrom,guideApproach,v,approaches[0]));}
+    else drawReferenceCorridor(meshReference(area,v,m),v);
     const pin=el('div','',guideLayer);pin.id='guideNextMapPin';pin.dataset.guideObjectivePin='';
     pin.setAttribute('role','img');pin.setAttribute('aria-label','Next objective · original-map reference location, current placement unverified');
     pin.style.background='transparent';pin.style.border='2px solid #ffdc75';pin.style.boxShadow='0 0 0 1px #14273b';

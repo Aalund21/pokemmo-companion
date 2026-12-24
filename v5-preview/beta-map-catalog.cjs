@@ -4,6 +4,7 @@ const {promisify}=require('node:util');
 const inflate=promisify(require('node:zlib').inflateRaw);
 const {buildRegionAccess}=require('./beta-region-access.cjs');
 const {markerAnnotation}=require('./beta-map-content-links.cjs');
+const {referenceWalks}=require('./beta-unova-mesh-walk.cjs');
 async function readViewer(index){
  const raw=await inflate(index.viewer.data,{maxOutputLength:index.viewer.plainBytes});
  if(raw.length!==index.viewer.plainBytes)throw Error('Viewer length mismatch');
@@ -51,7 +52,7 @@ async function buildCatalog(index){
   }
   return result.sort((a,b)=>a.y-b.y||a.x-b.x||a.key.localeCompare(b.key));
  }
- function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),...(matrix!=null?{matrix:String(matrix),origin:[x,y]}:{})})}
+ function add(a,label,kind,zone,cells,matrix){cells=cells.filter(Boolean);if(!cells.length)return;const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y)),w=Math.max(...cells.map(c=>c.x+c.size))-x,h=Math.max(...cells.map(c=>c.y+c.size))-y;if(w>32||h>32)return;const key=JSON.stringify([zone,matrix==null?null:String(matrix),cells.map(c=>[c.x,c.y,c.id,c.size])]);if(a.keys.has(key))return;a.keys.add(key);a.views.push({label,kind,zone,w,h,cells:cells.map(c=>({...c,x:c.x-x,y:c.y-y})),markers:overlays(zone,cells,x,y,kind,matrix),origin:[x,y],...(matrix!=null?{matrix:String(matrix)}:{})})}
  for(const z of d.zoneDirectory){if(typeof z.name!=='string'||!z.name.trim()||!Number.isInteger(z.zone))continue;let a=areas.get(z.name);if(!a){a={name:z.name,views:[],keys:new Set()};areas.set(z.name,a)}
   const rail=d.railTerrainReview?.zones?.[z.zone];
   if(rail&&idFor(rail.image)!==null){add(a,'Outdoor terrain preview','diagnostic',z.zone,[cell(0,0,rail.image,2)]);continue;}
@@ -83,10 +84,13 @@ async function buildCatalog(index){
    const matches=viewsByZone.get(m.to)||[];
    const preferred=resolveWarp(matches,v,m);
    if(preferred){const arrival=preferred.v.markers.find(p=>p.key===m.arrivalKey&&p.type==='warp');m.destination={name:preferred.a.name,zone:m.to,...(preferred.v.matrix!=null?{matrix:preferred.v.matrix}:{}),...(arrival?{arrival:[arrival.x,arrival.y]}:{})};
+    // Keep the exact inverse key only when the destination contains that
+    // actual warp marker. The Guide's reciprocal staircase check needs it.
+    if(!arrival)delete m.arrivalKey;
     if(preferred.a===a){const outside=q=>q.label==='Outdoor map'||q.label==='Town map';m.connectionLabel=preferred.v===v?'Warp within section '+m.to:outside(v)&&!outside(preferred.v)?'Enter · section '+m.to:!outside(v)&&outside(preferred.v)?'Outside · section '+m.to:'Section '+m.to;}
     else m.connectionLabel=preferred.a.name;
-   }else m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');
-   delete m.to;delete m.arrivalKey;delete m.targetName;
+   }else{m.connectionLabel=m.targetName+' · section '+m.to+(matches.length?' · destination ambiguous':'');delete m.arrivalKey;}
+   delete m.to;delete m.targetName;
   }
   // Player confirmed the three-tile south doorway in Nuvema section 392.
   // The native anchor is the left tile; widen only its unique outdoor exit.
@@ -96,7 +100,7 @@ async function buildCatalog(index){
     if(box[0]>=0&&box[1]>=0&&box[2]<=v.w&&box[3]<=v.h)m.hitbox=box;
    }
   }
-  if(v.matrix==null)continue;
+  if(v.matrix==null){const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;delete v.origin;continue;}
   const seen=new Set();
   // Adjacent native map chunks are spatial references, never evidence of a walkable boundary.
   for(const c of v.cells)for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
@@ -125,6 +129,7 @@ async function buildCatalog(index){
     if(matches.length===1)matches[0].hitbox=bounds;
    }
   }
+  const walks=referenceWalks(d,v);if(walks.length)v.referenceWalks=walks;
   delete v.origin;
  }
  const priority=v=>v.label==='Town map'||v.label==='Outdoor map'?0:v.kind==='diagnostic'?1:2;

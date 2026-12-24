@@ -331,10 +331,19 @@
   const timer=pollMs>0?setInterval(()=>void refresh(),pollMs):null;
   return {refresh,dispose(){closed=true;if(timer!==null)clearInterval(timer);controller?.abort()}};
  }
- // Original collision metadata only. A line needs unique or explicitly front-facing orthogonal
- // approaches to two exact source markers on this same complete section.
+ // Original collision metadata only. A line needs exact source markers and
+ // supported orthogonal approaches on this same complete section.
  // No inference of the current player tile, field abilities, or floor changes.
+ function pickupApproachMarker(m){
+  return m?.referenceCandidate===true&&typeof m.itemRefId==='string'&&m.itemRefId.length>0&&typeof m.nativeItemName==='string'&&m.nativeItemName.length>0&&!m.nativeTrainerName&&
+   ((m.referenceKind==='item'&&m.type==='object')||(m.referenceKind==='hidden'&&['background','interactable'].includes(m.type)));
+ }
  function guideReferenceWalk(section,unit,first,last,{portalEndpoints=false}={}){
+  const strict=referenceWalkBetween(section,unit,first,last,portalEndpoints,false);
+  if(strict||!(pickupApproachMarker(first)||pickupApproachMarker(last)))return strict;
+  return referenceWalkBetween(section,unit,first,last,portalEndpoints,true);
+ }
+ function referenceWalkBetween(section,unit,first,last,portalEndpoints,pickupEndpoints){
   if(!section?.complete_terrain||![1,32].includes(unit)||!first||!last||first.key===last.key||!Array.isArray(section.bounds)||section.bounds.length!==4||section.bounds.some(n=>!Number.isSafeInteger(n))||typeof section.walkGrid!=='string'||section.walkGrid.length>350000||(section.walkGridUnit||1)!==unit)return null;
   const [x,z,x1,z1]=section.bounds,w=(x1-x)*unit,h=(z1-z)*unit;
   if(w<=0||h<=0||w*h>262144)return null;
@@ -359,7 +368,11 @@
    // its original walkable adjacent tiles. This is one reference approach,
    // never a measured spawn point or movement across the portal itself.
    if(portalEndpoints&&m.type==='warp'||candidates.length===1)return candidates;
-   // The existing NPC/pickup rule stays strict: unique or fixed native front.
+   // Source-linked pickups can be approached on any adjacent original
+   // walkable tile; unlike an actor they do not have a facing direction.
+   // This chooses a reference approach, not the actual player's position.
+   if(pickupEndpoints&&pickupApproachMarker(m))return candidates;
+   // NPCs and unlinked raw markers still require a unique or fixed front.
    const facing=m.type==='object'||m.type==='actor'?
     m.nativeFacingMode==='fixed movement type'?m.nativeInitialFacing:m.movement===0?m.nativeRecordedFacing:null:null;
    const offsets={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};
