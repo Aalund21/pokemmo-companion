@@ -373,7 +373,11 @@ const {chromium}=require('playwright');
      ['BPRE','Kanto','4_3','Pallet Town · Oak’s lab','Pallet Town','object7',[0,0,13,14],1,/Rival Gary[\s\S]+Battle[\s\S]+Listed reward/],
      ['BPEE','Hoenn','16_0','Ever Grande City · Sidney','Ever Grande City','object0',[0,0,13,14],1,/Elite Four Sidney[\s\S]+Battle[\s\S]+Listed reward/],
      ['IPKE','Johto','86','Ecruteak City · Dance Theater','Ecruteak City','o10',[0,0,1,1],32,/Kimono Girl Zuki[\s\S]+Battle[\s\S]+Clear Bell/],
-     ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/]
+     ['CPUE','Sinnoh','201','Valley Windworks · Interior','Valley Windworks','o1',[0,0,1,1],32,/Commander Mars[\s\S]+Battle[\s\S]+Listed reward/],
+     ['BPRE','Kanto','5_4','Viridian City · Pokémon Center','Viridian City','object0',[0,0,15,10],1,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/],
+     ['BPEE','Hoenn','2_4','Oldale Town · Mart','Oldale Town','object0',[0,0,11,8],1,/Poké Mart clerk[\s\S]+Speak to the clerk to buy or sell items[\s\S]+Current stock/],
+     ['IPKE','Johto','68','Cherrygrove City · Mart','Cherrygrove City','o3',[0,0,1,1],32,/Poké Mart clerk \(original specialty counter\)[\s\S]+Check the current PokeMMO inventory/],
+     ['CPUE','Sinnoh','6','Jubilife City · Pokémon Center','Jubilife City','o3',[0,0,1,1],32,/Pokémon Center nurse[\s\S]+Talk to the nurse to restore your party/]
     ]){
      const rec=storyActors.find(r=>r.code===code&&r.section===section&&r.key===key);
      const marker=regionalMarkerAnnotation(code,section,{key,type:rec.type,script:rec.script,role:rec.role,x:rec.x,z:rec.z,graphics:rec.graphics,nativeTrainerName:rec.nativeTrainerName,nativeTrainerClass:rec.nativeTrainerClass});

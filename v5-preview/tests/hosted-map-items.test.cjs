@@ -298,7 +298,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1662);
+ assert.equal(regionalActorRecords.length,1785);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1384);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1340);
 
@@ -495,7 +495,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId);assert.equal(annotated.length,25);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,25);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -514,16 +514,18 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
 });
 
 test('area-indexed actor links are identical to exact full-registry filtering, including unknown areas',()=>{
- const {regionalActorRecords,regionalInteractionLinks}=require('../beta-map-content-links.cjs');
+ const {regionalActorRecords,regionalInteractionLinks,regionalServiceReferences}=require('../beta-map-content-links.cjs');
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const routes=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const codes={Johto:'IPKE',Sinnoh:'CPUE',Hoenn:'BPEE',Kanto:'BPRE'};
  const {regionalTradeReferences}=require('../beta-npc-references.cjs');
  const reference=(route,trades=[])=>{
   const result=Object.create(null),code=codes[route?.region];
+  const services=regionalServiceReferences(route),areaNpcs=[...(route?.npcs||[]),...services];
   for(const r of regionalActorRecords){
+   if(r.serviceKind&&!services.some(n=>n.id===r.npcId))continue;
    if(r.code!==code||r.area!==route.name||(r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>(route.items||[]).filter(i=>i.kind==='gift'&&i.id===id&&!i.identityUnknown&&!i.stageUnresolved).length===1))continue;
-   if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||(route.npcs||[]).filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||(route.npcs||[]).filter(n=>n.id===r.npcId).length!==1))continue;
+   if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||areaNpcs.filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||areaNpcs.filter(n=>n.id===r.npcId).length!==1))continue;
    const matches=trades.filter(t=>t.id===r.tradeId),trade=r.tradeId&&matches.length===1&&matches[0].source===(r.tradeSource||r.source)&&typeof matches[0].name==='string'&&matches[0].name.trim()&&typeof matches[0].input==='string'&&matches[0].input.trim()?matches[0]:null;
    const shops=r.shopName?(route.shopReferences||[]).filter(t=>t.name===r.shopName&&(t.floor||null)===(r.shopFloor||null)):[];
    const shop=shops.length>0&&r.source===(route.source?.revision||route.source?.url)&&shops.every(t=>Array.isArray(t.items)&&t.items.length&&(!Object.hasOwn(t,'badges')||Number.isInteger(t.badges)))&&new Set(shops.map(t=>t.badges??null)).size===shops.length;
@@ -812,4 +814,36 @@ test('named storyline battle markers match their exact reviewed actors without a
  assert.equal(victoria.trainerId,undefined);assert.deepEqual(victoria.giftIds,['macho-brace']);
  assert.equal(regionalActorRecords.some(r=>r.code==='BPEE'&&r.section==='0_26'&&['object1','object2','object3'].includes(r.key)),false);
  assert.equal(regionalActorRecords.some(r=>r.code==='CPUE'&&r.section==='342'&&r.key==='o2'),false);
+});
+
+
+test('source-backed healing and Mart actor roles are exactly scoped, without guessed inventory or collectible goals',()=>{
+ const {regionalActorRecords,regionalMarkerAnnotation,regionalServiceReferences,regionalInteractionLinks}=require('../beta-map-content-links.cjs');
+ const {regionalInteractionCandidate}=require('../v5-map-npc-card.js');
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../v5-route-data.js'),'utf8');
+ const routes=JSON.parse(source.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
+ const lookup=createReferenceIndex(source),regions={CPUE:'Sinnoh',IPKE:'Johto',BPRE:'Kanto',BPEE:'Hoenn'};
+ const expected=[["BPRE","5_4","object0","Viridian City","heal","Pokémon Center · 1F"],["BPRE","6_3","object2","Pewter City","mart","Poké Mart"],["BPRE","6_5","object2","Pewter City","heal","Pokémon Center · 1F"],["BPRE","7_3","object0","Cerulean City","heal","Pokémon Center · 1F"],["BPRE","7_7","object0","Cerulean City","mart","Poké Mart"],["BPRE","8_0","object0","Lavender Town","heal","Pokémon Center · 1F"],["BPRE","8_5","object0","Lavender Town","mart","Poké Mart"],["BPRE","9_1","object0","Vermilion City","heal","Pokémon Center · 1F"],["BPRE","9_5","object0","Vermilion City","mart","Poké Mart"],["BPRE","10_12","object0","Celadon City","heal","Pokémon Center · 1F"],["BPRE","11_1","object0","Fuchsia City","mart","Poké Mart"],["BPRE","11_5","object0","Fuchsia City","heal","Pokémon Center · 1F"],["BPRE","12_5","object0","Cinnabar Island","heal","Pokémon Center · 1F"],["BPRE","12_7","object0","Cinnabar Island","mart","Poké Mart"],["BPRE","13_0","object1","Indigo Plateau","heal","Pokémon Center · 1F"],["BPRE","14_5","object0","Saffron City","mart","Poké Mart"],["BPRE","14_6","object0","Saffron City","heal","Pokémon Center · 1F"],["BPRE","16_0","object0","Route 4","heal","Pokémon Center · 1F"],["BPRE","21_0","object0","Route 10","heal","Pokémon Center · 1F"],["BPRE","31_2","object0","Seven Island","mart","Poké Mart"],["BPRE","31_3","object0","Seven Island","heal","Pokémon Center · 1F"],["BPRE","33_2","object0","Two Island","heal","Pokémon Center · 1F"],["BPRE","34_1","object0","Three Island","heal","Pokémon Center · 1F"],["BPRE","34_3","object0","Three Island","mart","Poké Mart"],["BPRE","35_1","object0","Four Island","heal","Pokémon Center · 1F"],["BPRE","35_7","object0","Four Island","mart","Poké Mart"],["BPRE","36_0","object0","Five Island","heal","Pokémon Center · 1F"],["BPRE","37_0","object0","Six Island","heal","Pokémon Center · 1F"],["BPRE","37_4","object0","Six Island","mart","Poké Mart"],["BPEE","2_2","object0","Oldale Town","heal","Pokémon Center · 1F"],["BPEE","2_4","object0","Oldale Town","mart","Poké Mart"],["BPEE","3_1","object0","Dewford Town","heal","Pokémon Center · 1F"],["BPEE","4_4","object0","Lavaridge Town","mart","Poké Mart"],["BPEE","4_5","object0","Lavaridge Town","heal","Pokémon Center · 1F"],["BPEE","5_0","object0","Fallarbor Town","mart","Poké Mart"],["BPEE","5_4","object0","Fallarbor Town","heal","Pokémon Center · 1F"],["BPEE","6_3","object0","Verdanturf Town","mart","Poké Mart"],["BPEE","6_4","object0","Verdanturf Town","heal","Pokémon Center · 1F"],["BPEE","7_0","object0","Pacifidlog Town","heal","Pokémon Center · 1F"],["BPEE","8_4","object0","Petalburg City","heal","Pokémon Center · 1F"],["BPEE","8_6","object0","Petalburg City","mart","Poké Mart"],["BPEE","9_11","object0","Slateport City","heal","Pokémon Center · 1F"],["BPEE","9_13","object0","Slateport City","mart","Poké Mart"],["BPEE","10_5","object0","Mauville City","heal","Pokémon Center · 1F"],["BPEE","10_7","object0","Mauville City","mart","Poké Mart"],["BPEE","11_5","object0","Rustboro City","heal","Pokémon Center · 1F"],["BPEE","12_2","object0","Fortree City","heal","Pokémon Center · 1F"],["BPEE","12_4","object0","Fortree City","mart","Poké Mart"],["BPEE","13_6","object0","Lilycove City","heal","Pokémon Center · 1F"],["BPEE","14_3","object0","Mossdeep City","heal","Pokémon Center · 1F"],["BPEE","14_5","object0","Mossdeep City","mart","Poké Mart"],["BPEE","15_2","object0","Sootopolis City","heal","Pokémon Center · 1F"],["BPEE","15_4","object0","Sootopolis City","mart","Poké Mart"],["BPEE","16_12","object0","Ever Grande City","heal","Pokémon Center · 1F"],["BPEE","26_53","object0","Battle Frontier","heal","Pokémon Center · 1F"],["BPEE","26_55","object0","Battle Frontier","mart","Poké Mart"],["IPKE","68","o0","Cherrygrove City","mart","Poké Mart"],["IPKE","68","o3","Cherrygrove City","special-mart","Poké Mart"],["IPKE","69","o0","Cherrygrove City","heal","Pokémon Center · 1F"],["IPKE","79","o0","Ecruteak City","mart","Poké Mart"],["IPKE","79","o1","Ecruteak City","special-mart","Poké Mart"],["IPKE","81","o0","Ecruteak City","heal","Pokémon Center · 1F"],["IPKE","157","o2","Violet City","mart","Poké Mart"],["IPKE","157","o3","Violet City","special-mart","Poké Mart"],["IPKE","158","o3","Violet City","heal","Pokémon Center · 1F"],["IPKE","165","o0","Azalea Town","mart","Poké Mart"],["IPKE","165","o3","Azalea Town","special-mart","Poké Mart"],["IPKE","166","o6","Azalea Town","heal","Pokémon Center · 1F"],["IPKE","169","o3","Route 32","heal","Pokémon Center · 1F"],["IPKE","185","o0","Goldenrod City","heal","Pokémon Center · 1F"],["IPKE","226","o0","Olivine City","heal","Pokémon Center · 1F"],["IPKE","227","o0","Olivine City","mart","Poké Mart"],["IPKE","227","o5","Olivine City","special-mart","Poké Mart"],["IPKE","236","o3","Cianwood City","heal","Pokémon Center · 1F"],["IPKE","246","o2","Mahogany Town","heal","Pokémon Center · 1F"],["IPKE","292","o0","Blackthorn City","mart","Poké Mart"],["IPKE","292","o1","Blackthorn City","special-mart","Poké Mart"],["IPKE","293","o3","Blackthorn City","heal","Pokémon Center · 1F"],["IPKE","514","o0","Mt. Silver","heal","Pokémon Center · 1F"],["IPKE","528","o0","Frontier Access","heal","Pokémon Center · 1F"],["IPKE","530","o1","Frontier Access","special-mart","Poké Mart"],["IPKE","534","o0","Safari Zone Gate","heal","Pokémon Center · 1F"],["CPUE","34","o2","Canalave City","mart","Poké Mart"],["CPUE","34","o4","Canalave City","special-mart","Poké Mart"],["CPUE","36","o1","Canalave City","heal","Pokémon Center · 1F"],["CPUE","443","o0","Celestic Town","heal","Pokémon Center · 1F"],["CPUE","66","o2","Eterna City","mart","Poké Mart"],["CPUE","66","o3","Eterna City","special-mart","Poké Mart"],["CPUE","69","o3","Eterna City","heal","Pokémon Center · 1F"],["CPUE","191","o2","Fight Area","mart","Poké Mart"],["CPUE","189","o0","Fight Area","heal","Pokémon Center · 1F"],["CPUE","427","o2","Floaroma Town","mart","Poké Mart"],["CPUE","427","o3","Floaroma Town","special-mart","Poké Mart"],["CPUE","428","o2","Floaroma Town","heal","Pokémon Center · 1F"],["CPUE","87","o0","Hearthome City","mart","Poké Mart"],["CPUE","87","o3","Hearthome City","special-mart","Poké Mart"],["CPUE","101","o0","Hearthome City","heal","Pokémon Center · 1F"],["CPUE","4","o2","Jubilife City","mart","Poké Mart"],["CPUE","4","o3","Jubilife City","special-mart","Poké Mart"],["CPUE","6","o3","Jubilife City","heal","Pokémon Center · 1F"],["CPUE","46","o2","Oreburgh City","mart","Poké Mart"],["CPUE","46","o3","Oreburgh City","special-mart","Poké Mart"],["CPUE","48","o3","Oreburgh City","heal","Pokémon Center · 1F"],["CPUE","121","o0","Pastoria City","mart","Poké Mart"],["CPUE","121","o3","Pastoria City","special-mart","Poké Mart"],["CPUE","123","o0","Pastoria City","heal","Pokémon Center · 1F"],["CPUE","175","o3","Pokémon League","heal","Pokémon League · north Pokémon Center"],["CPUE","173","o0","Pokémon League","heal","Pokémon League · south Pokémon Center"],["CPUE","459","o0","Resort Area","heal","Pokémon Center · 1F"],["CPUE","419","o0","Sandgem Town","mart","Poké Mart"],["CPUE","420","o3","Sandgem Town","heal","Pokémon Center · 1F"],["CPUE","166","o0","Snowpoint City","mart","Poké Mart"],["CPUE","166","o4","Snowpoint City","special-mart","Poké Mart"],["CPUE","168","o0","Snowpoint City","heal","Pokémon Center · 1F"],["CPUE","434","o0","Solaceon Town","mart","Poké Mart"],["CPUE","434","o3","Solaceon Town","special-mart","Poké Mart"],["CPUE","435","o0","Solaceon Town","heal","Pokémon Center · 1F"],["CPUE","153","o0","Sunyshore City","mart","Poké Mart"],["CPUE","153","o4","Sunyshore City","special-mart","Poké Mart"],["CPUE","151","o0","Sunyshore City","heal","Pokémon Center · 1F"],["CPUE","451","o2","Survival Area","mart","Poké Mart"],["CPUE","452","o0","Survival Area","heal","Pokémon Center · 1F"],["CPUE","134","o0","Veilstone City","heal","Pokémon Center · 1F"]];
+ for(const [code,section,key,area,kind,location] of expected){
+  const r=regionalActorRecords.find(r=>r.code===code&&r.section===section&&r.key===key);
+  const {type,script,role,x,z,graphics}=r,anchor={key,type,script,role,x,z,graphics};
+  const marker={...regionalMarkerAnnotation(code,section,anchor),type:'regional',sectionId:section};
+  const ref=lookup(area,regions[code]),card=regionalInteractionCandidate(marker,ref);
+  assert.ok(card,code+' '+section+' '+key);assert.equal(card.npc.id,r.npcId);
+  assert.equal(card.npc.location,location);assert.deepEqual(card.npc.itemIds,[]);assert.deepEqual(card.gifts,[]);
+  assert.equal(card.trainer,undefined);assert.equal(card.shops,undefined);assert.equal(card.trade,undefined);
+  assert.match(card.npc.role,kind==='heal'?/restore your party/:/stock, prices and badge requirements/);
+  assert.equal(regionalInteractionCandidate({...marker,referenceNpc:false},ref),null);
+  assert.equal(regionalInteractionCandidate(marker,{...ref,npcs:[...ref.npcs,card.npc]}),null);
+  assert.equal(regionalInteractionCandidate({...marker,sectionId:'wrong'},ref),null);
+  assert.equal(regionalMarkerAnnotation(code,section,{...anchor,x:x+1}).referenceNpc,undefined);
+  const route=routes.find(q=>q.name===area&&q.region===regions[code]);
+  assert.ok(regionalServiceReferences(route).some(n=>n.id===r.npcId));
+  const duplicate={...route,npcs:[...(route.npcs||[]),card.npc]};
+  assert.equal(regionalInteractionLinks(duplicate)[section+':'+key],undefined);
+  assert.ok(!regionalServiceReferences({...route,id:null}).length);
+ }
+ const league=lookup('Pokémon League','Sinnoh').npcs.filter(n=>n.id.startsWith('map-service:'));
+ assert.deepEqual(league.map(n=>n.location).sort(),['Pokémon League · north Pokémon Center','Pokémon League · south Pokémon Center']);
+ assert.equal(lookup('Frontier Access','Johto').mapInteractionLinks['530:o0'].shopName,'Pokémon MART');
 });
