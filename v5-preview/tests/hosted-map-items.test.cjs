@@ -303,7 +303,7 @@ test('regional gift actors require exact area, section, marker and script; gifts
  const bundle=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8');
  const rows=JSON.parse(bundle.trim().replace(/^const V5Routes=/,'').replace(/;$/,''));
  const lookup=createReferenceIndex(bundle);
- assert.equal(regionalActorRecords.length,1879);
+ assert.equal(regionalActorRecords.length,1885);
  assert.equal(regionalActorRecords.filter(r=>r.trainerId).length,1405);
  assert.equal(new Set(regionalActorRecords.filter(r=>r.trainerId).map(r=>r.trainerId)).size,1357);
 
@@ -500,7 +500,7 @@ test('non-collectible NPC services require exact reviewed actor and scoped canon
  const lookup=createReferenceIndex(bundle),regions={IPKE:'Johto',CPUE:'Sinnoh',BPEE:'Hoenn',BPRE:'Kanto'};
  const marsh=lookup('Great Marsh','Sinnoh');assert.equal(marsh.collectibles.length,14);
  assert.equal(marsh.gifts.length,0);
- const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,30);
+ const annotated=regionalActorRecords.filter(r=>r.npcId&&!r.serviceKind);assert.equal(annotated.length,36);
  for(const r of annotated){
   const {key,type,role,script,x,z,graphics}=r;const original={key,type,role,script,x,z,graphics};
   const m={...regionalMarkerAnnotation(r.code,r.section,original),type:'regional',sectionId:r.section};
@@ -1693,4 +1693,32 @@ test('five Sinnoh story scenes resolve only the named original actors and never 
  }
  const school=lookup('Trainers’ School','Sinnoh');
  assert.equal(school.area,'Jubilife City');assert.equal(school.requestedArea,'Trainers’ School');assert.equal(school.mapReferenceAlias,true);assert.equal(lookup('Trainers’ School','Hoenn'),null);
+});
+
+test('six story obstacles bind exact phase-scoped map references, separate from items, battles and progress',()=>{
+ const fs=require('node:fs'),raw=fs.readFileSync(require('node:path').join(__dirname,'../v5-route-data.js'),'utf8'),routes=JSON.parse(raw.slice(raw.indexOf('['),raw.lastIndexOf(']')+1)),lookup=createReferenceIndex(raw),C=require('../v5-challenge.js'),Q=require('../v5-map-npc-card.js'),R=require('../beta-map-content-links.cjs');
+ for(const [rid,event,id,code,section,key] of [["kanto:route-12","kanto-route12-snorlax","snorlax-roadblock","BPRE","3_30","object4"],["kanto:route-16","route16-snorlax-clearance","snorlax-roadblock","BPRE","3_34","object9"],["kanto:route-8","kanto-route8-tea","saffron-tea-guard","BPRE","20_0","object0"],["kanto:celadon-city",null,"game-corner-poster","BPRE","10_14","background34"],["johto:route-36","route-36-sudowoodo","sudowoodo-roadblock","IPKE","40","o4"],["johto:lake-of-rage","johto-rage-boss","red-gyarados-story","IPKE","88","o3"]]){
+  const route=routes.find(r=>r.id===rid),before=JSON.stringify(route),ref=lookup(route.name,route.region),npc='interaction:'+rid+':'+id,goal=JSON.stringify([rid,'npcs',npc]);
+  if(event){const action=JSON.stringify([rid,'guide-action',event]);assert.equal(C.guideMapObjectiveKey(route,action),goal)}
+  const d=Q.guideObjectiveDescriptor(ref,goal),r=R.regionalActorRecords.find(x=>x.code===code&&x.section===section&&x.key===key&&x.npcId===npc);assert.equal(d.section,section);assert.equal(d.key,key);assert(r);
+  const m=R.regionalMarkerAnnotation(code,section,r);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,section,[m]),m);
+  const card=Q.regionalInteractionCandidate({...m,type:'regional',sectionId:section},ref);assert.equal(card.npc.id,npc);assert.deepEqual(card.gifts,[]);assert.equal(card.trainer,undefined);
+  if(id==='snorlax-roadblock'){
+   const item=R.regionalRecords.find(x=>x.code===code&&x.section===section&&x.id==='leftovers');assert(item);assert.equal(item.x,r.x);assert.equal(item.z,r.z);
+   assert.equal(m.referenceSharedTilePhase,true);assert.equal(Q.guideObjectiveMarker(d,section,[R.regionalMarkerAnnotation(code,section,item),m]),m);
+  }
+  assert.equal(Q.guideObjectiveMarker(d,section,[m,m]),null);assert.equal(Q.guideObjectiveMarker(d,section,[R.regionalMarkerAnnotation(code,section,{...r,x:r.x+1})]),null);assert.equal(JSON.stringify(route),before);
+ }
+ for(const [rid,event,area,goal] of [
+  ['kanto:rocket-game-corner','kanto-hideout-poster','Celadon City',['kanto:celadon-city','npcs','interaction:kanto:celadon-city:game-corner-poster']],
+  ['johto:goldenrod-city','radio-disguise','Goldenrod Tunnel',['johto:goldenrod-tunnel','npcs','interaction:johto:goldenrod-tunnel:rocket-uniform-grunt']]
+ ]){
+  const route=routes.find(r=>r.id===rid),key=JSON.stringify([rid,'guide-action',event]),target={keys:[key],action:{key,kind:'guide'},done:false};const before=JSON.stringify(route);
+  assert.equal(C.guideMapStepKey(route,target),null);
+  const location=C.guideMapStepLocation(route,target);assert.deepEqual(location,{area,goal:JSON.stringify(goal),crossArea:true});
+  const ref=lookup(area,route.region),d=Q.guideObjectiveDescriptor(ref,location.goal),r=R.regionalActorRecords.find(x=>x.npcId===goal[2]);
+  assert(d&&r);assert.equal(Q.guideObjectiveMarker(d,r.section,[R.regionalMarkerAnnotation(r.code,r.section,r)]).referenceMapOnly,true);
+  for(const patch of [{done:true},{action:null},{keys:[key,key]}])assert.equal(C.guideMapStepLocation(route,{...target,...patch}),null);
+  assert.equal(C.guideMapStepLocation({...route,region:'Sinnoh'},target),null);assert.equal(JSON.stringify(route),before);
+ }
 });

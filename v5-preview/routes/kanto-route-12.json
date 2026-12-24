@@ -327,5 +327,17 @@
       "requirementMode": "mandatory",
       "note": "Separate eastern Snorlax blockade; use the Poké Flute and resolve this encounter. Exact junction tiles remain unreviewed."
     }
+  ],
+  "npcs": [
+    {
+      "name": "Snorlax (Route 12 obstruction)",
+      "location": "Route 12 junction",
+      "role": "Use the Poké Flute on this sleeping Snorlax and resolve the encounter to clear the road. Catching it is optional for route clearance; this is not the separate Route 16 encounter.",
+      "source": "https://forums.pokemmo.com/index.php?/topic/76529-storyline-guide-kanto-johto-hoenn-sinnoh-unova-complete-walkthrough-all-items-hidden-items/",
+      "kind": "Story encounter",
+      "id": "interaction:kanto:route-12:snorlax-roadblock",
+      "itemIds": [],
+      "verification": "Community PokeMMO source and reviewed original map interaction; current gameplay state and location not certified."
+    }
   ]
 }

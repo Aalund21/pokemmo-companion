@@ -505,6 +505,35 @@ const {chromium}=require('playwright');
      await read(pattern);
      await page.evaluate(()=>sinnohSceneView.dispose());
     }
+    // Before/after state differs on the same tile: Snorlax is an encounter,
+    // Leftovers is a separate hidden pickup. Neither can overwrite the other.
+    for(const [area,section,key,bounds] of [['Route 12','3_30','object4',[0,0,24,120]],['Route 16','3_34','object9',[0,0,48,20]]]){
+     const rec=storyActors.find(r=>r.code==='BPRE'&&r.section===section&&r.key===key);
+     const R=require('../beta-map-content-links.cjs'),item=R.regionalRecords.find(r=>r.code==='BPRE'&&r.section===section&&r.id==='leftovers'),marker=regionalMarkerAnnotation('BPRE',section,rec);
+     const pickup=regionalMarkerAnnotation('BPRE',section,{...item,nativeItemName:item.originalName});
+     const ref=readFirst(area,'Kanto'),goal=require('../v5-map-npc-card.js').guideObjectiveDescriptor(ref,JSON.stringify([ref.routeId,'npcs',rec.npcId]));
+     assert(goal&&marker.referenceSharedTilePhase&&pickup.itemRefId==='leftovers');
+     await page.evaluate(({area,section,bounds,marker,pickup,goal})=>{
+      document.querySelector('main').replaceChildren();
+      const api=V5IncrementalMapViewer,release='a'.repeat(64),directory={names:{[section]:area},groups:{[area]:[section]},unit:1};
+      const json=data=>new Response(JSON.stringify(data),{status:200,headers:{'content-type':'application/json'}});
+      const client=api.createClient(async url=>{
+       if(url.endsWith('/release'))return json({schema:1,release,regions:Object.values(api.codes)});
+       return json({schema:1,release,region:'BPRE',sectionId:section,payload:{sectionId:section,region:'BPRE',section:{bounds,complete_terrain:true,cells:[{x:0,z:0,w:bounds[2],h:bounds[3]}],markers:[marker,pickup]},images:{}}});
+      });
+      window.phaseView=api.mount({host:document.querySelector('main'),regionName:'Kanto',release,directory,client,guideTargets:{goal},onBack:()=>{},onLegacy:()=>{}});
+      return phaseView.open(section);
+     },{area,section,bounds,marker,pickup,goal});
+     await page.locator('[data-guide-objective-pin]').waitFor();
+     assert.equal(await page.locator('[data-guide-reference-path]').count(),0);
+     await page.getByRole('button',{name:'Inspect Leftovers',exact:true}).click();
+     await card.getByRole('heading',{name:'Interactions at this tile'}).waitFor();
+     await card.getByRole('button',{name:'Story encounter · '+rec.name,exact:true}).click();
+     await read(/Snorlax[\s\S]+Poké Flute/);
+     await page.getByRole('button',{name:'Inspect Leftovers',exact:true}).click();
+     await card.getByRole('button',{name:'Hidden item · Leftovers',exact:true}).click();await read(/Leftovers[\s\S]+Hidden item/);
+     await page.evaluate(()=>phaseView.dispose());
+    }
     // Dojo balls are different selected objects, but the reward choice is exclusive.
     const dojo=storyActors.filter(r=>r.code==='BPRE'&&r.section==='14_2'&&['object4','object5','object6'].includes(r.key)).map(r=>{
      const {key,type,script,role,x,z,graphics,nativeTrainerName,nativeTrainerClass}=r;
