@@ -2227,3 +2227,15 @@ test('Dojo choices open the shared room and individual reward balls without doub
  for(let i=0;i<2;i++){const d=Q.guideObjectiveDescriptor(ref,keys[i]),r=R.regionalActorRecords.find(x=>x.code==='BPRE'&&x.section==='14_2'&&x.key==='object'+(5+i)),m=R.regionalMarkerAnnotation('BPRE','14_2',r);assert.equal(d.key,r.key);assert.equal(m.referenceMapOnly,true);assert.equal(Q.guideObjectiveMarker(d,'14_2',[m]),m);assert.equal(Q.regionalInteractionCandidate({...m,type:'regional',sectionId:'14_2'},ref).gifts[0].id,ids[i]);assert.equal(Q.guideObjectiveDescriptor({...ref,mapInteractionLinks:{...ref.mapInteractionLinks,'14_2:object4':{...ref.mapInteractionLinks['14_2:object4'],giftIds:[ids[i]]}}},keys[i]),null);}
  const checks=tools.setCompletion(route,'items',ids[0],{},true);assert.equal(tools.completion(route,'items',route.items.find(i=>i.id===ids[1]),checks).excluded,true);
 });
+
+
+test('isolated publisher reader can load the exact deployed Unova module set without regional card code',()=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'unova-reader-module-set-'));
+ try{
+  for(const name of ['beta-unova-map-active.cjs','beta-map-archive.cjs','beta-map-catalog.cjs','beta-map-content-links.cjs','beta-region-access.cjs'])fs.copyFileSync(path.join(__dirname,'..',name),path.join(dir,name));
+  assert.equal(fs.existsSync(path.join(dir,'v5-map-npc-card.js')),false);
+  assert(require(path.join(dir,'beta-unova-map-active.cjs')));
+  assert.equal(typeof require(path.join(dir,'beta-map-content-links.cjs')).markerAnnotation,'function');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

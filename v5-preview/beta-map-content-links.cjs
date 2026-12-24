@@ -1,5 +1,4 @@
 'use strict';
-const {trainerSignatureMatch}=require('./v5-map-npc-card.js');
 // Source-backed candidates on existing, addressable native map records.
 // No new coordinates are generated. The anchor/script/sprite must still match
 // the reviewed metadata; the PokeMMO sources support the activity/landmark,
@@ -3953,7 +3952,9 @@ function regionalInteractionLinks(route,trades=[]){
  for(const r of actors){
   if(r.serviceKind&&!serviceIds.has(r.npcId))continue;
   if((r.trainerId&&(route.trainers||[]).filter(t=>t.id===r.trainerId).length!==1)||!r.giftIds.every(id=>(route.items||[]).filter(i=>i.kind==='gift'&&i.id===id&&!i.identityUnknown&&!i.stageUnresolved).length===1))continue;
-  if(r.trainerSignature&&!trainerSignatureMatch(route.trainers,r.trainerId,r.trainerSignature))continue;
+  // The isolated Unova archive reader never resolves regional trainer cards.
+  // Load the shared signature rule only where the full companion needs it.
+  if(r.trainerSignature&&!require('./v5-map-npc-card.js').trainerSignatureMatch(route.trainers,r.trainerId,r.trainerSignature))continue;
   // Non-reward NPC cards must bind exactly one explicit source-listed role.
   // Never turn a generic conversation or random reward into a collectible.
   if(r.npcId&&(r.trainerId||r.giftIds.length||r.shopName||areaNpcs.filter(n=>n.id===r.npcId&&n.name===r.name&&typeof n.role==='string'&&n.role.trim()&&typeof n.location==='string'&&n.location.trim()&&typeof n.source==='string'&&n.source===r.source&&Array.isArray(n.itemIds)&&n.itemIds.length===0).length!==1||areaNpcs.filter(n=>n.id===r.npcId).length!==1))continue;
