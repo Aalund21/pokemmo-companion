@@ -964,11 +964,12 @@ const {chromium}=require('playwright');
     const towerPickup=(d,x,z)=>({key:d.key,type:d.expected==='hidden'?'background':'object',script:d.script,x,z,referenceCandidate:true,referenceKind:d.expected,referenceArea:'Pokémon Tower',itemRefId:d.id,role:d.expected==='hidden'?'Hidden item':'Item ball appearance',nativeItemName:d.expected==='hidden'?'TinyMushroom':'Escape Rope'});
     const towerStair=(key,x,target)=>({key,type:'warp',status:'linked',x,z:10,target,arrival:[x,10]});
     const towerFloor=markers=>({bounds:[0,0,24,20],complete_terrain:true,cells:[{x:0,z:0,w:24,h:20}],walkGrid:Buffer.alloc(480,3).toString('base64'),markers});
-    let towerMiddleStale=false;
+    const towerPartialGoal=JSON.stringify([towerRef.routeId,'items','nugget-5f-south-side']),towerPartialDesc=towerDesc(towerRef,towerPartialGoal);
+    let towerPartial=false,towerMiddleStale=false;
     const towerFloors=()=>({
      '1_90':towerFloor([towerPickup(towerPriorDesc,0,6),towerStair('w1',18,'1_91')]),
      '1_91':towerFloor([towerMiddleStale?{...towerStair('w1',18,'1_90'),arrival:[17,10]}:towerStair('w1',18,'1_90'),towerStair('w0',4,'1_92')]),
-     '1_92':towerFloor([towerStair('w0',4,'1_91'),towerStair('w1',18,'1_93'),towerPickup(towerGoalDesc,23,14)]),
+     '1_92':{...towerFloor([towerStair('w0',4,'1_91'),towerStair('w1',18,'1_93'),towerPickup(towerPartial?towerPartialDesc:towerGoalDesc,23,14)]),...(towerPartial?{walkGrid:Buffer.alloc(480).toString('base64')}:{})},
      '1_93':towerFloor([towerStair('w1',18,'1_92')])
     });
     // Verify the fixture itself against the production exact marker matcher
@@ -1232,7 +1233,15 @@ const {chromium}=require('playwright');
     await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next objective"]').waitFor();
     assert.equal(await guideFrame.getByLabel('Browse sections in this area').inputValue(),'1_92');
     assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
-    towerMiddleStale=false;
+    towerMiddleStale=false;towerPartial=true;
+    await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Kanto',area:'Pokémon Tower',goal:towerPartialGoal,fromGoal:towerPrior}));
+    await guideFrame.locator('[data-guide-reference-path][aria-label*="partial journey"]').waitFor({state:'attached'});
+    await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 4F',exact:true}).click();
+    await guideFrame.locator('[data-guide-reference-path][aria-label*="partial journey"]').waitFor({state:'attached'});
+    await guideFrame.getByRole('button',{name:'Open Pokémon Tower · 5F',exact:true}).click();
+    await guideFrame.locator('[data-guide-objective-pin][aria-label*="Next objective"]').waitFor();
+    assert.equal(await guideFrame.locator('[data-guide-reference-path]').count(),0);
+    towerPartial=false;
     await page.goto(guideHost+'/?'+new URLSearchParams({guide:'1',region:'Unova',area:'Route 5',goal:r5Potion}));
     await guideFrame.locator('[data-guide-objective-pin]').waitFor();
     const potionStyle=await guideFrame.locator('[data-guide-objective-pin]').getAttribute('style');

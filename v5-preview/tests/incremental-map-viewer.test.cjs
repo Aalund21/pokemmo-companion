@@ -262,6 +262,11 @@ test('direct cross-floor Guide reference requires a unique reciprocal door and s
  rooms.upper=room([{...back,arrival:[3,2]},end]);assert.equal(await planGuidePortalConnection(args),null);
  rooms.upper=room([{...back,reciprocal:false},end]);assert.equal(await planGuidePortalConnection(args),null);
  rooms.upper=room([{...back,footprint:[2,1]},end]);assert.equal(await planGuidePortalConnection(args),null);
+ for(const blocked of [{conditional:true},{oneWay:true},{requires:['Cut']},{requires:'unknown'},{requires:null}]){
+  rooms.lower=room([start,{...door,...blocked}]);rooms.upper=room([back,end]);assert.equal(await planGuidePortalConnection(args),null);
+  rooms.lower=room([start,door]);rooms.upper=room([{...back,...blocked},end]);assert.equal(await planGuidePortalConnection(args),null);
+ }
+ assert.equal(result.door.strictReciprocal,true);assert.equal(result.back.strictReciprocal,true);
  rooms.upper=room([back,end,{type:'object',x:2,z:2}]);
  const partial=await planGuidePortalConnection(args);assert.equal(partial.partial,true);assert.equal(partial.sourceLeg,true);assert.equal(partial.destinationLeg,false);
  rooms.lower=room([start,door,{type:'object',x:2,z:2}]);assert.equal(await planGuidePortalConnection(args),null);
@@ -310,6 +315,11 @@ test('first objective uses a uniquely connected original main-section entrance, 
  assert.equal(await planGuideEntranceConnection({...args,targets:{goal,prior:goal}}),null);
  rooms.main=section([{...exit,arrival:[1,1]}]);assert.equal(await planGuideEntranceConnection(args),null);
  rooms.main=section([exit,{...exit,key:'duplicate'}]);assert.equal(await planGuideEntranceConnection(args),null);
+ for(const blocked of [{conditional:true},{oneWay:true},{requires:['Surf']},{requires:'unknown'},{requires:null}]){
+  rooms.main=section([{...exit,...blocked}]);rooms.room=section([entry,end]);assert.equal(await planGuideEntranceConnection(args),null);
+  rooms.main=section([exit]);rooms.room=section([{...entry,...blocked},end]);calls=[];assert.equal(await planGuideEntranceConnection(args),null);assert.deepEqual(calls,['room']);
+ }
+ assert.equal(plan.back.strictReciprocal,true);
  rooms.main=section([exit]);rooms.room=section([entry,end,{type:'object',x:2,z:2}]);calls=[];assert.equal(await planGuideEntranceConnection(args),null);assert.deepEqual(calls,['room']);
 });
 test('regional PokeMMO raid and past-event references use exact source area, never map coordinates',()=>{
@@ -462,4 +472,40 @@ test('the Works Key gated Windworks door gets a reference pin only after its rea
  inverse={...inverse,arrival:[243,655]};assert.equal(await V.verifyGuideExitTargets(args),null);
  const m=Q.guideObjectiveMarker(goal,'200',[goal.goal]);assert.equal(m.referenceMapOnly,true);
  assert.equal(V.guideReferenceWalk({complete_terrain:true,bounds:[7,20,8,21],walkGridUnit:32,walkGrid:Buffer.alloc(1024,3).toString('base64'),markers:[]},32,{type:'object',key:'start',x:240,z:650},m,{portalEndpoints:true}),null);
+});
+
+test('audited partial Violet City, Pokémon Tower and Sinnoh corridors keep intermediate legs and forbid invented endpoints',async()=>{
+ const V=require('../v5-incremental-map-viewer.js'),Q=require('../v5-map-npc-card.js'),release='a'.repeat(64);
+ const fixture=(code,region,area,unit,ids,labels,bounds,doors,first,last,blocked)=>{
+  const directory={unit,names:Object.fromEntries(ids.map((id,i)=>[id,labels[i]])),groups:{[area]:ids}};
+  const grid=(b,ok)=>Buffer.alloc((b[2]-b[0])*(b[3]-b[1])*unit*unit,ok?3:0).toString('base64');
+  const rooms=Object.fromEntries(ids.map((id,i)=>{const b=bounds[i];return [id,{section:{bounds:b,complete_terrain:true,walkGridUnit:unit,walkGrid:grid(b,i!==blocked),cells:[{x:b[0],z:b[1],w:b[2]-b[0],h:b[3]-b[1]}],markers:[]}}]}));
+  const marker=(v)=>({key:v.key,type:'object',script:2,x:v.x,z:v.z,referenceCandidate:true,referenceArea:area,referenceKind:v.kind==='trainers'?'interaction':'item',referenceTrainer:v.kind==='trainers',itemRefId:v.id,nativeItemName:v.kind==='items'?'Potion':undefined,nativeFacingMode:'fixed movement type',nativeInitialFacing:'south'});
+  const desc=(v,s)=>({section:s,key:v.key,script:2,expected:v.kind==='trainers'?'interaction':'item',kind:v.kind,id:v.id,area,region});
+  rooms[ids[0]].section.markers.push(marker(first));rooms[ids.at(-1)].section.markers.push(marker(last));
+  for(let i=0;i<doors.length;i++){const [[key,x,z],[back,bx,bz]]=doors[i];rooms[ids[i]].section.markers.push({key,type:'warp',status:'linked',x,z,target:ids[i+1],arrival:[bx,bz]});rooms[ids[i+1]].section.markers.push({key:back,type:'warp',status:'linked',x:bx,z:bz,target:ids[i],arrival:[x,z]});}
+  const client={async section(c,id,sha){assert.equal(c,code);assert.equal(sha,release);return rooms[id]}};
+  const prior=desc(first,ids[0]),goal=desc(last,ids.at(-1));return {opts:{client,region:code,release,directory,targets:{prior,goal},matcher:Q.guideObjectiveMarker,areaResolver:Q.regionalAreaName},rooms,grid};
+ };
+ const violet=fixture('IPKE','Johto','Violet City',32,['135','73','157'],['Violet City · Gym','Violet City','Violet City · Poké Mart'],[[0,0,1,1],[14,7,16,9],[0,0,1,1]],[[['w0',15,28],['w2',479,257]],[['w10',469,257],['w0',4,11]]],{key:'o0',id:'npc:johto:violet-city:gym-leader-falkner',kind:'trainers',x:15,z:4},{key:'o4',id:'mart-egg',kind:'items',x:6,z:8},0);
+ const p=await V.planGuidePortalConnection(violet.opts);assert(p?.partial);assert.deepEqual(p.rooms.map(r=>r.walkSupported),[false,true,true]);
+ assert.equal(await V.planGuidePortalConnection({...violet.opts,targets:{prior:violet.opts.targets.goal,goal:violet.opts.targets.prior}}),null);
+ const mid=violet.rooms['73'].section,save=mid.walkGrid;mid.walkGrid=violet.grid(mid.bounds,false);assert.equal(await V.planGuidePortalConnection(violet.opts),null);mid.walkGrid=save;
+ const dest=violet.rooms['157'].section,old=dest.walkGrid;dest.walkGrid=violet.grid(dest.bounds,false);assert.equal(await V.planGuidePortalConnection(violet.opts),null);dest.walkGrid=old;
+ const m=dest.markers[0];m.referenceMapOnly=true;assert.equal(await V.planGuidePortalConnection(violet.opts),null);delete m.referenceMapOnly;
+ const orig=mid.markers[1].arrival;mid.markers[1].arrival=[4,12];assert.equal(await V.planGuidePortalConnection(violet.opts),null);mid.markers[1].arrival=orig;
+ const tower=fixture('BPRE','Kanto','Pokémon Tower',1,['1_90','1_91','1_92'],['Pokémon Tower · 3F','Pokémon Tower · 4F','Pokémon Tower · 5F'],[[0,0,24,20],[0,0,24,20],[0,0,24,20]],[[['w1',18,10],['w1',18,10]],[['w0',4,10],['w0',4,10]]],{key:'object3',id:'escape-rope-3f-ne-of-west-stairs',kind:'items',x:0,z:6},{key:'object5',id:'nugget-5f-south-side',kind:'items',x:23,z:14},2);
+ const f=await V.planGuidePortalConnection(tower.opts);assert.deepEqual(f.rooms.map(r=>r.walkSupported),[true,true,false]);assert(f.partial);
+ const reverse=await V.planGuidePortalConnection({...tower.opts,targets:{prior:tower.opts.targets.goal,goal:tower.opts.targets.prior}});assert.deepEqual(reverse.rooms.map(r=>r.walkSupported),[false,true,true]);
+ tower.rooms['1_92'].section.markers[0].itemRefId='unknown';assert.equal(await V.planGuidePortalConnection({...tower.opts,targets:{...tower.opts.targets,goal:{...tower.opts.targets.goal,id:'unknown'}}}),null);
+ const island=fixture('CPUE','Sinnoh','Iron Island',32,['288','289','290'],['Iron Island','Iron Island · 1F','Iron Island · B1F left room'],[[3,15,4,16],[0,0,1,1],[0,0,1,1]],[[['w1',117,489],['w0',6,8]],[['w1',4,3],['w0',15,3]]],{key:'b0',id:'star-piece-exterior',kind:'items',x:113,z:495},{key:'o2',id:'protector',kind:'items',x:12,z:7},0);
+ const ip=await V.planGuidePortalConnection(island.opts);assert(ip?.partial);assert.deepEqual(ip.rooms.map(r=>r.walkSupported),[false,true,true]);
+ const ir=await V.planGuidePortalConnection({...island.opts,targets:{prior:island.opts.targets.goal,goal:island.opts.targets.prior}});assert.deepEqual(ir.rooms.map(r=>r.walkSupported),[true,true,false]);
+ const stair=island.rooms['289'].section.markers.find(m=>m.key==='w1');stair.conditional=true;assert.equal(await V.planGuidePortalConnection(island.opts),null);delete stair.conditional;
+ const eterna=fixture('CPUE','Sinnoh','Eterna City',32,['65','76','77'],['Eterna City','Eterna City · section 76','Eterna City · section 77'],[[9,16,11,18],[0,0,1,1],[0,0,1,1]],[[['w4',315,548],['w0',11,12]],[['w1',15,3],['w0',8,3]]],{key:'b4',id:'moon',kind:'items',x:347,z:517},{key:'o0',id:'recycle',kind:'items',x:12,z:8},0);
+ const ep=await V.planGuidePortalConnection(eterna.opts);assert.deepEqual(ep.rooms.map(r=>r.walkSupported),[false,true,true]);assert(ep.partial);
+ eterna.rooms['65'].section.markers[0].itemRefId='unreviewed';assert.equal(await V.planGuidePortalConnection({...eterna.opts,targets:{...eterna.opts.targets,prior:{...eterna.opts.targets.prior,id:'unreviewed'}}}),null);
+ const chateau=fixture('CPUE','Sinnoh','Old Chateau',32,['296','295','298','299'],['Old Chateau · Dining area','Old Chateau · section 295','Old Chateau · Corridor','Old Chateau · Back west room'],[[0,0,2,1],[0,0,1,1],[0,0,2,1],[0,0,1,1]],[[['w0',19,11],['w2',9,5]],[['w3',9,2],['w0',19,5]],[['w1',4,2],['w0',4,7]]],{key:'o2',id:'big-pearl',kind:'items',x:28,z:10},{key:'o0',id:'dread-plate',kind:'items',x:3,z:3},0);
+ const cp=await V.planGuidePortalConnection(chateau.opts);assert.deepEqual(cp.rooms.map(r=>r.walkSupported),[false,true,true,true]);assert(cp.partial);
+ chateau.opts.directory.names['298']='wrong corridor';assert.equal(await V.planGuidePortalConnection(chateau.opts),null);
 });
