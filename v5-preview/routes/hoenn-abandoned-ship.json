@@ -78,12 +78,13 @@
       "id": "dive-area-revive-1",
       "name": "Revive",
       "kind": "item",
-      "location": "Northern half",
-      "floor": "Dive area",
+      "location": "Northern 1F cabin, north of Young Couple Kira & Dan and near Ruin Maniac Garrison. Reach the ship using Surf; this pickup is outside the underwater locked-room branch.",
+      "floor": "1F",
       "quantity": null,
       "requires": [
-        "Dive"
-      ]
+        "Surf"
+      ],
+      "note": "PokeMMO walkthrough separates this cabin from the Dive detour; exact current interaction tile is a source-backed reference."
     },
     {
       "id": "b1f-locked-rooms-luxury-ball-1",
@@ -166,11 +167,14 @@
       "id": "lower-deck-water-stone-1",
       "name": "Water Stone",
       "kind": "item",
-      "location": "West half of room",
-      "floor": "Lower deck",
+      "location": "Room 3 on the lower locked-room deck, reached through the underwater passage; Water Stone west of the Room 1 Key.",
+      "floor": "B1F",
       "quantity": null,
-      "requires": [],
-      "requirementsUnknown": true
+      "requires": [
+        "Surf",
+        "Dive"
+      ],
+      "note": "PokeMMO walkthrough confirms the southeast room and Room 1 Key; exact current interaction tile is a source-backed reference."
     }
   ],
   "trainers": [
