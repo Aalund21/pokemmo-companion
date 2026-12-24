@@ -631,5 +631,17 @@
       "requirementMode": "mandatory",
       "note": "Source-listed story clearance; Defog is optional and exact walking geometry remains unreviewed."
     }
+  ],
+  "npcs": [
+    {
+      "id": "interaction:sinnoh:route-210:psyduck-roadblock",
+      "name": "Psyduck (group obstruction)",
+      "location": "Southern Route 210 north of the café",
+      "kind": "Story interaction",
+      "role": "Use Cynthia’s SecretPotion on the group of Psyduck blocking the road north. All four original markers refer to the same interaction, not four separate tasks or captures.",
+      "itemIds": [],
+      "source": "https://forums.pokemmo.com/index.php?/topic/187806-complete-all-regions-with-a-single-team-simultaneously-guide/",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
   ]
 }

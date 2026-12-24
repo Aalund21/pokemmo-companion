@@ -210,6 +210,12 @@ function guideActionTarget(route,key){
 }
 // Map-only aliases never mark a trainer defeated or alter story evidence.
 const guideMapAliases=Object.freeze({
+ "fortree-gym-blocker":["hoenn:fortree-city","interaction:hoenn:fortree-city:kecleon-gym-blocker","npcs"],
+ "hoenn-sootopolis-steven":["hoenn:sootopolis-city","interaction:hoenn:sootopolis-city:steven-origin","npcs"],
+ "origin-wallace":["hoenn:cave-of-origin","interaction:hoenn:cave-of-origin:wallace-sky-pillar","npcs"],
+ "sky-pillar-rayquaza":["hoenn:sky-pillar","interaction:hoenn:sky-pillar:rayquaza-scene","npcs"],
+ "sinnoh-psyduck-clear":["sinnoh:route-210","interaction:sinnoh:route-210:psyduck-roadblock","npcs"],
+
  "kanto-route12-snorlax":["kanto:route-12","interaction:kanto:route-12:snorlax-roadblock","npcs"],
  "route16-snorlax-clearance":["kanto:route-16","interaction:kanto:route-16:snorlax-roadblock","npcs"],
  "kanto-route8-tea":["kanto:route-8","interaction:kanto:route-8:saffron-tea-guard","npcs"],

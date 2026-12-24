@@ -932,5 +932,37 @@
   "coverage": {
     "items": "Five source-listed rewards reviewed; story trigger uncertain",
     "trainers": "Partial: city page has no battle table; gym interior pending; gym leader first-battle reference added, rematch and gym sub-trainer coverage not established Five community-source gym rematch teams added; current rotation and exact gameplay unverified. Additional reviewed gym sub-trainers have source-listed levels and payout; current position and species unverified."
-  }
+  },
+  "npcs": [
+    {
+      "id": "interaction:hoenn:sootopolis-city:steven-origin",
+      "name": "Steven (Cave of Origin)",
+      "location": "Western city approach",
+      "kind": "Story interaction",
+      "role": "Speak with Steven after the Seafloor Cavern story climax, then follow him toward the Cave of Origin. This is distinct from earlier Steven meetings.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    },
+    {
+      "id": "interaction:hoenn:sootopolis-city:maxie-resolution",
+      "name": "Maxie (legendary resolution)",
+      "location": "Western side of the central lake",
+      "kind": "Story interaction",
+      "role": "Speak with Maxie during the post-Rayquaza legendary resolution, as prompted. This is dialogue, not the earlier Magma Hideout battle.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    },
+    {
+      "id": "interaction:hoenn:sootopolis-city:archie-resolution",
+      "name": "Archie (legendary resolution)",
+      "location": "Western side of the central lake",
+      "kind": "Story interaction",
+      "role": "Speak with Archie during the post-Rayquaza legendary resolution, as prompted. This is dialogue, not the Seafloor Cavern battle.",
+      "itemIds": [],
+      "source": "https://seviichamp.blogspot.com/2022/12/pokemmo-farm-guide-walkthrough-hoenn.html",
+      "verification": "Source-listed PokeMMO story role and original map reference; actual event state and exact current interaction tile unverified."
+    }
+  ]
 }
